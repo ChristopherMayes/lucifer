@@ -1,0 +1,52 @@
+  ╷     ╷  ╷  ╭───  ╷  ╭───  ╭───  ╭──╮   FEL tracking in Bmad
+  │     │  │  │     │  ├──   ├──   ├─┬╯
+  ╰───  ╰──╯  ╰───  ╵  ╵     ╰───  ╵ ╰─
+
+ ╭── files ────────────────────────────────────────────────────────────────────╮
+ │ input     lucifer_low_m.toml                                                │
+ │ lattice   ../aramis.bmad                                                    │
+ │ resolved  low_m.resolved.toml                                               │
+ ├── lattice ───────────────────────────┬── window ────────────────────────────┤
+ │ length       57.0 m                  │ n_wavelength 1                     * │
+ │ elements     49                      │ n_slice      1                       │
+ │ FEL segments 12                      │                                      │
+ │ e_tot        5.804 GeV               │                                      │
+ ├── beam ──────────────────────────────┼── field ─────────────────────────────┤
+ │ n_particle   512                     │ lambda0           100.0 pm           │
+ │ bunch_charge 1.001 fC                │ grid_n_pts        256                │
+ │ sig_z        0 m                     │ grid_half_width   200.0 µm           │
+ │ sig_pz       8.804506566858e-5       │ seed_power        5.0 kW             │
+ │ a_norm_emit  400.0 nm rad            │ seed_waist_size   30.0 µm            │
+ │ b_norm_emit  400.0 nm rad            │ harmonics         1                  │
+ │ load_mode    sample                  ├── noise ─────────────────────────────┤
+ │ beamlet_size 8                       │ quiet_start       true               │
+ │                                      │ shot_noise        false              │
+ │                                      │ shot_noise_method weight             │
+ ├── run ───────────────────────────────┼── bmad ──────────────────────────────┤
+ │ out_root      low_m                  │ radiation_damping_on    false        │
+ │ source_filter true                   │ csr_and_space_charge_on false        │
+ │ ran_seed      12345                  │ sr_wakes_on             true         │
+ │ migrate       false                  │                                      │
+ ├── derived ───────────────────────────┼──────────────────────────────────────┤
+ │ photon energy     12.40 keV          │ gamma0                      11357.82 │
+ │ rho (1D)          5.13e-4            │ gain length (1D)            1.344 m  │
+ │ peak current      3.000 kA           │ cooperation length          15.51 nm │
+ │ beam size         21.37 µm           │ 4 pi emittance / lambda0    4.43     │
+ │ grid cell         1.569 µm           │ beam size / grid cell       13.6     │
+ │ filter edge       2.793 µrad         │ grid half width / beam size 9.36     │
+ │ electrons / slice 6246               │ electrons / beamlet         97.6     │
+ │ macroparticles    512                │ gain length / step          29.9     │
+ │ beamlets / slice  64                 │                                      │
+ ├── work ──────────────────────────────┴──────────────────────────────────────┤
+ │ threads 12      FEL steps 1068      particle-steps 5.47e5                   │
+ ╰─────────────────────────────────────────────────────────────────────────────╯
+   * derived     ~ command line     (blank) input file or default
+ ! beamlets / slice = 64, under 128
+
+ ╭── result ────────────────────────────┬──────────────────────────────────────╮
+ │ exit power       1.182 GW            │ exit pulse energy 394.123 pJ         │
+ │ exit bunching    0.1742              │ window energy     394.123 pJ         │
+ │ tracked to       57.000 m            │ element ends      48                 │
+ │ split angle      2.793 µrad          │ mode peak at      37.240 m           │
+ │ outside / inside 0.01 (peak)         │ outside / inside  0.02 (exit)        │
+ ╰─────────────────────────────────────────────────────────────────────────────╯

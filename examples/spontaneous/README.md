@@ -2,11 +2,13 @@
 
 The example runs in two commands, with Bmad only:
 
-    ../../build-release/bin/lucifer lucifer.toml
-    ../../build-release/bin/lucifer lucifer_damping_only.toml
+    lucifer lucifer.toml
+    lucifer lucifer_damping_only.toml
     python -m lucifer.plot spontaneous.stats.h5
 
 This is undulator radiation the FEL model does not account for, applied inside FEL elements under Bmad's own global switches. `bmad.radiation_damping_on` subtracts the classical rate from every particle. `bmad.radiation_fluctuations_on` adds the quantum kick, drawn once per beamlet because the quiet start cancels within a beamlet. There is no separate FEL-side switch and no separate FEL-side default. These are the same two switches Tao exposes, off unless the input turns them on ([the input reference](../../docs/input-reference.md)).
+
+The line is the Aramis line of [`../aramis.bmad`](../README.md#the-aramis-line), the lattice of the Benchmark1-SASE case of Genesis4: twelve helical undulator segments of 3.99 m with a period of 15 mm in a FODO channel of 57 m, resonant at 0.1 nm. The beam has an energy of 5.80 GeV, normalized emittances of 0.4 µm and an rms relative energy spread of 8.8e-5, and each run is steady state: one slice with a current of 3.0 kA.
 
 Both input files are the `../steady_state` input file plus the switches, so that run is the control and the difference is the radiation.
 

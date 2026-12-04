@@ -7,3 +7,5 @@
 *.fdb_latexmk
 _build/
 node_modules/
+# The archives of the examples, which report_examples.py --downloads writes for the site.
+downloads/

@@ -5,6 +5,7 @@ Record what an example's run measured, from its stats file.
   example_record.py <input.toml> <log>              # rows of the record, to stdout
   example_record.py --sample <log> [--sample-ascii <log>] --out <md>   # the sample output the user guide shows
   example_record.py --exit <input.toml> [--since <s>]   # the out_root, and the light at the exit
+  example_record.py --printout <log> --out <txt>          # the printout of one run, for its example's page
 
 The first form reads the input file for its out_root, opens the stats file the run wrote
 beside it and the log the runner kept, and prints one row per quantity:
@@ -50,7 +51,14 @@ by column and a number a README once typed from a run comes from the run itself:
                                          head to tail
   gain_length                            the shortest e-folding length of the inside
                                          power over any five consecutive records that
-                                         have the split, the exponential regime
+                                         have the split, the exponential regime, by
+                                         lucifer.stats.gain_fit
+  peak_pulse_energy, peak_pulse_energy_s, pulse_efold_length, pulse_energy_after_first_element
+                                         the pulse energy along the line: its largest
+                                         value and where it is, at the first record within
+                                         1e-12 of it, its e-folding length over the five
+                                         records of gain_length, and its value at the
+                                         first element end
   power_after_first_element, power_after_first_element_per_slice
                                          the window power at the first element end, and
                                          the same over the slices
@@ -64,6 +72,46 @@ by column and a number a README once typed from a run comes from the run itself:
   filter_mode_angle, filter_rho_angle, filter_ratio, filter_edge
                                          the source filter's two angles, their ratio and
                                          the edge, as setup printed them
+
+The case of the run, its lattice and its beam, from the same file:
+
+  wavelength                             the radiation wavelength, params/field/lambda0
+  reference_energy, gamma0, photon_energy, grid_half_width
+                                         the reference energy of the line and its Lorentz
+                                         factor, the photon energy of the wavelength and
+                                         the half width of the transverse grid, from
+                                         setup/e_tot, gamma0, photon_energy and
+                                         grid_half_width
+  current, current_uniform               the current of the window at the first record.
+                                         Where the slice currents differ by no more than
+                                         a tenth of their mean the current is uniform and
+                                         is that mean. Otherwise it is the largest slice
+                                         current.
+  bunch_charge, bunch_length_rms         the charge of the window, in a run of more than
+                                         one slice, and the rms length of the current
+                                         profile where the current is not uniform
+  norm_emit_x, norm_emit_y, initial_sigma_x, initial_sigma_y, initial_beta_x,
+  initial_beta_y, initial_alpha_x, initial_alpha_y, initial_sigma_pz
+                                         from the second moments of the slices at the
+                                         first record, about each slice's centroid and
+                                         averaged over the slices by their current: the
+                                         normalized emittance, the rms size, the Twiss
+                                         parameters and the rms relative momentum spread
+                                         at the entrance of the line
+  n_undulator, n_undulator_helical       the FEL elements of the line, and how many of
+                                         them are helical
+  undulator_period, undulator_aw, undulator_length
+                                         the period, the rms undulator parameter and the
+                                         length of an FEL element, the largest of each,
+                                         and under the same name with _min the smallest
+                                         where the elements differ
+  n_quadrupole, quadrupole_k1_min, quadrupole_k1_max
+                                         the quadrupoles of the line and the range of k1
+  line_length, tracked_length            the s of the end of the line and of the last
+                                         record, which differ where the run stops before
+                                         the end of the line
+  rho_1d, gain_length_1d                 the FEL parameter and the gain length of the
+                                         one-dimensional theory, as setup derived them
 
 A float prints with five significant digits, which is what a run reproduces, and a
 count as itself. A quantity the run does not give, such as a gain length on a line with
@@ -92,6 +140,8 @@ import numpy as np
 # The relative distance within which a record counts as the peak, peak_rel_tol of
 # fel_stats_convergence in src/fel_stats_mod.f90.
 PEAK_REL_TOL = 1e-12
+# The electron rest energy in eV, Bmad's m_electron.
+M_ELECTRON = 0.51099895069e6
 
 # What opens a rule of a box of the printout, in Unicode and in ASCII, and the tag line
 # beside the logo, at whose column the logo's other lines carry the version, the date
@@ -161,6 +211,65 @@ def from_setup(h5):
         mode, rho = float(setup["filter_mode_angle"][()]), float(setup["filter_rho_angle"][()])
         out += [("filter_mode_angle", mode, "rad"), ("filter_rho_angle", rho, "rad"),
                 ("filter_ratio", mode / rho if rho > 0 else 0.0, ""), ("filter_edge", float(setup["filter_edge"][()]), "rad")]
+    return out
+
+
+def case_rows(h5):
+    """The case of the run as (name, value, unit): its wavelength, its beam at the
+    entrance of the line and its lattice, from the stats file alone."""
+    out = [("wavelength", float(h5["params/field/lambda0"][()]), "m")]
+
+    cur = h5["beam/slice/current"][0].astype(float)
+    uniform = cur.size == 1 or float(cur.max() - cur.min()) <= 0.1 * float(cur.mean())
+    out += [("current", float(cur.mean() if uniform else cur.max()), "A"), ("current_uniform", bool(uniform), "")]
+    if cur.size > 1:
+        out.append(("bunch_charge", float(h5["beam/bunch/charge_live"][0]), "C"))
+    if not uniform:
+        z = h5["coords/z_slice"][()]
+        zbar = float(np.sum(cur * z) / np.sum(cur))
+        out.append(("bunch_length_rms", float(np.sqrt(np.sum(cur * (z - zbar) ** 2) / np.sum(cur))), "m"))
+
+    # The second moments of the slices at the entrance, in Bmad's (x, px, y, py, z, pz),
+    # about each slice's centroid and averaged over the slices by their current. px is the
+    # momentum over the reference momentum, so the normalized emittance is the geometric
+    # one times p0c over the rest energy.
+    sig = h5["beam/slice/sigma"][0]
+    live = cur > 0
+    m = np.tensordot(cur[live], sig[live], axes=(0, 0)) / np.sum(cur[live])
+    beta_gamma = float(h5["run/p0c"][()]) / M_ELECTRON
+    for k, plane in ((0, "x"), (2, "y")):
+        emit2 = m[k, k] * m[k + 1, k + 1] - m[k, k + 1] ** 2
+        if not emit2 > 0:
+            continue
+        emit = float(np.sqrt(emit2))
+        out += [(f"norm_emit_{plane}", beta_gamma * emit, "m"), (f"initial_sigma_{plane}", float(np.sqrt(m[k, k])), "m"),
+                (f"initial_beta_{plane}", float(m[k, k] / emit), "m"), (f"initial_alpha_{plane}", float(-m[k, k + 1] / emit), "")]
+    out.append(("initial_sigma_pz", float(np.sqrt(max(m[5, 5], 0.0))), ""))
+
+    lat = h5["lattice"]
+    fel = lat["is_fel"][()] == 1
+    if fel.any():
+        out += [("n_undulator", int(fel.sum()), ""), ("n_undulator_helical", int((lat["helical"][()][fel] == 1).sum()), "")]
+        for name, key, unit in (("undulator_period", "l_period", "m"), ("undulator_aw", "aw", ""), ("undulator_length", "l", "m")):
+            v = lat[key][()][fel]
+            out.append((name, float(v.max()), unit))
+            if float(v.max() - v.min()) > 1e-9 * abs(float(v.max())):
+                out.append((name + "_min", float(v.min()), unit))
+    k1 = lat["k1"][()]
+    quad = np.array([key.decode().strip() == "Quadrupole" for key in lat["key"][()]]) & (k1 != 0)
+    if quad.any():
+        out += [("n_quadrupole", int(quad.sum()), ""), ("quadrupole_k1_min", float(k1[quad].min()), "1/m^2"),
+                ("quadrupole_k1_max", float(k1[quad].max()), "1/m^2")]
+    out += [("line_length", float(lat["s_end"][()].max()), "m"), ("tracked_length", float(h5["coords/s"][-1]), "m")]
+    # The reference energy and its Lorentz factor, the photon energy of the wavelength and the
+    # half width of the transverse grid, as setup records them and the printout states them.
+    su = h5["setup"]
+    out += [("reference_energy", float(su["e_tot"][()]), "eV"), ("gamma0", float(su["gamma0"][()]), ""),
+            ("photon_energy", float(su["photon_energy"][()]), "eV"),
+            ("grid_half_width", float(su["grid_half_width"][()]), "m")]
+    setup = h5["setup"]
+    if "rho_1d" in setup and float(setup["rho_1d"][()]) > 0:
+        out += [("rho_1d", float(setup["rho_1d"][()]), ""), ("gain_length_1d", float(setup["gain_length_1d"][()]), "m")]
     return out
 
 
@@ -248,7 +357,20 @@ def rows_for(input_file: pathlib.Path, log: pathlib.Path):
         first = np.nonzero(at_end & (s > 0))[0]
         if first.size:
             rows += [("power_after_first_element", win[first[0]], "W"),
-                     ("power_after_first_element_per_slice", win[first[0]] / n_slice, "W")]
+                     ("power_after_first_element_per_slice", win[first[0]] / n_slice, "W"),
+                     ("pulse_energy_after_first_element", pulse[first[0]], "J")]
+        # The pulse energy along the line: its largest value at the first record within
+        # PEAK_REL_TOL of it, as the peak of the power is taken.
+        kp = int(np.nonzero(pulse >= pulse.max() * (1 - PEAK_REL_TOL))[0][0])
+        rows += [("peak_pulse_energy", pulse[kp], "J"), ("peak_pulse_energy_s", s[kp], "m")]
+        # The e-folding length of the pulse energy over the five records of the gain length.
+        # The two agree where the window holds the slippage and the power is in the mode.
+        from lucifer.stats import gain_fit
+        fit = gain_fit(s, win_in)
+        if fit is not None and np.all(pulse[fit[1]] > 0):
+            slope = np.polyfit(s[fit[1]], np.log(pulse[fit[1]]), 1)[0]
+            if slope > 0:
+                rows.append(("pulse_efold_length", float(1.0 / slope), "m"))
         se = h5["beam/slice/sigma_energy"][()]
         rows += [("initial_sigma_energy", float(np.mean(se[0])), "eV"), ("exit_sigma_energy", float(np.mean(se[-1])), "eV")]
         rows += [("n_slice", int(run["n_slice"][()]), ""), ("n_record", int(run["n_record"][()]), ""),
@@ -258,6 +380,7 @@ def rows_for(input_file: pathlib.Path, log: pathlib.Path):
         if "params/field/grid_n_pts" in h5:
             rows.append(("grid_n_pts", int(h5["params/field/grid_n_pts"][()]), ""))
         rows += from_setup(h5)
+        rows += case_rows(h5)
     return rows
 
 
@@ -293,6 +416,13 @@ def sample_lines(log: pathlib.Path) -> list[str]:
     return out
 
 
+def printout(log: pathlib.Path, out: pathlib.Path) -> None:
+    """The printout of one run as sample_lines() cuts it, as plain text, which
+    report_examples.py shows at the end of the page of the example."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(sample_lines(log)) + "\n")
+
+
 def sample(log: pathlib.Path, out: pathlib.Path, ascii_log: pathlib.Path | None = None) -> None:
     text = ("<!-- Generated by examples/run_examples.sh from the steady-state example's log. Do not edit. -->\n\n"
             "```\n" + "\n".join(sample_lines(log)) + "\n```\n")
@@ -311,6 +441,7 @@ def main() -> int:
     ap.add_argument("--sample-ascii", metavar="LOG", help="With --sample, the log of the same input under --ascii")
     ap.add_argument("--out", help="Where --sample writes")
     ap.add_argument("--exit", metavar="INPUT", help="Print this input file's out_root and its run's light at the exit")
+    ap.add_argument("--printout", metavar="LOG", help="Write the printout of this log as text to --out")
     ap.add_argument("--since", type=float, default=0.0, help="With --exit, the time the run started (s)")
     a = ap.parse_args()
     if a.exit:
@@ -319,6 +450,11 @@ def main() -> int:
         except SystemExit as err:
             print(str(err.code).strip())
             return 1
+        return 0
+    if a.printout:
+        if not a.out:
+            ap.error("--printout needs --out")
+        printout(pathlib.Path(a.printout), pathlib.Path(a.out))
         return 0
     if a.sample:
         if not a.out:

@@ -2,11 +2,13 @@
 
 The example runs in two commands, with Bmad only:
 
-    ../../build-release/bin/lucifer lucifer.toml
-    ../../build-release/bin/lucifer lucifer_no_migrate.toml
+    lucifer lucifer.toml
+    lucifer lucifer_no_migrate.toml
     python -m lucifer.plot compare migration.stats.h5 no_migrate.stats.h5
 
 The figure is the run with migration on drawn over the run with it off, with the difference beneath each curve: the pulse energy, the bunching, the mean energy change and the power across the window at the exit. `figure.args` holds that command's arguments for `run_examples.sh`. `python -m lucifer.plot migration.stats.h5` draws the summary figure of one run, with a thin gray line per slice.
+
+The line is the Aramis line of [`../aramis.bmad`](../README.md#the-aramis-line), the lattice of the Benchmark1-SASE case of Genesis4: twelve helical undulator segments of 3.99 m with a period of 15 mm in a FODO channel of 57 m, resonant at 0.1 nm. The beam has an energy of 5.80 GeV, normalized emittances of 0.4 µm and an rms relative energy spread of 8.8e-5, with a uniform current of 3.0 kA over a window of 96 slices of 3 wavelengths.
 
 A particle's ponderomotive phase drifts, and once it leaves the slice window the particle belongs to a neighboring slice. `run.migrate = true` moves it there. This run is the `../sase` configuration at 1024 particles per slice with migration on, and `lucifer_no_migrate.toml` is the same run with it off.
 

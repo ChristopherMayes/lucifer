@@ -16,7 +16,8 @@ that quietly loses its example reads exactly like one that never had it. Seven a
   4. Every example directory carries a README and an input file, with lucifer.toml the primary
      name wherever a reader rather than a runner picks the input file.
   5. Every input file fenced into a generated page is byte-identical to the file on disk,
-     which is what makes the pages copy-paste safe.
+     which is what makes the pages copy-paste safe. A file of the example's directory is
+     named by its name, and a lattice outside it by its path from examples/ upward.
   6. Every generated page's figure exists.
   7. Every input file a README names as lucifer_<name>.<suffix> exists in its directory,
      so a command the README shows runs as written. Names left from an older format,
@@ -44,8 +45,9 @@ from checkrec import record
 # accident. A third form is added to this list or not at all.
 PROSE_CELLS = ("Demonstrated inline, below", "Every example writes one")
 
-FENCE = re.compile(r"^### `([^`]+)`\n\n```[a-z]*\n(.*?)\n```", re.S | re.M)
-FIGURE = re.compile(r"^!\[[^\]]*\]\(([^)]+\.svg)\)", re.M)
+FENCE = re.compile(r"^### `([^`]+)`\n\n(?:\{download\}`[^`\n]*`\n\n)?```[a-z]*\n(.*?)\n```", re.S | re.M)
+# A figure of a page, as an image or as a figure directive with its caption.
+FIGURE = re.compile(r"^(?:!\[[^\]]*\]\(([^)]+\.svg)\)|:::\{figure\}\s+(\S+\.svg))", re.M)
 
 # The generated index page, whose source is examples/README.md rather than one
 # example directory. report_examples.py names it, and the two must agree.
@@ -196,16 +198,19 @@ def main():
                 # statements cannot disagree. A page with no figure is a choice that
                 # report_examples.py records, and this check does not treat it as an
                 # omission.
-                for fig_name in FIGURE.findall(text):
+                for fig_name in (a or b for a, b in FIGURE.findall(text)):
                     if not (pages / fig_name).is_file():
                         problems.append(f"generated page {page.name} references "
                                         f"{fig_name}, which does not exist: run "
                                         "run_examples.sh")
             for fname, body in FENCE.findall(text):
-                src = src_dir / fname
+                # A page also shows a lattice outside its directory that its run uses, under
+                # the path from the directory above examples/, as examples/aramis.bmad.
+                shared = fname.startswith("examples/")
+                src = luc / fname if shared else src_dir / fname
                 if not src.is_file():
                     problems.append(f"{page.name} fences {fname}, which is not a file in "
-                                    f"{src_dir}")
+                                    f"{luc if shared else src_dir}")
                     continue
                 if body.rstrip("\n") != src.read_text().rstrip("\n"):
                     problems.append(f"{page.name} fences {fname} but the text differs from "

@@ -1,0 +1,56 @@
+  ╷     ╷  ╷  ╭───  ╷  ╭───  ╭───  ╭──╮   FEL tracking in Bmad
+  │     │  │  │     │  ├──   ├──   ├─┬╯
+  ╰───  ╰──╯  ╰───  ╵  ╵     ╰───  ╵ ╰─
+
+ ╭── files ────────────────────────────────────────────────────────────────────╮
+ │ input     lucifer_off.toml                                                  │
+ │ lattice   ../aramis.bmad                                                    │
+ │ resolved  sc_off.resolved.toml                                              │
+ ├── lattice ───────────────────────────┬── window ────────────────────────────┤
+ │ length       57.0 m                  │ n_wavelength  3                      │
+ │ elements     49                      │ n_slice       80                   * │
+ │ FEL segments 12                      │ window_length 24.0 nm                │
+ │ e_tot        5.804 GeV               │                                      │
+ ├── beam ──────────────────────────────┼── field ─────────────────────────────┤
+ │ n_particle   512                     │ lambda0           100.0 pm           │
+ │ bunch_charge 100.334 fC              │ grid_n_pts        128                │
+ │ sig_z        4.0 nm                  │ grid_half_width   200.0 µm           │
+ │ sig_pz       0.0                     │ seed_power        0 W                │
+ │ a_norm_emit  400.0 nm rad            │ harmonics         1                  │
+ │ b_norm_emit  400.0 nm rad            ├── noise ─────────────────────────────┤
+ │ load_mode    sample                  │ quiet_start       true               │
+ │ beamlet_size 4                     * │ shot_noise        false              │
+ │                                      │ shot_noise_method weight             │
+ ├── run ───────────────────────────────┼── bmad ──────────────────────────────┤
+ │ out_root      sc_off                 │ radiation_damping_on    false        │
+ │ source_filter true                   │ csr_and_space_charge_on false        │
+ │ ran_seed      12345                  │ sr_wakes_on             true         │
+ │ migrate       false                  │                                      │
+ ├── derived ───────────────────────────┼──────────────────────────────────────┤
+ │ photon energy     12.40 keV          │ gamma0                      11357.82 │
+ │ rho (1D)          5.13e-4            │ gain length (1D)            1.344 m  │
+ │ peak current      2.998 kA           │ cooperation length          15.51 nm │
+ │ beam size         21.37 µm           │ 4 pi emittance / lambda0    4.43     │
+ │ window            24.00 nm           │ slippage / window           14.8     │
+ │ slice spacing     300.0 pm           │ cooperation length / slice  51.7     │
+ │ grid cell         3.150 µm           │ beam size / grid cell       6.78     │
+ │ filter edge       3.020 µrad         │ grid half width / beam size 9.36     │
+ │ electrons / slice 1.87e4             │ electrons / beamlet         146      │
+ │ macroparticles    40960              │ gain length / step          29.9     │
+ │ beamlets / slice  128                │ step slippage / plane       1.0      │
+ ├── storage ───────────────────────────┴──────────────────────────────────────┤
+ │ pulse file   331.6 MB   1184 slices leave the window                        │
+ ├── work ─────────────────────────────────────────────────────────────────────┤
+ │ threads 12      FEL steps 1068      particle-steps 4.37e7                   │
+ ╰─────────────────────────────────────────────────────────────────────────────╯
+   * derived     ~ command line     (blank) input file or default
+ ! slippage / window = 14.8, above 0.5
+
+ ╭── result ────────────────────────────┬──────────────────────────────────────╮
+ │ exit power        975.06 aW          │ exit pulse energy 1.307E-32 J        │
+ │ exit bunching     0.0000             │ window energy     9.757E-34 J        │
+ │ tracked to        57.000 m           │ element ends      48                 │
+ │ split angle       3.02 µrad          │ mode peak at      56.240 m           │
+ │ outside / inside  0.03 (peak)        │ outside / inside  0.03 (exit)        │
+ │ escaped energy h1 1.210E-32 J        │ slices that left  1184               │
+ ╰─────────────────────────────────────────────────────────────────────────────╯

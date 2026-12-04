@@ -1,0 +1,55 @@
+  ╷     ╷  ╷  ╭───  ╷  ╭───  ╭───  ╭──╮   FEL tracking in Bmad
+  │     │  │  │     │  ├──   ├──   ├─┬╯
+  ╰───  ╰──╯  ╰───  ╵  ╵     ╰───  ╵ ╰─
+
+ ╭── files ────────────────────────────────────────────────────────────────────╮
+ │ input     lucifer.toml                                                      │
+ │ lattice   flash1.bmad                                                       │
+ │ resolved  flash1.resolved.toml                                              │
+ ├── lattice ───────────────────────────┬── window ────────────────────────────┤
+ │ length       31.827 m                │ n_wavelength 12                      │
+ │ elements     37                      │ n_slice      351                     │
+ │ FEL segments 6                       │                                      │
+ │ e_tot        668.5 MeV               │                                      │
+ ├── beam ──────────────────────────────┼── field ─────────────────────────────┤
+ │ n_particle   4096                    │ lambda0           13.7 nm            │
+ │ bunch_charge 79.835 pC               │ grid_n_pts        128                │
+ │ sig_z        3.819 µm                │ grid_half_width   1.0 mm             │
+ │ sig_pz       6.0e-4                  │ seed_power        0 W                │
+ │ a_norm_emit  1.5 µm rad              │ harmonics         1                  │
+ │ b_norm_emit  1.5 µm rad              ├── noise ─────────────────────────────┤
+ │ load_mode    sample                  │ quiet_start       true               │
+ │ beamlet_size 4                     * │ shot_noise        true               │
+ │                                      │ shot_noise_method weight             │
+ ├── run ───────────────────────────────┼── bmad ──────────────────────────────┤
+ │ out_root      flash1                 │ radiation_damping_on    false        │
+ │ source_filter true                   │ csr_and_space_charge_on false        │
+ │ ran_seed      12345                  │ sr_wakes_on             true         │
+ │ migrate       false                  │                                      │
+ ├── derived ───────────────────────────┼──────────────────────────────────────┤
+ │ photon energy     90.50 eV           │ gamma0                      1308.21  │
+ │ rho (1D)          1.97e-3            │ gain length (1D)            637.6 mm │
+ │ peak current      2.502 kA           │ cooperation length          554.2 nm │
+ │ beam size         106.9 µm           │ 4 pi emittance / lambda0    1.05     │
+ │ window            57.70 µm           │ slippage / window           0.26     │
+ │ slice spacing     164.4 nm           │ cooperation length / slice  3.37     │
+ │ grid cell         15.75 µm           │ beam size / grid cell       6.79     │
+ │ filter edge       81.52 µrad         │ grid half width / beam size 9.36     │
+ │ electrons / slice 8.56e6             │ electrons / beamlet         8363     │
+ │ macroparticles    832136             │ gain length / step          7.79     │
+ │ beamlets / slice  1024               │ step slippage / plane       0.25     │
+ ├── storage ───────────────────────────┴──────────────────────────────────────┤
+ │ pulse file   115.9 MB   91 slices leave the window                          │
+ ├── work ─────────────────────────────────────────────────────────────────────┤
+ │ threads 12      FEL steps 330      particle-steps 2.75e8                    │
+ ╰─────────────────────────────────────────────────────────────────────────────╯
+   * derived     ~ command line     (blank) input file or default
+
+ ╭── result ────────────────────────────┬──────────────────────────────────────╮
+ │ exit power        71.555 GW          │ exit pulse energy 39.239 µJ          │
+ │ exit bunching     0.1364             │ window energy     39.239 µJ          │
+ │ tracked to        31.827 m           │ element ends      36                 │
+ │ split angle       81.519 µrad        │ mode peak at      31.027 m           │
+ │ outside / inside  4.83e-4 (peak)     │ outside / inside  4.83e-4 (exit)     │
+ │ escaped energy h1 7.071 fJ           │ slices that left  91                 │
+ ╰─────────────────────────────────────────────────────────────────────────────╯

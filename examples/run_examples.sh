@@ -3,8 +3,9 @@
 #
 # It does two jobs in one pass. It answers whether all the examples still run, printing
 # one line per input file and exiting nonzero if any input file failed. It also writes the figures
-# the generated pages reference, one per example, into docs/generated/examples/: the summary
-# figure of the primary input file's run, or the figure a directory's figure.args names.
+# the generated pages reference, three per example, into docs/generated/examples/: the summary
+# figure of the primary input file's run, or the figure a directory's figure.args names, the
+# figure of its line and the figure of its pulse energy.
 #
 # The figures are committed. Building an FEL run at documentation build time would be
 # wrong, and a page whose figure is missing is worse than a page with an old one. Their
@@ -221,6 +222,14 @@ run_dir () {   # <dir> <index>
         echo "Error: $dir/$input: the record could not be written; see $STATE/recerr.$idx" > "$STATE/note.$idx"
         status=1
       fi
+      # The printout of the run, without what names the machine or the day, which the page
+      # of the example shows. It is committed with the pages, and the keystone diffs the
+      # pages that show it.
+      if ! "$PYTHON" "$RECORD" --printout "$dir/$log" \
+            --out "$LUCIFER_DIR/docs/generated/examples/printout/$dir/${input%.toml}.txt" 2>> "$STATE/recerr.$idx"; then
+        echo "Error: $dir/$input: the printout could not be cut from $dir/$log" > "$STATE/note.$idx"
+        status=1
+      fi
       # The bytes the stats file states for the escaped-field bank, against the files the
       # run kept, and no pulse or escaped file where it states no bank.
       if ! bank="$("$PYTHON" "$BANK" "$dir/$root.stats.h5" "$dir" 2>&1)"; then
@@ -265,6 +274,36 @@ run_dir () {   # <dir> <index>
     elif ! "$PYTHON" -m lucifer.plot "$stats" --dpi "$DPI" -o "$FIG_DIR/$dir.svg" \
            > "$dir/plot.log" 2>&1 < /dev/null; then
       echo "Error: $dir: python -m lucifer.plot failed; see $dir/plot.log" > "$STATE/note.$idx"
+      status=1
+    fi
+  fi
+
+  # Each example also gets the figure of its line, <dir>-lattice.svg, the beta functions of
+  # the beam of the primary input file's run over the lattice layout, and the figure of its
+  # pulse energy, <dir>-growth.svg, with the measured values marked. The sections "The
+  # lattice and the beam" and "Measured on this run" of its page show them. Under
+  # --no-figures both are drawn into the scratch directory at a low resolution, so the two
+  # routines run on every example in every examples job, as a figure.args figure does.
+  if [[ $status -eq 0 ]]; then
+    primary="$dir/lucifer.toml"
+    [[ -f "$primary" ]] || primary="${inputs[0]}"
+    root="$(sed -n 's/.*out_root[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' "$primary" | head -1)"
+    stats="$dir/$root.stats.h5"
+    if [[ $FIGURES -eq 1 ]]; then
+      line_fig="$FIG_DIR/$dir-lattice.svg"; growth_fig="$FIG_DIR/$dir-growth.svg"; ldpi="$DPI"
+    else
+      line_fig="$STATE/$dir-lattice.png"; growth_fig="$STATE/$dir-growth.png"; ldpi=40
+    fi
+    if [[ -z "$root" || ! -f "$stats" ]]; then
+      echo "Error: $dir: no stats file at $stats for the figure of the line." > "$STATE/note.$idx"
+      status=1
+    elif ! "$PYTHON" -m lucifer.plot lattice "$stats" --dpi "$ldpi" -o "$line_fig" \
+           >> "$dir/plot.log" 2>&1 < /dev/null; then
+      echo "Error: $dir: python -m lucifer.plot lattice failed; see $dir/plot.log" > "$STATE/note.$idx"
+      status=1
+    elif ! "$PYTHON" -m lucifer.plot growth "$stats" --dpi "$ldpi" -o "$growth_fig" \
+           >> "$dir/plot.log" 2>&1 < /dev/null; then
+      echo "Error: $dir: python -m lucifer.plot growth failed; see $dir/plot.log" > "$STATE/note.$idx"
       status=1
     fi
   fi
