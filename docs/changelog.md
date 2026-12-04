@@ -10,6 +10,16 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-04 Changed: the printout states each energy in both of its forms. The part `lattice` of
+  the header gives the reference energy `e_tot`, 5.804 GeV for the Aramis line, where it gave
+  `gamma0`, and the part `derived` opens with the photon energy of `lambda0`, 12.40 keV at 0.1 nm,
+  beside `gamma0`, 11357.82. `fel_write_header` of `src/fel_io_mod.f90` computes the photon energy
+  as h c / lambda0 from Bmad's constants, and the statistics file records the three values as
+  `setup/e_tot`, `setup/gamma0` and `setup/photon_energy`. No value of a tier, a check or an example
+  moves. `docs/generated/sample-output.md` changes in those rows, the user guide's account of the
+  two parts names them, and `docs/reading-output.md` names them among the contents of `setup/`. The
+  three rows of `docs/generated/validation-measured.md` that count the arrays of two runs compared
+  bit for bit rise by 3, from 184, 180 and 180.
 - 2026-11-25 Added: `lucifer.plot.growth`, the figure of the pulse energy of a run, and
   `lucifer.stats.gain_fit`. `growth` draws `field/total/pulse_energy` as a function of s on a
   logarithmic axis above the lattice layout, with the energy of the window where the two differ. It

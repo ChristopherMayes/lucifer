@@ -884,7 +884,7 @@ character(10) time
 character(64) host
 character(:), allocatable :: stamp
 real(rp) n_pstep, n_gpt, secs, q_max, cur_peak, l_1d, l_coop, window, slip, dx, half, eps, ds_first
-real(rp) e_slice, e_beamlet, b_pulse, b_dev
+real(rp) e_slice, e_beamlet, b_pulse, b_dev, e_tot, e_photon
 integer(8) n_particle
 integer nfel, n_omp, ie, i, nstep, ngrid, nstep_unavg, n_grid(3), is, is_max, nbeamlet, n_rot
 integer je_first, n_harm_lit
@@ -922,8 +922,8 @@ call fel_box_full ('resolved  ' // trim(run%global%out_root) // '.resolved.toml'
 call fel_column_add (c_lat, 'length', si_text(branch%ele(branch%n_ele_track)%s, 'm'))
 call fel_column_add (c_lat, 'elements', int_str(branch%n_ele_track))
 call fel_column_add (c_lat, 'FEL segments', int_str(nfel))
-write (line, '(f0.2)') run%gamma0
-call fel_column_add (c_lat, 'gamma0', trim(line))
+e_tot = run%gamma0 * m_electron
+call fel_column_add (c_lat, 'e_tot', si_text(e_tot, 'eV', 4))
 
 ! The window as the run has it. A count the input file left to the program is marked.
 
@@ -1019,6 +1019,14 @@ if (run%nslice > 1 .and. allocated(run%ele_slip)) slip = (run%slip_und + sum(run
 eps = 0
 if (run%gamma0 > 0) eps = 0.5_rp * (run%beam_init%a_norm_emit + run%beam_init%b_norm_emit) / run%gamma0
 
+! The photon energy of the wavelength and the Lorentz factor of the reference energy, which
+! state lambda0 and e_tot in the other unit.
+
+e_photon = 0
+if (run%winit%lambda0 > 0) e_photon = h_planck * c_light / run%winit%lambda0
+call fel_column_add (c_left, 'photon energy', si_text(e_photon, 'eV', 4))
+write (line, '(f0.2)') run%gamma0
+call fel_column_add (c_right, 'gamma0', trim(line))
 if (run%rho_1d > 0) then
   call fel_column_add (c_left, 'rho (1D)', number_text(run%rho_1d))
   call fel_column_add (c_right, 'gain length (1D)', si_text(l_1d, 'm', 4))
@@ -1062,6 +1070,10 @@ call fel_box_columns (c_left, c_right)
 
 ! The same numbers as values, for the stats file (fel_record_mod).
 
+call fel_record_real ('setup', 'e_tot', 'eV', 'The reference energy of the lattice, its e_tot.', e_tot)
+call fel_record_real ('setup', 'gamma0', '1', 'The Lorentz factor of the reference energy, e_tot / m c^2.', run%gamma0)
+call fel_record_real ('setup', 'photon_energy', 'eV', 'The energy of a photon of the wavelength lambda0, ' // &
+      'h c / lambda0.', e_photon)
 call fel_record_real ('setup', 'rho_1d', '1', 'The Pierce parameter of the 1D theory, at the peak current.', run%rho_1d)
 call fel_record_real ('setup', 'gain_length_1d', 'm', 'The power gain length of the 1D theory, ' // &
       'lambda_u / (4 pi sqrt(3) rho), in the first FEL element.', l_1d)

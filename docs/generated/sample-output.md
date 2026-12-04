@@ -13,7 +13,7 @@
  │ length       57.0 m                  │ n_wavelength 1                     * │
  │ elements     49                      │ n_slice      1                       │
  │ FEL segments 12                      │                                      │
- │ gamma0       11357.82                │                                      │
+ │ e_tot        5.804 GeV               │                                      │
  ├── beam ──────────────────────────────┼── field ─────────────────────────────┤
  │ n_particle   8192                    │ lambda0           100.0 pm           │
  │ bunch_charge 1.001 fC                │ grid_n_pts        256                │
@@ -33,6 +33,7 @@
  │ ran_seed      12345                  │                                      │
  │ migrate       false                  │                                      │
  ├── derived ───────────────────────────┼──────────────────────────────────────┤
+ │ photon energy     12.40 keV          │ gamma0                      11357.82 │
  │ rho (1D)          5.13e-4            │ gain length (1D)            1.344 m  │
  │ peak current      3.000 kA           │ cooperation length          15.51 nm │
  │ beam size         21.37 µm           │ 4 pi emittance / lambda0    4.43     │
@@ -68,7 +69,7 @@ With `--ascii`, and `run.load_only=true` on the command line, the same input fil
  | length       57.0 m                  | n_wavelength 1                     * |
  | elements     49                      | n_slice      1                       |
  | FEL segments 12                      |                                      |
- | gamma0       11357.82                |                                      |
+ | e_tot        5.804 GeV               |                                      |
  +-- beam ------------------------------+-- field -----------------------------+
  | n_particle   8192                    | lambda0           100.0 pm           |
  | bunch_charge 1.001 fC                | grid_n_pts        256                |
@@ -89,6 +90,7 @@ With `--ascii`, and `run.load_only=true` on the command line, the same input fil
  | load_only     true                 ~ |                                      |
  | migrate       false                  |                                      |
  +-- derived ---------------------------+--------------------------------------+
+ | photon energy     12.40 keV          | gamma0                      11357.82 |
  | rho (1D)          5.13e-4            | gain length (1D)            1.344 m  |
  | peak current      3.000 kA           | cooperation length          15.51 nm |
  | beam size         21.37 um           | 4 pi emittance / lambda0    4.43     |
