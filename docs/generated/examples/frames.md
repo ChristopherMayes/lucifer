@@ -8,15 +8,15 @@ tags: [how-to, record]
 
 ![frames](frames.svg)
 
-Everything on this page lives in and runs from `examples/frames/`.
+The files of this example, with every lattice that they name, are in {download}`frames.zip <../../downloads/frames.zip>`, and all the examples are in {download}`lucifer-examples.zip <../../downloads/lucifer-examples.zip>`. Either unpacks to the directory `lucifer-examples`, and the commands of this page run in `lucifer-examples/frames`, which in a clone of the repository is `examples/frames`. `lucifer` is the program ([the user guide](../../user-guide.md)).
 
 The example runs in one command:
 
-    ../../build-release/bin/lucifer lucifer.toml
+    lucifer lucifer.toml
 
 A run writes its beam and its field at element ends. A visualization wants them along z inside the undulators, and it wants to follow a particle from one to the next. This input file turns on the frame series and the field's reductions, and cuts both to four slices of the window ([reading the output](../../reading-output.md)).
 
-The input file runs two segments of the Aramis line with a 1 m comb and a window of 24 wavelengths at 3 wavelengths per slice, which is 8 slices. Each frame carries four of them, indices 3 to 6. A frame of each kind is written at every record, and the record count is in the table below with the run's other measured quantities. A beam frame is a fraction of a megabyte, a field frame about a megabyte, and the statistics file with the reductions a couple of megabytes, so everything the run wrote comes to some tens of megabytes.
+The input file runs two segments of the Aramis line of [`../aramis.bmad`](examples.md#ex-the-aramis-line), helical undulators of 3.99 m resonant at 0.1 nm, with a beam of 5.80 GeV and a uniform current of 3.0 kA. It has a 1 m comb and a window of 24 wavelengths at 3 wavelengths per slice, which is 8 slices. Each frame carries four of them, indices 3 to 6. A frame of each kind is written at every record, and the record count is in the table below with the run's other measured quantities. A beam frame is a fraction of a megabyte, a field frame about a megabyte, and the statistics file with the reductions a couple of megabytes, so everything the run wrote comes to some tens of megabytes.
 
 The frame index is the statistics record index, so `frames-000006.beam.h5`, `frames-000006.wf.h5` and row 6 of `frames.stats.h5` are one position on the line. Frames land inside the undulators and not only at their ends, which is what riding the comb is for. At a 1 m comb on 8.74 m of line, six of the twelve fall strictly inside an undulator, two on an undulator's end, three in the break between the two, and one at the entry face.
 
@@ -30,63 +30,327 @@ The slice range is what keeps the output small. The same input file over the who
 
 The run takes under a second.
 
+## The lattice and the beam
+
+:::{figure} frames-lattice.svg
+:label: fig-lattice-frames
+:alt: The beta functions of the beam in x and in y as functions of s over the first 8.74 m of the line, which is 57.0 m long, above the layout of the lattice with 12 undulator segments and 12 quadrupoles.
+
+The beta functions of the beam of `lucifer.toml` as functions of $s$, above the layout of the lattice: each undulator segment is a red box at its rms undulator parameter $a_w$, and each quadrupole a blue box at its strength $k_1$. The beta functions are those of the tracked beam, from its second moments at every record, and are not computed from the lattice. `python -m lucifer.plot lattice frames.stats.h5` draws the figure.
+:::
+
+The lattice and the beam of this run, from the statistics file, in the groups of the header that the program prints. The quantities of the beam are those at the entrance of the line. They are moments of the macroparticles that were loaded, so they differ from the values of the input file by the statistics of the load. A value marked \* was derived by the program and is not stated in the input file. A label links to its definition in [the list of the quantities](examples.md#ex-quantities), which the site also shows when the pointer rests on the label.
+
+:::::{grid} 1 1 2 2
+
+::::{card} lattice
+
+:::{list-table}
+
+* - [file](examples.md#q-lattice-file)
+  - [`examples/aramis.bmad`](#file-frames-aramis-bmad)
+  -
+* - [length](examples.md#q-lattice-length)
+  - 57.0
+  - m
+* - [tracked to](examples.md#q-lattice-tracked-to)
+  - 8.74
+  - m
+* - [undulator](examples.md#q-lattice-undulator)
+  - helical
+  -
+* - [period](examples.md#q-lattice-period)
+  - 15.0
+  - mm
+* - [undulator parameter](examples.md#q-lattice-undulator-parameter)
+  - 0.8485
+  -
+* - [segments](examples.md#q-lattice-segments)
+  - 12 × 3.99
+  - m
+* - [quadrupoles](examples.md#q-lattice-quadrupoles)
+  - 12
+  -
+* - [quadrupole strength](examples.md#q-lattice-quadrupole-strength)
+  - $-2$ to $2$
+  - $\mathrm{m}^{-2}$
+:::
+::::
+
+::::{card} window
+
+:::{list-table}
+
+* - [slices](examples.md#q-window-slices)
+  - 8
+  -
+* - [wavelengths / slice](examples.md#q-window-wavelengths-slice)
+  - 3
+  -
+* - [length](examples.md#q-window-length)
+  - 2.40
+  - nm
+:::
+::::
+
+::::{card} beam
+
+:::{list-table}
+
+* - [reference energy](examples.md#q-beam-reference-energy)
+  - 5.80
+  - GeV
+* - [Lorentz factor](examples.md#q-beam-lorentz-factor)
+  - 11358
+  -
+* - [current, uniform](examples.md#q-beam-current-uniform)
+  - 3.00
+  - kA
+* - [charge](examples.md#q-beam-charge)
+  - 23.7
+  - fC
+* - [emittance x, y](examples.md#q-beam-emittance-x-y)
+  - 0.403, 0.398
+  - µm
+* - [momentum spread](examples.md#q-beam-momentum-spread)
+  - $8.7\times10^{-5}$
+  -
+* - [size x, y](examples.md#q-beam-size-x-y)
+  - 17.4, 24.4
+  - µm
+* - [beta x, y](examples.md#q-beam-beta-x-y)
+  - 8.53, 17.0
+  - m
+* - [alpha x, y](examples.md#q-beam-alpha-x-y)
+  - $-0.69$, $1.38$
+  -
+* - [macroparticles / slice](examples.md#q-beam-macroparticles-slice)
+  - 1024
+  -
+* - [beamlet size](examples.md#q-beam-beamlet-size)
+  - 4 \*
+  -
+:::
+::::
+
+::::{card} field
+
+:::{list-table}
+
+* - [wavelength](examples.md#q-field-wavelength)
+  - 0.100
+  - nm
+* - [photon energy](examples.md#q-field-photon-energy)
+  - 12.4
+  - keV
+* - [grid points](examples.md#q-field-grid-points)
+  - 128
+  -
+* - [grid half width](examples.md#q-field-grid-half-width)
+  - 200
+  - µm
+* - [grid cell](examples.md#q-field-grid-cell)
+  - 3.15
+  - µm
+:::
+::::
+
+::::{card} derived
+
+:::{list-table}
+
+* - [FEL parameter](examples.md#q-derived-fel-parameter)
+  - $5.1\times10^{-4}$
+  -
+* - [gain length](examples.md#q-derived-gain-length)
+  - 1.34
+  - m
+:::
+::::
+
+:::::
+
 ## Measured on this run
 
-The runner wrote these from each run's stats file and log, and the keystone regenerates them. A float carries five significant digits.
+:::{figure} frames-growth.svg
+:label: fig-growth-frames
+:alt: The pulse energy on a logarithmic axis as a function of s over the 8.74 m tracked, above the layout of the lattice, with 671 fJ at the end of the first element and 2.30 pJ at the exit marked.
 
-| Quantity | `lucifer.toml` | Unit |
-|---|---|---|
-| exit power | 7.3384e+04 | W |
-| exit power per slice | 9.1730e+03 | W |
-| exit power, rms over mean across slices | 5.5444e-01 |  |
-| exit window energy | 7.3435e-14 | J |
-| exit pulse energy, the window's and the light slipped out of it | 2.2954e-12 | J |
-| peak power | 7.8717e+04 | W |
-| s of the peak power | 6.8122e+00 | m |
-| mode peak, power inside the split | 7.1577e+04 | W |
-| s of the mode peak | 8.7400e+00 | m |
-| exit power inside the split | 7.1577e+04 | W |
-| exit power outside the split | 1.8063e+03 | W |
-| outside over inside, the run's maximum | 2.5236e-02 |  |
-| outside over inside at the exit | 2.5236e-02 |  |
-| split angle | 3.0029e-06 | rad |
-| power at the first element end | 3.0101e+04 | W |
-| power per slice at the first element end | 3.7626e+03 | W |
-| initial bunching, mean |b| over slices | 7.1924e-03 |  |
-| exit bunching, mean |b| over slices | 2.7247e-02 |  |
-| exit bunching, the largest slice | 7.3225e-02 |  |
-| bunching, the maximum along the line of the mean |b| | 2.7247e-02 |  |
-| s of the bunching maximum | 8.7400e+00 | m |
-| bunching at the mode peak | 2.6091e-02 |  |
-| power of the largest slice at the bunching maximum | 1.8594e+04 | W |
-| exit power of the largest slice | 1.8594e+04 | W |
-| mean slice energy at the start | 5.8038e+09 | eV |
-| mean slice energy at the exit | 5.8038e+09 | eV |
-| mean slice energy, exit minus start | 3.6071e+03 | eV |
-| slice energy spread at the start | 5.0308e+05 | eV |
-| slice energy spread at the exit | 5.0337e+05 | eV |
-| span of the slice energies at the exit, head to tail | 5.3331e+04 | eV |
-| slices | 8 |  |
-| records | 12 |  |
-| slice spacing | 3.0000e-10 | m |
-| macroparticles per slice | 1024 |  |
-| grid points | 128 |  |
-| grid cell | 3.1496e-06 | m |
-| grid derived by setup | no |  |
-| FEL steps | 178 |  |
-| source filter, mode angle | 3.0029e-06 | rad |
-| source filter, rho angle | 2.6259e-06 | rad |
-| source filter, ratio of the angles | 1.1436e+00 |  |
-| source filter, edge | 3.0029e-06 | rad |
-| beamlet size | 4 |  |
-| beamlet size derived by setup | yes |  |
-| macroparticles per slice derived by setup | no |  |
+The pulse energy of `lucifer.toml` as a function of $s$ on a logarithmic axis, above the layout of the lattice, with the energy of the window where the two differ. The marks are values of the card `pulse energy`: 671 fJ at the end of the first element, 2.30 pJ at the exit. The dotted line stands at the largest mean bunching of the slices, at 8.74 m. `python -m lucifer.plot growth frames.stats.h5` draws the figure.
+:::
+
+What this run measured, from its statistics file. A value has the five significant digits of the record, `examples/measured.tsv`, which the keystone regenerates, and the unit of a row carries its SI prefix. A label links to its definition in [the list of the quantities](examples.md#ex-quantities), which the site also shows when the pointer rests on the label.
+
+:::::{grid} 1 1 2 2
+
+::::{card} pulse energy
+
+:::{list-table}
+
+* - [at the exit](examples.md#q-pulse-energy-at-the-exit)
+  - 2.2954
+  - pJ
+* - [in the window, at the exit](examples.md#q-pulse-energy-in-the-window-at-the-exit)
+  - 73.435
+  - fJ
+* - [largest](examples.md#q-pulse-energy-largest)
+  - 2.2954
+  - pJ
+* - [largest at s](examples.md#q-pulse-energy-largest-at-s)
+  - 8.7400
+  - m
+* - [after the first element](examples.md#q-pulse-energy-after-the-first-element)
+  - 671.18
+  - fJ
+:::
+::::
+
+::::{card} power
+
+:::{list-table}
+
+* - [at the exit](examples.md#q-power-at-the-exit)
+  - 73.384
+  - kW
+* - [at the exit / slice](examples.md#q-power-at-the-exit-slice)
+  - 9.1730
+  - kW
+* - [largest slice at the exit](examples.md#q-power-largest-slice-at-the-exit)
+  - 18.594
+  - kW
+* - [spread over slices at the exit](examples.md#q-power-spread-over-slices-at-the-exit)
+  - 0.55444
+  -
+* - [largest](examples.md#q-power-largest)
+  - 78.717
+  - kW
+* - [largest at s](examples.md#q-power-largest-at-s)
+  - 6.8122
+  - m
+* - [after the first element](examples.md#q-power-after-the-first-element)
+  - 30.101
+  - kW
+* - [after the first element / slice](examples.md#q-power-after-the-first-element-slice)
+  - 3.7626
+  - kW
+:::
+::::
+
+::::{card} bunching
+
+:::{list-table}
+
+* - [at the start](examples.md#q-bunching-at-the-start)
+  - 0.0071924
+  -
+* - [at the exit](examples.md#q-bunching-at-the-exit)
+  - 0.027247
+  -
+* - [largest slice at the exit](examples.md#q-bunching-largest-slice-at-the-exit)
+  - 0.073225
+  -
+* - [largest](examples.md#q-bunching-largest)
+  - 0.027247
+  -
+* - [largest at s](examples.md#q-bunching-largest-at-s)
+  - 8.7400
+  - m
+* - [slice power there](examples.md#q-bunching-slice-power-there)
+  - 18.594
+  - kW
+:::
+::::
+
+::::{card} mode and wide angle
+
+:::{list-table}
+
+* - [split angle](examples.md#q-mode-and-wide-angle-split-angle)
+  - 3.0029
+  - µrad
+* - [mode peak](examples.md#q-mode-and-wide-angle-mode-peak)
+  - 71.577
+  - kW
+* - [mode peak at s](examples.md#q-mode-and-wide-angle-mode-peak-at-s)
+  - 8.7400
+  - m
+* - [bunching at the mode peak](examples.md#q-mode-and-wide-angle-bunching-at-the-mode-peak)
+  - 0.026091
+  -
+* - [exit power inside](examples.md#q-mode-and-wide-angle-exit-power-inside)
+  - 71.577
+  - kW
+* - [exit power outside](examples.md#q-mode-and-wide-angle-exit-power-outside)
+  - 1.8063
+  - kW
+* - [outside / inside, largest](examples.md#q-mode-and-wide-angle-outside-inside-largest)
+  - 0.025236
+  -
+* - [outside / inside, exit](examples.md#q-mode-and-wide-angle-outside-inside-exit)
+  - 0.025236
+  -
+:::
+::::
+
+::::{card} beam energy
+
+:::{list-table}
+
+* - [mean, start](examples.md#q-beam-energy-mean-start)
+  - 5.8038
+  - GeV
+* - [mean, exit](examples.md#q-beam-energy-mean-exit)
+  - 5.8038
+  - GeV
+* - [mean, exit minus start](examples.md#q-beam-energy-mean-exit-minus-start)
+  - 3.6071
+  - keV
+* - [slice spread, start](examples.md#q-beam-energy-slice-spread-start)
+  - 503.08
+  - keV
+* - [slice spread, exit](examples.md#q-beam-energy-slice-spread-exit)
+  - 503.37
+  - keV
+* - [span over slices, exit](examples.md#q-beam-energy-span-over-slices-exit)
+  - 53.331
+  - keV
+:::
+::::
+
+::::{card} run
+
+:::{list-table}
+
+* - [records](examples.md#q-run-records)
+  - 12
+  -
+* - [FEL steps](examples.md#q-run-fel-steps)
+  - 178
+  -
+* - [filter mode angle](examples.md#q-run-filter-mode-angle)
+  - 3.0029
+  - µrad
+* - [filter rho angle](examples.md#q-run-filter-rho-angle)
+  - 2.6259
+  - µrad
+* - [filter angle ratio](examples.md#q-run-filter-angle-ratio)
+  - 1.1436
+  -
+* - [filter edge](examples.md#q-run-filter-edge)
+  - 3.0029
+  - µrad
+:::
+::::
+
+:::::
 
 ## The input files
 
-The input file, its variants, and any lattice they name, as they are on disk.
+The input file, its variants, and any lattice they name, as they are on disk. A lattice outside this directory that an input file names or that a lattice here calls is shown after them.
 
 ### `lucifer.toml`
+
+{download}`lucifer.toml <../../../examples/frames/lucifer.toml>`
 
 ```toml
 lattice = "../aramis.bmad"
@@ -121,4 +385,127 @@ lambda0 = 1e-10
 grid_n_pts = 128
 grid_half_width = 2e-4
 seed_power = 0
+```
+
+(file-frames-aramis-bmad)=
+### `examples/aramis.bmad`
+
+{download}`aramis.bmad <../../../examples/aramis.bmad>`
+
+```fortran
+! Bmad translation of Genesis4's benchmark/Benchmark1-SASE/Aramis.lat, shared by the
+! examples in this directory.
+!
+! The undulator segments are Bmad wiggler elements tracked by the FEL_Averaged method, so
+! their FEL parameters derive from the element attributes: aw from b_max and l_period,
+! helicity from field_calc. Everything else is tracked by Bmad.
+!
+! e_tot is the reference energy and the driver derives gamma0 from it. Genesis4's
+! Benchmark1-SASE value 11357.82 is encoded as an expression in Bmad's own rest mass.
+!
+! Genesis4's quadrupole k1 = 2 m^-2 is the geometric strength at the reference energy
+! and Bmad's k1 means the same. The chromatic behavior differs at the model level.
+! Genesis4 scales the focusing per particle by gamma0/gammaz (TrackBeam.cpp:26,69) and
+! Bmad by p0/p, which differ by about 4e-9 relative at this energy.
+
+no_digested
+parameter[geometry] = open
+parameter[particle] = electron
+parameter[e_tot] = 11357.82 * m_electron
+
+! The matched periodic Twiss of this FODO cell, Genesis4's zmatch values. The FEL walk
+! never reads lattice Twiss. Imports do, since init_beam_distribution matches the bunch
+! it generates to these.
+beginning[beta_a] = 8.53711
+beginning[alpha_a] = -0.703306
+beginning[beta_b] = 17.3899
+beginning[alpha_b] = 1.40348
+
+! aw = c*b_max/(k_u*m_e c^2) for a helical device in the rms convention, so b_max
+! encodes aw = 0.84853 as an expression in Bmad's own constants.
+UND: wiggler, l = 3.99, l_period = 0.015, field_calc = helical_model, &
+     b_max = 0.84853 * (twopi / 0.015) * m_electron / c_light, &
+     fel_method = averaged, ds_step = 0.045
+D1: drift, l = 0.44
+D2: drift, l = 0.24
+QF: quadrupole, l = 0.08, k1 = 2.0
+QD: quadrupole, l = 0.08, k1 = -2.0
+
+FODO: line = (UND, D1, QF, D2, UND, D1, QD, D2)
+ARAMIS: line = (6*FODO)
+
+use, ARAMIS
+```
+
+## The printout
+
+The printout of `lucifer.toml`, the header with its settings and its derived quantities and the result, as the program writes it to the terminal. The version, the day, the machine, the estimate of the time and the progress of the run are left out, since they change from one run to the next. The runner writes it from the log of the run, and the keystone regenerates this page from it.
+
+```text
+  ╷     ╷  ╷  ╭───  ╷  ╭───  ╭───  ╭──╮   FEL tracking in Bmad
+  │     │  │  │     │  ├──   ├──   ├─┬╯
+  ╰───  ╰──╯  ╰───  ╵  ╵     ╰───  ╵ ╰─
+
+ ╭── files ────────────────────────────────────────────────────────────────────╮
+ │ input     lucifer.toml                                                      │
+ │ lattice   ../aramis.bmad                                                    │
+ │ resolved  frames.resolved.toml                                              │
+ ├── lattice ───────────────────────────┬── window ────────────────────────────┤
+ │ length       57.0 m                  │ n_wavelength  3                      │
+ │ elements     49                      │ n_slice       8                    * │
+ │ FEL segments 12                      │ window_length 2.4 nm                 │
+ │ e_tot        5.804 GeV               │                                      │
+ ├── beam ──────────────────────────────┼── field ─────────────────────────────┤
+ │ n_particle     1024                  │ lambda0           100.0 pm           │
+ │ bunch_charge   24.017 fC             │ grid_n_pts        128                │
+ │ sig_pz         8.804506566858e-5     │ grid_half_width   200.0 µm           │
+ │ a_norm_emit    400.0 nm rad          │ seed_power        0 W                │
+ │ b_norm_emit    400.0 nm rad          │ harmonics         1                  │
+ │ z_distribution GRID                  ├── noise ─────────────────────────────┤
+ │ z_min          -1.2 nm               │ quiet_start       true               │
+ │ z_max          1.2 nm                │ shot_noise        true               │
+ │ load_mode      sample                │ shot_noise_method weight             │
+ │ beamlet_size   4                   * │                                      │
+ ├── run ───────────────────────────────┼── bmad ──────────────────────────────┤
+ │ out_root         frames              │ radiation_damping_on    false        │
+ │ source_filter    true                │ csr_and_space_charge_on false        │
+ │ track_end        UND##2              │ sr_wakes_on             true         │
+ │ comb_ds_save     1.0 m               │                                      │
+ │ dump_at_comb     true                │                                      │
+ │ dump_slice_first 3                   │                                      │
+ │ dump_slice_last  6                   │                                      │
+ │ dump_reduced     true                │                                      │
+ │ ran_seed         12345               │                                      │
+ │ migrate          true                │                                      │
+ ├── derived ───────────────────────────┼──────────────────────────────────────┤
+ │ photon energy     12.40 keV          │ gamma0                      11357.82 │
+ │ rho (1D)          5.13e-4            │ gain length (1D)            1.344 m  │
+ │ peak current      3.026 kA           │ cooperation length          15.51 nm │
+ │ beam size         21.37 µm           │ 4 pi emittance / lambda0    4.43     │
+ │ window            2.400 nm           │ slippage / window           148      │
+ │ slice spacing     300.0 pm           │ cooperation length / slice  51.7     │
+ │ grid cell         3.150 µm           │ beam size / grid cell       6.78     │
+ │ filter edge       3.003 µrad         │ grid half width / beam size 9.36     │
+ │ electrons / slice 1.89e4             │ electrons / beamlet         73.8     │
+ │ macroparticles    8192               │ gain length / step          29.9     │
+ │ beamlets / slice  256                │ step slippage / plane       1.0      │
+ ├── storage ───────────────────────────┴──────────────────────────────────────┤
+ │ pulse file   51.2 MB   187 slices leave the window                          │
+ │ frames   15.9 MB   12 at the comb over 4 slices                             │
+ │ reductions   1.8 MB   1 of the field set, in the stats file                 │
+ ├── work ─────────────────────────────────────────────────────────────────────┤
+ │ threads 12      FEL steps 178      particle-steps 1.46e6                    │
+ ╰─────────────────────────────────────────────────────────────────────────────╯
+   * derived     ~ command line     (blank) input file or default
+ ! slippage / window = 148, above 0.5
+
+ ╭── result ────────────────────────────┬──────────────────────────────────────╮
+ │ exit power         73.384 kW         │ exit pulse energy 2.295 pJ           │
+ │ exit bunching      0.0272            │ window energy     73.435 fJ          │
+ │ tracked to         8.740 m           │ element ends      5                  │
+ │ split angle        3.003 µrad        │ mode peak at      8.740 m            │
+ │ outside / inside   0.03 (peak)       │ outside / inside  0.03 (exit)        │
+ │ escaped energy h1  2.222 pJ          │ slices that left  187                │
+ │ particles migrated 1323              │ charge dropped    602.258 aC         │
+ ╰─────────────────────────────────────────────────────────────────────────────╯
 ```

@@ -152,6 +152,16 @@ jobs:
             --out docs/generated/examples
           git diff --exit-code -- 'docs/generated/examples/*.md'
 
+      # The archives of the examples, which the pages offer for download so that a reader
+      # needs no clone: one of all the examples and one for each. They are written here and
+      # not committed, and the build below copies them into the site.
+      - name: Write the example archives
+        run: |
+          python tests/scripts/report_examples.py \
+            --examples examples \
+            --out docs/generated/examples \
+            --downloads docs/downloads
+
       # BASE_URL is what makes the built site work at a project-page address. Pages
       # serves this repository under /<name>, so without it every asset and link
       # resolves against the domain root and the pages load blank. The name is read

@@ -8,15 +8,17 @@ tags: [how-to, record]
 
 ![mixed_line](mixed_line.svg)
 
-Everything on this page lives in and runs from `examples/mixed_line/`.
+The files of this example, with every lattice that they name, are in {download}`mixed_line.zip <../../downloads/mixed_line.zip>`, and all the examples are in {download}`lucifer-examples.zip <../../downloads/lucifer-examples.zip>`. Either unpacks to the directory `lucifer-examples`, and the commands of this page run in `lucifer-examples/mixed_line`, which in a clone of the repository is `examples/mixed_line`. `lucifer` is the program ([the user guide](../../user-guide.md)).
 
 The example runs in two commands, with Bmad only:
 
-    ../../build-release/bin/lucifer lucifer.toml
-    ../../build-release/bin/lucifer lucifer_averaged.toml
+    lucifer lucifer.toml
+    lucifer lucifer_averaged.toml
     python -m lucifer.plot mixed_line.stats.h5
 
 The FEL method is an element attribute, so a line whose segments are tracked differently is a line of elements that differ. `mixed.bmad` calls `../aramis.bmad` for its parameters, defines `UNDU` as the same undulator carrying `fel_method = unaveraged`, and puts one `UNDU` in the third FODO cell. Eleven segments run the averaged default and the fifth runs unaveraged, integrating the real helical field with no period averaging (the manual's [unaveraged-mode section](../../fel-physics.md)).
+
+The line is the Aramis line of [`../aramis.bmad`](examples.md#ex-the-aramis-line), the lattice of the Benchmark1-SASE case of Genesis4: twelve helical undulator segments of 3.99 m with a period of 15 mm in a FODO channel of 57 m, resonant at 0.1 nm. The beam has an energy of 5.80 GeV, normalized emittances of 0.4 µm and an rms relative energy spread of 8.8e-5, and each run is steady state: one slice with a current of 3.0 kA.
 
 `lucifer_averaged.toml` is the all-averaged twin, which overrides that one element back to the default. The two runs differ in one segment's method and in nothing else.
 
@@ -36,59 +38,391 @@ The run reports the split between the mode and the wide-angle emission of the po
 
 The run takes a few seconds, and the averaged twin about a second.
 
+## The lattice and the beam
+
+:::{figure} mixed_line-lattice.svg
+:label: fig-lattice-mixed-line
+:alt: The beta functions of the beam in x and in y as functions of s over the 57.0 m of the line, above the layout of the lattice with 12 undulator segments and 12 quadrupoles.
+
+The beta functions of the beam of `lucifer.toml` as functions of $s$, above the layout of the lattice: each undulator segment is a red box at its rms undulator parameter $a_w$, and each quadrupole a blue box at its strength $k_1$. The beta functions are those of the tracked beam, from its second moments at every record, and are not computed from the lattice. `python -m lucifer.plot lattice mixed_line.stats.h5` draws the figure.
+:::
+
+The lattice and the beam of these runs, from the statistics file of each, in the groups of the header that the program prints. The quantities of the beam are those at the entrance of the line. They are moments of the macroparticles that were loaded, so they differ from the values of the input file by the statistics of the load. A value marked \* was derived by the program and is not stated in the input file. A label links to its definition in [the list of the quantities](examples.md#ex-quantities), which the site also shows when the pointer rests on the label. A group in which the input files do not differ is shown once.
+
+:::::{grid} 1 1 1 1
+
+::::{card} lattice
+
+:::{list-table}
+:header-rows: 1
+
+* -
+  - `lucifer.toml`
+  - `lucifer_averaged.toml`
+  -
+* - [file](examples.md#q-lattice-file)
+  - [`examples/mixed_line/mixed.bmad`](#file-mixed-line-mixed-bmad)
+  - [`examples/mixed_line/mixed_averaged.bmad`](#file-mixed-line-mixed-averaged-bmad)
+  -
+* - [length](examples.md#q-lattice-length)
+  - 57.0
+  - 57.0
+  - m
+* - [undulator](examples.md#q-lattice-undulator)
+  - helical
+  - helical
+  -
+* - [period](examples.md#q-lattice-period)
+  - 15.0
+  - 15.0
+  - mm
+* - [undulator parameter](examples.md#q-lattice-undulator-parameter)
+  - 0.8485
+  - 0.8485
+  -
+* - [segments](examples.md#q-lattice-segments)
+  - 12 × 3.99
+  - 12 × 3.99
+  - m
+* - [quadrupoles](examples.md#q-lattice-quadrupoles)
+  - 12
+  - 12
+  -
+* - [quadrupole strength](examples.md#q-lattice-quadrupole-strength)
+  - $-2$ to $2$
+  - $-2$ to $2$
+  - $\mathrm{m}^{-2}$
+:::
+::::
+
+::::{card} window
+
+:::{list-table}
+
+* - [slices](examples.md#q-window-slices)
+  - 1, steady state
+  -
+* - [wavelengths / slice](examples.md#q-window-wavelengths-slice)
+  - 1
+  -
+* - [length](examples.md#q-window-length)
+  - 0.100
+  - nm
+:::
+::::
+
+::::{card} beam
+
+:::{list-table}
+
+* - [reference energy](examples.md#q-beam-reference-energy)
+  - 5.80
+  - GeV
+* - [Lorentz factor](examples.md#q-beam-lorentz-factor)
+  - 11358
+  -
+* - [current](examples.md#q-beam-current)
+  - 3.00
+  - kA
+* - [emittance x, y](examples.md#q-beam-emittance-x-y)
+  - 0.381, 0.405
+  - µm
+* - [momentum spread](examples.md#q-beam-momentum-spread)
+  - $8.6\times10^{-5}$
+  -
+* - [size x, y](examples.md#q-beam-size-x-y)
+  - 16.9, 24.8
+  - µm
+* - [beta x, y](examples.md#q-beam-beta-x-y)
+  - 8.51, 17.2
+  - m
+* - [alpha x, y](examples.md#q-beam-alpha-x-y)
+  - $-0.69$, $1.36$
+  -
+* - [macroparticles / slice](examples.md#q-beam-macroparticles-slice)
+  - 2048
+  -
+* - [beamlet size](examples.md#q-beam-beamlet-size)
+  - 4 \*
+  -
+:::
+::::
+
+::::{card} field
+
+:::{list-table}
+
+* - [wavelength](examples.md#q-field-wavelength)
+  - 0.100
+  - nm
+* - [photon energy](examples.md#q-field-photon-energy)
+  - 12.4
+  - keV
+* - [grid points](examples.md#q-field-grid-points)
+  - 128
+  -
+* - [grid half width](examples.md#q-field-grid-half-width)
+  - 200
+  - µm
+* - [grid cell](examples.md#q-field-grid-cell)
+  - 3.15
+  - µm
+:::
+::::
+
+::::{card} derived
+
+:::{list-table}
+
+* - [FEL parameter](examples.md#q-derived-fel-parameter)
+  - $5.1\times10^{-4}$
+  -
+* - [gain length](examples.md#q-derived-gain-length)
+  - 1.34
+  - m
+:::
+::::
+
+:::::
+
 ## Measured on this run
 
-The runner wrote these from each run's stats file and log, and the keystone regenerates them. A float carries five significant digits.
+:::{figure} mixed_line-growth.svg
+:label: fig-growth-mixed-line
+:alt: The pulse energy on a logarithmic axis as a function of s over the 57.0 m tracked, above the layout of the lattice, with 1.48 fJ at the end of the first element and 557 pJ at its maximum, at 37.2 m and 390 pJ at the exit marked.
 
-| Quantity | `lucifer.toml` | `lucifer_averaged.toml` | Unit |
-|---|---|---|---|
-| exit power | 1.1706e+09 | 1.1750e+09 | W |
-| exit power per slice | 1.1706e+09 | 1.1750e+09 | W |
-| exit window energy | 3.9046e-10 | 3.9195e-10 | J |
-| exit pulse energy, the window's and the light slipped out of it | 3.9046e-10 | 3.9195e-10 | J |
-| peak power | 1.6701e+09 | 1.6560e+09 | W |
-| s of the peak power | 3.7240e+01 | 3.7240e+01 | m |
-| mode peak, power inside the split | 1.4559e+09 | 1.4404e+09 | W |
-| s of the mode peak | 3.7240e+01 | 3.7240e+01 | m |
-| exit power inside the split | 5.7442e+08 | 5.7822e+08 | W |
-| exit power outside the split | 5.9616e+08 | 5.9681e+08 | W |
-| outside over inside, the run's maximum | 1.4711e-01 | 1.4973e-01 |  |
-| outside over inside at the exit | 1.0379e+00 | 1.0322e+00 |  |
-| split angle | 3.0007e-06 | 3.0007e-06 | rad |
-| gain length, the shortest e-folding length over five consecutive records | 2.0435e+00 | 2.0435e+00 | m |
-| power at the first element end | 4.4245e+03 | 4.4245e+03 | W |
-| power per slice at the first element end | 4.4245e+03 | 4.4245e+03 | W |
-| initial bunching, mean |b| over slices | 4.4450e-17 | 4.4450e-17 |  |
-| exit bunching, mean |b| over slices | 1.9914e-01 | 1.9550e-01 |  |
-| exit bunching, the largest slice | 1.9914e-01 | 1.9550e-01 |  |
-| bunching, the maximum along the line of the mean |b| | 2.6083e-01 | 2.6029e-01 |  |
-| s of the bunching maximum | 3.7240e+01 | 3.7240e+01 | m |
-| bunching at the mode peak | 2.6083e-01 | 2.6029e-01 |  |
-| power of the largest slice at the bunching maximum | 1.6701e+09 | 1.6560e+09 | W |
-| exit power of the largest slice | 1.1706e+09 | 1.1750e+09 | W |
-| mean slice energy at the start | 5.8038e+09 | 5.8038e+09 | eV |
-| mean slice energy at the exit | 5.8034e+09 | 5.8034e+09 | eV |
-| mean slice energy, exit minus start | -4.2596e+05 | -4.2764e+05 | eV |
-| slice energy spread at the start | 5.0149e+05 | 5.0149e+05 | eV |
-| slice energy spread at the exit | 2.5499e+06 | 2.5534e+06 | eV |
-| span of the slice energies at the exit, head to tail | 0.0000e+00 | 0.0000e+00 | eV |
-| slices | 1 | 1 |  |
-| records | 1105 | 1105 |  |
-| slice spacing | 1.0000e-10 | 1.0000e-10 | m |
-| macroparticles per slice | 2048 | 2048 |  |
-| grid points | 128 | 128 |  |
-| grid cell | 3.1496e-06 | 3.1496e-06 | m |
-| grid derived by setup | no | no |  |
-| FEL steps | 6319 | 1068 |  |
-| beamlet size | 4 | 4 |  |
-| beamlet size derived by setup | yes | yes |  |
-| macroparticles per slice derived by setup | no | no |  |
+The pulse energy of `lucifer.toml` as a function of $s$ on a logarithmic axis, above the layout of the lattice, with the energy of the window where the two differ. The marks are values of the card `pulse energy`: 1.48 fJ at the end of the first element, 557 pJ at its maximum, at 37.2 m, 390 pJ at the exit. The broken line is its exponential fit over the five records of the gain length, with an e-folding length of 2.00 m. The dotted line stands at the largest mean bunching of the slices, at 37.2 m. `python -m lucifer.plot growth mixed_line.stats.h5` draws the figure.
+:::
+
+What each of these runs measured, from its own statistics file. A value has the five significant digits of the record, `examples/measured.tsv`, which the keystone regenerates, and the unit of a row carries its SI prefix. A label links to its definition in [the list of the quantities](examples.md#ex-quantities), which the site also shows when the pointer rests on the label. A group in which the input files do not differ is shown once.
+
+:::::{grid} 1 1 1 1
+
+::::{card} pulse energy
+
+:::{list-table}
+:header-rows: 1
+
+* -
+  - `lucifer.toml`
+  - `lucifer_averaged.toml`
+  -
+* - [at the exit](examples.md#q-pulse-energy-at-the-exit)
+  - 390.46
+  - 391.95
+  - pJ
+* - [in the window, at the exit](examples.md#q-pulse-energy-in-the-window-at-the-exit)
+  - 390.46
+  - 391.95
+  - pJ
+* - [largest](examples.md#q-pulse-energy-largest)
+  - 557.09
+  - 552.39
+  - pJ
+* - [largest at s](examples.md#q-pulse-energy-largest-at-s)
+  - 37.240
+  - 37.240
+  - m
+* - [after the first element](examples.md#q-pulse-energy-after-the-first-element)
+  - 1.4759
+  - 1.4759
+  - fJ
+* - [e-folding length](examples.md#q-pulse-energy-e-folding-length)
+  - 2.0025
+  - 2.0025
+  - m
+:::
+::::
+
+::::{card} power
+
+:::{list-table}
+:header-rows: 1
+
+* -
+  - `lucifer.toml`
+  - `lucifer_averaged.toml`
+  -
+* - [at the exit](examples.md#q-power-at-the-exit)
+  - 1.1706
+  - 1.1750
+  - GW
+* - [at the exit / slice](examples.md#q-power-at-the-exit-slice)
+  - 1.1706
+  - 1.1750
+  - GW
+* - [largest slice at the exit](examples.md#q-power-largest-slice-at-the-exit)
+  - 1.1706
+  - 1.1750
+  - GW
+* - [largest](examples.md#q-power-largest)
+  - 1.6701
+  - 1.6560
+  - GW
+* - [largest at s](examples.md#q-power-largest-at-s)
+  - 37.240
+  - 37.240
+  - m
+* - [after the first element](examples.md#q-power-after-the-first-element)
+  - 4.4245
+  - 4.4245
+  - kW
+* - [after the first element / slice](examples.md#q-power-after-the-first-element-slice)
+  - 4.4245
+  - 4.4245
+  - kW
+:::
+::::
+
+::::{card} bunching
+
+:::{list-table}
+:header-rows: 1
+
+* -
+  - `lucifer.toml`
+  - `lucifer_averaged.toml`
+  -
+* - [at the start](examples.md#q-bunching-at-the-start)
+  - $4.4450\times10^{-17}$
+  - $4.4450\times10^{-17}$
+  -
+* - [at the exit](examples.md#q-bunching-at-the-exit)
+  - 0.19914
+  - 0.19550
+  -
+* - [largest slice at the exit](examples.md#q-bunching-largest-slice-at-the-exit)
+  - 0.19914
+  - 0.19550
+  -
+* - [largest](examples.md#q-bunching-largest)
+  - 0.26083
+  - 0.26029
+  -
+* - [largest at s](examples.md#q-bunching-largest-at-s)
+  - 37.240
+  - 37.240
+  - m
+* - [slice power there](examples.md#q-bunching-slice-power-there)
+  - 1.6701
+  - 1.6560
+  - GW
+:::
+::::
+
+::::{card} mode and wide angle
+
+:::{list-table}
+:header-rows: 1
+
+* -
+  - `lucifer.toml`
+  - `lucifer_averaged.toml`
+  -
+* - [split angle](examples.md#q-mode-and-wide-angle-split-angle)
+  - 3.0007
+  - 3.0007
+  - µrad
+* - [mode peak](examples.md#q-mode-and-wide-angle-mode-peak)
+  - 1.4559
+  - 1.4404
+  - GW
+* - [mode peak at s](examples.md#q-mode-and-wide-angle-mode-peak-at-s)
+  - 37.240
+  - 37.240
+  - m
+* - [bunching at the mode peak](examples.md#q-mode-and-wide-angle-bunching-at-the-mode-peak)
+  - 0.26083
+  - 0.26029
+  -
+* - [gain length](examples.md#q-mode-and-wide-angle-gain-length)
+  - 2.0435
+  - 2.0435
+  - m
+* - [exit power inside](examples.md#q-mode-and-wide-angle-exit-power-inside)
+  - 574.42
+  - 578.22
+  - MW
+* - [exit power outside](examples.md#q-mode-and-wide-angle-exit-power-outside)
+  - 596.16
+  - 596.81
+  - MW
+* - [outside / inside, largest](examples.md#q-mode-and-wide-angle-outside-inside-largest)
+  - 0.14711
+  - 0.14973
+  -
+* - [outside / inside, exit](examples.md#q-mode-and-wide-angle-outside-inside-exit)
+  - 1.0379
+  - 1.0322
+  -
+:::
+::::
+
+::::{card} beam energy
+
+:::{list-table}
+:header-rows: 1
+
+* -
+  - `lucifer.toml`
+  - `lucifer_averaged.toml`
+  -
+* - [mean, start](examples.md#q-beam-energy-mean-start)
+  - 5.8038
+  - 5.8038
+  - GeV
+* - [mean, exit](examples.md#q-beam-energy-mean-exit)
+  - 5.8034
+  - 5.8034
+  - GeV
+* - [mean, exit minus start](examples.md#q-beam-energy-mean-exit-minus-start)
+  - $-425.96$
+  - $-427.64$
+  - keV
+* - [slice spread, start](examples.md#q-beam-energy-slice-spread-start)
+  - 501.49
+  - 501.49
+  - keV
+* - [slice spread, exit](examples.md#q-beam-energy-slice-spread-exit)
+  - 2.5499
+  - 2.5534
+  - MeV
+* - [span over slices, exit](examples.md#q-beam-energy-span-over-slices-exit)
+  - 0
+  - 0
+  - eV
+:::
+::::
+
+::::{card} run
+
+:::{list-table}
+:header-rows: 1
+
+* -
+  - `lucifer.toml`
+  - `lucifer_averaged.toml`
+  -
+* - [records](examples.md#q-run-records)
+  - 1105
+  - 1105
+  -
+* - [FEL steps](examples.md#q-run-fel-steps)
+  - 6319
+  - 1068
+  -
+:::
+::::
+
+:::::
 
 ## The input files
 
-The input file, its variants, and any lattice they name, as they are on disk.
+The input file, its variants, and any lattice they name, as they are on disk. A lattice outside this directory that an input file names or that a lattice here calls is shown after them.
 
 ### `lucifer.toml`
+
+{download}`lucifer.toml <../../../examples/mixed_line/lucifer.toml>`
 
 ```toml
 lattice = "mixed.bmad"
@@ -115,6 +449,8 @@ seed_waist_size = 30e-6
 
 ### `lucifer_averaged.toml`
 
+{download}`lucifer_averaged.toml <../../../examples/mixed_line/lucifer_averaged.toml>`
+
 ```toml
 lattice = "mixed_averaged.bmad"
 
@@ -138,7 +474,10 @@ seed_power = 5e3
 seed_waist_size = 30e-6
 ```
 
+(file-mixed-line-mixed-bmad)=
 ### `mixed.bmad`
+
+{download}`mixed.bmad <../../../examples/mixed_line/mixed.bmad>`
 
 ```fortran
 ! The Benchmark1-SASE line with one segment tracked unaveraged and the other eleven averaged.
@@ -156,7 +495,10 @@ MIXED: line = (2*CELL, CELLU, 3*CELL)
 use, MIXED
 ```
 
+(file-mixed-line-mixed-averaged-bmad)=
 ### `mixed_averaged.bmad`
+
+{download}`mixed_averaged.bmad <../../../examples/mixed_line/mixed_averaged.bmad>`
 
 ```fortran
 ! The all-averaged twin of mixed.bmad: the one unaveraged segment overridden back to
@@ -165,4 +507,168 @@ use, MIXED
 call, file = mixed.bmad
 
 UNDU[FEL_METHOD] = averaged
+```
+
+(file-mixed-line-aramis-bmad)=
+### `examples/aramis.bmad`
+
+{download}`aramis.bmad <../../../examples/aramis.bmad>`
+
+```fortran
+! Bmad translation of Genesis4's benchmark/Benchmark1-SASE/Aramis.lat, shared by the
+! examples in this directory.
+!
+! The undulator segments are Bmad wiggler elements tracked by the FEL_Averaged method, so
+! their FEL parameters derive from the element attributes: aw from b_max and l_period,
+! helicity from field_calc. Everything else is tracked by Bmad.
+!
+! e_tot is the reference energy and the driver derives gamma0 from it. Genesis4's
+! Benchmark1-SASE value 11357.82 is encoded as an expression in Bmad's own rest mass.
+!
+! Genesis4's quadrupole k1 = 2 m^-2 is the geometric strength at the reference energy
+! and Bmad's k1 means the same. The chromatic behavior differs at the model level.
+! Genesis4 scales the focusing per particle by gamma0/gammaz (TrackBeam.cpp:26,69) and
+! Bmad by p0/p, which differ by about 4e-9 relative at this energy.
+
+no_digested
+parameter[geometry] = open
+parameter[particle] = electron
+parameter[e_tot] = 11357.82 * m_electron
+
+! The matched periodic Twiss of this FODO cell, Genesis4's zmatch values. The FEL walk
+! never reads lattice Twiss. Imports do, since init_beam_distribution matches the bunch
+! it generates to these.
+beginning[beta_a] = 8.53711
+beginning[alpha_a] = -0.703306
+beginning[beta_b] = 17.3899
+beginning[alpha_b] = 1.40348
+
+! aw = c*b_max/(k_u*m_e c^2) for a helical device in the rms convention, so b_max
+! encodes aw = 0.84853 as an expression in Bmad's own constants.
+UND: wiggler, l = 3.99, l_period = 0.015, field_calc = helical_model, &
+     b_max = 0.84853 * (twopi / 0.015) * m_electron / c_light, &
+     fel_method = averaged, ds_step = 0.045
+D1: drift, l = 0.44
+D2: drift, l = 0.24
+QF: quadrupole, l = 0.08, k1 = 2.0
+QD: quadrupole, l = 0.08, k1 = -2.0
+
+FODO: line = (UND, D1, QF, D2, UND, D1, QD, D2)
+ARAMIS: line = (6*FODO)
+
+use, ARAMIS
+```
+
+## The printout
+
+The printout of each input file, the header with its settings and its derived quantities and the result, as the program writes it to the terminal. The version, the day, the machine, the estimate of the time and the progress of the run are left out, since they change from one run to the next. The runner writes it from the log of the run, and the keystone regenerates this page from it.
+
+### The printout of `lucifer.toml`
+
+```text
+  ╷     ╷  ╷  ╭───  ╷  ╭───  ╭───  ╭──╮   FEL tracking in Bmad
+  │     │  │  │     │  ├──   ├──   ├─┬╯
+  ╰───  ╰──╯  ╰───  ╵  ╵     ╰───  ╵ ╰─
+
+ ╭── files ────────────────────────────────────────────────────────────────────╮
+ │ input     lucifer.toml                                                      │
+ │ lattice   mixed.bmad                                                        │
+ │ resolved  mixed_line.resolved.toml                                          │
+ ├── lattice ───────────────────────────┬── window ────────────────────────────┤
+ │ length       57.0 m                  │ n_wavelength 1                     * │
+ │ elements     49                      │ n_slice      1                       │
+ │ FEL segments 12                      │                                      │
+ │ e_tot        5.804 GeV               │                                      │
+ ├── beam ──────────────────────────────┼── field ─────────────────────────────┤
+ │ n_particle   2048                    │ lambda0           100.0 pm           │
+ │ bunch_charge 1.001 fC                │ grid_n_pts        128                │
+ │ sig_z        0 m                     │ grid_half_width   200.0 µm           │
+ │ sig_pz       8.804506566858e-5       │ seed_power        5.0 kW             │
+ │ a_norm_emit  400.0 nm rad            │ seed_waist_size   30.0 µm            │
+ │ b_norm_emit  400.0 nm rad            │ harmonics         1                  │
+ │ load_mode    sample                  ├── noise ─────────────────────────────┤
+ │ beamlet_size 4                     * │ quiet_start       true               │
+ │                                      │ shot_noise        false              │
+ │                                      │ shot_noise_method weight             │
+ ├── run ───────────────────────────────┼── bmad ──────────────────────────────┤
+ │ out_root      mixed_line             │ radiation_damping_on    false        │
+ │ source_filter false                  │ csr_and_space_charge_on false        │
+ │ ran_seed      12345                  │ sr_wakes_on             true         │
+ │ migrate       false                  │                                      │
+ ├── derived ───────────────────────────┼──────────────────────────────────────┤
+ │ photon energy     12.40 keV          │ gamma0                      11357.82 │
+ │ rho (1D)          5.13e-4            │ gain length (1D)            1.344 m  │
+ │ peak current      3.000 kA           │ cooperation length          15.51 nm │
+ │ beam size         21.37 µm           │ 4 pi emittance / lambda0    4.43     │
+ │ grid cell         3.150 µm           │ beam size / grid cell       6.78     │
+ │ electrons / slice 6246               │ grid half width / beam size 9.36     │
+ │ macroparticles    2048               │ electrons / beamlet         12.2     │
+ │ beamlets / slice  512                │ gain length / step          29.9     │
+ ├── work ──────────────────────────────┴──────────────────────────────────────┤
+ │ threads 12      FEL steps 6319      particle-steps 1.29e7                   │
+ ╰─────────────────────────────────────────────────────────────────────────────╯
+   * derived     ~ command line     (blank) input file or default
+
+ ╭── result ────────────────────────────┬──────────────────────────────────────╮
+ │ exit power       1.171 GW            │ exit pulse energy 390.463 pJ         │
+ │ exit bunching    0.1991              │ window energy     390.463 pJ         │
+ │ tracked to       57.000 m            │ element ends      48                 │
+ │ split angle      3.001 µrad          │ mode peak at      37.240 m           │
+ │ outside / inside 0.15 (peak)         │ outside / inside  1.04 (exit)        │
+ ╰─────────────────────────────────────────────────────────────────────────────╯
+```
+
+### The printout of `lucifer_averaged.toml`
+
+```text
+  ╷     ╷  ╷  ╭───  ╷  ╭───  ╭───  ╭──╮   FEL tracking in Bmad
+  │     │  │  │     │  ├──   ├──   ├─┬╯
+  ╰───  ╰──╯  ╰───  ╵  ╵     ╰───  ╵ ╰─
+
+ ╭── files ────────────────────────────────────────────────────────────────────╮
+ │ input     lucifer_averaged.toml                                             │
+ │ lattice   mixed_averaged.bmad                                               │
+ │ resolved  mixed_averaged.resolved.toml                                      │
+ ├── lattice ───────────────────────────┬── window ────────────────────────────┤
+ │ length       57.0 m                  │ n_wavelength 1                     * │
+ │ elements     49                      │ n_slice      1                       │
+ │ FEL segments 12                      │                                      │
+ │ e_tot        5.804 GeV               │                                      │
+ ├── beam ──────────────────────────────┼── field ─────────────────────────────┤
+ │ n_particle   2048                    │ lambda0           100.0 pm           │
+ │ bunch_charge 1.001 fC                │ grid_n_pts        128                │
+ │ sig_z        0 m                     │ grid_half_width   200.0 µm           │
+ │ sig_pz       8.804506566858e-5       │ seed_power        5.0 kW             │
+ │ a_norm_emit  400.0 nm rad            │ seed_waist_size   30.0 µm            │
+ │ b_norm_emit  400.0 nm rad            │ harmonics         1                  │
+ │ load_mode    sample                  ├── noise ─────────────────────────────┤
+ │ beamlet_size 4                     * │ quiet_start       true               │
+ │                                      │ shot_noise        false              │
+ │                                      │ shot_noise_method weight             │
+ ├── run ───────────────────────────────┼── bmad ──────────────────────────────┤
+ │ out_root      mixed_averaged         │ radiation_damping_on    false        │
+ │ source_filter false                  │ csr_and_space_charge_on false        │
+ │ ran_seed      12345                  │ sr_wakes_on             true         │
+ │ migrate       false                  │                                      │
+ ├── derived ───────────────────────────┼──────────────────────────────────────┤
+ │ photon energy     12.40 keV          │ gamma0                      11357.82 │
+ │ rho (1D)          5.13e-4            │ gain length (1D)            1.344 m  │
+ │ peak current      3.000 kA           │ cooperation length          15.51 nm │
+ │ beam size         21.37 µm           │ 4 pi emittance / lambda0    4.43     │
+ │ grid cell         3.150 µm           │ beam size / grid cell       6.78     │
+ │ electrons / slice 6246               │ grid half width / beam size 9.36     │
+ │ macroparticles    2048               │ electrons / beamlet         12.2     │
+ │ beamlets / slice  512                │ gain length / step          29.9     │
+ ├── work ──────────────────────────────┴──────────────────────────────────────┤
+ │ threads 12      FEL steps 1068      particle-steps 2.19e6                   │
+ ╰─────────────────────────────────────────────────────────────────────────────╯
+   * derived     ~ command line     (blank) input file or default
+
+ ╭── result ────────────────────────────┬──────────────────────────────────────╮
+ │ exit power       1.175 GW            │ exit pulse energy 391.948 pJ         │
+ │ exit bunching    0.1955              │ window energy     391.948 pJ         │
+ │ tracked to       57.000 m            │ element ends      48                 │
+ │ split angle      3.001 µrad          │ mode peak at      37.240 m           │
+ │ outside / inside 0.15 (peak)         │ outside / inside  1.03 (exit)        │
+ ╰─────────────────────────────────────────────────────────────────────────────╯
 ```

@@ -1,0 +1,66 @@
+  ╷     ╷  ╷  ╭───  ╷  ╭───  ╭───  ╭──╮   FEL tracking in Bmad
+  │     │  │  │     │  ├──   ├──   ├─┬╯
+  ╰───  ╰──╯  ╰───  ╵  ╵     ╰───  ╵ ╰─
+
+ ╭── files ────────────────────────────────────────────────────────────────────╮
+ │ input     lucifer.toml                                                      │
+ │ lattice   ../aramis.bmad                                                    │
+ │ resolved  frames.resolved.toml                                              │
+ ├── lattice ───────────────────────────┬── window ────────────────────────────┤
+ │ length       57.0 m                  │ n_wavelength  3                      │
+ │ elements     49                      │ n_slice       8                    * │
+ │ FEL segments 12                      │ window_length 2.4 nm                 │
+ │ e_tot        5.804 GeV               │                                      │
+ ├── beam ──────────────────────────────┼── field ─────────────────────────────┤
+ │ n_particle     1024                  │ lambda0           100.0 pm           │
+ │ bunch_charge   24.017 fC             │ grid_n_pts        128                │
+ │ sig_pz         8.804506566858e-5     │ grid_half_width   200.0 µm           │
+ │ a_norm_emit    400.0 nm rad          │ seed_power        0 W                │
+ │ b_norm_emit    400.0 nm rad          │ harmonics         1                  │
+ │ z_distribution GRID                  ├── noise ─────────────────────────────┤
+ │ z_min          -1.2 nm               │ quiet_start       true               │
+ │ z_max          1.2 nm                │ shot_noise        true               │
+ │ load_mode      sample                │ shot_noise_method weight             │
+ │ beamlet_size   4                   * │                                      │
+ ├── run ───────────────────────────────┼── bmad ──────────────────────────────┤
+ │ out_root         frames              │ radiation_damping_on    false        │
+ │ source_filter    true                │ csr_and_space_charge_on false        │
+ │ track_end        UND##2              │ sr_wakes_on             true         │
+ │ comb_ds_save     1.0 m               │                                      │
+ │ dump_at_comb     true                │                                      │
+ │ dump_slice_first 3                   │                                      │
+ │ dump_slice_last  6                   │                                      │
+ │ dump_reduced     true                │                                      │
+ │ ran_seed         12345               │                                      │
+ │ migrate          true                │                                      │
+ ├── derived ───────────────────────────┼──────────────────────────────────────┤
+ │ photon energy     12.40 keV          │ gamma0                      11357.82 │
+ │ rho (1D)          5.13e-4            │ gain length (1D)            1.344 m  │
+ │ peak current      3.026 kA           │ cooperation length          15.51 nm │
+ │ beam size         21.37 µm           │ 4 pi emittance / lambda0    4.43     │
+ │ window            2.400 nm           │ slippage / window           148      │
+ │ slice spacing     300.0 pm           │ cooperation length / slice  51.7     │
+ │ grid cell         3.150 µm           │ beam size / grid cell       6.78     │
+ │ filter edge       3.003 µrad         │ grid half width / beam size 9.36     │
+ │ electrons / slice 1.89e4             │ electrons / beamlet         73.8     │
+ │ macroparticles    8192               │ gain length / step          29.9     │
+ │ beamlets / slice  256                │ step slippage / plane       1.0      │
+ ├── storage ───────────────────────────┴──────────────────────────────────────┤
+ │ pulse file   51.2 MB   187 slices leave the window                          │
+ │ frames   15.9 MB   12 at the comb over 4 slices                             │
+ │ reductions   1.8 MB   1 of the field set, in the stats file                 │
+ ├── work ─────────────────────────────────────────────────────────────────────┤
+ │ threads 12      FEL steps 178      particle-steps 1.46e6                    │
+ ╰─────────────────────────────────────────────────────────────────────────────╯
+   * derived     ~ command line     (blank) input file or default
+ ! slippage / window = 148, above 0.5
+
+ ╭── result ────────────────────────────┬──────────────────────────────────────╮
+ │ exit power         73.384 kW         │ exit pulse energy 2.295 pJ           │
+ │ exit bunching      0.0272            │ window energy     73.435 fJ          │
+ │ tracked to         8.740 m           │ element ends      5                  │
+ │ split angle        3.003 µrad        │ mode peak at      8.740 m            │
+ │ outside / inside   0.03 (peak)       │ outside / inside  0.03 (exit)        │
+ │ escaped energy h1  2.222 pJ          │ slices that left  187                │
+ │ particles migrated 1323              │ charge dropped    602.258 aC         │
+ ╰─────────────────────────────────────────────────────────────────────────────╯

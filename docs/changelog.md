@@ -20,6 +20,67 @@ of that history. The entries before that date describe that branch.
   two parts names them, and `docs/reading-output.md` names them among the contents of `setup/`. The
   three rows of `docs/generated/validation-measured.md` that count the arrays of two runs compared
   bit for bit rise by 3, from 184, 180 and 180.
+- 2026-11-25 Changed: every example page states the case that the example runs, its lattice and its
+  beam. The page of the example `sase` named its line by the file `aramis.bmad` alone and stated no
+  beam energy, no current and no wavelength outside its input file.
+  `tests/scripts/example_record.py` now records the case of each run from its statistics file, in
+  `case_rows`: the radiation wavelength, the current and whether it is uniform, the charge of the
+  window, the rms length of a bunch, the normalized emittances, the rms sizes, the Twiss functions
+  and the momentum spread at the entrance, from the second moments of the slices at the first
+  record, the undulators with their period, rms parameter and length, the quadrupoles, the length of
+  the line and the length tracked, and rho and the gain length of the one-dimensional theory.
+  `tests/scripts/report_examples.py` writes a section, `The lattice and the beam`, after the text of
+  each page. It shows the figure of the line, the beta functions of the beam over the lattice
+  layout, which `examples/run_examples.sh` draws with `python -m lucifer.plot lattice` as
+  `docs/generated/examples/<example>-lattice.svg`, and then the case in the groups of the header
+  that the program prints, `lattice`, `window`, `beam`, `field` and `derived`, one card for each. A
+  row of a card is the quantity, its value and its unit, each in a column of its own, in nm, GeV, kA
+  and µm. A value that setup derived carries the asterisk of the printout, and a group in which the
+  input files of an example do not differ is shown once. The lattice file of a card is a link to its
+  text, which the page now shows for every lattice that the run uses: a lattice outside the
+  directory of the example that an input file names or that a lattice of the directory calls is
+  shown after the files of the directory, and `tests/scripts/check_examples.py` holds its text to
+  the file. The section `Measured on this run` has the same form in place of its one table: the
+  figure of the pulse energy, which `examples/run_examples.sh` draws with `python -m lucifer.plot
+  growth` as `docs/generated/examples/<example>-growth.svg`, and the cards `pulse energy`, `power`,
+  `bunching`, `mode and wide angle`, `beam energy` and `run`, each value at the five significant
+  digits of the record with the SI prefix of its row, 57.461 MW where the table had 5.7461e+07 W. A
+  label of either section is a link to its definition, and the site shows the definition when the
+  pointer rests on the label. The definitions are a new section of the page that lists the examples,
+  `The quantities of an example page`, which `report_examples.py` writes from its table `DEFINE`,
+  one paragraph for each label under the name of its card. A quantity of the record that no card
+  shows stops the generator, and so does a row with no definition. For `sase` the cards give 0.100
+  nm, 5.80 GeV, 3.00 kA uniform, emittances of 0.398 and 0.399 µm, beta functions of 8.51 and 17.4 m
+  at the entrance, twelve helical segments of 3.99 m and a window of 96 slices of 3 wavelengths. The
+  record gains four quantities of the pulse energy: its largest value and the position of that
+  value, its value at the end of the first element, and its e-folding length over the five records
+  of the gain length. `examples/measured.tsv` gains 956 rows in its 30 runs, and no value that it
+  held changes. The cards state each energy in both of its forms, the reference energy with its
+  Lorentz factor and the wavelength with its photon energy, as the printout does, and the field card
+  gives the half width of the grid. Each page ends with the printout of each of its runs, the header
+  and the result as the program writes them, less the version, the day, the machine, the estimate
+  and the progress. `example_record.py --printout` cuts it from the log of the run into
+  `docs/generated/examples/printout/<example>/<input>.txt`, which `run_examples.sh` writes beside
+  the record and the keystone diffs through the pages that show it. `report_examples.py` reads them
+  from there whatever directory `--out` names, or from `--printouts`, so that the pages the
+  validation suite writes into a directory of its own equal the committed ones.
+  `examples/README.md` states the Aramis line and its beam in a section of its own and gives a line and a beam for each example in
+  its table, the README of each example on that line names the line and the beam after its opening
+  paragraph, and the glossary defines the Aramis line, `gl-aramis`, as the Bmad translation of the
+  lattice of Genesis4's Benchmark1-SASE case. Eight pages link the entry at their first use of the
+  name. A README links a section of the index of the examples as `../README.md#<section>`, which
+  `report_examples.py` retargets to a label that it writes before each section of
+  `docs/generated/examples/examples.md`. The examples no longer presume a clone of the repository.
+  `report_examples.py --downloads <directory>` writes an archive of all the examples,
+  `lucifer-examples.zip`, and one for each example, which holds the files of its directory and every
+  lattice outside it that they name, so that an example runs from the unpacked archive.
+  `.github/workflows/lucifer-docs.yml` writes them into `docs/downloads` before it builds the site,
+  and they are not committed. Each example page opens with links to its archive and to the archive
+  of all, and each file that it shows has a link to the file itself. The page that lists the
+  examples opens with the link to the archive of all, and its section on the Aramis line shows the
+  figure of the line. The README of each example gives its command as `lucifer lucifer.toml`, as the
+  user guide does, where it gave `../../build-release/bin/lucifer lucifer.toml`, and
+  `examples/README.md` no longer opens its commands with `cd examples/<example>`.
 - 2026-11-25 Added: `lucifer.plot.growth`, the figure of the pulse energy of a run, and
   `lucifer.stats.gain_fit`. `growth` draws `field/total/pulse_energy` as a function of s on a
   logarithmic axis above the lattice layout, with the energy of the window where the two differ. It

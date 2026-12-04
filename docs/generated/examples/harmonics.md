@@ -8,14 +8,16 @@ tags: [how-to, record]
 
 ![harmonics](harmonics.svg)
 
-Everything on this page lives in and runs from `examples/harmonics/`.
+The files of this example, with every lattice that they name, are in {download}`harmonics.zip <../../downloads/harmonics.zip>`, and all the examples are in {download}`lucifer-examples.zip <../../downloads/lucifer-examples.zip>`. Either unpacks to the directory `lucifer-examples`, and the commands of this page run in `lucifer-examples/harmonics`, which in a clone of the repository is `examples/harmonics`. `lucifer` is the program ([the user guide](../../user-guide.md)).
 
 The example runs in one command, with Bmad only:
 
-    ../../build-release/bin/lucifer lucifer.toml
+    lucifer lucifer.toml
     python -m lucifer.plot harmonics.stats.h5
 
 This is a strongly seeded steady-state run on a planar segment carrying two radiation fields (`field.harmonics = [1, 3]`): the fundamental at 1 Angstrom and a third harmonic at 1/3 Angstrom. The harmonic starts dark and grows from the bunching the fundamental drives. That is nonlinear harmonic generation, at three times the fundamental's growth rate, since P3 rides |b3|^2 and b3 grows as b1^3.
+
+The segment is a planar undulator of 3.96 m with the period of 15 mm and the rms undulator parameter of 0.849 of the Aramis line ([`../aramis.bmad`](examples.md#ex-the-aramis-line)), and the line has no quadrupole. The beam has an energy of 5.80 GeV, normalized emittances of 0.4 µm and an rms relative energy spread of 8.8e-5, and the run is steady state: one slice with a current of 3.0 kA.
 
 The seed is 200 MW on 3.96 m of planar undulator at rms aw = 0.84853. Over the segment the fundamental gives up a small fraction of its seed power to the beam, and the third harmonic climbs from nothing through several decades. The measured quantities are in the table below. The exit power there is the fundamental's, and the harmonic's power along z is in the plot.
 
@@ -25,59 +27,303 @@ A helical undulator would give nothing here, since its coupling fc(h) vanishes f
 
 The run takes about a second.
 
+## The lattice and the beam
+
+:::{figure} harmonics-lattice.svg
+:label: fig-lattice-harmonics
+:alt: The beta functions of the beam in x and in y as functions of s over the 3.96 m of the line, above the layout of the lattice with 1 undulator segment.
+
+The beta functions of the beam of `lucifer.toml` as functions of $s$, above the layout of the lattice: each undulator segment is a red box at its rms undulator parameter $a_w$. The beta functions are those of the tracked beam, from its second moments at every record, and are not computed from the lattice. `python -m lucifer.plot lattice harmonics.stats.h5` draws the figure.
+:::
+
+The lattice and the beam of this run, from the statistics file, in the groups of the header that the program prints. The quantities of the beam are those at the entrance of the line. They are moments of the macroparticles that were loaded, so they differ from the values of the input file by the statistics of the load. A value marked \* was derived by the program and is not stated in the input file. A label links to its definition in [the list of the quantities](examples.md#ex-quantities), which the site also shows when the pointer rests on the label.
+
+:::::{grid} 1 1 2 2
+
+::::{card} lattice
+
+:::{list-table}
+
+* - [file](examples.md#q-lattice-file)
+  - [`examples/harmonics/harmonics.bmad`](#file-harmonics-harmonics-bmad)
+  -
+* - [length](examples.md#q-lattice-length)
+  - 3.96
+  - m
+* - [undulator](examples.md#q-lattice-undulator)
+  - planar
+  -
+* - [period](examples.md#q-lattice-period)
+  - 15.0
+  - mm
+* - [undulator parameter](examples.md#q-lattice-undulator-parameter)
+  - 0.8485
+  -
+* - [segments](examples.md#q-lattice-segments)
+  - 1 × 3.96
+  - m
+:::
+::::
+
+::::{card} window
+
+:::{list-table}
+
+* - [slices](examples.md#q-window-slices)
+  - 1, steady state
+  -
+* - [wavelengths / slice](examples.md#q-window-wavelengths-slice)
+  - 1
+  -
+* - [length](examples.md#q-window-length)
+  - 0.100
+  - nm
+:::
+::::
+
+::::{card} beam
+
+:::{list-table}
+
+* - [reference energy](examples.md#q-beam-reference-energy)
+  - 5.80
+  - GeV
+* - [Lorentz factor](examples.md#q-beam-lorentz-factor)
+  - 11358
+  -
+* - [current](examples.md#q-beam-current)
+  - 3.00
+  - kA
+* - [emittance x, y](examples.md#q-beam-emittance-x-y)
+  - 0.390, 0.402
+  - µm
+* - [momentum spread](examples.md#q-beam-momentum-spread)
+  - $8.8\times10^{-5}$
+  -
+* - [size x, y](examples.md#q-beam-size-x-y)
+  - 23.0, 23.1
+  - µm
+* - [beta x, y](examples.md#q-beam-beta-x-y)
+  - 15.4, 15.1
+  - m
+* - [alpha x, y](examples.md#q-beam-alpha-x-y)
+  - $-0.03$, $-0.01$
+  -
+* - [macroparticles / slice](examples.md#q-beam-macroparticles-slice)
+  - 8192
+  -
+* - [beamlet size](examples.md#q-beam-beamlet-size)
+  - 8 \*
+  -
+:::
+::::
+
+::::{card} field
+
+:::{list-table}
+
+* - [wavelength](examples.md#q-field-wavelength)
+  - 0.100
+  - nm
+* - [photon energy](examples.md#q-field-photon-energy)
+  - 12.4
+  - keV
+* - [grid points](examples.md#q-field-grid-points)
+  - 128
+  -
+* - [grid half width](examples.md#q-field-grid-half-width)
+  - 200
+  - µm
+* - [grid cell](examples.md#q-field-grid-cell)
+  - 3.15
+  - µm
+:::
+::::
+
+::::{card} derived
+
+:::{list-table}
+
+* - [FEL parameter](examples.md#q-derived-fel-parameter)
+  - $4.5\times10^{-4}$
+  -
+* - [gain length](examples.md#q-derived-gain-length)
+  - 1.53
+  - m
+:::
+::::
+
+:::::
+
 ## Measured on this run
 
-The runner wrote these from each run's stats file and log, and the keystone regenerates them. A float carries five significant digits.
+:::{figure} harmonics-growth.svg
+:label: fig-growth-harmonics
+:alt: The pulse energy on a logarithmic axis as a function of s over the 3.96 m tracked, above the layout of the lattice, with 61.6 pJ at the end of the first element and 66.7 pJ at its maximum, at 0.180 m and 61.6 pJ at the exit marked.
 
-| Quantity | `lucifer.toml` | Unit |
-|---|---|---|
-| exit power | 1.8464e+08 | W |
-| exit power per slice | 1.8464e+08 | W |
-| exit window energy | 6.1589e-11 | J |
-| exit pulse energy, the window's and the light slipped out of it | 6.1589e-11 | J |
-| peak power | 2.0000e+08 | W |
-| s of the peak power | 1.8000e-01 | m |
-| mode peak, power inside the split | 2.0000e+08 | W |
-| s of the mode peak | 0.0000e+00 | m |
-| exit power inside the split | 1.8340e+08 | W |
-| exit power outside the split | 1.2439e+06 | W |
-| outside over inside, the run's maximum | 1.5550e-06 |  |
-| outside over inside at the exit | 6.7825e-03 |  |
-| split angle | 2.7594e-06 | rad |
-| power at the first element end | 1.8464e+08 | W |
-| power per slice at the first element end | 1.8464e+08 | W |
-| initial bunching, mean |b| over slices | 3.9886e-17 |  |
-| exit bunching, mean |b| over slices | 1.1071e-01 |  |
-| exit bunching, the largest slice | 1.1071e-01 |  |
-| bunching, the maximum along the line of the mean |b| | 1.1071e-01 |  |
-| s of the bunching maximum | 3.9600e+00 | m |
-| bunching at the mode peak | 3.9886e-17 |  |
-| power of the largest slice at the bunching maximum | 1.8464e+08 | W |
-| exit power of the largest slice | 1.8464e+08 | W |
-| mean slice energy at the start | 5.8038e+09 | eV |
-| mean slice energy at the exit | 5.8038e+09 | eV |
-| mean slice energy, exit minus start | 5.0518e+03 | eV |
-| slice energy spread at the start | 5.0879e+05 | eV |
-| slice energy spread at the exit | 8.6474e+05 | eV |
-| span of the slice energies at the exit, head to tail | 0.0000e+00 | eV |
-| slices | 1 |  |
-| records | 89 |  |
-| slice spacing | 1.0000e-10 | m |
-| macroparticles per slice | 8192 |  |
-| grid points | 128 |  |
-| grid cell | 3.1496e-06 | m |
-| grid derived by setup | no |  |
-| FEL steps | 88 |  |
-| beamlet size | 8 |  |
-| beamlet size derived by setup | yes |  |
-| exit power, the harm3 component | 4.8069e+03 | W |
-| macroparticles per slice derived by setup | no |  |
+The pulse energy of `lucifer.toml` as a function of $s$ on a logarithmic axis, above the layout of the lattice, with the energy of the window where the two differ. The marks are values of the card `pulse energy`: 61.6 pJ at the end of the first element, 66.7 pJ at its maximum, at 0.180 m, 61.6 pJ at the exit. The dotted line stands at the largest mean bunching of the slices, at 3.96 m. `python -m lucifer.plot growth harmonics.stats.h5` draws the figure.
+:::
+
+What this run measured, from its statistics file. A value has the five significant digits of the record, `examples/measured.tsv`, which the keystone regenerates, and the unit of a row carries its SI prefix. A label links to its definition in [the list of the quantities](examples.md#ex-quantities), which the site also shows when the pointer rests on the label.
+
+:::::{grid} 1 1 2 2
+
+::::{card} pulse energy
+
+:::{list-table}
+
+* - [at the exit](examples.md#q-pulse-energy-at-the-exit)
+  - 61.589
+  - pJ
+* - [in the window, at the exit](examples.md#q-pulse-energy-in-the-window-at-the-exit)
+  - 61.589
+  - pJ
+* - [largest](examples.md#q-pulse-energy-largest)
+  - 66.713
+  - pJ
+* - [largest at s](examples.md#q-pulse-energy-largest-at-s)
+  - 0.18000
+  - m
+* - [after the first element](examples.md#q-pulse-energy-after-the-first-element)
+  - 61.589
+  - pJ
+:::
+::::
+
+::::{card} power
+
+:::{list-table}
+
+* - [at the exit](examples.md#q-power-at-the-exit)
+  - 184.64
+  - MW
+* - [at the exit / slice](examples.md#q-power-at-the-exit-slice)
+  - 184.64
+  - MW
+* - [largest slice at the exit](examples.md#q-power-largest-slice-at-the-exit)
+  - 184.64
+  - MW
+* - [largest](examples.md#q-power-largest)
+  - 200.00
+  - MW
+* - [largest at s](examples.md#q-power-largest-at-s)
+  - 0.18000
+  - m
+* - [after the first element](examples.md#q-power-after-the-first-element)
+  - 184.64
+  - MW
+* - [after the first element / slice](examples.md#q-power-after-the-first-element-slice)
+  - 184.64
+  - MW
+* - [at the exit, harm3](examples.md#q-power-at-the-exit-one-component)
+  - 4.8069
+  - kW
+:::
+::::
+
+::::{card} bunching
+
+:::{list-table}
+
+* - [at the start](examples.md#q-bunching-at-the-start)
+  - $3.9886\times10^{-17}$
+  -
+* - [at the exit](examples.md#q-bunching-at-the-exit)
+  - 0.11071
+  -
+* - [largest slice at the exit](examples.md#q-bunching-largest-slice-at-the-exit)
+  - 0.11071
+  -
+* - [largest](examples.md#q-bunching-largest)
+  - 0.11071
+  -
+* - [largest at s](examples.md#q-bunching-largest-at-s)
+  - 3.9600
+  - m
+* - [slice power there](examples.md#q-bunching-slice-power-there)
+  - 184.64
+  - MW
+:::
+::::
+
+::::{card} mode and wide angle
+
+:::{list-table}
+
+* - [split angle](examples.md#q-mode-and-wide-angle-split-angle)
+  - 2.7594
+  - µrad
+* - [mode peak](examples.md#q-mode-and-wide-angle-mode-peak)
+  - 200.00
+  - MW
+* - [mode peak at s](examples.md#q-mode-and-wide-angle-mode-peak-at-s)
+  - 0
+  - m
+* - [bunching at the mode peak](examples.md#q-mode-and-wide-angle-bunching-at-the-mode-peak)
+  - $3.9886\times10^{-17}$
+  -
+* - [exit power inside](examples.md#q-mode-and-wide-angle-exit-power-inside)
+  - 183.40
+  - MW
+* - [exit power outside](examples.md#q-mode-and-wide-angle-exit-power-outside)
+  - 1.2439
+  - MW
+* - [outside / inside, largest](examples.md#q-mode-and-wide-angle-outside-inside-largest)
+  - $1.5550\times10^{-6}$
+  -
+* - [outside / inside, exit](examples.md#q-mode-and-wide-angle-outside-inside-exit)
+  - 0.0067825
+  -
+:::
+::::
+
+::::{card} beam energy
+
+:::{list-table}
+
+* - [mean, start](examples.md#q-beam-energy-mean-start)
+  - 5.8038
+  - GeV
+* - [mean, exit](examples.md#q-beam-energy-mean-exit)
+  - 5.8038
+  - GeV
+* - [mean, exit minus start](examples.md#q-beam-energy-mean-exit-minus-start)
+  - 5.0518
+  - keV
+* - [slice spread, start](examples.md#q-beam-energy-slice-spread-start)
+  - 508.79
+  - keV
+* - [slice spread, exit](examples.md#q-beam-energy-slice-spread-exit)
+  - 864.74
+  - keV
+* - [span over slices, exit](examples.md#q-beam-energy-span-over-slices-exit)
+  - 0
+  - eV
+:::
+::::
+
+::::{card} run
+
+:::{list-table}
+
+* - [records](examples.md#q-run-records)
+  - 89
+  -
+* - [FEL steps](examples.md#q-run-fel-steps)
+  - 88
+  -
+:::
+::::
+
+:::::
 
 ## The input files
 
 The input file, its variants, and any lattice they name, as they are on disk.
 
 ### `lucifer.toml`
+
+{download}`lucifer.toml <../../../examples/harmonics/lucifer.toml>`
 
 ```toml
 lattice = "harmonics.bmad"
@@ -104,7 +350,10 @@ seed_waist_size = 30e-6
 harmonics = [1, 3]
 ```
 
+(file-harmonics-harmonics-bmad)=
 ### `harmonics.bmad`
+
+{download}`harmonics.bmad <../../../examples/harmonics/harmonics.bmad>`
 
 ```fortran
 ! Harmonic-lasing example lattice: one planar undulator segment at the Benchmark1-SASE
@@ -128,4 +377,62 @@ UNDP: wiggler, l = 3.96, l_period = 0.015, field_calc = planar_model, &
 SEGP: line = (UNDP)
 
 use, SEGP
+```
+
+## The printout
+
+The printout of `lucifer.toml`, the header with its settings and its derived quantities and the result, as the program writes it to the terminal. The version, the day, the machine, the estimate of the time and the progress of the run are left out, since they change from one run to the next. The runner writes it from the log of the run, and the keystone regenerates this page from it.
+
+```text
+  ╷     ╷  ╷  ╭───  ╷  ╭───  ╭───  ╭──╮   FEL tracking in Bmad
+  │     │  │  │     │  ├──   ├──   ├─┬╯
+  ╰───  ╰──╯  ╰───  ╵  ╵     ╰───  ╵ ╰─
+
+ ╭── files ────────────────────────────────────────────────────────────────────╮
+ │ input     lucifer.toml                                                      │
+ │ lattice   harmonics.bmad                                                    │
+ │ resolved  harmonics.resolved.toml                                           │
+ ├── lattice ───────────────────────────┬── window ────────────────────────────┤
+ │ length       3.96 m                  │ n_wavelength 1                     * │
+ │ elements     2                       │ n_slice      1                       │
+ │ FEL segments 1                       │                                      │
+ │ e_tot        5.804 GeV               │                                      │
+ ├── beam ──────────────────────────────┼── field ─────────────────────────────┤
+ │ n_particle   8192                    │ lambda0           100.0 pm           │
+ │ bunch_charge 1.001 fC                │ grid_n_pts        128                │
+ │ sig_z        0 m                     │ grid_half_width   200.0 µm           │
+ │ sig_pz       8.804506566858e-5       │ seed_power        200.0 MW           │
+ │ a_norm_emit  400.0 nm rad            │ seed_waist_size   30.0 µm            │
+ │ b_norm_emit  400.0 nm rad            │ harmonics         1, 3               │
+ │ load_mode    sample                  ├── noise ─────────────────────────────┤
+ │ beamlet_size 8                     * │ quiet_start       true               │
+ │                                      │ shot_noise        false              │
+ │                                      │ shot_noise_method weight             │
+ ├── run ───────────────────────────────┼── bmad ──────────────────────────────┤
+ │ out_root      harmonics              │ radiation_damping_on    false        │
+ │ source_filter false                  │ csr_and_space_charge_on false        │
+ │ ran_seed      12345                  │ sr_wakes_on             true         │
+ │ migrate       false                  │                                      │
+ ├── derived ───────────────────────────┼──────────────────────────────────────┤
+ │ photon energy     12.40 keV          │ gamma0                      11357.82 │
+ │ rho (1D)          4.50e-4            │ gain length (1D)            1.530 m  │
+ │ peak current      3.000 kA           │ cooperation length          17.67 nm │
+ │ beam size         22.98 µm           │ 4 pi emittance / lambda0    4.43     │
+ │ grid cell         3.150 µm           │ beam size / grid cell       7.3      │
+ │ electrons / slice 6246               │ grid half width / beam size 8.7      │
+ │ macroparticles    8192               │ electrons / beamlet         6.1      │
+ │ beamlets / slice  1024               │ gain length / step          34.0     │
+ ├── work ──────────────────────────────┴──────────────────────────────────────┤
+ │ threads 12      FEL steps 88      particle-steps 7.21e5                     │
+ ╰─────────────────────────────────────────────────────────────────────────────╯
+   * derived     ~ command line     (blank) input file or default
+ ! a harmonic is carried with shot_noise = false
+
+ ╭── result ────────────────────────────┬──────────────────────────────────────╮
+ │ exit power       184.639 MW          │ exit pulse energy 61.589 pJ          │
+ │ exit bunching    0.1107              │ window energy     61.589 pJ          │
+ │ tracked to       3.960 m             │ element ends      1                  │
+ │ split angle      2.759 µrad          │ mode peak at      .000 m             │
+ │ outside / inside 1.56e-6 (peak)      │ outside / inside  6.78e-3 (exit)     │
+ ╰─────────────────────────────────────────────────────────────────────────────╯
 ```

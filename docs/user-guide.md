@@ -111,10 +111,10 @@ The file vocabulary of a run has four extensions:
 
 What each written file holds is the output section below, and what to do with it is [`reading-output.md`](reading-output.md).
 
-The examples are the fastest way in. Each is a directory of real input files, a README with the numbers measured on it, and nothing else to fetch:
+The examples are the fastest way in. Each is a directory of real input files with a README, and nothing else to fetch. They are the directory `examples` of the repository. For a reader without a clone, {download}`lucifer-examples.zip <downloads/lucifer-examples.zip>` holds them as the directory `lucifer-examples`, and [the page of each example](generated/examples/examples.md) offers its own files:
 
 ```
-cd examples/steady_state && lucifer lucifer.toml
+cd lucifer-examples/steady_state && lucifer lucifer.toml
 ```
 
 The one that needs Genesis4, and the only one with a runner, is the three-way saturation comparison:
