@@ -1219,6 +1219,26 @@ holds what the program worked out before tracking, ``run`` what the run produced
 ``timing`` the wall clock, which are the numbers the program's printout shows.
 ```
 
+(pyapi-lucifer-stats-gain-fit)=
+### `gain_fit`
+
+*Function* `gain_fit(s, y)`
+
+```
+The steepest exponential growth of a curve ``y`` along ``s``: ``(length, index)``,
+where ``length`` is the shortest e-folding length of ``y`` over any five consecutive
+points that are finite and positive, and ``index`` holds the indices in ``s`` of those
+five. Returns None where the curve does not grow or where the length exceeds the span
+of ``s``, which is no exponential regime, as on a detuned line.
+
+The five points are consecutive among the points that are finite and positive, so a
+curve that is recorded at some records alone is fitted over the records that have it.
+A window of fixed fractions of the power would lie in the lethargy of one line and
+beyond the saturation of another, and the steepest growth is the exponential regime
+wherever the line has one. The examples' record takes its gain lengths by this rule,
+and lucifer.plot.growth() draws the fit.
+```
+
 (pyapi-lucifer-beam)=
 ## `lucifer.beam`
 
@@ -1610,13 +1630,17 @@ names the run's and the reference's dumps, or holds them read.
 ```
 Plots of a stats file against s, with the lattice layout under them.
 
-    from lucifer.plot import plot, summary, compare
+    from lucifer.plot import plot, summary, lattice, growth, compare
     plot("run.stats.h5", y="field/total/power", yscale="log")
     plot("run.stats.h5", y=["beam_size_x", "beam_size_y"], y2="beam/slice/bunching")
     summary("run.stats.h5")
+    lattice("run.stats.h5")
+    growth("run.stats.h5")
     compare("run.stats.h5", "Aramis.out.h5")
 
     python -m lucifer.plot run.stats.h5 -o run.svg
+    python -m lucifer.plot lattice run.stats.h5 -o run-lattice.svg
+    python -m lucifer.plot growth run.stats.h5 -o run-growth.svg
     python -m lucifer.plot compare run.stats.h5 Aramis.out.h5 -o run-vs-genesis.svg
 
 The file describes itself, so a plot needs no table of names: each dataset carries its
@@ -1644,8 +1668,22 @@ inside a matrix, each with its formula:
   norm_emit_x, norm_emit_y      the projected normalized emittance per slice with the
                                 dispersion removed, Bmad's projected_twiss_calc, from
                                 beam/slice/sigma, beam/slice/centroid and run/p0c
+  beta_x, beta_y                the beta function of the beam per slice, the second
+                                moment of x with the dispersion removed over the
+                                geometric emittance, from the same three datasets
   energy_change                 beam/slice/energy less its value at the first record
   field_emit_x, field_emit_y    field/x/emit_x and emit_y where field/x/angle_moments_valid
+
+lattice() is the figure of the line of a run: the beta functions of the beam in x and in
+y as functions of s, over the lattice layout. The beta functions are those of the tracked
+beam, from its second moments at every record, and are not computed from the lattice.
+
+growth() is the figure of the pulse energy of a run: the energy of the whole pulse as a
+function of s on a logarithmic axis, with the energy of the window where the two differ,
+over the lattice layout. Its values at the end of the first element, at its maximum and
+at the exit are marked and written beside their points, and a broken line is its
+exponential fit over the five records of the gain length that lucifer.stats.gain_fit
+finds in the power inside the split angle.
 
 compare() draws a run over a reference run, Genesis4's or another Lucifer run, with the
 difference beneath each curve, from the curves lucifer.compare reads: the power on a
@@ -1701,6 +1739,51 @@ the file has it, bunching, the energy change and spread, the rms beam and field
 sizes, the beam's normalized and the field's emittances, a panel per polarization
 when the run carries two, a panel per harmonic when it carries harmonics, and the
 layout under them all. ``tex`` is plot()'s. Returns the figure with ``return_figure``.
+```
+
+(pyapi-lucifer-plot-lattice)=
+### `lattice`
+
+*Function* `lattice(stats, return_figure=False, tex=True)`
+
+```
+The figure of the line of a run: the beta functions of the beam in x and in y as
+functions of s, over the lattice layout that layout() draws, each FEL element as a box
+at its a_w and each quadrupole as a box at its k_1.
+
+The beta functions are those of the tracked beam and are not computed from the
+lattice. At each record the second moments of the slices about their centroids are
+averaged over the slices by their current, the dispersion is removed, and the beta
+function of a plane is the second moment of its coordinate over its geometric
+emittance. For a beam that is matched to the line they are the matched functions of
+the line. ``stats`` is a Stats or a path and ``tex`` is plot()'s. Returns the figure
+with ``return_figure``.
+```
+
+(pyapi-lucifer-plot-growth)=
+### `growth`
+
+*Function* `growth(stats, return_figure=False, tex=True)`
+
+```
+The figure of the pulse energy of a run: the energy of the whole pulse,
+field/total/pulse_energy, as a function of s on a logarithmic axis, over the lattice
+layout. The energy of the field in the window is drawn with it where the two differ,
+which is where light has slipped out of the window.
+
+Three values of the pulse energy are marked, each with its number beside it: at the
+end of the first element, at its maximum where that is not the exit, and at the exit.
+A broken line is the exponential fit of the pulse energy over the five records of the
+gain length, the steepest growth of the power inside the split angle that
+lucifer.stats.gain_fit finds, and its e-folding length is written beside it. The
+two lengths agree where the window holds the slippage and the power is in the mode.
+The e-folding length is the longer where light leaves the window, since the light that
+has left is no longer amplified, and it differs from the gain length where the
+wide-angle emission is a large part of the pulse energy. A dotted line stands at the
+record of the largest mean bunching of the slices. A run with no exponential regime
+has no broken line, and a run whose pulse energy is zero at every record has the axes
+and the layout with no curve. ``stats`` is a Stats or a path and ``tex`` is plot()'s.
+Returns the figure with ``return_figure``.
 ```
 
 (pyapi-lucifer-plot-compare)=
@@ -1787,6 +1870,10 @@ file does have.
 ```
 python -m lucifer.plot <stats.h5> [-o out.png] [--dpi N] [--show]: write the
 summary figure of a run, by default to <out_root>.png in the current directory.
+python -m lucifer.plot lattice <stats.h5> [-o out.png]: write lattice()'s figure of
+the line, by default to <out_root>-lattice.png.
+python -m lucifer.plot growth <stats.h5> [-o out.png]: write growth()'s figure of the
+pulse energy, by default to <out_root>-growth.png.
 python -m lucifer.plot compare <stats.h5> <reference> [--fields <run.wf.h5>
 <reference field>] [-o out.png]: write compare()'s figure of the run over the
 reference, by default to <out_root>-compare.png.
