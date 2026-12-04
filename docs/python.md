@@ -243,6 +243,44 @@ The same figure from the command line, by default to `<out_root>.png` in the cur
 python -m lucifer.plot run.stats.h5 -o run.svg
 ```
 
+`lucifer.plot.lattice` is the figure of the line of a run: the beta functions of the beam in $x$ and in $y$ as functions of $s$, above the lattice layout. The beta functions are those of the tracked beam and are not computed from the lattice. At each record the second moments of the slices about their centroids are averaged over the slices by their current, the dispersion is removed, and the beta function of a plane is the second moment of its coordinate divided by its geometric emittance. For a beam that is matched to the line they are the matched functions of the line. The same quantities for each slice are the derived curves `beta_x` and `beta_y` of `plot`.
+
+% example: lattice
+```python
+from lucifer.plot import lattice
+
+lattice("sase.stats.h5")
+```
+
+![the beta functions of the SASE example in x and in y, alternating between 8 m and 18 m along 57 m, above the layout of twelve undulator segments and twelve quadrupoles](generated/python/lattice.svg)
+
+On the example `sase` the two functions alternate between 8.1 m and 18.2 m with the period of the FODO cell, 9.5 m. In the layout each undulator segment is a box at its rms undulator parameter $a_w$, and each quadrupole a box at its strength $k_1$. The section `The lattice and the beam` of each example page shows this figure for its own run.
+
+From the command line, by default to `<out_root>-lattice.png`:
+
+```
+python -m lucifer.plot lattice run.stats.h5 -o run-lattice.svg
+```
+
+`lucifer.plot.growth` is the figure of the pulse energy of a run: the energy of the whole pulse, `field/total/pulse_energy`, as a function of $s$ on a logarithmic axis, above the lattice layout. The energy of the field in the window is drawn with it where the two differ, which is where light has slipped out of the window. The values of the pulse energy at the end of the first element, at its maximum where that is not the exit, and at the exit are marked and written beside their points. A broken line is the exponential fit of the pulse energy over the five records of the gain length, the steepest growth of the power inside the split angle, which `lucifer.stats.gain_fit` finds, and its e-folding length is written beside it. A dotted line stands at the record of the largest mean bunching of the slices.
+
+% example: growth
+```python
+from lucifer.plot import growth
+
+growth("sase.stats.h5")
+```
+
+![the pulse energy of the SASE example on a logarithmic axis, rising from 0.1 pJ to 1.54 nJ along 57 m, with the energy of the window below it in a sawtooth, a mark of 9.42 pJ at the end of the first undulator and a broken line of e-folding length 15.2 m near 30 m](generated/python/growth.svg)
+
+On the example `sase` the pulse energy is 9.42 pJ at the end of the first undulator and 1.54 nJ at the exit, and its e-folding length over the records of the gain length is 15.2 m, where the gain length of the mode is 4.36 m. The window of that example is shorter than the slippage, so that most of the light leaves the window and is no longer amplified. The two lengths agree where the window holds the slippage and the power is in the mode, and they differ where the wide-angle emission is a large part of the pulse energy. The section `Measured on this run` of each example page shows this figure for its own run.
+
+From the command line, by default to `<out_root>-growth.png`:
+
+```
+python -m lucifer.plot growth run.stats.h5 -o run-growth.svg
+```
+
 `lucifer.plot.save(fig, path, dpi=150)` writes a figure in the format the path's suffix names, as the command line does. An SVG keeps the text, the axes and the bold curves as vectors and draws the thin per-slice lines as one image at `dpi`, and the same figure gives the same bytes on every run. The figures on this page and on the example pages are written this way.
 
 (python-compare)=

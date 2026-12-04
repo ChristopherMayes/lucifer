@@ -1,12 +1,16 @@
 """Plots of a stats file against s, with the lattice layout under them.
 
-    from lucifer.plot import plot, summary, compare
+    from lucifer.plot import plot, summary, lattice, growth, compare
     plot("run.stats.h5", y="field/total/power", yscale="log")
     plot("run.stats.h5", y=["beam_size_x", "beam_size_y"], y2="beam/slice/bunching")
     summary("run.stats.h5")
+    lattice("run.stats.h5")
+    growth("run.stats.h5")
     compare("run.stats.h5", "Aramis.out.h5")
 
     python -m lucifer.plot run.stats.h5 -o run.svg
+    python -m lucifer.plot lattice run.stats.h5 -o run-lattice.svg
+    python -m lucifer.plot growth run.stats.h5 -o run-growth.svg
     python -m lucifer.plot compare run.stats.h5 Aramis.out.h5 -o run-vs-genesis.svg
 
 The file describes itself, so a plot needs no table of names: each dataset carries its
@@ -34,8 +38,22 @@ inside a matrix, each with its formula:
   norm_emit_x, norm_emit_y      the projected normalized emittance per slice with the
                                 dispersion removed, Bmad's projected_twiss_calc, from
                                 beam/slice/sigma, beam/slice/centroid and run/p0c
+  beta_x, beta_y                the beta function of the beam per slice, the second
+                                moment of x with the dispersion removed over the
+                                geometric emittance, from the same three datasets
   energy_change                 beam/slice/energy less its value at the first record
   field_emit_x, field_emit_y    field/x/emit_x and emit_y where field/x/angle_moments_valid
+
+lattice() is the figure of the line of a run: the beta functions of the beam in x and in
+y as functions of s, over the lattice layout. The beta functions are those of the tracked
+beam, from its second moments at every record, and are not computed from the lattice.
+
+growth() is the figure of the pulse energy of a run: the energy of the whole pulse as a
+function of s on a logarithmic axis, with the energy of the window where the two differ,
+over the lattice layout. Its values at the end of the first element, at its maximum and
+at the exit are marked and written beside their points, and a broken line is its
+exponential fit over the five records of the gain length that lucifer.stats.gain_fit
+finds in the power inside the split angle.
 
 compare() draws a run over a reference run, Genesis4's or another Lucifer run, with the
 difference beneath each curve, from the curves lucifer.compare reads: the power on a
@@ -65,7 +83,7 @@ import warnings
 
 import numpy as np
 
-__all__ = ["plot", "summary", "compare", "layout", "save", "PlotError", "main"]
+__all__ = ["plot", "summary", "lattice", "growth", "compare", "layout", "save", "PlotError", "main"]
 
 M_ELECTRON = 0.51099895069e6   # Bmad's m_electron [eV]
 
@@ -117,7 +135,9 @@ def _sigma_size(st, path, i):
     return np.sqrt(np.maximum(0.0, sig[:, :, i, i]))
 
 
-def _norm_emit(st, i):
+def _betatron_moments(st, i):
+    """The second moment of coordinate i of each slice and the geometric emittance of its
+    plane, with the dispersion removed, as Bmad's projected_twiss_calc removes it."""
     s = st["beam/slice/sigma"]
     s66 = s[:, :, 5, 5]
     j = i + 1
@@ -125,8 +145,37 @@ def _norm_emit(st, i):
         x2 = s[:, :, i, i] - np.where(s66 > 0, s[:, :, i, 5] ** 2 / s66, 0)
         xp = s[:, :, i, j] - np.where(s66 > 0, s[:, :, i, 5] * s[:, :, j, 5] / s66, 0)
         p2 = s[:, :, j, j] - np.where(s66 > 0, s[:, :, j, 5] ** 2 / s66, 0)
-    emit = np.sqrt(np.maximum(0.0, x2 * p2 - xp ** 2))
+    return x2, np.sqrt(np.maximum(0.0, x2 * p2 - xp ** 2))
+
+
+def _norm_emit(st, i):
+    x2, emit = _betatron_moments(st, i)
     return float(st.run["p0c"]) * (1.0 + st["beam/slice/centroid"][:, :, 5]) / M_ELECTRON * emit
+
+
+def _beta(st, i):
+    x2, emit = _betatron_moments(st, i)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return np.where(emit > 0, x2 / emit, np.nan)
+
+
+def _window_beta(st, i):
+    """The beta function of the beam at each record, in the plane of coordinate i: the
+    second moments of the slices about their centroids, averaged over the slices by their
+    current, with the dispersion removed, and the second moment of the coordinate over
+    the geometric emittance of those averages."""
+    s = np.asarray(st["beam/slice/sigma"], dtype=float)
+    w = np.asarray(st["beam/slice/current"], dtype=float)
+    w = np.where(np.isfinite(w) & (w > 0), w, 0.0)
+    norm = w.sum(axis=1)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        m = np.einsum("rs,rsij->rij", w, np.nan_to_num(s)) / norm[:, None, None]
+        j, m66 = i + 1, m[:, 5, 5]
+        x2 = m[:, i, i] - np.where(m66 > 0, m[:, i, 5] ** 2 / m66, 0)
+        xp = m[:, i, j] - np.where(m66 > 0, m[:, i, 5] * m[:, j, 5] / m66, 0)
+        p2 = m[:, j, j] - np.where(m66 > 0, m[:, j, 5] ** 2 / m66, 0)
+        emit = np.sqrt(np.maximum(0.0, x2 * p2 - xp ** 2))
+        return np.where((norm > 0) & (emit > 0), x2 / emit, np.nan)
 
 
 def _field_emit(st, plane):
@@ -148,6 +197,8 @@ DERIVED = {
     "field_size_y": ("rms field size", "y", "m", lambda st: _sigma_size(st, "field/x/sigma", 2)),
     "norm_emit_x": ("normalized emittance", "x", "m rad", lambda st: _norm_emit(st, 0)),
     "norm_emit_y": ("normalized emittance", "y", "m rad", lambda st: _norm_emit(st, 2)),
+    "beta_x": ("beta function", "x", "m", lambda st: _beta(st, 0)),
+    "beta_y": ("beta function", "y", "m", lambda st: _beta(st, 2)),
     "energy_change": ("energy change", None, "eV", _energy_change),
     "field_emit_x": ("field emittance", "x", "m rad", lambda st: _field_emit(st, "x")),
     "field_emit_y": ("field emittance", "y", "m rad", lambda st: _field_emit(st, "y")),
@@ -171,6 +222,7 @@ SYMBOL = {
     "field_size_x": r"\sigma_{x,\mathrm{field}}", "field_size_y": r"\sigma_{y,\mathrm{field}}",
     "field_emit_x": r"\epsilon_{x,\mathrm{field}}", "field_emit_y": r"\epsilon_{y,\mathrm{field}}",
     "energy_change": r"\Delta\langle E\rangle",
+    "beta_x": r"\beta_x", "beta_y": r"\beta_y",
 }
 # The Twiss quantities of beam/bunch and beam/slice_twiss, by their beamphysics names.
 TWISS = {"norm_emit": "norm_emit_{c}", "emit": "twiss_emit_{c}", "beta": "twiss_beta_{c}",
@@ -547,6 +599,167 @@ def summary(stats, return_figure=False, tex=True):
     return fig if return_figure else None
 
 
+def lattice(stats, return_figure=False, tex=True):
+    """The figure of the line of a run: the beta functions of the beam in x and in y as
+    functions of s, over the lattice layout that layout() draws, each FEL element as a box
+    at its a_w and each quadrupole as a box at its k_1.
+
+    The beta functions are those of the tracked beam and are not computed from the
+    lattice. At each record the second moments of the slices about their centroids are
+    averaged over the slices by their current, the dispersion is removed, and the beta
+    function of a plane is the second moment of its coordinate over its geometric
+    emittance. For a beam that is matched to the line they are the matched functions of
+    the line. ``stats`` is a Stats or a path and ``tex`` is plot()'s. Returns the figure
+    with ``return_figure``."""
+    import matplotlib.pyplot as plt
+    st, close = _open(stats)
+    try:
+        with _style():
+            fig = _lattice(plt, st, tex)
+    finally:
+        if close:
+            st.close()
+    return fig if return_figure else None
+
+
+def _lattice(plt, st, tex):
+    fig, (ax, lax) = plt.subplots(2, 1, sharex=True, figsize=(8, 3.6), layout="constrained",
+                                  gridspec_kw=dict(height_ratios=(5, 2)))
+    s = np.asarray(st.s, dtype=float)
+    ser = [_Series(f"beta_{c}", "beta function", c, "m", s, _window_beta(st, i)[:, None], "mean", False)
+           for c, i in (("x", 0), ("y", 2))]
+    xfactor, xprefix = _scale("m", [s])
+    label, _, _ = _draw(ax, ser, 0, xfactor, "linear", True, named=True, tex=tex)
+    ax.set_ylabel(label)
+    ax.set_ylim(bottom=0)
+    ax.legend(frameon=False)
+    # s covers the whole line, as in plot() with the layout drawn.
+    lo = min(float(np.min(st["lattice/s_start"])), float(np.min(s)))
+    hi = max(float(np.max(st["lattice/s_end"])), float(np.max(s)))
+    pad = 0.02 * (hi - lo)
+    ax.set_xlim((lo - pad) / xfactor, (hi + pad) / xfactor)
+    layout(st, lax, xfactor=xfactor, xlabel=False)
+    lax.set_xlabel(f"$s$ ({xprefix}m)" if tex else f"s ({xprefix}m)")
+    ax.tick_params(labelbottom=False)
+    return fig
+
+
+def growth(stats, return_figure=False, tex=True):
+    """The figure of the pulse energy of a run: the energy of the whole pulse,
+    field/total/pulse_energy, as a function of s on a logarithmic axis, over the lattice
+    layout. The energy of the field in the window is drawn with it where the two differ,
+    which is where light has slipped out of the window.
+
+    Three values of the pulse energy are marked, each with its number beside it: at the
+    end of the first element, at its maximum where that is not the exit, and at the exit.
+    A broken line is the exponential fit of the pulse energy over the five records of the
+    gain length, the steepest growth of the power inside the split angle that
+    lucifer.stats.gain_fit finds, and its e-folding length is written beside it. The
+    two lengths agree where the window holds the slippage and the power is in the mode.
+    The e-folding length is the longer where light leaves the window, since the light that
+    has left is no longer amplified, and it differs from the gain length where the
+    wide-angle emission is a large part of the pulse energy. A dotted line stands at the
+    record of the largest mean bunching of the slices. A run with no exponential regime
+    has no broken line, and a run whose pulse energy is zero at every record has the axes
+    and the layout with no curve. ``stats`` is a Stats or a path and ``tex`` is plot()'s.
+    Returns the figure with ``return_figure``."""
+    import matplotlib.pyplot as plt
+    st, close = _open(stats)
+    try:
+        with _style():
+            fig = _growth(plt, st, tex)
+    finally:
+        if close:
+            st.close()
+    return fig if return_figure else None
+
+
+def _si(value, unit):
+    """A value at three significant digits with the SI prefix of its unit, and in the unit
+    without a prefix where the value is under the smallest prefix, 1e-24."""
+    from beamphysics.units import nice_scale_prefix
+    factor, prefix = nice_scale_prefix(abs(float(value))) if abs(value) >= 1e-24 else (1.0, "")
+    return f"{value / factor:.3g} {prefix}{unit}"
+
+
+def _growth(plt, st, tex):
+    from .stats import gain_fit
+    fig, (ax, lax) = plt.subplots(2, 1, sharex=True, figsize=(8, 4.2), layout="constrained",
+                                  gridspec_kw=dict(height_ratios=(5, 1.4)))
+    s = np.asarray(st.s, dtype=float)
+    pulse = np.asarray(st["field/total/pulse_energy"], dtype=float)
+    window = np.asarray(st["field/total/energy"], dtype=float)
+    window = window.sum(axis=1) if window.ndim == 2 else window
+    live = np.isfinite(pulse) & (pulse > 0)
+    xfactor, xprefix = _scale("m", [s])
+    if not live.any():
+        # A run that radiates nothing: the axes and the layout, and no curve.
+        ax.set_yscale("log")
+        ax.set_ylabel("$E$ (J)" if tex else "energy (J)")
+        ax.text(0.5, 0.5, "the pulse energy is zero at every record", transform=ax.transAxes, ha="center",
+                va="center", fontsize=9, color=INK2)
+        ax.set_xlim(float(np.min(st["lattice/s_start"])) / xfactor, float(np.max(st["lattice/s_end"])) / xfactor)
+        layout(st, lax, xfactor=xfactor, xlabel=False)
+        lax.set_xlabel(f"$s$ ({xprefix}m)" if tex else f"s ({xprefix}m)")
+        ax.tick_params(labelbottom=False)
+        return fig
+    factor, prefix = _scale("J", [pulse[live]])
+    x = s / xfactor
+    name = (r"$E_\mathrm{pulse}$", r"$E_\mathrm{window}$") if tex else ("pulse energy", "window energy")
+    ax.semilogy(x[live], pulse[live] / factor, color=COLORS[0], lw=1.8, label=name[0], zorder=3)
+    apart = np.isfinite(window) & (window > 0) & live
+    if apart.any() and float(np.max(np.abs(window[apart] / pulse[apart] - 1.0))) > 1e-6:
+        ax.semilogy(x[apart], window[apart] / factor, color=COLORS[1], lw=1.1, label=name[1], zorder=2)
+
+    def mark(i, ha, dy):
+        ax.plot([x[i]], [pulse[i] / factor], "o", ms=5, color=COLORS[0], mec="white", mew=0.8, zorder=5)
+        ax.annotate(_si(pulse[i], "J"), (x[i], pulse[i] / factor), xytext=(-7 if ha == "right" else 7, dy),
+                    textcoords="offset points", ha=ha, va="center", fontsize=8, color=INK, zorder=6)
+
+    # The first element end is the record's own, marked where the pulse has energy there.
+    ends = np.nonzero(np.asarray(st.at_end, dtype=bool) & (s > 0))[0]
+    if ends.size and live[ends[0]]:
+        mark(int(ends[0]), "right", 10)
+    last = int(np.nonzero(live)[0][-1])
+    top = int(np.nonzero(pulse >= np.nanmax(pulse) * (1 - 1e-12))[0][0])
+    if pulse[top] > pulse[last] * (1 + 1e-6):
+        mark(top, "right", 9)
+    mark(last, "right", -13)
+
+    # The exponential fit of the pulse energy over the five records of the gain length.
+    inside = np.asarray(st["field/total/power_inside_angle"], dtype=float)
+    inside = inside if inside.ndim == 2 else inside[:, None]
+    have = np.isfinite(inside)
+    mode = np.where(have.any(axis=1), np.nansum(np.where(have, inside, 0.0), axis=1), np.nan)
+    fit = gain_fit(s, mode)
+    if fit is not None and np.all(pulse[fit[1]] > 0):
+        slope, offset = np.polyfit(s[fit[1]], np.log(pulse[fit[1]]), 1)
+        if slope > 0:
+            a, b = s[fit[1][0]], s[fit[1][-1]]
+            span = np.array([a - 0.35 * (b - a), b + 0.35 * (b - a)])
+            ax.semilogy(span / xfactor, np.exp(offset + slope * span) / factor, color=INK, lw=1.0, ls=(0, (4, 2)), zorder=4)
+            ax.annotate(f"e-folding length {1.0 / slope:.3g} m",
+                        (span[1] / xfactor, float(np.exp(offset + slope * span[1])) / factor), xytext=(6, -3),
+                        textcoords="offset points", ha="left", va="top", fontsize=8, color=INK)
+    b = np.asarray(st["beam/slice/bunching"])
+    bunching = np.nanmean(np.abs(b), axis=1) if b.ndim == 2 else np.abs(b)
+    if np.isfinite(bunching).any():
+        ax.axvline(x[int(np.nanargmax(bunching))], color=INK2, lw=0.8, ls=":", zorder=1)
+
+    ax.set_ylabel(f"$E$ ({prefix}J)" if tex else f"energy ({prefix}J)")
+    # Room above the curve for the number of a mark at its maximum.
+    ax.set_ylim(top=ax.get_ylim()[1] * 2.5)
+    ax.legend(frameon=False, loc="lower right")
+    lo = min(float(np.min(st["lattice/s_start"])), float(np.min(s)))
+    hi = max(float(np.max(st["lattice/s_end"])), float(np.max(s)))
+    pad = 0.02 * (hi - lo)
+    ax.set_xlim((lo - pad) / xfactor, (hi + pad) / xfactor)
+    layout(st, lax, xfactor=xfactor, xlabel=False)
+    lax.set_xlabel(f"$s$ ({xprefix}m)" if tex else f"s ({xprefix}m)")
+    ax.tick_params(labelbottom=False)
+    return fig
+
+
 def _summary(plt, st, tex):
     two_pol = "y" in st.components
     harm = st.harmonics
@@ -894,6 +1107,10 @@ def _freeze_layout(fig):
 def main(argv=None) -> int:
     """python -m lucifer.plot <stats.h5> [-o out.png] [--dpi N] [--show]: write the
     summary figure of a run, by default to <out_root>.png in the current directory.
+    python -m lucifer.plot lattice <stats.h5> [-o out.png]: write lattice()'s figure of
+    the line, by default to <out_root>-lattice.png.
+    python -m lucifer.plot growth <stats.h5> [-o out.png]: write growth()'s figure of the
+    pulse energy, by default to <out_root>-growth.png.
     python -m lucifer.plot compare <stats.h5> <reference> [--fields <run.wf.h5>
     <reference field>] [-o out.png]: write compare()'s figure of the run over the
     reference, by default to <out_root>-compare.png."""
@@ -917,6 +1134,21 @@ def main(argv=None) -> int:
             matplotlib.use("Agg")
         out = args.output or pathlib.Path(args.stats).name.removesuffix(".stats.h5") + "-compare.png"
         fig = compare(args.stats, args.reference, fields=args.fields, labels=args.labels, return_figure=True)
+    elif argv and argv[0] in ("lattice", "growth"):
+        which = argv[0]
+        about = {"lattice": "the figure of the line of a run: the beta functions of the beam over the lattice layout",
+                 "growth": "the figure of the pulse energy of a run along the line, with its measured values marked"}
+        ap = argparse.ArgumentParser(prog=f"python -m lucifer.plot {which}", description="write " + about[which])
+        ap.add_argument("stats", help="the run, <out_root>.stats.h5")
+        ap.add_argument("-o", "--output", help=f"the image to write (default: <out_root>-{which}.png)")
+        ap.add_argument("--dpi", type=int, default=150, help="the resolution of a raster image (default: 150)")
+        ap.add_argument("--show", action="store_true", help="also open a window")
+        args = ap.parse_args(argv[1:])
+        import matplotlib
+        if not args.show:
+            matplotlib.use("Agg")
+        out = args.output or pathlib.Path(args.stats).name.removesuffix(".stats.h5") + f"-{which}.png"
+        fig = (lattice if which == "lattice" else growth)(args.stats, return_figure=True)
     else:
         ap = argparse.ArgumentParser(prog="python -m lucifer.plot", description=main.__doc__.split(":")[1].strip())
         ap.add_argument("stats", help="a stats file, <out_root>.stats.h5")

@@ -169,17 +169,9 @@ def gain_length(s, p_in):
     that have the split, which is the exponential regime wherever the line has one. A
     window of fixed power fractions would land in the lethargy of one line and past the
     saturation of another."""
-    ok = np.isfinite(p_in) & (p_in > 0)
-    ss, pp = s[ok], np.log(p_in[ok])
-    best = 0.0
-    for i in range(len(ss) - 4):
-        if ss[i + 4] > ss[i]:
-            slope = np.polyfit(ss[i:i + 5], pp[i:i + 5], 1)[0]
-            best = max(best, slope)
-    # A length past the line's own is no exponential regime, as on a detuned line.
-    if best <= 0 or 1.0 / best > float(ss[-1] - ss[0]):
-        return None
-    return 1.0 / best
+    from lucifer.stats import gain_fit    # the record alone needs the package
+    fit = gain_fit(s, p_in)
+    return None if fit is None else fit[0]
 
 
 def rows_for(input_file: pathlib.Path, log: pathlib.Path):

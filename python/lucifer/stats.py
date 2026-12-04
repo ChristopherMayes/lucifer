@@ -39,7 +39,7 @@ import pathlib
 import h5py
 import numpy as np
 
-__all__ = ["read_stats", "Stats", "same_data", "scalars"]
+__all__ = ["read_stats", "Stats", "same_data", "scalars", "gain_fit"]
 
 # The format versions this reader understands. No older ones: see the module docstring.
 # 1.0 is bmad-stats with the FEL extension, which replaced lucifer-stats 2.x.
@@ -289,6 +289,34 @@ class Stats:
         """Every dataset with its unit, label, description and axes, in file order."""
         return [(name, self.units[name], self.long_name[name], self.axes[name],
                  self.description[name]) for name in self.units]
+
+
+def gain_fit(s, y):
+    """The steepest exponential growth of a curve ``y`` along ``s``: ``(length, index)``,
+    where ``length`` is the shortest e-folding length of ``y`` over any five consecutive
+    points that are finite and positive, and ``index`` holds the indices in ``s`` of those
+    five. Returns None where the curve does not grow or where the length exceeds the span
+    of ``s``, which is no exponential regime, as on a detuned line.
+
+    The five points are consecutive among the points that are finite and positive, so a
+    curve that is recorded at some records alone is fitted over the records that have it.
+    A window of fixed fractions of the power would lie in the lethargy of one line and
+    beyond the saturation of another, and the steepest growth is the exponential regime
+    wherever the line has one. The examples' record takes its gain lengths by this rule,
+    and lucifer.plot.growth() draws the fit."""
+    s, y = np.asarray(s, dtype=float), np.asarray(y, dtype=float)
+    ok = np.isfinite(y) & (y > 0)
+    index = np.nonzero(ok)[0]
+    ss, pp = s[ok], np.log(y[ok])
+    best, first = 0.0, -1
+    for i in range(len(ss) - 4):
+        if ss[i + 4] > ss[i]:
+            slope = np.polyfit(ss[i:i + 5], pp[i:i + 5], 1)[0]
+            if slope > best:
+                best, first = slope, i
+    if best <= 0 or 1.0 / best > float(ss[-1] - ss[0]):
+        return None
+    return 1.0 / best, index[first:first + 5]
 
 
 def scalars(stats_file, group):

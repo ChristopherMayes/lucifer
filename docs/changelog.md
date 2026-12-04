@@ -10,6 +10,37 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-11-25 Added: `lucifer.plot.growth`, the figure of the pulse energy of a run, and
+  `lucifer.stats.gain_fit`. `growth` draws `field/total/pulse_energy` as a function of s on a
+  logarithmic axis above the lattice layout, with the energy of the window where the two differ. It
+  marks the pulse energy at the end of the first element, at its maximum where that is not the exit,
+  and at the exit, each with its value, and it draws the exponential fit of the pulse energy over
+  the five records of the gain length with its e-folding length. `gain_fit` is the rule of that gain
+  length, the shortest e-folding length over five consecutive points, which
+  `tests/scripts/example_record.py` held as `gain_length` and now takes from the package. The 23
+  gain lengths of `examples/measured.tsv` are unchanged. The steepest growth of the pulse energy
+  itself is its start from zero, so its e-folding length is taken over the records of the gain
+  length of the mode. The two lengths agree where the window holds the slippage and the power is in
+  the mode, 1.12 m on `flash1` and 3.55 m on `lcls`. The e-folding length is the longer where light
+  leaves the window, 15.2 m on `sase`, whose gain length is 4.36 m, and it differs from the gain
+  length where the wide-angle emission is a large part of the pulse energy, as in the quiet runs of
+  `space_charge`. A run whose pulse energy is zero at every record is drawn with no curve. `python
+  -m lucifer.plot growth <stats.h5>` writes the figure, by default to `<out_root>-growth.png`, and
+  `docs/python.md` shows that of the example `sase`.
+- 2026-11-25 Added: `lucifer.plot.lattice`, the figure of the line of a run: the beta functions of
+  the beam in x and in y as functions of s, above the lattice layout of `lucifer.plot.layout`. The
+  beta functions are those of the tracked beam and are not computed from the lattice. At each record
+  `_window_beta` averages the second moments of the slices, `beam/slice/sigma`, over the slices by
+  their current, removes the dispersion as Bmad's `projected_twiss_calc` does, and divides the
+  second moment of the coordinate by the geometric emittance. On the example `sase` the two
+  functions alternate between 8.1 and 18.2 m with the period of the FODO cell, where the lattice
+  file states matched functions of 8.54 and 17.4 m at the entrance. `python -m lucifer.plot lattice
+  <stats.h5>` writes the figure, by default to `<out_root>-lattice.png`. The same quantity for each
+  slice is the derived curve `beta_x` or `beta_y` of `lucifer.plot.plot`. `docs/python.md` shows the
+  figure of the example `sase`, which `tests/scripts/python_page_figures.py` draws and holds to
+  twelve undulators, twelve quadrupoles and that range. `docs/figures/sources.tsv` has a new hash
+  for `docs/figures/migration-radiation.svg`, whose script takes its style from
+  `python/lucifer/plot.py`. The image was redrawn and is the same bytes.
 - 2026-11-25 Changed: the record of the radiation that slice migration adds to a load of beamlets,
   `pl-migration-radiation` of `docs/migration.md`, has a figure, and its table is generated. The
   thirteen rows of the record are held in `docs/figures/migration-radiation.tsv`: the six of the

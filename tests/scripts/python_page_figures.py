@@ -89,9 +89,37 @@ def main():
         fig = save("summary")
         expect("summary", len(fig.axes) == 14,
                f"[{len(fig.axes)} axes, ten panels and two layouts with their k1 axes]")
+
+        # example: lattice
+        from lucifer.plot import lattice
+
+        lattice("sase.stats.h5")
+        # end example: lattice
+        fig = save("lattice")
+        beta_ax, layout_ax, k1_ax = fig.axes
+        beta = [line.get_ydata() for line in beta_ax.get_lines()]
+        expect("lattice", beta_ax.get_ylabel() == r"$\beta_x, \beta_y$ (m)" and len(beta) == 2
+               and len(layout_ax.patches) == 12 and len(k1_ax.patches) == 12
+               and all(7.0 < float(b.min()) < 9.0 and 17.0 < float(b.max()) < 19.0 for b in beta),
+               f"[{beta_ax.get_ylabel()}; {len(layout_ax.patches)} undulators and {len(k1_ax.patches)} quadrupoles "
+               f"drawn; beta from {min(float(b.min()) for b in beta):.2f} to {max(float(b.max()) for b in beta):.2f} m]")
+
+        # example: growth
+        from lucifer.plot import growth
+
+        growth("sase.stats.h5")
+        # end example: growth
+        fig = save("growth")
+        energy_ax, layout_ax, k1_ax = fig.axes
+        curves = [line for line in energy_ax.get_lines() if len(line.get_xdata()) > 100]
+        marks = [t.get_text() for t in energy_ax.texts]
+        expect("growth", energy_ax.get_ylabel() == "$E$ (nJ)" and energy_ax.get_yscale() == "log" and len(curves) == 2
+               and len(layout_ax.patches) == 12 and any(m.endswith("nJ") for m in marks)
+               and any(m.startswith("e-folding length") for m in marks),
+               f"[{energy_ax.get_ylabel()}, {energy_ax.get_yscale()}; {len(curves)} curves; marks {marks}]")
         plt.close("all")
 
-    print(f"python_page_figures: {4 - len(failed)} of 4 figures written to {out}"
+    print(f"python_page_figures: {6 - len(failed)} of 6 figures written to {out}"
           + (f", failed: {', '.join(failed)}" if failed else ""))
     return 1 if failed else 0
 
