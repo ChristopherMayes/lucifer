@@ -10,6 +10,16 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-05 Added: `python/tests/test_layout.py`, which holds `layout` of `lucifer.plot` to the
+  tables at the head of `python/lucifer/plot.py`. It writes a statistics file that holds the lattice
+  group alone, with one element of each of the 24 classes that `LAYOUT_KIND` names, in the spelling
+  of Bmad, and requires each to be drawn in the color of its kind at `LAYOUT_ALPHA`. It also
+  requires the legend to name each kind drawn other than the undulators and the quadrupoles, a bend
+  to be drawn by the sign and the size of its angle, an element of no length to be a line, the axis
+  of k1 to be left out on a line with no quadrupole, and a beta function to take its color from
+  `BETA_COLORS`. No example has a corrector, sextupole, multipole, solenoid, RF cavity, monitor or
+  collimator, or a wiggler that is not an FEL element, and no test drew one. The seven tests run
+  without the executable, and the six that draw are skipped where matplotlib is not installed.
 - 2026-12-04 Changed: the layout of `lucifer.plot` draws opaque boxes in named CSS4 colors,
   `darkorange` for an undulator, `dodgerblue` for a quadrupole, `crimson` for a dipole and `salmon`
   for a corrector, where it drew undulators in red and quadrupoles in blue, the colors of
