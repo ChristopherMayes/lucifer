@@ -854,7 +854,7 @@ L 280.949428 244.289304
 L 280.949428 220.995301 
 L 69.319274 220.995301 
 z
-" clip-path="url(#pc93fa366ff)" style="fill: #ff8c00; opacity: 0.5; stroke: #ff8c00; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#pc93fa366ff)" style="fill: #ff8c00; stroke: #ff8c00; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_7">
     <path d="M 351.492812 244.289304 
@@ -862,7 +862,7 @@ L 563.122966 244.289304
 L 563.122966 220.995301 
 L 351.492812 220.995301 
 z
-" clip-path="url(#pc93fa366ff)" style="fill: #ff8c00; opacity: 0.5; stroke: #ff8c00; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#pc93fa366ff)" style="fill: #ff8c00; stroke: #ff8c00; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="matplotlib.axis_3">
     <g id="xtick_9">

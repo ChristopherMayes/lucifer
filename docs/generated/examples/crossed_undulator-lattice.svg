@@ -662,7 +662,7 @@ L 546.78113 5.565537
 L 552.168372 5.516636 
 L 557.555614 5.467332 
 L 562.942855 5.417626 
-" clip-path="url(#p9fec3a9c78)" style="fill: none; stroke: #2a78d6; stroke-width: 1.8; stroke-linecap: square"/>
+" clip-path="url(#p9fec3a9c78)" style="fill: none; stroke: #ff4500; stroke-width: 1.8; stroke-linecap: square"/>
    </g>
    <g id="line2d_32">
     <path d="M 60.133625 7.773665 
@@ -747,14 +747,14 @@ L 546.78113 6.709916
 L 552.168372 6.677334 
 L 557.555614 6.644284 
 L 562.942855 6.610766 
-" clip-path="url(#p9fec3a9c78)" style="fill: none; stroke: #eb6834; stroke-width: 1.8; stroke-linecap: square"/>
+" clip-path="url(#p9fec3a9c78)" style="fill: none; stroke: #008b8b; stroke-width: 1.8; stroke-linecap: square"/>
    </g>
    <g id="legend_1">
     <g id="line2d_33">
      <path d="M 525.19904 18.477312 
 L 535.19904 18.477312 
 L 545.19904 18.477312 
-" style="fill: none; stroke: #2a78d6; stroke-width: 1.8; stroke-linecap: square"/>
+" style="fill: none; stroke: #ff4500; stroke-width: 1.8; stroke-linecap: square"/>
     </g>
     <g id="text_9">
      <!-- $\beta_x$ -->
@@ -767,7 +767,7 @@ L 545.19904 18.477312
      <path d="M 525.19904 33.579656 
 L 535.19904 33.579656 
 L 545.19904 33.579656 
-" style="fill: none; stroke: #eb6834; stroke-width: 1.8; stroke-linecap: square"/>
+" style="fill: none; stroke: #008b8b; stroke-width: 1.8; stroke-linecap: square"/>
     </g>
     <g id="text_10">
      <!-- $\beta_y$ -->
@@ -793,7 +793,7 @@ L 275.623295 197.82144
 L 275.623295 171.685064 
 L 60.133625 171.685064 
 z
-" clip-path="url(#p6f3217d15d)" style="fill: #ff8c00; opacity: 0.5; stroke: #ff8c00; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#p6f3217d15d)" style="fill: #ff8c00; stroke: #ff8c00; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_7">
     <path d="M 347.453185 197.82144 
@@ -801,7 +801,7 @@ L 562.942855 197.82144
 L 562.942855 171.685064 
 L 347.453185 171.685064 
 z
-" clip-path="url(#p6f3217d15d)" style="fill: #ff8c00; opacity: 0.5; stroke: #ff8c00; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#p6f3217d15d)" style="fill: #ff8c00; stroke: #ff8c00; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="matplotlib.axis_3">
     <g id="xtick_9">

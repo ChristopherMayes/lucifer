@@ -1822,20 +1822,18 @@ file is named by its stem. ``tex`` is plot()'s. Returns the figure with
 *Function* `layout(stats, ax, xfactor=1.0, xlabel=True, ylabels=True)`
 
 ```
-Draw the lattice layout on ``ax`` from the stats file's lattice group, in the CSS4
-colors of LAYOUT_AW, LAYOUT_K1, LAYOUT_BEND and LAYOUT_CORRECTOR: each FEL element's aw
-as a dark orange box on ``ax``, and each element with a k1 as a dodger blue box at its
-k1, with its sign, on a twin axis at the right. Each bend is a crimson box above the
-axis for a positive angle and below it for a negative one, its height in proportion to
-its angle, the largest at BEND_HEIGHT of the largest aw. Each corrector, an element of
-a class in CORRECTOR_KEYS, is a salmon box centred on the axis at CORRECTOR_HEIGHT of
-the largest aw, since the file records no kick, and a line where its length is zero. A
-legend names the bends and the correctors. Each box has an edge in its color, so a
-quadrupole a pixel wide stays visible at its true length. The twin axis is hidden on a line with no
-quadrupole. ``xfactor`` divides s, so the layout matches a plot drawn with a prefix on
-s, and ``ylabels`` labels the two axes, a_w and k_1. Nothing is modeled: the extents,
-strengths and angles are the file's, and a file written before the angle was recorded
-draws no bend.
+Draw the lattice layout on ``ax`` from the stats file's lattice group, in the colors
+of LAYOUT_COLORS. Each FEL element is a box at its aw on ``ax``, and each quadrupole a
+box at its k1, with its sign, on a twin axis at the right, which is hidden on a line
+with no quadrupole. Each bend is a box above the axis for a positive angle and below it
+for a negative one, its height in proportion to its angle, the largest at BEND_HEIGHT
+of the largest aw. Every other kind that LAYOUT_KIND names is drawn at its height in
+LAYOUT_HEIGHT, centred on the axis, since the file records no strength for it. A legend
+names the kinds that have no axis of their own. Each box has an edge in its color, so a
+quadrupole a pixel wide stays visible at its true length. ``xfactor`` divides s, so the
+layout matches a plot drawn with a prefix on s, and ``ylabels`` labels the two axes,
+a_w and k_1. Nothing is modeled: the extents, strengths and angles are the file's, and
+a file written before the angle was recorded draws no bend.
 ```
 
 (pyapi-lucifer-plot-save)=

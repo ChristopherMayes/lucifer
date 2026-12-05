@@ -91,14 +91,50 @@ M_ELECTRON = 0.51099895069e6   # Bmad's m_electron [eV]
 # gray, so the color stays with the bold aggregate.
 COLORS = ("#2a78d6", "#eb6834", "#2b9f6a", "#8a5cc2", "#c23b4a", "#8c6d3f")
 GRAY, INK, INK2 = "#b0afa9", "#0b0b0b", "#52514e"
-# The layout's colors, named CSS4 colors: an undulator, a quadrupole, a dipole (a bend) and
-# a corrector.
-LAYOUT_AW, LAYOUT_K1, LAYOUT_BEND, LAYOUT_CORRECTOR = "darkorange", "dodgerblue", "crimson", "salmon"
-# The height of the largest bend on the layout, and the half height of a corrector, as a
+# The color of a beta function in each plane, a named CSS4 color, wherever a beta function
+# is drawn: by lattice(), and by plot() for beta_x, beta_y and the Twiss beta of the file.
+BETA_COLORS = {"x": "orangered", "y": "darkcyan"}
+# The layout of a lattice: the color of each kind of element, a named CSS4 color, the kind
+# of each Bmad class, and the size of each kind. These tables are the one place the layout's
+# look is set. An FEL element is an undulator whatever its class. LAYOUT_KIND names the
+# classes as key_name gives them, matched without regard to case, and a class it does not
+# name is not drawn, except that an element with a k1 is drawn as a quadrupole.
+LAYOUT_COLORS = {
+    "undulator": "darkorange",          # an FEL element, at its aw
+    "quadrupole": "dodgerblue",         # at its k1, on the axis at the right
+    "dipole": "crimson",                # at its bend angle
+    "corrector": "salmon",
+    "sextupole": "forestgreen",
+    "multipole": "mediumorchid",
+    "solenoid": "teal",
+    "rf": "darkviolet",
+    "passive undulator": "burlywood",   # a wiggler or undulator that is not an FEL element
+    "monitor": "dimgray",
+    "collimator": "black",
+}
+LAYOUT_KIND = {
+    "quadrupole": "quadrupole",
+    "sbend": "dipole", "rbend": "dipole", "rf_bend": "dipole",
+    "hkicker": "corrector", "vkicker": "corrector", "kicker": "corrector", "gkicker": "corrector",
+    "sextupole": "sextupole",
+    "octupole": "multipole", "multipole": "multipole", "ab_multipole": "multipole",
+    "thick_multipole": "multipole",
+    "solenoid": "solenoid", "sol_quad": "solenoid",
+    "rfcavity": "rf", "lcavity": "rf", "crab_cavity": "rf",
+    "wiggler": "passive undulator", "undulator": "passive undulator",
+    "monitor": "monitor", "instrument": "monitor",
+    "rcollimator": "collimator", "ecollimator": "collimator",
+}
+# The half height of each kind drawn at a fixed height, as a fraction of the largest aw: a
+# box centred on the axis, since the file records no strength for it, or a line where its
+# length is zero. A monitor is always a line.
+LAYOUT_HEIGHT = {"corrector": 0.3, "sextupole": 0.45, "multipole": 0.45, "solenoid": 0.4, "rf": 0.5,
+                 "passive undulator": 0.35, "monitor": 0.3, "collimator": 0.8}
+# The height of the largest bend, above or below the axis by the sign of its angle, as a
 # fraction of the largest aw.
-BEND_HEIGHT, CORRECTOR_HEIGHT = 0.6, 0.3
-# The Bmad classes of a corrector, as key_name gives them.
-CORRECTOR_KEYS = ("HKicker", "VKicker", "Kicker")
+BEND_HEIGHT = 0.6
+# The opacity of a box. At 1 each box shows its color as LAYOUT_COLORS names it.
+LAYOUT_ALPHA = 1.0
 # The figures' style, set around each figure by _style(), which restores these keys alone,
 # so the user's own settings are never changed.
 STYLE = {
@@ -362,6 +398,12 @@ def _unit_label(prefix, unit):
     return "" if unit == "1" else f" ({prefix}{unit})"
 
 
+def _is_beta(se):
+    """Whether a curve is a beta function: beta_x, beta_y, or a Twiss beta of the file."""
+    path = se.name.split("[")[0].strip()
+    return path in ("beta_x", "beta_y") or bool(re.fullmatch(r"beam/(?:bunch|slice_twiss)/(?:twiss|modes)/beta", path))
+
+
 def _draw(ax, series, first_color, xfactor, yscale, include_legend, slices=True, named=False,
           labels=None, tex=True):
     """Draw the series on one axes in one unit, and return the axis label. With slices,
@@ -377,6 +419,8 @@ def _draw(ax, series, first_color, xfactor, yscale, include_legend, slices=True,
     symbols = [_symbol(se) if tex else None for se in series]
     for k, se in enumerate(series):
         color = COLORS[(first_color + k) % len(COLORS)]
+        if _is_beta(se) and se.component in BETA_COLORS:
+            color = BETA_COLORS[se.component]
         v, s = se.values / factor, se.s / xfactor
         live = np.isfinite(v).any(axis=1)
         sparse = se.at_ends or live.sum() < 0.5 * len(live)
@@ -442,20 +486,18 @@ def _log_ticks(ax):
 
 
 def layout(stats, ax, xfactor=1.0, xlabel=True, ylabels=True):
-    """Draw the lattice layout on ``ax`` from the stats file's lattice group, in the CSS4
-    colors of LAYOUT_AW, LAYOUT_K1, LAYOUT_BEND and LAYOUT_CORRECTOR: each FEL element's aw
-    as a dark orange box on ``ax``, and each element with a k1 as a dodger blue box at its
-    k1, with its sign, on a twin axis at the right. Each bend is a crimson box above the
-    axis for a positive angle and below it for a negative one, its height in proportion to
-    its angle, the largest at BEND_HEIGHT of the largest aw. Each corrector, an element of
-    a class in CORRECTOR_KEYS, is a salmon box centred on the axis at CORRECTOR_HEIGHT of
-    the largest aw, since the file records no kick, and a line where its length is zero. A
-    legend names the bends and the correctors. Each box has an edge in its color, so a
-    quadrupole a pixel wide stays visible at its true length. The twin axis is hidden on a line with no
-    quadrupole. ``xfactor`` divides s, so the layout matches a plot drawn with a prefix on
-    s, and ``ylabels`` labels the two axes, a_w and k_1. Nothing is modeled: the extents,
-    strengths and angles are the file's, and a file written before the angle was recorded
-    draws no bend."""
+    """Draw the lattice layout on ``ax`` from the stats file's lattice group, in the colors
+    of LAYOUT_COLORS. Each FEL element is a box at its aw on ``ax``, and each quadrupole a
+    box at its k1, with its sign, on a twin axis at the right, which is hidden on a line
+    with no quadrupole. Each bend is a box above the axis for a positive angle and below it
+    for a negative one, its height in proportion to its angle, the largest at BEND_HEIGHT
+    of the largest aw. Every other kind that LAYOUT_KIND names is drawn at its height in
+    LAYOUT_HEIGHT, centred on the axis, since the file records no strength for it. A legend
+    names the kinds that have no axis of their own. Each box has an edge in its color, so a
+    quadrupole a pixel wide stays visible at its true length. ``xfactor`` divides s, so the
+    layout matches a plot drawn with a prefix on s, and ``ylabels`` labels the two axes,
+    a_w and k_1. Nothing is modeled: the extents, strengths and angles are the file's, and
+    a file written before the angle was recorded draws no bend."""
     from matplotlib.patches import Patch, Rectangle
     from matplotlib.ticker import FormatStrFormatter
     st, close = _open(stats)
@@ -463,35 +505,42 @@ def layout(stats, ax, xfactor=1.0, xlabel=True, ylabels=True):
         s0, s1 = st["lattice/s_start"] / xfactor, st["lattice/s_end"] / xfactor
         aw, k1 = st["lattice/aw"], st["lattice/k1"]
         fel = st["lattice/is_fel"].astype(bool)
-        quad = (~fel) & (k1 != 0)
         angle = st["lattice/angle"] if "lattice/angle" in st else np.zeros_like(k1)
-        bend = (~fel) & (angle != 0)
-        quad &= ~bend
+        kind = np.array([LAYOUT_KIND.get(str(x.decode() if isinstance(x, bytes) else x).strip().lower())
+                         for x in st["lattice/key"]], dtype=object)
+        kind[fel] = "undulator"
+        bend = (kind == "dipole") & (angle != 0)
+        quad = ~fel & (k1 != 0) & ((kind == "quadrupole") | np.array([k is None for k in kind]))
         aw_max = float(np.max(np.abs(aw[fel]))) if fel.any() else 1.0
         k_max = float(np.max(np.abs(k1[quad]))) if quad.any() else 1.0
         angle_max = float(np.max(np.abs(angle[bend]))) if bend.any() else 1.0
-        corrector = np.array([str(x.decode() if isinstance(x, bytes) else x).strip() in CORRECTOR_KEYS
-                              for x in st["lattice/key"]])
         kax = ax.twinx()
-        h = CORRECTOR_HEIGHT * aw_max
-        for a, b, isc in zip(s0, s1, corrector):
-            if isc and b > a:
-                ax.add_patch(Rectangle((a, -h), b - a, 2 * h, facecolor=LAYOUT_CORRECTOR,
-                                       edgecolor=LAYOUT_CORRECTOR, alpha=0.5, lw=0.8))
-            elif isc:
-                ax.vlines(a, -h, h, color=LAYOUT_CORRECTOR, lw=1.2)
-        for a, b, isf, w, k, q, g, isb in zip(s0, s1, fel, aw, k1, quad, angle, bend):
-            if b <= a:
+
+        def box(axis, a, b, y0, height, name):
+            c = LAYOUT_COLORS[name]
+            axis.add_patch(Rectangle((a, y0), b - a, height, facecolor=c, edgecolor=c, alpha=LAYOUT_ALPHA, lw=0.8))
+
+        shown = []
+        for i, (a, b) in enumerate(zip(s0, s1)):
+            name = "quadrupole" if quad[i] else kind[i]
+            if name is None or (name == "dipole" and not bend[i]):
                 continue
-            if isb:
-                ax.add_patch(Rectangle((a, 0), b - a, BEND_HEIGHT * aw_max * g / angle_max,
-                                       facecolor=LAYOUT_BEND, edgecolor=LAYOUT_BEND, alpha=0.5, lw=0.8))
-            elif isf:
-                ax.add_patch(Rectangle((a, 0), b - a, abs(w), facecolor=LAYOUT_AW, edgecolor=LAYOUT_AW,
-                                       alpha=0.5, lw=0.8))
-            elif q:
-                kax.add_patch(Rectangle((a, 0), b - a, k, facecolor=LAYOUT_K1, edgecolor=LAYOUT_K1,
-                                        alpha=0.5, lw=0.8))
+            if name in LAYOUT_HEIGHT:
+                h = LAYOUT_HEIGHT[name] * aw_max
+                if b > a and name != "monitor":
+                    box(ax, a, b, -h, 2 * h, name)
+                else:
+                    ax.vlines(a, -h, h, color=LAYOUT_COLORS[name], lw=1.2)
+            elif b <= a:
+                continue
+            elif name == "dipole":
+                box(ax, a, b, 0, BEND_HEIGHT * aw_max * angle[i] / angle_max, name)
+            elif name == "undulator":
+                box(ax, a, b, 0, abs(aw[i]), name)
+            elif name == "quadrupole":
+                box(kax, a, b, 0, k1[i], name)
+            if name not in ("undulator", "quadrupole") and name not in shown:
+                shown.append(name)
         # The two zeros at one height, so the aw boxes and the quadrupoles share a baseline.
         ax.set_ylim(-1.15 * aw_max, 1.15 * aw_max)
         kax.set_ylim(-1.15 * k_max, 1.15 * k_max)
@@ -511,10 +560,10 @@ def layout(stats, ax, xfactor=1.0, xlabel=True, ylabels=True):
             kax.set_yticks([])
         if not quad.any():
             kax.set_visible(False)
-        named = [(LAYOUT_BEND, "bend")] * bool(bend.any()) + [(LAYOUT_CORRECTOR, "corrector")] * bool(corrector.any())
-        if named:
-            ax.legend(handles=[Patch(facecolor=c, edgecolor=c, alpha=0.5, label=n) for c, n in named],
-                      loc="lower left", fontsize=7, frameon=False, handlelength=1.0, ncols=len(named))
+        if shown:
+            ax.legend(handles=[Patch(facecolor=LAYOUT_COLORS[n], edgecolor=LAYOUT_COLORS[n], alpha=LAYOUT_ALPHA,
+                                     label="bend" if n == "dipole" else n) for n in shown],
+                      loc="lower left", fontsize=7, frameon=False, handlelength=1.0, ncols=len(shown))
         if xlabel:
             ax.set_xlabel("$s$ (m)" if xfactor == 1.0 else "$s$")
     finally:

@@ -10,15 +10,20 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
-- 2026-12-04 Changed: the layout of `lucifer.plot` draws in four named CSS4 colors, `darkorange`
-  for an undulator, `dodgerblue` for a quadrupole, `crimson` for a dipole and `salmon` for a
-  corrector, where it drew undulators in red and quadrupoles in blue, the colors of LUME-Genesis,
-  and bends in green. The colors are `LAYOUT_AW`, `LAYOUT_K1`, `LAYOUT_BEND` and `LAYOUT_CORRECTOR`
-  of `python/lucifer/plot.py`. `layout` now also draws each corrector, an element of the class
-  `HKicker`, `VKicker` or `Kicker`, as a box centred on the axis at a fixed height, since the
-  statistics file records no kick, or as a line where its length is zero, and its legend names
-  the correctors beside the bends. No example has a corrector. Every figure with a layout is
-  redrawn, and the captions of the example pages name the new colors.
+- 2026-12-04 Changed: the layout of `lucifer.plot` draws opaque boxes in named CSS4 colors,
+  `darkorange` for an undulator, `dodgerblue` for a quadrupole, `crimson` for a dipole and `salmon`
+  for a corrector, where it drew undulators in red and quadrupoles in blue, the colors of
+  LUME-Genesis, at an opacity of 0.5, and bends in green. `layout` now also draws each corrector,
+  sextupole, multipole, solenoid, RF cavity, monitor and collimator, and each wiggler or undulator
+  that is not an FEL element, as a box centred on the axis at a fixed height, since the statistics
+  file records no strength for it, or as a line where its length is zero, and its legend names each
+  kind it draws other than the undulators and quadrupoles. No example has an element of those
+  kinds. The colors, the Bmad classes of each kind, the heights and the opacity are the tables
+  `LAYOUT_COLORS`, `LAYOUT_KIND`, `LAYOUT_HEIGHT`, `BEND_HEIGHT` and `LAYOUT_ALPHA` at the head of
+  `python/lucifer/plot.py`. A beta function is drawn in `orangered` for x and `darkcyan` for y, the
+  table `BETA_COLORS`, by `lattice` and by `plot` for `beta_x`, `beta_y` and a Twiss beta of the
+  file, where they took the first two colors of the series palette. Every figure with a layout or a
+  beta function is redrawn, and the captions of the example pages name the new colors.
 - 2026-12-04 Added: the bends of a line in the layout of `lucifer.plot`. The statistics file records
   the bend angle of each element as `lattice/angle`, in rad, which `fel_write_lattice` of
   `src/fel_io_mod.f90` takes from Bmad's `angle` of an `sbend`, `rbend` or `rf_bend` and sets to zero

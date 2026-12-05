@@ -535,7 +535,7 @@ L 545.99423 14.871296
 L 551.643772 13.844281 
 L 557.293313 12.811582 
 L 562.942855 11.751147 
-" clip-path="url(#p671d87299b)" style="fill: none; stroke: #2a78d6; stroke-width: 1.8; stroke-linecap: square"/>
+" clip-path="url(#p671d87299b)" style="fill: none; stroke: #ff4500; stroke-width: 1.8; stroke-linecap: square"/>
    </g>
    <g id="line2d_28">
     <path d="M 60.133625 6.757946 
@@ -628,14 +628,14 @@ L 545.99423 76.600509
 L 551.643772 77.168467 
 L 557.293313 77.730719 
 L 562.942855 78.287246 
-" clip-path="url(#p671d87299b)" style="fill: none; stroke: #eb6834; stroke-width: 1.8; stroke-linecap: square"/>
+" clip-path="url(#p671d87299b)" style="fill: none; stroke: #008b8b; stroke-width: 1.8; stroke-linecap: square"/>
    </g>
    <g id="legend_1">
     <g id="line2d_29">
      <path d="M 59.07744 124.308536 
 L 69.07744 124.308536 
 L 79.07744 124.308536 
-" style="fill: none; stroke: #2a78d6; stroke-width: 1.8; stroke-linecap: square"/>
+" style="fill: none; stroke: #ff4500; stroke-width: 1.8; stroke-linecap: square"/>
     </g>
     <g id="text_6">
      <!-- $\beta_x$ -->
@@ -648,7 +648,7 @@ L 79.07744 124.308536
      <path d="M 59.07744 139.41088 
 L 69.07744 139.41088 
 L 79.07744 139.41088 
-" style="fill: none; stroke: #eb6834; stroke-width: 1.8; stroke-linecap: square"/>
+" style="fill: none; stroke: #008b8b; stroke-width: 1.8; stroke-linecap: square"/>
     </g>
     <g id="text_7">
      <!-- $\beta_y$ -->
@@ -674,7 +674,7 @@ L 562.942855 197.496144
 L 562.942855 171.076902 
 L 60.133625 171.076902 
 z
-" clip-path="url(#p083404eee8)" style="fill: #ff8c00; opacity: 0.5; stroke: #ff8c00; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#p083404eee8)" style="fill: #ff8c00; stroke: #ff8c00; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="matplotlib.axis_3">
     <g id="xtick_10">
