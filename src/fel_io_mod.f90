@@ -3318,7 +3318,7 @@ type (ele_struct), pointer :: ele
 character(*) stats_file
 character(fel_h5_str_len$), allocatable :: names(:), keys(:), tmethod(:), scmethod(:)   ! 0:n_ele_track
 real(rp), allocatable :: s1(:), s2(:), len_(:), dstep(:), b_max(:), aw(:), l_per(:)
-real(rp), allocatable :: ku(:), k1(:), tilt(:), z_off(:)
+real(rp), allocatable :: ku(:), k1(:), tilt(:), z_off(:), angle(:)
 integer, allocatable :: is_fel(:), helical(:)
 integer(hid_t) f_id, g_id
 integer h5e, ie, ne
@@ -3335,7 +3335,7 @@ branch => run%lat%branch(0)
 ne = branch%n_ele_track
 
 allocate (names(0:ne), keys(0:ne), tmethod(0:ne), scmethod(0:ne), s1(0:ne), s2(0:ne), len_(0:ne), dstep(0:ne))
-allocate (b_max(0:ne), aw(0:ne), l_per(0:ne), ku(0:ne), k1(0:ne), tilt(0:ne), z_off(0:ne))
+allocate (b_max(0:ne), aw(0:ne), l_per(0:ne), ku(0:ne), k1(0:ne), tilt(0:ne), z_off(0:ne), angle(0:ne))
 allocate (is_fel(0:ne), helical(0:ne))
 
 do ie = 0, ne
@@ -3353,6 +3353,10 @@ do ie = 0, ne
   k1(ie) = ele%value(k1$)
   tilt(ie) = ele%value(tilt_tot$)
   z_off(ie) = ele%value(z_offset_tot$)
+  ! The slot of angle$ holds other attributes on other elements, n_cell$ and x_kick$
+  ! among them, so the angle is read from a bend alone.
+  angle(ie) = 0
+  if (ele%key == sbend$ .or. ele%key == rbend$ .or. ele%key == rf_bend$) angle(ie) = ele%value(angle$)
   is_fel(ie) = 0
   if (ie > 0) is_fel(ie) = merge(1, 0, run%is_fel(ie))
   aw(ie) = 0;  ku(ie) = 0;  helical(ie) = 0
@@ -3417,6 +3421,9 @@ call fel_h5_real (g_id, 'tilt', 'rad', 'tilt', &
       'which is the polarization spec.', 'ele', tilt, merr)
 call fel_h5_real (g_id, 'z_offset', 'm', 'z offset', &
       'Longitudinal misalignment, the inter-segment phasing knob.', 'ele', z_off, merr)
+call fel_h5_real (g_id, 'angle', 'rad', 'bend angle', &
+      'Bend angle of a bend, signed as Bmad signs it. Zero on every other element.', &
+      'ele', angle, merr)
 call H5Gclose_f (g_id, h5e)
 
 ! The axis itself, into the coords/ group. Every name in an @axes attribute resolves to

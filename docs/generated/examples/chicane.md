@@ -31,9 +31,9 @@ Each run takes about a second.
 
 :::{figure} chicane-lattice.svg
 :label: fig-lattice-chicane
-:alt: The beta functions of the beam in x and in y as functions of s over the 2.31 m of the line, above the layout of the lattice with 2 undulator segments.
+:alt: The beta functions of the beam in x and in y as functions of s over the 2.31 m of the line, above the layout of the lattice with 2 undulator segments and 4 bends.
 
-The beta functions of the beam of `lucifer.toml` as functions of $s$, above the layout of the lattice: each undulator segment is a red box at its rms undulator parameter $a_w$. The beta functions are those of the tracked beam, from its second moments at every record, and are not computed from the lattice. `python -m lucifer.plot lattice chicane.stats.h5` draws the figure.
+The beta functions of the beam of `lucifer.toml` as functions of $s$, above the layout of the lattice: each undulator segment is a red box at its rms undulator parameter $a_w$, and each bend a green box above the axis for a positive bend angle and below it for a negative one, its height in proportion to its angle. The beta functions are those of the tracked beam, from its second moments at every record, and are not computed from the lattice. `python -m lucifer.plot lattice chicane.stats.h5` draws the figure.
 :::
 
 The lattice and the beam of these runs, from the statistics file of each, in the groups of the header that the program prints. The quantities of the beam are those at the entrance of the line. They are moments of the macroparticles that were loaded, so they differ from the values of the input file by the statistics of the load. A value marked \* was derived by the program and is not stated in the input file. A label links to its definition in [the list of the quantities](examples.md#ex-quantities), which the site also shows when the pointer rests on the label. A group in which the input files do not differ is shown once.
@@ -73,6 +73,14 @@ The lattice and the beam of these runs, from the statistics file of each, in the
   - 2 × 0.990
   - 2 × 0.990
   - m
+* - [bends](examples.md#q-lattice-bends)
+  - 4
+  - 4
+  -
+* - [largest bend angle](examples.md#q-lattice-largest-bend-angle)
+  - 1.0000
+  - 1.0004
+  - mrad
 :::
 ::::
 

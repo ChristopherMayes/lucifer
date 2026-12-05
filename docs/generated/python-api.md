@@ -1824,11 +1824,15 @@ file is named by its stem. ``tex`` is plot()'s. Returns the figure with
 ```
 Draw the lattice layout on ``ax`` from the stats file's lattice group, in
 LUME-Genesis's colors: each FEL element's aw as a red box on ``ax``, and each element
-with a k1 as a blue box at its k1, with its sign, on a twin axis at the right. Each box
-has an edge in its color, so a quadrupole a pixel wide stays visible at its true
-length. ``xfactor`` divides s, so the layout matches a plot drawn with a prefix on s,
-and ``ylabels`` labels the two axes, a_w and k_1. Nothing is modeled: the extents and
-strengths are the file's.
+with a k1 as a blue box at its k1, with its sign, on a twin axis at the right. Each
+bend is a green box above the axis for a positive angle and below it for a negative
+one, its height in proportion to its angle, the largest at BEND_HEIGHT of the largest
+aw, and a legend names it. Each box has an edge in its color, so a quadrupole a pixel
+wide stays visible at its true length. The twin axis is hidden on a line with no
+quadrupole. ``xfactor`` divides s, so the layout matches a plot drawn with a prefix on
+s, and ``ylabels`` labels the two axes, a_w and k_1. Nothing is modeled: the extents,
+strengths and angles are the file's, and a file written before the angle was recorded
+draws no bend.
 ```
 
 (pyapi-lucifer-plot-save)=

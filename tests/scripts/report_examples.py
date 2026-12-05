@@ -255,7 +255,7 @@ CASE = ("wavelength", "reference_energy", "gamma0", "photon_energy", "grid_half_
         "n_undulator_helical",
         "undulator_period", "undulator_period_min", "undulator_aw", "undulator_aw_min",
         "undulator_length", "undulator_length_min", "n_quadrupole", "quadrupole_k1_min",
-        "quadrupole_k1_max", "line_length", "tracked_length", "rho_1d", "gain_length_1d")
+        "quadrupole_k1_max", "n_bend", "bend_angle_max", "line_length", "tracked_length", "rho_1d", "gain_length_1d")
 
 
 def sig(x, n=3):
@@ -419,6 +419,11 @@ def case_groups(q, lattice, anchors=None):
         lat += [text_row("quadrupoles", f"{int(v('n_quadrupole'))}"),
                 number_row("quadrupole strength", (v("quadrupole_k1_min"), v("quadrupole_k1_max")), unit="$\\mathrm{m}^{-2}$",
                            form=lambda x: f"{x:.3g}", join=" to ")]
+    if has("n_bend"):
+        lat += [text_row("bends", f"{int(v('n_bend'))}"),
+                # The five digits of the record, which tell apart two angles that set the phase
+                # of the light at the next segment, as on the two runs of chicane.
+                number_row("largest bend angle", (v("bend_angle_max"),), RADIAN, form=lambda x: sig(x, 5))]
 
     win = []
     if has("n_slice", "slice_spacing", "wavelength"):
@@ -491,6 +496,8 @@ DEFINE = {
         "segments": "The number of FEL elements and the length of each.",
         "quadrupoles": "The number of quadrupoles of the line.",
         "quadrupole strength": "The range of the quadrupole strength $k_1$ over the line.",
+        "bends": "The number of bends of the line, the elements with a bend angle.",
+        "largest bend angle": "The largest magnitude of the bend angle of a bend of the line.",
     },
     "window": {
         "slices": "The number of slices of the window. A steady-state run has one.",
@@ -793,10 +800,16 @@ def case_section(page, d, inputs, figure, anchors):
         over = (f"the {scaled(line, METRE)} of the line" if tracked >= line * (1 - 1e-6)
                 else f"the first {scaled(tracked, METRE)} of the line, which is {scaled(line, METRE)} long")
         und, quad = int(float(q.get("n_undulator", ("0",))[0])), int(float(q.get("n_quadrupole", ("0",))[0]))
-        drawn = f"{und} undulator segment{'s' if und != 1 else ''}" \
-            + (f" and {quad} quadrupole{'s' if quad != 1 else ''}" if quad else "")
-        boxes = "each undulator segment is a red box at its rms undulator parameter $a_w$" \
-            + (", and each quadrupole a blue box at its strength $k_1$" if quad else "")
+        bend = int(float(q.get("n_bend", ("0",))[0]))
+        parts = [f"{und} undulator segment{'s' if und != 1 else ''}"] \
+            + ([f"{quad} quadrupole{'s' if quad != 1 else ''}"] if quad else []) \
+            + ([f"{bend} bend{'s' if bend != 1 else ''}"] if bend else [])
+        drawn = parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
+        kinds = ["each undulator segment is a red box at its rms undulator parameter $a_w$"] \
+            + (["each quadrupole a blue box at its strength $k_1$"] if quad else []) \
+            + (["each bend a green box above the axis for a positive bend angle and below it for a negative one, "
+                "its height in proportion to its angle"] if bend else [])
+        boxes = kinds[0] if len(kinds) == 1 else ", ".join(kinds[:-1]) + ", and " + kinds[-1]
         page += [f":::{{figure}} {d.name}-lattice.svg", f":label: fig-lattice-{d.name.replace('_', '-')}",
                  f":alt: The beta functions of the beam in x and in y as functions of s over {over}, "
                  f"above the layout of the lattice with {drawn}.", "",

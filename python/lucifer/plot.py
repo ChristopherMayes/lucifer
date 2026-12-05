@@ -91,8 +91,11 @@ M_ELECTRON = 0.51099895069e6   # Bmad's m_electron [eV]
 # gray, so the color stays with the bold aggregate.
 COLORS = ("#2a78d6", "#eb6834", "#2b9f6a", "#8a5cc2", "#c23b4a", "#8c6d3f")
 GRAY, INK, INK2 = "#b0afa9", "#0b0b0b", "#52514e"
-# The layout's colors, LUME-Genesis's: red for an undulator's aw, blue for a quadrupole's k.
-LAYOUT_AW, LAYOUT_K1 = "red", "blue"
+# The layout's colors, LUME-Genesis's: red for an undulator's aw, blue for a quadrupole's k,
+# and green for a bend's angle, which LUME-Genesis does not draw.
+LAYOUT_AW, LAYOUT_K1, LAYOUT_BEND = "red", "blue", "green"
+# The height of the largest bend on the layout, as a fraction of the largest aw.
+BEND_HEIGHT = 0.6
 # The figures' style, set around each figure by _style(), which restores these keys alone,
 # so the user's own settings are never changed.
 STYLE = {
@@ -438,12 +441,16 @@ def _log_ticks(ax):
 def layout(stats, ax, xfactor=1.0, xlabel=True, ylabels=True):
     """Draw the lattice layout on ``ax`` from the stats file's lattice group, in
     LUME-Genesis's colors: each FEL element's aw as a red box on ``ax``, and each element
-    with a k1 as a blue box at its k1, with its sign, on a twin axis at the right. Each box
-    has an edge in its color, so a quadrupole a pixel wide stays visible at its true
-    length. ``xfactor`` divides s, so the layout matches a plot drawn with a prefix on s,
-    and ``ylabels`` labels the two axes, a_w and k_1. Nothing is modeled: the extents and
-    strengths are the file's."""
-    from matplotlib.patches import Rectangle
+    with a k1 as a blue box at its k1, with its sign, on a twin axis at the right. Each
+    bend is a green box above the axis for a positive angle and below it for a negative
+    one, its height in proportion to its angle, the largest at BEND_HEIGHT of the largest
+    aw, and a legend names it. Each box has an edge in its color, so a quadrupole a pixel
+    wide stays visible at its true length. The twin axis is hidden on a line with no
+    quadrupole. ``xfactor`` divides s, so the layout matches a plot drawn with a prefix on
+    s, and ``ylabels`` labels the two axes, a_w and k_1. Nothing is modeled: the extents,
+    strengths and angles are the file's, and a file written before the angle was recorded
+    draws no bend."""
+    from matplotlib.patches import Patch, Rectangle
     from matplotlib.ticker import FormatStrFormatter
     st, close = _open(stats)
     try:
@@ -451,13 +458,20 @@ def layout(stats, ax, xfactor=1.0, xlabel=True, ylabels=True):
         aw, k1 = st["lattice/aw"], st["lattice/k1"]
         fel = st["lattice/is_fel"].astype(bool)
         quad = (~fel) & (k1 != 0)
+        angle = st["lattice/angle"] if "lattice/angle" in st else np.zeros_like(k1)
+        bend = (~fel) & (angle != 0)
+        quad &= ~bend
         aw_max = float(np.max(np.abs(aw[fel]))) if fel.any() else 1.0
         k_max = float(np.max(np.abs(k1[quad]))) if quad.any() else 1.0
+        angle_max = float(np.max(np.abs(angle[bend]))) if bend.any() else 1.0
         kax = ax.twinx()
-        for a, b, isf, w, k, q in zip(s0, s1, fel, aw, k1, quad):
+        for a, b, isf, w, k, q, g, isb in zip(s0, s1, fel, aw, k1, quad, angle, bend):
             if b <= a:
                 continue
-            if isf:
+            if isb:
+                ax.add_patch(Rectangle((a, 0), b - a, BEND_HEIGHT * aw_max * g / angle_max,
+                                       facecolor=LAYOUT_BEND, edgecolor=LAYOUT_BEND, alpha=0.5, lw=0.8))
+            elif isf:
                 ax.add_patch(Rectangle((a, 0), b - a, abs(w), facecolor=LAYOUT_AW, edgecolor=LAYOUT_AW,
                                        alpha=0.5, lw=0.8))
             elif q:
@@ -480,6 +494,11 @@ def layout(stats, ax, xfactor=1.0, xlabel=True, ylabels=True):
         else:
             ax.set_yticks([])
             kax.set_yticks([])
+        if not quad.any():
+            kax.set_visible(False)
+        if bend.any():
+            ax.legend(handles=[Patch(facecolor=LAYOUT_BEND, edgecolor=LAYOUT_BEND, alpha=0.5, label="bend")],
+                      loc="lower left", fontsize=7, frameon=False, handlelength=1.0)
         if xlabel:
             ax.set_xlabel("$s$ (m)" if xfactor == 1.0 else "$s$")
     finally:

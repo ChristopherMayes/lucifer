@@ -6166,32 +6166,6 @@ L 673.19964 1192.072464
 " style="fill: none; stroke: #52514e; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
   </g>
-  <g id="axes_14">
-   <g id="matplotlib.axis_27"/>
-   <g id="patch_45">
-    <path d="M 82.5246 1192.072464 
-L 82.5246 1153.14192 
-" style="fill: none; stroke: #52514e; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
-   </g>
-   <g id="patch_46">
-    <path d="M 82.5246 1192.072464 
-L 343.56636 1192.072464 
-" style="fill: none; stroke: #52514e; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
-   </g>
-  </g>
-  <g id="axes_15">
-   <g id="matplotlib.axis_28"/>
-   <g id="patch_47">
-    <path d="M 412.15788 1192.072464 
-L 412.15788 1153.14192 
-" style="fill: none; stroke: #52514e; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
-   </g>
-   <g id="patch_48">
-    <path d="M 412.15788 1192.072464 
-L 673.19964 1192.072464 
-" style="fill: none; stroke: #52514e; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
-   </g>
-  </g>
   <g id="text_109">
    <!-- crossed.stats.h5 -->
    <g style="fill: #0b0b0b" transform="translate(13.68 32.982281) scale(0.11 -0.11)">

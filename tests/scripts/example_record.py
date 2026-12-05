@@ -107,6 +107,8 @@ The case of the run, its lattice and its beam, from the same file:
                                          where the elements differ
   n_quadrupole, quadrupole_k1_min, quadrupole_k1_max
                                          the quadrupoles of the line and the range of k1
+  n_bend, bend_angle_max                 the bends of the line and the largest magnitude
+                                         of their angles
   line_length, tracked_length            the s of the end of the line and of the last
                                          record, which differ where the run stops before
                                          the end of the line
@@ -260,6 +262,12 @@ def case_rows(h5):
     if quad.any():
         out += [("n_quadrupole", int(quad.sum()), ""), ("quadrupole_k1_min", float(k1[quad].min()), "1/m^2"),
                 ("quadrupole_k1_max", float(k1[quad].max()), "1/m^2")]
+    # A bend is an element with an angle. A file written before the angle was recorded
+    # has no bend rows.
+    if "angle" in lat:
+        angle = lat["angle"][()]
+        if (angle != 0).any():
+            out += [("n_bend", int((angle != 0).sum()), ""), ("bend_angle_max", float(np.abs(angle).max()), "rad")]
     out += [("line_length", float(lat["s_end"][()].max()), "m"), ("tracked_length", float(h5["coords/s"][-1]), "m")]
     # The reference energy and its Lorentz factor, the photon energy of the wavelength and the
     # half width of the transverse grid, as setup records them and the printout states them.
