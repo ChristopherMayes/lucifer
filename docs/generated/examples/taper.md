@@ -33,7 +33,7 @@ The run takes about four seconds.
 :label: fig-lattice-taper
 :alt: The beta functions of the beam in x and in y as functions of s over the 57.0 m of the line, above the layout of the lattice with 12 undulator segments and 12 quadrupoles.
 
-The beta functions of the beam of `lucifer.toml` as functions of $s$, above the layout of the lattice: each undulator segment is a red box at its rms undulator parameter $a_w$, and each quadrupole a blue box at its strength $k_1$. The beta functions are those of the tracked beam, from its second moments at every record, and are not computed from the lattice. `python -m lucifer.plot lattice taper.stats.h5` draws the figure.
+The beta functions of the beam of `lucifer.toml` as functions of $s$, above the layout of the lattice: each undulator segment is an orange box at its rms undulator parameter $a_w$, and each quadrupole a blue box at its strength $k_1$. The beta functions are those of the tracked beam, from its second moments at every record, and are not computed from the lattice. `python -m lucifer.plot lattice taper.stats.h5` draws the figure.
 :::
 
 The lattice and the beam of this run, from the statistics file, in the groups of the header that the program prints. The quantities of the beam are those at the entrance of the line. They are moments of the macroparticles that were loaded, so they differ from the values of the input file by the statistics of the load. A value marked \* was derived by the program and is not stated in the input file. A label links to its definition in [the list of the quantities](examples.md#ex-quantities), which the site also shows when the pointer rests on the label.

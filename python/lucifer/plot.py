@@ -91,11 +91,14 @@ M_ELECTRON = 0.51099895069e6   # Bmad's m_electron [eV]
 # gray, so the color stays with the bold aggregate.
 COLORS = ("#2a78d6", "#eb6834", "#2b9f6a", "#8a5cc2", "#c23b4a", "#8c6d3f")
 GRAY, INK, INK2 = "#b0afa9", "#0b0b0b", "#52514e"
-# The layout's colors, LUME-Genesis's: red for an undulator's aw, blue for a quadrupole's k,
-# and green for a bend's angle, which LUME-Genesis does not draw.
-LAYOUT_AW, LAYOUT_K1, LAYOUT_BEND = "red", "blue", "green"
-# The height of the largest bend on the layout, as a fraction of the largest aw.
-BEND_HEIGHT = 0.6
+# The layout's colors, named CSS4 colors: an undulator, a quadrupole, a dipole (a bend) and
+# a corrector.
+LAYOUT_AW, LAYOUT_K1, LAYOUT_BEND, LAYOUT_CORRECTOR = "darkorange", "dodgerblue", "crimson", "salmon"
+# The height of the largest bend on the layout, and the half height of a corrector, as a
+# fraction of the largest aw.
+BEND_HEIGHT, CORRECTOR_HEIGHT = 0.6, 0.3
+# The Bmad classes of a corrector, as key_name gives them.
+CORRECTOR_KEYS = ("HKicker", "VKicker", "Kicker")
 # The figures' style, set around each figure by _style(), which restores these keys alone,
 # so the user's own settings are never changed.
 STYLE = {
@@ -439,13 +442,16 @@ def _log_ticks(ax):
 
 
 def layout(stats, ax, xfactor=1.0, xlabel=True, ylabels=True):
-    """Draw the lattice layout on ``ax`` from the stats file's lattice group, in
-    LUME-Genesis's colors: each FEL element's aw as a red box on ``ax``, and each element
-    with a k1 as a blue box at its k1, with its sign, on a twin axis at the right. Each
-    bend is a green box above the axis for a positive angle and below it for a negative
-    one, its height in proportion to its angle, the largest at BEND_HEIGHT of the largest
-    aw, and a legend names it. Each box has an edge in its color, so a quadrupole a pixel
-    wide stays visible at its true length. The twin axis is hidden on a line with no
+    """Draw the lattice layout on ``ax`` from the stats file's lattice group, in the CSS4
+    colors of LAYOUT_AW, LAYOUT_K1, LAYOUT_BEND and LAYOUT_CORRECTOR: each FEL element's aw
+    as a dark orange box on ``ax``, and each element with a k1 as a dodger blue box at its
+    k1, with its sign, on a twin axis at the right. Each bend is a crimson box above the
+    axis for a positive angle and below it for a negative one, its height in proportion to
+    its angle, the largest at BEND_HEIGHT of the largest aw. Each corrector, an element of
+    a class in CORRECTOR_KEYS, is a salmon box centred on the axis at CORRECTOR_HEIGHT of
+    the largest aw, since the file records no kick, and a line where its length is zero. A
+    legend names the bends and the correctors. Each box has an edge in its color, so a
+    quadrupole a pixel wide stays visible at its true length. The twin axis is hidden on a line with no
     quadrupole. ``xfactor`` divides s, so the layout matches a plot drawn with a prefix on
     s, and ``ylabels`` labels the two axes, a_w and k_1. Nothing is modeled: the extents,
     strengths and angles are the file's, and a file written before the angle was recorded
@@ -464,7 +470,16 @@ def layout(stats, ax, xfactor=1.0, xlabel=True, ylabels=True):
         aw_max = float(np.max(np.abs(aw[fel]))) if fel.any() else 1.0
         k_max = float(np.max(np.abs(k1[quad]))) if quad.any() else 1.0
         angle_max = float(np.max(np.abs(angle[bend]))) if bend.any() else 1.0
+        corrector = np.array([str(x.decode() if isinstance(x, bytes) else x).strip() in CORRECTOR_KEYS
+                              for x in st["lattice/key"]])
         kax = ax.twinx()
+        h = CORRECTOR_HEIGHT * aw_max
+        for a, b, isc in zip(s0, s1, corrector):
+            if isc and b > a:
+                ax.add_patch(Rectangle((a, -h), b - a, 2 * h, facecolor=LAYOUT_CORRECTOR,
+                                       edgecolor=LAYOUT_CORRECTOR, alpha=0.5, lw=0.8))
+            elif isc:
+                ax.vlines(a, -h, h, color=LAYOUT_CORRECTOR, lw=1.2)
         for a, b, isf, w, k, q, g, isb in zip(s0, s1, fel, aw, k1, quad, angle, bend):
             if b <= a:
                 continue
@@ -496,9 +511,10 @@ def layout(stats, ax, xfactor=1.0, xlabel=True, ylabels=True):
             kax.set_yticks([])
         if not quad.any():
             kax.set_visible(False)
-        if bend.any():
-            ax.legend(handles=[Patch(facecolor=LAYOUT_BEND, edgecolor=LAYOUT_BEND, alpha=0.5, label="bend")],
-                      loc="lower left", fontsize=7, frameon=False, handlelength=1.0)
+        named = [(LAYOUT_BEND, "bend")] * bool(bend.any()) + [(LAYOUT_CORRECTOR, "corrector")] * bool(corrector.any())
+        if named:
+            ax.legend(handles=[Patch(facecolor=c, edgecolor=c, alpha=0.5, label=n) for c, n in named],
+                      loc="lower left", fontsize=7, frameon=False, handlelength=1.0, ncols=len(named))
         if xlabel:
             ax.set_xlabel("$s$ (m)" if xfactor == 1.0 else "$s$")
     finally:

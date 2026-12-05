@@ -805,9 +805,9 @@ def case_section(page, d, inputs, figure, anchors):
             + ([f"{quad} quadrupole{'s' if quad != 1 else ''}"] if quad else []) \
             + ([f"{bend} bend{'s' if bend != 1 else ''}"] if bend else [])
         drawn = parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
-        kinds = ["each undulator segment is a red box at its rms undulator parameter $a_w$"] \
+        kinds = ["each undulator segment is an orange box at its rms undulator parameter $a_w$"] \
             + (["each quadrupole a blue box at its strength $k_1$"] if quad else []) \
-            + (["each bend a green box above the axis for a positive bend angle and below it for a negative one, "
+            + (["each bend a crimson box above the axis for a positive bend angle and below it for a negative one, "
                 "its height in proportion to its angle"] if bend else [])
         boxes = kinds[0] if len(kinds) == 1 else ", ".join(kinds[:-1]) + ", and " + kinds[-1]
         page += [f":::{{figure}} {d.name}-lattice.svg", f":label: fig-lattice-{d.name.replace('_', '-')}",
@@ -906,7 +906,7 @@ def main():
               "alternating with the period of the FODO cell, above the layout of the line with 12 undulator segments "
               "and 12 quadrupoles of alternating sign.", "",
               "The Aramis line: the beta functions of the beam of the example `sase` as functions of $s$, above the "
-              "layout of the line. Each undulator segment is a red box at its rms undulator parameter $a_w$, and each "
+              "layout of the line. Each undulator segment is an orange box at its rms undulator parameter $a_w$, and each "
               "quadrupole a blue box at its strength $k_1$. The beam is matched to the cell, so that its beta functions "
               "alternate with the period of the cell, 9.5 m. They are those of the tracked beam and are not computed "
               "from the lattice. `python -m lucifer.plot lattice sase.stats.h5` draws the figure.", ":::", ""]
