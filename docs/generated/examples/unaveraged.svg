@@ -5848,32 +5848,6 @@ L 673.19964 1004.88132
 " style="fill: none; stroke: #52514e; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
   </g>
-  <g id="axes_13">
-   <g id="matplotlib.axis_25"/>
-   <g id="patch_40">
-    <path d="M 67.88016 1004.88132 
-L 67.88016 963.96696 
-" style="fill: none; stroke: #52514e; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
-   </g>
-   <g id="patch_41">
-    <path d="M 67.88016 1004.88132 
-L 342.7182 1004.88132 
-" style="fill: none; stroke: #52514e; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
-   </g>
-  </g>
-  <g id="axes_14">
-   <g id="matplotlib.axis_26"/>
-   <g id="patch_42">
-    <path d="M 398.3616 1004.88132 
-L 398.3616 963.96696 
-" style="fill: none; stroke: #52514e; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
-   </g>
-   <g id="patch_43">
-    <path d="M 398.3616 1004.88132 
-L 673.19964 1004.88132 
-" style="fill: none; stroke: #52514e; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
-   </g>
-  </g>
   <g id="text_105">
    <!-- unaveraged.stats.h5 -->
    <g style="fill: #0b0b0b" transform="translate(13.68 29.238281) scale(0.11 -0.11)">

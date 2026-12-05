@@ -194,6 +194,12 @@ Each example page states its lattice and its beam, and what its run measured, in
 (q-lattice-quadrupole-strength)=
 **quadrupole strength.** The range of the quadrupole strength $k_1$ over the line.
 
+(q-lattice-bends)=
+**bends.** The number of bends of the line, the elements with a bend angle.
+
+(q-lattice-largest-bend-angle)=
+**largest bend angle.** The largest magnitude of the bend angle of a bend of the line.
+
 ### window
 
 (q-window-slices)=

@@ -159,6 +159,7 @@ bmad_wake	lucifer_transcribed.toml	wide_angle_ratio	1.3443e-02
 bmad_wake	lucifer_transcribed.toml	wide_angle_ratio_exit	1.6313e-02	
 chicane	lucifer.toml	beamlet_size	4	
 chicane	lucifer.toml	beamlet_size_derived	yes	
+chicane	lucifer.toml	bend_angle_max	1.0000e-03	rad
 chicane	lucifer.toml	bunching_max	1.3770e-01	
 chicane	lucifer.toml	bunching_max_s	2.3050e+00	m
 chicane	lucifer.toml	bunching_peak	1.3770e-01	
@@ -201,6 +202,7 @@ chicane	lucifer.toml	initial_sigma_y	2.2942e-05	m
 chicane	lucifer.toml	line_length	2.3050e+00	m
 chicane	lucifer.toml	mode_peak_inside	2.5636e+08	W
 chicane	lucifer.toml	mode_peak_s	2.3050e+00	m
+chicane	lucifer.toml	n_bend	4	
 chicane	lucifer.toml	n_particle	8192	
 chicane	lucifer.toml	n_particle_derived	no	
 chicane	lucifer.toml	n_record	142	
@@ -231,6 +233,7 @@ chicane	lucifer.toml	wide_angle_ratio	1.6102e-05
 chicane	lucifer.toml	wide_angle_ratio_exit	1.6102e-05	
 chicane	lucifer_detuned.toml	beamlet_size	4	
 chicane	lucifer_detuned.toml	beamlet_size_derived	yes	
+chicane	lucifer_detuned.toml	bend_angle_max	1.0004e-03	rad
 chicane	lucifer_detuned.toml	bunching_max	1.2786e-01	
 chicane	lucifer_detuned.toml	bunching_max_s	1.5250e+00	m
 chicane	lucifer_detuned.toml	bunching_peak	3.9308e-17	
@@ -273,6 +276,7 @@ chicane	lucifer_detuned.toml	initial_sigma_y	2.2942e-05	m
 chicane	lucifer_detuned.toml	line_length	2.3050e+00	m
 chicane	lucifer_detuned.toml	mode_peak_inside	2.0000e+08	W
 chicane	lucifer_detuned.toml	mode_peak_s	0.0000e+00	m
+chicane	lucifer_detuned.toml	n_bend	4	
 chicane	lucifer_detuned.toml	n_particle	8192	
 chicane	lucifer_detuned.toml	n_particle_derived	no	
 chicane	lucifer_detuned.toml	n_record	142	

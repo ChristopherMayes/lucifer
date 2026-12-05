@@ -10,6 +10,22 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-04 Added: the bends of a line in the layout of `lucifer.plot`. The statistics file records
+  the bend angle of each element as `lattice/angle`, in rad, which `fel_write_lattice` of
+  `src/fel_io_mod.f90` takes from Bmad's `angle` of an `sbend`, `rbend` or `rf_bend` and sets to zero
+  on every other element, whose slot of that index holds other attributes. `lucifer.plot.layout`
+  draws each bend as a green box above the axis for a positive angle and below it for a negative
+  one, its height in proportion to its angle, with a legend, and leaves out the axis of k1 on a line
+  with no quadrupole, where it drew a scale of 1 m^-2 with nothing on it. The figures of the example
+  `chicane` show the four bends of its chicane in the order + − − +, where they showed a gap between
+  the two undulator segments. `tests/scripts/example_record.py` records `n_bend` and
+  `bend_angle_max`, and the card `lattice` of an example with bends shows them, with the angle at the
+  five digits of the record, 1.0000 and 1.0004 mrad on the two runs of `chicane`, and the caption of
+  its figure names them. `examples/measured.tsv` gains those 4 rows. A statistics file written before
+  has no `lattice/angle`, and its layout draws no bend. The three rows of
+  `docs/generated/validation-measured.md` that count the arrays of two runs compared bit for bit rise
+  by 1. The figures of `crossed_undulator`, `harmonics` and `unaveraged`, whose lines have no
+  quadrupole, are drawn without the axis of k1.
 - 2026-12-04 Changed: the printout states each energy in both of its forms. The part `lattice` of
   the header gives the reference energy `e_tot`, 5.804 GeV for the Aramis line, where it gave
   `gamma0`, and the part `derived` opens with the photon energy of `lambda0`, 12.40 keV at 0.1 nm,
