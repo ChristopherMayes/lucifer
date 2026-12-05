@@ -40,7 +40,7 @@ An input file carries no comment beyond the one line that says why a setting dep
 :label: fig-aramis-line
 :alt: The beta functions of the beam in x and in y as functions of s over the 57 m of the Aramis line, alternating with the period of the FODO cell, above the layout of the line with 12 undulator segments and 12 quadrupoles of alternating sign.
 
-The Aramis line: the beta functions of the beam of the example `sase` as functions of $s$, above the layout of the line. Each undulator segment is a red box at its rms undulator parameter $a_w$, and each quadrupole a blue box at its strength $k_1$. The beam is matched to the cell, so that its beta functions alternate with the period of the cell, 9.5 m. They are those of the tracked beam and are not computed from the lattice. `python -m lucifer.plot lattice sase.stats.h5` draws the figure.
+The Aramis line: the beta functions of the beam of the example `sase` as functions of $s$, above the layout of the line. Each undulator segment is an orange box at its rms undulator parameter $a_w$, and each quadrupole a blue box at its strength $k_1$. The beam is matched to the cell, so that its beta functions alternate with the period of the cell, 9.5 m. They are those of the tracked beam and are not computed from the lattice. `python -m lucifer.plot lattice sase.stats.h5` draws the figure.
 :::
 
 | the line | |
