@@ -66,7 +66,8 @@ comparison with it could hold only these same statistics.
      the sampling error of the particles of the file.
    - The stats file records the candidates of the slice with the most charge and the
      width of the kernel there, which is Silverman's rule at that number.
-   - The two keys of the draw are refused where no bunch file is drawn from.
+   - The two keys of the draw are refused where no bunch file is drawn from, and a
+     sampling window of half a slice is refused.
 
 7. A chirped bunch. The same file with an energy chirp that is 2.5 times the energy spread
    across 15 nm is loaded at sampling windows of 1.5, 5 and 15 nm. The energy spread of
@@ -625,6 +626,11 @@ def from_a_macroparticle_file(exe, wd, seeds=F_SEEDS):
                       f"  beam.{key} = {value}\n  load_only = T\n")
         ok &= flag(f"electrons drawn from a file: beam.{key} is refused where no bunch file is drawn from",
                    rc != 0 and "BEAM.ELECTRONS_WINDOW OR BEAM.ELECTRONS_SMOOTHING IS SET" in out)
+
+    # A window shorter than a slice would leave the particles between two windows out of every draw.
+    rc, out = run(exe, wd, "ef_short", draw + f"  beam.electrons_window = {0.5 * SPACING}\n")
+    ok &= flag("electrons drawn from a file: a sampling window of half a slice is refused",
+               rc != 0 and "IS SHORTER THAN A SLICE" in out)
     return ok
 
 

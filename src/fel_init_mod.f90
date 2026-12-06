@@ -866,7 +866,8 @@ end subroutine load_electrons
 ! the cooperation length where the bunch is densest, since the radiation slips a
 ! cooperation length in a gain length and averages the beam over it. It is at least one
 ! slice. A file with fewer particles than that in a cooperation length, or in all, is
-! loaded with a warning that states the number.
+! loaded with a warning that states the number. A stated window shorter than a slice is
+! refused, since the particles between the windows of two slices would enter no draw.
 !
 ! An electron's phase is uniform over the wavelengths of its slice. Each slice draws from a
 ! random state of its own, as in load_electrons, and the slices are filled in threads.
@@ -952,6 +953,17 @@ s_first = smin - offset
 
 derived = (run%bparam%electrons_window <= 0)
 win = run%bparam%electrons_window
+
+! A stated window shorter than a slice would leave the particles between the windows of
+! two slices out of every draw. The tolerance admits a window stated as one slice.
+
+if (.not. derived .and. win < spacing_k * (1 - 1e-9_rp)) then
+  call out_io (s_error$, r_name, 'BEAM.ELECTRONS_WINDOW = \es10.3\ M IS SHORTER THAN A SLICE, \es10.3\ M,', &
+               'AND THE PARTICLES OF THE FILE BETWEEN THE WINDOWS OF TWO SLICES WOULD ENTER NO DRAW.', &
+               'POSSIBLE SOLUTION: STATE A LENGTH OF AT LEAST ONE SLICE, OR REMOVE THE KEY.', &
+               r_array = [win, spacing_k])
+  err_flag = .true.;  return
+endif
 l_coop = 0;  rho = 0;  n_peak = 0;  win_n = 0
 if (derived) then
   half = fel_electrons_candidates$ / 2
