@@ -321,6 +321,12 @@ where the two builds agree to every printed digit.
 | Genesis4 one4one: slice rms of the energy, Genesis4's over this load's, less 1, from below | -3.2542e-02 | same | >= -6.0000e-02 |
 | Genesis4 one4one: slice rms of the energy, Genesis4's over this load's, less 1, from above | -3.2542e-02 | same | <= -1.0000e-02 |
 | electrons drawn from a file against the description: pulse energy after one undulator, ratio less 1 | 1.8050e-02 | same | <= 3.0000e-01 |
+| a file of unequal weights: particles less the charge of the file over e | 0 | same | = 0 |
+| a file of unequal weights: loaded charge against the file's | 2.1094e-13 | same | <= 4.4409e-12 |
+| a file of unequal weights: chi-square per slice of the counts against the candidates' charge | 3.2402e-02 | same | <= 2.1054e-01 |
+| a file of unequal weights: variance of a coordinate in a slice against the candidates' residuals, worst of 5 | 7.4007e-04 | same | <= 4.3231e-03 |
+| a file of unequal weights: covariance of x with px and of y with py against the candidates' residuals | 4.9566e-04 | same | <= 4.3231e-03 |
+| a file of unequal weights: kernel width recorded against Silverman's rule at the effective number of candidates | 4.6629e-15 | same | <= 1.0000e-12 |
 
 (val-levels-sase-startup)=
 ### `sase-startup`
