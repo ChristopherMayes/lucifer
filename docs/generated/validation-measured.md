@@ -305,11 +305,11 @@ where the two builds agree to every printed digit.
 | electrons drawn from a file: beam.electrons_window is refused where no bunch file is drawn from |  | same | holds |
 | electrons drawn from a file: beam.electrons_smoothing is refused where no bunch file is drawn from |  | same | holds |
 | chirped file, window 1.5 nm: slice energy spread over the unchirped file's, less 1 | 6.4931e-03 | same | <= 2.0000e-02 |
-| chirped file, window 1.5 nm: slice mean energy from the chirp, in standard errors of the candidates' mean | 2.3180e+00 | same | <= 5 |
+| chirped file, window 1.5 nm: slice mean energy from the chirp, in standard errors of the means of the candidates and of the electrons | 2.0725e+00 | same | <= 5 |
 | chirped file, window 5.0 nm: slice energy spread over the unchirped file's, less 1 | 3.2481e-03 | same | <= 2.0000e-02 |
-| chirped file, window 5.0 nm: slice mean energy from the chirp, in standard errors of the candidates' mean | 3.1657e+00 | same | <= 5 |
+| chirped file, window 5.0 nm: slice mean energy from the chirp, in standard errors of the means of the candidates and of the electrons | 2.3371e+00 | same | <= 5 |
 | chirped file, window 15.0 nm: slice energy spread over the unchirped file's, less 1 | 3.6086e-03 | same | <= 2.0000e-02 |
-| chirped file, window 15.0 nm: slice mean energy from the chirp, in standard errors of the candidates' mean | 3.6250e+00 | same | <= 5 |
+| chirped file, window 15.0 nm: slice mean energy from the chirp, in standard errors of the means of the candidates and of the electrons | 1.9197e+00 | same | <= 5 |
 | Genesis4 one4one: its slice counts less the rounded charge of the same window, largest | 0 | same | <= 1 |
 | Genesis4 one4one: rms difference of this load's slice counts from the mean of Genesis4's two neighboring slices | 1.5220e-02 | same | <= 3.0000e-02 |
 | Genesis4 one4one: slice rms of x, Genesis4's over this load's, less 1, from below | -3.2430e-02 | same | >= -6.0000e-02 |

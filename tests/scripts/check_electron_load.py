@@ -70,8 +70,9 @@ comparison with it could hold only these same statistics.
 7. A chirped bunch. The same file with an energy chirp that is 2.5 times the energy spread
    across 15 nm is loaded at sampling windows of 1.5, 5 and 15 nm. The energy spread of
    the central slices is held to that of the unchirped file at each, and their mean
-   energy to the chirp. The candidates with no linear fit have 1.19 times that spread at
-   15 nm.
+   energy to the chirp, within five standard errors of the means of the candidates and of
+   the electrons together. The candidates with no linear fit have 1.19 times that spread
+   at 15 nm.
 
 8. Genesis4's one4one import of the same file, with the same sampling window. The count
    of each slice, which Genesis4 rounds from the charge of the window and this load
@@ -645,10 +646,12 @@ def a_chirped_file(exe, wd):
               "unchirped file's energy spread")
         ok &= held(f"chirped file, window {window * 1e9:.1f} nm: slice energy spread over the unchirped file's, less 1",
                    abs(spread / spread0 - 1), 0.02)
-        dev = max(abs(float(np.mean(sls[i]["pz"])) - chirp * (centers[i] - s.mean())) * np.sqrt(n_c[i])
-                  for i in core) / spread0
+        # The mean energy of a slice is that of its electrons about the fit to its candidates, so
+        # that its standard error has a term for each number.
+        dev = float(np.max([abs(float(np.mean(sls[i]["pz"])) - chirp * (centers[i] - s.mean())) /
+                            (spread0 * np.sqrt(1 / n_c[i] + 1 / sls[i]["n"])) for i in core]))
         ok &= held(f"chirped file, window {window * 1e9:.1f} nm: slice mean energy from the chirp, "
-                   "in standard errors of the candidates' mean", dev, 5)
+                   "in standard errors of the means of the candidates and of the electrons", dev, 5)
     return ok
 
 
