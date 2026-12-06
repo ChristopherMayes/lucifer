@@ -3884,7 +3884,8 @@ Output:
 
 ```
 The starting state of a run. fel_init_beam reads an openPMD dump of slices, or loads a
-beam_init bunch by load_mode (sampled, kept or as single electrons). fel_init_wavefront reads an openPMD
+beam_init bunch by load_mode: sampled, kept, or as single electrons, which are drawn from
+the description or from the particles of a bunch file. fel_init_wavefront reads an openPMD
 wavefront or generates the Gaussian seed, and adds the harmonic entries.
 Errors return through err_flag, and nothing here stops.
 ```
@@ -3900,7 +3901,8 @@ loads a beam_init bunch by load_mode (manual sec-loading). In the sample mode a
 described bunch takes the analytic generator. A file, beam.position_file, takes
 the resampler of fel_import_mod. In the keep mode every particle of the bunch stays as
 a beamlet of copies. In the electrons mode every electron of a described bunch is one
-particle (load_electrons), and a bunch file of single electrons is kept as it is.
+particle (load_electrons). The electrons of a bunch file of macroparticles are drawn
+from it (load_electrons_from_bunch), and a bunch file of single electrons is kept as it is.
 The routine applies the beam-side check instruments
 (split_weights, swap_beam_xy) and sets run%nslice. One seed (run.ran_seed) governs
 generation, resampling and noise. Errors return through err_flag, and nothing here stops.
@@ -3959,6 +3961,94 @@ Input:
   cur(:)    -- real(rp): The current of each slice [A].
   n_slice_e -- integer: Slices.
   p0_mc     -- real(rp): Reference momentum p0/(m_e c).
+```
+
+(api-load-electrons-from-bunch)=
+### `load_electrons_from_bunch`
+
+*Subroutine* `(bp)`
+
+```
+Routine for load_mode = "electrons" from a bunch file whose particles are macroparticles
+(manual sec-loading, docs/electrons-mode.md). The file supplies a distribution, and
+every electron of the bunch is drawn from it as one particle. The method is the
+smoothed bootstrap with the variance correction of B. W. Silverman, "Density Estimation
+for Statistics and Data Analysis" (1986), section 6.4.1, taken slice by slice.
+
+The candidates of a slice are the particles of the file whose arrival time is within
+half a sampling window of the slice's center. The charge of a slice is in proportion to
+the charge of its candidates, and the counts of the slices are one multinomial draw with
+the charge of the bunch held, as load_electrons draws them.
+
+An electron takes a candidate with probability in proportion to its charge. Its five
+coordinates x, px, y, py and pz are
+  u = m + c (r + h L g) / sqrt(1 + h^2).
+m is the weighted mean of the candidates at the slice's center, from a weighted linear
+fit of each coordinate against the arrival time. r is the candidate's residual about
+that fit. L is the Cholesky factor of the weighted covariance of the residuals, g is
+five unit Gaussian numbers and h is the width of the kernel. The fit takes the mean and
+the slope from the n candidates, which leaves the covariance of the residuals low by
+(n - 2) / n in the mean, and c^2 = n / (n - 2) removes that. The covariance of the
+electrons of a slice is then c^2 times that of its candidates' residuals for any h. The
+linear fit keeps a correlation with the arrival time, an energy chirp among them, out of
+the slice: without it the chirp across the window would be loaded as energy spread.
+
+h is Silverman's rule for one coordinate, (4 / (3 n))^(1/5) for n candidates, times
+beam.electrons_smoothing. n is the candidates' effective number, (sum w)^2 / sum w^2.
+The rule for five coordinates, of the power -1/9, is 0.44 at 1000 candidates and rounds
+the edges of a profile that is not Gaussian. A width from the distance to a neighbor
+gave a Gaussian a kurtosis of 3.3.
+
+The sampling window is beam.electrons_window. Unset, it is the length that holds
+fel_electrons_candidates$ particles of the file about the median particle, and at most
+the cooperation length where the bunch is densest, since the radiation slips a
+cooperation length in a gain length and averages the beam over it. It is at least one
+slice. A file with fewer particles than that in a cooperation length is loaded with a
+warning that states the number.
+
+An electron's phase is uniform over the wavelengths of its slice. Each slice draws from a
+random state of its own, as in load_electrons, and the slices are filled in threads.
+The candidate of an electron is found by a search of the cumulative charge, of a number
+of steps that grows as the logarithm of the candidates.
+
+Note: Genesis4 under one4one sets a slice's count to round(I lambda sample / e), with no
+draw, and enlarges the candidates with addParticles, which searches every candidate for
+every new particle (SDDSBeam::init). The counts here are drawn.
+```
+
+```
+Input:
+  bp -- bunch_struct: The bunch of the file.
+```
+
+(api-window-bounds)=
+### `window_bounds`
+
+*Subroutine* `(s, s_c, win, lo, hi)`
+
+```
+Routine to find the particles strictly inside the window of length win about s_c, for
+load_electrons_from_bunch. s is in ascending order. The particles are lo to hi, and
+hi = lo - 1 where there is none.
+```
+
+(api-window-moments)=
+### `window_moments`
+
+*Subroutine* `(s, w, u, lo, hi, s_c, m_c, slope, chol, n_eff, grow)`
+
+```
+Routine to give the moments of the candidates lo to hi of a slice whose center is s_c,
+for load_electrons_from_bunch. Each of the five coordinates u is fitted by a weighted
+straight line in the arrival time s. m_c is the fit at s_c and slope its slope, which is
+zero for fewer than three candidates. chol is the lower Cholesky factor of the weighted
+covariance of the residuals about the fit, with a row of zeros for a coordinate that has
+no spread of its own. n_eff is (sum w)^2 / sum w^2.
+
+The fit takes n_fit parameters of each coordinate from the candidates, the mean and, where
+it is fitted, the slope, so the covariance of the residuals is low by (n_eff - n_fit) / n_eff
+in the mean. grow is sqrt(n_eff / max(n_eff - n_fit, 1)), the factor on a residual and on
+chol that removes it.
 ```
 
 (api-slice-seed)=

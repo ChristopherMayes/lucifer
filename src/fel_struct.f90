@@ -355,7 +355,8 @@ type fel_beam_init_param_struct
   ! weight/beamlet_size. The counts follow the charge, so the correlations of a
   ! start-to-end bunch survive whole.
   ! "electrons" loads one particle for every electron of the bunch, each with its own
-  ! coordinates. The noise is the load's own, and the two switches below are not read.
+  ! coordinates, drawn from the description or from the particles of a bunch file. The
+  ! noise is the load's own, and the two switches below are not read.
   character(16) :: load_mode = 'sample'
   ! The two switches of the load. quiet_start makes beamlets of copies with phases spread
   ! over 2 pi about each particle's own. The load then has no bunching at any harmonic
@@ -381,6 +382,13 @@ type fel_beam_init_param_struct
   ! of twice the bunching a draw asks for, which is Genesis4's and loads less than the
   ! shot noise (fel_fawley_noise).
   character(16) :: shot_noise_method = 'weight'
+  ! The electrons mode from a bunch file of macroparticles (load_electrons_from_bunch of
+  ! fel_init_mod, docs/electrons-mode.md). electrons_window is the length of the sampling
+  ! window, the stretch of the bunch whose particles describe the distribution of a slice.
+  ! 0 derives it. electrons_smoothing is the width of the kernel in units of the width of
+  ! Silverman's rule, and 0 applies no kernel.
+  real(rp) :: electrons_window = 0
+  real(rp) :: electrons_smoothing = 1
   ! Check instruments, set by the validation suite. They are not physics inputs.
   logical :: split_weights = .false.      ! Coincident w/3 + 2w/3 copies after loading.
   logical :: swap_beam_xy = .false.       ! Swap (x,px) <-> (y,py) after generation.
@@ -457,6 +465,12 @@ type fel_run_struct
   integer :: slip_int = 0, slip_chic = 0
   real(rp) :: slip_headroom = 0
   integer :: n_headroom = 0
+  ! The draw of the electrons mode from a bunch file of macroparticles
+  ! (load_electrons_from_bunch): the particles of the file in the sampling window of the
+  ! slice with the most charge, and the width of the kernel there in units of the rms of
+  ! those particles. Both are 0 where no such draw was made.
+  integer :: electrons_n_cand = 0
+  real(rp) :: electrons_kernel = 0
   logical, allocatable :: is_fel(:)
   ! Space charge per element: ele%space_charge_method = slice and Bmad's master switch
   ! bmad.csr_and_space_charge_on, resolved once at setup for the walk to read.

@@ -70,6 +70,7 @@ When the window is not stated, it covers the described bunch. For a Gaussian bun
 
 With `beam.position_file` the bunch is resampled slice by slice ([](#sec-import)). The macroparticles of a slice are generated from the particles of the bunch within the sampling window of the slice, and the current of the slice is obtained from the same window.
 
+(sec-keep)=
 ### The keep mode
 
 With `load_mode = "keep"` every particle of the bunch is retained. Under the quiet start each particle becomes a beamlet of $b$ copies of weight $w/b$, which share its five other coordinates. Without the quiet start it remains one particle of its whole weight $w$. The number of macroparticles in a slice therefore follows the charge: it is the number of particles of the bunch that arrived in the slice, multiplied by $b$ under the quiet start. The window is $\lceil \tau_{\mathrm{total}}/\Delta s \rceil$ slices from the earliest particle, unless the input file states `window.n_slice` or `window.window_length`. The number is rounded up so that no particle is outside the window, whereas the resampler, which follows Genesis4, rounds to the nearest integer ([](#sec-import)). In a stated window the bunch is centered, and a warning gives the number of particles outside it. No random number is used before the noise is imposed, so that a given bunch always produces the same load.
@@ -88,6 +89,10 @@ The transverse momenta are exact, $P_x/(mc)$ divided by $p_0/(mc)$, whereas the 
 ### The electrons mode
 
 With `load_mode = "electrons"` the load contains one particle for every electron of the bunch. The charge $Q$ of the window is counted as the nearest whole number of electrons, $N = \mathrm{nint}(Q/e)$, and every particle has the weight $Q/N$. The numbers of electrons in the slices are one multinomial draw, and each electron is assigned transverse coordinates, an energy and a phase of its own. There are no beamlets. The bunching of a slice of $N_i$ electrons has the mean square $1/N_i$ at every harmonic, so that the shot noise is a property of the load and nothing is imposed on it. The keys of the beamlets and of the imposed noise are not used, and a value other than the default in any of them is refused.
+
+With `beam.position_file` the electrons are generated from the particles of the file. The number of electrons is that of the charge of the file, and the numbers of electrons in the slices are one multinomial draw from the charges of the sampling windows. Each electron of a slice takes the coordinates of one particle of the sampling window, chosen with a probability proportional to its weight, and is displaced from them by a Gaussian kernel in the five coordinates other than the phase. The displacement from the mean is then scaled by the factor for which the covariance of the electrons is the estimate, from the particles of the window, of the covariance of the distribution that they sample. The mean of each coordinate as a linear function of the arrival coordinate is removed before the draw and restored at the slice, so that a correlation of the energy with the arrival time over the window does not enter the energy spread of the slice. The length of the window and the width of the kernel are derived when they are not stated. [](electrons-mode.md#el-file) gives the method in full.
+
+A file in which each particle is already one electron is not drawn from. Its particles are retained at their own coordinates, as in the keep mode without the quiet start. Such a file is recognized by its weights: the charges are equal, and their sum is as many electrons as there are particles.
 
 The particles of a run occupy 68 bytes per electron, 0.42 GB per pC of charge in the window. The load, its keys, the number of particles and their memory, the run time, and the measurements on the examples, among them the comparison with the weight load, are the subject of [](electrons-mode.md).
 
@@ -204,5 +209,6 @@ This page contains no result of a run. The measurements that concern the load ar
 | the rule of fewer beamlets in a slice of little charge | [](shot-noise.md#shot-fewer) |
 | the imposed noise compared with the closed forms | [](shot-noise.md#shot-measured) |
 | the electrons mode: its memory, its run time and its comparison with the weight load | [](electrons-mode.md#el-measured) |
+| the electrons drawn from a file: the kernel, the sampling window and the comparison with Genesis4 | [](electrons-mode.md#el-file-measured) |
 | the checks of the keep mode, of the resampler and of the imposed noise | [](validation.md#val-the-load-path), [](validation.md#val-distribution-import-a-bunchstruct), [](validation.md#val-shot-noise-under-weights) |
 | the radiation that migration adds to a load of beamlets | [](migration.md#mig-measured) |
