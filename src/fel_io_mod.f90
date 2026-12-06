@@ -1056,6 +1056,10 @@ endif
 call fel_column_add (c_left, 'electrons / slice', number_text(e_slice))
 call fel_cost_count (run, nstep, n_particle, n_pstep, n_gpt, ngrid, nstep_unavg)
 call fel_column_add (c_left, 'macroparticles', fel_int8_str(n_particle))
+if (run%electrons_n_cand > 0) then
+  call fel_column_add (c_right, 'file particles / window', int_str(run%electrons_n_cand))
+  call fel_column_add (c_right, 'kernel width / rms', number_text(run%electrons_kernel))
+endif
 if (run%bparam%quiet_start .and. run%bparam%beam_file == '' .and. nbeamlet > 0 .and. &
     run%bparam%load_mode /= 'electrons') then
   call fel_column_add (c_left, 'beamlets / slice', int_str(nbeamlet))
@@ -1111,6 +1115,11 @@ call fel_record_real ('setup', 'filter_edge', 'rad', 'The source filter''s edge 
       merge(run%filter_edge, 0.0_rp, run%global%source_filter))
 call fel_record_real ('setup', 'electrons_per_slice', '1', 'The electrons in the slice with the most charge.', e_slice)
 call fel_record_int8 ('setup', 'n_macroparticle', 'The macroparticles of the whole bunch.', n_particle)
+call fel_record_int ('setup', 'electrons_window_particles', 'The particles of the bunch file in the sampling ' // &
+      'window of the slice with the most charge, in the electrons mode from a bunch file of macroparticles. ' // &
+      '0 in any other load.', run%electrons_n_cand)
+call fel_record_real ('setup', 'electrons_kernel_width', '1', 'The width of the kernel of that load in the slice ' // &
+      'with the most charge, in units of the rms of the particles of its sampling window.', run%electrons_kernel)
 call fel_record_int ('setup', 'beamlets_per_slice', 'The beamlets in the slice with the most charge.', nbeamlet)
 call fel_record_int ('setup', 'beamlet_size', 'The macroparticles of one beamlet.', run%bparam%beamlet_size)
 call fel_record_real ('setup', 'step', 'm', 'The integration step of the first FEL element.', ds_first)

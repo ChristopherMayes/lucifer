@@ -261,6 +261,17 @@ if (electrons) then
   endif
 endif
 
+! The two keys of the draw from a bunch file of macroparticles (load_electrons_from_bunch)
+! are read in the electrons mode with a bunch file, and are refused elsewhere.
+
+if ((run%bparam%electrons_window /= 0 .or. run%bparam%electrons_smoothing /= 1) .and. &
+    .not. (electrons .and. run%beam_init%position_file /= '')) then
+  call out_io (s_error$, r_name, 'BEAM.ELECTRONS_WINDOW OR BEAM.ELECTRONS_SMOOTHING IS SET, AND THE TWO KEYS ARE READ', &
+               'ONLY UNDER beam.load_mode = "electrons" WITH beam.position_file.', &
+               'POSSIBLE SOLUTION: REMOVE THE KEY.')
+  err_flag = .true.;  return
+endif
+
 if (run%bparam%beamlet_size == 0 .and. .not. electrons) then
   m_size = 2 * h_max + 2
   if (run%bparam%quiet_start .and. run%bparam%load_mode == 'sample' .and. &

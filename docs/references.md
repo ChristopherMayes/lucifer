@@ -40,6 +40,12 @@ This page lists what this code implements, and where each thing came from. Every
 (ref-hormann)=
 **Binomial random numbers.** W. Hörmann, "The generation of binomial random variates", J. Stat. Comput. Simul. **46**, 101 (1993), algorithm BTRS. `fel_ran_binomial`, which draws the weight load's counts.
 
+(ref-silverman)=
+**Electrons drawn from the particles of a file.** B. W. Silverman, *Density Estimation for Statistics and Data Analysis* (Chapman and Hall, 1986). Section 6.4.1 gives the simulation from a kernel estimate without the evaluation of the estimate, with the reduction that leaves the variance of the sample unchanged, and Section 3.4.2 gives the width of a Gaussian kernel for one coordinate. `load_electrons_from_bunch` draws the electrons of a slice in this way. See [](electrons-mode.md#el-file).
+
+(ref-qiang-2009)=
+**Electrons generated from macroparticles.** J. Qiang, R. D. Ryne, M. Venturini, A. A. Zholents and I. V. Pogorelov, [Phys. Rev. ST Accel. Beams **12**, 100702 (2009)](https://doi.org/10.1103/PhysRevSTAB.12.100702), Section II.D. Each macroparticle is replaced by particles drawn uniformly in a six-dimensional box about it, whose sizes the user states, and the correlation of the energy with the phase is removed by a cubic spline before the draw and restored after it. P. Traczykowski, L. T. Campbell and B. W. J. McNeil, [Comput. Phys. Commun. **286**, 108661 (2023)](https://doi.org/10.1016/j.cpc.2023.108661), [arXiv:2212.07905](https://arxiv.org/abs/2212.07905), sample smoothed histograms of the bunch with Poisson numbers of electrons. Neither is implemented here. See [](electrons-mode.md#el-file).
+
 (ref-watson)=
 **Weber's exponential integrals.** G. N. Watson, *A Treatise on the Theory of Bessel Functions*, 2nd edition (Cambridge University Press, 1944), sections 13.3 and 13.31. The two integrals of Bessel functions against a Gaussian that give the mean of the shot-noise kick in closed form. See [](shot-noise.md).
 

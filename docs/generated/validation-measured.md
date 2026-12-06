@@ -274,11 +274,51 @@ where the two builds agree to every printed digit.
 | electrons from a file: particles kept | 20000 | same | = 20000 |
 | electrons from a file: weight against e | 2.2204e-16 | same | <= 1.0000e-12 |
 | electrons from a file: the keep mode's dump of the same file with no copies |  | same | holds |
-| electrons from a file: particles of two electrons are refused |  | same | holds |
+| electrons from a file: particles of two electrons are loaded as twice as many electrons | 40000 | same | = 40000 |
 | electrons with migration: moves, each compared with the serial routine | 37631 | same | >= 10000 |
 | electrons with migration: particles outside their slice's window | 0 | same | = 0 |
 | electrons with migration: the same final beam and field at 1 thread and at 8 |  | same | holds |
 | electrons against the weight load: pulse energy after one undulator, ratio less 1 | 9.4381e-02 | same | <= 3.0000e-01 |
+| electrons drawn from a file: particles less the file's electrons | 0 | same | = 0 |
+| electrons drawn from a file: loaded charge against the file's | 4.4253e-13 | same | <= 1.0000e-12 |
+| electrons drawn from a file: weight against the charge over the electrons | 4.4209e-13 | same | <= 1.0000e-12 |
+| electrons drawn from a file, the derived window: chi-square per slice of the counts against the candidates' charge | 3.7769e-02 | same | <= 2.1129e-01 |
+| electrons drawn from a file, the derived window: variance of a coordinate in a slice against the candidates' residuals, worst of 5 | 8.9540e-04 | same | <= 4.1393e-03 |
+| electrons drawn from a file, the derived window: covariance of x with px and of y with py against the candidates' residuals | 7.8179e-04 | same | <= 4.1393e-03 |
+| electrons drawn from a file, a window of one slice: chi-square per slice of the counts against the candidates' charge | 3.6373e-02 | same | <= 2.1359e-01 |
+| electrons drawn from a file, a window of one slice: variance of a coordinate in a slice against the candidates' residuals, worst of 5 | 1.7673e-03 | same | <= 4.1501e-03 |
+| electrons drawn from a file, a window of one slice: covariance of x with px and of y with py against the candidates' residuals | 1.5916e-03 | same | <= 4.1501e-03 |
+| electrons drawn from a file, no kernel: chi-square per slice of the counts against the candidates' charge | 3.7769e-02 | same | <= 2.1129e-01 |
+| electrons drawn from a file, no kernel: variance of a coordinate in a slice against the candidates' residuals, worst of 5 | 6.4521e-04 | same | <= 4.1393e-03 |
+| electrons drawn from a file, no kernel: covariance of x with px and of y with py against the candidates' residuals | 3.1185e-04 | same | <= 4.1393e-03 |
+| electrons drawn from a file: candidates recorded for the slice with the most charge, less this script's | 0.0000e+00 | same | = 0 |
+| electrons drawn from a file: kernel width recorded against Silverman's rule | 4.6629e-15 | same | <= 1.0000e-12 |
+| electrons drawn from a file: particles of the file in the derived window at its median particle, against 1000 | 7.3000e-02 | same | <= 2.5000e-01 |
+| electrons drawn from a file: <\|S(k)\|^2> / N against 1, worst of 9 wavenumbers | 4.4848e-02 | same | <= 2.1437e-01 |
+| electrons drawn from a file: correlation of S between neighboring slices | 1.2611e-02 | same | <= 1.5271e-01 |
+| electrons drawn from a file: the same file at 1 thread and at 8 |  | same | holds |
+| electrons drawn from a file: rms length of the current against the described bunch's | 1.7897e-03 | same | <= 2.5000e-02 |
+| electrons drawn from a file: largest slice count against the described bunch's | 8.2725e-03 | same | <= 8.5194e-02 |
+| electrons drawn from a file: slice rms of x against the described bunch's | 4.3589e-03 | same | <= 2.6250e-02 |
+| electrons drawn from a file: slice rms of y against the described bunch's | 3.3347e-03 | same | <= 2.6250e-02 |
+| electrons drawn from a file: slice rms of pz against the described bunch's | 3.9634e-03 | same | <= 2.6250e-02 |
+| electrons drawn from a file: beam.electrons_window is refused where no bunch file is drawn from |  | same | holds |
+| electrons drawn from a file: beam.electrons_smoothing is refused where no bunch file is drawn from |  | same | holds |
+| chirped file, window 1.5 nm: slice energy spread over the unchirped file's, less 1 | 6.4931e-03 | same | <= 2.0000e-02 |
+| chirped file, window 1.5 nm: slice mean energy from the chirp, in standard errors of the candidates' mean | 2.3180e+00 | same | <= 5 |
+| chirped file, window 5.0 nm: slice energy spread over the unchirped file's, less 1 | 3.2481e-03 | same | <= 2.0000e-02 |
+| chirped file, window 5.0 nm: slice mean energy from the chirp, in standard errors of the candidates' mean | 3.1657e+00 | same | <= 5 |
+| chirped file, window 15.0 nm: slice energy spread over the unchirped file's, less 1 | 3.6086e-03 | same | <= 2.0000e-02 |
+| chirped file, window 15.0 nm: slice mean energy from the chirp, in standard errors of the candidates' mean | 3.6250e+00 | same | <= 5 |
+| Genesis4 one4one: its slice counts less the rounded charge of the same window, largest | 0 | same | <= 1 |
+| Genesis4 one4one: rms difference of this load's slice counts from the mean of Genesis4's two neighboring slices | 1.5220e-02 | same | <= 3.0000e-02 |
+| Genesis4 one4one: slice rms of x, Genesis4's over this load's, less 1, from below | -3.2430e-02 | same | >= -6.0000e-02 |
+| Genesis4 one4one: slice rms of x, Genesis4's over this load's, less 1, from above | -3.2430e-02 | same | <= -1.0000e-02 |
+| Genesis4 one4one: slice rms of y, Genesis4's over this load's, less 1, from below | -2.5392e-02 | same | >= -6.0000e-02 |
+| Genesis4 one4one: slice rms of y, Genesis4's over this load's, less 1, from above | -2.5392e-02 | same | <= -1.0000e-02 |
+| Genesis4 one4one: slice rms of the energy, Genesis4's over this load's, less 1, from below | -3.2542e-02 | same | >= -6.0000e-02 |
+| Genesis4 one4one: slice rms of the energy, Genesis4's over this load's, less 1, from above | -3.2542e-02 | same | <= -1.0000e-02 |
+| electrons drawn from a file against the description: pulse energy after one undulator, ratio less 1 | 1.8050e-02 | same | <= 3.0000e-01 |
 
 (val-levels-sase-startup)=
 ### `sase-startup`
@@ -600,8 +640,8 @@ where the two builds agree to every printed digit.
 | migration no-op on the device: moves | 0 | same | <= 0 |
 | two migrate = F device runs, final beam z |  | same | holds |
 | migration no-op on the device: migrate T vs F final beam z |  | same | holds |
-| two runs bit for bit, the filter on: 188 arrays compared | 0 | same | <= 0 |
-| two runs bit for bit, the filter off: 184 arrays compared | 0 | same | <= 0 |
+| two runs bit for bit, the filter on: 190 arrays compared | 0 | same | <= 0 |
+| two runs bit for bit, the filter off: 186 arrays compared | 0 | same | <= 0 |
 | deposit accuracy, cancelling phases | 1.4673e-05 | same | <= 1.5372e-05 |
 | deposit quantum below the FP32 spacing of its bound, cancelling phases | 37 | same | >= 24 |
 | deposit accuracy, unequal weights | 1.4681e-05 | same | <= 1.5383e-05 |
@@ -772,7 +812,7 @@ where the two builds agree to every printed digit.
 | wake production TD window power vs CPU | 1.7755e-06 | same | <= 1.6000e-03 |
 | energy the wake removes, device vs CPU, fraction of itself | 2.8039e-05 | same | <= 9.0000e-05 |
 | the enlarged decrement moves the energy removed | 6.2520e-02 | same | >= 3.1250e-02 |
-| two wake runs bit for bit: 184 arrays compared | 0 | same | <= 0 |
+| two wake runs bit for bit: 186 arrays compared | 0 | same | <= 0 |
 | wake spectral production TD window power vs CPU | 9.0210e-08 | same | <= 1.6000e-03 |
 | migrating wake record: refreshes at the CPU's positions | 49 | same | >= 2 |
 | migrating wake record: refreshed loss rates vs CPU | 3.6770e-04 | same | <= 1.2000e-03 |

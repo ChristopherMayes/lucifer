@@ -97,6 +97,8 @@
 | `shot_noise` | true/false | false |  |  | Impose the physical noise on the load's groups. Time-dependent windows only. |
 | `beamlet_min_electrons` | real | `1` | electrons | from 0 | Fewest real electrons a beamlet stands for under shot_noise in the sample mode. A slice with too little charge is loaded with fewer beamlets, and a slice with none with no particles. 0 gives every slice n_particle. |
 | `shot_noise_method` | string | `"weight"` |  | `"weight"`, `"first_order"` | How the shot noise is imposed: weight, a whole number of electrons counted into each macroparticle with the bunch charge held, or first_order, a phase kick of twice the bunching asked for, as Fawley's algorithm and Genesis4. |
+| `electrons_window` | real | `0` | m | from 0 | In the electrons mode from a bunch file of macroparticles, the length of the bunch whose particles describe the distribution of a slice. 0 derives it: the length that holds 1000 particles of the file, and at most the cooperation length. |
+| `electrons_smoothing` | real | `1` |  | from 0 | In the electrons mode from a bunch file of macroparticles, the width of the kernel that displaces an electron from its particle of the file, in units of the width of Silverman's rule. 0 applies no kernel. |
 | `write_genesis_dist` | string | `""` |  |  | Write the bunch as a Genesis4 importdistribution file. |
 | `write_openpmd_file` | string | `""` |  |  | Write the bunch as openPMD-beamphysics. |
 | `split_weights` | true/false | false |  |  | Check instrument: coincident copies carrying 1/3 and 2/3 of each weight after loading. |

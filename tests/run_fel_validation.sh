@@ -809,10 +809,12 @@ sec_load () {
 # The electrons load, one particle for every electron, is held to what independent
 # electrons are: the counts, the bunching at one over the count, the described moments.
 # Its tracked run compares the threaded migration with the serial routine at every call.
+# The electrons drawn from a bunch file of macroparticles are held to the particles of
+# the file, and to Genesis4's one4one import of the same file.
 
 sec_electron_load () {
-  echo "--- the electrons load (statistics, refusals, a bunch file, migration, start-up) ---"
-  "$PYTHON" "$SCRIPT_DIR/scripts/check_electron_load.py" --exe "$EXE" --workdir "$1" \
+  echo "--- the electrons load (statistics, refusals, bunch files, migration, start-up) ---"
+  "$PYTHON" "$SCRIPT_DIR/scripts/check_electron_load.py" --exe "$EXE" --genesis "$GENESIS" --workdir "$1" \
     || { echo "FAIL: electrons load; outputs kept in: $1" >&2; return 1; }
 }
 
