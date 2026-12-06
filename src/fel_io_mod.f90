@@ -1118,8 +1118,9 @@ call fel_record_int8 ('setup', 'n_macroparticle', 'The macroparticles of the who
 call fel_record_int ('setup', 'electrons_window_particles', 'The particles of the bunch file in the sampling ' // &
       'window of the slice with the most charge, in the electrons mode from a bunch file of macroparticles. ' // &
       '0 in any other load.', run%electrons_n_cand)
-call fel_record_real ('setup', 'electrons_kernel_width', '1', 'The width of the kernel of that load in the slice ' // &
-      'with the most charge, in units of the rms of the particles of its sampling window.', run%electrons_kernel)
+call fel_record_real ('setup', 'electrons_kernel_width', '1', 'The width of the kernel of that load in the ' // &
+      'slice with the most charge, in units of the rms of the particles of its sampling window.', &
+      run%electrons_kernel)
 call fel_record_int ('setup', 'beamlets_per_slice', 'The beamlets in the slice with the most charge.', nbeamlet)
 call fel_record_int ('setup', 'beamlet_size', 'The macroparticles of one beamlet.', run%bparam%beamlet_size)
 call fel_record_real ('setup', 'step', 'm', 'The integration step of the first FEL element.', ds_first)
