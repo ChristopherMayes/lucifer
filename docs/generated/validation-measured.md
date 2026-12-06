@@ -305,6 +305,7 @@ where the two builds agree to every printed digit.
 | electrons drawn from a file: slice rms of pz against the described bunch's | 3.9634e-03 | same | <= 2.6250e-02 |
 | electrons drawn from a file: beam.electrons_window is refused where no bunch file is drawn from |  | same | holds |
 | electrons drawn from a file: beam.electrons_smoothing is refused where no bunch file is drawn from |  | same | holds |
+| electrons drawn from a file: a sampling window of half a slice is refused |  | same | holds |
 | chirped file, window 1.5 nm: slice energy spread over the unchirped file's, less 1 | 6.4931e-03 | same | <= 2.0000e-02 |
 | chirped file, window 1.5 nm: slice mean energy from the chirp, in standard errors of the means of the candidates and of the electrons | 2.0725e+00 | same | <= 5 |
 | chirped file, window 5.0 nm: slice energy spread over the unchirped file's, less 1 | 3.2481e-03 | same | <= 2.0000e-02 |
