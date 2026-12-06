@@ -174,6 +174,10 @@ class Beam:
     """Fewest real electrons a beamlet stands for under shot_noise in the sample mode. A slice with too little charge is loaded with fewer beamlets, and a slice with none with no particles. 0 gives every slice n_particle. [electrons] Bounds: from 0.0."""
     shot_noise_method: Literal['weight', 'first_order'] = 'weight'
     """How the shot noise is imposed: weight, a whole number of electrons counted into each macroparticle with the bunch charge held, or first_order, a phase kick of twice the bunching asked for, as Fawley's algorithm and Genesis4."""
+    electrons_window: float = 0.0
+    """In the electrons mode from a bunch file of macroparticles, the length of the bunch whose particles describe the distribution of a slice. 0 derives it: the length that holds 1000 particles of the file, and at most the cooperation length. [m] Bounds: from 0.0."""
+    electrons_smoothing: float = 1.0
+    """In the electrons mode from a bunch file of macroparticles, the width of the kernel that displaces an electron from its particle of the file, in units of the width of Silverman's rule. 0 applies no kernel. Bounds: from 0.0."""
     write_genesis_dist: str = ''
     """Write the bunch as a Genesis4 importdistribution file."""
     write_openpmd_file: str = ''

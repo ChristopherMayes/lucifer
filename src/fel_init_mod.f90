@@ -2,7 +2,8 @@
 ! Module fel_init_mod
 !
 ! The starting state of a run. fel_init_beam reads an openPMD dump of slices, or loads a
-! beam_init bunch by load_mode (sampled, kept or as single electrons). fel_init_wavefront reads an openPMD
+! beam_init bunch by load_mode: sampled, kept, or as single electrons, which are drawn from
+! the description or from the particles of a bunch file. fel_init_wavefront reads an openPMD
 ! wavefront or generates the Gaussian seed, and adds the harmonic entries.
 ! Errors return through err_flag, and nothing here stops.
 !-
@@ -15,6 +16,12 @@ use fel_setup_mod
 use beam_mod
 
 implicit none
+
+! The particles of a bunch file that the sampling window of the electrons mode holds where
+! beam.electrons_window is unset (load_electrons_from_bunch). At 1000 candidates the width
+! of the kernel is 0.27 of their rms.
+
+integer, parameter :: fel_electrons_candidates$ = 1000
 
 contains
 
@@ -29,7 +36,8 @@ contains
 ! described bunch takes the analytic generator. A file, beam.position_file, takes
 ! the resampler of fel_import_mod. In the keep mode every particle of the bunch stays as
 ! a beamlet of copies. In the electrons mode every electron of a described bunch is one
-! particle (load_electrons), and a bunch file of single electrons is kept as it is.
+! particle (load_electrons). The electrons of a bunch file of macroparticles are drawn
+! from it (load_electrons_from_bunch), and a bunch file of single electrons is kept as it is.
 ! The routine applies the beam-side check instruments
 ! (split_weights, swap_beam_xy) and sets run%nslice. One seed (run.ran_seed) governs
 ! generation, resampling and noise. Errors return through err_flag, and nothing here stops.
@@ -821,6 +829,491 @@ end subroutine load_electrons
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
 !+
+! Subroutine load_electrons_from_bunch (bp)
+!
+! Routine for load_mode = "electrons" from a bunch file whose particles are macroparticles
+! (manual sec-loading, docs/electrons-mode.md). The file supplies a distribution, and
+! every electron of the bunch is drawn from it as one particle. The method is the
+! smoothed bootstrap with the variance correction of B. W. Silverman, "Density Estimation
+! for Statistics and Data Analysis" (1986), section 6.4.1, taken slice by slice.
+!
+! The candidates of a slice are the particles of the file whose arrival time is within
+! half a sampling window of the slice's center. The charge of a slice is in proportion to
+! the charge of its candidates, and the counts of the slices are one multinomial draw with
+! the charge of the bunch held, as load_electrons draws them.
+!
+! An electron takes a candidate with probability in proportion to its charge. Its five
+! coordinates x, px, y, py and pz are
+!   u = m + c (r + h L g) / sqrt(1 + h^2).
+! m is the weighted mean of the candidates at the slice's center, from a weighted linear
+! fit of each coordinate against the arrival time. r is the candidate's residual about
+! that fit. L is the Cholesky factor of the weighted covariance of the residuals, g is
+! five unit Gaussian numbers and h is the width of the kernel. The fit takes the mean and
+! the slope from the n candidates, which leaves the covariance of the residuals low by
+! (n - 2) / n in the mean, and c^2 = n / (n - 2) removes that. The covariance of the
+! electrons of a slice is then c^2 times that of its candidates' residuals for any h. The
+! linear fit keeps a correlation with the arrival time, an energy chirp among them, out of
+! the slice: without it the chirp across the window would be loaded as energy spread.
+!
+! h is Silverman's rule for one coordinate, (4 / (3 n))^(1/5) for n candidates, times
+! beam.electrons_smoothing. n is the candidates' effective number, (sum w)^2 / sum w^2.
+! The rule for five coordinates, of the power -1/9, is 0.44 at 1000 candidates and rounds
+! the edges of a profile that is not Gaussian. A width from the distance to a neighbor
+! gave a Gaussian a kurtosis of 3.3.
+!
+! The sampling window is beam.electrons_window. Unset, it is the length that holds
+! fel_electrons_candidates$ particles of the file about the median particle, and at most
+! the cooperation length where the bunch is densest, since the radiation slips a
+! cooperation length in a gain length and averages the beam over it. It is at least one
+! slice. A file with fewer particles than that in a cooperation length is loaded with a
+! warning that states the number.
+!
+! An electron's phase is uniform over the wavelengths of its slice. Each slice draws from a
+! random state of its own, as in load_electrons, and the slices are filled in threads.
+! The candidate of an electron is found by a search of the cumulative charge, of a number
+! of steps that grows as the logarithm of the candidates.
+!
+! Note: Genesis4 under one4one sets a slice's count to round(I lambda sample / e), with no
+! draw, and enlarges the candidates with addParticles, which searches every candidate for
+! every new particle (SDDSBeam::init). The counts here are drawn.
+!
+! Input:
+!   bp -- bunch_struct: The bunch of the file.
+!-
+
+subroutine load_electrons_from_bunch (bp)
+
+type (bunch_struct), target :: bp
+type (coord_struct), pointer :: cp
+type (fel_slice_struct), pointer :: sl
+type (fel_und_struct), pointer :: und
+type (random_state_struct), allocatable :: state(:)
+type (random_state_struct) state_saved
+real(rp), allocatable :: s(:), w(:), cw(:), u(:,:), s_in(:), width(:), n_e(:), q_win(:)
+real(rp) p0_mc, ks_l, spacing_k, smin, ttotal, offset, s_first, s_c, win, win_n, len_s, l_coop, rho
+real(rp) q_in, q_total, q_unit, q_left, q_slice, n_left, n_total, cur, sig, fc, wsum, xm, ym
+real(rp) m_c(5), slope(5), chol(5,5), g(5), kick(5), r(5), n_eff, grow, h, h_peak, shrink, uu, pick
+real(rp) p_mc, gam
+integer, allocatable :: indx(:), indx_w(:), ix_live(:), i_lo(:), i_hi(:)
+integer m, nslice_k, ip, i, j, k, is_e, n_s, lo, hi, mid, half, seed_now, je, je_first, j_peak, n_out, n_peak, pass
+logical derived
+character(*), parameter :: r_name = 'load_electrons_from_bunch'
+
+! The live particles in the order of their arrival time, tau = -z/beta, with the five
+! coordinates as a slice stores them.
+
+m = count(bp%particle%state == alive$)
+allocate (s_in(m), indx(m), ix_live(m), s(m), w(m), cw(0:m), u(5,m))
+p0_mc = sqrt(gamma0**2 - 1)
+ks_l = twopi / lambda0
+i = 0
+do ip = 1, size(bp%particle)
+  cp => bp%particle(ip)
+  if (cp%state /= alive$) cycle
+  i = i + 1
+  ix_live(i) = ip
+  p_mc = (1 + cp%vec(6)) * cp%p0c / m_electron
+  s_in(i) = -cp%vec(5) * sqrt(p_mc**2 + 1) / p_mc
+enddo
+call indexer (s_in, indx)
+cw(0) = 0
+do i = 1, m
+  cp => bp%particle(ix_live(indx(i)))
+  p_mc = (1 + cp%vec(6)) * cp%p0c / m_electron
+  s(i) = s_in(indx(i))
+  w(i) = cp%charge
+  cw(i) = cw(i-1) + w(i)
+  u(1,i) = cp%vec(1);  u(2,i) = cp%vec(2) * cp%p0c / (m_electron * p0_mc)
+  u(3,i) = cp%vec(3);  u(4,i) = cp%vec(4) * cp%p0c / (m_electron * p0_mc)
+  u(5,i) = (p_mc - p0_mc) / p0_mc
+enddo
+deallocate (s_in, indx, ix_live)
+
+! The slices, as the keep mode places them: the extent of the bunch from its earliest
+! particle, or the stated window with the bunch centered in it.
+
+smin = s(1)
+ttotal = s(m) - smin
+spacing_k = window_sample * lambda0
+if (run%slicing%n_slice > 0) then
+  nslice_k = run%slicing%n_slice
+elseif (window_length > 0) then
+  nslice_k = max(1, nint(window_length / spacing_k))
+else
+  nslice_k = max(1, ceiling(ttotal / spacing_k - 1e-9_rp))
+endif
+offset = (nslice_k * spacing_k - ttotal) / 2
+if (run%slicing%n_slice <= 0 .and. window_length <= 0) offset = 0
+s_first = smin - offset
+
+! The sampling window. The length that holds the target number of particles is the median,
+! over the particles, of the distance from the particle half that number before a
+! particle to the one half that number after it.
+
+derived = (run%bparam%electrons_window <= 0)
+win = run%bparam%electrons_window
+l_coop = 0;  rho = 0;  n_peak = 0;  win_n = 0
+if (derived) then
+  half = fel_electrons_candidates$ / 2
+  if (m <= fel_electrons_candidates$) then
+    win_n = ttotal
+  else
+    allocate (width(m), indx_w(m))
+    do i = 1, m
+      width(i) = s(min(m, i + half)) - s(max(1, i - half))
+    enddo
+    call indexer (width, indx_w)
+    win_n = width(indx_w((m + 1) / 2))
+    deallocate (width, indx_w)
+  endif
+  win_n = max(win_n, spacing_k)
+
+  ! The stretch of that length with the most charge gives the current and the beam size
+  ! of the one-dimensional Pierce parameter, in the form of fel_pierce_of_beam. Where the
+  ! cooperation length is the shorter, the current of the stretch is a mean below the peak
+  ! of the bunch. The stretch is then shortened to the cooperation length and the two are
+  ! evaluated again, in three passes at most.
+
+  je_first = 0
+  do je = 1, branch%n_ele_track
+    if (run%is_fel(je)) then
+      je_first = je
+      exit
+    endif
+  enddo
+
+  len_s = win_n
+  do pass = 1, 3
+    lo = 1;  hi = 1;  cur = 0;  j_peak = 1
+    do i = 1, m
+      do while (s(lo) < s(i) - 0.5_rp * len_s)
+        lo = lo + 1
+      enddo
+      do while (hi < m)
+        if (s(hi+1) > s(i) + 0.5_rp * len_s) exit
+        hi = hi + 1
+      enddo
+      if (cw(hi) - cw(lo-1) > cur) then
+        cur = cw(hi) - cw(lo-1);  j_peak = i
+      endif
+    enddo
+    call window_bounds (s, s(j_peak), len_s, lo, hi)
+    wsum = cw(hi) - cw(lo-1)
+    cur = wsum * c_light / len_s
+    xm = sum(w(lo:hi) * u(1,lo:hi)) / wsum
+    ym = sum(w(lo:hi) * u(3,lo:hi)) / wsum
+    sig = sqrt(0.5_rp * (sum(w(lo:hi) * (u(1,lo:hi) - xm)**2) + sum(w(lo:hi) * (u(3,lo:hi) - ym)**2)) / wsum)
+
+    if (je_first == 0 .or. sig <= 0) exit
+    und => run%und_of(je_first)
+    fc = fel_und_coupling (und, 1)
+    if (und%ku <= 0 .or. fc == 0) exit
+    rho = ((cur / (4 * pi * m_electron / (mu_0_vac * c_light))) * fc**2 / &
+           (8 * gamma0**3 * sig**2 * und%ku**2)) ** (1.0_rp / 3.0_rp)
+    l_coop = lambda0 / (4 * pi * rho)
+    if (max(l_coop, spacing_k) >= len_s) exit
+    len_s = max(l_coop, spacing_k)
+  enddo
+
+  win = win_n
+  if (l_coop > 0) win = min(win_n, max(l_coop, spacing_k))
+  run%bparam%electrons_window = win
+  call fel_schema_mark (run, 'beam.electrons_window', fel_origin_derived$)
+  call window_bounds (s, s(j_peak), win, lo, hi)
+  n_peak = hi - lo + 1
+  if (win < win_n) then
+    call out_io (s_warn$, r_name, 'The bunch file holds \i0\ particles in the cooperation length ' // &
+                 '\es10.3\ m at rho = \es10.3\ ,', 'where the bunch is densest. The distribution of a slice ' // &
+                 'is drawn from that many, and a sampling window', 'of \i0\ particles would be \es10.3\ m long.', &
+                 i_array = [n_peak, fel_electrons_candidates$], r_array = [l_coop, rho, win_n])
+  endif
+endif
+
+! The candidates of each slice, strictly inside the window about the slice's center, and
+! their charge.
+
+allocate (i_lo(nslice_k), i_hi(nslice_k), q_win(nslice_k), n_e(nslice_k))
+do is_e = 1, nslice_k
+  call window_bounds (s, s_first + (is_e - 0.5_rp) * spacing_k, win, i_lo(is_e), i_hi(is_e))
+  q_win(is_e) = cw(i_hi(is_e)) - cw(i_lo(is_e) - 1)
+enddo
+
+! The charge of the load is that of the particles inside the slices. A stated window may
+! leave particles out, which are counted in a warning as the keep mode counts them.
+
+call window_bounds (s, s_first + 0.5_rp * nslice_k * spacing_k, nslice_k * spacing_k * (1 + 1e-12_rp), lo, hi)
+q_in = cw(hi) - cw(lo-1)
+n_out = m - (hi - lo + 1)
+if (run%slicing%n_slice <= 0 .and. window_length <= 0) then
+  q_in = cw(m);  n_out = 0
+endif
+if (n_out > 0) then
+  call out_io (s_warn$, r_name, '\i0\ particles fall outside the stated window, and their charge is not loaded.', &
+               i_array = [n_out])
+endif
+q_total = sum(q_win)
+if (q_in <= 0 .or. q_total <= 0) then
+  call out_io (s_error$, r_name, 'THE WINDOW HOLDS NO CHARGE.')
+  err_flag = .true.;  return
+endif
+n_total = max(1.0_rp, anint(q_in / e_charge))
+q_unit = q_in / n_total
+
+! The random state of each slice and the counts, as in load_electrons.
+
+call ran_seed_put (ran_seed)
+call ran_seed_get (seed_now)
+allocate (state(nslice_k))
+do is_e = 1, nslice_k
+  call ran_seed_put (slice_seed(seed_now, is_e))
+  call ran_default_state (get_state = state(is_e))
+enddo
+call ran_seed_put (seed_now)
+state_saved = state(1)
+call ran_gauss (uu, state_saved)
+
+n_left = n_total
+q_left = q_total
+do is_e = 1, nslice_k
+  q_slice = q_win(is_e)
+  if (q_slice <= 0 .or. n_left <= 0) then
+    n_e(is_e) = 0
+  elseif (q_left - q_slice <= 1e-12_rp * q_total) then
+    n_e(is_e) = n_left
+  else
+    n_e(is_e) = fel_ran_binomial (n_left, q_slice / q_left)
+  endif
+  n_left = n_left - n_e(is_e)
+  q_left = q_left - q_slice
+enddo
+
+if (maxval(n_e) > 0.9_rp * huge(1)) then
+  call out_io (s_error$, r_name, 'A SLICE WOULD HOLD \es10.3\ ELECTRONS, MORE THAN A SLICE CAN INDEX.', &
+               'POSSIBLE SOLUTION: A SMALLER window.n_wavelength.', r_array = [maxval(n_e)])
+  err_flag = .true.;  return
+endif
+
+! The beam container.
+
+fbeam%p0c = p0_mc * m_electron
+fbeam%phi0 = 0
+fbeam%wavelength = lambda0
+fbeam%slice_spacing = spacing_k
+fbeam%n_wavelength = window_sample
+fbeam%s0 = 0
+fbeam%beamlet_size = 1
+fbeam%one4one = .true.
+if (allocated(fbeam%slice)) deallocate (fbeam%slice)
+allocate (fbeam%slice(nslice_k))
+
+! The fill. The width of the kernel at the slice with the most charge is kept for the
+! report.
+
+h_peak = 0
+j_peak = maxloc(q_win, 1)
+
+!$omp parallel do schedule(dynamic) default(shared) &
+!$omp     private(is_e, sl, n_s, ip, lo, hi, mid, j, k, s_c, m_c, slope, chol, n_eff, grow, h, shrink, uu, pick, g, kick, &
+!$omp             r, p_mc, gam)
+do is_e = 1, nslice_k
+  sl => fbeam%slice(is_e)
+  n_s = nint(n_e(is_e))
+  call fel_slice_reallocate (sl, n_s + n_s / 16 + 16)
+  sl%n = n_s
+  sl%m_ind = max(1, n_s)
+  if (n_s == 0) cycle
+
+  s_c = s_first + (is_e - 0.5_rp) * spacing_k
+  call window_moments (s, w, u, i_lo(is_e), i_hi(is_e), s_c, m_c, slope, chol, n_eff, grow)
+  h = run%bparam%electrons_smoothing * (4 / (3 * n_eff)) ** 0.2_rp
+  shrink = grow / sqrt(1 + h**2)
+  if (is_e == j_peak) h_peak = h
+
+  do ip = 1, n_s
+
+    ! The candidate: the first whose cumulative charge passes the number drawn.
+
+    call ran_uniform (uu, state(is_e))
+    pick = cw(i_lo(is_e) - 1) + uu * q_win(is_e)
+    lo = i_lo(is_e);  hi = i_hi(is_e)
+    do while (lo < hi)
+      mid = (lo + hi) / 2
+      if (cw(mid) > pick) then
+        hi = mid
+      else
+        lo = mid + 1
+      endif
+    enddo
+    j = lo
+
+    do k = 1, 5
+      call ran_gauss (g(k), state(is_e))
+      r(k) = u(k,j) - m_c(k) - slope(k) * (s(j) - s_c)
+    enddo
+    do k = 1, 5
+      kick(k) = sum(chol(k,1:k) * g(1:k))
+    enddo
+    r = m_c + (r + h * kick) * shrink
+
+    sl%x(ip) = r(1);  sl%px(ip) = r(2)
+    sl%y(ip) = r(3);  sl%py(ip) = r(4)
+    sl%pz(ip) = r(5)
+
+    ! To the stored chart: z = beta theta / ks with phi0 = 0.
+
+    p_mc = (1 + r(5)) * p0_mc
+    gam = sqrt(p_mc**2 + 1)
+    call ran_uniform (uu, state(is_e))
+    sl%z(ip) = (p_mc / gam) * (twopi * window_sample * uu) / ks_l
+    sl%weight(ip) = q_unit
+  enddo
+enddo
+!$omp end parallel do
+
+call out_io (s_info$, r_name, 'Drew \es14.7\ electrons, one particle each, from the \i0\ particles of the bunch file,', &
+             '  in \i0\ slices. Electrons per slice: \es10.3\ to \es10.3\ ', &
+             r_array = [n_total, minval(n_e), maxval(n_e)], i_array = [m, nslice_k])
+if (derived .and. win >= win_n) then
+  call out_io (s_info$, r_name, '  Sampling window \es10.3\ m, derived: the length that holds \i0\ particles of the file.', &
+               r_array = [win], i_array = [fel_electrons_candidates$])
+elseif (derived) then
+  call out_io (s_info$, r_name, '  Sampling window \es10.3\ m, derived: the cooperation length.', r_array = [win])
+else
+  call out_io (s_info$, r_name, '  Sampling window \es10.3\ m, stated.', r_array = [win])
+endif
+call out_io (s_info$, r_name, '  Kernel width \f0.3\ of the rms of the \i0\ candidates of the slice with the most charge.', &
+             r_array = [h_peak], i_array = [i_hi(j_peak) - i_lo(j_peak) + 1])
+run%electrons_n_cand = i_hi(j_peak) - i_lo(j_peak) + 1
+run%electrons_kernel = h_peak
+
+call write_load_record (nslice_k)
+
+end subroutine load_electrons_from_bunch
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine window_bounds (s, s_c, win, lo, hi)
+!
+! Routine to find the particles strictly inside the window of length win about s_c, for
+! load_electrons_from_bunch. s is in ascending order. The particles are lo to hi, and
+! hi = lo - 1 where there is none.
+!-
+
+subroutine window_bounds (s, s_c, win, lo, hi)
+
+real(rp) s(:), s_c, win
+integer lo, hi, a, b, mid
+
+! lo is the first particle after s_c - win/2, by bisection.
+
+a = 1;  b = size(s) + 1
+do while (a < b)
+  mid = (a + b) / 2
+  if (s(mid) > s_c - 0.5_rp * win) then
+    b = mid
+  else
+    a = mid + 1
+  endif
+enddo
+lo = a
+
+! hi is the last particle before s_c + win/2.
+
+a = lo - 1;  b = size(s)
+do while (a < b)
+  mid = (a + b + 1) / 2
+  if (s(mid) < s_c + 0.5_rp * win) then
+    a = mid
+  else
+    b = mid - 1
+  endif
+enddo
+hi = a
+
+end subroutine window_bounds
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine window_moments (s, w, u, lo, hi, s_c, m_c, slope, chol, n_eff, grow)
+!
+! Routine to give the moments of the candidates lo to hi of a slice whose center is s_c,
+! for load_electrons_from_bunch. Each of the five coordinates u is fitted by a weighted
+! straight line in the arrival time s. m_c is the fit at s_c and slope its slope, which is
+! zero for fewer than three candidates. chol is the lower Cholesky factor of the weighted
+! covariance of the residuals about the fit, with a row of zeros for a coordinate that has
+! no spread of its own. n_eff is (sum w)^2 / sum w^2.
+!
+! The fit takes n_fit parameters of each coordinate from the candidates, the mean and, where
+! it is fitted, the slope, so the covariance of the residuals is low by (n_eff - n_fit) / n_eff
+! in the mean. grow is sqrt(n_eff / max(n_eff - n_fit, 1)), the factor on a residual and on
+! chol that removes it.
+!-
+
+subroutine window_moments (s, w, u, lo, hi, s_c, m_c, slope, chol, n_eff, grow)
+
+real(rp) s(:), w(:), u(:,:), s_c, m_c(5), slope(5), chol(5,5), n_eff, grow
+real(rp) w0, s_m, u_m(5), var_s, cov_s(5), cov(5,5), ds, du(5), d
+integer lo, hi, i, k, l, n_fit
+
+!
+
+w0 = sum(w(lo:hi))
+n_eff = w0**2 / sum(w(lo:hi)**2)
+s_m = sum(w(lo:hi) * s(lo:hi)) / w0
+do k = 1, 5
+  u_m(k) = sum(w(lo:hi) * u(k,lo:hi)) / w0
+enddo
+
+var_s = 0;  cov_s = 0;  cov = 0
+do i = lo, hi
+  ds = s(i) - s_m
+  du = u(:,i) - u_m
+  var_s = var_s + w(i) * ds**2
+  cov_s = cov_s + w(i) * ds * du
+  do k = 1, 5
+    cov(k,1:k) = cov(k,1:k) + w(i) * du(k) * du(1:k)
+  enddo
+enddo
+var_s = var_s / w0;  cov_s = cov_s / w0;  cov = cov / w0
+
+! The covariance of the residuals is that of the coordinates less what the line explains.
+
+slope = 0;  n_fit = 1
+if (hi - lo >= 2 .and. var_s > 0) then
+  slope = cov_s / var_s
+  n_fit = 2
+endif
+do k = 1, 5
+  cov(k,1:k) = cov(k,1:k) - slope(k) * slope(1:k) * var_s
+enddo
+m_c = u_m + slope * (s_c - s_m)
+grow = sqrt(n_eff / max(n_eff - n_fit, 1.0_rp))
+
+! The factor, row by row. A pivot at the rounding error of its variance is a coordinate
+! with no spread left, and its row and column are zero.
+
+chol = 0
+do k = 1, 5
+  do l = 1, k
+    d = cov(k,l) - sum(chol(k,1:l-1) * chol(l,1:l-1))
+    if (l == k) then
+      if (d > 1e-12_rp * cov(k,k)) chol(k,k) = sqrt(d)
+    elseif (chol(l,l) > 0) then
+      chol(k,l) = d / chol(l,l)
+    endif
+  enddo
+enddo
+
+end subroutine window_moments
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
 ! Function slice_seed (seed, ix_slice) result (seed_s)
 !
 ! Routine to give the seed of one slice's random state in the electrons mode. The seeds
@@ -1180,19 +1673,17 @@ if (sum(bp%particle%charge, mask = bp%particle%state == alive$) <= 0) then
   err_flag = .true.;  return
 endif
 
-! In the electrons mode a bunch file is taken only where each of its particles is one
-! electron: equal charges, whose sum is as many electrons as there are particles.
+! In the electrons mode a bunch file each of whose particles is one electron is kept as it
+! is: equal charges, whose sum is as many electrons as there are particles. The electrons
+! of any other file are drawn from it.
 
 if (electrons) then
   q_sum = sum(bp%particle%charge, mask = bp%particle%state == alive$)
   q_lo = minval(bp%particle%charge, mask = bp%particle%state == alive$)
   q_hi = maxval(bp%particle%charge, mask = bp%particle%state == alive$)
   if (q_hi - q_lo > 1e-9_rp * q_hi .or. nint(q_sum / e_charge, 8) /= int(nalive, 8)) then
-    call out_io (s_error$, r_name, 'beam.load_mode = "electrons" AND THE PARTICLES OF THE BUNCH FILE ARE NOT', &
-                 'SINGLE ELECTRONS: \i0\ PARTICLES OF \es12.5\ TO \es12.5\ C HOLD \es12.5\ ELECTRONS.', &
-                 'POSSIBLE SOLUTION: beam.load_mode = "keep" OR "sample".', &
-                 i_array = [nalive], r_array = [q_lo, q_hi, q_sum / e_charge])
-    err_flag = .true.;  return
+    call load_electrons_from_bunch (bp)
+    return
   endif
 endif
 
