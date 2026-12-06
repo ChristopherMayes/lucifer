@@ -10,6 +10,22 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-05 Changed: `docs/particle-load.md` shows five figures, where it had none and referred
+  to two of `docs/shot-noise.md`, and `docs/migration.md` shows one more.
+  `docs/figures/particle_load_figures.py` draws four schematics from fixed seeds, with no
+  measurement in them. `load-path.svg` is two rows of four panels in the plane of the arrival
+  coordinate and one transverse coordinate: a bunch from a Bmad description in one row and a bunch
+  from a file of particles in the other, each with the particles of the load under the three
+  values of `beam.load_mode`, over the same slices. `load-slice.svg` is one slice of 96 electrons
+  in the plane of the phase and a transverse coordinate under the three modes. `load-count.svg` is
+  the number of particles of a slice and the number of electrons that one particle represents,
+  against the number of electrons of the slice, under the three modes. `migration-beamlet.svg`, on
+  the migration page, is one beamlet of 4 macroparticles before and after two of its members move
+  to the next slice. The particle-load page also shows `phasors-quiet.svg` and `slice-fill.svg` of
+  the shot-noise page. Its section on loading now states the source of a bunch and the mode apart,
+  with a table of one row for each mode: the sample mode and the electrons mode generate the
+  particles of a slice from the distribution of the bunch at the slice, and the keep mode retains
+  the particles of the bunch.
 - 2026-12-05 Added: `beam.load_mode = "electrons"` loads a bunch file of macroparticles, where it
   refused a file whose particles were not single electrons. `load_electrons_from_bunch` of
   `src/fel_init_mod.f90` draws every electron of a slice from the particles of the file within a

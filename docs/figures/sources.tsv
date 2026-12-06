@@ -20,6 +20,10 @@ docs/generated/startup-noise/line-and-doubled.png	hand	tests/scripts/startup_noi
 docs/generated/startup-noise/source-filter.png	hand	tests/scripts/startup_noise.py	docs/generated/startup-noise/startup-noise.json	25ba45cd3ec8bf7f94d88642526432b6b9a45b482ab0fb4b425efb73106d7c87
 docs/generated/startup-noise/source-filter-flash.png	hand	tests/scripts/startup_noise.py	docs/generated/startup-noise/startup-noise-flash.json	d7ca1c200bd98d181e0ddde374d41008fd000cf0cf48beb415b790a3a0290356
 docs/generated/startup-noise/source-filter-flash1.png	hand	tests/scripts/startup_noise.py	docs/generated/startup-noise/startup-noise-flash1.json	65bb9215b13865309ca8492810de1e40fd9b5a75d05b59c77f3e9cb1d8bc7ef5
+docs/figures/load-path.svg	hand	docs/figures/particle_load_figures.py	python/lucifer/plot.py	a540b954fab376ea998f282a30bbc444e5d158668757c97213a9752c694c6791
+docs/figures/load-slice.svg	hand	docs/figures/particle_load_figures.py	python/lucifer/plot.py	a540b954fab376ea998f282a30bbc444e5d158668757c97213a9752c694c6791
+docs/figures/load-count.svg	hand	docs/figures/particle_load_figures.py	python/lucifer/plot.py	a540b954fab376ea998f282a30bbc444e5d158668757c97213a9752c694c6791
+docs/figures/migration-beamlet.svg	hand	docs/figures/particle_load_figures.py	python/lucifer/plot.py	a540b954fab376ea998f282a30bbc444e5d158668757c97213a9752c694c6791
 docs/figures/electrons-file.svg	hand	docs/figures/electrons_file_figure.py	python/lucifer/plot.py	8a68848b8ef231d0829a6e692fbadb4153423f3aff3353ad8391f4cf78b09cd7
 docs/figures/electrons-kernel.svg	hand	docs/figures/electrons_kernel_figure.py	docs/figures/electrons-kernel.tsv,python/lucifer/plot.py	76b05b717ef37333a09f1fa69557e8f78ae40bbcda86ba67d5ccc20a81361974
 docs/figures/electrons-file-gain.svg	hand	docs/figures/electrons_gain_figure.py	docs/figures/electrons-file-gain.tsv,python/lucifer/plot.py	aecf889b1180b0bc8648d12688801267753489f8d23ed8f793785c750c0f4ad8
