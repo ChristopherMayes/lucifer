@@ -88,6 +88,14 @@ comparison with it could hold only these same statistics.
    drawn from the file and that of the electrons mode from the description, each a mean
    over 8 seeds, agree within the bound of check 5.
 
+10. Unequal weights. The file of check 6 is copied with the weight of each particle
+   multiplied by 0.5 within one rms of x and by 1.5 beyond it, and by 0.6 before the mean
+   arrival position and by 1.4 after it, at the same charge, and is loaded over 8 seeds.
+   The counts, the variances and the covariances are held as in check 6 to the candidates'
+   charge and to their weighted residuals, and the recorded width of the kernel to
+   Silverman's rule at the effective number of candidates, (sum w)^2 / sum w^2. A draw
+   that counted particles in place of charge would give x a variance 0.63 of the one held.
+
 Usage: check_electron_load.py --exe <lucifer> --genesis <genesis4> --workdir <dir> [--seeds N]
 The workdir must hold aramis_1seg.bmad and Aramis-1seg.lat. Exit 0 only if all pass.
 """
@@ -450,6 +458,24 @@ def add_chirp(src, dst, per_metre):
         g["momentum/z"][...] = np.sqrt(pz ** 2 + p_new ** 2 - p_old ** 2)
 
 
+def reweight(src, dst):
+    """Copy a bunch file with the weight of each particle multiplied by 0.5 within one rms
+    of x and by 1.5 beyond it, and by 0.6 before the mean arrival position and by 1.4 after
+    it. The charge of the file is kept."""
+    dst.write_bytes(src.read_bytes())
+    with h5py.File(dst, "r+") as h:
+        g = h["data/00001/particles/electron"]
+        x, t = g["position/x"][...], g["time"][...]
+        factor = np.where(np.abs(x - x.mean()) < x.std(), 0.5, 1.5) * np.where(t < t.mean(), 0.6, 1.4)
+        # The source holds one weight for all particles, as a record of constant value.
+        attrs = {k: v for k, v in g["weight"].attrs.items() if k not in ("value", "shape")}
+        weight = float(np.atleast_1d(g["weight"].attrs["value"])[0]) * factor * len(x) / factor.sum()
+        del g["weight"]
+        d = g.create_dataset("weight", data=weight)
+        for k, v in attrs.items():
+            d.attrs[k] = v
+
+
 def slice_centers(s, n_slice):
     """The centers of the slices of a stated window, in which the loader centers the
     extent of the bunch."""
@@ -744,6 +770,50 @@ def the_startup_from_a_file(exe, wd):
                 abs(ratio - 1), STARTUP_BOUND)
 
 
+def a_weighted_file(exe, wd, seeds=F_SEEDS):
+    """The weights depend on x and on the arrival position, so that a draw by the number
+    of the particles would differ from the draw by their charge in the counts of the
+    slices and in the variance of x."""
+    ok = True
+    tag = "a file of unequal weights"
+    print(f"--- electrons drawn from a bunch file of unequal weights, {seeds} seeds")
+    reweight(wd / "el_macro.h5", wd / "el_weight.h5")
+    s, w, u = read_bunch_file(wd / "el_weight.h5")
+    centers = slice_centers(s, F_NSLICE)
+    q_file = float(w.sum())
+    loads = []
+    for i in range(seeds):
+        must_run(exe, wd, f"ef_w{i}", '  beam.load_mode = "electrons"\n  beam.position_file = "el_weight.h5"\n'
+                 f"  n_slice = {F_NSLICE}\n  load_only = T\n", seed=6200 + i)
+        loads.append(beamio.read_slices(wd / f"ef_w{i}-initial.beam.h5", LAMBDA0, SPACING))
+
+    n_all = int(sum(sl["n"] for sl in loads[0]))
+    wt = np.concatenate([sl["weight"] for sl in loads[0]])
+    ok &= held(f"{tag}: particles less the charge of the file over e", abs(n_all - int(round(q_file / E_CHARGE))),
+               0, "equal")
+    # The loader adds the weights of the file in sequence, and the bound is the rounding of that sum.
+    ok &= held(f"{tag}: loaded charge against the file's", abs(float(wt.sum()) / q_file - 1),
+               len(w) * float(np.finfo(float).eps))
+
+    window = stats_value(wd, "ef_w0", "params/beam/electrons_window")
+    n_c, q_c, _, cov = window_reference(s, w, u, centers, window)
+    ok &= held_to_reference(tag, loads, n_c, q_c, cov, n_all)
+
+    # The same slices against the unweighted residuals, which a draw by number would give.
+    core = np.flatnonzero(q_c > 0.25 * q_c.max())
+    _, _, _, cov_n = window_reference(s, np.ones_like(w), u, centers, window)
+    print(f"  {tag}: the variance of x of the candidates counted by number is "
+          f"{float(np.mean(cov_n[core, 0, 0] / cov[core, 0, 0])):.3f} of the weighted one")
+
+    j = int(np.argmax(q_c))
+    m = np.abs(s - centers[j]) < 0.5 * window
+    n_eff = float(w[m].sum() ** 2 / np.sum(w[m] ** 2))
+    ok &= held(f"{tag}: kernel width recorded against Silverman's rule at the effective number of candidates",
+               abs(stats_value(wd, "ef_w0", "setup/electrons_kernel_width") / (4 / (3 * n_eff)) ** 0.2 - 1), 1e-12)
+    print(f"  {tag}: the slice with the most charge has {int(m.sum())} candidates, {n_eff:.1f} effective")
+    return ok
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     p.add_argument("--exe", required=True)
@@ -763,6 +833,7 @@ def main():
     ok &= a_chirped_file(exe, wd)
     ok &= genesis_one4one(exe, pathlib.Path(a.genesis), wd)
     ok &= the_startup_from_a_file(exe, wd)
+    ok &= a_weighted_file(exe, wd)
 
     print("electron-load checks:", "PASS" if ok else "FAIL")
     return 0 if ok else 1
