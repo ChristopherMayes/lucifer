@@ -32,46 +32,39 @@ of that history. The entries before that date describe that branch.
   refused a file whose particles were not single electrons. `load_electrons_from_bunch` of
   `src/fel_init_mod.f90` draws every electron of a slice from the particles of the file within a
   sampling window about the slice, so that the file supplies a distribution and the mode alone
-  decides the particles. The numbers of electrons in the slices are one multinomial draw from the
-  charge of the windows, with the charge of the file held. An electron takes a particle of its
-  window with a probability in proportion to the weight and is displaced in x, px, y, py and pz by a
-  Gaussian kernel, and the displacement from the mean is divided by sqrt(1 + h^2), so that the
-  covariance of a slice does not depend on the width h of the kernel. This is the smoothed bootstrap
-  of Silverman's "Density Estimation for Statistics and Data Analysis", section 6.4.1. Each
-  coordinate of a window is first fitted by a line in the arrival time, in `window_moments`. The
-  electron takes the residual of its particle and the slice is placed about the line at its center,
-  so that a chirp across the window is not loaded as energy spread: with a chirp of 2.5 energy
-  spreads across 15 nm and a window of 15 nm the energy spread of a slice is 1.004 of the unchirped
-  value, where the particles of the window have 1.187. The covariance of the residuals is multiplied
-  by n / (n - 2) for the two parameters of the fit, n the effective number of particles of the
-  window. The phase of an electron is uniform over its slice, each slice has a random state of its
-  own, the slices are loaded in threads, and the particle of an electron is found by bisection of
-  the cumulative charge. Two keys are new. `beam.electrons_smoothing` multiplies the width of the
-  kernel, which is Silverman's rule for one coordinate, (4 / 3n)^(1/5), and 0.25 at 1277 particles.
-  `beam.electrons_window` is the length of the sampling window in meters. Unset, it is the length
-  that holds 1000 particles of the file, at least one slice and at most the cooperation length where
-  the bunch is densest, and a warning states the number of particles where the cooperation length is
-  the limit. The header of a run prints both, and the statistics file records them as
-  `params/beam/electrons_window`, `setup/electrons_window_particles` and
-  `setup/electrons_kernel_width`. The two keys are refused where no file is drawn from, and a file
-  of single electrons is retained as it was. `check_electron_load.py` holds the draw in 40 new
-  values: the numbers of electrons against the charge of the windows, the variances and covariances
-  of the slices against those of the residuals at two windows and with no kernel, the noise, the
-  threads, the chirped file, the refusals, the pulse energy after one undulator against the
-  described bunch, and the `one4one` import of Genesis4, whose slices are 2.5% to 3.3% narrower in
-  each coordinate than this load since its `addParticles` places a new particle between a particle
-  and its nearest neighbor. The `electron-load` section takes 60 s on the release build and 76 s on
-  the debug build, where it took 14 s and 20 s. `tests/scripts/measure_electrons_file.py` is run by
-  hand and records the gain on a line seeded with 100 MW, in `docs/electrons-mode.md`. A file of
-  20,000 particles radiates 0.979 of the energy of the described bunch on three undulators of Aramis
-  and 0.995 on five of LCLS, as means over five files whose rms scatter is 0.008 and 0.011, and five
-  files of 1000 particles scatter by 0.087. A window of one cooperation length lowers the radiated
-  energy by 1% to 5%, as the averaging of the current does. Genesis4 and this program agree on the
-  described bunch to 0.1%, the electrons drawn from the file are 1.5% below, and the import of the
-  same file by Genesis4 radiates 37% more. The page has the method as its section `el-file` and the
-  measurements as the records `el-kernel`, `el-chirp`, `el-window`, `el-file-genesis` and
-  `el-file-gain`, with three figures drawn by `docs/figures/electrons_file_figure.py`,
-  `electrons_kernel_figure.py` and `electrons_gain_figure.py`.
+  decides the particles. The numbers of electrons in the slices are one multinomial draw with the
+  charge of the file held. The draw of an electron is the smoothed bootstrap of Silverman's "Density
+  Estimation for Statistics and Data Analysis", section 6.4.1, after a linear fit of each coordinate
+  in the arrival time, in `window_moments`, so that a chirp across the window is not loaded as
+  energy spread: with a chirp of 2.5 energy spreads across 15 nm and a window of 15 nm the energy
+  spread of a slice is 1.004 of the unchirped value, where the particles of the window have 1.187.
+  `docs/electrons-mode.md` gives the method in its section `el-file`. Two keys are new.
+  `beam.electrons_smoothing` multiplies the width of the kernel, which is Silverman's rule for one
+  coordinate, (4 / 3n)^(1/5), and 0.25 at 1277 particles. `beam.electrons_window` is the length of
+  the sampling window in meters. Unset, it is the length that holds 1000 particles of the file, at
+  least one slice and at most the cooperation length where the bunch is densest, and a warning
+  states the number of particles where the cooperation length is the limit. The header of a run
+  prints both, and the statistics file records them as `params/beam/electrons_window`,
+  `setup/electrons_window_particles` and `setup/electrons_kernel_width`. The two keys are refused
+  where no file is drawn from, and a file of single electrons is retained as it was.
+  `check_electron_load.py` holds the draw in 40 new values: the numbers of electrons against the
+  charge of the windows, the variances and covariances of the slices against those of the residuals
+  at two windows and with no kernel, the noise, the threads, the chirped file, the refusals, the
+  pulse energy after one undulator against the described bunch, and the `one4one` import of
+  Genesis4, whose slices are 2.5% to 3.3% narrower in each coordinate than this load since its
+  `addParticles` places a new particle between a particle and its nearest neighbor. The
+  `electron-load` section takes 60 s on the release build and 76 s on the debug build, where it took
+  14 s and 20 s. `tests/scripts/measure_electrons_file.py` is run by hand and records the gain on a
+  line seeded with 100 MW, in `docs/electrons-mode.md`. A file of 20,000 particles radiates 0.979 of
+  the energy of the described bunch on three undulators of Aramis and 0.995 on five of LCLS, as
+  means over five files whose rms scatter is 0.008 and 0.011, and five files of 1000 particles
+  scatter by 0.087. A window of one cooperation length lowers the radiated energy by 1% to 5%, as
+  the averaging of the current does. Genesis4 and this program agree on the described bunch to 0.1%,
+  the electrons drawn from the file are 1.5% below, and the import of the same file by Genesis4
+  radiates 37% more. The page has the measurements as the records `el-kernel`, `el-chirp`,
+  `el-window`, `el-file-genesis` and `el-file-gain`, with three figures drawn by
+  `docs/figures/electrons_file_figure.py`, `electrons_kernel_figure.py` and
+  `electrons_gain_figure.py`.
 - 2026-12-05 Added: `python/tests/test_layout.py`, which holds `layout` of `lucifer.plot` to the
   tables at the head of `python/lucifer/plot.py`. It writes a statistics file that holds the lattice
   group alone, with one element of each of the 24 classes that `LAYOUT_KIND` names, in the spelling
