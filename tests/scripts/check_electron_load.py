@@ -96,6 +96,14 @@ comparison with it could hold only these same statistics.
    Silverman's rule at the effective number of candidates, (sum w)^2 / sum w^2. A draw
    that counted particles in place of charge would give x a variance 0.63 of the one held.
 
+11. A window shorter than the bunch. The file of check 6 is loaded in a stated window of
+   50 slices about the center of the bunch, a quarter of its slices, over 8 seeds. The
+   particles are the nearest whole number to the charge of the file inside the window over
+   e, their weights sum to that charge, and a warning states the number of the particles
+   outside. The counts, the variances and the covariances are held as in check 6. The
+   sampling window of a slice at an end of the stated window reaches beyond it, and the
+   reference takes its candidates from the whole file as the loader does.
+
 Usage: check_electron_load.py --exe <lucifer> --genesis <genesis4> --workdir <dir> [--seeds N]
 The workdir must hold aramis_1seg.bmad and Aramis-1seg.lat. Exit 0 only if all pass.
 """
@@ -814,6 +822,41 @@ def a_weighted_file(exe, wd, seeds=F_SEEDS):
     return ok
 
 
+def a_stated_window(exe, wd, seeds=F_SEEDS):
+    """The stated window holds the central 15 nm of a bunch whose rms length is 6 nm."""
+    ok = True
+    n_slice = F_NSLICE // 4
+    tag = f"a stated window of {n_slice} slices"
+    print(f"--- electrons drawn from a bunch file in a stated window of {n_slice} slices, {seeds} seeds")
+    s, w, u = read_bunch_file(wd / "el_macro.h5")
+    centers = slice_centers(s, n_slice)
+    inside = np.abs(s - centers.mean()) < 0.5 * n_slice * SPACING
+    q_in = float(w[inside].sum())
+    n_out = int(len(s) - inside.sum())
+    loads = []
+    for i in range(seeds):
+        out = must_run(exe, wd, f"ef_sw{i}", '  beam.load_mode = "electrons"\n  beam.position_file = "el_macro.h5"\n'
+                       f"  n_slice = {n_slice}\n  load_only = T\n", seed=6300 + i)
+        loads.append(beamio.read_slices(wd / f"ef_sw{i}-initial.beam.h5", LAMBDA0, SPACING))
+
+    print(f"  {tag}: {n_out} of the {len(s)} particles of the file are outside it")
+    ok &= flag(f"{tag}: a warning states the number of the particles outside",
+               f" {n_out} particles fall outside the stated window" in out)
+    n_all = int(sum(sl["n"] for sl in loads[0]))
+    wt = np.concatenate([sl["weight"] for sl in loads[0]])
+    ok &= held(f"{tag}: particles less the charge inside it over e", abs(n_all - int(round(q_in / E_CHARGE))),
+               0, "equal")
+    # The loader takes the charge inside from the sums of the weights in sequence, and the bound is
+    # the rounding of such a sum.
+    ok &= held(f"{tag}: loaded charge against the charge inside it", abs(float(wt.sum()) / q_in - 1),
+               len(w) * float(np.finfo(float).eps))
+
+    window = stats_value(wd, "ef_sw0", "params/beam/electrons_window")
+    n_c, q_c, _, cov = window_reference(s, w, u, centers, window)
+    ok &= held_to_reference(tag, loads, n_c, q_c, cov, n_all)
+    return ok
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     p.add_argument("--exe", required=True)
@@ -834,6 +877,7 @@ def main():
     ok &= genesis_one4one(exe, pathlib.Path(a.genesis), wd)
     ok &= the_startup_from_a_file(exe, wd)
     ok &= a_weighted_file(exe, wd)
+    ok &= a_stated_window(exe, wd)
 
     print("electron-load checks:", "PASS" if ok else "FAIL")
     return 0 if ok else 1

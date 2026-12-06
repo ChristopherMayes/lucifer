@@ -327,6 +327,12 @@ where the two builds agree to every printed digit.
 | a file of unequal weights: variance of a coordinate in a slice against the candidates' residuals, worst of 5 | 7.4007e-04 | same | <= 4.3231e-03 |
 | a file of unequal weights: covariance of x with px and of y with py against the candidates' residuals | 4.9566e-04 | same | <= 4.3231e-03 |
 | a file of unequal weights: kernel width recorded against Silverman's rule at the effective number of candidates | 4.6629e-15 | same | <= 1.0000e-12 |
+| a stated window of 50 slices: a warning states the number of the particles outside |  | same | holds |
+| a stated window of 50 slices: particles less the charge inside it over e | 0 | same | = 0 |
+| a stated window of 50 slices: loaded charge against the charge inside it | 4.5208e-13 | same | <= 4.4409e-12 |
+| a stated window of 50 slices: chi-square per slice of the counts against the candidates' charge | 9.2229e-03 | same | <= 3.5355e-01 |
+| a stated window of 50 slices: variance of a coordinate in a slice against the candidates' residuals, worst of 5 | 6.2284e-04 | same | <= 4.4589e-03 |
+| a stated window of 50 slices: covariance of x with px and of y with py against the candidates' residuals | 6.0284e-04 | same | <= 4.4589e-03 |
 
 (val-levels-sase-startup)=
 ### `sase-startup`
