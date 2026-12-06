@@ -865,8 +865,8 @@ end subroutine load_electrons
 ! fel_electrons_candidates$ particles of the file about the median particle, and at most
 ! the cooperation length where the bunch is densest, since the radiation slips a
 ! cooperation length in a gain length and averages the beam over it. It is at least one
-! slice. A file with fewer particles than that in a cooperation length is loaded with a
-! warning that states the number.
+! slice. A file with fewer particles than that in a cooperation length, or in all, is
+! loaded with a warning that states the number.
 !
 ! An electron's phase is uniform over the wavelengths of its slice. Each slice draws from a
 ! random state of its own, as in load_electrons, and the slices are filled in threads.
@@ -1026,6 +1026,11 @@ if (derived) then
                  '\es10.3\ m at rho = \es10.3\ ,', 'where the bunch is densest. The distribution of a slice ' // &
                  'is drawn from that many, and a sampling window', 'of \i0\ particles would be \es10.3\ m long.', &
                  i_array = [n_peak, fel_electrons_candidates$], r_array = [l_coop, rho, win_n])
+  elseif (m <= fel_electrons_candidates$) then
+    call out_io (s_warn$, r_name, 'The bunch file holds \i0\ particles, fewer than the \i0\ of a sampling window.', &
+                 'The window is the length of the bunch, \es10.3\ m, and the distribution of a slice is drawn', &
+                 'from the particles within it.', &
+                 i_array = [m, fel_electrons_candidates$], r_array = [win])
   endif
 endif
 
@@ -1113,8 +1118,8 @@ h_peak = 0
 j_peak = maxloc(q_win, 1)
 
 !$omp parallel do schedule(dynamic) default(shared) &
-!$omp     private(is_e, sl, n_s, ip, lo, hi, mid, j, k, s_c, m_c, slope, chol, n_eff, grow, h, shrink, uu, pick, g, kick, &
-!$omp             r, p_mc, gam)
+!$omp     private(is_e, sl, n_s, ip, lo, hi, mid, j, k, s_c, m_c, slope, chol, n_eff, grow, h, shrink, uu, &
+!$omp             pick, g, kick, r, p_mc, gam)
 do is_e = 1, nslice_k
   sl => fbeam%slice(is_e)
   n_s = nint(n_e(is_e))
@@ -1170,18 +1175,25 @@ do is_e = 1, nslice_k
 enddo
 !$omp end parallel do
 
-call out_io (s_info$, r_name, 'Drew \es14.7\ electrons, one particle each, from the \i0\ particles of the bunch file,', &
+call out_io (s_info$, r_name, &
+             'Drew \es14.7\ electrons, one particle each, from the \i0\ particles of the bunch file,', &
              '  in \i0\ slices. Electrons per slice: \es10.3\ to \es10.3\ ', &
              r_array = [n_total, minval(n_e), maxval(n_e)], i_array = [m, nslice_k])
-if (derived .and. win >= win_n) then
-  call out_io (s_info$, r_name, '  Sampling window \es10.3\ m, derived: the length that holds \i0\ particles of the file.', &
-               r_array = [win], i_array = [fel_electrons_candidates$])
-elseif (derived) then
-  call out_io (s_info$, r_name, '  Sampling window \es10.3\ m, derived: the cooperation length.', r_array = [win])
-else
+if (.not. derived) then
   call out_io (s_info$, r_name, '  Sampling window \es10.3\ m, stated.', r_array = [win])
+elseif (win <= spacing_k) then
+  call out_io (s_info$, r_name, '  Sampling window \es10.3\ m, derived: one slice.', r_array = [win])
+elseif (win < win_n) then
+  call out_io (s_info$, r_name, '  Sampling window \es10.3\ m, derived: the cooperation length.', r_array = [win])
+elseif (m <= fel_electrons_candidates$) then
+  call out_io (s_info$, r_name, '  Sampling window \es10.3\ m, derived: the length of the bunch.', r_array = [win])
+else
+  call out_io (s_info$, r_name, &
+               '  Sampling window \es10.3\ m, derived: the length that holds \i0\ particles of the file.', &
+               r_array = [win], i_array = [fel_electrons_candidates$])
 endif
-call out_io (s_info$, r_name, '  Kernel width \f0.3\ of the rms of the \i0\ candidates of the slice with the most charge.', &
+call out_io (s_info$, r_name, &
+             '  Kernel width \f0.3\ of the rms of the \i0\ candidates of the slice with the most charge.', &
              r_array = [h_peak], i_array = [i_hi(j_peak) - i_lo(j_peak) + 1])
 run%electrons_n_cand = i_hi(j_peak) - i_lo(j_peak) + 1
 run%electrons_kernel = h_peak

@@ -266,8 +266,8 @@ endif
 
 if ((run%bparam%electrons_window /= 0 .or. run%bparam%electrons_smoothing /= 1) .and. &
     .not. (electrons .and. run%beam_init%position_file /= '')) then
-  call out_io (s_error$, r_name, 'BEAM.ELECTRONS_WINDOW OR BEAM.ELECTRONS_SMOOTHING IS SET, AND THE TWO KEYS ARE READ', &
-               'ONLY UNDER beam.load_mode = "electrons" WITH beam.position_file.', &
+  call out_io (s_error$, r_name, 'BEAM.ELECTRONS_WINDOW OR BEAM.ELECTRONS_SMOOTHING IS SET, AND THE TWO KEYS ARE', &
+               'READ ONLY UNDER beam.load_mode = "electrons" WITH beam.position_file.', &
                'POSSIBLE SOLUTION: REMOVE THE KEY.')
   err_flag = .true.;  return
 endif

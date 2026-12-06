@@ -43,26 +43,26 @@ of that history. The entries before that date describe that branch.
   coordinate, (4 / 3n)^(1/5), and 0.25 at 1277 particles. `beam.electrons_window` is the length of
   the sampling window in meters. Unset, it is the length that holds 1000 particles of the file, at
   least one slice and at most the cooperation length where the bunch is densest, and a warning
-  states the number of particles where the cooperation length is the limit. The header of a run
-  prints both, and the statistics file records them as `params/beam/electrons_window`,
-  `setup/electrons_window_particles` and `setup/electrons_kernel_width`. The two keys are refused
-  where no file is drawn from, and a file of single electrons is retained as it was.
-  `check_electron_load.py` holds the draw in 41 new values: the numbers of electrons against the
-  charge of the windows, the variances and covariances of the slices against those of the residuals
-  at two windows and with no kernel, the noise, the threads, the chirped file, the refusals, the
-  pulse energy after one undulator against the described bunch, and the `one4one` import of
-  Genesis4, whose slices are 2.5% to 3.3% narrower in each coordinate than this load since its
-  `addParticles` places a new particle between a particle and its nearest neighbor. The
-  `electron-load` section takes 60 s on the release build and 76 s on the debug build, where it took
-  14 s and 20 s. `tests/scripts/measure_electrons_file.py` is run by hand and records the gain on a
-  line seeded with 100 MW, in `docs/electrons-mode.md`. A file of 20,000 particles radiates 0.979 of
-  the energy of the described bunch on three undulators of Aramis and 0.995 on five of LCLS, as
-  means over five files whose rms scatter is 0.008 and 0.011, and five files of 1000 particles
-  scatter by 0.087. A window of one cooperation length lowers the radiated energy by 1% to 5%, as
-  the averaging of the current does. Genesis4 and this program agree on the described bunch to 0.1%,
-  the electrons drawn from the file are 1.5% below, and the import of the same file by Genesis4
-  radiates 37% more. The page has the measurements as the records `el-kernel`, `el-chirp`,
-  `el-window`, `el-file-genesis` and `el-file-gain`, with three figures drawn by
+  states the number of particles where the cooperation length is the limit or where the file holds
+  fewer than 1000. The header of a run prints both, and the statistics file records them as
+  `params/beam/electrons_window`, `setup/electrons_window_particles` and
+  `setup/electrons_kernel_width`. The two keys are refused where no file is drawn from, and a file
+  of single electrons is retained as it was. `check_electron_load.py` holds the draw in 41 new
+  values: the numbers of electrons against the charge of the windows, the variances and covariances
+  of the slices against those of the residuals at two windows and with no kernel, the noise, the
+  threads, the chirped file, the refusals, the pulse energy after one undulator against the
+  described bunch, and the `one4one` import of Genesis4, whose slices are 2.5% to 3.3% narrower in
+  each coordinate than this load since its `addParticles` places a new particle between a particle
+  and its nearest neighbor. The `electron-load` section takes 60 s on the release build and 76 s on
+  the debug build, where it took 14 s and 20 s. `tests/scripts/measure_electrons_file.py` is run by
+  hand and records the gain on a line seeded with 100 MW, in `docs/electrons-mode.md`. A file of
+  20,000 particles radiates 0.979 of the energy of the described bunch on three undulators of Aramis
+  and 0.995 on five of LCLS, as means over five files whose rms scatter is 0.008 and 0.011, and five
+  files of 1000 particles scatter by 0.087. A window of one cooperation length lowers the radiated
+  energy by 1% to 5%, as the averaging of the current does. Genesis4 and this program agree on the
+  described bunch to 0.1%, the electrons drawn from the file are 1.5% below, and the import of the
+  same file by Genesis4 radiates 37% more. The page has the measurements as the records `el-kernel`,
+  `el-chirp`, `el-window`, `el-file-genesis` and `el-file-gain`, with three figures drawn by
   `docs/figures/electrons_file_figure.py`, `electrons_kernel_figure.py` and
   `electrons_gain_figure.py`.
 - 2026-12-05 Added: `python/tests/test_layout.py`, which holds `layout` of `lucifer.plot` to the

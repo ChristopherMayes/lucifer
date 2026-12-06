@@ -4003,8 +4003,8 @@ The sampling window is beam.electrons_window. Unset, it is the length that holds
 fel_electrons_candidates$ particles of the file about the median particle, and at most
 the cooperation length where the bunch is densest, since the radiation slips a
 cooperation length in a gain length and averages the beam over it. It is at least one
-slice. A file with fewer particles than that in a cooperation length is loaded with a
-warning that states the number.
+slice. A file with fewer particles than that in a cooperation length, or in all, is
+loaded with a warning that states the number.
 
 An electron's phase is uniform over the wavelengths of its slice. Each slice draws from a
 random state of its own, as in load_electrons, and the slices are filled in threads.
