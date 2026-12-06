@@ -47,7 +47,7 @@ of that history. The entries before that date describe that branch.
   prints both, and the statistics file records them as `params/beam/electrons_window`,
   `setup/electrons_window_particles` and `setup/electrons_kernel_width`. The two keys are refused
   where no file is drawn from, and a file of single electrons is retained as it was.
-  `check_electron_load.py` holds the draw in 40 new values: the numbers of electrons against the
+  `check_electron_load.py` holds the draw in 41 new values: the numbers of electrons against the
   charge of the windows, the variances and covariances of the slices against those of the residuals
   at two windows and with no kernel, the noise, the threads, the chirped file, the refusals, the
   pulse energy after one undulator against the described bunch, and the `one4one` import of
