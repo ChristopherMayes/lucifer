@@ -1685,6 +1685,13 @@ if (electrons) then
     call load_electrons_from_bunch (bp)
     return
   endif
+  if (run%bparam%electrons_window /= 0 .or. run%bparam%electrons_smoothing /= 1) then
+    call out_io (s_error$, r_name, 'BEAM.ELECTRONS_WINDOW OR BEAM.ELECTRONS_SMOOTHING IS SET, AND EACH PARTICLE', &
+                 'OF THE BUNCH FILE IS ONE ELECTRON, SO THAT THE FILE IS KEPT AS IT IS AND NO ELECTRON', &
+                 'IS DRAWN.', &
+                 'POSSIBLE SOLUTION: REMOVE THE KEY.')
+    err_flag = .true.;  return
+  endif
 endif
 
 allocate (s_k(size(bp%particle)), isl(size(bp%particle)))

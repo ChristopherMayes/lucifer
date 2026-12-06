@@ -30,9 +30,10 @@ comparison with it could hold only these same statistics.
 
 3. A bunch file of single electrons, written by the keep mode with
    beam.write_openpmd_file, is loaded with every particle kept at its own coordinates:
-   the same dump as the keep mode's with no copies and no noise. The same bunch at twice
-   the charge, whose particles are two electrons each, is loaded as twice as many
-   electrons, each drawn from the file.
+   the same dump as the keep mode's with no copies and no noise. A key of the draw is
+   refused for it, since no electron is drawn. The same bunch at twice the charge, whose
+   particles are two electrons each, is loaded as twice as many electrons, each drawn from
+   the file.
 
 4. Tracking with migration. A beam with a large energy spread is tracked through one
    undulator with run.migrate and run.migrate_check. The check compares, at every
@@ -290,6 +291,10 @@ def a_bunch_file(exe, wd):
              "  beam.quiet_start = F\n  load_only = T\n")
     ok &= flag("electrons from a file: the keep mode's dump of the same file with no copies",
                dumps_equal(wd / "el_file-initial.beam.h5", wd / "el_file_keep-initial.beam.h5"))
+    rc, out = run(exe, wd, "el_file_key", '  beam.load_mode = "electrons"\n  beam.position_file = "el_bunch_one.h5"\n'
+                  "  beam.electrons_smoothing = 0.5\n  load_only = T\n")
+    ok &= flag("electrons from a file: beam.electrons_smoothing is refused for a file of single electrons",
+               rc != 0 and "THE FILE IS KEPT AS IT IS" in out)
     must_run(exe, wd, "el_file2", '  beam.load_mode = "electrons"\n'
              '  beam.position_file = "el_bunch_two.h5"\n  load_only = T\n')
     sls = beamio.read_slices(wd / "el_file2-initial.beam.h5", LAMBDA0, SPACING)

@@ -274,6 +274,7 @@ where the two builds agree to every printed digit.
 | electrons from a file: particles kept | 20000 | same | = 20000 |
 | electrons from a file: weight against e | 2.2204e-16 | same | <= 1.0000e-12 |
 | electrons from a file: the keep mode's dump of the same file with no copies |  | same | holds |
+| electrons from a file: beam.electrons_smoothing is refused for a file of single electrons |  | same | holds |
 | electrons from a file: particles of two electrons are loaded as twice as many electrons | 40000 | same | = 40000 |
 | electrons with migration: moves, each compared with the serial routine | 37631 | same | >= 10000 |
 | electrons with migration: particles outside their slice's window | 0 | same | = 0 |
