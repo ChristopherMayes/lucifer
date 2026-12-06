@@ -333,6 +333,10 @@ where the two builds agree to every printed digit.
 | a stated window of 50 slices: chi-square per slice of the counts against the candidates' charge | 9.2229e-03 | same | <= 3.5355e-01 |
 | a stated window of 50 slices: variance of a coordinate in a slice against the candidates' residuals, worst of 5 | 6.2284e-04 | same | <= 4.4589e-03 |
 | a stated window of 50 slices: covariance of x with px and of y with py against the candidates' residuals | 6.0284e-04 | same | <= 4.4589e-03 |
+| a file of 1500 particles: the load states the number of particles in the cooperation length |  | same | holds |
+| a file of 1500 particles: candidates recorded for the slice with the most charge, below 1000 | 4.0500e+02 | same | <= 999 |
+| a file of 1500 particles: sampling window over the length that holds 1000 particles, below 1 | 2.1782e-01 | same | <= 1.0000e+00 |
+| a file of 1500 particles: sampling window against the cooperation length of the loaded beam, less 1 | 2.3600e-02 | same | <= 1.1712e-01 |
 
 (val-levels-sase-startup)=
 ### `sase-startup`
