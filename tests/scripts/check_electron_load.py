@@ -104,6 +104,20 @@ comparison with it could hold only these same statistics.
    sampling window of a slice at an end of the stated window reaches beyond it, and the
    reference takes its candidates from the whole file as the loader does.
 
+12. The limit of the cooperation length. A bunch of 1500 particles and an rms length of
+   60 nm, for 600,000 electrons, has fewer than 1000 particles in a cooperation length,
+   and the length that holds 1000 of them is several cooperation lengths. Its load must
+   state the number of particles in the cooperation length in a warning, record fewer
+   than 1000 candidates for the slice with the most charge, and take a sampling window
+   shorter than the length of 1000 particles, which the script computes from the file.
+   The window is held to the cooperation length that the run records, which is evaluated
+   from the slice of the loaded beam with the most charge, where the loader evaluates its
+   own from the n particles of the file where the bunch is densest. A cooperation length
+   from a sample of n has the relative standard error sqrt(2) / (3 sqrt(n)), from the
+   error 1 / sqrt(n) of the current and 1 / (2 sqrt(n)) of the rms size at the powers -1/3
+   and 2/3, and the slice holds more electrons than n. Five standard errors at n are the
+   bound.
+
 Usage: check_electron_load.py --exe <lucifer> --genesis <genesis4> --workdir <dir> [--seeds N]
 The workdir must hold aramis_1seg.bmad and Aramis-1seg.lat. Exit 0 only if all pass.
 """
@@ -857,6 +871,41 @@ def a_stated_window(exe, wd, seeds=F_SEEDS):
     return ok
 
 
+def a_sparse_file(exe, wd):
+    """A file with fewer than 1000 particles in a cooperation length."""
+    ok = True
+    m, n_e, sig_z, n_slice = 1500, 600000, 60e-9, 1600
+    tag = f"a file of {m} particles"
+    print(f"--- electrons drawn from a bunch file of {m} particles, {sig_z * 1e9:.0f} nm rms")
+    make_bunch_file(exe, wd, "el_sparse", m, n_e=n_e, sig_z=sig_z, n_slice=n_slice, seed=33)
+    rc, out = run(exe, wd, "ef_sparse", '  beam.load_mode = "electrons"\n  beam.position_file = "el_sparse.h5"\n'
+                  f"  n_slice = {n_slice}\n  load_only = T\n", seed=6400)
+    ok &= flag(f"{tag}: the load states the number of particles in the cooperation length",
+               rc == 0 and "particles in the cooperation length" in out)
+    if rc != 0:
+        return False
+
+    # The length that holds 1000 particles, as the loader defines it: the median, over the
+    # particles, of the distance from the particle 500 before a particle to the one 500 after.
+    s = np.sort(read_bunch_file(wd / "el_sparse.h5")[0])
+    i = np.arange(m)
+    width = np.sort(s[np.minimum(m - 1, i + 500)] - s[np.maximum(0, i - 500)])
+    length_1000 = float(width[(m + 1) // 2 - 1])
+
+    window = stats_value(wd, "ef_sparse", "params/beam/electrons_window")
+    l_coop = stats_value(wd, "ef_sparse", "setup/cooperation_length")
+    n_peak = stats_value(wd, "ef_sparse", "setup/electrons_window_particles")
+    print(f"  {tag}: sampling window {window:.4e} m, cooperation length of the loaded beam {l_coop:.4e} m, "
+          f"length of 1000 particles {length_1000:.4e} m")
+    ok &= held(f"{tag}: candidates recorded for the slice with the most charge, below 1000", n_peak, 999)
+    ok &= held(f"{tag}: sampling window over the length that holds 1000 particles, below 1",
+               window / length_1000, 1 - 1e-9)
+    # Five standard errors of a cooperation length from n_peak particles, the smaller of the two samples.
+    ok &= held(f"{tag}: sampling window against the cooperation length of the loaded beam, less 1",
+               abs(window / l_coop - 1), 5 * np.sqrt(2) / (3 * np.sqrt(n_peak)))
+    return ok
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     p.add_argument("--exe", required=True)
@@ -878,6 +927,7 @@ def main():
     ok &= the_startup_from_a_file(exe, wd)
     ok &= a_weighted_file(exe, wd)
     ok &= a_stated_window(exe, wd)
+    ok &= a_sparse_file(exe, wd)
 
     print("electron-load checks:", "PASS" if ok else "FAIL")
     return 0 if ok else 1
