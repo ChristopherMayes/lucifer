@@ -495,19 +495,20 @@ def held_to_reference(tag, loads, n_c, q_c, cov, n_e):
     n_bar = float(np.mean(expect[core]))
     n_sample = int(core.sum()) * len(loads)
     names = ("x", "px", "y", "py", "pz")
-    worst = 0.0
+    # np.max returns a value that is not a number, which no bound holds. max(0.0, nan) is 0.0.
+    off = []
     for k in range(5):
         r = [np.var(slice_columns(sls[i])[:, k]) / cov[i, k, k] for sls in loads for i in np.flatnonzero(core)]
-        worst = max(worst, abs(float(np.mean(r)) - 1))
+        off.append(abs(float(np.mean(r)) - 1))
     ok &= held(f"{tag}: variance of a coordinate in a slice against the candidates' residuals, worst of 5",
-               worst, 5 * np.sqrt(2 / (n_bar * n_sample)))
-    worst = 0.0
+               float(np.max(off)), 5 * np.sqrt(2 / (n_bar * n_sample)))
+    off = []
     for a, b in ((0, 1), (2, 3)):
         r = [(np.cov(slice_columns(sls[i])[:, [a, b]].T, bias=True)[0, 1] - cov[i, a, b]) /
              np.sqrt(cov[i, a, a] * cov[i, b, b]) for sls in loads for i in np.flatnonzero(core)]
-        worst = max(worst, abs(float(np.mean(r))))
+        off.append(abs(float(np.mean(r))))
     ok &= held(f"{tag}: covariance of {names[0]} with {names[1]} and of {names[2]} with {names[3]} "
-               "against the candidates' residuals", worst, 5 * np.sqrt(2 / (n_bar * n_sample)))
+               "against the candidates' residuals", float(np.max(off)), 5 * np.sqrt(2 / (n_bar * n_sample)))
     return ok
 
 
