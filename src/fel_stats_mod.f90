@@ -61,7 +61,7 @@ use bmad
 use beam_utils, only: calc_bunch_params, calc_emittances_and_twiss_from_sigma_matrix
 use fel_beam_mod
 use wavefront_mod
-use fel_track_mod, only: fel_slip_struct, fel_field_struct, fel_field_index, fel_field_diag, fel_slice_to_bunch, &
+use fel_track_mod, only: fel_slip_struct, fel_field_struct, fel_field_index, fel_loop_slice, fel_field_diag, fel_slice_to_bunch, &
                          fel_field_sample, fel_field_slice_plane, fel_field_diag_plane
 use hdf5_interface
 use fel_h5_mod
@@ -463,7 +463,7 @@ logical with_angles, err_flag
 
 complex(wf_rp), allocatable :: pl(:,:), pl_y(:,:)
 real(rp) w, wsum, mean(6), cen(6), sig(6,6), v(6), vmin(6), vmax(6), beta0, ks, wz, t_0, t_thr, t_1, t_fld
-integer ir, is, ip, i, j, nslice, ifld, ifld2
+integer ir, is, js, ip, i, j, nslice, ifld, ifld2
 logical err, any_err
 character(*), parameter :: r_name = 'fel_stats_record'
 
@@ -498,10 +498,11 @@ any_err = .false.
 
 t_thr = 0
 t_fld = 0
-!$OMP parallel do private(sl, w, wsum, mean, cen, sig, v, vmin, vmax, ip, i, j, io, pms, p_in, p_in_y, err, &
+!$OMP parallel do private(is, sl, w, wsum, mean, cen, sig, v, vmin, vmax, ip, i, j, io, pms, p_in, p_in_y, err, &
 !$OMP&                     ifld, ifld2, wz, pl, pl_y, t_0, t_1) &
 !$OMP&   reduction(.or.: any_err) reduction(+: t_thr, t_fld) schedule(runtime)
-do is = 1, nslice
+do js = 1, nslice
+  is = fel_loop_slice(ff(1)%slip, js, nslice)
   t_0 = fel_timer_run_seconds()
   sl => beam%slice(is)
 

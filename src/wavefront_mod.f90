@@ -217,7 +217,7 @@ contains
 subroutine wavefront_init (wf, nx, ny, nz, dx, dy, dz, wavelength, polarization, s_position)
 
 type (wavefront_struct) wf
-integer nx, ny, nz
+integer nx, ny, nz, iz
 real(rp) dx, dy, dz, wavelength
 real(rp), optional :: s_position
 character(*), optional :: polarization
@@ -236,14 +236,26 @@ endif
 if (allocated(wf%Ex)) deallocate(wf%Ex)
 if (allocated(wf%Ey)) deallocate(wf%Ey)
 
+! Each thread writes the zeros of a block of adjacent planes, under the static schedule.
+! An operating system that places a page of memory where it is first written then holds
+! a plane near the thread that takes the same block in a later static loop over planes.
+
 if (index(pol, 'x') /= 0) then
   allocate (wf%Ex(nx, ny, nz))
-  wf%Ex = 0
+  !$OMP parallel do schedule(static)
+  do iz = 1, nz
+    wf%Ex(:, :, iz) = 0
+  enddo
+  !$OMP end parallel do
 endif
 
 if (index(pol, 'y') /= 0) then
   allocate (wf%Ey(nx, ny, nz))
-  wf%Ey = 0
+  !$OMP parallel do schedule(static)
+  do iz = 1, nz
+    wf%Ey(:, :, iz) = 0
+  enddo
+  !$OMP end parallel do
 endif
 
 wf%dx = dx

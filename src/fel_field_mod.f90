@@ -40,6 +40,9 @@ type fel_slip_struct
                                 !   over every zero-filled slice. The ledger's escape
                                 !   column: E_beam + U_window + U_escaped closes without
                                 !   wakes.
+  logical :: by_plane = .false. ! Do the loops over slices take the slices in the order of
+                                !   their planes of this record (fel_loop_slice)? Set by
+                                !   fel_track_und_step. It changes no result.
 end type
 
 !+
