@@ -57,6 +57,14 @@ The comparison of a Gaussian bunch with a uniform current in the electrons mode 
 
 It runs the two input files of `tests/perf/thread_balance/` at 1, 2, 4 and 8 threads and at the number of performance cores, three times each, and prints the fastest. `--scale` lengthens the bunch and the [window](glossary.md#gl-window) for a computer with more cores, and `--tsv` appends the rows to `docs/figures/thread-balance.tsv`. With `OMP_SCHEDULE=static` in the environment every loop over slices takes the static schedule. The rows of the node were made with `--threads "16 32 64 128" --scale 4`, with and without that variable, and those of its 300 slices with `--threads 128 --scale 1`.
 
+The phases that pass over the field planes are timed on a node of many cores ([](#perf-field-planes)) with:
+
+```
+./tests/perf/node_field_table.sh
+```
+
+It reads the sockets, the NUMA nodes and the third-level caches of the computer from `/sys`, binds one thread to a core, and runs the window of the phases mode with 1024 slices at several grids, placements of the threads and memory policies of `numactl`. Each run appends a row to a table: the wall times of `timing/` of the stats file, the times summed over the threads, the counters of `perf stat` in user mode and the page faults of the process. `--sets` selects the runs. The set `scaling` runs the window on two grids and the two bunches of `tests/perf/thread_balance/` at 16, 32, 64 and 128 threads, and is run once for each of two builds with `--exe`. The set `probe` compiles and runs `tests/perf/node_memory_probe.c`, and the set `profile` takes a sampling profile with `perf record` and the memory of the process by node with `numastat`. `tests/perf/node_field_row.py --print` prints a table.
+
 The record of the transform's plan and its table of one transform's time ([](#perf-the-transform-length)) are written by `util/make_fft_wisdom.py`, run in the build's environment.
 
 The estimate-against-the-clock table reads `timing/walk` and `timing/estimate_walk` from the stats files of runs made one at a time:
@@ -374,6 +382,136 @@ With the 300 slices of the M3 Max rows, the largest slice of the Gaussian bunch 
 The push of the Gaussian bunch keeps 88.7 of 128 threads at work against the limit of 94. The uniform current keeps 98.1, since 300 slices in 128 blocks give blocks of two and of three slices and the share $300/(128\times3) = 0.78$. The walks differ by 3.4 s, of which 1.6 s are in the statistics and 1.4 s in the push.
 
 The example `lcls_electrons` at its full charge was run once on 128 threads of the node with the same build. Both shares of its 300 slices are 0.78, and it keeps the static schedule. Its walk took 1519.5 s, with 966.9 s in the particle push, 197.9 s in the field solve, 217.2 s in the statistics and 136.1 s in the interludes, and with 97.5 of the 128 threads at work in the push. The run of 2026-11-23 took 1578 s in its walk with Bmad 20261122.0 ([](#perf-electrons)).
+
+(perf-field-planes)=
+### The field planes of a window on 128 cores
+
+The field of a time-dependent [window](glossary.md#gl-window) is a [record](glossary.md#gl-record-field) of one plane for each [slice](glossary.md#gl-slice), and a plane of a transverse grid of $n_g$ points is $16\,n_g^2$ bytes: 262 kB at 128 points, 1.05 MB at 256 and 4.19 MB at 512. The field solve and the stats record are loops over the slices in which a thread reads and writes the plane of its slice. On the node of [](#perf-electrons) neither phase became shorter from 64 to 128 threads on a grid of 256 points. This section records what held them, the change that followed and what holds them after it.
+
+The window is that of the performance benchmark with 1024 slices: 2048 particles a slice, slices of three wavelengths, the Aramis line in 1068 steps with a stats record at every step. `tests/perf/node_field_table.sh` makes every run of this section. It binds one thread to a core and puts the same number of threads on every third-level cache of the node, so that 16 threads are one on each cache and 128 are eight on each.
+
+*Measured 2026-12-07. NERSC Perlmutter CPU node: two AMD EPYC 7763, 128 cores, 512 GB in eight NUMA nodes of 16 cores, 512 kB of second-level cache for a core and 32 MB of third-level cache for each eight cores. GNU Fortran 15.3.0 and Bmad 20261128.0 from conda-forge, fftw 3.3.11 under `run.fft_plan = "wisdom"` with the plan measured on the node. Every row is a single run. The program before the change is Lucifer at commit 8ff7a13, in the first two tables with the four records of thread time that this section names.*
+
+#### Before the change
+
+The first table is the time of a thread on one slice: the time of the loop summed over the threads, divided by the slices and by the steps or the records. Its runs end after the third undulator, 267 steps.
+
+| grid | threads | field solve, a slice in a step | stats record, a slice in a record | instructions in a cycle | field solve, wall time | statistics, wall time |
+|---|---|---|---|---|---|---|
+| 128 | 16 | 339 µs | 112 µs | 2.10 | 5.9 s | 2.0 s |
+| 128 | 64 | 420 µs | 141 µs | 1.90 | 1.9 s | 0.7 s |
+| 128 | 128 | 575 µs | 249 µs | 1.38 | 1.3 s | 0.8 s |
+| 256 | 16 | 1160 µs | 280 µs | 2.36 | 20.3 s | 5.4 s |
+| 256 | 64 | 1702 µs | 756 µs | 1.49 | 10.2 s | 4.4 s |
+| 256 | 128 | 3266 µs | 1700 µs | 0.87 | 8.9 s | 4.9 s |
+| 512 | 16 | 4717 µs | 816 µs | 2.50 | 82.7 s | 15.9 s |
+| 512 | 64 | 11916 µs | 2386 µs | 1.12 | 59.1 s | 13.7 s |
+| 512 | 128 | 35126 µs | 6499 µs | 0.41 | 89.6 s | 18.5 s |
+
+The work of a thread on one slice takes 2.8 times as long at 128 threads as at 16 on 256 points and 7.4 times as long on 512 points, while the instructions of the run stay the same. The arithmetic does not slow: on 256 points the thread time of the particle [push](glossary.md#gl-push) is 213, 237 and 238 s at 16, 64 and 128 threads, which is the ratio of the clock rates of the cores, 3.45, 3.08 and 3.04 GHz. In the same three runs the [deposit](glossary.md#gl-deposit) took 38, 50 and 82 s of thread time, the three transforms of the field solve 204, 245 and 368 s, its four other passes over a plane 75, 170 and 443 s, and the two passes of the stats record over a plane 58, 177 and 420 s. `timing/` of the stats file records the four as `field_solve_deposit_threads`, `field_solve_transform_threads`, `field_solve_threads` less those two, and `stats_field_threads`.
+
+A sampling profile of the run on 256 points (`perf record`, user mode) names the routines. `fel_solve_copy`, which is the first read of a plane of the record in the field solve, took 16 s of the 660 s of user time at 16 threads and 218 s of 2074 s at 128. `fel_field_diag`, the first read of a plane in the stats record, took 25 s and 260 s. The two routines that fetch a plane of the record are the two whose time grew by a factor of 10 to 14.
+
+`wavefront_init` wrote the zeros of the record by one thread, and Linux places a page of memory on the NUMA node of the thread that first writes it. At the start of the walk 1079 MB of the 1342 MB of private memory of the process lay on one node (`numastat`), the record being 1074 MB. The node runs the automatic balancing of the kernel, which had spread the pages over the eight nodes 12 s later. No placement lasted, since the record rotates with the [slippage](glossary.md#gl-slippage): a slip moves the plane of every slice by one, the threads took fixed blocks of slices, and this window slips 1184 times along the line. With 64 threads on one socket the field solve took 2331 µs for a slice in a step with the memory as first written, 4029 µs with the memory bound to the nodes of that socket (`numactl --membind`), 5282 µs with it bound to the other socket and 2978 µs with it interleaved over all nodes. Interleaving places the record with no relation to the threads that read it, which is the state that the kernel reaches by itself, and at 128 threads it gave 3165 µs against 3266 µs.
+
+`tests/perf/node_memory_probe.c` measures the rate at which the threads read memory outside their caches, and the rate at which they read and rewrite it. Each thread first writes a block of 64 MB of its own. The threads then work on their own blocks, on the blocks of the threads of the next NUMA node or on those of the threads of the other socket.
+
+| threads | read, own node | read, next node | read, other socket | rewrite, own node | rewrite, next node | rewrite, other socket |
+|---|---|---|---|---|---|---|
+| 16 | 265 GB/s | 172 GB/s | 99 GB/s | 243 GB/s | 148 GB/s | 81 GB/s |
+| 64 | 393 GB/s | 192 GB/s | 124 GB/s | 177 GB/s | 155 GB/s | 89 GB/s |
+| 128 | 361 GB/s | 179 GB/s | 118 GB/s | 161 GB/s | 140 GB/s | 84 GB/s |
+| 64, one socket | 180 GB/s | 169 GB/s | | 80 GB/s | 74 GB/s | |
+
+The rates are sums over the threads. The node reads no more at 128 threads than at 64, so that a thread reads 16.5 GB/s of its own node's memory at 16 threads, 6.1 GB/s at 64 and 2.8 GB/s at 128. Memory of the other socket is read at a third of the rate of the thread's own node. The stats record reads two planes for a slice in a record, 2.37 TB in the 1105 records of the whole line, in 1326 s of thread time at 128 threads. That is 229 GB/s if both passes fetch the plane from memory and 114 GB/s if the second finds it in a cache, which are the rates of memory of another node.
+
+The sharing of a third-level cache is the smaller effect on 256 points. Sixty-four threads placed eight on each of half the caches took 1962 µs for a slice in a step against 1702 µs for four on every cache, and 32 threads took 1520 µs against 1370 to 1404 µs for three other placements. The buffers that FFTW allocates in each transform are not the limit either: with the allocator of the C library told to keep freed memory, the page faults of a run fell from $7.2\times10^{5}$ to $3.4\times10^{4}$ at 128 threads and the field solve took 6385 µs for a slice in a step against 3266 µs, for a reason that was not found. The system time is 0.3 to 2.5 percent of the user time in every run.
+
+#### The change
+
+`wavefront_init` writes the zeros of the record in a loop over the planes that is divided among the threads in static blocks, so that each plane is placed on the NUMA node of one thread. The loops over the slices of an averaged step under the default propagator, which are the push, the field solve and the stats record, take the slices in the order of their planes (`fel_loop_slice` of `src/fel_track_mod.f90`). Under the static schedule a thread then works on the same planes at every step, and the slices pass from one thread to the next at the rate of the slippage. The particles of a slice of this window are 115 kB against 1.05 MB for its plane on 256 points. The order changes no result, since a slice is advanced from its own particles and its own plane.
+
+Both programs were built on the node and run in turn on the same day: the window on 256 points along the whole line, and on 512 points to the end of the third undulator. The exit power, the pulse energy and the bunching that the two programs print are the same to every digit.
+
+| grid | threads | program | walk | particle push | field solve | statistics | field solve, thread time | statistics, thread time |
+|---|---|---|---|---|---|---|---|---|
+| 256 | 16 | before | 169.1 s | 55.2 s | 83.1 s | 22.8 s | 1286 s | 331 s |
+| 256 | 16 | after | 161.4 s | 53.9 s | 80.8 s | 18.9 s | 1269 s | 294 s |
+| 256 | 32 | before | 102.8 s | 31.1 s | 48.1 s | 17.1 s | 1476 s | 448 s |
+| 256 | 32 | after | 93.3 s | 29.6 s | 45.9 s | 11.3 s | 1441 s | 345 s |
+| 256 | 64 | before | 67.6 s | 15.1 s | 30.4 s | 16.3 s | 1719 s | 776 s |
+| 256 | 64 | after | 65.8 s | 15.0 s | 35.7 s | 9.0 s | 1572 s | 505 s |
+| 256 | 128 | before | 58.4 s | 7.9 s | 28.5 s | 15.6 s | 2948 s | 1474 s |
+| 256 | 128 | after | 50.9 s | 7.9 s | 27.3 s | 9.2 s | 2387 s | 1067 s |
+| 512 | 16 | before | 120.3 s | 14.5 s | 84.1 s | 16.6 s | 1300 s | 235 s |
+| 512 | 16 | after | 114.7 s | 13.6 s | 82.4 s | 13.6 s | 1291 s | 213 s |
+| 512 | 32 | before | 95.6 s | 7.8 s | 70.8 s | 12.0 s | 1589 s | 318 s |
+| 512 | 32 | after | 69.2 s | 7.5 s | 48.2 s | 8.8 s | 1511 s | 271 s |
+| 512 | 64 | before | 80.9 s | 4.0 s | 59.1 s | 12.9 s | 3233 s | 649 s |
+| 512 | 64 | after | 69.9 s | 3.8 s | 53.2 s | 8.2 s | 2842 s | 494 s |
+| 512 | 128 | before | 117.0 s | 2.1 s | 89.9 s | 18.9 s | 9562 s | 1842 s |
+| 512 | 128 | after | 93.1 s | 2.0 s | 74.7 s | 10.9 s | 8890 s | 1324 s |
+
+On 256 points the walk at 128 threads takes 50.9 s where it took 58.4 s, and the statistics 9.2 s where they took 15.6 s. On 512 points the walk takes 93.1 s where it took 117.0 s. The walk is shorter at every number of threads on both grids, by 3 to 13 percent on 256 points and by 5 to 28 percent on 512. The statistics are shorter by 17 to 45 percent. The thread time of the field solve fell in every row, by 19 percent at 128 threads on 256 points, and its wall time fell in every row but one: at 64 threads on 256 points the field solve takes 35.7 s where it took 30.4 s.
+
+Four seconds into a run each of the eight nodes now holds 162 to 231 MB of the private memory of the process. Before the change the first of the twelve undulators of the line took 9 s at 64 and at 128 threads where each later one took 4 to 6 s, by the times that the program prints to the second. After it the first takes 4 s and 3 s. In the profile at 128 threads `fel_solve_copy` takes 74 s of 1581 s of user time and `fel_field_diag` 128 s, where they took 218 s and 260 s of 2074 s.
+
+#### What holds the two phases after the change
+
+The thread time of the program after the change, by part:
+
+| grid | threads | particle push | deposit | transforms | other passes of the field solve | stats record over planes | stats record over particles |
+|---|---|---|---|---|---|---|---|
+| 256 | 16 | 853 s | 158 s | 822 s | 289 s | 210 s | 84 s |
+| 256 | 32 | 941 s | 183 s | 913 s | 345 s | 251 s | 94 s |
+| 256 | 64 | 945 s | 196 s | 947 s | 428 s | 392 s | 113 s |
+| 256 | 128 | 946 s | 251 s | 1381 s | 754 s | 887 s | 180 s |
+| 512 | 16 | 216 s | 51 s | 941 s | 300 s | 192 s | 21 s |
+| 512 | 32 | 239 s | 67 s | 1055 s | 389 s | 247 s | 24 s |
+| 512 | 64 | 240 s | 232 s | 1769 s | 840 s | 465 s | 29 s |
+| 512 | 128 | 241 s | 783 s | 4538 s | 3568 s | 1284 s | 40 s |
+
+The parts that pass over a plane still take more thread time as the threads increase, and the push does not. What remains is the memory of the node. A thread addresses 4.7 MB in the field solve of one slice on 256 points and 18.9 MB on 512, against the 512 kB of its second-level cache and its share of 4 MB of a third-level cache on which all eight cores are at work. Outside its transforms the field solve reads 6.5 planes and writes 5 for a slice in a step. On 512 points that is 13.2 TB in the 267 steps, which in the 74.7 s of the field solve at 128 threads is 177 GB/s, and the node rewrites 161 GB/s and reads 361 GB/s at 128 threads. The transforms pass over the same planes several times more. On 512 points the field solve is therefore held by the rate of the memory, the processors retire 0.46 instructions in a cycle at 128 threads against 2.56 at 16, and the walk is shortest at 32 and 64 threads, 69.2 s and 69.9 s against 93.1 s at 128. On 256 points the same count gives 483 GB/s at 128 threads, more than the node moves, so that the third-level caches hold a part of the planes there, and the field solve still gains from 64 to 128 threads in thread time for each thread, 24.6 s to 18.6 s.
+
+The second limit is the time that the threads of a loop wait for its slowest thread, which is the wall time of the loop less its thread time divided by the threads.
+
+| grid | threads | field solve, before | field solve, after | statistics, before | statistics, after |
+|---|---|---|---|---|---|
+| 256 | 16 | 2.7 s | 1.5 s | 2.2 s | 0.5 s |
+| 256 | 32 | 2.0 s | 0.9 s | 3.1 s | 0.5 s |
+| 256 | 64 | 3.6 s | 11.1 s | 4.1 s | 1.1 s |
+| 256 | 128 | 5.4 s | 8.7 s | 4.1 s | 0.9 s |
+| 512 | 16 | 2.9 s | 1.7 s | 1.9 s | 0.3 s |
+| 512 | 32 | 21.1 s | 1.0 s | 2.1 s | 0.3 s |
+| 512 | 64 | 8.6 s | 8.8 s | 2.8 s | 0.4 s |
+| 512 | 128 | 15.2 s | 5.2 s | 4.5 s | 0.5 s |
+
+The statistics wait 0.3 to 1.1 s where they waited 1.9 to 4.5 s. The field solve after the change waits 1 to 2 s at 16 and 32 threads and 5 to 11 s at 64 and 128, a third of its wall time on 256 points, although every slice of this window holds the same number of particles and every thread the same number of planes. The time of each thread was not recorded, so that whether the same threads are late at every step is not known, and the cause was not measured. It is the reason for the one row in which the field solve became longer.
+
+Of the numbers of threads that were run, 128 give the shortest walk on 256 points and 32 the shortest on 512 points.
+
+#### A window on 128 points in the electrons mode
+
+The two bunches of [](#perf-thread-balance-node), $4.26\times10^{7}$ electrons in 1200 slices on a 128-point grid, were run with both programs in the same session. The Gaussian bunch runs under the dynamic schedule and the uniform current under the static one.
+
+| bunch | threads | walk, before | walk, after | field solve, before | field solve, after | statistics, before | statistics, after |
+|---|---|---|---|---|---|---|---|
+| Gaussian | 16 | 197.1 s | 196.6 s | 31.1 s | 30.9 s | 16.6 s | 16.4 s |
+| Gaussian | 32 | 108.7 s | 108.8 s | 17.2 s | 17.1 s | 9.2 s | 9.1 s |
+| Gaussian | 64 | 55.4 s | 55.4 s | 8.8 s | 8.8 s | 4.8 s | 4.7 s |
+| Gaussian | 128 | 31.9 s | 31.9 s | 4.8 s | 4.8 s | 5.1 s | 5.1 s |
+| uniform | 16 | 199.8 s | 197.9 s | 31.5 s | 31.3 s | 16.7 s | 16.5 s |
+| uniform | 32 | 110.5 s | 111.2 s | 17.7 s | 17.5 s | 9.3 s | 9.4 s |
+| uniform | 64 | 61.6 s | 56.2 s | 9.1 s | 9.0 s | 4.8 s | 4.8 s |
+| uniform | 128 | 32.4 s | 32.0 s | 5.3 s | 5.3 s | 3.5 s | 3.4 s |
+
+The walk, the push, the field solve, the statistics and the interludes take the same time within 2 percent in both programs, with one exception: the push of the uniform current at 64 threads took 44.7 s before the change and 39.4 s after it, with the same thread time of 2470 s and 2458 s, so that its threads waited in that one run. The statistics of the Gaussian bunch at 128 threads take 5.1 s against 3.5 s for the uniform current under both programs, the difference that [](#perf-thread-balance-node) left open. Their passes over planes are 58 s of their 621 s of thread time, so that the difference lies in the passes over the particles.
+
+#### On the M3 Max
+
+*Measured 2026-12-07: Apple M3 Max, 12 performance cores, production builds against Bmad 20261122-0, GNU Fortran 15.3.0. The two programs were run in alternation while another program held a quarter of one core.*
+
+The computer has one memory, so that the order by planes gains nothing for the planes there, and a slip still moves one slice of every thread to the next thread. At 12 threads the walk of the 96 slices of the performance benchmark took 19.99, 20.96, 20.02, 20.08 and 20.18 s before the change and 20.74, 20.77, 20.43, 20.21 and 20.22 s after it, the medians 20.08 s and 20.43 s, and the field solve 11.47 s and 11.68 s in the median. The walk of its 504 slices took 117.8 s and 99.6 s before and 98.1 s and 97.8 s after. At one thread the walk of 96 slices took 171.6 s and 171.3 s before and 172.3 s and 174.6 s after. On 96 slices at 12 threads the program after the change is 1 to 2 percent slower, which is the spread of the five runs of the program before it, and on 504 slices it is not slower. Every dataset of the stats file outside `meta/` and `timing/`, the final field, the final beam and the pulse are the same to the bit in the two programs, for this window and for the two bunches of `tests/perf/thread_balance/`.
 
 (perf-the-sampling-split)=
 ## The sampling split, averaged mode

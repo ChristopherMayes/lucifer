@@ -10,6 +10,33 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-07 Changed: on a computer of several NUMA nodes the field solve and the statistics of a
+  time-dependent run are shorter, since a thread now works on the same planes of the field record at
+  every step. `wavefront_init` of `src/wavefront_mod.f90` writes the zeros of the record in a loop
+  over its planes that is divided among the threads, where one thread wrote them, so that each plane
+  is placed in the memory nearest to one thread. The loops over the slices of an averaged step under
+  the default propagator, in `fel_track_und_step` and `fel_stats_record`, take the slices in the
+  order of their planes (`fel_loop_slice` of `src/fel_track_mod.f90`), where they took them in the
+  order of the window while the record rotated under them by one plane at each slip. On a Perlmutter
+  CPU node, two AMD EPYC 7763 with 128 cores in eight NUMA nodes, the record had lain on one node,
+  and the two routines that fetch a plane of it took 218 s and 260 s of thread time at 128 threads
+  against 16 s and 25 s at 16. With 1024 slices of 2048 particles on a 256-point grid along Aramis
+  the walk at 16, 32, 64 and 128 threads takes 161.4, 93.3, 65.8 and 50.9 s where it took 169.1,
+  102.8, 67.6 and 58.4 s, and the statistics take 18.9, 11.3, 9.0 and 9.2 s where they took 22.8,
+  17.1, 16.3 and 15.6 s. On a 512-point grid over three undulators the walk takes 114.7, 69.2, 69.9
+  and 93.1 s where it took 120.3, 95.6, 80.9 and 117.0 s. What holds the two phases after the change
+  is the rate of the memory of the node, which reads no more at 128 threads than at 64, and on 512
+  points the walk is shortest at 32 threads. At 64 threads on 256 points the field solve takes 35.7
+  s where it took 30.4 s, since its threads wait 11.1 s for the slowest of them, for a cause that
+  was not measured. A window of 1200 slices on a 128-point grid in the electrons mode takes the same
+  time within 2 percent. On the one memory of an Apple M3 Max the walk of 96 slices at 12 threads
+  takes 20.43 s against 20.08 s in the median of five runs, which is within the spread of the runs.
+  No result changes: the stats file outside `meta/` and `timing/`, the final field, the final beam
+  and the pulse are the same to the bit. `timing/` of the stats file gains four records of thread
+  time, `field_solve_deposit_threads`, `field_solve_transform_threads`, `stats_field_threads` and
+  `stats_reduce_threads`. `tests/perf/node_field_table.sh` makes the runs of the node, and
+  `docs/performance.md` holds the tables. `docs/user-guide.md` states the two compiler variables of
+  a build on a Cray, without which CMake chose the Cray `ftn`.
 - 2026-12-06 Fixed: with `bmad.radiation_damping_on` a run on more than one thread could lose the
   radiation for the rest of the line after a seam interlude. Bmad's `radiation_map_setup` builds the
   radiation map of an element at the first call of `track1_bunch` for it, and saves the switches of
