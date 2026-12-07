@@ -1,0 +1,8 @@
+! Four undulator segments of the LCLS line of examples/lcls/lcls.bmad with the three
+! breaks between them, for tests/perf/thread_balance_table.sh, which copies both files
+! into its work directory.
+
+call, file = lcls.bmad
+
+FOUR: line = (UND, BSF, UND, BSD, UND, BLF, UND)
+use, FOUR
