@@ -49,6 +49,14 @@ The comparison against Genesis4 on one FLASH1 cell ([](#perf-flash1-cell)) needs
 ./tests/perf/flash1_cell_table.sh
 ```
 
+The comparison of a Gaussian bunch with a uniform current in the electrons mode ([](#perf-thread-balance)) runs as:
+
+```
+./tests/perf/thread_balance_table.sh
+```
+
+It runs the two input files of `tests/perf/thread_balance/` at 1, 2, 4 and 8 threads and at the number of performance cores, three times each, and prints the fastest. `--scale` lengthens the bunch and the [window](glossary.md#gl-window) for a computer with more cores, and `--tsv` appends the rows to `docs/figures/thread-balance.tsv`. With `OMP_SCHEDULE=static` in the environment every loop over slices takes the static schedule.
+
 The record of the transform's plan and its table of one transform's time ([](#perf-the-transform-length)) are written by `util/make_fft_wisdom.py`, run in the build's environment.
 
 The estimate-against-the-clock table reads `timing/walk` and `timing/estimate_walk` from the stats files of runs made one at a time:
@@ -274,6 +282,53 @@ The thread time in `track1_bunch` no longer rises as it did with one branch, whe
 Every array of the statistics file is the same in the six runs. On this computer the thread time in `track1_bunch` at 12 threads is that of one thread with either element, so twelve cores do not show what 128 showed, and the table says only that removing the copies changed neither the result nor the time here.
 
 What remains at 128 threads is divided almost evenly between `track1_bunch` and the two conversions, whose thread time rises with the number of threads as that of `track1_bunch` no longer does. A particle of a Bmad bunch is 224 bytes, and the conversions write and read every one of them for every element.
+
+(perf-thread-balance)=
+### A Gaussian bunch against a uniform current, by the number of threads
+
+In the electrons mode the number of particles of a slice is the number of its electrons, so that the slices of a Gaussian bunch hold unequal numbers. How the loops over slices are then scheduled, and what bounds the share of the threads that they keep at work, is described in [](electrons-mode.md#el-threads). The two input files of `tests/perf/thread_balance/` are compared here. Both load $1.06\times10^{7}$ electrons of the LCLS beam with `beam.load_mode = "electrons"` into 300 slices of 12 wavelengths on a 128-point grid, and track them with `run.migrate` through four undulators of the LCLS line and the three breaks between them, 15.5 m in 152 steps with 9 field-free elements. `gauss.toml` is a Gaussian bunch of 3.0 kA at its peak in a window of eight rms lengths, whose largest slice holds 3.2 times the mean number of particles. `flat.toml` is the same electrons at a uniform current over the same window. `tests/perf/thread_balance_table.sh` runs both.
+
+*Measured 2026-12-06: Apple M3 Max, 12 performance cores, production builds against Bmad 20261122-0, GNU Fortran 15.3.0, one run at a time. Each row is the faster of two runs. The program before has the static schedule in every loop over slices and records the seconds of the threads. The program after has the two changes that this section describes.*
+
+:::{figure} figures/thread-balance.svg
+:label: fig-thread-balance
+:width: 70%
+
+The wall time of the [walk](glossary.md#gl-walk) against the number of threads, for the Gaussian bunch and for the uniform current, before and after the schedule of the loops over slices follows the numbers of particles. The dotted line is the time of the uniform current on one thread divided by the number of threads. `docs/figures/thread_balance_figure.py` draws the figure and prints the table from `docs/figures/thread-balance.tsv`.
+:::
+
+| bunch | threads | program | schedule | walk | particle push | field solve | statistics | interludes | threads at work in the push |
+|---|---|---|---|---|---|---|---|---|---|
+| Gaussian | 1 | before | static | 396.6 s | 255.6 s | 52.3 s | 72.6 s | 15.4 s | 1.0 |
+| Gaussian | 1 | after | static | 393.3 s | 252.4 s | 51.7 s | 73.7 s | 14.8 s | 1.0 |
+| Gaussian | 2 | before | static | 203.7 s | 132.2 s | 26.3 s | 37.0 s | 7.7 s | 2.0 |
+| Gaussian | 2 | after | static | 204.6 s | 132.6 s | 26.2 s | 37.6 s | 7.8 s | 2.0 |
+| Gaussian | 4 | before | static | 191.2 s | 126.0 s | 23.2 s | 34.8 s | 7.0 s | 2.1 |
+| Gaussian | 4 | after | dynamic | 104.4 s | 67.6 s | 13.4 s | 19.2 s | 4.0 s | 4.0 |
+| Gaussian | 8 | before | static | 140.8 s | 93.4 s | 16.6 s | 25.4 s | 5.3 s | 2.9 |
+| Gaussian | 8 | after | dynamic | 52.8 s | 33.9 s | 6.8 s | 9.7 s | 2.2 s | 8.0 |
+| Gaussian | 12 | before | static | 100.2 s | 66.2 s | 11.8 s | 18.2 s | 3.8 s | 4.1 |
+| Gaussian | 12 | after | dynamic | 35.8 s | 22.8 s | 4.6 s | 6.7 s | 1.6 s | 12.0 |
+| uniform | 1 | before | static | 398.9 s | 260.0 s | 52.4 s | 71.5 s | 14.4 s | 1.0 |
+| uniform | 1 | after | static | 400.5 s | 260.8 s | 52.1 s | 72.5 s | 14.4 s | 1.0 |
+| uniform | 2 | before | static | 203.8 s | 132.6 s | 26.4 s | 37.1 s | 7.3 s | 2.0 |
+| uniform | 2 | after | static | 204.7 s | 133.0 s | 26.5 s | 37.6 s | 7.1 s | 2.0 |
+| uniform | 4 | before | static | 104.2 s | 67.9 s | 13.5 s | 19.0 s | 3.6 s | 4.0 |
+| uniform | 4 | after | static | 104.7 s | 68.1 s | 13.5 s | 19.3 s | 3.6 s | 4.0 |
+| uniform | 8 | before | static | 54.9 s | 35.2 s | 7.0 s | 10.5 s | 2.0 s | 7.8 |
+| uniform | 8 | after | static | 54.3 s | 34.9 s | 6.9 s | 10.3 s | 1.9 s | 7.8 |
+| uniform | 12 | before | static | 37.3 s | 24.0 s | 4.7 s | 7.0 s | 1.4 s | 11.8 |
+| uniform | 12 | after | static | 36.7 s | 23.6 s | 4.7 s | 6.9 s | 1.4 s | 11.8 |
+
+The last column is the time of the loop of the particle push summed over the threads, `timing/particle_push_threads` of the stats file, divided by the wall time of the push.
+
+Before the change the two bunches take the same time on one thread and on two, where each of the two blocks of a symmetric bunch holds half of the particles. From four threads the Gaussian bunch is slower, since the blocks at its center hold most of the particles: 191.2 s on four threads against 104.2 s, and 100.2 s on twelve against 37.3 s, with 4.1 of the twelve threads at work in the push. The particle push, the field solve, the statistics and the interludes are slower by the same factor of 2.5 to 2.8 at twelve threads. The field solve is among them because it contains the deposit of the source.
+
+After the change the Gaussian bunch runs under the dynamic schedule from four threads and takes the time of the uniform current at every number of threads, 35.8 s against 36.7 s on twelve. The model of [](electrons-mode.md#el-threads) gives 0.34 of twelve threads at work under the static blocks and 1.00 under the dynamic schedule for this bunch, and 1.00 under both for the uniform current, which keeps the static schedule and whose times before and after agree within 2 percent. The limit of the largest slice, Eq. [](#eq-el-share) of [](electrons-mode.md#el-threads), is 94 threads for this window and does not act at twelve. No measurement at more than twelve threads has been made.
+
+An interlude keeps one Bmad bunch for each thread, and before the change it kept the particle array of that bunch whenever the array held the slice. Under the dynamic schedule a thread advances slices of unequal size in turn, and `track1_bunch` visits the unused particles of the array. With the array kept as before, the interludes of the Gaussian bunch took 2.50 s on twelve threads under the dynamic schedule, of which 21.2 thread-seconds were in `track1_bunch`. With the array kept only while it is at most one eighth longer than the slice they take 1.58 s and 11.7 thread-seconds, single runs of the same day. The migration pass takes 0.03 s on twelve threads for either bunch.
+
+The stats file outside `meta/` and `timing/`, the pulse, the final field and the record of the migration are the same to the bit before and after the change, for both bunches.
 
 (perf-the-sampling-split)=
 ## The sampling split, averaged mode

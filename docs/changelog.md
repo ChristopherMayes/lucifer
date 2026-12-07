@@ -10,6 +10,42 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-06 Fixed: with `bmad.radiation_damping_on` a run on more than one thread could lose the
+  radiation for the rest of the line after a seam interlude. Bmad's `radiation_map_setup` builds the
+  radiation map of an element at the first call of `track1_bunch` for it, and saves the switches of
+  `bmad_com`, turns the radiation off and restores them while it does. An interlude entered
+  `track1_bunch` from every thread at once, so that one thread could restore switches that another
+  had turned off. `track_fel_line` of `src/fel_track_line_mod.f90` now builds the map by one thread
+  before the slices of the interlude are tracked. The loss was seen once in about 200 runs on 8
+  threads, in the check of the entry below: a bunch lost 701 eV per electron in each step of the
+  first of two undulators and nothing in the second.
+- 2026-12-06 Changed: a run whose slices hold unequal numbers of particles, such as a Gaussian bunch
+  under `beam.load_mode = "electrons"` or a file of one in the keep mode, keeps its threads at work
+  in the particle push, the deposit, the statistics and the interludes. Those loops over slices had
+  the static schedule of OpenMP, in which each thread takes a block of adjacent slices, so that the
+  threads of the tails of a bunch finished early. `fel_slice_schedule` of `src/fel_beam_mod.f90` now
+  evaluates, from the numbers of particles of the slices, the share of the threads that the static
+  blocks and a dynamic schedule keep at work, and selects the dynamic schedule where its share is
+  more than 1.05 times that of the blocks. A window of uniform current and a load of the sample mode
+  keep the static schedule. The selection is repeated after a migration pass that moves a particle,
+  and `OMP_SCHEDULE` in the environment takes its place where it is set. On four undulators of the
+  LCLS line with $1.06\times10^{7}$ electrons in 300 slices, the walk of a Gaussian bunch in a
+  window of eight rms lengths took 100.2 s on the 12 threads of an Apple M3 Max, with 4.1 threads at
+  work in the push, and takes 35.8 s. The same electrons at a uniform current take 36.7 s, and took
+  37.3 s. A seam interlude keeps the particle array of the Bmad bunch of a thread only while the
+  array is at most one eighth longer than the slice, since `track1_bunch` visits the particles that
+  a longer array leaves unused. The result of a run is the same to the bit under either schedule and
+  at any number of threads: `the_threads` of `tests/scripts/check_electron_load.py` tracks a
+  Gaussian bunch at 1 thread, at 8 and at 8 with `OMP_SCHEDULE=static`, in the electrons mode and in
+  the keep mode, and through the spectral propagator, the Genesis interlude, the coherent source,
+  radiation damping and the unaveraged mode, and requires the same stats file and the same dumps.
+  The stats file gains six records under `timing/`: `particle_push_threads`, `field_solve_threads`
+  and `stats_and_diag_threads`, the time of the loops over slices of a phase summed over the
+  threads, and `slice_schedule`, `slice_share_static` and `slice_share_dynamic`.
+  `tests/perf/thread_balance_table.sh` measures the two cases at several numbers of threads, and
+  `docs/performance.md` holds the table and the figure. One thread advances a slice, so that the
+  slice with the most particles bounds the dynamic schedule, as `docs/electrons-mode.md` states.
+  No measurement at more than 12 threads has been made.
 - 2026-12-05 Changed: `docs/particle-load.md` shows five figures, where it had none and referred
   to two of `docs/shot-noise.md`, and `docs/migration.md` shows one more.
   `docs/figures/particle_load_figures.py` draws four schematics from fixed seeds, with no

@@ -1,0 +1,29 @@
+# The times of tests/perf/thread_balance_table.sh, which appends the rows of a run with --tsv, for the
+# record perf-thread-balance of docs/performance.md. docs/figures/thread_balance_figure.py draws the
+# figure and prints the tables from this file. A row is one bunch of tests/perf/thread_balance/ at one
+# number of threads, from the stats file of the fastest of its rounds. machine and program are the names
+# that the run was given, bunch is gauss or flat, and schedule is timing/slice_schedule. The other
+# columns are records of timing/ in seconds: the wall time of the walk and of five of its phases, the
+# time of the loops over slices of three phases summed over the threads, and the three parts of an
+# interlude summed over the threads. The columns are separated by tabs.
+machine	program	bunch	threads	schedule	walk	particle_push	field_solve	stats_and_diag	seam_interlude	migration	particle_push_threads	field_solve_threads	stats_and_diag_threads	interlude_to_bunch	interlude_track	interlude_to_slice
+Apple M3 Max	before	gauss	1	static	396.617	255.560	52.296	72.553	15.418	0.307	255.558	52.295	72.551	4.208	10.793	0.417
+Apple M3 Max	before	gauss	2	static	203.702	132.203	26.342	36.998	7.729	0.157	263.619	52.491	73.796	4.182	10.722	0.453
+Apple M3 Max	before	gauss	4	static	191.238	125.991	23.189	34.757	7.049	0.082	263.354	53.475	73.854	3.563	10.631	0.438
+Apple M3 Max	before	gauss	8	static	140.769	93.372	16.608	25.364	5.259	0.045	266.427	54.294	73.939	3.764	10.767	0.451
+Apple M3 Max	before	gauss	12	static	100.242	66.223	11.843	18.227	3.811	0.034	268.288	54.783	75.690	4.025	10.961	0.477
+Apple M3 Max	before	flat	1	static	398.942	259.955	52.372	71.463	14.366	0.305	259.953	52.370	71.461	3.780	9.725	0.860
+Apple M3 Max	before	flat	2	static	203.802	132.581	26.373	37.122	7.290	0.159	264.568	52.710	74.047	4.064	9.886	0.598
+Apple M3 Max	before	flat	4	static	104.187	67.862	13.479	18.968	3.628	0.083	269.953	53.807	75.521	3.670	10.288	0.461
+Apple M3 Max	before	flat	8	static	54.875	35.205	6.980	10.542	1.978	0.049	273.911	54.570	80.762	3.981	10.771	0.552
+Apple M3 Max	before	flat	12	static	37.326	24.041	4.725	7.005	1.415	0.036	283.476	54.765	82.859	4.380	11.359	0.887
+Apple M3 Max	after	gauss	1	static	393.328	252.390	51.679	73.652	14.821	0.303	252.388	51.677	73.650	4.443	9.856	0.522
+Apple M3 Max	after	gauss	2	static	204.599	132.554	26.231	37.618	7.763	0.157	264.411	52.384	75.013	4.471	10.220	0.427
+Apple M3 Max	after	gauss	4	dynamic	104.447	67.599	13.416	19.215	3.964	0.082	270.383	53.579	76.829	4.578	10.828	0.448
+Apple M3 Max	after	gauss	8	dynamic	52.784	33.949	6.806	9.703	2.164	0.045	271.551	54.265	77.544	5.628	11.117	0.563
+Apple M3 Max	after	gauss	12	dynamic	35.793	22.846	4.591	6.652	1.568	0.034	274.071	54.854	79.700	6.319	11.657	0.820
+Apple M3 Max	after	flat	1	static	400.522	260.779	52.053	72.536	14.366	0.307	260.778	52.051	72.534	3.771	9.735	0.859
+Apple M3 Max	after	flat	2	static	204.658	133.039	26.489	37.625	7.071	0.159	265.484	52.787	75.088	3.634	9.890	0.590
+Apple M3 Max	after	flat	4	static	104.718	68.088	13.511	19.295	3.571	0.083	271.004	53.963	76.840	3.515	10.239	0.462
+Apple M3 Max	after	flat	8	static	54.304	34.948	6.917	10.321	1.950	0.048	273.234	53.808	79.679	4.119	10.535	0.524
+Apple M3 Max	after	flat	12	static	36.684	23.581	4.667	6.915	1.380	0.037	278.218	54.800	81.840	4.135	11.275	0.863
