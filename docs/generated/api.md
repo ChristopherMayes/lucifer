@@ -1323,6 +1323,53 @@ Output:
   identical      -- logical: True if they are the same.
 ```
 
+(api-fel-slice-schedule)=
+### `fel_slice_schedule`
+
+*Subroutine* `(beam, dynamic, from_env, share_static, share_dynamic)`
+
+```
+Routine to choose the schedule of the loops over slices whose work in a slice follows
+the number of its particles: the particle push, the deposit with its field solve, the
+statistics and the interludes. Those loops carry schedule(runtime), and this routine
+sets what they read.
+
+A static schedule gives each thread a block of adjacent slices. Where the slices hold
+unequal numbers of particles, as in a Gaussian bunch loaded in the electrons mode, the
+threads that hold the tails finish early, and the loop takes the time of the block with
+the most particles. A dynamic schedule hands a thread the next slice when the thread
+becomes free.
+
+Both are modeled with the time of a slice proportional to its number of particles. The
+share of the threads kept at work is the mean number of particles of a thread over the
+largest number that one thread takes. The static blocks are those of the loop. The
+dynamic schedule is modeled by handing each slice, in order, to the thread that holds
+the fewest particles so far. The dynamic schedule is chosen where its share is more
+than 1.05 times that of the static blocks. A window of equal slices keeps the static
+schedule, under which a thread meets the same slices at every step.
+
+No schedule changes a result. A slice is advanced by one thread from its own particles
+and its own plane of the field, and every sum over slices that enters a result is formed
+after the loop in the order of the slices.
+
+Note: Where the environment sets OMP_SCHEDULE the loops follow it, and this routine
+sets nothing. The shares and the choice are computed all the same.
+
+Note: The largest slice bounds the share of the dynamic schedule. A slice is advanced
+by one thread, so the loop takes at least the time of the slice with the most particles.
+```
+
+```
+Input:
+  beam          -- fel_beam_struct: The beam, for the number of particles in each slice.
+
+Output:
+  dynamic       -- logical: True if the dynamic schedule was chosen.
+  from_env      -- logical: True if OMP_SCHEDULE is set, so that the choice was not applied.
+  share_static  -- real(rp): The share of the threads at work under the static schedule.
+  share_dynamic -- real(rp): The share of the threads at work under the dynamic schedule.
+```
+
 (api-fel-phi0-rate)=
 ### `fel_phi0_rate`
 

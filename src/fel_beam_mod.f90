@@ -54,6 +54,7 @@ use bmad
 use hdf5_interface
 use fel_h5_mod
 use fel_record_mod
+!$ use omp_lib
 
 implicit none
 
@@ -3505,6 +3506,114 @@ enddo
 identical = .true.
 
 end function fel_beams_identical
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine fel_slice_schedule (beam, dynamic, from_env, share_static, share_dynamic)
+!
+! Routine to choose the schedule of the loops over slices whose work in a slice follows
+! the number of its particles: the particle push, the deposit with its field solve, the
+! statistics and the interludes. Those loops carry schedule(runtime), and this routine
+! sets what they read.
+!
+! A static schedule gives each thread a block of adjacent slices. Where the slices hold
+! unequal numbers of particles, as in a Gaussian bunch loaded in the electrons mode, the
+! threads that hold the tails finish early, and the loop takes the time of the block with
+! the most particles. A dynamic schedule hands a thread the next slice when the thread
+! becomes free.
+!
+! Both are modeled with the time of a slice proportional to its number of particles. The
+! share of the threads kept at work is the mean number of particles of a thread over the
+! largest number that one thread takes. The static blocks are those of the loop. The
+! dynamic schedule is modeled by handing each slice, in order, to the thread that holds
+! the fewest particles so far. The dynamic schedule is chosen where its share is more
+! than 1.05 times that of the static blocks. A window of equal slices keeps the static
+! schedule, under which a thread meets the same slices at every step.
+!
+! No schedule changes a result. A slice is advanced by one thread from its own particles
+! and its own plane of the field, and every sum over slices that enters a result is formed
+! after the loop in the order of the slices.
+!
+! Note: Where the environment sets OMP_SCHEDULE the loops follow it, and this routine
+! sets nothing. The shares and the choice are computed all the same.
+!
+! Note: The largest slice bounds the share of the dynamic schedule. A slice is advanced
+! by one thread, so the loop takes at least the time of the slice with the most particles.
+!
+! Input:
+!   beam          -- fel_beam_struct: The beam, for the number of particles in each slice.
+!
+! Output:
+!   dynamic       -- logical: True if the dynamic schedule was chosen.
+!   from_env      -- logical: True if OMP_SCHEDULE is set, so that the choice was not applied.
+!   share_static  -- real(rp): The share of the threads at work under the static schedule.
+!   share_dynamic -- real(rp): The share of the threads at work under the dynamic schedule.
+!-
+
+subroutine fel_slice_schedule (beam, dynamic, from_env, share_static, share_dynamic)
+
+type (fel_beam_struct) beam
+real(rp) share_static, share_dynamic, total, held, most
+real(rp), allocatable :: load(:)
+integer is, it, js, n_thread, n_slice, n_take, n_len, ios
+logical dynamic, from_env
+
+!
+
+n_thread = 1
+!$ n_thread = omp_get_max_threads()
+n_slice = size(beam%slice)
+total = 0
+do is = 1, n_slice
+  total = total + beam%slice(is)%n
+enddo
+
+! The static blocks. Each thread takes n_slice/n_thread adjacent slices, and each of the
+! first mod(n_slice, n_thread) threads one more.
+
+most = 0
+is = 0
+do it = 0, n_thread - 1
+  n_take = n_slice / n_thread
+  if (it < mod(n_slice, n_thread)) n_take = n_take + 1
+  held = 0
+  do js = is + 1, is + n_take
+    held = held + beam%slice(js)%n
+  enddo
+  is = is + n_take
+  most = max(most, held)
+enddo
+share_static = 1
+if (most > 0) share_static = total / (n_thread * most)
+
+! The dynamic schedule. A thread takes the next slice when it becomes free, and with the
+! time of a slice proportional to its particles that is the thread with the fewest so far.
+
+allocate (load(n_thread))
+load = 0
+do is = 1, n_slice
+  it = minloc(load, 1)
+  load(it) = load(it) + beam%slice(is)%n
+enddo
+most = maxval(load)
+share_dynamic = 1
+if (most > 0) share_dynamic = total / (n_thread * most)
+
+dynamic = (share_dynamic > 1.05_rp * share_static)
+
+call get_environment_variable ('OMP_SCHEDULE', length = n_len, status = ios)
+from_env = (ios == 0 .and. n_len > 0)
+if (from_env) return
+
+!$ if (dynamic) then
+!$   call omp_set_schedule (omp_sched_dynamic, 1)
+!$ else
+!$   call omp_set_schedule (omp_sched_static, 0)
+!$ endif
+
+end subroutine fel_slice_schedule
 
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------

@@ -1104,10 +1104,14 @@ endif
 if (fp_on .and. .not. dev_twin) call fel_fp32_field_prep (fp32, size(ff(1)%wf%Ex, 1), &
                                                                 size(ff(1)%wf%Ex, 2))
 
+! The loops over slices of this step run under the schedule that fel_slice_schedule
+! chose from the particles the slices hold. The clock is read at the two ends of a
+! slice for the seconds of the threads (fel_timer_add_threads).
+
 call fel_tic (fel_t_particles$)
 any_err = .false.
 t_thr = 0
-!$OMP parallel do private(err, t_0) reduction(.or.: any_err) reduction(+: t_thr)
+!$OMP parallel do private(err, t_0) reduction(.or.: any_err) reduction(+: t_thr) schedule(runtime)
 do is = 1, size(beam%slice)
   t_0 = fel_timer_run_seconds()
   if (dev_twin) then
@@ -1203,7 +1207,7 @@ endif
 if (und%source_model == fel_source_coherent$) then
   call fel_tic (fel_t_source$)
   allocate (coh(size(beam%slice)))
-  !$OMP parallel do
+  !$OMP parallel do schedule(runtime)
   do is = 1, size(beam%slice)
     call fel_coherent_prep (und, beam, beam%slice(is), ks, coh(is))
   enddo
@@ -1256,7 +1260,7 @@ do io = 1, size(ff)
   nslice_f = size(ff(io)%wf%Ex, 3)
   any_err = .false.
   if (und%source_model == fel_source_coherent$) then
-    !$OMP parallel do private(err, t_0) reduction(.or.: any_err) reduction(+: t_thr)
+    !$OMP parallel do private(err, t_0) reduction(.or.: any_err) reduction(+: t_thr) schedule(runtime)
     do is = 1, size(beam%slice)
       t_0 = fel_timer_run_seconds()
       call fel_field_step (und, beam, beam%slice(is), ff(io)%wf, &
@@ -1267,7 +1271,7 @@ do io = 1, size(ff)
     enddo
     !$OMP end parallel do
   else
-    !$OMP parallel do private(err, t_0) reduction(.or.: any_err) reduction(+: t_thr)
+    !$OMP parallel do private(err, t_0) reduction(.or.: any_err) reduction(+: t_thr) schedule(runtime)
     do is = 1, size(beam%slice)
       t_0 = fel_timer_run_seconds()
       call fel_field_step (und, beam, beam%slice(is), ff(io)%wf, &
@@ -1602,7 +1606,7 @@ call fel_longrange_esc (coll%efield, beam, gamma0, 0.0_rp, coll%long_esc)
 
 any_err = .false.
 !$OMP parallel do private(sl, ip, gam, beta, theta, px_g, py_g, btpar, btpar0, slope, p_mc, err) &
-!$OMP     reduction(.or.: any_err)
+!$OMP     reduction(.or.: any_err) schedule(runtime)
 do is = 1, size(beam%slice)
   sl => beam%slice(is)
 

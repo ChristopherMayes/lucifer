@@ -576,12 +576,12 @@ endif
 ! arrays and its own field slice (the beam-to-field mapping is a bijection). The kernel
 ! cache is read-only here, initialized serially above. The FFT plan cache is
 ! threadprivate. The per-slice energy lands in dE_slice, so the final sum is a
-! fixed-order serial reduction.
+! fixed-order serial reduction. The schedule is the one fel_slice_schedule chose.
 
 !$OMP parallel do private(sl, ifld, ux, uy, xx, yy, tau, gam, crsource, crsource_y, s_sub, isub, ip, &
 !$OMP&   cx, cy, cpx, cpy, cz, cpz, &
 !$OMP&   p_mc, beta, psi_mid, u_s, jhat, wx, wy, ix, iy, on_grid, ehat, ehat_y, wphasor, dgam, cdep, cph, err, fq, kst) &
-!$OMP&   reduction(.or.: any_err)
+!$OMP&   reduction(.or.: any_err) schedule(runtime)
 do is = 1, nslice
   sl => beam%slice(is)
   ifld = fel_field_index(slip, is, nslice)
@@ -1165,7 +1165,7 @@ integer is_j, ip_j
 if (ustate%l_ramp <= 0) return
 ramp_int = 0.625_rp * ustate%l_ramp * und%aw**2 / 2
 
-!$OMP parallel do private(ip_j)
+!$OMP parallel do private(ip_j) schedule(runtime)
 do is_j = 1, size(beam%slice)
   do ip_j = 1, beam%slice(is_j)%n
     beam%slice(is_j)%z(ip_j) = beam%slice(is_j)%z(ip_j) - &

@@ -1687,6 +1687,13 @@ call fel_record_real ('timing', 'field_solve_threads', 's', 'Time of the field s
       'summed over the threads.', fel_timer_thread_seconds(fel_t_solve$))
 call fel_record_real ('timing', 'stats_and_diag_threads', 's', 'Time of the stats record in its loop over ' // &
       'slices, summed over the threads.', fel_timer_thread_seconds(fel_t_stats$))
+call fel_record_str ('timing', 'slice_schedule', 'The schedule of the loops over slices at the end of the ' // &
+      'walk: static, dynamic, or OMP_SCHEDULE where the environment set it.', &
+      merge('OMP_SCHEDULE', merge('dynamic     ', 'static      ', run%sched_dynamic), run%sched_from_env))
+call fel_record_real ('timing', 'slice_share_static', '1', 'Share of the threads that a static schedule ' // &
+      'keeps at work, with the time of a slice proportional to its particles.', run%share_static)
+call fel_record_real ('timing', 'slice_share_dynamic', '1', 'Share of the threads that a dynamic schedule ' // &
+      'keeps at work, with the time of a slice proportional to its particles.', run%share_dynamic)
 call fel_record_real ('timing', 'interlude_to_bunch', 's', 'Time of the seam interlude in converting slices to ' // &
       'Bmad bunches, summed over the threads.', run%t_interlude(1))
 call fel_record_real ('timing', 'interlude_track', 's', 'Time of the seam interlude in track1_bunch, summed ' // &
