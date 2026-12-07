@@ -968,7 +968,7 @@ type (fel_device_struct), optional :: dev
 logical err_flag
 
 type (fel_device_par_struct) dpar
-real(rp) ks, phi0_new, phi0_old, kappa, b2_tot, g2_tot
+real(rp) ks, phi0_new, phi0_old, kappa, b2_tot, g2_tot, t_0, t_thr
 real(rp) fp_rtmp, fp_gridmax, fp_scl
 real(rp), allocatable :: dev_s0(:,:,:)
 type (fel_coherent_struct), allocatable :: coh(:)
@@ -1106,8 +1106,10 @@ if (fp_on .and. .not. dev_twin) call fel_fp32_field_prep (fp32, size(ff(1)%wf%Ex
 
 call fel_tic (fel_t_particles$)
 any_err = .false.
-!$OMP parallel do private(err) reduction(.or.: any_err)
+t_thr = 0
+!$OMP parallel do private(err, t_0) reduction(.or.: any_err) reduction(+: t_thr)
 do is = 1, size(beam%slice)
+  t_0 = fel_timer_run_seconds()
   if (dev_twin) then
 
     ! The shared state the device twin advances from, taken before the leading half
@@ -1160,8 +1162,10 @@ do is = 1, size(beam%slice)
   else
     call fel_transverse_track (und, beam, beam%slice(is), und%dz/2)
   endif
+  t_thr = t_thr + (fel_timer_run_seconds() - t_0)
 enddo
 !$OMP end parallel do
+call fel_timer_add_threads (fel_t_particles$, t_thr)
 call fel_toc (fel_t_particles$)
 
 ! A refused collective solve stops the step before the field is touched.
@@ -1246,30 +1250,36 @@ endif
 ! the same beam state.
 
 call fel_tic (fel_t_solve$)
+t_thr = 0
 do io = 1, size(ff)
   if (und%spectral) exit     ! The walk deposits and propagates (fel_spectral_step).
   nslice_f = size(ff(io)%wf%Ex, 3)
   any_err = .false.
   if (und%source_model == fel_source_coherent$) then
-    !$OMP parallel do private(err) reduction(.or.: any_err)
+    !$OMP parallel do private(err, t_0) reduction(.or.: any_err) reduction(+: t_thr)
     do is = 1, size(beam%slice)
+      t_0 = fel_timer_run_seconds()
       call fel_field_step (und, beam, beam%slice(is), ff(io)%wf, &
                            fel_field_index(ff(io)%slip, is, nslice_f), und%dz, ff(io)%harm, ks, err, &
                            coh(is), kappa)
       any_err = any_err .or. err
+      t_thr = t_thr + (fel_timer_run_seconds() - t_0)
     enddo
     !$OMP end parallel do
   else
-    !$OMP parallel do private(err) reduction(.or.: any_err)
+    !$OMP parallel do private(err, t_0) reduction(.or.: any_err) reduction(+: t_thr)
     do is = 1, size(beam%slice)
+      t_0 = fel_timer_run_seconds()
       call fel_field_step (und, beam, beam%slice(is), ff(io)%wf, &
                            fel_field_index(ff(io)%slip, is, nslice_f), und%dz, ff(io)%harm, ks, err)
       any_err = any_err .or. err
+      t_thr = t_thr + (fel_timer_run_seconds() - t_0)
     enddo
     !$OMP end parallel do
   endif
   if (any_err) return
 enddo
+call fel_timer_add_threads (fel_t_solve$, t_thr)
 call fel_toc (fel_t_solve$)
 
 ! The FP32 field twin, serial after the production solve (fel_fp32_mod). It makes one

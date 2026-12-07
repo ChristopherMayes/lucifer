@@ -10,6 +10,12 @@
 ! per slice (the deposit against its FFT, the field gather against the RK4) come from a
 ! sampling profiler instead. docs/performance.md gives that split beside this one.
 !
+! The seconds of the threads are the one exception. A loop over slices reads the clock
+! at the two ends of a slice, sums the differences over its threads in a reduction, and
+! hands the sum to fel_timer_add_threads. That sum divided by the seconds of the phase
+! and by the number of threads is the share of the threads that the loop kept at work.
+! The two clock calls are per slice and not per particle.
+!
 ! The timers are always on. Each region costs two system_clock calls against
 ! milliseconds of work, which is below the run-to-run spread in docs/performance.md.
 !
@@ -72,6 +78,7 @@ integer(8), private :: t_open(0:fel_t_n$) = 0
 integer(8), private :: t_acc(0:fel_t_n$) = 0
 integer(8), private :: n_region(0:fel_t_n$) = 0
 integer(8), private :: t_run0 = 0
+real(rp), private :: t_thread(0:fel_t_n$) = 0
 integer(8), private :: t_rate = 0
 
 contains
@@ -92,6 +99,7 @@ subroutine fel_timer_reset ()
 t_open = 0
 t_acc = 0
 n_region = 0
+t_thread = 0
 call system_clock (t_run0, t_rate)
 
 end subroutine fel_timer_reset
@@ -142,6 +150,59 @@ t_acc(iphase) = t_acc(iphase) + (now - t_open(iphase))
 n_region(iphase) = n_region(iphase) + 1
 
 end subroutine fel_toc
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine fel_timer_add_threads (iphase, secs)
+!
+! Routine to add to a phase the seconds that its threads spent in a loop over slices.
+!
+! Note: Call this outside the parallel loop, with the sum that the loop's reduction made.
+!
+! Input:
+!   iphase -- integer: One of the fel_t_...$ phase indices.
+!   secs   -- real(rp): The seconds of the loop, summed over its threads.
+!-
+
+subroutine fel_timer_add_threads (iphase, secs)
+
+real(rp) secs
+integer iphase
+
+!
+
+t_thread(iphase) = t_thread(iphase) + secs
+
+end subroutine fel_timer_add_threads
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Function fel_timer_thread_seconds (iphase) result (secs)
+!
+! Routine to give the seconds that the threads of a phase spent in its loops over
+! slices, as fel_timer_add_threads accumulated them.
+!
+! Input:
+!   iphase -- integer: One of the fel_t_...$ phase indices.
+!
+! Output:
+!   secs   -- real(rp): The seconds summed over the threads, 0 for a phase with no such loop.
+!-
+
+function fel_timer_thread_seconds (iphase) result (secs)
+
+real(rp) secs
+integer iphase
+
+!
+
+secs = t_thread(iphase)
+
+end function fel_timer_thread_seconds
 
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------

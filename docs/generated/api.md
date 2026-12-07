@@ -7931,6 +7931,12 @@ inside the slice loop would time the loop it perturbs. The phases that interleav
 per slice (the deposit against its FFT, the field gather against the RK4) come from a
 sampling profiler instead. docs/performance.md gives that split beside this one.
 
+The seconds of the threads are the one exception. A loop over slices reads the clock
+at the two ends of a slice, sums the differences over its threads in a reduction, and
+hands the sum to fel_timer_add_threads. That sum divided by the seconds of the phase
+and by the number of threads is the share of the threads that the loop kept at work.
+The two clock calls are per slice and not per particle.
+
 The timers are always on. Each region costs two system_clock calls against
 milliseconds of work, which is below the run-to-run spread in docs/performance.md.
 
@@ -7986,6 +7992,41 @@ is counted.
 ```
 Input:
   iphase -- integer: The phase fel_tic opened.
+```
+
+(api-fel-timer-add-threads)=
+### `fel_timer_add_threads`
+
+*Subroutine* `(iphase, secs)`
+
+```
+Routine to add to a phase the seconds that its threads spent in a loop over slices.
+
+Note: Call this outside the parallel loop, with the sum that the loop's reduction made.
+```
+
+```
+Input:
+  iphase -- integer: One of the fel_t_...$ phase indices.
+  secs   -- real(rp): The seconds of the loop, summed over its threads.
+```
+
+(api-fel-timer-thread-seconds)=
+### `fel_timer_thread_seconds`
+
+*Function* `(iphase) result (secs)`
+
+```
+Routine to give the seconds that the threads of a phase spent in its loops over
+slices, as fel_timer_add_threads accumulated them.
+```
+
+```
+Input:
+  iphase -- integer: One of the fel_t_...$ phase indices.
+
+Output:
+  secs   -- real(rp): The seconds summed over the threads, 0 for a phase with no such loop.
 ```
 
 (api-fel-timer-seconds)=
