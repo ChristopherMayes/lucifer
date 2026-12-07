@@ -1086,9 +1086,10 @@ Input:
                    fel_frame_attributes interpolates the iteration's time. If omitted,
                    the coords sit at the upstream end, which tracking wants.
   reuse       -- logical, optional: Keep the particle array bunch comes with where it
-                   is large enough? The particles past the slice's are then marked lost,
-                   which Bmad's tracking skips, and the caller must not write the bunch
-                   to a file. Default is False: the array has the slice's size exactly.
+                   holds the slice and is at most one eighth longer? The particles past
+                   the slice's are then marked lost, which Bmad's tracking skips, and the
+                   caller must not write the bunch to a file. Default is False: the array
+                   has the slice's size exactly.
 
 Output:
   bunch       -- bunch_struct: The slice as a Bmad bunch.
