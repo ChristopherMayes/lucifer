@@ -330,6 +330,8 @@ An interlude keeps one Bmad bunch for each thread, and before the change it kept
 
 The stats file outside `meta/` and `timing/`, the pulse, the final field and the record of the migration are the same to the bit before and after the change, for both bunches.
 
+The example `lcls_electrons` is a window of uniform current, for which the model gives 1.00 of twelve threads at work under either schedule, and it keeps the static schedule. At a hundredth of its charge, `beam.bunch_charge=3.082369e-13`, its walk on twelve threads took 66.2 s and 66.0 s before the change and 65.4 s and 65.5 s after it, two runs of each program in turn on the same day, and every array of the stats file outside `meta/` and `timing/` is the same in the four runs.
+
 (perf-the-sampling-split)=
 ## The sampling split, averaged mode
 
