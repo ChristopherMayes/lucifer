@@ -1,0 +1,297 @@
+#!/bin/bash
+#
+# node_field_table.sh times the phases of a time-dependent run that pass over the
+# radiation field, the field solve and the stats record, on a computer of many cores. It
+# separates what can limit them there: the size of a field plane against the caches, the
+# number of threads that share one last-level cache, the memory channels of a NUMA node,
+# and the node that holds the memory against the node whose cores read it.
+#
+# The window is the one of run_perf_benchmark.sh --phases: slices of three wavelengths
+# with 2048 particles each on the Aramis line (tests/bmad/aramis.bmad), 1024 slices by
+# default. A run is one grid at one placement of the threads and one memory policy. The
+# sets of runs:
+#
+#   grids    The window on each grid of --grids, with one, four and eight threads on
+#            every last-level cache.
+#   full     The whole line on the grid of --grid, with four and eight threads on every
+#            last-level cache. The other sets stop at --track-end.
+#   places   64 and 32 threads at placements that hold the NUMA nodes in use and change
+#            the threads on a last-level cache, and on one socket.
+#   memory   The memory interleaved over the nodes, and bound to the socket of the
+#            threads and to the other socket (numactl). Also the C library's allocator
+#            told to keep the memory that a thread frees, by its three environment
+#            variables, which tests whether the buffers that FFTW allocates in each
+#            transform are returned to the system and faulted in again.
+#   profile  A sampling profile by symbol at one and at eight threads on every last-level
+#            cache (perf record), and the nodes that hold the memory of a run (numastat).
+#   probe    The rate at which the threads read and rewrite memory outside their caches
+#            (node_memory_probe.c, compiled here), on memory of the thread's own node, of
+#            the next node and of the other socket, at four placements.
+#   gauss    The Gaussian bunch and the uniform current of tests/perf/thread_balance/ at
+#            --gauss-scale on every core, under the schedule that the program chooses and
+#            under OMP_SCHEDULE=static, with the memory as first touched and interleaved.
+#            The Gaussian bunch also under OMP_SCHEDULE=dynamic,8, in which a thread takes
+#            eight adjacent slices where the program's dynamic schedule gives it one, so
+#            that neighbouring elements of an array over the slices are mostly written by
+#            one thread.
+#
+# A placement is three numbers, k cores on each last-level cache, m of those caches on
+# each NUMA node and s sockets, written k<k>m<m>s<s>. The cores are read from /sys, and
+# the threads are bound one to a core in that order (OMP_PLACES, OMP_PROC_BIND=close).
+# Where /sys holds no topology the threads are not bound and their number is the product
+# of --test-threads and nothing else, which serves to test the script on another computer.
+#
+# Each run appends one row to the table of --out: the wall time of the walk and of its
+# phases, the time of the loops over slices summed over the threads, the parts of that
+# time (the deposit and the transforms of the field solve, the passes of the stats record
+# over the field planes), all from timing/ of the stats file. The row also holds the user
+# and system time of the process, its page faults and its largest resident memory, and
+# where perf counts for this user the cycles, instructions and cache misses of the run in
+# user mode (perf stat). The files of a run other than its log are removed after its row
+# is written. A run that fails is named at the end and the others are still made. The
+# script ends by packing the table, the logs and the notes into node-field.tar.gz.
+#
+# Usage:
+#   ./node_field_table.sh [--exe <path>] [--python <path>] [--work-dir <path>] [--out <file>]
+#                         [--sets "grids places memory probe profile gauss full"]
+#                         [--grids "128 256 512"] [--grid 256] [--slices 1024]
+#                         [--track-end "UND##3"] [--gauss-scale 4] [--test-threads N]
+#
+# The plans of the transverse transform are measured first (lucifer --fft-wisdom) for the
+# grids that the wisdom file of the computer lacks. The work directory is kept.
+set -u
+set -o pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=../../util/locations.sh
+source "$SCRIPT_DIR/../../util/locations.sh"
+EXE=""; PYTHON=""; WORK_DIR=""; OUT=""; SETS="grids places memory probe profile gauss full"
+GRIDS="128 256 512"; GRID=256; SLICES=1024; TRACK_END="UND##3"; GAUSS_SCALE=4; TEST_THREADS=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --exe)          EXE="$2";          shift 2 ;;
+    --python)       PYTHON="$2";       shift 2 ;;
+    --work-dir)     WORK_DIR="$2";     shift 2 ;;
+    --out)          OUT="$2";          shift 2 ;;
+    --sets)         SETS="$2";         shift 2 ;;
+    --grids)        GRIDS="$2";        shift 2 ;;
+    --grid)         GRID="$2";         shift 2 ;;
+    --slices)       SLICES="$2";       shift 2 ;;
+    --track-end)    TRACK_END="$2";    shift 2 ;;
+    --gauss-scale)  GAUSS_SCALE="$2";  shift 2 ;;
+    --test-threads) TEST_THREADS="$2"; shift 2 ;;
+    -h|--help)      sed -n '2,58p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    *) echo "Unknown option: $1" >&2; exit 2 ;;
+  esac
+done
+if [[ -z "$EXE" ]]; then
+  for candidate in "$PRODUCTION_BIN/lucifer" "$DEBUG_BIN/lucifer"; do
+    [[ -x "$candidate" ]] && { EXE="$candidate"; break; }
+  done
+fi
+if [[ -z "$EXE" || ! -x "$EXE" ]]; then
+  echo "Error: no lucifer binary found (use --exe)." >&2; exit 1
+fi
+[[ "$EXE" == /* ]] || EXE="$(cd "$(dirname "$EXE")" && pwd)/$(basename "$EXE")"
+if [[ -z "$PYTHON" ]]; then
+  for candidate in "${LUCIFER_PYTHON:-}" "${CONDA_PREFIX:-}/bin/python3" \
+                   "$(conda info --base 2>/dev/null)/envs/bmad-fel-validate/bin/python3" \
+                   "$(command -v python3 2>/dev/null)"; do
+    if [[ -n "$candidate" && -x "$candidate" ]]; then PYTHON="$candidate"; break; fi
+  done
+fi
+if [[ -z "$PYTHON" || ! -x "$PYTHON" ]] || ! "$PYTHON" -c "import h5py" 2>/dev/null; then
+  echo "Error: no python3 with h5py found (use --python)." >&2; exit 1
+fi
+if [[ -z "$WORK_DIR" ]]; then
+  WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/lucifer-node-field.XXXXXX")"
+fi
+mkdir -p "$WORK_DIR" || exit 1
+WORK_DIR="$(cd "$WORK_DIR" && pwd)"
+[[ -n "$OUT" ]] || OUT="$WORK_DIR/node-field.tsv"
+[[ "$OUT" == /* ]] || OUT="$PWD/$OUT"
+TOPOLOGY="$SCRIPT_DIR/node_topology.py"
+ROW="$SCRIPT_DIR/node_field_row.py"
+PERF="$(command -v perf 2>/dev/null || true)"
+# perf is used only where it counts for this user.
+if [[ -n "$PERF" ]] && ! "$PERF" stat -e cycles:u -o /dev/null -- true > /dev/null 2>&1; then PERF=""; fi
+FAILED=""
+NUMACTL="$(command -v numactl 2>/dev/null || true)"
+cd "$WORK_DIR" || exit 1
+cp "$LUCIFER_DIR/tests/bmad/aramis.bmad" "$LUCIFER_DIR/examples/lcls/lcls.bmad" "$SCRIPT_DIR"/thread_balance/* . || exit 1
+unset OMP_SCHEDULE OMP_PLACES OMP_PROC_BIND OMP_NUM_THREADS
+
+# The window of run_perf_benchmark.sh --phases at the number of slices of this run.
+awk -v n="$SLICES" 'BEGIN {
+  printf "lattice = \"aramis.bmad\"\n\n[run]\nout_root = \"window\"\n\n"
+  printf "[window]\nwindow_length = %.6e\nn_wavelength = 3\n\n", n * 3e-10
+  printf "[beam]\nn_particle = 2048\nbunch_charge = 2.881993782512e-13\nz_distribution = \"GRID\"\n"
+  printf "z_min = -%.6e\nz_max = %.6e\nsig_pz = 8.804506566858e-5\n", n * 1.5e-10, n * 1.5e-10
+  printf "a_norm_emit = 4e-7\nb_norm_emit = 4e-7\nshot_noise = true\n\n"
+  printf "[field]\nlambda0 = 1e-10\nseed_power = 0\ngrid_n_pts = 256\ngrid_half_width = 2e-4\n"
+}' > window.toml
+
+# The computer, the build and the tools, for the record of the table.
+{
+  echo "date: $(date -u +%Y-%m-%dT%H:%MZ)"
+  echo "host kind: $(uname -sm)"
+  "$EXE" --version
+  echo "perf: ${PERF:-none}    numactl: ${NUMACTL:-none}"
+  [[ -r /proc/sys/kernel/numa_balancing ]] && echo "numa_balancing: $(cat /proc/sys/kernel/numa_balancing)"
+  command -v lscpu > /dev/null && lscpu | grep -E 'Model name|^CPU\(s\)|Thread|Core|Socket|NUMA node\(s\)|L1d|L2|L3'
+  "$PYTHON" "$TOPOLOGY" --summary
+  [[ -n "$NUMACTL" ]] && "$NUMACTL" -H
+} > node.txt 2>&1
+
+# The plans of the grids, measured once on this computer.
+wisdom_grids="$(printf '%s\n' $GRIDS $GRID 128 | sort -n -u | tr '\n' ' ')"
+# shellcheck disable=SC2086
+"$EXE" --fft-wisdom $wisdom_grids > fft_wisdom.txt 2>&1 || { echo "Error: the wisdom run failed, see $WORK_DIR/fft_wisdom.txt" >&2; exit 1; }
+
+echo "lucifer: $EXE"
+echo "work directory: $WORK_DIR    table: $OUT    sets: $SETS"
+
+# run_one <set> <tag> <input> <placement> <memory> <schedule> [<key=value> ...] makes one
+# run and appends its row. The placement is k<k>m<m>s<s>. The memory policy is first
+# (pages lie where they are first written), interleave, local (bound to the sockets of
+# the threads), remote (bound to the other sockets) or malloc (first, with the allocator
+# keeping what is freed). The schedule is program, or a value of OMP_SCHEDULE.
+run_one () {
+  local set="$1" tag="$2" input="$3" place="$4" memory="$5" schedule="$6"; shift 6
+  local spec threads places nodes policy="$memory" cmd=() pre=()
+  [[ "$memory" == malloc ]] && policy=first
+  spec="$("$PYTHON" "$TOPOLOGY" --place "$place" --memory "$policy" ${TEST_THREADS:+--test-threads "$TEST_THREADS"})" \
+    || { echo "  $tag FAILED: no placement $place on this computer"; FAILED="$FAILED $tag"; return 0; }
+  threads="$(sed -n 1p <<< "$spec")"; places="$(sed -n 2p <<< "$spec")"; nodes="$(sed -n 3p <<< "$spec")"
+  cmd=(env "OMP_NUM_THREADS=$threads")
+  [[ -n "$places" ]] && cmd+=("OMP_PLACES=$places" "OMP_PROC_BIND=close")
+  [[ "$schedule" != program ]] && cmd+=("OMP_SCHEDULE=$schedule")
+  if [[ "$memory" == malloc ]]; then
+    # glibc reads these three at the start of the process. 32 MB is the largest threshold it accepts.
+    cmd+=("MALLOC_MMAP_THRESHOLD_=33554432" "MALLOC_TRIM_THRESHOLD_=4294967296" "MALLOC_TOP_PAD_=67108864")
+  elif [[ "$memory" != first ]]; then
+    if [[ -z "$NUMACTL" || -z "$places" ]]; then echo "  $tag skipped: no numactl or no topology"; return 0; fi
+    if [[ "$memory" == interleave ]]; then pre=("$NUMACTL" "--interleave=all"); else pre=("$NUMACTL" "--membind=$nodes"); fi
+  fi
+  [[ -n "$PERF" ]] && pre+=("$PERF" stat -x , -o "$tag.perf" -e task-clock:u,cycles:u,instructions:u,cache-references:u,cache-misses:u --)
+  if ! "${cmd[@]}" "$PYTHON" "$ROW" --rusage "$tag.rusage" -- ${pre[@]+"${pre[@]}"} "$EXE" "$input" run.out_root="$tag" "$@" \
+        > "$tag.log" 2>&1; then
+    echo "  $tag FAILED, see $WORK_DIR/$tag.log"; FAILED="$FAILED $tag"; return 0
+  fi
+  "$PYTHON" "$ROW" --out "$OUT" --set "$set" --tag "$tag" --place "$place" --threads "$threads" --memory "$memory" \
+      --schedule "$schedule" || FAILED="$FAILED $tag"
+  rm -f -- "$tag.stats.h5" "$tag-final.beam.h5" "$tag-final.wf.h5" "$tag-pulse.wf.h5" "$tag.resolved.toml" "$tag.perf" \
+      "$tag.rusage"
+}
+
+# window <set> <tag> <grid> <placement> <memory> [<key=value> ...] runs the window on one grid.
+window () {
+  local set="$1" tag="$2" grid="$3" place="$4" memory="$5"; shift 5
+  run_one "$set" "$tag" window.toml "$place" "$memory" program field.grid_n_pts="$grid" "$@"
+}
+
+for set in $SETS; do
+  case "$set" in
+    grids)
+      for grid in $GRIDS; do
+        for place in k1m2s2 k4m2s2 k8m2s2; do
+          window grids "grids_${grid}_${place}" "$grid" "$place" first run.track_end="$TRACK_END"
+        done
+      done ;;
+    full)
+      for place in k4m2s2 k8m2s2; do
+        window full "full_${GRID}_${place}" "$GRID" "$place" first
+      done ;;
+    places)
+      for place in k8m1s2 k8m2s1 k2m2s2 k4m1s2 k4m2s1 k8m1s1; do
+        window places "places_${GRID}_${place}" "$GRID" "$place" first run.track_end="$TRACK_END"
+      done ;;
+    memory)
+      window memory "memory_${GRID}_k8m2s2_interleave" "$GRID" k8m2s2 interleave run.track_end="$TRACK_END"
+      for memory in local remote interleave; do
+        window memory "memory_${GRID}_k8m2s1_${memory}" "$GRID" k8m2s1 "$memory" run.track_end="$TRACK_END"
+      done
+      for place in k1m2s2 k4m2s2 k8m2s2; do
+        window memory "memory_${GRID}_${place}_malloc" "$GRID" "$place" malloc run.track_end="$TRACK_END"
+      done ;;
+    profile)
+      # The memory of a run by node, read while the run is in its walk.
+      if command -v numastat > /dev/null; then
+        spec="$("$PYTHON" "$TOPOLOGY" --place k8m2s2 --memory first ${TEST_THREADS:+--test-threads "$TEST_THREADS"})" || exit 1
+        places="$(sed -n 2p <<< "$spec")"
+        env OMP_NUM_THREADS="$(sed -n 1p <<< "$spec")" ${places:+"OMP_PLACES=$places"} ${places:+"OMP_PROC_BIND=close"} \
+            "$EXE" window.toml run.out_root=numastat field.grid_n_pts="$GRID" run.track_end="$TRACK_END" > numastat.log 2>&1 &
+        pid=$!
+        for wait_s in 4 4 4 4 4 4; do
+          /bin/sleep "$wait_s"
+          kill -0 "$pid" 2> /dev/null && numastat -p "$pid" >> numastat.txt 2>&1
+        done
+        wait "$pid"
+        rm -f -- numastat.stats.h5 numastat-final.beam.h5 numastat-final.wf.h5 numastat-pulse.wf.h5 numastat.resolved.toml
+      fi
+      # The cycles of a run by symbol, at one and at eight threads on every last-level cache.
+      if [[ -n "$PERF" ]]; then
+        for place in k1m2s2 k8m2s2; do
+          spec="$("$PYTHON" "$TOPOLOGY" --place "$place" --memory first ${TEST_THREADS:+--test-threads "$TEST_THREADS"})" || exit 1
+          places="$(sed -n 2p <<< "$spec")"
+          tag="profile_${GRID}_${place}"
+          env OMP_NUM_THREADS="$(sed -n 1p <<< "$spec")" ${places:+"OMP_PLACES=$places"} ${places:+"OMP_PROC_BIND=close"} \
+              "$PERF" record -F 99 -e cycles:u -o "$tag.data" -- \
+              "$EXE" window.toml run.out_root="$tag" field.grid_n_pts="$GRID" run.track_end="$TRACK_END" > "$tag.log" 2>&1 \
+            || { echo "  $tag: perf record failed, see $WORK_DIR/$tag.log"; continue; }
+          "$PERF" report -i "$tag.data" --stdio --sort dso,symbol 2> /dev/null | grep -v '^$' | head -70 > "$tag.symbols.txt"
+          rm -f -- "$tag.data" "$tag.stats.h5" "$tag-final.beam.h5" "$tag-final.wf.h5" "$tag-pulse.wf.h5" "$tag.resolved.toml"
+          echo "  $tag done"
+        done
+      fi ;;
+    probe)
+      cc="${CC:-$(command -v cc 2>/dev/null || true)}"
+      if [[ -z "$cc" ]] || ! "$cc" -O3 -fopenmp -o node_memory_probe "$SCRIPT_DIR/node_memory_probe.c" > probe_build.log 2>&1; then
+        echo "  probe skipped: no C compiler with OpenMP (set CC), see $WORK_DIR/probe_build.log"
+      else
+        : > probe.txt
+        for place in k1m2s2 k4m2s2 k8m2s2 k8m2s1; do
+          spec="$("$PYTHON" "$TOPOLOGY" --place "$place" --memory first ${TEST_THREADS:+--test-threads "$TEST_THREADS"})" || exit 1
+          threads="$(sed -n 1p <<< "$spec")"; places="$(sed -n 2p <<< "$spec")"
+          # The threads of one node are k times m, and half the threads of two sockets are one socket.
+          [[ "$place" =~ ^k([0-9]+)m([0-9]+)s([0-9]+)$ ]] || exit 1
+          shifts="0 $((BASH_REMATCH[1] * BASH_REMATCH[2]))"
+          [[ "${BASH_REMATCH[3]}" -gt 1 ]] && shifts="$shifts $((threads / 2))"
+          for shift in $shifts; do
+            printf '%s ' "$place" >> probe.txt
+            env OMP_NUM_THREADS="$threads" ${places:+"OMP_PLACES=$places"} ${places:+"OMP_PROC_BIND=close"} \
+                ./node_memory_probe $((16 * GRID * GRID)) 64 "$shift" 20 >> probe.txt 2>&1
+          done
+        done
+        cat probe.txt
+      fi ;;
+    gauss)
+      # The keys that thread_balance_table.sh --scale sets, at the lengths and the charge of its input files.
+      n_slice=$((300 * GAUSS_SCALE))
+      charge="$(awk -v k="$GAUSS_SCALE" 'BEGIN {printf "%.6e", 1.704e-12 * k}')"
+      sig_z="$(awk -v k="$GAUSS_SCALE" 'BEGIN {printf "%.6e", 6.795e-8 * k}')"
+      z_half="$(awk -v k="$GAUSS_SCALE" 'BEGIN {printf "%.6e", 2.71786e-7 * k}')"
+      for memory in first interleave; do
+        for schedule in program static; do
+          run_one gauss "gauss_${memory}_${schedule}" gauss.toml k8m2s2 "$memory" "$schedule" \
+              window.n_slice="$n_slice" beam.bunch_charge="$charge" beam.sig_z="$sig_z"
+        done
+        run_one gauss "flat_${memory}_program" flat.toml k8m2s2 "$memory" program \
+            window.n_slice="$n_slice" beam.bunch_charge="$charge" beam.z_min="-$z_half" beam.z_max="$z_half"
+      done
+      run_one gauss gauss_first_dynamic8 gauss.toml k8m2s2 first dynamic,8 \
+          window.n_slice="$n_slice" beam.bunch_charge="$charge" beam.sig_z="$sig_z" ;;
+    *) echo "Unknown set: $set" >&2; exit 2 ;;
+  esac
+done
+
+if [[ -f "$OUT" ]]; then
+  echo
+  "$PYTHON" "$ROW" --print "$OUT"
+  [[ "$OUT" == "$WORK_DIR"/* ]] || cp "$OUT" "$WORK_DIR/"
+fi
+find . -maxdepth 1 -type f \( -name '*.log' -o -name '*.txt' -o -name '*.tsv' \) -print0 \
+  | tar -czf node-field.tar.gz --null -T - || echo "the archive was not written" >&2
+echo
+if [[ -n "$FAILED" ]]; then echo "Runs that failed:$FAILED"; fi
+echo "Send back: $WORK_DIR/node-field.tar.gz"
+[[ -z "$FAILED" ]]
