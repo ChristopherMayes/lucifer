@@ -118,8 +118,23 @@ comparison with it could hold only these same statistics.
    and 2/3, and the slice holds more electrons than n. Five standard errors at n are the
    bound.
 
+13. The number of threads. A Gaussian bunch in a window of 6.4 rms lengths, 64 slices, is
+   tracked with run.migrate through two undulators and the drifts and the quadrupole
+   between them, in the electrons mode and in the keep mode. The slices hold unequal
+   numbers of particles, so the loops over slices run under the dynamic schedule at 8
+   threads, which the stats file must record. Each mode is run at 1 thread, at 8 threads
+   and at 8 threads with OMP_SCHEDULE=static. The three runs must move particles and
+   give the same stats file outside meta/ and timing/, and the same final beam, final
+   field and pulse, dataset for dataset. The bunch of the electrons mode is then run in
+   the same three ways through each of the other loops over slices that take the
+   schedule: under the spectral propagator, with the Genesis interlude, with the
+   coherent source and a seed, with radiation damping, and in the unaveraged mode, where
+   a quarter of the electrons are tracked through the first undulator. Each must run
+   under the dynamic schedule at 8 threads and give the same stats file and dumps.
+
 Usage: check_electron_load.py --exe <lucifer> --genesis <genesis4> --workdir <dir> [--seeds N]
-The workdir must hold aramis_1seg.bmad and Aramis-1seg.lat. Exit 0 only if all pass.
+The workdir must hold aramis_1seg.bmad, aramis.bmad and Aramis-1seg.lat. Exit 0 only if
+all pass.
 """
 
 from __future__ import annotations
@@ -153,7 +168,7 @@ N_ELECTRON = 102400
 WAVENUMBERS = (1, 2, 3, 4, 5, 6, 7, 1 / 3, 2 / 3)
 
 BASE = """! flat keys; routed into the input file's tables by lucifer.flat.to_toml
-  lattice = "aramis_1seg.bmad"
+  lattice = "{lattice}"
   out_root = "{root}"
   ran_seed = {seed}
   lambda0 = 1e-10
@@ -181,12 +196,16 @@ def flat(n_slice, n_electron):
     return FLAT.format(q=n_electron * E_CHARGE, half=wlen / 2, wlen=wlen)
 
 
-def run(exe, wd, root, extra, seed=777, ngrid=32, sig_pz=SIG_PZ, threads="4", args=()):
-    """One run. Returns (returncode, output)."""
-    (wd / f"{root}.toml").write_text(to_toml(BASE.format(root=root, seed=seed, ngrid=ngrid,
+def run(exe, wd, root, extra, seed=777, ngrid=32, sig_pz=SIG_PZ, threads="4", args=(),
+        lattice="aramis_1seg.bmad", schedule=None):
+    """One run. schedule is the OMP_SCHEDULE of its environment, which is not set by
+    default. Returns (returncode, output)."""
+    (wd / f"{root}.toml").write_text(to_toml(BASE.format(root=root, seed=seed, ngrid=ngrid, lattice=lattice,
                                                          sig_pz=sig_pz, extra=extra)))
-    r = subprocess.run([str(exe), f"{root}.toml", *args], cwd=wd, capture_output=True, text=True,
-                       env={"OMP_NUM_THREADS": threads, "PATH": "/usr/bin:/bin"})
+    env = {"OMP_NUM_THREADS": threads, "PATH": "/usr/bin:/bin"}
+    if schedule:
+        env["OMP_SCHEDULE"] = schedule
+    r = subprocess.run([str(exe), f"{root}.toml", *args], cwd=wd, capture_output=True, text=True, env=env)
     (wd / f"{root}.log").write_text(r.stdout + r.stderr)
     return r.returncode, r.stdout + r.stderr
 
@@ -906,6 +925,97 @@ def a_sparse_file(exe, wd):
     return ok
 
 
+TWO_UNDULATORS = """call, file = aramis.bmad
+TWO: line = (UND, D1, QF, D2, UND)
+use, TWO
+"""
+
+
+# The loops over slices outside the default path of the averaged mode: the name of the files, the
+# name of the row, the lattice, the keys that reach the loop and the keys of the command line. The
+# coherent source is refused without a seed. The unaveraged mode takes many steps in a period, so
+# it tracks a quarter of the electrons through the first undulator alone.
+OTHER_LOOPS = (
+    ("spectral", "the spectral propagator", "el_two.bmad", '  field.propagator = "spectral"\n', ()),
+    ("gen_int", "the Genesis interlude", "el_two.bmad", '  interlude_model = "genesis"\n', ()),
+    ("coherent", "the coherent source", "el_two.bmad", '  source_model = "coherent"\n  seed_waist_size = 4e-5\n',
+     ("field.seed_power=1e5",)),
+    ("damping", "radiation damping", "el_two.bmad", "  bmad.radiation_damping_on = T\n", ()),
+    ("unavg", "the unaveraged mode", "el_two_unavg.bmad", "",
+     (f"beam.bunch_charge={24000 * E_CHARGE:.15e}", 'run.track_end="UND##1"')),
+)
+
+
+def files_equal(fa, fb, skip=()):
+    """Whether two files hold the same datasets to the bit, outside the groups of skip.
+    A NaN equals a NaN: the moments of a plane of the pulse that holds no power are NaN."""
+    with h5py.File(fa) as a, h5py.File(fb) as b:
+        na, nb = [], []
+        keep = lambda n, o: isinstance(o, h5py.Dataset) and not n.startswith(tuple(skip))
+        a.visititems(lambda n, o: na.append(n) if keep(n, o) else None)
+        b.visititems(lambda n, o: nb.append(n) if keep(n, o) else None)
+        if sorted(na) != sorted(nb):
+            return False
+        for n in na:
+            x, y = a[n][()], b[n][()]
+            floats = np.asarray(x).dtype.kind in "fc"
+            if not (np.array_equal(x, y, equal_nan=True) if floats else np.array_equal(x, y)):
+                return False
+        return True
+
+
+def the_threads(exe, wd):
+    ok = True
+    (wd / "el_two.bmad").write_text(TWO_UNDULATORS)
+    n_e = 96000
+    bunch = f"  beam.sig_z = 3e-9\n  beam.bunch_charge = {n_e * E_CHARGE:.15e}\n  n_slice = 64\n" \
+        "  migrate = T\n  write_final_beam = T\n"
+    modes = (("electrons", '  beam.load_mode = "electrons"\n'),
+             ("keep", '  beam.load_mode = "keep"\n  beam.n_particle = 16000\n'))
+    runs = (("1", "1", None), ("8", "8", None), ("8s", "8", "static"))
+    print("--- a Gaussian bunch at 1 thread and at 8, under both schedules")
+    for mode, keys in modes:
+        for tag, threads, schedule in runs:
+            must_run(exe, wd, f"thr_{mode}{tag}", bunch + keys, seed=4100, sig_pz="5.282703940115e-3",
+                     threads=threads, lattice="el_two.bmad", schedule=schedule)
+        with h5py.File(wd / f"thr_{mode}8.stats.h5") as f8, h5py.File(wd / f"thr_{mode}8s.stats.h5") as fs:
+            chosen = f8["timing/slice_schedule"][()].decode().strip()
+            share = float(f8["timing/slice_share_static"][()])
+            stated = fs["timing/slice_schedule"][()].decode().strip()
+        ok &= held(f"threads, {mode} mode: share of 8 threads at work under static blocks, from the slices",
+                   share, 0.6)
+        ok &= flag(f"threads, {mode} mode: the dynamic schedule at 8 threads, and the environment's where it is set",
+                   chosen == "dynamic" and stated == "OMP_SCHEDULE")
+        moved = 0
+        for line in (wd / f"thr_{mode}8.migration.txt").read_text().splitlines():
+            if line.startswith("moved "):
+                moved = int(line.split()[1])
+        ok &= held(f"threads, {mode} mode: particles moved between slices", moved, 10000, "min")
+        # meta/ holds the time of the run and the echo of its input file, timing/ the clock.
+        same = all(files_equal(wd / f"thr_{mode}1.stats.h5", wd / f"thr_{mode}{tag}.stats.h5", ("meta/", "timing/"))
+                   for tag in ("8", "8s"))
+        ok &= flag(f"threads, {mode} mode: the same stats file at 1 thread, at 8 and at 8 under static blocks", same)
+        same = all(files_equal(wd / f"thr_{mode}1-{d}.h5", wd / f"thr_{mode}{tag}-{d}.h5")
+                   for tag in ("8", "8s") for d in ("final.beam", "final.wf", "pulse.wf"))
+        ok &= flag(f"threads, {mode} mode: the same final beam, final field and pulse in the three runs", same)
+
+    # The other loops over slices that take the schedule, each with the bunch of the electrons mode.
+    (wd / "el_two_unavg.bmad").write_text(TWO_UNDULATORS + "wiggler::*[FEL_METHOD] = unaveraged\n")
+    for root, name, lattice, keys, args in OTHER_LOOPS:
+        for tag, threads, schedule in runs:
+            must_run(exe, wd, f"thr_{root}{tag}", bunch + modes[0][1] + keys, seed=4100, sig_pz="5.282703940115e-3",
+                     threads=threads, lattice=lattice, schedule=schedule, args=args)
+        with h5py.File(wd / f"thr_{root}8.stats.h5") as f8:
+            chosen = f8["timing/slice_schedule"][()].decode().strip()
+        same = all(files_equal(wd / f"thr_{root}1.stats.h5", wd / f"thr_{root}{tag}.stats.h5", ("meta/", "timing/"))
+                   for tag in ("8", "8s"))
+        same &= all(files_equal(wd / f"thr_{root}1-{d}.h5", wd / f"thr_{root}{tag}-{d}.h5")
+                    for tag in ("8", "8s") for d in ("final.beam", "final.wf", "pulse.wf"))
+        ok &= flag(f"threads, {name}: the dynamic schedule at 8 threads, and the same stats file and dumps "
+                   "in the three runs", chosen == "dynamic" and same)
+    return ok
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     p.add_argument("--exe", required=True)
@@ -928,6 +1038,7 @@ def main():
     ok &= a_weighted_file(exe, wd)
     ok &= a_stated_window(exe, wd)
     ok &= a_sparse_file(exe, wd)
+    ok &= the_threads(exe, wd)
 
     print("electron-load checks:", "PASS" if ok else "FAIL")
     return 0 if ok else 1
