@@ -15,10 +15,28 @@
  * and update, each element of the block multiplied in place, which reads and writes it.
  * The bytes of the update are counted once. The binding of the threads is the caller's
  * (OMP_PLACES, OMP_PROC_BIND).
+ *
+ * One pass over a block is a function that is not inlined. With the loop over the
+ * passes around the loop over the block in one function, GCC at -O3 joined two passes of
+ * the update into one sweep of the memory, and the rate printed was twice the true one.
  */
 #include <omp.h>
 #include <stdio.h>
 #include <stdlib.h>
+
+__attribute__((noinline)) static double pass_read(const double *work, size_t n)
+{
+    double sum = 0.0;
+    #pragma omp simd reduction(+: sum)
+    for (size_t i = 0; i < n; i++) sum += work[i];
+    return sum;
+}
+
+__attribute__((noinline)) static void pass_update(double *work, size_t n)
+{
+    #pragma omp simd
+    for (size_t i = 0; i < n; i++) work[i] *= 1.0000001;
+}
 
 int main(int argc, char **argv)
 {
@@ -50,12 +68,7 @@ int main(int argc, char **argv)
     #pragma omp parallel reduction(+: total)
     {
         double *work = a + block * (size_t) ((omp_get_thread_num() + shift) % threads);
-        for (int pass = 0; pass < passes; pass++) {
-            double sum = 0.0;
-            #pragma omp simd reduction(+: sum)
-            for (size_t i = 0; i < block; i++) sum += work[i];
-            total += sum;
-        }
+        for (int pass = 0; pass < passes; pass++) total += pass_read(work, block);
     }
     t_read = omp_get_wtime() - t_read;
 
@@ -63,10 +76,7 @@ int main(int argc, char **argv)
     #pragma omp parallel
     {
         double *work = a + block * (size_t) ((omp_get_thread_num() + shift) % threads);
-        for (int pass = 0; pass < passes; pass++) {
-            #pragma omp simd
-            for (size_t i = 0; i < block; i++) work[i] *= 1.0000001;
-        }
+        for (int pass = 0; pass < passes; pass++) pass_update(work, block);
     }
     t_update = omp_get_wtime() - t_update;
 
