@@ -7983,7 +7983,10 @@ The seconds of the threads are the one exception. A loop over slices reads the c
 at the two ends of a slice, sums the differences over its threads in a reduction, and
 hands the sum to fel_timer_add_threads. That sum divided by the seconds of the phase
 and by the number of threads is the share of the threads that the loop kept at work.
-The two clock calls are per slice and not per particle.
+The two clock calls are per slice and not per particle. Four parts of two phases are
+summed over the threads in the same way (fel_timer_add_part): the deposit and the
+transforms of the field solve, and the stats record's passes over the field planes
+and its reductions of the field. Each adds two clock calls per slice or per transform.
 
 The timers are always on. Each region costs two system_clock calls against
 milliseconds of work, which is below the run-to-run spread in docs/performance.md.
@@ -8075,6 +8078,41 @@ Input:
 
 Output:
   secs   -- real(rp): The seconds summed over the threads, 0 for a phase with no such loop.
+```
+
+(api-fel-timer-add-part)=
+### `fel_timer_add_part`
+
+*Subroutine* `(ipart, secs)`
+
+```
+Routine to add to a part of a phase the seconds that the threads spent in it.
+
+Note: Call this outside the parallel loop, with the sum that the loop's reduction made.
+```
+
+```
+Input:
+  ipart  -- integer: One of the fel_tp_...$ part indices.
+  secs   -- real(rp): The seconds of the part, summed over the threads.
+```
+
+(api-fel-timer-part-seconds)=
+### `fel_timer_part_seconds`
+
+*Function* `(ipart) result (secs)`
+
+```
+Routine to give the seconds that the threads spent in a part of a phase, as
+fel_timer_add_part accumulated them.
+```
+
+```
+Input:
+  ipart  -- integer: One of the fel_tp_...$ part indices.
+
+Output:
+  secs   -- real(rp): The seconds summed over the threads.
 ```
 
 (api-fel-timer-seconds)=
@@ -9418,7 +9456,7 @@ Output:
 (api-fel-field-step)=
 ### `fel_field_step`
 
-*Subroutine* `(und, beam, sl, wf, ifld, delz, harm, xks1, err_flag, coh, kappa)`
+*Subroutine* `(und, beam, sl, wf, ifld, delz, harm, xks1, err_flag, coh, kappa, t_part)`
 
 ```
 Routine to advance field slice ifld (the rotated-record index, fel_field_index) one
@@ -9450,10 +9488,13 @@ Input:
   coh      -- fel_coherent_struct, optional: The slice's coherent-source moments
                 (source_model = 'coherent' only).
   kappa    -- real(rp), optional: The fitted coherent width ratio.
+  t_part(2) -- real(rp), optional: Seconds accumulated so far by the calling thread.
 
 Output:
   wf       -- wavefront_struct: Source deposited into the slice's field record.
   err_flag -- logical: Set True if there is an error. False otherwise.
+  t_part(2) -- real(rp), optional: The seconds of this call added: (1) the source array
+                zeroed and filled, (2) the transforms.
 ```
 
 (api-coherent-gaussian-source)=
@@ -9490,6 +9531,16 @@ Input:
 
 Output:
   e(ngrid,ngrid)  -- complex(rp): The plane after the step.
+```
+
+(api-transform)=
+### `transform`
+
+*Subroutine* `(which, direction)`
+
+```
+Routine to transform one of the thread's two buffers where it lies
+(wavefront_fft2_aligned) and to add the seconds of the transform to t_fft.
 ```
 
 (api-fel-field-kernel-exp-k2)=
