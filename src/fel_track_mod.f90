@@ -968,7 +968,7 @@ type (fel_device_struct), optional :: dev
 logical err_flag
 
 type (fel_device_par_struct) dpar
-real(rp) ks, phi0_new, phi0_old, kappa, b2_tot, g2_tot, t_0, t_thr
+real(rp) ks, phi0_new, phi0_old, kappa, b2_tot, g2_tot, t_0, t_thr, t_sub(2)
 real(rp) fp_rtmp, fp_gridmax, fp_scl
 real(rp), allocatable :: dev_s0(:,:,:)
 type (fel_coherent_struct), allocatable :: coh(:)
@@ -1251,31 +1251,34 @@ endif
 
 ! Field solve, harmonic loop outermost. Each pass is self-contained (manual
 ! sec-field-set). The deposit reads the just-advanced particles, so every field sees
-! the same beam state.
+! the same beam state. t_sub takes the seconds of the deposit and of the transforms
+! from fel_field_step, summed over the threads.
 
 call fel_tic (fel_t_solve$)
 t_thr = 0
+t_sub = 0
 do io = 1, size(ff)
   if (und%spectral) exit     ! The walk deposits and propagates (fel_spectral_step).
   nslice_f = size(ff(io)%wf%Ex, 3)
   any_err = .false.
   if (und%source_model == fel_source_coherent$) then
-    !$OMP parallel do private(err, t_0) reduction(.or.: any_err) reduction(+: t_thr) schedule(runtime)
+    !$OMP parallel do private(err, t_0) reduction(.or.: any_err) reduction(+: t_thr, t_sub) schedule(runtime)
     do is = 1, size(beam%slice)
       t_0 = fel_timer_run_seconds()
       call fel_field_step (und, beam, beam%slice(is), ff(io)%wf, &
                            fel_field_index(ff(io)%slip, is, nslice_f), und%dz, ff(io)%harm, ks, err, &
-                           coh(is), kappa)
+                           coh(is), kappa, t_part = t_sub)
       any_err = any_err .or. err
       t_thr = t_thr + (fel_timer_run_seconds() - t_0)
     enddo
     !$OMP end parallel do
   else
-    !$OMP parallel do private(err, t_0) reduction(.or.: any_err) reduction(+: t_thr) schedule(runtime)
+    !$OMP parallel do private(err, t_0) reduction(.or.: any_err) reduction(+: t_thr, t_sub) schedule(runtime)
     do is = 1, size(beam%slice)
       t_0 = fel_timer_run_seconds()
       call fel_field_step (und, beam, beam%slice(is), ff(io)%wf, &
-                           fel_field_index(ff(io)%slip, is, nslice_f), und%dz, ff(io)%harm, ks, err)
+                           fel_field_index(ff(io)%slip, is, nslice_f), und%dz, ff(io)%harm, ks, err, &
+                           t_part = t_sub)
       any_err = any_err .or. err
       t_thr = t_thr + (fel_timer_run_seconds() - t_0)
     enddo
@@ -1284,6 +1287,8 @@ do io = 1, size(ff)
   if (any_err) return
 enddo
 call fel_timer_add_threads (fel_t_solve$, t_thr)
+call fel_timer_add_part (fel_tp_deposit$, t_sub(1))
+call fel_timer_add_part (fel_tp_transform$, t_sub(2))
 call fel_toc (fel_t_solve$)
 
 ! The FP32 field twin, serial after the production solve (fel_fp32_mod). It makes one
@@ -2822,7 +2827,7 @@ end subroutine fel_coherent_prep
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
 !+
-! Subroutine fel_field_step (und, beam, sl, wf, ifld, delz, harm, xks1, err_flag, coh, kappa)
+! Subroutine fel_field_step (und, beam, sl, wf, ifld, delz, harm, xks1, err_flag, coh, kappa, t_part)
 !
 ! Routine to advance field slice ifld (the rotated-record index, fel_field_index) one
 ! step. The source is built from the already pushed particles of beam slice sl. The
@@ -2851,13 +2856,16 @@ end subroutine fel_coherent_prep
 !   coh      -- fel_coherent_struct, optional: The slice's coherent-source moments
 !                 (source_model = 'coherent' only).
 !   kappa    -- real(rp), optional: The fitted coherent width ratio.
+!   t_part(2) -- real(rp), optional: Seconds accumulated so far by the calling thread.
 !
 ! Output:
 !   wf       -- wavefront_struct: Source deposited into the slice's field record.
 !   err_flag -- logical: Set True if there is an error. False otherwise.
+!   t_part(2) -- real(rp), optional: The seconds of this call added: (1) the source array
+!                 zeroed and filled, (2) the transforms.
 !-
 
-subroutine fel_field_step (und, beam, sl, wf, ifld, delz, harm, xks1, err_flag, coh, kappa)
+subroutine fel_field_step (und, beam, sl, wf, ifld, delz, harm, xks1, err_flag, coh, kappa, t_part)
 
 type (fel_und_struct) und
 type (fel_beam_struct) beam
@@ -2868,8 +2876,9 @@ real(rp) delz, xks1
 logical err_flag
 type (fel_coherent_struct), optional :: coh    ! Coherent source (sec-coherent-source).
 real(rp), optional :: kappa                    !   Both present when und%source_model says so.
+real(rp), optional :: t_part(2)
 
-real(rp) xks, dgrid, scl_w, part, theta, beta, wx, wy, gam, p_mc, p0_mc, s_t, c_t
+real(rp) xks, dgrid, scl_w, part, theta, beta, wx, wy, gam, p_mc, p0_mc, s_t, c_t, t_0, t_fft
 complex(rp) cpart
 complex(rp), pointer, contiguous :: crsource(:,:)  ! The source accumulator, a buffer of the thread.
 complex(rp), pointer, contiguous :: work(:,:)      ! The plane being transformed, the thread's other buffer.
@@ -2902,6 +2911,8 @@ endif
 ! nothing is allocated here, and a transform runs on them where they lie.
 
 call wavefront_fft2_buffers (ngrid, ngrid, work, crsource, err);  if (err) return
+t_fft = 0
+t_0 = fel_timer_run_seconds()
 crsource = 0
 
 scl_w = fel_und_coupling(und, harm) * (mu_0_vac * c_light) * sqrt(2.0_rp) * c_light * delz
@@ -2945,6 +2956,7 @@ elseif (scl_w /= 0) then
     crsource(ix+1, iy+1) = crsource(ix+1, iy+1) + ((1-wx) * (1-wy)) * cpart
   enddo
 endif
+if (present(t_part)) t_part(1) = t_part(1) + (fel_timer_run_seconds() - t_0)
 
 ! The source filter (manual sec-source-filter). The source gets a forward
 ! transform of its own and the sigmoid multiplies it there. It is added to the field in
@@ -2967,7 +2979,7 @@ if (und%filter%on) then
   ! angles, so the run completes with a plausible power curve. Only the Genesis4
   ! comparison tells the two apart.
 
-  call wavefront_fft2_aligned (2, wf_fft_forward$, err);  if (err) return
+  call transform (2, wf_fft_forward$);  if (err) return
   if (.not. und%filter%mutate) call fel_solve_filter (ngrid*ngrid, crsource, fel_kernels(ik)%sigmoid)
 
 endif
@@ -2981,6 +2993,7 @@ if (allocated(wf%Ey)) then
 else
   call solve_plane (wf%Ex(:,:,ifld), (2.0_rp, 0.0_rp));  if (err) return
 endif
+if (present(t_part)) t_part(2) = t_part(2) + t_fft
 
 err_flag = .false.
 
@@ -3066,20 +3079,41 @@ integer n
 
 n = ngrid * ngrid
 call fel_solve_copy (n, work, e)
-call wavefront_fft2_aligned (1, wf_fft_forward$, err);  if (err) return
+call transform (1, wf_fft_forward$);  if (err) return
 
 if (und%filter%on) then
   if (und%filter%mutate) call fel_solve_filter (n, work, fel_kernels(ik)%sigmoid)
   call fel_solve_propagate_add (n, work, fel_kernels(ik)%exp_k2, crsource, p)
-  call wavefront_fft2_aligned (1, wf_fft_backward$, err);  if (err) return
+  call transform (1, wf_fft_backward$);  if (err) return
   call fel_solve_normalize (n, e, work, real(n, rp))
 else
   call fel_solve_propagate (n, work, fel_kernels(ik)%exp_k2)
-  call wavefront_fft2_aligned (1, wf_fft_backward$, err);  if (err) return
+  call transform (1, wf_fft_backward$);  if (err) return
   call fel_solve_normalize_add (n, e, work, real(n, rp), crsource, p)
 endif
 
 end subroutine solve_plane
+
+!------------------------------------------------------------------------------
+!+
+! Subroutine transform (which, direction)
+!
+! Routine to transform one of the thread's two buffers where it lies
+! (wavefront_fft2_aligned) and to add the seconds of the transform to t_fft.
+!-
+
+subroutine transform (which, direction)
+
+real(rp) t_1
+integer which, direction
+
+!
+
+t_1 = fel_timer_run_seconds()
+call wavefront_fft2_aligned (which, direction, err)
+t_fft = t_fft + (fel_timer_run_seconds() - t_1)
+
+end subroutine transform
 
 end subroutine fel_field_step
 

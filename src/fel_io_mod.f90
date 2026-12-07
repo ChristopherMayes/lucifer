@@ -1687,6 +1687,14 @@ call fel_record_real ('timing', 'field_solve_threads', 's', 'Time of the field s
       'summed over the threads.', fel_timer_thread_seconds(fel_t_solve$))
 call fel_record_real ('timing', 'stats_and_diag_threads', 's', 'Time of the stats record in its loop over ' // &
       'slices, summed over the threads.', fel_timer_thread_seconds(fel_t_stats$))
+call fel_record_real ('timing', 'field_solve_deposit_threads', 's', 'Time of the field solve in zeroing and ' // &
+      'filling the source array of a slice, summed over the threads.', fel_timer_part_seconds(fel_tp_deposit$))
+call fel_record_real ('timing', 'field_solve_transform_threads', 's', 'Time of the field solve in the ' // &
+      'transforms of a slice, summed over the threads.', fel_timer_part_seconds(fel_tp_transform$))
+call fel_record_real ('timing', 'stats_field_threads', 's', 'Time of the stats record in its passes over the ' // &
+      'field planes of a slice, summed over the threads.', fel_timer_part_seconds(fel_tp_stats_field$))
+call fel_record_real ('timing', 'stats_reduce_threads', 's', 'Time of the stats record in the reductions of ' // &
+      'the field, summed over the threads.', fel_timer_part_seconds(fel_tp_stats_reduce$))
 call fel_record_str ('timing', 'slice_schedule', 'The schedule of the loops over slices at the end of the ' // &
       'walk: static, dynamic, or OMP_SCHEDULE where the environment set it.', &
       merge('OMP_SCHEDULE', merge('dynamic     ', 'static      ', run%sched_dynamic), run%sched_from_env))

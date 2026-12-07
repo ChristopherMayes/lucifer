@@ -14,7 +14,10 @@
 ! at the two ends of a slice, sums the differences over its threads in a reduction, and
 ! hands the sum to fel_timer_add_threads. That sum divided by the seconds of the phase
 ! and by the number of threads is the share of the threads that the loop kept at work.
-! The two clock calls are per slice and not per particle.
+! The two clock calls are per slice and not per particle. Four parts of two phases are
+! summed over the threads in the same way (fel_timer_add_part): the deposit and the
+! transforms of the field solve, and the stats record's passes over the field planes
+! and its reductions of the field. Each adds two clock calls per slice or per transform.
 !
 ! The timers are always on. Each region costs two system_clock calls against
 ! milliseconds of work, which is below the run-to-run spread in docs/performance.md.
@@ -66,6 +69,16 @@ integer, parameter :: fel_t_device$ = 17         ! The resident device step, who
 
 integer, parameter :: fel_t_n$ = 17
 
+! The parts of a phase whose seconds are summed over the threads beside the sum of the
+! phase's loop (fel_timer_add_part).
+
+integer, parameter :: fel_tp_deposit$ = 1        ! Field solve: the source array zeroed and filled.
+integer, parameter :: fel_tp_transform$ = 2      ! Field solve: the transforms of a slice.
+integer, parameter :: fel_tp_stats_field$ = 3    ! Stats record: the passes over a slice's planes.
+integer, parameter :: fel_tp_stats_reduce$ = 4   ! Stats record: the reductions of the field.
+
+integer, parameter :: fel_tp_n$ = 4
+
 character(20), parameter :: fel_phase_name(0:fel_t_n$) = [character(20) :: &
       'walk total', &
       'undulator prep', 'space charge', 'particle push', 'coherent source', &
@@ -79,6 +92,7 @@ integer(8), private :: t_acc(0:fel_t_n$) = 0
 integer(8), private :: n_region(0:fel_t_n$) = 0
 integer(8), private :: t_run0 = 0
 real(rp), private :: t_thread(0:fel_t_n$) = 0
+real(rp), private :: t_part(fel_tp_n$) = 0
 integer(8), private :: t_rate = 0
 
 contains
@@ -100,6 +114,7 @@ t_open = 0
 t_acc = 0
 n_region = 0
 t_thread = 0
+t_part = 0
 call system_clock (t_run0, t_rate)
 
 end subroutine fel_timer_reset
@@ -203,6 +218,59 @@ integer iphase
 secs = t_thread(iphase)
 
 end function fel_timer_thread_seconds
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine fel_timer_add_part (ipart, secs)
+!
+! Routine to add to a part of a phase the seconds that the threads spent in it.
+!
+! Note: Call this outside the parallel loop, with the sum that the loop's reduction made.
+!
+! Input:
+!   ipart  -- integer: One of the fel_tp_...$ part indices.
+!   secs   -- real(rp): The seconds of the part, summed over the threads.
+!-
+
+subroutine fel_timer_add_part (ipart, secs)
+
+real(rp) secs
+integer ipart
+
+!
+
+t_part(ipart) = t_part(ipart) + secs
+
+end subroutine fel_timer_add_part
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Function fel_timer_part_seconds (ipart) result (secs)
+!
+! Routine to give the seconds that the threads spent in a part of a phase, as
+! fel_timer_add_part accumulated them.
+!
+! Input:
+!   ipart  -- integer: One of the fel_tp_...$ part indices.
+!
+! Output:
+!   secs   -- real(rp): The seconds summed over the threads.
+!-
+
+function fel_timer_part_seconds (ipart) result (secs)
+
+real(rp) secs
+integer ipart
+
+!
+
+secs = t_part(ipart)
+
+end function fel_timer_part_seconds
 
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
