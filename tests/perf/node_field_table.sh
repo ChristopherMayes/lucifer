@@ -27,6 +27,11 @@
 #   probe    The rate at which the threads read and rewrite memory outside their caches
 #            (node_memory_probe.c, compiled here), on memory of the thread's own node, of
 #            the next node and of the other socket, at four placements.
+#   scaling  For the comparison of two builds, and in no default run: the window on the
+#            whole line at --grid and to --track-end at 512 points, and the two bunches
+#            of the set gauss under the schedule that the program chooses, each at 16,
+#            32, 64 and 128 threads. The script is run once for each build, with --exe
+#            and a work directory of its own.
 #   gauss    The Gaussian bunch and the uniform current of tests/perf/thread_balance/ at
 #            --gauss-scale on every core, under the schedule that the program chooses and
 #            under OMP_SCHEDULE=static, with the memory as first touched and interleaved.
@@ -79,7 +84,7 @@ while [[ $# -gt 0 ]]; do
     --track-end)    TRACK_END="$2";    shift 2 ;;
     --gauss-scale)  GAUSS_SCALE="$2";  shift 2 ;;
     --test-threads) TEST_THREADS="$2"; shift 2 ;;
-    -h|--help)      sed -n '2,58p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    -h|--help)      sed -n '2,66p' "${BASH_SOURCE[0]}"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -143,7 +148,7 @@ awk -v n="$SLICES" 'BEGIN {
 } > node.txt 2>&1
 
 # The plans of the grids, measured once on this computer.
-wisdom_grids="$(printf '%s\n' $GRIDS $GRID 128 | sort -n -u | tr '\n' ' ')"
+wisdom_grids="$(printf '%s\n' $GRIDS $GRID 128 512 | sort -n -u | tr '\n' ' ')"
 # shellcheck disable=SC2086
 "$EXE" --fft-wisdom $wisdom_grids > fft_wisdom.txt 2>&1 || { echo "Error: the wisdom run failed, see $WORK_DIR/fft_wisdom.txt" >&2; exit 1; }
 
@@ -189,6 +194,12 @@ window () {
   run_one "$set" "$tag" window.toml "$place" "$memory" program field.grid_n_pts="$grid" "$@"
 }
 
+# The keys that thread_balance_table.sh --scale sets, at the lengths and the charge of its input files.
+n_slice=$((300 * GAUSS_SCALE))
+charge="$(awk -v k="$GAUSS_SCALE" 'BEGIN {printf "%.6e", 1.704e-12 * k}')"
+sig_z="$(awk -v k="$GAUSS_SCALE" 'BEGIN {printf "%.6e", 6.795e-8 * k}')"
+z_half="$(awk -v k="$GAUSS_SCALE" 'BEGIN {printf "%.6e", 2.71786e-7 * k}')"
+
 for set in $SETS; do
   case "$set" in
     grids)
@@ -200,6 +211,15 @@ for set in $SETS; do
     full)
       for place in k4m2s2 k8m2s2; do
         window full "full_${GRID}_${place}" "$GRID" "$place" first
+      done ;;
+    scaling)
+      for place in k1m2s2 k2m2s2 k4m2s2 k8m2s2; do
+        window scaling "scaling_${GRID}_${place}" "$GRID" "$place" first
+        window scaling "scaling_512_${place}" 512 "$place" first run.track_end="$TRACK_END"
+        run_one scaling "scaling_gauss_${place}" gauss.toml "$place" first program \
+            window.n_slice="$n_slice" beam.bunch_charge="$charge" beam.sig_z="$sig_z"
+        run_one scaling "scaling_flat_${place}" flat.toml "$place" first program \
+            window.n_slice="$n_slice" beam.bunch_charge="$charge" beam.z_min="-$z_half" beam.z_max="$z_half"
       done ;;
     places)
       for place in k8m1s2 k8m2s1 k2m2s2 k4m1s2 k4m2s1 k8m1s1; do
@@ -265,11 +285,6 @@ for set in $SETS; do
         cat probe.txt
       fi ;;
     gauss)
-      # The keys that thread_balance_table.sh --scale sets, at the lengths and the charge of its input files.
-      n_slice=$((300 * GAUSS_SCALE))
-      charge="$(awk -v k="$GAUSS_SCALE" 'BEGIN {printf "%.6e", 1.704e-12 * k}')"
-      sig_z="$(awk -v k="$GAUSS_SCALE" 'BEGIN {printf "%.6e", 6.795e-8 * k}')"
-      z_half="$(awk -v k="$GAUSS_SCALE" 'BEGIN {printf "%.6e", 2.71786e-7 * k}')"
       for memory in first interleave; do
         for schedule in program static; do
           run_one gauss "gauss_${memory}_${schedule}" gauss.toml k8m2s2 "$memory" "$schedule" \
