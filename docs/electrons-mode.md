@@ -153,12 +153,35 @@ The memory of the field, of the record of the run and of the [escaped field](glo
 (el-time)=
 ## The run time
 
-The particle push and the statistics pass over every electron at every step, and every interlude and every migration pass does so once. The field solve is that of the other modes: its operation count depends on the grid and on the number of slices, and not on the number of particles. The measured division of the [walk](glossary.md#gl-walk) among these phases is given for one example in [](#el-measured).
+The particle push, the deposit of the source and the statistics pass over every electron at every step, and every interlude and every migration pass does so once. The solve of the field that follows the deposit is that of the other modes: its operation count depends on the grid and on the number of planes of the field, and not on the number of particles. The program times the deposit and the solve together as the field solve. The measured division of the [walk](glossary.md#gl-walk) among these phases is given for one example in [](#el-measured).
+
+(el-threads)=
+### The current profile and the threads
+
+Each slice is advanced by one thread, and the threads divide the slices of the window among themselves. In the push, the deposit, the statistics and an interlude the time of a slice is proportional to the number of its particles. In this mode that number is the number of electrons of the slice, so that the time of a slice follows the current. In the sample mode every slice holds nearly the same number of macroparticles, and in the keep mode a slice holds the particles of the file that lie within it.
+
+The loops over slices that pass over the particles are scheduled according to the numbers of particles of the slices. Under the static schedule of OpenMP each thread takes one block of adjacent slices, and the loop lasts as long as the block of the most particles. Under the dynamic schedule a thread takes the next slice of the window whenever it has finished one. The program evaluates for both schedules the share of the threads that is kept at work, with the time of a slice taken as proportional to its number of particles, and selects the dynamic schedule where its share exceeds 1.05 times that of the blocks. A window of uniform current therefore keeps the static schedule, under which a thread advances the same slices at every step, and a bunch whose current falls toward the ends of the window is advanced under the dynamic schedule. The selection is repeated after every migration pass that moves a particle. The stats file records it as `timing/slice_schedule`, and the two shares as `timing/slice_share_static` and `timing/slice_share_dynamic`. Where the environment variable `OMP_SCHEDULE` is set, the loops follow it in place of the selection. The loops over the planes of the field alone, such as those of the [spectral propagator](glossary.md#gl-propagator) and of the diffraction of the field in a break, keep the static schedule.
+
+The result of a run does not depend on the schedule or on the number of threads. A slice is advanced from its own particles and its own plane of the field, and every sum over slices that enters a result is formed after the loop in the order of the slices.
+
+One slice is advanced by one thread, so that a loop lasts at least as long as its largest slice. With $T$ threads, $N$ particles in the window and $N_{\max}$ in the largest slice, no schedule keeps more than the share
+
+$$
+\eta = \min\left(1, \frac{N}{T\,N_{\max}}\right)
+$$ (eq-el-share)
+
+of the threads at work. For a Gaussian bunch in a window of $n$ slices that extends to $a$ rms lengths on either side of its center,
+
+$$
+\frac{N}{N_{\max}} = \frac{\sqrt{2\pi}\,\operatorname{erf}(a/\sqrt{2})}{2a}\,n ,
+$$ (eq-el-share-gauss)
+
+which is $n/3.2$ at $a = 4$. Such a window keeps all of the threads at work only where it has more than $3.2\,T$ slices, and with fewer slices a loop lasts as long as its largest slice. Under the static schedule the share is the ratio of the mean number of particles of a block to the largest. For blocks of many slices that ratio tends to the ratio of the mean current of the window to its peak current, which is $1/3.2$ in the same window. The two schedules are compared by measurement in [](#el-threads-measured).
 
 (el-scope)=
 ## Scope
 
-The [validation suite](glossary.md#gl-validation-suite) tests the mode in its `electron-load` section ([](validation.md#val-electron-load)): the number and the weights of the particles, the noise of [](#eq-electrons-noise) at the harmonics and between them, the independence of the slices, the refusals, the migration pass, and the pulse energy after one undulator as a ratio to that of the weight load. For a bunch file it tests the numbers of electrons, the moments of the slices against those of the candidates, the noise, a chirped bunch, the comparison with the `one4one` import of Genesis4, and the pulse energy after one undulator against that of the described bunch.
+The [validation suite](glossary.md#gl-validation-suite) tests the mode in its `electron-load` section ([](validation.md#val-electron-load)): the number and the weights of the particles, the noise of [](#eq-electrons-noise) at the harmonics and between them, the independence of the slices, the refusals, the migration pass, the independence of a tracked Gaussian bunch of the number of threads and of the schedule, and the pulse energy after one undulator as a ratio to that of the weight load. For a bunch file it tests the numbers of electrons, the moments of the slices against those of the candidates, the noise, a chirped bunch, the comparison with the `one4one` import of Genesis4, and the pulse energy after one undulator against that of the described bunch.
 
 A run is on one node, and its memory is that of [](#el-size).
 
@@ -186,6 +209,11 @@ The example [`lcls_electrons`](generated/examples/lcls_electrons.md) is the wind
 The two runs gave the same exit power, pulse energy and bunching to every digit that the program prints. The conditions of the measurement, and the time of an interlude by part as a function of the number of threads, are given in [](performance.md#perf-electrons).
 
 With `bmad_com%radiation_fluctuations_on`, where the slices of an interlude are tracked one after another, an interlude took 4.1 times as long on twelve threads.
+
+(el-threads-measured)=
+### A Gaussian bunch and a uniform current
+
+A Gaussian bunch of $1.06\times10^{7}$ electrons in a window of eight rms lengths and 300 slices, on four undulators of the LCLS line, was compared with the same electrons at a uniform current on an Apple M3 Max on 2026-12-06. On twelve threads the walk of the Gaussian bunch takes 35.8 s under the dynamic schedule and that of the uniform current 36.7 s under the static schedule. With the static schedule the Gaussian bunch took 100.2 s, with 4.1 of the twelve threads at work in the particle push. The results of the runs are the same to the bit under both schedules. The table by the number of threads and by phase is in [](performance.md#perf-thread-balance).
 
 ### The migration pass
 
