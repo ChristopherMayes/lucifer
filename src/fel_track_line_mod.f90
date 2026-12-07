@@ -181,6 +181,11 @@ endif
 n_moved_tot = 0
 run%t_interlude = 0
 
+! The schedule of the loops over slices, from the particles that the slices hold.
+! Migration changes those, so do_migrate chooses again.
+
+call fel_slice_schedule (fbeam, run%sched_dynamic, run%sched_from_env, run%share_static, run%share_dynamic)
+
 ! One bunch for each thread, which the seam interlude keeps from slice to slice.
 
 n_thread = 1
@@ -518,7 +523,7 @@ do ie = run%i_start, run%i_end
         ! the loop runs slice-parallel. track1_bunch's own particle-level OMP region
         ! nests inside. With nesting off (the OpenMP default) it runs serial per thread.
         ! Each slice's arithmetic is unchanged bit for bit, and the thread-identity
-        ! checks cover it.
+        ! checks cover it. The schedule is the one fel_slice_schedule chose.
         !
         ! Radiation fluctuations draw from the one shared RNG stream inside track1.
         ! The draw order must stay fixed, so that configuration keeps the serial loop.
@@ -543,7 +548,7 @@ do ie = run%i_start, run%i_end
           err = .false.
           t_part = 0
           !$OMP parallel do firstprivate(err) private(t_0, t_1, it) reduction(.or.: err_flag) &
-          !$OMP     reduction(+: t_part) schedule(static)
+          !$OMP     reduction(+: t_part) schedule(runtime)
           do is = 1, nslice
             if (.not. err) then
 
@@ -837,6 +842,8 @@ if (migrate_check) then
 endif
 n_moved_tot = n_moved_tot + nm
 charge_dropped_tot = charge_dropped_tot + chd
+if (nm > 0 .or. chd > 0) call fel_slice_schedule (fbeam, run%sched_dynamic, run%sched_from_env, &
+                                                    run%share_static, run%share_dynamic)
 
 ! Migration changes the current profile, and the wake convolution is computed from that
 ! profile. So the wake is recomputed at this stride. A particle dropped off the window's
@@ -1076,7 +1083,7 @@ if (bmad_com%radiation_fluctuations_on) then
   enddo
 endif
 
-!$OMP parallel do private(ipr, p_mc_r, gam, dgam)
+!$OMP parallel do private(ipr, p_mc_r, gam, dgam) schedule(runtime)
 do isl = 1, nslice
   do ipr = 1, fbeam%slice(isl)%n
     p_mc_r = fel_p0_mc(fbeam) * (1 + fbeam%slice(isl)%pz(ipr))

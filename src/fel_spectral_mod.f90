@@ -270,7 +270,7 @@ do io = 1, size(ff)
     call fel_spectral_deposit_coarse (und, beam, ff(io), dz, ks, err)
     if (err) return
   else
-    !$OMP parallel do private(err) reduction(.or.: any_err)
+    !$OMP parallel do private(err) reduction(.or.: any_err) schedule(runtime)
     do is = 1, size(beam%slice)
       call fel_spectral_deposit (und, beam, beam%slice(is), ff(io)%wf, &
                                  fel_field_index(ff(io)%slip, is, nslice_f), dz, ff(io)%harm, ks, err)
@@ -1459,7 +1459,7 @@ if (und%filter%on) then
 endif
 
 any_err = .false.
-!$OMP parallel do private(is, is1, is2, ifld) reduction(.or.: any_err)
+!$OMP parallel do private(is, is1, is2, ifld) reduction(.or.: any_err) schedule(runtime)
 do j = 1, nf
   call plane_source (j)
 enddo

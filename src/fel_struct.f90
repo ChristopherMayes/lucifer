@@ -497,6 +497,10 @@ type fel_run_struct
   ! The seam interlude's time by part, summed over the threads [thread s]: the slices
   ! into Bmad bunches, track1_bunch, the bunches into slices.
   real(rp) :: t_interlude(3) = 0
+  ! The schedule of the loops over slices and the two shares of the threads at work that
+  ! it was chosen from (fel_slice_schedule), as of the last migration pass.
+  real(rp) :: share_static = 1, share_dynamic = 1
+  logical :: sched_dynamic = .false., sched_from_env = .false.
   ! Diagnostics state.
   type (fel_slice_diag_struct), allocatable :: bdiag_arr(:)
   real(rp), allocatable :: fpow_arr(:), fonax_arr(:)

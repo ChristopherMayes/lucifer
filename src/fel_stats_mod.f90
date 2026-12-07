@@ -490,12 +490,13 @@ any_err = .false.
 
 ! This loop also evaluates the diag instrument (fel_slice_diag, fel_field_diag) for
 ! every slice, so the diag writer only prints. Each slice's arithmetic is the serial
-! code, so diag.txt is bit-for-bit the same as a serial sweep.
+! code, so diag.txt is bit-for-bit the same as a serial sweep. The schedule is the one
+! fel_slice_schedule chose.
 
 t_thr = 0
 !$OMP parallel do private(sl, w, wsum, mean, cen, sig, v, vmin, vmax, ip, i, j, io, pms, p_in, p_in_y, err, &
 !$OMP&                     ifld, ifld2, wz, pl, pl_y, t_0) &
-!$OMP&   reduction(.or.: any_err) reduction(+: t_thr)
+!$OMP&   reduction(.or.: any_err) reduction(+: t_thr) schedule(runtime)
 do is = 1, nslice
   t_0 = fel_timer_run_seconds()
   sl => beam%slice(is)
