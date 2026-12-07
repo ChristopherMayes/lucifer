@@ -1681,6 +1681,12 @@ do ip = 1, fel_t_n$
   call fel_record_int ('timing', trim(record_name(fel_phase_name(ip))) // '_regions', &
         'The times this phase was entered.', fel_timer_regions(ip))
 enddo
+call fel_record_real ('timing', 'particle_push_threads', 's', 'Time of the particle push in its loop over ' // &
+      'slices, summed over the threads.', fel_timer_thread_seconds(fel_t_particles$))
+call fel_record_real ('timing', 'field_solve_threads', 's', 'Time of the field solve in its loops over slices, ' // &
+      'summed over the threads.', fel_timer_thread_seconds(fel_t_solve$))
+call fel_record_real ('timing', 'stats_and_diag_threads', 's', 'Time of the stats record in its loop over ' // &
+      'slices, summed over the threads.', fel_timer_thread_seconds(fel_t_stats$))
 call fel_record_real ('timing', 'interlude_to_bunch', 's', 'Time of the seam interlude in converting slices to ' // &
       'Bmad bunches, summed over the threads.', run%t_interlude(1))
 call fel_record_real ('timing', 'interlude_track', 's', 'Time of the seam interlude in track1_bunch, summed ' // &

@@ -65,6 +65,7 @@ use fel_track_mod, only: fel_slip_struct, fel_field_struct, fel_field_index, fel
                          fel_field_sample, fel_field_slice_plane, fel_field_diag_plane
 use hdf5_interface
 use fel_h5_mod
+use fel_timer_mod, only: fel_timer_run_seconds, fel_timer_add_threads, fel_t_stats$
 use, intrinsic :: ieee_arithmetic
 
 implicit none
@@ -460,7 +461,7 @@ integer ix_ele
 logical with_angles, err_flag
 
 complex(wf_rp), allocatable :: pl(:,:), pl_y(:,:)
-real(rp) w, wsum, mean(6), cen(6), sig(6,6), v(6), vmin(6), vmax(6), beta0, ks, wz
+real(rp) w, wsum, mean(6), cen(6), sig(6,6), v(6), vmin(6), vmax(6), beta0, ks, wz, t_0, t_thr
 integer ir, is, ip, i, j, nslice, ifld, ifld2
 logical err, any_err
 character(*), parameter :: r_name = 'fel_stats_record'
@@ -491,10 +492,12 @@ any_err = .false.
 ! every slice, so the diag writer only prints. Each slice's arithmetic is the serial
 ! code, so diag.txt is bit-for-bit the same as a serial sweep.
 
+t_thr = 0
 !$OMP parallel do private(sl, w, wsum, mean, cen, sig, v, vmin, vmax, ip, i, j, io, pms, p_in, p_in_y, err, &
-!$OMP&                     ifld, ifld2, wz, pl, pl_y) &
-!$OMP&   reduction(.or.: any_err)
+!$OMP&                     ifld, ifld2, wz, pl, pl_y, t_0) &
+!$OMP&   reduction(.or.: any_err) reduction(+: t_thr)
 do is = 1, nslice
+  t_0 = fel_timer_run_seconds()
   sl => beam%slice(is)
 
   ! The field the slice reads: its own plane, or under a field coarser than the slices
@@ -637,8 +640,10 @@ do is = 1, nslice
     stats%fh_emit_y(is, ir, io-1) = pms%emit_y
     stats%fh_angles_valid(is, ir, io-1) = merge(1, 0, pms%angle_moments_valid)
   enddo
+  t_thr = t_thr + (fel_timer_run_seconds() - t_0)
 enddo
 !$OMP end parallel do
+call fel_timer_add_threads (fel_t_stats$, t_thr)
 
 ! The field's reductions, where the run asked for them. They sit outside the slice loop
 ! above, since each one sums over the whole window and the loop is parallel over slices.
