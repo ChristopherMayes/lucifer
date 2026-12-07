@@ -337,6 +337,21 @@ where the two builds agree to every printed digit.
 | a file of 1500 particles: candidates recorded for the slice with the most charge, below 1000 | 4.0500e+02 | same | <= 999 |
 | a file of 1500 particles: sampling window over the length that holds 1000 particles, below 1 | 2.1782e-01 | same | <= 1.0000e+00 |
 | a file of 1500 particles: sampling window against the cooperation length of the loaded beam, less 1 | 2.3600e-02 | same | <= 1.1712e-01 |
+| threads, electrons mode: share of 8 threads at work under static blocks, from the slices | 4.3474e-01 | same | <= 6.0000e-01 |
+| threads, electrons mode: the dynamic schedule at 8 threads, and the environment's where it is set |  | same | holds |
+| threads, electrons mode: particles moved between slices | 125576 | same | >= 10000 |
+| threads, electrons mode: the same stats file at 1 thread, at 8 and at 8 under static blocks |  | same | holds |
+| threads, electrons mode: the same final beam, final field and pulse in the three runs |  | same | holds |
+| threads, keep mode: share of 8 threads at work under static blocks, from the slices | 4.3825e-01 | same | <= 6.0000e-01 |
+| threads, keep mode: the dynamic schedule at 8 threads, and the environment's where it is set |  | same | holds |
+| threads, keep mode: particles moved between slices | 82973 | same | >= 10000 |
+| threads, keep mode: the same stats file at 1 thread, at 8 and at 8 under static blocks |  | same | holds |
+| threads, keep mode: the same final beam, final field and pulse in the three runs |  | same | holds |
+| threads, the spectral propagator: the dynamic schedule at 8 threads, and the same stats file and dumps in the three runs |  | same | holds |
+| threads, the Genesis interlude: the dynamic schedule at 8 threads, and the same stats file and dumps in the three runs |  | same | holds |
+| threads, the coherent source: the dynamic schedule at 8 threads, and the same stats file and dumps in the three runs |  | same | holds |
+| threads, radiation damping: the dynamic schedule at 8 threads, and the same stats file and dumps in the three runs |  | same | holds |
+| threads, the unaveraged mode: the dynamic schedule at 8 threads, and the same stats file and dumps in the three runs |  | same | holds |
 
 (val-levels-sase-startup)=
 ### `sase-startup`
