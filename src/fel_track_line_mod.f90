@@ -19,6 +19,7 @@ use fel_timer_mod
 use, intrinsic :: iso_fortran_env, only: output_unit
 use beam_mod
 use wake_mod
+use radiation_mod, only: radiation_map_setup
 
 implicit none
 
@@ -497,6 +498,23 @@ do ie = run%i_start, run%i_end
       ! ks/(2*gamma0^2) as the reference wavenumber.
 
       call fel_tic (fel_t_seam$)
+
+      ! Bmad's track1_bunch builds the radiation map of the element at its first call, in
+      ! radiation_map_setup. That routine saves bmad_com, switches the radiation off while
+      ! it tracks, and restores what it saved. The slices below enter track1_bunch from
+      ! every thread at once, and of two threads in that routine together one can save a
+      ! bmad_com that the other has switched off and restore it last, which leaves the
+      ! radiation off for the rest of the walk. So the map is built here by one thread,
+      ! and every call from a thread finds it built and returns.
+
+      if (bmad_com%radiation_damping_on .or. bmad_com%radiation_fluctuations_on) then
+        call radiation_map_setup (ele_p, err)
+        if (err) then
+          call out_io (s_error$, r_name, 'THE RADIATION MAP COULD NOT BE BUILT FOR ELEMENT: ' // trim(ele%name))
+          err_flag = .true.;  return
+        endif
+      endif
+
       if (associated(wake_src)) then
 
         ! Wake-carrying interlude: all slices as one bunch in global window coordinates,
