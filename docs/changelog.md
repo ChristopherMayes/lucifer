@@ -45,7 +45,9 @@ of that history. The entries before that date describe that branch.
   `tests/perf/thread_balance_table.sh` measures the two cases at several numbers of threads, and
   `docs/performance.md` holds the table and the figure. One thread advances a slice, so that the
   slice with the most particles bounds the dynamic schedule, as `docs/electrons-mode.md` states.
-  No measurement at more than 12 threads has been made.
+  On a Perlmutter CPU node of 128 cores, with the bunch and the window four times as long, the walk of
+  the Gaussian bunch takes 31.8 s on 128 threads, where it takes 86.5 s under the static blocks and
+  the uniform current takes 32.1 s.
 - 2026-12-05 Changed: `docs/particle-load.md` shows five figures, where it had none and referred
   to two of `docs/shot-noise.md`, and `docs/migration.md` shows one more.
   `docs/figures/particle_load_figures.py` draws four schematics from fixed seeds, with no

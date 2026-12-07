@@ -11,10 +11,11 @@ tests/perf/thread_balance_table.sh --tsv appends the rows of a run and whose hea
 its columns. A row is one bunch at one number of threads, under the name of its machine
 and of its program: the times of the fastest round, in seconds.
 
-The figure has one panel for each machine of the file. A curve is one bunch under one
-program, and the dotted line is the time of the uniform bunch at its smallest number of
-threads divided by the ratio of the numbers of threads. With --table the script prints the
-table of one machine for the page and draws nothing.
+The figure has one panel for each machine of the file that was run at more than one number
+of threads. A curve is one bunch under one program, and the dotted line is the time of the
+uniform bunch at its smallest number of threads divided by the ratio of the numbers of
+threads. With --table the script prints the table of one machine for the page and draws
+nothing.
 
 The style and the colors are those of python/lucifer/plot.py, and the figure is written
 through lucifer.plot.save. The script is run by hand and the image is committed with its
@@ -78,7 +79,8 @@ def draw(rows, out):
     from matplotlib.ticker import FuncFormatter, LogLocator
     import lucifer.plot as lp
 
-    machines = ordered(r["machine"] for r in rows)
+    machines = [m for m in ordered(r["machine"] for r in rows)
+                if len({r["threads"] for r in rows if r["machine"] == m}) > 1]
     with lp._style():
         fig, axes = plt.subplots(1, len(machines), figsize=(PANEL[0] * len(machines), PANEL[1]),
                                  layout="constrained", squeeze=False)

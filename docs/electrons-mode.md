@@ -176,7 +176,7 @@ $$
 \frac{N}{N_{\max}} = \frac{\sqrt{2\pi}\,\operatorname{erf}(a/\sqrt{2})}{2a}\,n ,
 $$ (eq-el-share-gauss)
 
-which is $n/3.2$ at $a = 4$. Such a window keeps all of the threads at work only where it has more than $3.2\,T$ slices, and with fewer slices a loop lasts as long as its largest slice. Under the static schedule the share is the ratio of the mean number of particles of a block to the largest. For blocks of many slices that ratio tends to the ratio of the mean current of the window to its peak current, which is $1/3.2$ in the same window. The two schedules are compared by measurement in [](#el-threads-measured).
+which is $n/3.2$ at $a = 4$. Such a window keeps all of the threads at work only where it has more than $3.2\,T$ slices, and with fewer slices a loop lasts as long as its largest slice. Under the static schedule the share is the ratio of the mean number of particles of a block to the largest. For blocks of many slices that ratio tends to the ratio of the mean current of the window to its peak current, which is $1/3.2$ in the same window. In a window of uniform current the largest block holds $\lceil n/T\rceil$ slices, so that either schedule keeps the share $n/(T\lceil n/T\rceil)$ of the threads at work, which is 0.78 for 300 slices on 128 threads. The two schedules are compared by measurement in [](#el-threads-measured).
 
 (el-scope)=
 ## Scope
@@ -213,7 +213,7 @@ With `bmad_com%radiation_fluctuations_on`, where the slices of an interlude are 
 (el-threads-measured)=
 ### A Gaussian bunch and a uniform current
 
-A Gaussian bunch of $1.06\times10^{7}$ electrons in a window of eight rms lengths and 300 slices, on four undulators of the LCLS line, was compared with the same electrons at a uniform current on an Apple M3 Max on 2026-12-06. On twelve threads the walk of the Gaussian bunch takes 35.8 s under the dynamic schedule and that of the uniform current 36.7 s under the static schedule. With the static schedule the Gaussian bunch took 100.2 s, with 4.1 of the twelve threads at work in the particle push. The results of the runs are the same to the bit under both schedules. The table by the number of threads and by phase is in [](performance.md#perf-thread-balance).
+A Gaussian bunch of $1.06\times10^{7}$ electrons in a window of eight rms lengths and 300 slices, on four undulators of the LCLS line, was compared with the same electrons at a uniform current on an Apple M3 Max on 2026-12-06. On twelve threads the walk of the Gaussian bunch takes 35.8 s under the dynamic schedule and that of the uniform current 36.7 s under the static schedule. With the static schedule the Gaussian bunch took 100.2 s, with 4.1 of the twelve threads at work in the particle push. The results of the runs are the same to the bit under both schedules. On a node of two AMD EPYC 7763 the same day, with the bunch and the window four times as long, 1200 slices, the walk of the Gaussian bunch on 128 threads takes 31.8 s under the dynamic schedule, that of the uniform current 32.1 s, and that of the Gaussian bunch under the static blocks 86.5 s. With 300 slices on 128 threads, where Eq. [](#eq-el-share) gives 94 threads, the push of the Gaussian bunch keeps 88.7 threads at work. The tables by the number of threads and by phase are in [](performance.md#perf-thread-balance).
 
 ### The migration pass
 
