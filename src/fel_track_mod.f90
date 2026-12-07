@@ -434,6 +434,48 @@ end function fel_field_index
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
 !+
+! Function fel_loop_slice (slip, js, nslice) result (is)
+!
+! Routine to return the beam slice that a loop over slices takes at its index js.
+!
+! With slip%by_plane false that slice is js. With it true the slice is the one whose
+! field slice in the rotated record is js, the inverse of fel_field_index:
+!   is = 1 + modulo(js-1 - first, nslice)
+! Under a static schedule a thread then takes the same planes of the record at every
+! step, whatever the rotation, and the slices pass from one thread to the next at the
+! rate of the slippage. A plane that a thread first wrote (wavefront_init) therefore
+! stays in the memory nearest to that thread. A plane is 16 bytes a grid point, which on
+! a grid of 256 points is nine times the 2048 particles of a slice.
+!
+! The order changes no result, for the reason given in fel_slice_schedule.
+!
+! Input:
+!   slip   -- fel_slip_struct: The rotation of the record, and by_plane.
+!   js     -- integer: Index of the loop, 1 to nslice.
+!   nslice -- integer: Slices of the beam, which with by_plane true is also the number
+!               of planes of the record.
+!
+! Output:
+!   is     -- integer: Beam slice, 1-based.
+!-
+
+elemental function fel_loop_slice (slip, js, nslice) result (is)
+
+type (fel_slip_struct), intent(in) :: slip
+integer, intent(in) :: js, nslice
+integer is
+
+!
+
+is = js
+if (slip%by_plane) is = 1 + modulo(js - 1 - slip%first, nslice)
+
+end function fel_loop_slice
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
 ! Function fel_field_planes (nslice, n_per) result (nplane)
 !
 ! Routine to return the planes a field record holds over a window of nslice beam slices
@@ -972,7 +1014,7 @@ real(rp) ks, phi0_new, phi0_old, kappa, b2_tot, g2_tot, t_0, t_thr, t_sub(2)
 real(rp) fp_rtmp, fp_gridmax, fp_scl
 real(rp), allocatable :: dev_s0(:,:,:)
 type (fel_coherent_struct), allocatable :: coh(:)
-integer is, io, nslice, nslice_f, ngrid_arr(3)
+integer is, js, io, nslice, n_slice, nslice_f, ngrid_arr(3)
 logical any_err, err, ok, fp_on, dev_on, dev_twin, dev_prod
 character(*), parameter :: r_name = 'fel_track_und_step'
 
@@ -1107,12 +1149,20 @@ if (fp_on .and. .not. dev_twin) call fel_fp32_field_prep (fp32, size(ff(1)%wf%Ex
 ! The loops over slices of this step run under the schedule that fel_slice_schedule
 ! chose from the particles the slices hold. The clock is read at the two ends of a
 ! slice for the seconds of the threads (fel_timer_add_threads).
+!
+! Where the record of the fundamental holds one plane for each slice, the loops take the
+! slices in the order of their planes (fel_loop_slice), and fel_stats_record follows.
+! The spectral propagator has loops of its own over the slices and keeps their order.
+
+n_slice = size(beam%slice)
+ff(1)%slip%by_plane = (.not. und%spectral .and. ff(1)%n_per == 1 .and. size(ff(1)%wf%Ex, 3) == n_slice)
 
 call fel_tic (fel_t_particles$)
 any_err = .false.
 t_thr = 0
-!$OMP parallel do private(err, t_0) reduction(.or.: any_err) reduction(+: t_thr) schedule(runtime)
-do is = 1, size(beam%slice)
+!$OMP parallel do private(is, err, t_0) reduction(.or.: any_err) reduction(+: t_thr) schedule(runtime)
+do js = 1, n_slice
+  is = fel_loop_slice(ff(1)%slip, js, n_slice)
   t_0 = fel_timer_run_seconds()
   if (dev_twin) then
 
@@ -1207,8 +1257,9 @@ endif
 if (und%source_model == fel_source_coherent$) then
   call fel_tic (fel_t_source$)
   allocate (coh(size(beam%slice)))
-  !$OMP parallel do schedule(runtime)
-  do is = 1, size(beam%slice)
+  !$OMP parallel do private(is) schedule(runtime)
+  do js = 1, n_slice
+    is = fel_loop_slice(ff(1)%slip, js, n_slice)
     call fel_coherent_prep (und, beam, beam%slice(is), ks, coh(is))
   enddo
   !$OMP end parallel do
@@ -1262,8 +1313,9 @@ do io = 1, size(ff)
   nslice_f = size(ff(io)%wf%Ex, 3)
   any_err = .false.
   if (und%source_model == fel_source_coherent$) then
-    !$OMP parallel do private(err, t_0) reduction(.or.: any_err) reduction(+: t_thr, t_sub) schedule(runtime)
-    do is = 1, size(beam%slice)
+    !$OMP parallel do private(is, err, t_0) reduction(.or.: any_err) reduction(+: t_thr, t_sub) schedule(runtime)
+    do js = 1, n_slice
+      is = fel_loop_slice(ff(1)%slip, js, n_slice)
       t_0 = fel_timer_run_seconds()
       call fel_field_step (und, beam, beam%slice(is), ff(io)%wf, &
                            fel_field_index(ff(io)%slip, is, nslice_f), und%dz, ff(io)%harm, ks, err, &
@@ -1273,8 +1325,9 @@ do io = 1, size(ff)
     enddo
     !$OMP end parallel do
   else
-    !$OMP parallel do private(err, t_0) reduction(.or.: any_err) reduction(+: t_thr, t_sub) schedule(runtime)
-    do is = 1, size(beam%slice)
+    !$OMP parallel do private(is, err, t_0) reduction(.or.: any_err) reduction(+: t_thr, t_sub) schedule(runtime)
+    do js = 1, n_slice
+      is = fel_loop_slice(ff(1)%slip, js, n_slice)
       t_0 = fel_timer_run_seconds()
       call fel_field_step (und, beam, beam%slice(is), ff(io)%wf, &
                            fel_field_index(ff(io)%slip, is, nslice_f), und%dz, ff(io)%harm, ks, err, &

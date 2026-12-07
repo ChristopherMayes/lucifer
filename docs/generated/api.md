@@ -8681,6 +8681,37 @@ record out. Field slice fel_field_index(slip, is, nslice) is the field at time w
 position is.
 ```
 
+(api-fel-loop-slice)=
+### `fel_loop_slice`
+
+*Function* `(slip, js, nslice) result (is)`
+
+```
+Routine to return the beam slice that a loop over slices takes at its index js.
+
+With slip%by_plane false that slice is js. With it true the slice is the one whose
+field slice in the rotated record is js, the inverse of fel_field_index:
+  is = 1 + modulo(js-1 - first, nslice)
+Under a static schedule a thread then takes the same planes of the record at every
+step, whatever the rotation, and the slices pass from one thread to the next at the
+rate of the slippage. A plane that a thread first wrote (wavefront_init) therefore
+stays in the memory nearest to that thread. A plane is 16 bytes a grid point, which on
+a grid of 256 points is nine times the 2048 particles of a slice.
+
+The order changes no result, for the reason given in fel_slice_schedule.
+```
+
+```
+Input:
+  slip   -- fel_slip_struct: The rotation of the record, and by_plane.
+  js     -- integer: Index of the loop, 1 to nslice.
+  nslice -- integer: Slices of the beam, which with by_plane true is also the number
+              of planes of the record.
+
+Output:
+  is     -- integer: Beam slice, 1-based.
+```
+
 (api-fel-field-planes)=
 ### `fel_field_planes`
 
