@@ -2677,9 +2677,10 @@ end function fel_m_ind
 !                    fel_frame_attributes interpolates the iteration's time. If omitted,
 !                    the coords sit at the upstream end, which tracking wants.
 !   reuse       -- logical, optional: Keep the particle array bunch comes with where it
-!                    is large enough? The particles past the slice's are then marked lost,
-!                    which Bmad's tracking skips, and the caller must not write the bunch
-!                    to a file. Default is False: the array has the slice's size exactly.
+!                    holds the slice and is at most one eighth longer? The particles past
+!                    the slice's are then marked lost, which Bmad's tracking skips, and the
+!                    caller must not write the bunch to a file. Default is False: the array
+!                    has the slice's size exactly.
 !
 ! Output:
 !   bunch       -- bunch_struct: The slice as a Bmad bunch.
@@ -2724,14 +2725,17 @@ if (abs(ele%value(p0c$) - beam%p0c) > 1e-10_rp * beam%p0c) then
   return
 endif
 
-! A bunch that is kept from one slice to the next is allocated once at the largest
-! slice it has met. A slice's bunch is 224 bytes a particle, and allocating one for
-! every slice of every element was the part of an interlude that grew with the number
-! of threads.
+! A bunch that is kept from one slice to the next keeps its particle array while the
+! array holds the slice and is at most one eighth longer than it. A slice's bunch is 224
+! bytes a particle, and allocating one for every slice of every element was the part of
+! an interlude that grew with the number of threads. The upper bound is for slices of
+! unequal size. Bmad's tracking passes over a lost particle but still visits it, so an
+! array of the size of the largest slice made every slice of a Gaussian bunch take the
+! time of the largest in the three parts of an interlude.
 
 if (allocated(bunch%particle)) then
   if (logic_option(.false., reuse)) then
-    if (size(bunch%particle) < sl%n) deallocate(bunch%particle)
+    if (size(bunch%particle) < sl%n .or. size(bunch%particle) > sl%n + sl%n / 8) deallocate(bunch%particle)
   else
     if (size(bunch%particle) /= sl%n) deallocate(bunch%particle)
   endif
