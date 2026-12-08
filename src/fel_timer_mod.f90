@@ -19,6 +19,14 @@
 ! transforms of the field solve, and the stats record's passes over the field planes
 ! and its reductions of the field. Each adds two clock calls per slice or per transform.
 !
+! A loop over slices lasts as long as its slowest thread. For the field solve the
+! seconds of each thread are kept apart for the length of a step
+! (fel_timer_step_threads). The seconds of the slowest thread less the mean of the
+! threads, summed over the steps, are the time that the loop waited, and the stats file
+! records it. Where the environment variable LUCIFER_THREAD_TIMES names a file, that
+! file receives the seconds of each thread for every step, which is the record from
+! which a thread that is late at every step is told from threads that are late in turn.
+!
 ! The timers are always on. Each region costs two system_clock calls against
 ! milliseconds of work, which is below the run-to-run spread in docs/performance.md.
 !
@@ -93,6 +101,10 @@ integer(8), private :: n_region(0:fel_t_n$) = 0
 integer(8), private :: t_run0 = 0
 real(rp), private :: t_thread(0:fel_t_n$) = 0
 real(rp), private :: t_part(fel_tp_n$) = 0
+real(rp), private :: t_wait = 0                ! Field solve: slowest thread less the mean, over the steps.
+integer(8), private :: n_thread_step = 0       ! Steps handed to fel_timer_step_threads.
+integer, private :: thread_file = 0            ! File of LUCIFER_THREAD_TIMES. 0: not looked for, 1: open, -1: none.
+integer, private :: thread_unit = 0            ! Its unit while it is open. A unit of newunit is negative.
 integer(8), private :: t_rate = 0
 
 contains
@@ -115,6 +127,10 @@ t_acc = 0
 n_region = 0
 t_thread = 0
 t_part = 0
+t_wait = 0
+n_thread_step = 0
+if (thread_file == 1) close (thread_unit)
+thread_file = 0
 call system_clock (t_run0, t_rate)
 
 end subroutine fel_timer_reset
@@ -218,6 +234,95 @@ integer iphase
 secs = t_thread(iphase)
 
 end function fel_timer_thread_seconds
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine fel_timer_step_threads (secs, it_tail)
+!
+! Routine to take the seconds that each thread spent in the loops of the field solve of
+! one step.
+!
+! The loop lasts as long as its slowest thread, so the largest of secs less their mean
+! is the time that the threads waited in this step. It is added to the sum that
+! fel_timer_wait_seconds returns.
+!
+! Where the environment variable LUCIFER_THREAD_TIMES names a file, the routine opens it
+! at its first call and writes one line for each step: the count of the step, it_tail,
+! and the microseconds of each thread, separated by tabs. Lines that begin with # state
+! the columns. A file that cannot be opened is passed over without a message, since the
+! file serves a measurement and no result depends on it.
+!
+! Note: Call this outside the parallel loop.
+!
+! Input:
+!   secs(0:) -- real(rp): The seconds of each thread in this step, by thread number.
+!   it_tail  -- integer: The thread that took slice 1, the tail of the window, whose plane
+!                 of the field record is the one that the slippage last zeroed. -1 if none.
+!-
+
+subroutine fel_timer_step_threads (secs, it_tail)
+
+real(rp) secs(0:)
+integer it_tail, ios, n_len, i
+character(1000) path
+character(1), parameter :: tab = achar(9)
+
+!
+
+if (size(secs) == 0) return
+t_wait = t_wait + (maxval(secs) - sum(secs) / size(secs))
+n_thread_step = n_thread_step + 1
+
+if (thread_file == 0) then
+  thread_file = -1
+  call get_environment_variable ('LUCIFER_THREAD_TIMES', path, length = n_len, status = ios)
+  if (ios == 0 .and. n_len > 0 .and. path /= '') then
+    open (newunit = thread_unit, file = trim(path), status = 'replace', action = 'write', iostat = ios)
+    if (ios == 0) thread_file = 1
+    if (thread_file == 1) then
+      write (thread_unit, '(a)', iostat = ios) &
+            '# The time of each thread in the loops of the field solve, one line for each step.'
+      write (thread_unit, '(a)', iostat = ios) &
+            '# Columns: the count of the step, the thread that took slice 1 (the tail of the window),'
+      write (thread_unit, '(a)', iostat = ios) &
+            '# then the microseconds of thread 0, 1, ...'
+      write (thread_unit, '(a, i0)', iostat = ios) '# threads: ', size(secs)
+    endif
+  endif
+endif
+
+if (thread_file == 1) then
+  write (thread_unit, '(i0, a, i0, *(a, i0))', iostat = ios) &
+        n_thread_step, tab, it_tail, (tab, nint(1e6_rp * secs(i), 8), i = 0, ubound(secs, 1))
+endif
+
+end subroutine fel_timer_step_threads
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Function fel_timer_wait_seconds () result (secs)
+!
+! Routine to give the time that the loops of the field solve waited for their slowest
+! thread: the seconds of the slowest thread less the mean of the threads, summed over the
+! steps, as fel_timer_step_threads accumulated them.
+!
+! Output:
+!   secs   -- real(rp): The seconds of the wait, 0 where no step was handed in.
+!-
+
+function fel_timer_wait_seconds () result (secs)
+
+real(rp) secs
+
+!
+
+secs = t_wait
+
+end function fel_timer_wait_seconds
 
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------

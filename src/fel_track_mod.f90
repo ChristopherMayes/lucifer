@@ -72,6 +72,7 @@ use fel_fp32_mod
 use fel_device_mod
 use wavefront_mod
 use fel_timer_mod
+!$ use omp_lib
 
 use, intrinsic :: iso_c_binding, only: c_double
 
@@ -1010,11 +1011,11 @@ type (fel_device_struct), optional :: dev
 logical err_flag
 
 type (fel_device_par_struct) dpar
-real(rp) ks, phi0_new, phi0_old, kappa, b2_tot, g2_tot, t_0, t_thr, t_sub(2)
+real(rp) ks, phi0_new, phi0_old, kappa, b2_tot, g2_tot, t_0, t_thr, t_sub(2), dt
 real(rp) fp_rtmp, fp_gridmax, fp_scl
-real(rp), allocatable :: dev_s0(:,:,:)
+real(rp), allocatable :: dev_s0(:,:,:), t_by(:,:)
 type (fel_coherent_struct), allocatable :: coh(:)
-integer is, js, io, nslice, n_slice, nslice_f, ngrid_arr(3)
+integer is, js, io, nslice, n_slice, nslice_f, ngrid_arr(3), it, it_tail, n_thr
 logical any_err, err, ok, fp_on, dev_on, dev_twin, dev_prod
 character(*), parameter :: r_name = 'fel_track_und_step'
 
@@ -1304,6 +1305,17 @@ endif
 ! sec-field-set). The deposit reads the just-advanced particles, so every field sees
 ! the same beam state. t_sub takes the seconds of the deposit and of the transforms
 ! from fel_field_step, summed over the threads.
+!
+! t_by takes the seconds of each thread apart, for fel_timer_step_threads. Its first
+! index spaces the threads by 64 bytes, so that no two of them write one cache line.
+! it_tail is the thread that takes slice 1, whose plane the slippage last zeroed. One
+! thread alone meets that slice in a loop.
+
+n_thr = 1
+!$ n_thr = omp_get_max_threads()
+allocate (t_by(8, 0:n_thr-1))
+t_by = 0
+it_tail = -1
 
 call fel_tic (fel_t_solve$)
 t_thr = 0
@@ -1313,33 +1325,46 @@ do io = 1, size(ff)
   nslice_f = size(ff(io)%wf%Ex, 3)
   any_err = .false.
   if (und%source_model == fel_source_coherent$) then
-    !$OMP parallel do private(is, err, t_0) reduction(.or.: any_err) reduction(+: t_thr, t_sub) schedule(runtime)
+    !$OMP parallel do private(is, err, t_0, dt, it) reduction(.or.: any_err) reduction(+: t_thr, t_sub) &
+    !$OMP          schedule(runtime)
     do js = 1, n_slice
       is = fel_loop_slice(ff(1)%slip, js, n_slice)
+      it = 0
+      !$ it = omp_get_thread_num()
       t_0 = fel_timer_run_seconds()
       call fel_field_step (und, beam, beam%slice(is), ff(io)%wf, &
                            fel_field_index(ff(io)%slip, is, nslice_f), und%dz, ff(io)%harm, ks, err, &
                            coh(is), kappa, t_part = t_sub)
       any_err = any_err .or. err
-      t_thr = t_thr + (fel_timer_run_seconds() - t_0)
+      dt = fel_timer_run_seconds() - t_0
+      t_thr = t_thr + dt
+      t_by(1, it) = t_by(1, it) + dt
+      if (is == 1) it_tail = it
     enddo
     !$OMP end parallel do
   else
-    !$OMP parallel do private(is, err, t_0) reduction(.or.: any_err) reduction(+: t_thr, t_sub) schedule(runtime)
+    !$OMP parallel do private(is, err, t_0, dt, it) reduction(.or.: any_err) reduction(+: t_thr, t_sub) &
+    !$OMP          schedule(runtime)
     do js = 1, n_slice
       is = fel_loop_slice(ff(1)%slip, js, n_slice)
+      it = 0
+      !$ it = omp_get_thread_num()
       t_0 = fel_timer_run_seconds()
       call fel_field_step (und, beam, beam%slice(is), ff(io)%wf, &
                            fel_field_index(ff(io)%slip, is, nslice_f), und%dz, ff(io)%harm, ks, err, &
                            t_part = t_sub)
       any_err = any_err .or. err
-      t_thr = t_thr + (fel_timer_run_seconds() - t_0)
+      dt = fel_timer_run_seconds() - t_0
+      t_thr = t_thr + dt
+      t_by(1, it) = t_by(1, it) + dt
+      if (is == 1) it_tail = it
     enddo
     !$OMP end parallel do
   endif
   if (any_err) return
 enddo
 call fel_timer_add_threads (fel_t_solve$, t_thr)
+if (.not. und%spectral) call fel_timer_step_threads (t_by(1,:), it_tail)
 call fel_timer_add_part (fel_tp_deposit$, t_sub(1))
 call fel_timer_add_part (fel_tp_transform$, t_sub(2))
 call fel_toc (fel_t_solve$)

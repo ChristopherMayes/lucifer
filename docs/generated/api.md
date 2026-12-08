@@ -7988,6 +7988,14 @@ summed over the threads in the same way (fel_timer_add_part): the deposit and th
 transforms of the field solve, and the stats record's passes over the field planes
 and its reductions of the field. Each adds two clock calls per slice or per transform.
 
+A loop over slices lasts as long as its slowest thread. For the field solve the
+seconds of each thread are kept apart for the length of a step
+(fel_timer_step_threads). The seconds of the slowest thread less the mean of the
+threads, summed over the steps, are the time that the loop waited, and the stats file
+records it. Where the environment variable LUCIFER_THREAD_TIMES names a file, that
+file receives the seconds of each thread for every step, which is the record from
+which a thread that is late at every step is told from threads that are late in turn.
+
 The timers are always on. Each region costs two system_clock calls against
 milliseconds of work, which is below the run-to-run spread in docs/performance.md.
 
@@ -8078,6 +8086,51 @@ Input:
 
 Output:
   secs   -- real(rp): The seconds summed over the threads, 0 for a phase with no such loop.
+```
+
+(api-fel-timer-step-threads)=
+### `fel_timer_step_threads`
+
+*Subroutine* `(secs, it_tail)`
+
+```
+Routine to take the seconds that each thread spent in the loops of the field solve of
+one step.
+
+The loop lasts as long as its slowest thread, so the largest of secs less their mean
+is the time that the threads waited in this step. It is added to the sum that
+fel_timer_wait_seconds returns.
+
+Where the environment variable LUCIFER_THREAD_TIMES names a file, the routine opens it
+at its first call and writes one line for each step: the count of the step, it_tail,
+and the microseconds of each thread, separated by tabs. Lines that begin with # state
+the columns. A file that cannot be opened is passed over without a message, since the
+file serves a measurement and no result depends on it.
+
+Note: Call this outside the parallel loop.
+```
+
+```
+Input:
+  secs(0:) -- real(rp): The seconds of each thread in this step, by thread number.
+  it_tail  -- integer: The thread that took slice 1, the tail of the window, whose plane
+                of the field record is the one that the slippage last zeroed. -1 if none.
+```
+
+(api-fel-timer-wait-seconds)=
+### `fel_timer_wait_seconds`
+
+*Function* `() result (secs)`
+
+```
+Routine to give the time that the loops of the field solve waited for their slowest
+thread: the seconds of the slowest thread less the mean of the threads, summed over the
+steps, as fel_timer_step_threads accumulated them.
+```
+
+```
+Output:
+  secs   -- real(rp): The seconds of the wait, 0 where no step was handed in.
 ```
 
 (api-fel-timer-add-part)=
