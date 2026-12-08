@@ -314,6 +314,7 @@ if (err) stop 1
 call wavefront_fft2_set_plan (trim(run%global%fft_plan), err)
 if (err) stop 1
 call wavefront_fft2_set_wisdom_file (trim(fel_fft_wisdom_path(trim(run%global%fft_wisdom_file))), err)
+call wavefront_fft2_set_first_thread (fel_fft_first_thread())
 
 call fel_setup_lattice (run, err)
 if (err) stop 1

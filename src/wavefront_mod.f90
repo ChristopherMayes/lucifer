@@ -191,6 +191,12 @@ complex(wf_rp), private, pointer, contiguous, save :: wf_buf2(:,:) => null()
 integer, private, save :: wf_cache_nx = 0, wf_cache_ny = 0
 !$OMP threadprivate(wf_plan_fwd, wf_plan_bwd, wf_buf_cptr, wf_buf, wf_cache_nx, wf_cache_ny)
 
+! The thread that plans first in wavefront_fft2_plan_threads. FFTW allocates its planner
+! and the twiddle tables of a transform size once, in the thread that first plans, and
+! the plans of every thread read them there. 0 is the thread that calls. A number that
+! no thread of the team has leaves the order to the threads.
+integer, private, save :: wf_first_thread = 0
+
 contains
 
 !------------------------------------------------------------------------------
@@ -1440,6 +1446,16 @@ end subroutine wavefront_fft2_plan
 ! (also see wavefront_fft2_plan). Call it serially, before any parallel loop that executes
 ! transforms of this size. Nothing is done when every thread already holds this size.
 !
+! The calling thread plans first and the others after it. FFTW allocates its planner and
+! the twiddle tables of a size in the thread that first plans, and the plans of all
+! threads read them there. Where the threads planned in the order in which they reached
+! the critical section, a worker thread was mostly the first. Its allocator then held
+! those tables between the thread's own two work buffers, and on a node of 128 cores its
+! transforms took 1.8 times as long as those of every other thread, so that each step of
+! the field solve waited for it. No thread was slower where the calling thread held them.
+! wavefront_fft2_set_first_thread names another thread to plan first, which serves to
+! measure this.
+!
 ! Input:
 !   nx, ny      -- integer: Transform size.
 !
@@ -1449,7 +1465,9 @@ end subroutine wavefront_fft2_plan
 
 subroutine wavefront_fft2_plan_threads (nx, ny, err_flag)
 
-integer nx, ny
+!$ use omp_lib, only: omp_get_thread_num
+
+integer nx, ny, it
 logical err_flag
 logical any_bad, cache_ok
 character(*), parameter :: r_name = 'wavefront_fft2_plan_threads'
@@ -1458,7 +1476,16 @@ character(*), parameter :: r_name = 'wavefront_fft2_plan_threads'
 
 any_bad = .false.
 
-!$OMP PARALLEL private(cache_ok) reduction(.or.: any_bad)
+if (wf_first_thread == 0) then
+  call wavefront_fft2_plan (nx, ny, cache_ok)
+  any_bad = .not. cache_ok
+endif
+
+!$OMP PARALLEL private(cache_ok, it) reduction(.or.: any_bad)
+it = 0
+!$ it = omp_get_thread_num()
+if (it == wf_first_thread .and. it /= 0) call wavefront_fft2_plan (nx, ny, cache_ok)
+!$OMP BARRIER
 call wavefront_fft2_plan (nx, ny, cache_ok)
 any_bad = any_bad .or. .not. cache_ok
 !$OMP END PARALLEL
@@ -1472,6 +1499,55 @@ endif
 err_flag = any_bad
 
 end subroutine wavefront_fft2_plan_threads
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine wavefront_fft2_set_first_thread (it)
+!
+! Routine to name the OpenMP thread that plans first in wavefront_fft2_plan_threads,
+! which is the thread whose allocator then holds FFTW's planner and twiddle tables. Call
+! it serially, before the first plan of the program is made. A later call does not move
+! tables that FFTW has allocated.
+!
+! Input:
+!   it    -- integer: The thread. 0, the default, is the thread that calls
+!              wavefront_fft2_plan_threads. A number that no thread of the team has
+!              leaves the order to the threads. A negative number is taken as 0.
+!-
+
+subroutine wavefront_fft2_set_first_thread (it)
+
+integer it
+
+!
+
+wf_first_thread = max(it, 0)
+
+end subroutine wavefront_fft2_set_first_thread
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Function wavefront_fft2_first_thread () result (it)
+!
+! Routine to return the thread that wavefront_fft2_set_first_thread named.
+!
+! Output:
+!   it    -- integer: The thread that plans first, 0 for the calling thread.
+!-
+
+function wavefront_fft2_first_thread () result (it)
+
+integer it
+
+!
+
+it = wf_first_thread
+
+end function wavefront_fft2_first_thread
 
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------

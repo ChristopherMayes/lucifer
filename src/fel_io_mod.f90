@@ -99,6 +99,38 @@ end function fel_fft_wisdom_path
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
 !+
+! Function fel_fft_first_thread () result (it)
+!
+! Routine to return the OpenMP thread that the environment variable
+! LUCIFER_FFT_FIRST_THREAD names to make its plans of the transverse transform first
+! (wavefront_fft2_set_first_thread). The variable serves to measure the run time of
+! the thread whose allocator holds the tables that FFTW shares among the plans of all
+! threads. A run sets it for no other purpose.
+!
+! Output:
+!   it    -- integer: The thread, 0 where the variable is not set or is not a
+!              number that is 0 or more. 0 is the main thread.
+!-
+
+function fel_fft_first_thread () result (it)
+
+integer it, stat, ios
+character(40) text
+
+!
+
+it = 0
+call get_environment_variable ('LUCIFER_FFT_FIRST_THREAD', text, status = stat)
+if (stat /= 0 .or. text == '') return
+read (text, *, iostat = ios) it
+if (ios /= 0 .or. it < 0) it = 0
+
+end function fel_fft_first_thread
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
 ! Subroutine fel_dump_beam (run, ele, prefix, err_flag, s_pos)
 !
 ! Routine to write the beam at the given filename prefix as openPMD (.beam.h5). This is
