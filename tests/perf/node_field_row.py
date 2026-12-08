@@ -47,7 +47,8 @@ it holds: the time that the loops waited for their slowest thread, how that time
 between the thread that took the tail slice of the window and the others, the threads
 that were slowest most often, and the time of each thread over the run. Where the file
 holds them it also prints the time of the threads that hold most of the wait against the
-median of the threads, in the deposit, in the transforms and in the other passes, between
+median of the threads, in the deposit, in the transforms, in the other passes of the solve
+and in the reductions that the thread takes for the stats record, between
 the steps at which the tables of the propagator were built again, the plan of the
 transform and the thread that planned first, and for each thread the addresses of its
 two transform buffers within a page of 4096 bytes, the second counted from the first, and
@@ -68,7 +69,7 @@ import sys
 TIMING = ("walk", "run", "particle_push", "field_solve", "stats_and_diag", "slippage", "seam_interlude",
           "field_drift", "particle_push_threads", "field_solve_threads", "field_solve_wait", "field_solve_deposit_threads",
           "field_solve_transform_threads", "stats_and_diag_threads", "stats_field_threads",
-          "stats_reduce_threads", "field_solve_regions", "stats_and_diag_regions")
+          "stats_reduce_threads", "field_solve_regions", "stats_and_diag_regions", "stats_planes_kept")
 PERF = ("task-clock:u", "cycles:u", "instructions:u", "cache-references:u", "cache-misses:u")
 RUSAGE = ("user_time", "system_time", "minor_faults", "major_faults", "max_resident")
 KEYS = ("set", "tag", "place", "threads", "memory", "schedule", "grid", "slices", "slice_schedule")
@@ -76,7 +77,7 @@ HEAD = """# The runs of tests/perf/node_field_table.sh, one row a run, written b
 # set and tag name the run, place is its placement k<k>m<m>s<s> (k cores on each last-level cache, m
 # of those caches on each NUMA node, s sockets), memory is first, interleave, local or remote, and
 # schedule is program or a value of OMP_SCHEDULE. grid and slices are the transverse grid and the slices of the window.
-# The columns from walk to stats_and_diag_regions are records of timing/ of the stats file, in seconds
+# The columns from walk to stats_planes_kept are records of timing/ of the stats file, in seconds
 # or as counts. The next five are the counters of perf stat in user mode, 0 where perf was not found.
 # The last five are of the whole process: its user and system time in seconds, its minor and major
 # page faults and its largest resident memory as the system counts it. The columns are separated by tabs.
@@ -450,16 +451,19 @@ def threads(path, place, core_places, tasks, pages=None):
     # The parts of the solve in the threads that hold the wait, between the steps at which the tables moved.
     part = [[[int(v) for v in r[2 + k * n:2 + (k + 1) * n]] for r in rows] for k in range(parts)] if parts >= 3 else []
     if part:
-        part.append([[a - b - c for a, b, c in zip(*three)] for three in zip(*part)])
+        # A file of an earlier program lacks the fourth part, the reductions for the stats record.
+        part = part[:4] + [[[0] * n for _ in rows]] * (4 - len(part[:4]))
+        part.append([[a - b - c - d for a, b, c, d in zip(*four)] for four in zip(*part)])
         edges = sorted({step_of[0]} | {step for step, _ in moved if step > step_of[0]}) + [step_of[-1] + 1]
-        print("thread\tsteps\tloops_ms\tover_median\tdeposit_ms\tover_median\ttransforms_ms\tover_median\tpasses_ms\tover_median")
+        print("thread\tsteps\tloops_ms\tover_median\tdeposit_ms\tover_median\ttransforms_ms\tover_median\tpasses_ms\tover_median"
+              "\trecord_ms\tover_median")
         for i in [t for t in top[:3] if held[t] > 0.02 * 1e-6 * wait]:
             for lo, hi in zip(edges, edges[1:]):
                 at = [k for k in range(steps) if lo <= step_of[k] < hi]
                 if not at:
                     continue
                 cells = []
-                for values in (part[0], part[1], part[2], part[3]):
+                for values in (part[0], part[1], part[2], part[4], part[3]):
                     mine = sum(values[k][i] for k in at) / len(at)
                     others = median([sum(values[k][j] for k in at) / len(at) for j in range(n) if j != i])
                     cells += [f"{1e-3 * mine:.2f}", f"{mine / others:.2f}" if others > 0 else ""]

@@ -2715,7 +2715,7 @@ powers of two only, so the stage count is exact.
 
 ```
 Types for the field set. Each field of the set carries its own slippage state and
-escape bank.
+escape bank, and the reductions of its planes that are kept for the stats record.
 
 The types have a module of their own so fel_track_mod and fel_device_mod can both take
 the set as an array of fel_field_struct. Passing a component section instead, such as
@@ -2748,6 +2748,22 @@ energy. It is reset and refilled each call.
 
 The caller drains it at once to file, so it holds one grid plane per rotation of the
 call: about 1 inside an undulator and about 10 over an interlude.
+```
+
+(api-fel-plane-stat-struct)=
+### `fel_plane_stat_struct`
+
+*Struct*
+
+```
+The reductions that the stats record takes of one plane of a field record, kept from
+the solve of the plane to the record of the same step.
+
+The thread that solved the plane takes them while the plane is in its cache
+(fel_field_stat_take), and fel_stats_record reads them where nothing has written the
+plane since (fel_field_stat_kept). They are the numbers that fel_stats_record computes
+from the plane, since both call fel_field_diag and wavefront_params_of_plane on the
+same plane with the same arguments.
 ```
 
 (api-fel-field-struct)=
@@ -8007,11 +8023,19 @@ summed over the threads in the same way (fel_timer_add_part): the deposit and th
 transforms of the field solve, and the stats record's passes over the field planes
 and its reductions of the field. Each adds two clock calls per slice or per transform.
 
+One loop serves two phases. Where a stats record follows a step, the threads of the
+field solve also take the reductions of the stats record over the plane they have just
+solved (fel_field_stat_take). The seconds of those reductions are summed over the
+threads as above, and their mean over the threads is taken from the phase of the field
+solve and given to the phase of the stats record (fel_timer_move). The time that the
+loop waited for its slowest thread stays with the field solve.
+
 A loop over slices lasts as long as its slowest thread. For the field solve the
 seconds of each thread are kept apart for the length of a step
 (fel_timer_step_threads). The seconds of the slowest thread less the mean of the
 threads, summed over the steps, are the time that the loop waited, and the stats file
-records it. Where the environment variable LUCIFER_THREAD_TIMES names a file, that
+records it. The seconds of a thread are those of everything it did in the loop, the
+reductions for the stats record included. Where the environment variable LUCIFER_THREAD_TIMES names a file, that
 file receives the seconds of each thread for every step, which is the record from
 which a thread that is late at every step is told from threads that are late in turn.
 
@@ -8123,8 +8147,9 @@ fel_timer_wait_seconds returns.
 Where the environment variable LUCIFER_THREAD_TIMES names a file, the routine opens it
 at its first call and writes one line for each step: the count of the step, it_tail,
 then the microseconds of each thread in the loops, then those of each thread in the
-deposit, then those of each thread in the transforms, separated by tabs. Lines that
-begin with # state the columns. A file that cannot be opened is passed over without a
+deposit, then those of each thread in the transforms, then those of each thread in the
+reductions for the stats record, separated by tabs. Lines that begin with # state the
+columns. A file that cannot be opened is passed over without a
 message, since the file serves a measurement and no result depends on it.
 
 Note: Call this outside the parallel loop.
@@ -8132,9 +8157,9 @@ Note: Call this outside the parallel loop.
 
 ```
 Input:
-  secs(3,0:) -- real(rp): The seconds of each thread in this step, by thread number:
-                  (1,:) in the loops, (2,:) of them in the deposit and (3,:) in the
-                  transforms.
+  secs(:,0:) -- real(rp): The seconds of each thread in this step, by thread number:
+                  (1,:) in the loops, (2,:) of them in the deposit, (3,:) in the
+                  transforms and (4,:) in the reductions for the stats record.
   it_tail    -- integer: The thread that took slice 1, the tail of the window, whose
                   plane of the field record is the one that the slippage last zeroed.
                   -1 if none.
@@ -8208,6 +8233,26 @@ steps, as fel_timer_step_threads accumulated them.
 ```
 Output:
   secs   -- real(rp): The seconds of the wait, 0 where no step was handed in.
+```
+
+(api-fel-timer-move)=
+### `fel_timer_move`
+
+*Subroutine* `(iphase_from, iphase_to, secs)`
+
+```
+Routine to take seconds from the total of one phase and give them to another.
+
+It serves a loop whose threads do the work of two phases: the loop is timed whole in
+the first, and the mean over the threads of what they did for the second is moved to
+it. The counts of the regions stay as they are.
+```
+
+```
+Input:
+  iphase_from -- integer: The phase the seconds were timed in, a fel_t_...$ index.
+  iphase_to   -- integer: The phase they belong to.
+  secs        -- real(rp): The seconds to move.
 ```
 
 (api-fel-timer-add-part)=
@@ -8919,7 +8964,7 @@ Output:
 (api-fel-apply-slippage)=
 ### `fel_apply_slippage`
 
-*Subroutine* `(slip, wf, slippage, bank, harm, err_flag)`
+*Subroutine* `(slip, wf, slippage, bank, harm, err_flag, stat)`
 
 ```
 Routine to account the slippage of one step and rotate the field record when it
@@ -8950,10 +8995,13 @@ Input:
   slippage    -- real(rp): Slippage of this step [radiation wavelengths].
   bank        -- fel_bank_struct, optional: Receives the transmitted planes when present.
   harm        -- integer, optional: Harmonic number of this field. Default is 1.
+  stat(:)     -- fel_plane_stat_struct, optional: The reductions kept of each plane of
+                   the record (fel_field_stat_take).
 
 Output:
   slip, wf    -- Updated state and rotated record.
   err_flag    -- logical, optional: Set True on the refusal above. False otherwise.
+  stat(:)     -- fel_plane_stat_struct, optional: Those of a zeroed plane dropped.
 ```
 
 (api-fel-device-apply-slippage)=
@@ -9961,6 +10009,91 @@ Input:
 Output:
   power             -- real(rp): Radiation power of the record [W].
   on_axis_intensity -- real(rp): Genesis's on-axis intensity diagnostic.
+```
+
+(api-fel-field-stat-arm)=
+### `fel_field_stat_arm`
+
+*Subroutine* `(fld, with_angles, theta_cut)`
+
+```
+Routine to ask that in the step that follows the thread that solves a plane of a field
+record also take the reductions of the plane that the stats record reads
+(fel_field_stat_take).
+
+The walk calls this before a step of the slice propagator that a stats record follows,
+and sets fld%stat_on False once the record is past. Nothing is asked where a plane of
+the record spans several slices of the beam, since a slice then reads two planes
+(fel_field_sample).
+
+Nothing is asked of a run on one thread either. What the order saves is the second
+fetch of a plane from a memory that several threads read at once. One thread is not
+held by that, and its record then takes the passes plane after plane with nothing
+between them.
+```
+
+```
+Input:
+  fld         -- fel_field_struct: A member of the field set.
+  with_angles -- logical: with_angles of the record that follows the step.
+  theta_cut   -- real(rp): theta_cut of that record [rad].
+
+Output:
+  fld         -- fel_field_struct: stat_on, stat_angles and stat_theta_cut set,
+                   stat_token advanced, and stat(:) sized to the planes of the record.
+```
+
+(api-fel-field-stat-take)=
+### `fel_field_stat_take`
+
+*Subroutine* `(fld, ifld, dz_slice)`
+
+```
+Routine to take the reductions of one plane of a field record that the stats record
+reads, and keep them in fld%stat(ifld): fel_field_diag's power and on-axis intensity,
+and wavefront_params_of_plane of the plane of Ex and, where Ey is live, of Ey.
+
+The calls and their arguments are those of fel_stats_record, so the numbers kept are
+the numbers it computes from the same plane.
+
+Note: Threads may call this at once for different planes. fel_field_stat_arm comes
+first, outside the parallel loop.
+```
+
+```
+Input:
+  fld      -- fel_field_struct: A member of the field set, armed by fel_field_stat_arm.
+  ifld     -- integer: Index of the plane in the record.
+  dz_slice -- real(rp): Slice spacing of the beam [m].
+
+Output:
+  fld      -- fel_field_struct: stat(ifld) filled and marked with stat_token.
+```
+
+(api-fel-field-stat-kept)=
+### `fel_field_stat_kept`
+
+*Function* `(fld, ifld, with_angles, theta_cut) result (kept)`
+
+```
+Routine to tell whether fld%stat(ifld) holds the reductions of plane ifld as the plane
+is now, taken for a record with these arguments.
+
+They are held where fel_field_stat_take took them in the step that the record follows
+and the slippage has not zeroed the plane since (fel_apply_slippage). Between the solve
+of a step and its record nothing else writes a plane of the record on the path that
+the walk arms.
+```
+
+```
+Input:
+  fld         -- fel_field_struct: A member of the field set.
+  ifld        -- integer: Index of the plane in the record.
+  with_angles -- logical: with_angles of the record.
+  theta_cut   -- real(rp): theta_cut of the record [rad].
+
+Output:
+  kept        -- logical: True where fld%stat(ifld) may stand for the plane.
 ```
 
 (api-fel-field-diag-plane)=

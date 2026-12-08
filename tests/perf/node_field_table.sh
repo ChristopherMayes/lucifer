@@ -76,12 +76,14 @@
 # Each run appends one row to the table of --out: the wall time of the walk and of its
 # phases, the time of the loops over slices summed over the threads, the parts of that
 # time (the deposit and the transforms of the field solve, the passes of the stats record
-# over the field planes), all from timing/ of the stats file. The row also holds the user
+# over the field planes and the planes whose passes the solving thread took), all from
+# timing/ of the stats file. The row also holds the user
 # and system time of the process, its page faults and its largest resident memory, and
 # where perf counts for this user the cycles, instructions and cache misses of the run in
 # user mode (perf stat). Every run also leaves five files for the threads: the time of
-# each thread in the loops of the field solve for every step, in the deposit and in the
-# transforms, the addresses of the arrays of the solve and of the working buffer of a
+# each thread in the loops of the field solve for every step, in the deposit, in the
+# transforms and in the reductions for the stats record, the addresses of the arrays of
+# the solve and of the working buffer of a
 # transform, and the plan of the transform, which lucifer writes under
 # LUCIFER_THREAD_TIMES, with what node_field_row.py --thread-times reads from it; what /proc
 # states for each thread of the program every five seconds, its processor, its user and
@@ -120,7 +122,7 @@ while [[ $# -gt 0 ]]; do
     --track-end)    TRACK_END="$2";    shift 2 ;;
     --gauss-scale)  GAUSS_SCALE="$2";  shift 2 ;;
     --test-threads) TEST_THREADS="$2"; shift 2 ;;
-    -h|--help)      sed -n '2,102p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    -h|--help)      sed -n '2,104p' "${BASH_SOURCE[0]}"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done

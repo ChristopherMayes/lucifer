@@ -87,7 +87,7 @@ real(rp) prog_power, prog_energy, prog_bunch
 logical prog_header_done
 logical write_diag, keep_escaped_field, migrate, migrate_check, any_unavg, two_pol, err
 logical spectral                 ! The spectral propagator.
-real(rp) slip_step
+real(rp) slip_step, z_last_try
 character(400) out_root
 character(16) interlude_model
 type (ele_struct), target :: slice_ele          ! One interlude piece, element_slice_iterator's.
@@ -345,6 +345,20 @@ do ie = run%i_start, run%i_end
       slip_step = und%dz * und_slip_step
       if (istep == und%nstep) slip_step = slip_step + ele_slip(ie)
 
+      ! Where a stats record follows this step of the slice propagator, on more than one
+      ! thread, the thread that solves a plane of the fundamental also takes the reductions
+      ! of the plane that the record reads, while the plane is in its cache
+      ! (fel_field_stat_arm). The test is
+      ! fel_comb_take's below, on the position that the step reaches. A plane that the
+      ! slippage zeroes after the solve is left to the record. The FP32 check and the
+      ! device keep the record's own passes.
+
+      if (.not. spectral .and. fel_mode(ie) /= unaveraged$ .and. .not. run%dev%on .and. .not. run%fp32%on) then
+        z_last_try = run%z_last_rec
+        if (fel_comb_take(comb, z_now + und%dz, z_last_try, istep == und%nstep)) &
+              call fel_field_stat_arm (ffield(1), istep == und%nstep, stats%split_angle)
+      endif
+
       if (fel_mode(ie) == unaveraged$) then
         call fel_tic (fel_t_unavg$)
         call fel_unavg_step (und, run%ustate, fbeam, run%ffield(1:1), und%dz, istep == 1, &
@@ -442,6 +456,7 @@ do ie = run%i_start, run%i_end
         if (fel_mode(ie) == unaveraged$) call write_ledger_row ()
         call write_diag_rows()
       endif
+      ffield(1)%stat_on = .false.
       if (istep /= und%nstep) call progress_line (.false., istep, und%nstep)
     enddo
     call fel_device_element_end (run%dev, fbeam, ffield)   ! The residency boundary: z re-forms in FP64.
@@ -1364,7 +1379,7 @@ call fel_tic (fel_t_slippage$)
 if (keep_escaped_field) then
   do ihh = 1, n_harm
     call fel_apply_slippage (ffield(ihh)%slip, ffield(ihh)%wf, slippage, ffield(ihh)%bank, &
-                             ffield(ihh)%harm, err_b)
+                             ffield(ihh)%harm, err_b, ffield(ihh)%stat)
     if (err_b) then
       err_flag = .true.;  return
     endif
@@ -1375,7 +1390,8 @@ if (keep_escaped_field) then
   enddo
 else
   do ihh = 1, n_harm
-    call fel_apply_slippage (ffield(ihh)%slip, ffield(ihh)%wf, slippage, harm = ffield(ihh)%harm)
+    call fel_apply_slippage (ffield(ihh)%slip, ffield(ihh)%wf, slippage, harm = ffield(ihh)%harm, &
+                             stat = ffield(ihh)%stat)
   enddo
 endif
 call fel_toc (fel_t_slippage$)

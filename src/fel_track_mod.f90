@@ -173,8 +173,8 @@ type fel_coherent_struct
   logical :: ok = .false.                ! Enough charge and spread to fit.
 end type
 
-! The field set's types (fel_slip_struct, fel_bank_struct, fel_field_struct) live in
-! fel_field_mod. This module uses and re-exports them. The device seam takes the set
+! The field set's types (fel_slip_struct, fel_bank_struct, fel_plane_stat_struct,
+! fel_field_struct) live in fel_field_mod. This module uses and re-exports them. The device seam takes the set
 ! whole, so it needs to see the types.
 
 
@@ -602,7 +602,7 @@ end subroutine fel_field_slice_plane
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
 !+
-! Subroutine fel_apply_slippage (slip, wf, slippage, bank, harm, err_flag)
+! Subroutine fel_apply_slippage (slip, wf, slippage, bank, harm, err_flag, stat)
 !
 ! Routine to account the slippage of one step and rotate the field record when it
 ! crosses a slice boundary.
@@ -630,17 +630,21 @@ end subroutine fel_field_slice_plane
 !   slippage    -- real(rp): Slippage of this step [radiation wavelengths].
 !   bank        -- fel_bank_struct, optional: Receives the transmitted planes when present.
 !   harm        -- integer, optional: Harmonic number of this field. Default is 1.
+!   stat(:)     -- fel_plane_stat_struct, optional: The reductions kept of each plane of
+!                    the record (fel_field_stat_take).
 !
 ! Output:
 !   slip, wf    -- Updated state and rotated record.
 !   err_flag    -- logical, optional: Set True on the refusal above. False otherwise.
+!   stat(:)     -- fel_plane_stat_struct, optional: Those of a zeroed plane dropped.
 !-
 
-subroutine fel_apply_slippage (slip, wf, slippage, bank, harm, err_flag)
+subroutine fel_apply_slippage (slip, wf, slippage, bank, harm, err_flag, stat)
 
 type (fel_slip_struct) slip
 type (wavefront_struct) wf
 type (fel_bank_struct), optional :: bank
+type (fel_plane_stat_struct), optional :: stat(:)
 integer, optional :: harm
 logical, optional :: err_flag
 real(rp) slippage, t_slice
@@ -727,6 +731,7 @@ do while (abs(slip%accuslip) > slip%sample * 0.8_rp)
 
   wf%Ex(:, :, last+1) = 0
   if (allocated(wf%Ey)) wf%Ey(:, :, last+1) = 0
+  if (present(stat)) stat(last+1)%token = 0
 
   ! The transmitted slice becomes the start of the record.
 
@@ -1022,7 +1027,7 @@ type (fel_device_struct), optional :: dev
 logical err_flag
 
 type (fel_device_par_struct) dpar
-real(rp) ks, phi0_new, phi0_old, kappa, b2_tot, g2_tot, t_0, t_thr, t_sub(2), dt, t_p(2)
+real(rp) ks, phi0_new, phi0_old, kappa, b2_tot, g2_tot, t_0, t_thr, t_sub(2), dt, t_p(2), t_stat
 real(rp) fp_rtmp, fp_gridmax, fp_scl
 real(rp), allocatable :: dev_s0(:,:,:), t_by(:,:)
 type (fel_coherent_struct), allocatable :: coh(:)
@@ -1317,9 +1322,18 @@ endif
 ! the same beam state. t_sub takes the seconds of the deposit and of the transforms
 ! from fel_field_step, summed over the threads.
 !
+! Where the stats record follows this step (fel_field_stat_arm), the thread that has
+! solved a plane of the fundamental takes the reductions of the plane that the record
+! reads (fel_field_stat_take). The plane is then in the cache of that thread. By the time
+! of the record the other planes of the thread have passed through that cache, and the
+! record would read the plane from memory again. t_stat takes the seconds of these
+! reductions. They are counted to the stats record: its threads, its passes over the
+! planes, and of the time of this loop their mean over the threads (fel_timer_move).
+!
 ! t_by takes the seconds of each thread apart, for fel_timer_step_threads: in the loop,
-! in the deposit and in the transforms. Its first index spaces the threads by 64 bytes,
-! so that no two of them write one cache line.
+! in the deposit, in the transforms and in the reductions for the stats record. Its
+! first index spaces the threads by 64 bytes, so that no two of them write one cache
+! line.
 ! it_tail is the thread that takes slice 1, whose plane the slippage last zeroed. One
 ! thread alone meets that slice in a loop.
 
@@ -1332,13 +1346,14 @@ it_tail = -1
 call fel_tic (fel_t_solve$)
 t_thr = 0
 t_sub = 0
+t_stat = 0
 do io = 1, size(ff)
   if (und%spectral) exit     ! The walk deposits and propagates (fel_spectral_step).
   nslice_f = size(ff(io)%wf%Ex, 3)
   any_err = .false.
   if (und%source_model == fel_source_coherent$) then
-    !$OMP parallel do private(is, err, t_0, dt, it, t_p) reduction(.or.: any_err) reduction(+: t_thr, t_sub) &
-    !$OMP          schedule(runtime)
+    !$OMP parallel do private(is, err, t_0, dt, it, t_p) reduction(.or.: any_err) &
+    !$OMP          reduction(+: t_thr, t_sub, t_stat) schedule(runtime)
     do js = 1, n_slice
       is = fel_loop_slice(ff(1)%slip, js, n_slice)
       it = 0
@@ -1355,11 +1370,19 @@ do io = 1, size(ff)
       t_by(1, it) = t_by(1, it) + dt
       t_by(2:3, it) = t_by(2:3, it) + t_p
       if (is == 1) it_tail = it
+      if (io == 1 .and. ff(1)%stat_on) then
+        t_0 = fel_timer_run_seconds()
+        call fel_field_stat_take (ff(1), fel_field_index(ff(1)%slip, is, nslice_f), beam%slice_spacing)
+        dt = fel_timer_run_seconds() - t_0
+        t_stat = t_stat + dt
+        t_by(1, it) = t_by(1, it) + dt
+        t_by(4, it) = t_by(4, it) + dt
+      endif
     enddo
     !$OMP end parallel do
   else
-    !$OMP parallel do private(is, err, t_0, dt, it, t_p) reduction(.or.: any_err) reduction(+: t_thr, t_sub) &
-    !$OMP          schedule(runtime)
+    !$OMP parallel do private(is, err, t_0, dt, it, t_p) reduction(.or.: any_err) &
+    !$OMP          reduction(+: t_thr, t_sub, t_stat) schedule(runtime)
     do js = 1, n_slice
       is = fel_loop_slice(ff(1)%slip, js, n_slice)
       it = 0
@@ -1376,6 +1399,14 @@ do io = 1, size(ff)
       t_by(1, it) = t_by(1, it) + dt
       t_by(2:3, it) = t_by(2:3, it) + t_p
       if (is == 1) it_tail = it
+      if (io == 1 .and. ff(1)%stat_on) then
+        t_0 = fel_timer_run_seconds()
+        call fel_field_stat_take (ff(1), fel_field_index(ff(1)%slip, is, nslice_f), beam%slice_spacing)
+        dt = fel_timer_run_seconds() - t_0
+        t_stat = t_stat + dt
+        t_by(1, it) = t_by(1, it) + dt
+        t_by(4, it) = t_by(4, it) + dt
+      endif
     enddo
     !$OMP end parallel do
   endif
@@ -1383,12 +1414,17 @@ do io = 1, size(ff)
 enddo
 call fel_timer_add_threads (fel_t_solve$, t_thr)
 if (.not. und%spectral) then
-  call fel_timer_step_threads (t_by(1:3,:), it_tail)
+  call fel_timer_step_threads (t_by(1:4,:), it_tail)
   if (fel_timer_thread_file_steps() > 0) call note_addresses ()
 endif
 call fel_timer_add_part (fel_tp_deposit$, t_sub(1))
 call fel_timer_add_part (fel_tp_transform$, t_sub(2))
 call fel_toc (fel_t_solve$)
+if (t_stat > 0) then
+  call fel_timer_add_threads (fel_t_stats$, t_stat)
+  call fel_timer_add_part (fel_tp_stats_field$, t_stat)
+  call fel_timer_move (fel_t_solve$, fel_t_stats$, t_stat / n_thr)
+endif
 
 ! The FP32 field twin, serial after the production solve (fel_fp32_mod). It makes one
 ! FP32 image of each slice's deposit-transform-propagate step against the FP64 record
@@ -3940,6 +3976,153 @@ if (allocated(wf%Ey)) then
 endif
 
 end subroutine fel_field_diag
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine fel_field_stat_arm (fld, with_angles, theta_cut)
+!
+! Routine to ask that in the step that follows the thread that solves a plane of a field
+! record also take the reductions of the plane that the stats record reads
+! (fel_field_stat_take).
+!
+! The walk calls this before a step of the slice propagator that a stats record follows,
+! and sets fld%stat_on False once the record is past. Nothing is asked where a plane of
+! the record spans several slices of the beam, since a slice then reads two planes
+! (fel_field_sample).
+!
+! Nothing is asked of a run on one thread either. What the order saves is the second
+! fetch of a plane from a memory that several threads read at once. One thread is not
+! held by that, and its record then takes the passes plane after plane with nothing
+! between them.
+!
+! Input:
+!   fld         -- fel_field_struct: A member of the field set.
+!   with_angles -- logical: with_angles of the record that follows the step.
+!   theta_cut   -- real(rp): theta_cut of that record [rad].
+!
+! Output:
+!   fld         -- fel_field_struct: stat_on, stat_angles and stat_theta_cut set,
+!                    stat_token advanced, and stat(:) sized to the planes of the record.
+!-
+
+subroutine fel_field_stat_arm (fld, with_angles, theta_cut)
+
+type (fel_field_struct) fld
+real(rp) theta_cut
+integer n_thr
+logical with_angles
+
+!
+
+fld%stat_on = .false.
+if (fld%n_per /= 1) return
+n_thr = 1
+!$ n_thr = omp_get_max_threads()
+if (n_thr == 1) return
+if (allocated(fld%stat)) then
+  if (size(fld%stat) /= size(fld%wf%Ex, 3)) deallocate (fld%stat)
+endif
+if (.not. allocated(fld%stat)) allocate (fld%stat(size(fld%wf%Ex, 3)))
+fld%stat_token = fld%stat_token + 1
+fld%stat_angles = with_angles
+fld%stat_theta_cut = theta_cut
+fld%stat_on = .true.
+
+end subroutine fel_field_stat_arm
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine fel_field_stat_take (fld, ifld, dz_slice)
+!
+! Routine to take the reductions of one plane of a field record that the stats record
+! reads, and keep them in fld%stat(ifld): fel_field_diag's power and on-axis intensity,
+! and wavefront_params_of_plane of the plane of Ex and, where Ey is live, of Ey.
+!
+! The calls and their arguments are those of fel_stats_record, so the numbers kept are
+! the numbers it computes from the same plane.
+!
+! Note: Threads may call this at once for different planes. fel_field_stat_arm comes
+! first, outside the parallel loop.
+!
+! Input:
+!   fld      -- fel_field_struct: A member of the field set, armed by fel_field_stat_arm.
+!   ifld     -- integer: Index of the plane in the record.
+!   dz_slice -- real(rp): Slice spacing of the beam [m].
+!
+! Output:
+!   fld      -- fel_field_struct: stat(ifld) filled and marked with stat_token.
+!-
+
+subroutine fel_field_stat_take (fld, ifld, dz_slice)
+
+type (fel_field_struct), target :: fld
+type (fel_plane_stat_struct), pointer :: st
+real(rp) dz_slice
+integer ifld
+
+!
+
+st => fld%stat(ifld)
+call fel_field_diag (fld%wf, ifld, st%power, st%on_axis)
+call wavefront_params_of_plane (fld%wf%Ex(:,:,ifld), fld%wf%dx, &
+                                fld%wf%wavelength, dz_slice, st%pms, fld%stat_angles, st%err, &
+                                theta_cut = fld%stat_theta_cut, power_inside = st%p_in)
+if (allocated(fld%wf%Ey)) then
+  call wavefront_params_of_plane (fld%wf%Ey(:,:,ifld), fld%wf%dx, &
+                                  fld%wf%wavelength, dz_slice, st%pms_y, fld%stat_angles, st%err_y, &
+                                  theta_cut = fld%stat_theta_cut, power_inside = st%p_in_y)
+endif
+st%token = fld%stat_token
+
+end subroutine fel_field_stat_take
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Function fel_field_stat_kept (fld, ifld, with_angles, theta_cut) result (kept)
+!
+! Routine to tell whether fld%stat(ifld) holds the reductions of plane ifld as the plane
+! is now, taken for a record with these arguments.
+!
+! They are held where fel_field_stat_take took them in the step that the record follows
+! and the slippage has not zeroed the plane since (fel_apply_slippage). Between the solve
+! of a step and its record nothing else writes a plane of the record on the path that
+! the walk arms.
+!
+! Input:
+!   fld         -- fel_field_struct: A member of the field set.
+!   ifld        -- integer: Index of the plane in the record.
+!   with_angles -- logical: with_angles of the record.
+!   theta_cut   -- real(rp): theta_cut of the record [rad].
+!
+! Output:
+!   kept        -- logical: True where fld%stat(ifld) may stand for the plane.
+!-
+
+function fel_field_stat_kept (fld, ifld, with_angles, theta_cut) result (kept)
+
+type (fel_field_struct) fld
+real(rp) theta_cut
+integer ifld
+logical with_angles, kept
+
+!
+
+kept = .false.
+if (.not. fld%stat_on .or. .not. allocated(fld%stat)) return
+if (fld%n_per /= 1) return
+if (ifld < 1 .or. ifld > size(fld%stat)) return
+if (fld%stat(ifld)%token /= fld%stat_token) return
+if (fld%stat_angles .neqv. with_angles) return
+if (fld%stat_theta_cut /= theta_cut) return
+kept = .true.
+
+end function fel_field_stat_kept
 
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
