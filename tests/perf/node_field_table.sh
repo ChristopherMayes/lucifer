@@ -59,6 +59,14 @@
 #            data cache by their source, which are the events 0x43 of the AMD processors
 #            of family 19h with the masks 0x02 (the third-level cache or another core
 #            on it), 0x14 (the caches of other third-level caches) and 0x48 (memory).
+#   record   For the thread that takes the reductions of a field plane for the stats
+#            record, and in no default run. The window to --track-end on each grid of
+#            --grids with two, four and eight threads on every last-level cache, each
+#            with the stats record taking the reductions itself and with the thread
+#            that has solved the plane taking them (LUCIFER_STATS_PLANE_BYTES at 0 and
+#            at 1 GB), --rounds times, the order of the two exchanged from one round
+#            to the next. A program that does not read the variable makes the same run
+#            twice in a round, which gives the spread of its runs.
 #   gauss    The Gaussian bunch and the uniform current of tests/perf/thread_balance/ at
 #            --gauss-scale on every core, under the schedule that the program chooses and
 #            under OMP_SCHEDULE=static, with the memory as first touched and interleaved.
@@ -98,7 +106,8 @@
 #   ./node_field_table.sh [--exe <path>] [--python <path>] [--work-dir <path>] [--out <file>]
 #                         [--sets "grids places memory probe profile gauss full"]
 #                         [--grids "128 256 512"] [--grid 256] [--slices 1024]
-#                         [--track-end "UND##3"] [--gauss-scale 4] [--test-threads N]
+#                         [--track-end "UND##3"] [--gauss-scale 4] [--rounds 2]
+#                         [--test-threads N]
 #
 # The plans of the transverse transform are measured first (lucifer --fft-wisdom) for the
 # grids that the wisdom file of the computer lacks. The work directory is kept.
@@ -108,7 +117,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=../../util/locations.sh
 source "$SCRIPT_DIR/../../util/locations.sh"
 EXE=""; PYTHON=""; WORK_DIR=""; OUT=""; SETS="grids places memory probe profile gauss full"
-GRIDS="128 256 512"; GRID=256; SLICES=1024; TRACK_END="UND##3"; GAUSS_SCALE=4; TEST_THREADS=""
+GRIDS="128 256 512"; GRID=256; SLICES=1024; TRACK_END="UND##3"; GAUSS_SCALE=4; ROUNDS=2; TEST_THREADS=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --exe)          EXE="$2";          shift 2 ;;
@@ -121,8 +130,9 @@ while [[ $# -gt 0 ]]; do
     --slices)       SLICES="$2";       shift 2 ;;
     --track-end)    TRACK_END="$2";    shift 2 ;;
     --gauss-scale)  GAUSS_SCALE="$2";  shift 2 ;;
+    --rounds)       ROUNDS="$2";       shift 2 ;;
     --test-threads) TEST_THREADS="$2"; shift 2 ;;
-    -h|--help)      sed -n '2,104p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    -h|--help)      sed -n '2,113p' "${BASH_SOURCE[0]}"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -201,7 +211,9 @@ echo "work directory: $WORK_DIR    table: $OUT    sets: $SETS"
 # or more apart), nobalance (bound to all nodes, which is first with the pages left out
 # of the automatic NUMA balancing) or nohuge (first, with no transparent huge pages). The
 # schedule is program, or a value of OMP_SCHEDULE. Where FIRST_THREAD is set, that thread
-# plans the transverse transform first (LUCIFER_FFT_FIRST_THREAD).
+# plans the transverse transform first (LUCIFER_FFT_FIRST_THREAD). Where STATS_BYTES is
+# set, it is the largest plane whose reductions for the stats record the solving thread
+# takes (LUCIFER_STATS_PLANE_BYTES).
 run_one () {
   local set="$1" tag="$2" input="$3" place="$4" memory="$5" schedule="$6"; shift 6
   local spec threads places nodes policy="$memory" cmd=() pre=() sample=()
@@ -214,6 +226,7 @@ run_one () {
   [[ -n "$places" ]] && cmd+=("OMP_PLACES=$places" "OMP_PROC_BIND=close")
   [[ "$schedule" != program ]] && cmd+=("OMP_SCHEDULE=$schedule")
   [[ -n "${FIRST_THREAD:-}" ]] && cmd+=("LUCIFER_FFT_FIRST_THREAD=$FIRST_THREAD")
+  [[ -n "${STATS_BYTES:-}" ]] && cmd+=("LUCIFER_STATS_PLANE_BYTES=$STATS_BYTES")
   if [[ "$memory" == malloc ]]; then
     # glibc reads these three at the start of the process. 32 MB is the largest threshold it accepts.
     cmd+=("MALLOC_MMAP_THRESHOLD_=33554432" "MALLOC_TRIM_THRESHOLD_=4294967296" "MALLOC_TOP_PAD_=67108864")
@@ -352,6 +365,19 @@ for set in $SETS; do
       FIRST_THREAD=37 profile_threads "owner_profile_${GRID}_k4m2s2_t37" k4m2s2 "$(profile_events)"
       FIRST_THREAD=37 profile_threads "owner_fills_${GRID}_k4m2s2_t37" k4m2s2 "$(fill_events)"
       profile_threads "owner_fills_${GRID}_k4m2s2_main" k4m2s2 "$(fill_events)" ;;
+    record)
+      for ((round = 1; round <= ROUNDS; round++)); do
+        orders="record solve"; (( round % 2 == 0 )) && orders="solve record"
+        for grid in $GRIDS; do
+          for place in k2m2s2 k4m2s2 k8m2s2; do
+            for order in $orders; do
+              bytes=0; [[ "$order" == solve ]] && bytes=1000000000
+              STATS_BYTES="$bytes" window record "record_${grid}_${place}_${order}_${round}" "$grid" "$place" first \
+                  run.track_end="$TRACK_END"
+            done
+          done
+        done
+      done ;;
     places)
       for place in k8m1s2 k8m2s1 k2m2s2 k4m1s2 k4m2s1 k8m1s1; do
         window places "places_${GRID}_${place}" "$GRID" "$place" first run.track_end="$TRACK_END"
