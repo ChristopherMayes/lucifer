@@ -32,6 +32,10 @@
 #            of the set gauss under the schedule that the program chooses, each at 16,
 #            32, 64 and 128 threads. The script is run once for each build, with --exe
 #            and a work directory of its own.
+#   wait     For the time that the loops of the field solve wait for their slowest thread,
+#            and in no default run: the window on the whole line at --grid and to
+#            --track-end at 512 points, at 32, 64 and 128 threads, and a sampling profile
+#            by thread at 64 threads (perf record, perf report --sort tid).
 #   gauss    The Gaussian bunch and the uniform current of tests/perf/thread_balance/ at
 #            --gauss-scale on every core, under the schedule that the program chooses and
 #            under OMP_SCHEDULE=static, with the memory as first touched and interleaved.
@@ -52,9 +56,15 @@
 # over the field planes), all from timing/ of the stats file. The row also holds the user
 # and system time of the process, its page faults and its largest resident memory, and
 # where perf counts for this user the cycles, instructions and cache misses of the run in
-# user mode (perf stat). The files of a run other than its log are removed after its row
-# is written. A run that fails is named at the end and the others are still made. The
-# script ends by packing the table, the logs and the notes into node-field.tar.gz.
+# user mode (perf stat). Every run also leaves three files for the threads: the time of
+# each thread in the loops of the field solve for every step, which lucifer writes under
+# LUCIFER_THREAD_TIMES, with what node_field_row.py --thread-times reads from it; what /proc
+# states for each thread of the program every five seconds, its processor, its user and
+# system time, its faults and its counts of the automatic NUMA balancing; and the change
+# of the counters of /proc/vmstat for that balancing over the run. The files that a run
+# writes as its result are removed after its row is written. A run that fails is named
+# at the end and the others are still made. The script ends by packing the table, the
+# logs and the notes into node-field.tar.gz.
 #
 # Usage:
 #   ./node_field_table.sh [--exe <path>] [--python <path>] [--work-dir <path>] [--out <file>]
@@ -84,7 +94,7 @@ while [[ $# -gt 0 ]]; do
     --track-end)    TRACK_END="$2";    shift 2 ;;
     --gauss-scale)  GAUSS_SCALE="$2";  shift 2 ;;
     --test-threads) TEST_THREADS="$2"; shift 2 ;;
-    -h|--help)      sed -n '2,66p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    -h|--help)      sed -n '2,76p' "${BASH_SOURCE[0]}"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -167,7 +177,7 @@ run_one () {
   spec="$("$PYTHON" "$TOPOLOGY" --place "$place" --memory "$policy" ${TEST_THREADS:+--test-threads "$TEST_THREADS"})" \
     || { echo "  $tag FAILED: no placement $place on this computer"; FAILED="$FAILED $tag"; return 0; }
   threads="$(sed -n 1p <<< "$spec")"; places="$(sed -n 2p <<< "$spec")"; nodes="$(sed -n 3p <<< "$spec")"
-  cmd=(env "OMP_NUM_THREADS=$threads")
+  cmd=(env "OMP_NUM_THREADS=$threads" "LUCIFER_THREAD_TIMES=$tag.threads.tsv")
   [[ -n "$places" ]] && cmd+=("OMP_PLACES=$places" "OMP_PROC_BIND=close")
   [[ "$schedule" != program ]] && cmd+=("OMP_SCHEDULE=$schedule")
   if [[ "$memory" == malloc ]]; then
@@ -178,12 +188,16 @@ run_one () {
     if [[ "$memory" == interleave ]]; then pre=("$NUMACTL" "--interleave=all"); else pre=("$NUMACTL" "--membind=$nodes"); fi
   fi
   [[ -n "$PERF" ]] && pre+=("$PERF" stat -x , -o "$tag.perf" -e task-clock:u,cycles:u,instructions:u,cache-references:u,cache-misses:u --)
-  if ! "${cmd[@]}" "$PYTHON" "$ROW" --rusage "$tag.rusage" -- ${pre[@]+"${pre[@]}"} "$EXE" "$input" run.out_root="$tag" "$@" \
-        > "$tag.log" 2>&1; then
+  if ! "${cmd[@]}" "$PYTHON" "$ROW" --rusage "$tag.rusage" --tasks "$tag.tasks.tsv" --vmstat "$tag.vmstat.txt" -- \
+        ${pre[@]+"${pre[@]}"} "$EXE" "$input" run.out_root="$tag" "$@" > "$tag.log" 2>&1; then
     echo "  $tag FAILED, see $WORK_DIR/$tag.log"; FAILED="$FAILED $tag"; return 0
   fi
   "$PYTHON" "$ROW" --out "$OUT" --set "$set" --tag "$tag" --place "$place" --threads "$threads" --memory "$memory" \
       --schedule "$schedule" || FAILED="$FAILED $tag"
+  if [[ -s "$tag.threads.tsv" ]]; then
+    "$PYTHON" "$ROW" --thread-times "$tag.threads.tsv" --place "$place" --places "$places" --tasks "$tag.tasks.tsv" \
+        > "$tag.threads.txt" 2>&1
+  fi
   rm -f -- "$tag.stats.h5" "$tag-final.beam.h5" "$tag-final.wf.h5" "$tag-pulse.wf.h5" "$tag.resolved.toml" "$tag.perf" \
       "$tag.rusage"
 }
@@ -221,6 +235,33 @@ for set in $SETS; do
         run_one scaling "scaling_flat_${place}" flat.toml "$place" first program \
             window.n_slice="$n_slice" beam.bunch_charge="$charge" beam.z_min="-$z_half" beam.z_max="$z_half"
       done ;;
+    wait)
+      for place in k2m2s2 k4m2s2 k8m2s2; do
+        window wait "wait_${GRID}_${place}" "$GRID" "$place" first
+        window wait "wait_512_${place}" 512 "$place" first run.track_end="$TRACK_END"
+      done
+      # The cycles of each thread, and of each thread by symbol, at four threads on every last-level cache.
+      if [[ -n "$PERF" ]]; then
+        place=k4m2s2
+        spec="$("$PYTHON" "$TOPOLOGY" --place "$place" --memory first ${TEST_THREADS:+--test-threads "$TEST_THREADS"})" || exit 1
+        places="$(sed -n 2p <<< "$spec")"
+        tag="wait_profile_${GRID}_${place}"
+        if env OMP_NUM_THREADS="$(sed -n 1p <<< "$spec")" ${places:+"OMP_PLACES=$places"} ${places:+"OMP_PROC_BIND=close"} \
+            LUCIFER_THREAD_TIMES="$tag.threads.tsv" \
+            "$PYTHON" "$ROW" --rusage "$tag.rusage" --tasks "$tag.tasks.tsv" --vmstat "$tag.vmstat.txt" -- \
+            "$PERF" record -F 99 -e cycles:u -o "$tag.data" -- \
+            "$EXE" window.toml run.out_root="$tag" field.grid_n_pts="$GRID" run.track_end="$TRACK_END" > "$tag.log" 2>&1; then
+          "$PERF" report -i "$tag.data" --stdio --sort tid 2> /dev/null | grep -v '^$' > "$tag.by_thread.txt"
+          "$PERF" report -i "$tag.data" --stdio --sort tid,symbol 2> /dev/null | grep -v '^$' | head -2500 > "$tag.by_thread_symbol.txt"
+          "$PYTHON" "$ROW" --thread-times "$tag.threads.tsv" --place "$place" --places "$places" --tasks "$tag.tasks.tsv" \
+              > "$tag.threads.txt" 2>&1
+          echo "  $tag done"
+        else
+          echo "  $tag: perf record failed, see $WORK_DIR/$tag.log"
+        fi
+        rm -f -- "$tag.data" "$tag.stats.h5" "$tag-final.beam.h5" "$tag-final.wf.h5" "$tag-pulse.wf.h5" "$tag.resolved.toml" \
+            "$tag.rusage"
+      fi ;;
     places)
       for place in k8m1s2 k8m2s1 k2m2s2 k4m1s2 k4m2s1 k8m1s1; do
         window places "places_${GRID}_${place}" "$GRID" "$place" first run.track_end="$TRACK_END"
