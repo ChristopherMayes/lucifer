@@ -131,6 +131,39 @@ end function fel_fft_first_thread
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
 !+
+! Function fel_stats_plane_bytes () result (n_bytes)
+!
+! Routine to return the largest plane of a field record, in bytes, whose reductions for
+! the stats record are taken by the thread that solves the plane (fel_field_stat_arm).
+! It is fel_stat_plane_bytes$, or the environment variable LUCIFER_STATS_PLANE_BYTES
+! where that is set to a whole number that is 0 or more. 0 leaves every plane to the
+! record. The variable serves to measure the two orders on a computer. No result depends
+! on it.
+!
+! Output:
+!   n_bytes -- integer(8): The largest such plane [bytes].
+!-
+
+function fel_stats_plane_bytes () result (n_bytes)
+
+integer(8) n_bytes
+integer stat, ios
+character(40) text
+
+!
+
+n_bytes = fel_stat_plane_bytes$
+call get_environment_variable ('LUCIFER_STATS_PLANE_BYTES', text, status = stat)
+if (stat /= 0 .or. text == '') return
+read (text, *, iostat = ios) n_bytes
+if (ios /= 0 .or. n_bytes < 0) n_bytes = fel_stat_plane_bytes$
+
+end function fel_stats_plane_bytes
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
 ! Subroutine fel_dump_beam (run, ele, prefix, err_flag, s_pos)
 !
 ! Routine to write the beam at the given filename prefix as openPMD (.beam.h5). This is

@@ -82,7 +82,7 @@ type (fel_und_struct) und
 real(rp), allocatable :: e_rad_slice(:), rad_kick(:,:)
 real(rp) gamma0_ref, phase_rate, ks, qf, und_slip_step, lat_length, dE_step, dU_step, comb
 integer nslice, n_harm, ie, is, ih, istep
-integer(8) prog_count0, prog_count_last, prog_rate
+integer(8) prog_count0, prog_count_last, prog_rate, stat_bytes
 real(rp) prog_power, prog_energy, prog_bunch
 logical prog_header_done
 logical write_diag, keep_escaped_field, migrate, migrate_check, any_unavg, two_pol, err
@@ -149,6 +149,7 @@ out_root = run%global%out_root
 interlude_model = run%global%interlude_model
 comb = run%global%comb_ds_save
 run%z_last_rec = -1e30_rp
+stat_bytes = fel_stats_plane_bytes()
 
 ! The spectral propagator (fel_spectral_mod) takes the field half of every step and
 ! interlude when it is on, the slippage riding inside it as the ramp, so the record is
@@ -346,17 +347,17 @@ do ie = run%i_start, run%i_end
       if (istep == und%nstep) slip_step = slip_step + ele_slip(ie)
 
       ! Where a stats record follows this step of the slice propagator, on more than one
-      ! thread, the thread that solves a plane of the fundamental also takes the reductions
-      ! of the plane that the record reads, while the plane is in its cache
-      ! (fel_field_stat_arm). The test is
-      ! fel_comb_take's below, on the position that the step reaches. A plane that the
-      ! slippage zeroes after the solve is left to the record. The FP32 check and the
-      ! device keep the record's own passes.
+      ! thread and with a plane of at most stat_bytes, the thread that solves a plane of
+      ! the fundamental also takes the reductions of the plane that the record reads,
+      ! while the plane is in its cache (fel_field_stat_arm). The test is fel_comb_take's
+      ! below, on the position that the step reaches. A plane that the slippage zeroes
+      ! after the solve is left to the record. The FP32 check and the device keep the
+      ! record's own passes.
 
       if (.not. spectral .and. fel_mode(ie) /= unaveraged$ .and. .not. run%dev%on .and. .not. run%fp32%on) then
         z_last_try = run%z_last_rec
         if (fel_comb_take(comb, z_now + und%dz, z_last_try, istep == und%nstep)) &
-              call fel_field_stat_arm (ffield(1), istep == und%nstep, stats%split_angle)
+              call fel_field_stat_arm (ffield(1), istep == und%nstep, stats%split_angle, stat_bytes)
       endif
 
       if (fel_mode(ie) == unaveraged$) then

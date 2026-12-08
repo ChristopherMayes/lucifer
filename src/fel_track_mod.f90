@@ -3981,7 +3981,7 @@ end subroutine fel_field_diag
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
 !+
-! Subroutine fel_field_stat_arm (fld, with_angles, theta_cut)
+! Subroutine fel_field_stat_arm (fld, with_angles, theta_cut, plane_bytes_max)
 !
 ! Routine to ask that in the step that follows the thread that solves a plane of a field
 ! record also take the reductions of the plane that the stats record reads
@@ -3997,20 +3997,27 @@ end subroutine fel_field_diag
 ! held by that, and its record then takes the passes plane after plane with nothing
 ! between them.
 !
+! Nothing is asked where a plane holds more bytes than plane_bytes_max. For a plane of
+! 4 MB the field solve was measured to lose more thread time to the reductions between
+! two solves than the record saves, at some numbers of threads (fel_stat_plane_bytes$).
+!
 ! Input:
-!   fld         -- fel_field_struct: A member of the field set.
-!   with_angles -- logical: with_angles of the record that follows the step.
-!   theta_cut   -- real(rp): theta_cut of that record [rad].
+!   fld             -- fel_field_struct: A member of the field set.
+!   with_angles     -- logical: with_angles of the record that follows the step.
+!   theta_cut       -- real(rp): theta_cut of that record [rad].
+!   plane_bytes_max -- integer(8): The largest plane for which the reductions are asked
+!                        [bytes] (fel_stats_plane_bytes).
 !
 ! Output:
 !   fld         -- fel_field_struct: stat_on, stat_angles and stat_theta_cut set,
 !                    stat_token advanced, and stat(:) sized to the planes of the record.
 !-
 
-subroutine fel_field_stat_arm (fld, with_angles, theta_cut)
+subroutine fel_field_stat_arm (fld, with_angles, theta_cut, plane_bytes_max)
 
 type (fel_field_struct) fld
 real(rp) theta_cut
+integer(8) plane_bytes_max
 integer n_thr
 logical with_angles
 
@@ -4021,6 +4028,7 @@ if (fld%n_per /= 1) return
 n_thr = 1
 !$ n_thr = omp_get_max_threads()
 if (n_thr == 1) return
+if (storage_size(fld%wf%Ex, 8) / 8 * size(fld%wf%Ex, 1, 8) * size(fld%wf%Ex, 2, 8) > plane_bytes_max) return
 if (allocated(fld%stat)) then
   if (size(fld%stat) /= size(fld%wf%Ex, 3)) deallocate (fld%stat)
 endif
