@@ -2904,6 +2904,37 @@ Output:
   w(n)   -- complex(rp): The plane's transform after the step.
 ```
 
+(api-fel-solve-filter-propagate-add)=
+### `fel_solve_filter_propagate_add`
+
+*Subroutine* `(n, w, k, s, sigmoid, p)`
+
+```
+Routine to multiply a transformed plane by the step's propagator and add the
+transformed source times the source filter's sigmoid, w = w * k + p * (s * sigmoid).
+It is fel_solve_filter on the source and fel_solve_propagate_add in one pass over the
+plane, and the source is left as it was.
+
+Each product of the source with the sigmoid is rounded before it enters the product
+with p, as it is where fel_solve_filter stores it. The result is therefore the same to
+the bit as that of the two routines.
+```
+
+```
+Input:
+  n           -- integer: The plane's points.
+  w(n)        -- complex(rp): The plane's transform.
+  k(n)        -- complex(rp): The propagator.
+  s(n)        -- complex(rp): The source's transform.
+  sigmoid(n)  -- real(rp): The sigmoid, in the transform's order.
+  p           -- complex(rp): The factor on the source: 2 for a field of one
+                   polarization, twice the plane's polarization component for a field
+                   of two.
+
+Output:
+  w(n)        -- complex(rp): The plane's transform after the step.
+```
+
 (api-fel-solve-normalize)=
 ### `fel_solve_normalize`
 
@@ -9891,9 +9922,10 @@ Routine to advance one plane of the field by the step: the plane is transformed,
 multiplied by the propagator and transformed back, and the source is added, in
 Fourier space with the source filter on and in real space with it off. The plane is
 copied into the thread's work buffer once, and the last pass writes it back. With the
-filter on, crsource is already transformed, and under und%filter%mutate the sigmoid
-multiplies the field's transform in place of the source's. The passes are those of
-fel_field_solve_mod, where the rounding of each operation is fixed by the source.
+filter on, crsource is already transformed and the sigmoid multiplies it in the pass
+that adds it. Under und%filter%mutate the sigmoid multiplies the field's transform in
+place of the source's. The passes are those of fel_field_solve_mod, where the rounding
+of each operation is fixed by the source.
 ```
 
 ```

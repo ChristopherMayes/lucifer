@@ -166,6 +166,55 @@ end subroutine fel_solve_propagate_add
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
 !+
+! Subroutine fel_solve_filter_propagate_add (n, w, k, s, sigmoid, p)
+!
+! Routine to multiply a transformed plane by the step's propagator and add the
+! transformed source times the source filter's sigmoid, w = w * k + p * (s * sigmoid).
+! It is fel_solve_filter on the source and fel_solve_propagate_add in one pass over the
+! plane, and the source is left as it was.
+!
+! Each product of the source with the sigmoid is rounded before it enters the product
+! with p, as it is where fel_solve_filter stores it. The result is therefore the same to
+! the bit as that of the two routines.
+!
+! Input:
+!   n           -- integer: The plane's points.
+!   w(n)        -- complex(rp): The plane's transform.
+!   k(n)        -- complex(rp): The propagator.
+!   s(n)        -- complex(rp): The source's transform.
+!   sigmoid(n)  -- real(rp): The sigmoid, in the transform's order.
+!   p           -- complex(rp): The factor on the source: 2 for a field of one
+!                    polarization, twice the plane's polarization component for a field
+!                    of two.
+!
+! Output:
+!   w(n)        -- complex(rp): The plane's transform after the step.
+!-
+
+subroutine fel_solve_filter_propagate_add (n, w, k, s, sigmoid, p)
+
+integer n, i
+complex(rp) w(n), k(n), s(n), p
+real(rp) sigmoid(n)
+real(rp) wr, wi, sr, si, pr, pi_
+
+!
+
+pr = real(p, rp);  pi_ = aimag(p)
+
+do i = 1, n
+  wr = real(w(i), rp);  wi = aimag(w(i))
+  sr = real(s(i), rp) * sigmoid(i);  si = aimag(s(i)) * sigmoid(i)
+  w(i) = cmplx((wr * real(k(i), rp) - wi * aimag(k(i))) + (pr * sr - pi_ * si), &
+               (wr * aimag(k(i)) + wi * real(k(i), rp)) + (pr * si + pi_ * sr), rp)
+enddo
+
+end subroutine fel_solve_filter_propagate_add
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
 ! Subroutine fel_solve_normalize (n, e, w, rn)
 !
 ! Routine to write a plane back from its inverse transform, e = w / rn, rn the
