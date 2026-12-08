@@ -44,6 +44,21 @@
 #            Last a sampling profile of the same run by thread and symbol in cycles,
 #            instructions and misses of the caches and of the address translation
 #            (perf record).
+#   owner    For the thread that plans the transverse transform first, whose allocator
+#            holds the tables that FFTW shares among the plans of all threads, and in no
+#            default run. The window on the whole line at --grid with the main thread
+#            planning first, which is what the program does: four threads on every
+#            last-level cache, twice, and eight, and to --track-end at 512 points. Then
+#            a worker thread planning first (LUCIFER_FFT_FIRST_THREAD): thread 37 of 64
+#            and thread 96 of 128 on the whole line, and thread 1 to --track-end at 4,
+#            8, 16, 32, 64 and 128 threads, which gives the time of that thread's
+#            transforms against the number of threads that read the tables. Last three
+#            sampling profiles of the whole line at 64 threads by thread and symbol:
+#            thread 37 planning first in the events of the set wait, and thread 37 and
+#            the main thread planning first in cycles and in the fills of the first-level
+#            data cache by their source, which are the events 0x43 of the AMD processors
+#            of family 19h with the masks 0x02 (the third-level cache or another core
+#            on it), 0x14 (the caches of other third-level caches) and 0x48 (memory).
 #   gauss    The Gaussian bunch and the uniform current of tests/perf/thread_balance/ at
 #            --gauss-scale on every core, under the schedule that the program chooses and
 #            under OMP_SCHEDULE=static, with the memory as first touched and interleaved.
@@ -66,7 +81,8 @@
 # where perf counts for this user the cycles, instructions and cache misses of the run in
 # user mode (perf stat). Every run also leaves five files for the threads: the time of
 # each thread in the loops of the field solve for every step, in the deposit and in the
-# transforms, and the addresses of the arrays of the solve, which lucifer writes under
+# transforms, the addresses of the arrays of the solve and of the working buffer of a
+# transform, and the plan of the transform, which lucifer writes under
 # LUCIFER_THREAD_TIMES, with what node_field_row.py --thread-times reads from it; what /proc
 # states for each thread of the program every five seconds, its processor, its user and
 # system time, its faults and its counts of the automatic NUMA balancing; the NUMA node
@@ -104,7 +120,7 @@ while [[ $# -gt 0 ]]; do
     --track-end)    TRACK_END="$2";    shift 2 ;;
     --gauss-scale)  GAUSS_SCALE="$2";  shift 2 ;;
     --test-threads) TEST_THREADS="$2"; shift 2 ;;
-    -h|--help)      sed -n '2,86p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    -h|--help)      sed -n '2,102p' "${BASH_SOURCE[0]}"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -182,7 +198,8 @@ echo "work directory: $WORK_DIR    table: $OUT    sets: $SETS"
 # keeping what is freed), mmap (first, with the allocator mapping every array of 128 kB
 # or more apart), nobalance (bound to all nodes, which is first with the pages left out
 # of the automatic NUMA balancing) or nohuge (first, with no transparent huge pages). The
-# schedule is program, or a value of OMP_SCHEDULE.
+# schedule is program, or a value of OMP_SCHEDULE. Where FIRST_THREAD is set, that thread
+# plans the transverse transform first (LUCIFER_FFT_FIRST_THREAD).
 run_one () {
   local set="$1" tag="$2" input="$3" place="$4" memory="$5" schedule="$6"; shift 6
   local spec threads places nodes policy="$memory" cmd=() pre=() sample=()
@@ -194,6 +211,7 @@ run_one () {
   cmd=(env "OMP_NUM_THREADS=$threads" "LUCIFER_THREAD_TIMES=$tag.threads.tsv")
   [[ -n "$places" ]] && cmd+=("OMP_PLACES=$places" "OMP_PROC_BIND=close")
   [[ "$schedule" != program ]] && cmd+=("OMP_SCHEDULE=$schedule")
+  [[ -n "${FIRST_THREAD:-}" ]] && cmd+=("LUCIFER_FFT_FIRST_THREAD=$FIRST_THREAD")
   if [[ "$memory" == malloc ]]; then
     # glibc reads these three at the start of the process. 32 MB is the largest threshold it accepts.
     cmd+=("MALLOC_MMAP_THRESHOLD_=33554432" "MALLOC_TRIM_THRESHOLD_=4294967296" "MALLOC_TOP_PAD_=67108864")
@@ -221,6 +239,59 @@ run_one () {
         --pages "$tag.pages.tsv" > "$tag.threads.txt" 2>&1
   fi
   rm -f -- "$tag.stats.h5" "$tag-final.beam.h5" "$tag-final.wf.h5" "$tag-pulse.wf.h5" "$tag.resolved.toml" "$tag.perf" \
+      "$tag.rusage"
+}
+
+# profile_events prints the events of a profile by thread: the cycles, the instructions and
+# the misses of the caches, with the misses of the first-level cache and of the address
+# translation where perf knows them. fill_events prints the cycles and the fills of the
+# first-level data cache by their source, each raw event where perf accepts it.
+profile_events () {
+  local events="cycles:u,instructions:u,cache-misses:u"
+  local more="$events,L1-dcache-load-misses:u,dTLB-load-misses:u"
+  "$PERF" stat -e "$more" -o /dev/null -- true > /dev/null 2>&1 && events="$more"
+  echo "$events"
+}
+fill_events () {
+  local events="cycles:u" raw
+  for raw in r0243:u r1443:u r4843:u; do
+    "$PERF" stat -e "$raw" -o /dev/null -- true > /dev/null 2>&1 && events="$events,$raw"
+  done
+  echo "$events"
+}
+
+# profile_threads <tag> <placement> <events> [<key=value> ...] samples one run of the window
+# at --grid by thread and symbol in the events given (perf record) and leaves the sums as
+# text. Nothing is done where perf does not count for this user. FIRST_THREAD is as in run_one.
+profile_threads () {
+  [[ -n "$PERF" ]] || return 0
+  local tag="$1" place="$2" events="$3"; shift 3
+  local spec places
+  spec="$("$PYTHON" "$TOPOLOGY" --place "$place" --memory first ${TEST_THREADS:+--test-threads "$TEST_THREADS"})" \
+    || { echo "  $tag FAILED: no placement $place on this computer"; FAILED="$FAILED $tag"; return 0; }
+  places="$(sed -n 2p <<< "$spec")"
+  if env OMP_NUM_THREADS="$(sed -n 1p <<< "$spec")" ${places:+"OMP_PLACES=$places"} ${places:+"OMP_PROC_BIND=close"} \
+      ${FIRST_THREAD:+"LUCIFER_FFT_FIRST_THREAD=$FIRST_THREAD"} LUCIFER_THREAD_TIMES="$tag.threads.tsv" \
+      "$PYTHON" "$ROW" --rusage "$tag.rusage" --tasks "$tag.tasks.tsv" --vmstat "$tag.vmstat.txt" \
+      --pages "$tag.pages.tsv" --maps "$tag.maps.tsv" -- \
+      "$PERF" record -F 99 -e "$events" -o "$tag.data" -- \
+      "$EXE" window.toml run.out_root="$tag" field.grid_n_pts="$GRID" "$@" > "$tag.log" 2>&1; then
+    # A thread is the key pid of perf report. perf script gives the same sums where that key is not known.
+    "$PERF" report -i "$tag.data" --stdio --sort pid,symbol 2> "$tag.report.log" | grep -v '^$' \
+        | awk '/^#/ || $1 + 0 >= 0.02' > "$tag.by_thread_symbol.txt"
+    "$PERF" report -i "$tag.data" --stdio --sort pid 2>> "$tag.report.log" | grep -v '^$' > "$tag.by_thread.txt"
+    "$PERF" script -i "$tag.data" -F tid,period,event,ip,sym 2> "$tag.script.log" | awk '
+        { for (i = 2; i <= NF; i++) if ($i ~ /:$/) {
+            name = ""; for (j = i + 2; j <= NF; j++) name = name (j > i + 2 ? " " : "") $j
+            sum[$1 "\t" $i "\t" name] += $(i - 1); break } }
+        END { for (key in sum) print key "\t" sum[key] }' | sort > "$tag.by_thread_symbol.tsv"
+    "$PYTHON" "$ROW" --thread-times "$tag.threads.tsv" --place "$place" --places "$places" --tasks "$tag.tasks.tsv" \
+        --pages "$tag.pages.tsv" > "$tag.threads.txt" 2>&1
+    echo "  $tag done"
+  else
+    echo "  $tag: perf record failed, see $WORK_DIR/$tag.log"
+  fi
+  rm -f -- "$tag.data" "$tag.stats.h5" "$tag-final.beam.h5" "$tag-final.wf.h5" "$tag-pulse.wf.h5" "$tag.resolved.toml" \
       "$tag.rusage"
 }
 
@@ -265,40 +336,20 @@ for set in $SETS; do
       for memory in mmap malloc nobalance nohuge; do
         window wait "wait_${GRID}_k4m2s2_${memory}" "$GRID" k4m2s2 "$memory"
       done
-      # The cycles, the instructions and the misses of each thread by symbol, in the first run. The
-      # events that count misses of the first-level cache and of the address translation are left
-      # out where perf does not know them.
-      if [[ -n "$PERF" ]]; then
-        place=k4m2s2
-        spec="$("$PYTHON" "$TOPOLOGY" --place "$place" --memory first ${TEST_THREADS:+--test-threads "$TEST_THREADS"})" || exit 1
-        places="$(sed -n 2p <<< "$spec")"
-        tag="wait_profile_${GRID}_${place}"
-        events="cycles:u,instructions:u,cache-misses:u"
-        more="$events,L1-dcache-load-misses:u,dTLB-load-misses:u"
-        "$PERF" stat -e "$more" -o /dev/null -- true > /dev/null 2>&1 && events="$more"
-        if env OMP_NUM_THREADS="$(sed -n 1p <<< "$spec")" ${places:+"OMP_PLACES=$places"} ${places:+"OMP_PROC_BIND=close"} \
-            LUCIFER_THREAD_TIMES="$tag.threads.tsv" \
-            "$PYTHON" "$ROW" --rusage "$tag.rusage" --tasks "$tag.tasks.tsv" --vmstat "$tag.vmstat.txt" \
-            --pages "$tag.pages.tsv" --maps "$tag.maps.tsv" -- \
-            "$PERF" record -F 99 -e "$events" -o "$tag.data" -- \
-            "$EXE" window.toml run.out_root="$tag" field.grid_n_pts="$GRID" > "$tag.log" 2>&1; then
-          # A thread is the key pid of perf report. perf script gives the same sums where that key is not known.
-          "$PERF" report -i "$tag.data" --stdio --sort pid,symbol 2> "$tag.report.log" | grep -v '^$' \
-              | awk '/^#/ || $1 + 0 >= 0.02' > "$tag.by_thread_symbol.txt"
-          "$PERF" script -i "$tag.data" -F tid,period,event,sym 2> "$tag.script.log" | awk '
-              { for (i = 2; i <= NF; i++) if ($i ~ /:$/) {
-                  name = ""; for (j = i + 1; j <= NF; j++) name = name (j > i + 1 ? " " : "") $j
-                  sum[$1 "\t" $i "\t" name] += $(i - 1); break } }
-              END { for (key in sum) print key "\t" sum[key] }' | sort > "$tag.by_thread_symbol.tsv"
-          "$PYTHON" "$ROW" --thread-times "$tag.threads.tsv" --place "$place" --places "$places" --tasks "$tag.tasks.tsv" \
-              --pages "$tag.pages.tsv" > "$tag.threads.txt" 2>&1
-          echo "  $tag done"
-        else
-          echo "  $tag: perf record failed, see $WORK_DIR/$tag.log"
-        fi
-        rm -f -- "$tag.data" "$tag.stats.h5" "$tag-final.beam.h5" "$tag-final.wf.h5" "$tag-pulse.wf.h5" "$tag.resolved.toml" \
-            "$tag.rusage"
-      fi ;;
+      profile_threads "wait_profile_${GRID}_k4m2s2" k4m2s2 "$(profile_events)" ;;
+    owner)
+      window owner "owner_${GRID}_k4m2s2_main" "$GRID" k4m2s2 first
+      window owner "owner_${GRID}_k4m2s2_main_again" "$GRID" k4m2s2 first
+      window owner "owner_${GRID}_k8m2s2_main" "$GRID" k8m2s2 first
+      window owner "owner_512_k4m2s2_main" 512 k4m2s2 first run.track_end="$TRACK_END"
+      FIRST_THREAD=37 window owner "owner_${GRID}_k4m2s2_t37" "$GRID" k4m2s2 first
+      FIRST_THREAD=96 window owner "owner_${GRID}_k8m2s2_t96" "$GRID" k8m2s2 first
+      for place in k1m1s1 k1m2s1 k1m2s2 k2m2s2 k4m2s2 k8m2s2; do
+        FIRST_THREAD=1 window owner "owner_${GRID}_${place}_t1" "$GRID" "$place" first run.track_end="$TRACK_END"
+      done
+      FIRST_THREAD=37 profile_threads "owner_profile_${GRID}_k4m2s2_t37" k4m2s2 "$(profile_events)"
+      FIRST_THREAD=37 profile_threads "owner_fills_${GRID}_k4m2s2_t37" k4m2s2 "$(fill_events)"
+      profile_threads "owner_fills_${GRID}_k4m2s2_main" k4m2s2 "$(fill_events)" ;;
     places)
       for place in k8m1s2 k8m2s1 k2m2s2 k4m1s2 k4m2s1 k8m1s1; do
         window places "places_${GRID}_${place}" "$GRID" "$place" first run.track_end="$TRACK_END"
