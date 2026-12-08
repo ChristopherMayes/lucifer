@@ -10,6 +10,46 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-08 Changed: on a computer of many cores the loops of the field solve of a time-dependent
+  run no longer wait for the thread that planned the transverse transform first, and on a grid of
+  362 points or fewer the reductions of the stats record over a field plane are taken by the thread
+  that has just solved the plane. FFTW keeps one planner and one set of tables of trigonometric
+  constants for the process, and allocates them in the call that plans first.
+  `wavefront_fft2_plan_threads` of `src/wavefront_mod.f90` let the threads plan in the order in
+  which they arrived, so that the tables lay in the memory of one worker thread, just before the
+  working buffers that the buffered solver of FFTW allocates in each transform of that thread. On a
+  Perlmutter CPU node, two AMD EPYC 7763 with 128 cores, that thread took 1.8 to 1.9 times the
+  median of the threads in its transforms. It took $1.27\times10^{8}$ fills of its first-level data
+  cache from the caches of other groups of cores, where any other thread took $1.6\times10^{5}$, and
+  the loops waited 10.7 s of 35.6 s for it at 64 threads on 256 points and 7.8 s of 26.8 s at 128.
+  The routine now plans in the main thread first. Its transforms take 1.03 to 1.05 times the median,
+  and the loops wait 1.2 s and 2.5 s. The environment variable `LUCIFER_FFT_FIRST_THREAD` names
+  another thread for a measurement. In a step that a stats record follows, on more than one thread
+  and with a plane of 2 MB or less, the thread that has solved a plane also takes the two reductions
+  of it that the record reads (`fel_field_stat_take` of `src/fel_track_mod.f90`), and
+  `fel_stats_record` uses them where nothing has written the plane since. With 1024 slices of 2048
+  particles on a 256-point grid along Aramis the walk at 16, 32, 64 and 128 threads takes 161.8,
+  92.9, 51.1 and 41.8 s where it took 162.9, 93.4, 65.3 and 50.3 s, and the statistics take 18.1,
+  10.3, 5.8 and 5.2 s where they took 19.0, 11.2, 8.9 and 9.2 s. On a 512-point grid the record
+  keeps its own passes: with the reductions at the solve the walk over three undulators was 4.1
+  percent longer at 32 threads and 2.4 percent shorter at 128, for a cause that was not measured,
+  and `LUCIFER_STATS_PLANE_BYTES` sets another largest plane for a measurement. There the walk at
+  32, 64 and 128 threads takes 68.6, 67.1 and 92.5 s in the mean of two runs where it took 69.0,
+  70.5 and 91.6 s. Its field solve still waits 4 to 5 s at 64 and 128 threads, and at 128 threads
+  the two programs differ by that wait alone, with the same thread time of the field solve. A window
+  of 1200 slices on a 128-point grid in the electrons mode takes the same time within 1.3 percent,
+  except in one run of the program before the change, whose push waited 5.8 s for its slowest
+  thread. On an Apple M3 Max the walk of 96 slices on 256 points at 12 threads takes 20.17 s against
+  21.29 s in the median of ten runs made while other programs held about one core, with the
+  statistics shorter in every pair, 2.45 s against 2.74 s. At one thread it takes 176.32 s against
+  176.16 s in the median of five runs, and the statistics 23.69 s against 23.62 s, inside the range
+  of the runs. No result changes: the stats file outside `meta/` and `timing/`, the final field, the
+  final beam and the pulse are the same to the bit. `timing/` of the stats file gains
+  `field_solve_wait`, the time that the loops of the field solve wait for their slowest thread, and
+  `stats_planes_kept`. Where the environment variable `LUCIFER_THREAD_TIMES` names a file, the
+  program writes to it the time of each thread in the loops of the field solve at every step.
+  `tests/perf/node_field_table.sh` gains the sets `wait`, `owner` and `record`, and
+  `docs/performance.md` holds the tables.
 - 2026-12-07 Changed: on a computer of several NUMA nodes the field solve and the statistics of a
   time-dependent run are shorter, since a thread now works on the same planes of the field record at
   every step. `wavefront_init` of `src/wavefront_mod.f90` writes the zeros of the record in a loop

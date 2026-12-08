@@ -492,6 +492,8 @@ The statistics wait 0.3 to 1.1 s where they waited 1.9 to 4.5 s. The field solve
 
 Of the numbers of threads that were run, 128 give the shortest walk on 256 points and 32 the shortest on 512 points.
 
+[](#perf-stats-at-solve) records a later change of the passes of the stats record over the planes.
+
 #### A window on 128 points in the electrons mode
 
 The two bunches of [](#perf-thread-balance-node), $4.26\times10^{7}$ electrons in 1200 slices on a 128-point grid, were run with both programs in the same session. The Gaussian bunch runs under the dynamic schedule and the uniform current under the static one.
@@ -575,6 +577,97 @@ The thread that holds the tables thus writes, in every row of every transform, m
 `wavefront_fft2_plan_threads` plans in the calling thread before the parallel region, so that the main thread holds the tables. Its region is the heap of the process, and its transforms take 1.03 to 1.05 times the median of the threads where those of a worker took 1.8 to 1.9 times. The plans are the same in either order, and the stats file outside `meta/` and `timing/`, the final field, the final beam and the pulse of the window of the performance benchmark are the same to the bit on the M3 Max, with the main thread and with another thread planning first.
 
 On 256 points the loops of the field solve wait 1.2 s of 25.6 s at 64 threads, near the 0.5 to 1.1 s that the stats record waits, and 2.5 s of 21.3 s at 128 threads, of which no thread holds more than 0.4 s. On 512 points to the end of the third undulator they wait 6.5 s of 52.1 s at 64 threads. Of that, 5.1 s are held by the eight threads of the first NUMA node, each of which takes 1.10 to 1.15 times the median in its deposit, in its transforms and in its other passes alike. The two tables of the propagator, 6.3 MB that every thread reads in every solve, lay mostly on that node, 694 of the 1025 pages of one and at first all 513 pages of the other. The cause of this remainder was not separated.
+
+(perf-stats-at-solve)=
+### The reductions of the stats record, taken at the solve
+
+After the change of [](#perf-field-planes) the two passes of the stats record over the field planes took 210, 251, 392 and 887 s of thread time at 16, 32, 64 and 128 threads on 256 points. A thread solves its planes one after another, and the record of the step then reads each of them again. This section records a change of that order, the size of plane up to which the program makes it, and the walk with this change and that of [](#perf-field-solve-wait) against the program before both.
+
+*Measured 2026-12-08 on the node of [](#perf-field-planes), with the same compiler, Bmad and FFTW. The window is that of the section, 1024 slices with a stats record at every step. The program before the changes is Lucifer at commit 9ea873d.*
+
+#### The change
+
+In a step that a stats record follows, the thread that has solved a plane of the fundamental takes the two reductions of that plane that the record reads, its power with its on-axis intensity and its moments, before it solves its next plane (`fel_field_stat_take` of `src/fel_track_mod.f90`). The record uses them where nothing has written the plane since. It takes its own passes for a plane that the slippage has zeroed after its solve, in a run on one thread, under the spectral propagator, in the unaveraged mode, on the device and beside the [twin](glossary.md#gl-twin). The reductions are the same calls on the same plane in either order. Every dataset of the stats file outside `meta/` and `timing/`, the final field, the final beam and the pulse are the same to the bit as before the change, on the debug and production builds at 1 and 8 threads, for the 21 runs of `the_threads` in `tests/scripts/check_electron_load.py` and for the window of the performance benchmark. They are also the same in either order on 256, 384 and 512 points. The time of the reductions is counted to the stats record ([](#perf-reproducing)).
+
+#### Both orders in one executable
+
+The environment variable `LUCIFER_STATS_PLANE_BYTES` sets the largest plane whose reductions the solving thread takes. `tests/perf/node_field_table.sh --sets record` runs the window to the end of the third undulator, 267 steps, with the variable at 0 and at 1 GB, twice each in exchanged order. In each cell the first number is with the reductions taken by the record and the second with them taken at the solve, each the mean of two runs. The two runs of a pair differ by less than 0.6 percent in the thread time of the two phases together.
+
+| grid | threads | walk | field solve | statistics | field solve, thread time | passes of the stats record over planes, thread time | both phases, thread time |
+|---|---|---|---|---|---|---|---|
+| 256 | 32 | 22.9 s, 22.6 s | 11.5 s, 11.3 s | 2.64 s, 2.43 s | 359 s, 355 s | 58 s, 51 s | 440 s, 430 s, -2.4 percent |
+| 256 | 64 | 13.6 s, 12.8 s | 6.5 s, 6.2 s | 2.06 s, 1.39 s | 392 s, 377 s | 93 s, 54 s | 513 s, 457 s, -10.8 percent |
+| 256 | 128 | 11.0 s, 10.4 s | 5.3 s, 5.7 s | 2.21 s, 1.23 s | 599 s, 620 s | 209 s, 88 s | 855 s, 753 s, -12.0 percent |
+| 384 | 32 | 42.5 s, 41.2 s | 27.4 s, 26.4 s | 4.95 s, 4.54 s | 831 s, 824 s | 129 s, 116 s | 983 s, 965 s, -1.9 percent |
+| 384 | 64 | 26.6 s, 27.1 s | 16.4 s, 17.7 s | 3.99 s, 2.98 s | 1005 s, 1077 s | 208 s, 149 s | 1242 s, 1254 s, +1.0 percent |
+| 384 | 128 | 32.7 s, 32.5 s | 22.7 s, 23.6 s | 4.99 s, 3.85 s | 2669 s, 2803 s | 547 s, 408 s | 3258 s, 3257 s, -0.0 percent |
+| 512 | 32 | 68.6 s, 71.4 s | 47.7 s, 50.7 s | 8.76 s, 8.53 s | 1486 s, 1586 s | 245 s, 236 s | 1755 s, 1849 s, +5.4 percent |
+| 512 | 64 | 67.1 s, 66.2 s | 50.0 s, 49.3 s | 8.06 s, 8.15 s | 2902 s, 2931 s | 461 s, 464 s | 3392 s, 3430 s, +1.1 percent |
+| 512 | 128 | 92.5 s, 90.3 s | 74.0 s, 70.4 s | 10.88 s, 12.27 s | 8871 s, 8441 s | 1281 s, 1466 s | 10193 s, 9953 s, -2.4 percent |
+
+On 256 points the reductions at the solve shorten the walk at every number of threads, by 1.4, 5.6 and 5.8 percent, and the passes over the planes take 51, 54 and 88 s of thread time where they took 58, 93 and 209 s. On 384 points the two orders are within 2 percent in the thread time of the two phases. The walk there took 41.3 and 41.2 s with the reductions at the solve against 41.6 and 43.5 s at 32 threads, 27.0 and 27.2 s against 26.6 and 26.7 s at 64, and 32.4 and 32.6 s against 32.8 and 32.7 s at 128.
+
+On 512 points the result changes with the number of threads. At 32 threads the walk is 4.1 percent longer with the reductions at the solve, 71.4 and 71.5 s against 68.6 s in both runs. The passes over the planes take 236 s against 245 s, and the field solve 1586 s against 1486 s. The run executes the same instructions within 0.01 percent in 4.1 percent more cycles and counts 4.3 percent fewer cache misses (`perf stat`, user mode). At 128 threads the walk is 2.4 percent shorter with the reductions at the solve, 91.0 and 89.5 s against 92.9 and 92.0 s. The passes there take 1466 s against 1281 s, and the field solve 8441 s against 8871 s. Why the thread time of the field solve rises at 32 threads and falls at 128 was not measured.
+
+The program takes the reductions at the solve where a plane is 2 MB or less, a grid of 362 points or fewer (`fel_stat_plane_bytes$` of `src/fel_field_mod.f90`). On 384 and 512 points the record takes its own passes, as it did before the change. On 512 points the walk is therefore 4.1 percent shorter at 32 threads, and 2.4 percent longer at 128, than it would be with the reductions at the solve.
+
+#### The two changes against the program before them
+
+Both programs were built on the node and run in turn, in an earlier session of the same day: the window on 256 points along the whole line in 1068 steps, and the two bunches of [](#perf-thread-balance-node). Every row is a single run.
+
+| threads | program | walk | particle push | field solve | of it wait | statistics | field solve, thread time | passes of the stats record over planes, thread time |
+|---|---|---|---|---|---|---|---|---|
+| 16 | before | 162.9 s | 54.4 s | 81.8 s | 2.2 s | 19.0 s | 1273 s | 211 s |
+| 16 | after | 161.8 s | 54.2 s | 81.5 s | 1.9 s | 18.1 s | 1273 s | 199 s |
+| 32 | before | 93.4 s | 29.6 s | 46.2 s | 1.2 s | 11.2 s | 1438 s | 251 s |
+| 32 | after | 92.9 s | 30.7 s | 45.5 s | 1.0 s | 10.3 s | 1424 s | 223 s |
+| 64 | before | 65.3 s | 15.1 s | 35.4 s | 10.8 s | 8.9 s | 1572 s | 394 s |
+| 64 | after | 51.1 s | 15.0 s | 24.6 s | 1.2 s | 5.8 s | 1500 s | 236 s |
+| 128 | before | 50.3 s | 7.9 s | 26.8 s | 8.4 s | 9.2 s | 2358 s | 881 s |
+| 128 | after | 41.8 s | 8.1 s | 22.3 s | 3.2 s | 5.2 s | 2447 s | 397 s |
+
+On 256 points the walk takes 51.1 s at 64 threads where it took 65.3 s, and 41.8 s at 128 threads where it took 50.3 s. The loops of the field solve wait 1.2 s and 3.2 s where they waited 10.8 s and 8.4 s, and the statistics take 5.8 s and 5.2 s where they took 8.9 s and 9.2 s. In each of the four runs the solving thread took the reductions of 1092568 planes (`timing/stats_planes_kept`).
+
+| bunch | threads | walk, before | walk, after | field solve, before | field solve, after | statistics, before | statistics, after |
+|---|---|---|---|---|---|---|---|
+| Gaussian | 16 | 197.2 s | 196.1 s | 31.1 s | 31.0 s | 16.4 s | 16.2 s |
+| Gaussian | 32 | 108.8 s | 108.5 s | 17.1 s | 17.1 s | 9.1 s | 8.9 s |
+| Gaussian | 64 | 55.4 s | 55.2 s | 8.8 s | 8.8 s | 4.7 s | 4.6 s |
+| Gaussian | 128 | 31.8 s | 31.8 s | 4.8 s | 4.9 s | 5.0 s | 4.8 s |
+| uniform | 16 | 201.5 s | 200.2 s | 32.0 s | 31.6 s | 16.9 s | 16.5 s |
+| uniform | 32 | 115.2 s | 110.6 s | 17.7 s | 17.6 s | 9.2 s | 9.2 s |
+| uniform | 64 | 56.3 s | 56.0 s | 9.0 s | 9.0 s | 4.7 s | 4.7 s |
+| uniform | 128 | 33.0 s | 32.6 s | 5.2 s | 5.3 s | 3.5 s | 3.6 s |
+
+The walk of the two bunches, on a grid of 128 points, is the same within 1.3 percent in both programs, with one exception: at 32 threads the push of the uniform current waited 5.8 s for its slowest thread in the program before the changes and 1.4 s in the program after them, with the same thread time of 2461 s and 2456 s.
+
+On 512 points the program after the changes leaves the reductions to the record. The table holds its two runs of the table above against two runs of the program before the changes in the same session, to the end of the third undulator.
+
+| threads | program | walk | field solve | of it wait | statistics | field solve, thread time |
+|---|---|---|---|---|---|---|
+| 32 | before | 68.7 and 69.3 s | 47.7 and 48.0 s | 1.4 and 1.0 s | 8.8 and 8.8 s | 1483 and 1501 s |
+| 32 | after | 68.6 and 68.6 s | 47.7 and 47.6 s | 1.2 and 1.2 s | 8.7 and 8.8 s | 1486 and 1486 s |
+| 64 | before | 69.0 and 72.1 s | 52.2 and 55.4 s | 6.9 and 9.0 s | 8.1 and 8.1 s | 2903 and 2972 s |
+| 64 | after | 67.7 and 66.4 s | 50.7 and 49.4 s | 5.2 and 4.2 s | 8.0 and 8.1 s | 2912 and 2892 s |
+| 128 | before | 92.0 and 91.2 s | 73.6 and 72.8 s | 4.0 and 3.4 s | 10.8 and 10.8 s | 8902 and 8881 s |
+| 128 | after | 92.9 and 92.0 s | 74.3 and 73.6 s | 5.0 and 4.4 s | 10.9 and 10.8 s | 8877 and 8865 s |
+
+At 32 threads the walk takes the same time in both programs. At 64 threads it takes 67.7 and 66.4 s where it took 69.0 and 72.1 s, and the loops of the field solve wait 5.2 and 4.2 s where they waited 6.9 and 9.0 s. At 128 threads the two runs of the program after the changes took 92.9 and 92.0 s against 92.0 and 91.2 s. The thread time of the field solve is the same there, and its loops waited 1.0 s longer in the mean, which is the wait on 512 points that [](#perf-field-solve-wait) did not separate. The program before the changes took 93.1 s in the session of [](#perf-field-planes) and 93.4 s in the earlier session of this day. At 16 threads on 512 points that earlier session, in which the solving thread took the reductions, gave 115.7 s for both programs.
+
+#### On the M3 Max
+
+*Measured 2026-12-08: Apple M3 Max, 12 performance cores, production builds against Bmad 20261122-0, GNU Fortran 15.3.0. The program after the changes and the program with the change of [](#perf-field-solve-wait) alone were run in alternation on the window of the performance benchmark, 96 slices on 256 points along the whole line: ten pairs at 12 threads, five with each program first, and five pairs at one thread. Other programs held about one core of the computer during the runs at 12 threads. Each cell is the median with the smallest and the largest run.*
+
+| threads | program | walk | particle push | field solve | statistics |
+|---|---|---|---|---|---|
+| 12 | before | 21.29 s (20.58 to 24.57) | 3.44 s (3.33 to 3.95) | 12.11 s (11.79 to 13.77) | 2.74 s (2.66 to 3.01) |
+| 12 | after | 20.17 s (19.94 to 22.23) | 3.35 s (3.31 to 3.70) | 11.62 s (11.45 to 12.82) | 2.45 s (2.42 to 2.64) |
+| 1 | before | 176.16 s (175.22 to 177.13) | 36.58 s (35.55 to 36.68) | 110.27 s (109.99 to 111.19) | 23.62 s (23.56 to 23.72) |
+| 1 | after | 176.32 s (175.94 to 176.69) | 36.49 s (36.34 to 36.64) | 110.42 s (110.20 to 110.53) | 23.69 s (23.65 to 23.77) |
+
+At 12 threads the statistics are shorter in each of the ten pairs, and their passes over the planes take 18.0 s of thread time against 20.6 s. The walk and the field solve are shorter in eight of the ten pairs. At one thread the solving thread takes no reductions. A first form of the change took them there as well, and the passes over the planes were then longer in each of five pairs, 15.41 s against 15.29 s in the median. With one thread nothing else reads the memory, and its record takes the passes plane after plane with nothing between them. In the table the passes at one thread take 15.49 s against 15.48 s. The statistics at one thread take 23.69 s against 23.62 s, longer in four of the five pairs by 0.04 to 0.16 s, inside the range of the five runs of either program.
+
+On 512 points at 12 threads along the whole line, in three alternating runs of each program, the field solve took 76.1 s with the reductions at the solve against 72.2 s without them, the statistics 10.0 s against 12.1 s and the walk 101.8 s against 99.5 s. With both orders in one executable, to the end of the third undulator, the thread time of the two phases together changed by -3.0, -3.7, -0.5, -1.5 and +2.8 percent on 256, 320, 384, 448 and 512 points, in the median of three runs.
 
 (perf-the-sampling-split)=
 ## The sampling split, averaged mode
