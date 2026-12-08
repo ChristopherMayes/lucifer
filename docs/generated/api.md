@@ -4387,6 +4387,25 @@ Output:
   path  -- character(600): The file, blank for none.
 ```
 
+(api-fel-fft-first-thread)=
+### `fel_fft_first_thread`
+
+*Function* `() result (it)`
+
+```
+Routine to return the OpenMP thread that the environment variable
+LUCIFER_FFT_FIRST_THREAD names to make its plans of the transverse transform first
+(wavefront_fft2_set_first_thread). The variable serves to measure the run time of
+the thread whose allocator holds the tables that FFTW shares among the plans of all
+threads. A run sets it for no other purpose.
+```
+
+```
+Output:
+  it    -- integer: The thread, 0 where the variable is not set or is not a
+             number that is 0 or more. 0 is the main thread.
+```
+
 (api-fel-dump-beam)=
 ### `fel_dump_beam`
 
@@ -11096,6 +11115,16 @@ Routine to fill every OpenMP thread's plan cache for an nx by ny transform. No p
 then runs concurrently with transform execution, since only fftw_execute is reentrant
 (also see wavefront_fft2_plan). Call it serially, before any parallel loop that executes
 transforms of this size. Nothing is done when every thread already holds this size.
+
+The calling thread plans first and the others after it. FFTW allocates its planner and
+the twiddle tables of a size in the thread that first plans, and the plans of all
+threads read them there. Where the threads planned in the order in which they reached
+the critical section, a worker thread was mostly the first. Its allocator then held
+those tables between the thread's own two work buffers, and on a node of 128 cores its
+transforms took 1.8 times as long as those of every other thread, so that each step of
+the field solve waited for it. No thread was slower where the calling thread held them.
+wavefront_fft2_set_first_thread names another thread to plan first, which serves to
+measure this.
 ```
 
 ```
@@ -11104,6 +11133,39 @@ Input:
 
 Output:
   err_flag    -- logical: Set True if any thread's planning failed, False otherwise.
+```
+
+(api-wavefront-fft2-set-first-thread)=
+### `wavefront_fft2_set_first_thread`
+
+*Subroutine* `(it)`
+
+```
+Routine to name the OpenMP thread that plans first in wavefront_fft2_plan_threads,
+which is the thread whose allocator then holds FFTW's planner and twiddle tables. Call
+it serially, before the first plan of the program is made. A later call does not move
+tables that FFTW has allocated.
+```
+
+```
+Input:
+  it    -- integer: The thread. 0, the default, is the thread that calls
+             wavefront_fft2_plan_threads. A number that no thread of the team has
+             leaves the order to the threads. A negative number is taken as 0.
+```
+
+(api-wavefront-fft2-first-thread)=
+### `wavefront_fft2_first_thread`
+
+*Function* `() result (it)`
+
+```
+Routine to return the thread that wavefront_fft2_set_first_thread named.
+```
+
+```
+Output:
+  it    -- integer: The thread that plans first, 0 for the calling thread.
 ```
 
 (api-wavefront-fft2-set-plan)=
