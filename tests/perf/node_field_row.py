@@ -33,13 +33,15 @@ and what it starts are given no transparent huge pages (prctl, on Linux).
 The columns are separated by tabs, and the head of the file states them. A time is in
 seconds. A column whose name ends in _threads is the time of a loop over slices, or of a
 part of it, summed over the threads, and field_solve_wait is the time that the loops of
-the field solve waited for their slowest thread. A record that the stats file lacks is
-written as 0.
+the field solve waited for their slowest thread. field_solve_loop_threads and
+stats_loop_threads are the threads at work in the loops of the field solve and of the stats
+record. A record that the stats file lacks is written as 0.
 
 With --print the script prints, for each row, the seconds of the threads in the field
 solve and in the stats record for one slice and one step, in microseconds, with the share
 of the transforms, which is the form in which rows of different grids and placements are
-compared.
+compared. The threads of a row are those of the run, followed in parentheses by those at
+work in the two loops where they are fewer.
 
 With --thread-times the script reads the file that lucifer writes under LUCIFER_THREAD_TIMES,
 the time of each thread in the loops of the field solve for every step, and prints what
@@ -69,7 +71,8 @@ import sys
 TIMING = ("walk", "run", "particle_push", "field_solve", "stats_and_diag", "slippage", "seam_interlude",
           "field_drift", "particle_push_threads", "field_solve_threads", "field_solve_wait", "field_solve_deposit_threads",
           "field_solve_transform_threads", "stats_and_diag_threads", "stats_field_threads",
-          "stats_reduce_threads", "field_solve_regions", "stats_and_diag_regions", "stats_planes_kept")
+          "stats_reduce_threads", "field_solve_regions", "stats_and_diag_regions", "stats_planes_kept",
+          "field_solve_loop_threads", "stats_loop_threads")
 PERF = ("task-clock:u", "cycles:u", "instructions:u", "cache-references:u", "cache-misses:u")
 RUSAGE = ("user_time", "system_time", "minor_faults", "major_faults", "max_resident")
 KEYS = ("set", "tag", "place", "threads", "memory", "schedule", "grid", "slices", "slice_schedule")
@@ -77,8 +80,10 @@ HEAD = """# The runs of tests/perf/node_field_table.sh, one row a run, written b
 # set and tag name the run, place is its placement k<k>m<m>s<s> (k cores on each last-level cache, m
 # of those caches on each NUMA node, s sockets), memory is first, interleave, local or remote, and
 # schedule is program or a value of OMP_SCHEDULE. grid and slices are the transverse grid and the slices of the window.
-# The columns from walk to stats_planes_kept are records of timing/ of the stats file, in seconds
-# or as counts. The next five are the counters of perf stat in user mode, 0 where perf was not found.
+# The columns from walk to stats_loop_threads are records of timing/ of the stats file, in seconds
+# or as counts. The last two of them are the threads at work in the loops of the field solve and of
+# the stats record, which LUCIFER_PLANE_THREADS sets below the threads of the run.
+# The next five are the counters of perf stat in user mode, 0 where perf was not found.
 # The last five are of the whole process: its user and system time in seconds, its minor and major
 # page faults and its largest resident memory as the system counts it. The columns are separated by tabs.
 """
@@ -369,7 +374,9 @@ def show(path):
         fld = f["stats_field_threads"] / f["stats_and_diag_threads"] if f["stats_and_diag_threads"] > 0 else 0.0
         ipc = f"{f['instructions:u'] / f['cycles:u']:.2f}" if f["cycles:u"] > 0 else ""
         system = f"{f['system_time'] / f['user_time']:.3f}" if f["user_time"] > 0 else ""
-        print(f"| {r['tag']} | {r['threads']} | {r['memory']} | {r['schedule'] if r['schedule'] != 'program' else r['slice_schedule'] or 'program'} | {f['walk']:.1f} s "
+        at_work = (int(f["field_solve_loop_threads"]), int(f["stats_loop_threads"]))
+        fewer = f" ({at_work[0]}, {at_work[1]})" if 0 < min(at_work) < int(r["threads"]) else ""
+        print(f"| {r['tag']} | {r['threads']}{fewer} | {r['memory']} | {r['schedule'] if r['schedule'] != 'program' else r['slice_schedule'] or 'program'} | {f['walk']:.1f} s "
               f"| {f['field_solve']:.1f} s | {f['field_solve_wait']:.1f} s | {f['stats_and_diag']:.1f} s | {solve:.0f} us | {fft:.2f} | {stats:.0f} us "
               f"| {fld:.2f} | {ipc} | {system} | {f['minor_faults']:.3g} |")
 
@@ -393,7 +400,10 @@ def threads(path, place, core_places, tasks, pages=None):
     tail = [int(r[1]) for r in rows]
     us = [[int(v) for v in r[2:2 + n]] for r in rows]
     steps = len(us)
-    mean = [sum(u) / n for u in us]
+    # Under LUCIFER_PLANE_THREADS some threads of the run take no slice. The means and the medians
+    # are over the threads at work, which are those with any time in the file.
+    work = [i for i in range(n) if any(u[i] for u in us)] or list(range(n))
+    mean = [sum(u) / len(work) for u in us]
     slow = [max(range(n), key=u.__getitem__) for u in us]
     excess = [u[s] - m for u, s, m in zip(us, slow, mean)]
     second = [sorted(u)[-2] - m if n > 1 else 0.0 for u, m in zip(us, mean)]
@@ -401,7 +411,8 @@ def threads(path, place, core_places, tasks, pages=None):
     match = re.fullmatch(r"k(\d+)m(\d+)s(\d+)", place or "")
     per_node = int(match.group(1)) * int(match.group(2)) if match else n
     node = [i // per_node for i in range(n)]
-    print(f"steps {steps}, threads {n}, thread time {1e-6 * sum(map(sum, us)):.1f} s, mean of a thread in a step {sum(mean) / steps:.0f} us")
+    print(f"steps {steps}, threads {n}, at work {len(work)}, thread time {1e-6 * sum(map(sum, us)):.1f} s, "
+          f"mean of a thread in a step {sum(mean) / steps:.0f} us")
     print(f"wait for the slowest thread {1e-6 * wait:.2f} s, with the slowest left out {1e-6 * sum(second):.2f} s")
     ratio = sorted(e / m for e, m in zip(excess, mean) if m > 0)
     if ratio:
@@ -419,8 +430,8 @@ def threads(path, place, core_places, tasks, pages=None):
     held = [1e-6 * sum(e for e, s in zip(excess, slow) if s == i) for i in range(n)]
     top = sorted(range(n), key=lambda i: -held[i])[:8]
     print("threads that hold most of the wait: " + ", ".join(f"{i} ({count[i]} steps, {held[i]:.2f} s)" for i in top))
-    for k in sorted(set(node)):
-        mine = [i for i in range(n) if node[i] == k]
+    for k in sorted(set(node[i] for i in work)):
+        mine = [i for i in work if node[i] == k]
         print(f"NUMA node {k}: threads {mine[0]}-{mine[-1]}, mean time of a thread {sum(total[i] for i in mine) / len(mine):.2f} s, "
               f"slowest in {sum(count[i] for i in mine)} steps, {sum(held[i] for i in mine):.2f} s of the wait")
 
@@ -465,7 +476,7 @@ def threads(path, place, core_places, tasks, pages=None):
                 cells = []
                 for values in (part[0], part[1], part[2], part[4], part[3]):
                     mine = sum(values[k][i] for k in at) / len(at)
-                    others = median([sum(values[k][j] for k in at) / len(at) for j in range(n) if j != i])
+                    others = median([sum(values[k][j] for k in at) / len(at) for j in work if j != i])
                     cells += [f"{1e-3 * mine:.2f}", f"{mine / others:.2f}" if others > 0 else ""]
                 print(f"{i}\t{lo}-{hi - 1}\t" + "\t".join(cells))
 
