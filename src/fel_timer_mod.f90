@@ -19,11 +19,19 @@
 ! transforms of the field solve, and the stats record's passes over the field planes
 ! and its reductions of the field. Each adds two clock calls per slice or per transform.
 !
+! One loop serves two phases. Where a stats record follows a step, the threads of the
+! field solve also take the reductions of the stats record over the plane they have just
+! solved (fel_field_stat_take). The seconds of those reductions are summed over the
+! threads as above, and their mean over the threads is taken from the phase of the field
+! solve and given to the phase of the stats record (fel_timer_move). The time that the
+! loop waited for its slowest thread stays with the field solve.
+!
 ! A loop over slices lasts as long as its slowest thread. For the field solve the
 ! seconds of each thread are kept apart for the length of a step
 ! (fel_timer_step_threads). The seconds of the slowest thread less the mean of the
 ! threads, summed over the steps, are the time that the loop waited, and the stats file
-! records it. Where the environment variable LUCIFER_THREAD_TIMES names a file, that
+! records it. The seconds of a thread are those of everything it did in the loop, the
+! reductions for the stats record included. Where the environment variable LUCIFER_THREAD_TIMES names a file, that
 ! file receives the seconds of each thread for every step, which is the record from
 ! which a thread that is late at every step is told from threads that are late in turn.
 !
@@ -251,16 +259,17 @@ end function fel_timer_thread_seconds
 ! Where the environment variable LUCIFER_THREAD_TIMES names a file, the routine opens it
 ! at its first call and writes one line for each step: the count of the step, it_tail,
 ! then the microseconds of each thread in the loops, then those of each thread in the
-! deposit, then those of each thread in the transforms, separated by tabs. Lines that
-! begin with # state the columns. A file that cannot be opened is passed over without a
+! deposit, then those of each thread in the transforms, then those of each thread in the
+! reductions for the stats record, separated by tabs. Lines that begin with # state the
+! columns. A file that cannot be opened is passed over without a
 ! message, since the file serves a measurement and no result depends on it.
 !
 ! Note: Call this outside the parallel loop.
 !
 ! Input:
-!   secs(3,0:) -- real(rp): The seconds of each thread in this step, by thread number:
-!                   (1,:) in the loops, (2,:) of them in the deposit and (3,:) in the
-!                   transforms.
+!   secs(:,0:) -- real(rp): The seconds of each thread in this step, by thread number:
+!                   (1,:) in the loops, (2,:) of them in the deposit, (3,:) in the
+!                   transforms and (4,:) in the reductions for the stats record.
 !   it_tail    -- integer: The thread that took slice 1, the tail of the window, whose
 !                   plane of the field record is the one that the slippage last zeroed.
 !                   -1 if none.
@@ -293,7 +302,7 @@ if (thread_file == 0) then
       write (thread_unit, '(a)', iostat = ios) &
             '# then the microseconds of thread 0, 1, ... in the loops, then in the deposit,'
       write (thread_unit, '(a)', iostat = ios) &
-            '# then in the transforms.'
+            '# then in the transforms, then in the reductions for the stats record.'
       write (thread_unit, '(a)', iostat = ios) &
             '# A line that begins with #@ is an array in memory: the step, its name, its thread or -1,'
       write (thread_unit, '(a)', iostat = ios) &
@@ -425,6 +434,38 @@ real(rp) secs
 secs = t_wait
 
 end function fel_timer_wait_seconds
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine fel_timer_move (iphase_from, iphase_to, secs)
+!
+! Routine to take seconds from the total of one phase and give them to another.
+!
+! It serves a loop whose threads do the work of two phases: the loop is timed whole in
+! the first, and the mean over the threads of what they did for the second is moved to
+! it. The counts of the regions stay as they are.
+!
+! Input:
+!   iphase_from -- integer: The phase the seconds were timed in, a fel_t_...$ index.
+!   iphase_to   -- integer: The phase they belong to.
+!   secs        -- real(rp): The seconds to move.
+!-
+
+subroutine fel_timer_move (iphase_from, iphase_to, secs)
+
+real(rp) secs
+integer iphase_from, iphase_to
+integer(8) n_tick
+
+!
+
+n_tick = nint(secs * t_rate, 8)
+t_acc(iphase_from) = t_acc(iphase_from) - n_tick
+t_acc(iphase_to) = t_acc(iphase_to) + n_tick
+
+end subroutine fel_timer_move
 
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------

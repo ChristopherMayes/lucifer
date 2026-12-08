@@ -62,7 +62,7 @@ use beam_utils, only: calc_bunch_params, calc_emittances_and_twiss_from_sigma_ma
 use fel_beam_mod
 use wavefront_mod
 use fel_track_mod, only: fel_slip_struct, fel_field_struct, fel_field_index, fel_loop_slice, fel_field_diag, fel_slice_to_bunch, &
-                         fel_field_sample, fel_field_slice_plane, fel_field_diag_plane
+                         fel_field_sample, fel_field_slice_plane, fel_field_diag_plane, fel_field_stat_kept
 use hdf5_interface
 use fel_h5_mod
 use fel_timer_mod, only: fel_timer_run_seconds, fel_timer_add_threads, fel_timer_add_part, fel_t_stats$, &
@@ -83,6 +83,8 @@ type fel_stats_struct
   real(rp) :: p0c = 0                 ! Reference momentum [eV] (for norm_emit reconstruction).
   integer :: nslice = 0
   integer :: nrec = 0, irec = 0       ! Capacity / fill of per-record arrays.
+  integer(8) :: n_plane_kept = 0      ! Planes of the field whose reductions the records read as
+                                      !   the solving thread had kept them (fel_field_stat_kept).
   integer :: nend = 0, iend = 0       ! Capacity / fill of element-end arrays.
   ! Per record, per slice. Beam side, bunch_params_struct names.
   real(rp), allocatable :: z(:)                   ! (nrec) [m]
@@ -277,6 +279,7 @@ logical two_pol
 stats%p0c = p0c
 stats%nslice = nslice
 stats%nrec = nrec;  stats%irec = 0
+stats%n_plane_kept = 0
 stats%nend = nend;  stats%iend = 0
 
 allocate (stats%z(nrec), stats%ix_ele(nrec), stats%at_end(nrec))
@@ -464,7 +467,8 @@ logical with_angles, err_flag
 complex(wf_rp), allocatable :: pl(:,:), pl_y(:,:)
 real(rp) w, wsum, mean(6), cen(6), sig(6,6), v(6), vmin(6), vmax(6), beta0, ks, wz, t_0, t_thr, t_1, t_fld
 integer ir, is, js, ip, i, j, nslice, ifld, ifld2
-logical err, any_err
+integer(8) n_kept
+logical err, any_err, kept
 character(*), parameter :: r_name = 'fel_stats_record'
 
 !
@@ -495,12 +499,18 @@ any_err = .false.
 ! fel_slice_schedule chose. t_fld takes the seconds of a slice's passes over its field
 ! planes, which are the field diag at the head of the loop and everything from the first
 ! wavefront_params_of_plane to its end.
+!
+! Where the thread that solved a plane of the fundamental took these reductions after
+! the solve (fel_field_stat_take) and the plane has not been written since, they are
+! read from ff(1)%stat and the plane is not read (fel_field_stat_kept). They are the
+! numbers the calls below give, since the calls and the plane are the same.
 
 t_thr = 0
 t_fld = 0
+n_kept = 0
 !$OMP parallel do private(is, sl, w, wsum, mean, cen, sig, v, vmin, vmax, ip, i, j, io, pms, p_in, p_in_y, err, &
-!$OMP&                     ifld, ifld2, wz, pl, pl_y, t_0, t_1) &
-!$OMP&   reduction(.or.: any_err) reduction(+: t_thr, t_fld) schedule(runtime)
+!$OMP&                     ifld, ifld2, wz, pl, pl_y, t_0, t_1, kept) &
+!$OMP&   reduction(.or.: any_err) reduction(+: t_thr, t_fld, n_kept) schedule(runtime)
 do js = 1, nslice
   is = fel_loop_slice(ff(1)%slip, js, nslice)
   t_0 = fel_timer_run_seconds()
@@ -511,7 +521,12 @@ do js = 1, nslice
   ! row is what the beam saw at that slice.
 
   call fel_field_sample (ff(1)%slip, is, ff(1)%n_per, size(wf%Ex, 3), ifld, ifld2, wz)
-  if (ff(1)%n_per == 1) then
+  kept = fel_field_stat_kept (ff(1), ifld, with_angles, stats%split_angle)
+  if (kept) then
+    n_kept = n_kept + 1
+    fpow(is) = ff(1)%stat(ifld)%power
+    fonax(is) = ff(1)%stat(ifld)%on_axis
+  elseif (ff(1)%n_per == 1) then
     call fel_field_diag (wf, ifld, fpow(is), fonax(is))
   else
     call fel_field_slice_plane (wf, ifld, ifld2, wz, pl, pl_y)
@@ -585,7 +600,11 @@ do js = 1, nslice
   ! The field slice this beam slice couples to, unrotated exactly as the dumps are.
 
   t_1 = fel_timer_run_seconds()
-  if (ff(1)%n_per == 1) then
+  if (kept) then
+    pms = ff(1)%stat(ifld)%pms
+    p_in = ff(1)%stat(ifld)%p_in
+    err = ff(1)%stat(ifld)%err
+  elseif (ff(1)%n_per == 1) then
     call wavefront_params_of_plane (wf%Ex(:,:,ifld), wf%dx, &
                                     wf%wavelength, beam%slice_spacing, pms, with_angles, err, &
                                     theta_cut = stats%split_angle, power_inside = p_in)
@@ -611,7 +630,11 @@ do js = 1, nslice
   ! plane returns NaN, since it has nothing to take moments of, and holds no power to add.
 
   if (allocated(wf%Ey)) then
-    if (ff(1)%n_per == 1) then
+    if (kept) then
+      pms = ff(1)%stat(ifld)%pms_y
+      p_in_y = ff(1)%stat(ifld)%p_in_y
+      err = ff(1)%stat(ifld)%err_y
+    elseif (ff(1)%n_per == 1) then
       call wavefront_params_of_plane (wf%Ey(:,:,ifld), wf%dx, &
                                       wf%wavelength, beam%slice_spacing, pms, with_angles, err, &
                                       theta_cut = stats%split_angle, power_inside = p_in_y)
@@ -654,6 +677,7 @@ enddo
 !$OMP end parallel do
 call fel_timer_add_threads (fel_t_stats$, t_thr)
 call fel_timer_add_part (fel_tp_stats_field$, t_fld)
+stats%n_plane_kept = stats%n_plane_kept + n_kept
 
 ! The field's reductions, where the run asked for them. They sit outside the slice loop
 ! above, since each one sums over the whole window and the loop is parallel over slices.

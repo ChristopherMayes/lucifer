@@ -2,7 +2,7 @@
 ! Module fel_field_mod
 !
 ! Types for the field set. Each field of the set carries its own slippage state and
-! escape bank.
+! escape bank, and the reductions of its planes that are kept for the stats record.
 !
 ! The types have a module of their own so fel_track_mod and fel_device_mod can both take
 ! the set as an array of fel_field_struct. Passing a component section instead, such as
@@ -63,6 +63,31 @@ type fel_bank_struct
 end type
 
 !+
+! Struct fel_plane_stat_struct
+!
+! The reductions that the stats record takes of one plane of a field record, kept from
+! the solve of the plane to the record of the same step.
+!
+! The thread that solved the plane takes them while the plane is in its cache
+! (fel_field_stat_take), and fel_stats_record reads them where nothing has written the
+! plane since (fel_field_stat_kept). They are the numbers that fel_stats_record computes
+! from the plane, since both call fel_field_diag and wavefront_params_of_plane on the
+! same plane with the same arguments.
+!-
+
+type fel_plane_stat_struct
+  integer(8) :: token = 0                  ! stat_token of the field when they were taken. 0: none kept.
+  real(rp) :: power = 0                    ! fel_field_diag's power [W].
+  real(rp) :: on_axis = 0                  ! fel_field_diag's on-axis intensity [W/m^2].
+  type (wavefront_params_struct) :: pms    ! wavefront_params_of_plane of the plane of Ex.
+  type (wavefront_params_struct) :: pms_y  ! The same of the plane of Ey, where Ey is live.
+  real(rp) :: p_in = 0                     ! power_inside of the plane of Ex [W].
+  real(rp) :: p_in_y = 0                   ! power_inside of the plane of Ey [W].
+  logical :: err = .false.                 ! err_flag of the call for Ex.
+  logical :: err_y = .false.               ! err_flag of the call for Ey.
+end type
+
+!+
 ! Struct fel_field_struct
 !
 ! One radiation field of the walk's field set: its harmonic number, its wavefront and
@@ -88,6 +113,14 @@ type fel_field_struct
   type (fel_bank_struct) :: bank
   complex(wf_rp), allocatable :: pad(:,:,:)    ! The spectral propagator's pad beyond the
   complex(wf_rp), allocatable :: pad_y(:,:,:)  !   head, one plane a slot (fel_spectral_mod).
+  type (fel_plane_stat_struct), allocatable :: stat(:)  ! The reductions kept of each plane of
+                                    !   the record, by its index there (fel_field_stat_arm).
+  integer(8) :: stat_token = 0      ! Count of the steps for which they were asked. It marks the
+                                    !   reductions of one step.
+  logical :: stat_on = .false.      ! Does the stats record follow this step, so that the thread
+                                    !   that solves a plane takes its reductions?
+  logical :: stat_angles = .false.  ! with_angles of that record.
+  real(rp) :: stat_theta_cut = 0    ! theta_cut of that record [rad].
 end type
 
 end module fel_field_mod
