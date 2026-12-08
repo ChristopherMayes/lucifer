@@ -74,7 +74,7 @@ use wavefront_mod
 use fel_timer_mod
 !$ use omp_lib
 
-use, intrinsic :: iso_c_binding, only: c_double
+use, intrinsic :: iso_c_binding, only: c_double, c_intptr_t, c_loc
 
 implicit none
 
@@ -209,6 +209,11 @@ integer, parameter :: fel_source_coherent$ = 1
 ! element's tracking_method still sets how one particle crosses it outside the FEL walk.
 
 type (fel_kernel_struct), allocatable, target, private, save :: fel_kernels(:)
+
+! The address of the propagator that fel_track_und_step last wrote to the file of the
+! threads' times (fel_timer_thread_note).
+
+integer(c_intptr_t), private, save :: kernel_noted = 0
 
 !+
 ! Subroutine fel_sincos (theta, s, c)
@@ -1011,7 +1016,7 @@ type (fel_device_struct), optional :: dev
 logical err_flag
 
 type (fel_device_par_struct) dpar
-real(rp) ks, phi0_new, phi0_old, kappa, b2_tot, g2_tot, t_0, t_thr, t_sub(2), dt
+real(rp) ks, phi0_new, phi0_old, kappa, b2_tot, g2_tot, t_0, t_thr, t_sub(2), dt, t_p(2)
 real(rp) fp_rtmp, fp_gridmax, fp_scl
 real(rp), allocatable :: dev_s0(:,:,:), t_by(:,:)
 type (fel_coherent_struct), allocatable :: coh(:)
@@ -1306,8 +1311,9 @@ endif
 ! the same beam state. t_sub takes the seconds of the deposit and of the transforms
 ! from fel_field_step, summed over the threads.
 !
-! t_by takes the seconds of each thread apart, for fel_timer_step_threads. Its first
-! index spaces the threads by 64 bytes, so that no two of them write one cache line.
+! t_by takes the seconds of each thread apart, for fel_timer_step_threads: in the loop,
+! in the deposit and in the transforms. Its first index spaces the threads by 64 bytes,
+! so that no two of them write one cache line.
 ! it_tail is the thread that takes slice 1, whose plane the slippage last zeroed. One
 ! thread alone meets that slice in a loop.
 
@@ -1325,38 +1331,44 @@ do io = 1, size(ff)
   nslice_f = size(ff(io)%wf%Ex, 3)
   any_err = .false.
   if (und%source_model == fel_source_coherent$) then
-    !$OMP parallel do private(is, err, t_0, dt, it) reduction(.or.: any_err) reduction(+: t_thr, t_sub) &
+    !$OMP parallel do private(is, err, t_0, dt, it, t_p) reduction(.or.: any_err) reduction(+: t_thr, t_sub) &
     !$OMP          schedule(runtime)
     do js = 1, n_slice
       is = fel_loop_slice(ff(1)%slip, js, n_slice)
       it = 0
       !$ it = omp_get_thread_num()
+      t_p = 0
       t_0 = fel_timer_run_seconds()
       call fel_field_step (und, beam, beam%slice(is), ff(io)%wf, &
                            fel_field_index(ff(io)%slip, is, nslice_f), und%dz, ff(io)%harm, ks, err, &
-                           coh(is), kappa, t_part = t_sub)
+                           coh(is), kappa, t_part = t_p)
       any_err = any_err .or. err
       dt = fel_timer_run_seconds() - t_0
       t_thr = t_thr + dt
+      t_sub = t_sub + t_p
       t_by(1, it) = t_by(1, it) + dt
+      t_by(2:3, it) = t_by(2:3, it) + t_p
       if (is == 1) it_tail = it
     enddo
     !$OMP end parallel do
   else
-    !$OMP parallel do private(is, err, t_0, dt, it) reduction(.or.: any_err) reduction(+: t_thr, t_sub) &
+    !$OMP parallel do private(is, err, t_0, dt, it, t_p) reduction(.or.: any_err) reduction(+: t_thr, t_sub) &
     !$OMP          schedule(runtime)
     do js = 1, n_slice
       is = fel_loop_slice(ff(1)%slip, js, n_slice)
       it = 0
       !$ it = omp_get_thread_num()
+      t_p = 0
       t_0 = fel_timer_run_seconds()
       call fel_field_step (und, beam, beam%slice(is), ff(io)%wf, &
                            fel_field_index(ff(io)%slip, is, nslice_f), und%dz, ff(io)%harm, ks, err, &
-                           t_part = t_sub)
+                           t_part = t_p)
       any_err = any_err .or. err
       dt = fel_timer_run_seconds() - t_0
       t_thr = t_thr + dt
+      t_sub = t_sub + t_p
       t_by(1, it) = t_by(1, it) + dt
+      t_by(2:3, it) = t_by(2:3, it) + t_p
       if (is == 1) it_tail = it
     enddo
     !$OMP end parallel do
@@ -1364,7 +1376,10 @@ do io = 1, size(ff)
   if (any_err) return
 enddo
 call fel_timer_add_threads (fel_t_solve$, t_thr)
-if (.not. und%spectral) call fel_timer_step_threads (t_by(1,:), it_tail)
+if (.not. und%spectral) then
+  call fel_timer_step_threads (t_by(1:3,:), it_tail)
+  if (fel_timer_thread_file_steps() > 0) call note_addresses ()
+endif
 call fel_timer_add_part (fel_tp_deposit$, t_sub(1))
 call fel_timer_add_part (fel_tp_transform$, t_sub(2))
 call fel_toc (fel_t_solve$)
@@ -1423,6 +1438,68 @@ err_flag = .false.
 !------------------------------------------------------------------------------
 contains
 
+!+
+! Subroutine note_addresses ()
+!
+! Routine to write to the file of the threads' times (fel_timer_thread_note) where the
+! arrays of the field solve lie in memory: the propagator and the sigmoid of the first
+! field's kernel, the field record, and the two transform buffers of each thread. It
+! writes at the first step of the file and at every step whose propagator lies at
+! another address than the one last written, which is each time the kernel was built
+! again.
+!
+! It is called after the loops of the field solve, so that every buffer it asks for was
+! allocated by the solve and nothing is allocated here on the solve's behalf.
+!-
+
+subroutine note_addresses ()
+
+complex(rp), pointer, contiguous :: work(:,:), source(:,:)
+integer(c_intptr_t) a_k
+integer(c_intptr_t), allocatable :: a_buf(:,:)
+integer(8) n_bytes
+integer ik, jt, ng
+logical berr
+
+!
+
+ngrid_arr = wavefront_shape(ff(1)%wf)
+ng = ngrid_arr(1)
+ik = fel_kernel_index(ng, ff(1)%wf%dx, twopi / ff(1)%wf%wavelength, und%dz)
+if (ik == 0) return
+a_k = transfer(c_loc(fel_kernels(ik)%exp_k2(1,1)), a_k)
+if (a_k == kernel_noted .and. fel_timer_thread_file_steps() > 1) return
+kernel_noted = a_k
+
+n_bytes = storage_size(fel_kernels(ik)%exp_k2, 8) / 8 * size(fel_kernels(ik)%exp_k2, kind = 8)
+call fel_timer_thread_note ('exp_k2', -1, int(a_k, 8), n_bytes)
+if (allocated(fel_kernels(ik)%sigmoid)) then
+  call fel_timer_thread_note ('sigmoid', -1, int(transfer(c_loc(fel_kernels(ik)%sigmoid(1,1)), a_k), 8), &
+        storage_size(fel_kernels(ik)%sigmoid, 8) / 8 * size(fel_kernels(ik)%sigmoid, kind = 8))
+endif
+call fel_timer_thread_note ('record', -1, int(transfer(c_loc(ff(1)%wf%Ex(1,1,1)), a_k), 8), &
+      storage_size(ff(1)%wf%Ex, 8) / 8 * size(ff(1)%wf%Ex, kind = 8))
+
+allocate (a_buf(2, 0:ubound(t_by, 2)))
+a_buf = 0
+!$OMP parallel private(jt, work, source, berr)
+jt = 0
+!$ jt = omp_get_thread_num()
+call wavefront_fft2_buffers (ng, ng, work, source, berr)
+if (.not. berr .and. jt <= ubound(a_buf, 2)) then
+  a_buf(1, jt) = transfer(c_loc(work(1,1)), a_k)
+  a_buf(2, jt) = transfer(c_loc(source(1,1)), a_k)
+endif
+!$OMP end parallel
+do jt = 0, ubound(a_buf, 2)
+  if (a_buf(1, jt) == 0) cycle
+  call fel_timer_thread_note ('work', jt, int(a_buf(1, jt), 8), n_bytes)
+  call fel_timer_thread_note ('source', jt, int(a_buf(2, jt), 8), n_bytes)
+enddo
+
+end subroutine note_addresses
+
+!------------------------------------------------------------------------------
 !+
 ! Subroutine fill_device_par (par, ok)
 !

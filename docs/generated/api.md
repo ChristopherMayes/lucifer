@@ -8095,26 +8095,67 @@ Output:
 
 ```
 Routine to take the seconds that each thread spent in the loops of the field solve of
-one step.
+one step, and in two parts of them.
 
-The loop lasts as long as its slowest thread, so the largest of secs less their mean
-is the time that the threads waited in this step. It is added to the sum that
+The loop lasts as long as its slowest thread, so the largest of secs(1,:) less their
+mean is the time that the threads waited in this step. It is added to the sum that
 fel_timer_wait_seconds returns.
 
 Where the environment variable LUCIFER_THREAD_TIMES names a file, the routine opens it
 at its first call and writes one line for each step: the count of the step, it_tail,
-and the microseconds of each thread, separated by tabs. Lines that begin with # state
-the columns. A file that cannot be opened is passed over without a message, since the
-file serves a measurement and no result depends on it.
+then the microseconds of each thread in the loops, then those of each thread in the
+deposit, then those of each thread in the transforms, separated by tabs. Lines that
+begin with # state the columns. A file that cannot be opened is passed over without a
+message, since the file serves a measurement and no result depends on it.
 
 Note: Call this outside the parallel loop.
 ```
 
 ```
 Input:
-  secs(0:) -- real(rp): The seconds of each thread in this step, by thread number.
-  it_tail  -- integer: The thread that took slice 1, the tail of the window, whose plane
-                of the field record is the one that the slippage last zeroed. -1 if none.
+  secs(3,0:) -- real(rp): The seconds of each thread in this step, by thread number:
+                  (1,:) in the loops, (2,:) of them in the deposit and (3,:) in the
+                  transforms.
+  it_tail    -- integer: The thread that took slice 1, the tail of the window, whose
+                  plane of the field record is the one that the slippage last zeroed.
+                  -1 if none.
+```
+
+(api-fel-timer-thread-file-steps)=
+### `fel_timer_thread_file_steps`
+
+*Function* `() result (n_step)`
+
+```
+Routine to give the number of steps written to the file of LUCIFER_THREAD_TIMES.
+```
+
+```
+Output:
+  n_step   -- integer(8): The steps that fel_timer_step_threads wrote, 0 where the
+                file is not open.
+```
+
+(api-fel-timer-thread-note)=
+### `fel_timer_thread_note`
+
+*Subroutine* `(name, it, address, n_bytes)`
+
+```
+Routine to write to the file of LUCIFER_THREAD_TIMES where an array lies in memory.
+Nothing is done where the file is not open.
+
+The line begins with #@ and holds the count of the last step written, the name, the
+thread, the address and the bytes, separated by tabs. The file is flushed, so that a
+program which samples the run reads the line while the run goes on.
+```
+
+```
+Input:
+  name     -- character(*): The name of the array.
+  it       -- integer: The thread the array belongs to, -1 for an array of all threads.
+  address  -- integer(8): The address of its first element.
+  n_bytes  -- integer(8): Its size in bytes.
 ```
 
 (api-fel-timer-wait-seconds)=
@@ -9031,6 +9072,23 @@ Output:
   err_flag    -- logical: Set True on error.
   fp32        -- fel_fp32_struct, optional: This step's rows recorded.
   dev         -- fel_device_struct, optional: Device state advanced.
+```
+
+(api-note-addresses)=
+### `note_addresses`
+
+*Subroutine* `()`
+
+```
+Routine to write to the file of the threads' times (fel_timer_thread_note) where the
+arrays of the field solve lie in memory: the propagator and the sigmoid of the first
+field's kernel, the field record, and the two transform buffers of each thread. It
+writes at the first step of the file and at every step whose propagator lies at
+another address than the one last written, which is each time the kernel was built
+again.
+
+It is called after the loops of the field solve, so that every buffer it asks for was
+allocated by the solve and nothing is allocated here on the solve's behalf.
 ```
 
 (api-fill-device-par)=

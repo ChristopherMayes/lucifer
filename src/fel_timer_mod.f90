@@ -242,37 +242,41 @@ end function fel_timer_thread_seconds
 ! Subroutine fel_timer_step_threads (secs, it_tail)
 !
 ! Routine to take the seconds that each thread spent in the loops of the field solve of
-! one step.
+! one step, and in two parts of them.
 !
-! The loop lasts as long as its slowest thread, so the largest of secs less their mean
-! is the time that the threads waited in this step. It is added to the sum that
+! The loop lasts as long as its slowest thread, so the largest of secs(1,:) less their
+! mean is the time that the threads waited in this step. It is added to the sum that
 ! fel_timer_wait_seconds returns.
 !
 ! Where the environment variable LUCIFER_THREAD_TIMES names a file, the routine opens it
 ! at its first call and writes one line for each step: the count of the step, it_tail,
-! and the microseconds of each thread, separated by tabs. Lines that begin with # state
-! the columns. A file that cannot be opened is passed over without a message, since the
-! file serves a measurement and no result depends on it.
+! then the microseconds of each thread in the loops, then those of each thread in the
+! deposit, then those of each thread in the transforms, separated by tabs. Lines that
+! begin with # state the columns. A file that cannot be opened is passed over without a
+! message, since the file serves a measurement and no result depends on it.
 !
 ! Note: Call this outside the parallel loop.
 !
 ! Input:
-!   secs(0:) -- real(rp): The seconds of each thread in this step, by thread number.
-!   it_tail  -- integer: The thread that took slice 1, the tail of the window, whose plane
-!                 of the field record is the one that the slippage last zeroed. -1 if none.
+!   secs(3,0:) -- real(rp): The seconds of each thread in this step, by thread number:
+!                   (1,:) in the loops, (2,:) of them in the deposit and (3,:) in the
+!                   transforms.
+!   it_tail    -- integer: The thread that took slice 1, the tail of the window, whose
+!                   plane of the field record is the one that the slippage last zeroed.
+!                   -1 if none.
 !-
 
 subroutine fel_timer_step_threads (secs, it_tail)
 
-real(rp) secs(0:)
-integer it_tail, ios, n_len, i
+real(rp) secs(:, 0:)
+integer it_tail, ios, n_len, i, j
 character(1000) path
 character(1), parameter :: tab = achar(9)
 
 !
 
-if (size(secs) == 0) return
-t_wait = t_wait + (maxval(secs) - sum(secs) / size(secs))
+if (size(secs, 2) == 0) return
+t_wait = t_wait + (maxval(secs(1,:)) - sum(secs(1,:)) / size(secs, 2))
 n_thread_step = n_thread_step + 1
 
 if (thread_file == 0) then
@@ -287,18 +291,85 @@ if (thread_file == 0) then
       write (thread_unit, '(a)', iostat = ios) &
             '# Columns: the count of the step, the thread that took slice 1 (the tail of the window),'
       write (thread_unit, '(a)', iostat = ios) &
-            '# then the microseconds of thread 0, 1, ...'
-      write (thread_unit, '(a, i0)', iostat = ios) '# threads: ', size(secs)
+            '# then the microseconds of thread 0, 1, ... in the loops, then in the deposit,'
+      write (thread_unit, '(a)', iostat = ios) &
+            '# then in the transforms.'
+      write (thread_unit, '(a)', iostat = ios) &
+            '# A line that begins with #@ is an array in memory: the step, its name, its thread or -1,'
+      write (thread_unit, '(a)', iostat = ios) &
+            '# its address and its bytes.'
+      write (thread_unit, '(a, i0)', iostat = ios) '# threads: ', size(secs, 2)
+      write (thread_unit, '(a, i0)', iostat = ios) '# parts: ', size(secs, 1)
     endif
   endif
 endif
 
 if (thread_file == 1) then
-  write (thread_unit, '(i0, a, i0, *(a, i0))', iostat = ios) &
-        n_thread_step, tab, it_tail, (tab, nint(1e6_rp * secs(i), 8), i = 0, ubound(secs, 1))
+  write (thread_unit, '(i0, a, i0, *(a, i0))', iostat = ios) n_thread_step, tab, it_tail, &
+        ((tab, nint(1e6_rp * secs(j, i), 8), i = 0, ubound(secs, 2)), j = 1, size(secs, 1))
 endif
 
 end subroutine fel_timer_step_threads
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Function fel_timer_thread_file_steps () result (n_step)
+!
+! Routine to give the number of steps written to the file of LUCIFER_THREAD_TIMES.
+!
+! Output:
+!   n_step   -- integer(8): The steps that fel_timer_step_threads wrote, 0 where the
+!                 file is not open.
+!-
+
+function fel_timer_thread_file_steps () result (n_step)
+
+integer(8) n_step
+
+!
+
+n_step = 0
+if (thread_file == 1) n_step = n_thread_step
+
+end function fel_timer_thread_file_steps
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine fel_timer_thread_note (name, it, address, n_bytes)
+!
+! Routine to write to the file of LUCIFER_THREAD_TIMES where an array lies in memory.
+! Nothing is done where the file is not open.
+!
+! The line begins with #@ and holds the count of the last step written, the name, the
+! thread, the address and the bytes, separated by tabs. The file is flushed, so that a
+! program which samples the run reads the line while the run goes on.
+!
+! Input:
+!   name     -- character(*): The name of the array.
+!   it       -- integer: The thread the array belongs to, -1 for an array of all threads.
+!   address  -- integer(8): The address of its first element.
+!   n_bytes  -- integer(8): Its size in bytes.
+!-
+
+subroutine fel_timer_thread_note (name, it, address, n_bytes)
+
+character(*) name
+integer it, ios
+integer(8) address, n_bytes
+character(1), parameter :: tab = achar(9)
+
+!
+
+if (thread_file /= 1) return
+write (thread_unit, '(2a, i0, 3a, i0, a, i0, a, i0)', iostat = ios) &
+      '#@', tab, n_thread_step, tab, trim(name), tab, it, tab, address, tab, n_bytes
+flush (thread_unit, iostat = ios)
+
+end subroutine fel_timer_thread_note
 
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
