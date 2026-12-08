@@ -8177,6 +8177,23 @@ Input:
   n_bytes  -- integer(8): Its size in bytes.
 ```
 
+(api-fel-timer-thread-text)=
+### `fel_timer_thread_text`
+
+*Subroutine* `(name, text)`
+
+```
+Routine to write a name and a text to the file of LUCIFER_THREAD_TIMES, on a line that
+begins with #= and separates the two by a tab. Nothing is done where the file is not
+open.
+```
+
+```
+Input:
+  name     -- character(*): The name.
+  text     -- character(*): The text, on one line.
+```
+
 (api-fel-timer-wait-seconds)=
 ### `fel_timer_wait_seconds`
 
@@ -9101,13 +9118,18 @@ Output:
 ```
 Routine to write to the file of the threads' times (fel_timer_thread_note) where the
 arrays of the field solve lie in memory: the propagator and the sigmoid of the first
-field's kernel, the field record, and the two transform buffers of each thread. It
-writes at the first step of the file and at every step whose propagator lies at
-another address than the one last written, which is each time the kernel was built
-again.
+field's kernel, the field record, the two transform buffers of each thread, and the
+working buffer that FFTW's buffered solver allocates in every transform of the thread
+(wavefront_fft2_plan_buffers). Each is written at the first step of the file and at
+every step at which its address differs from the one last written. At the first step
+it also writes the plan of the transform as FFTW prints it and the thread that planned
+first.
 
 It is called after the loops of the field solve, so that every buffer it asks for was
-allocated by the solve and nothing is allocated here on the solve's behalf.
+allocated by the solve and nothing is allocated here on the solve's behalf. The working
+buffer of a transform is freed when the transform ends. Its address is the one that
+FFTW's allocator gives for the same size straight after the loops
+(wavefront_fft2_malloc_address).
 ```
 
 (api-fill-device-par)=
@@ -11166,6 +11188,70 @@ Routine to return the thread that wavefront_fft2_set_first_thread named.
 ```
 Output:
   it    -- integer: The thread that plans first, 0 for the calling thread.
+```
+
+(api-wavefront-fft2-plan-text)=
+### `wavefront_fft2_plan_text`
+
+*Function* `() result (text)`
+
+```
+Routine to return the forward plan in the calling thread's cache as FFTW prints it
+(fftw_sprint_plan), on one line. The text names the solvers of the plan. A solver
+named dft-buffered-<n>-x<nbuf>/<vl>-<skew> allocates a working buffer of
+nbuf * (n + skew) complex numbers in every transform and frees it again
+(wavefront_fft2_plan_buffers).
+```
+
+```
+Output:
+  text  -- character(:), allocatable: The plan, of length 0 if the cache is empty.
+```
+
+(api-wavefront-fft2-plan-buffers)=
+### `wavefront_fft2_plan_buffers`
+
+*Subroutine* `(text, n_bytes, n_buf)`
+
+```
+Routine to give the sizes of the working buffers that a plan allocates in every
+transform, from the text of the plan (wavefront_fft2_plan_text). FFTW's buffered
+solver copies nbuf lines of a transform along a strided dimension into a buffer of
+its own, transforms them there and copies them back. It allocates the buffer at the
+start of every call and frees it at the end (dft/buffered.c of FFTW 3.3). The solver
+prints as dft-buffered-<n>-x<nbuf>/<vl>-<skew>, and its buffer holds
+nbuf * (n + skew) complex numbers.
+```
+
+```
+Input:
+  text     -- character(*): The plan as FFTW prints it.
+
+Output:
+  n_bytes(:) -- integer(8): The size of each different buffer [bytes], in the order
+                  of the text. Entries past n_buf are 0.
+  n_buf    -- integer: The number of different sizes found, at most size(n_bytes).
+```
+
+(api-wavefront-fft2-malloc-address)=
+### `wavefront_fft2_malloc_address`
+
+*Function* `(n_bytes) result (address)`
+
+```
+Routine to return the address at which FFTW's allocator next places n_bytes in the
+calling thread. The memory is allocated by fftw_malloc, the allocator of the buffers of
+a transform (wavefront_fft2_plan_buffers), and freed at once. Called after a transform,
+it gives where the C library put the buffer of that transform, as long as the thread
+has allocated nothing between.
+```
+
+```
+Input:
+  n_bytes  -- integer(8): The size [bytes].
+
+Output:
+  address  -- integer(8): The address, 0 if nothing was allocated.
 ```
 
 (api-wavefront-fft2-set-plan)=

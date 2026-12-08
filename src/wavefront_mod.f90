@@ -1553,6 +1553,209 @@ end function wavefront_fft2_first_thread
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
 !+
+! Function wavefront_fft2_plan_text () result (text)
+!
+! Routine to return the forward plan in the calling thread's cache as FFTW prints it
+! (fftw_sprint_plan), on one line. The text names the solvers of the plan. A solver
+! named dft-buffered-<n>-x<nbuf>/<vl>-<skew> allocates a working buffer of
+! nbuf * (n + skew) complex numbers in every transform and frees it again
+! (wavefront_fft2_plan_buffers).
+!
+! Output:
+!   text  -- character(:), allocatable: The plan, of length 0 if the cache is empty.
+!-
+
+function wavefront_fft2_plan_text () result (text)
+
+include 'fftw3.f03'
+
+interface
+  function c_strlen (s) bind(C, name = 'strlen') result (n)
+    import C_PTR, C_SIZE_T
+    type(C_PTR), value :: s
+    integer(C_SIZE_T) n
+  end function
+  subroutine c_free (p) bind(C, name = 'free')
+    import C_PTR
+    type(C_PTR), value :: p
+  end subroutine
+end interface
+
+character(:), allocatable :: text
+character(kind = C_CHAR), pointer :: chars(:)
+type(C_PTR) c_text
+integer i, n, n_out
+logical blank
+
+!
+
+text = ''
+if (.not. C_ASSOCIATED(wf_plan_fwd)) return
+c_text = fftw_sprint_plan(wf_plan_fwd)
+if (.not. C_ASSOCIATED(c_text)) return
+n = int(c_strlen(c_text))
+call C_F_POINTER (c_text, chars, [n])
+
+! One blank in place of each line end and the indentation after it.
+text = repeat(' ', n)
+n_out = 0
+blank = .true.
+do i = 1, n
+  if (chars(i) == achar(10) .or. chars(i) == ' ') then
+    if (blank) cycle
+    blank = .true.
+    n_out = n_out + 1
+    text(n_out:n_out) = ' '
+  else
+    blank = .false.
+    n_out = n_out + 1
+    text(n_out:n_out) = chars(i)
+  endif
+enddo
+text = trim(text(1:n_out))
+call c_free (c_text)
+
+end function wavefront_fft2_plan_text
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine wavefront_fft2_plan_buffers (text, n_bytes, n_buf)
+!
+! Routine to give the sizes of the working buffers that a plan allocates in every
+! transform, from the text of the plan (wavefront_fft2_plan_text). FFTW's buffered
+! solver copies nbuf lines of a transform along a strided dimension into a buffer of
+! its own, transforms them there and copies them back. It allocates the buffer at the
+! start of every call and frees it at the end (dft/buffered.c of FFTW 3.3). The solver
+! prints as dft-buffered-<n>-x<nbuf>/<vl>-<skew>, and its buffer holds
+! nbuf * (n + skew) complex numbers.
+!
+! Input:
+!   text     -- character(*): The plan as FFTW prints it.
+!
+! Output:
+!   n_bytes(:) -- integer(8): The size of each different buffer [bytes], in the order
+!                   of the text. Entries past n_buf are 0.
+!   n_buf    -- integer: The number of different sizes found, at most size(n_bytes).
+!-
+
+subroutine wavefront_fft2_plan_buffers (text, n_bytes, n_buf)
+
+character(*) text
+integer(8) n_bytes(:), nn, nb, n_line, skew, bytes
+integer n_buf, ix, i0
+logical ok
+character(*), parameter :: key = 'dft-buffered-'
+
+!
+
+n_bytes = 0
+n_buf = 0
+ix = 1
+
+do
+  if (ix > len(text)) exit
+  i0 = index(text(ix:), key)
+  if (i0 == 0) exit
+  ix = ix + i0 - 1 + len(key)
+
+  ! The length of the transform, then the lines in the buffer, which FFTW prints where
+  ! there is more than one.
+  call take_integer (nn, ok);  if (.not. ok) cycle
+  nb = 1
+  if (ix < len(text)) then
+    if (text(ix:ix+1) == '-x') then
+      ix = ix + 2
+      call take_integer (nb, ok);  if (.not. ok) cycle
+    endif
+  endif
+
+  ! The lines of the transform, then the length that the buffer adds to each line.
+  if (ix > len(text)) exit
+  if (text(ix:ix) /= '/') cycle
+  ix = ix + 1
+  call take_integer (n_line, ok);  if (.not. ok) cycle
+  if (ix > len(text)) exit
+  if (text(ix:ix) /= '-') cycle
+  ix = ix + 1
+  call take_integer (skew, ok);  if (.not. ok) cycle
+
+  bytes = 16 * nb * (nn + skew)
+  if (any(n_bytes(1:n_buf) == bytes) .or. n_buf == size(n_bytes)) cycle
+  n_buf = n_buf + 1
+  n_bytes(n_buf) = bytes
+enddo
+
+!------------------------------------------------------------------------------
+contains
+
+! Read the digits at text(ix:) and step ix past them.
+
+subroutine take_integer (value, ok)
+
+integer(8) value
+integer i1, ios
+logical ok
+
+!
+
+ok = .false.
+value = 0
+if (ix > len(text)) return
+i1 = verify(text(ix:), '0123456789')
+if (i1 == 0) i1 = len(text) - ix + 2
+if (i1 <= 1) return
+read (text(ix:ix+i1-2), *, iostat = ios) value
+ix = ix + i1 - 1
+ok = (ios == 0)
+
+end subroutine take_integer
+
+end subroutine wavefront_fft2_plan_buffers
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Function wavefront_fft2_malloc_address (n_bytes) result (address)
+!
+! Routine to return the address at which FFTW's allocator next places n_bytes in the
+! calling thread. The memory is allocated by fftw_malloc, the allocator of the buffers of
+! a transform (wavefront_fft2_plan_buffers), and freed at once. Called after a transform,
+! it gives where the C library put the buffer of that transform, as long as the thread
+! has allocated nothing between.
+!
+! Input:
+!   n_bytes  -- integer(8): The size [bytes].
+!
+! Output:
+!   address  -- integer(8): The address, 0 if nothing was allocated.
+!-
+
+function wavefront_fft2_malloc_address (n_bytes) result (address)
+
+include 'fftw3.f03'
+
+integer(8) n_bytes, address
+integer(C_INTPTR_T) a
+type(C_PTR) p
+
+!
+
+address = 0
+if (n_bytes <= 0) return
+p = fftw_malloc(int(n_bytes, C_SIZE_T))
+if (.not. C_ASSOCIATED(p)) return
+address = int(transfer(p, a), 8)
+call fftw_free (p)
+
+end function wavefront_fft2_malloc_address
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
 ! Subroutine wavefront_fft2_set_plan (name, err_flag)
 !
 ! Routine to set how the plans of wavefront_fft2 are made: 'wisdom', the plan the text

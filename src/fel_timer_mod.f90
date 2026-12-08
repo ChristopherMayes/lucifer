@@ -297,7 +297,9 @@ if (thread_file == 0) then
       write (thread_unit, '(a)', iostat = ios) &
             '# A line that begins with #@ is an array in memory: the step, its name, its thread or -1,'
       write (thread_unit, '(a)', iostat = ios) &
-            '# its address and its bytes.'
+            '# its address and its bytes. An array is written again at the step at which it moved.'
+      write (thread_unit, '(a)', iostat = ios) &
+            '# A line that begins with #= is a name and a text, such as the plan of the transform.'
       write (thread_unit, '(a, i0)', iostat = ios) '# threads: ', size(secs, 2)
       write (thread_unit, '(a, i0)', iostat = ios) '# parts: ', size(secs, 1)
     endif
@@ -370,6 +372,35 @@ write (thread_unit, '(2a, i0, 3a, i0, a, i0, a, i0)', iostat = ios) &
 flush (thread_unit, iostat = ios)
 
 end subroutine fel_timer_thread_note
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine fel_timer_thread_text (name, text)
+!
+! Routine to write a name and a text to the file of LUCIFER_THREAD_TIMES, on a line that
+! begins with #= and separates the two by a tab. Nothing is done where the file is not
+! open.
+!
+! Input:
+!   name     -- character(*): The name.
+!   text     -- character(*): The text, on one line.
+!-
+
+subroutine fel_timer_thread_text (name, text)
+
+character(*) name, text
+integer ios
+character(1), parameter :: tab = achar(9)
+
+!
+
+if (thread_file /= 1) return
+write (thread_unit, '(5a)', iostat = ios) '#=', tab, trim(name), tab, trim(text)
+flush (thread_unit, iostat = ios)
+
+end subroutine fel_timer_thread_text
 
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
