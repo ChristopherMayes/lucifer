@@ -1687,6 +1687,8 @@ call fel_record_real ('timing', 'field_solve_threads', 's', 'Time of the field s
       'summed over the threads.', fel_timer_thread_seconds(fel_t_solve$))
 call fel_record_real ('timing', 'stats_and_diag_threads', 's', 'Time of the stats record in its loop over ' // &
       'slices, summed over the threads.', fel_timer_thread_seconds(fel_t_stats$))
+call fel_record_real ('timing', 'field_solve_wait', 's', 'Time that the loops of the field solve waited for ' // &
+      'their slowest thread: its time less the mean of the threads, summed over the steps.', fel_timer_wait_seconds())
 call fel_record_real ('timing', 'field_solve_deposit_threads', 's', 'Time of the field solve in zeroing and ' // &
       'filling the source array of a slice, summed over the threads.', fel_timer_part_seconds(fel_tp_deposit$))
 call fel_record_real ('timing', 'field_solve_transform_threads', 's', 'Time of the field solve in the ' // &

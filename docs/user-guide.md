@@ -146,7 +146,7 @@ The package under `python/` is the input file as typed Python, a runner for the 
 (ug-cache)=
 ## The cache directory
 
-A run writes its files beside `run.out_root` and nowhere else ([](reading-output.md)). Three files are kept outside any run, since more than one run uses each of them. They sit in one directory, `lucifer`, of the user's cache directory. The cache directory is `XDG_CACHE_HOME` where that environment variable is set and `.cache` of the home directory otherwise, on Linux and on macOS alike, so by default the directory is `~/.cache/lucifer`. Each file has a variable or a key that places it elsewhere.
+A run writes its files beside `run.out_root` and nowhere else ([](reading-output.md)), except a file of the times of its threads where the environment variable `LUCIFER_THREAD_TIMES` names one ([](performance.md#perf-reproducing)). Three files are kept outside any run, since more than one run uses each of them. They sit in one directory, `lucifer`, of the user's cache directory. The cache directory is `XDG_CACHE_HOME` where that environment variable is set and `.cache` of the home directory otherwise, on Linux and on macOS alike, so by default the directory is `~/.cache/lucifer`. Each file has a variable or a key that places it elsewhere.
 
 | File in `~/.cache/lucifer` | Written by | Read by | Placed elsewhere by |
 |---|---|---|---|
