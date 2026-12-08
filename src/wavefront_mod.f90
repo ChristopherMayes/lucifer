@@ -1449,10 +1449,13 @@ end subroutine wavefront_fft2_plan
 ! The calling thread plans first and the others after it. FFTW allocates its planner and
 ! the twiddle tables of a size in the thread that first plans, and the plans of all
 ! threads read them there. Where the threads planned in the order in which they reached
-! the critical section, a worker thread was mostly the first. Its allocator then held
-! those tables between the thread's own two work buffers, and on a node of 128 cores its
-! transforms took 1.8 times as long as those of every other thread, so that each step of
-! the field solve waited for it. No thread was slower where the calling thread held them.
+! the critical section, a worker thread was mostly the first. The C library then placed
+! those tables in the memory of that worker, before the working buffers that the buffered
+! solver of FFTW allocates and frees in every call. On a node of 128 cores the writes of
+! the worker to those buffers were served from the caches of other cores, its transforms
+! took 1.8 times as long as those of every other thread, and each step of the field solve
+! waited for it. The transforms of the calling thread take 1.03 to 1.05 times as long
+! where it holds the tables (docs/performance.md, the wait of the field solve).
 ! wavefront_fft2_set_first_thread names another thread to plan first, which serves to
 ! measure this.
 !
