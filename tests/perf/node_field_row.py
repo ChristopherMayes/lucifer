@@ -48,8 +48,11 @@ between the thread that took the tail slice of the window and the others, the th
 that were slowest most often, and the time of each thread over the run. Where the file
 holds them it also prints the time of the threads that hold most of the wait against the
 median of the threads, in the deposit, in the transforms and in the other passes, between
-the steps at which the tables of the propagator were built again, and for each thread
-the addresses of its two transform buffers within a page of 4096 bytes. --place gives
+the steps at which the tables of the propagator were built again, the plan of the
+transform and the thread that planned first, and for each thread the addresses of its
+two transform buffers within a page of 4096 bytes, the second counted from the first, and
+the working buffer of a transform counted from the first, with the number of steps at
+which lucifer wrote it, which is the number of times it moved. --place gives
 the NUMA node of a thread, --places with --tasks joins the threads to the rows of the
 file of --tasks by their processors, and --pages adds the nodes that held the pages of
 each thread's buffers at the last sample.
@@ -375,7 +378,7 @@ def median(values):
     return ordered[len(ordered) // 2] if ordered else 0.0
 
 
-def threads(path, place, places, tasks, pages=None):
+def threads(path, place, core_places, tasks, pages=None):
     """Print what the file of LUCIFER_THREAD_TIMES holds."""
     text = pathlib.Path(path).read_text(encoding="utf-8").split("\n")
     rows = [x.split("\t") for x in text if x and not x.startswith("#")]
@@ -421,14 +424,26 @@ def threads(path, place, places, tasks, pages=None):
               f"slowest in {sum(count[i] for i in mine)} steps, {sum(held[i] for i in mine):.2f} s of the wait")
 
     # The arrays that the run wrote: the steps at which the tables moved, and the buffers of each thread.
-    arrays, moved = {}, []
+    arrays, moved, texts, places = {}, [], {}, {}
     for line in text:
+        if line.startswith("#="):
+            f = line.split("\t", 2)
+            if len(f) == 3:
+                texts[f[1]] = f[2]
         if line.startswith("#@"):
             f = line.split("\t")
             if len(f) == 6:
+                if f[2] == "buffer":
+                    # The working buffer of a transform, by its size: every place it took and the step.
+                    places.setdefault(int(f[5]), {}).setdefault(int(f[3]), []).append((int(f[1]), int(f[4])))
+                    continue
                 arrays[(f[2], int(f[3]))] = (int(f[1]), int(f[4]), int(f[5]))
                 if f[2] == "exp_k2":
                     moved.append((int(f[1]), int(f[4])))
+    if "plan" in texts:
+        print(f"the plan of the transform: {texts['plan']}")
+    if "first_thread" in texts:
+        print(f"the thread that planned first: {texts['first_thread']}")
     for step, address in moved:
         print(f"the propagator lies at {address:#x} from step {step}, {address % PAGE} bytes into a page")
 
@@ -450,8 +465,15 @@ def threads(path, place, places, tasks, pages=None):
                     cells += [f"{1e-3 * mine:.2f}", f"{mine / others:.2f}" if others > 0 else ""]
                 print(f"{i}\t{lo}-{hi - 1}\t" + "\t".join(cells))
 
+    # Where the working buffers of the transforms of those threads lay, counted from the thread's first buffer.
+    for size in sorted(places):
+        for i in [t for t in top[:3] if held[t] > 0.02 * 1e-6 * wait and t in places[size] and ("work", t) in arrays]:
+            took = places[size][i]
+            shown = ", ".join(f"work{address - arrays[('work', i)][1]:+d} from step {step}" for step, address in took[:6])
+            print(f"thread {i}, the buffer of {size} bytes, written at {len(took)} steps: {shown}{' ...' if len(took) > 6 else ''}")
+
     last = {}
-    cores = [int(c) for c in re.findall(r"\d+", places or "")]
+    cores = [int(c) for c in re.findall(r"\d+", core_places or "")]
     if tasks and pathlib.Path(tasks).exists() and len(cores) == n:
         lines = [x.split("\t") for x in pathlib.Path(tasks).read_text(encoding="utf-8").split("\n") if x]
         for r in lines[1:]:
@@ -463,11 +485,19 @@ def threads(path, place, places, tasks, pages=None):
     buffers = [k for k in ("work", "source") if (k, 0) in arrays]
     cols = "thread\tnode\tsolve_s\tslowest_steps\twait_s"
     cols += "".join(f"\t{k}_in_page" for k in buffers) + ("".join(f"\t{k}_nodes" for k in buffers) if where else "")
+    cols += "\tsource_from_work" if len(buffers) == 2 else ""
+    cols += "".join(f"\tbuffer_{size}_from_work\tbuffer_{size}_notes" for size in sorted(places))
     print(cols + ("\t" + "\t".join(TASK_HEAD[2:]) if last else ""))
     for i in range(n):
         extra = "".join(f"\t{arrays[(k, i)][1] % PAGE if (k, i) in arrays else ''}" for k in buffers)
         if where:
             extra += "".join(f"\t{where.get((k, i), '')}" for k in buffers)
+        if len(buffers) == 2:
+            extra += f"\t{arrays[('source', i)][1] - arrays[('work', i)][1]}" if ("source", i) in arrays and ("work", i) in arrays else "\t"
+        for size in sorted(places):
+            took = places[size].get(i, [])
+            base = arrays.get(("work", i))
+            extra += f"\t{took[-1][1] - base[1]}\t{len(took)}" if took and base else "\t\t"
         if last:
             extra += "\t" + "\t".join(last.get(str(cores[i]), [""] * len(TASK_HEAD))[2:])
         print(f"{i}\t{node[i]}\t{total[i]:.2f}\t{count[i]}\t{held[i]:.2f}{extra}")
