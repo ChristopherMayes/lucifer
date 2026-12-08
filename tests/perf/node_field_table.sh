@@ -33,9 +33,17 @@
 #            32, 64 and 128 threads. The script is run once for each build, with --exe
 #            and a work directory of its own.
 #   wait     For the time that the loops of the field solve wait for their slowest thread,
-#            and in no default run: the window on the whole line at --grid and to
-#            --track-end at 512 points, at 32, 64 and 128 threads, and a sampling profile
-#            by thread at 64 threads (perf record, perf report --sort tid).
+#            and in no default run: the window on the whole line at --grid with four
+#            threads on every last-level cache, twice, and with eight, and to --track-end
+#            at 512 points. Then the first of these runs again with the allocator of the
+#            C library told to map every large array apart (MALLOC_MMAP_THRESHOLD_ at
+#            its default, which stops glibc from raising it), told to keep what is freed
+#            as in the set memory, with the memory bound to all nodes (numactl
+#            --membind=all), which keeps the first-touch placement and takes the pages
+#            out of the automatic NUMA balancing, and with no transparent huge pages.
+#            Last a sampling profile of the same run by thread and symbol in cycles,
+#            instructions and misses of the caches and of the address translation
+#            (perf record).
 #   gauss    The Gaussian bunch and the uniform current of tests/perf/thread_balance/ at
 #            --gauss-scale on every core, under the schedule that the program chooses and
 #            under OMP_SCHEDULE=static, with the memory as first touched and interleaved.
@@ -56,12 +64,14 @@
 # over the field planes), all from timing/ of the stats file. The row also holds the user
 # and system time of the process, its page faults and its largest resident memory, and
 # where perf counts for this user the cycles, instructions and cache misses of the run in
-# user mode (perf stat). Every run also leaves three files for the threads: the time of
-# each thread in the loops of the field solve for every step, which lucifer writes under
+# user mode (perf stat). Every run also leaves five files for the threads: the time of
+# each thread in the loops of the field solve for every step, in the deposit and in the
+# transforms, and the addresses of the arrays of the solve, which lucifer writes under
 # LUCIFER_THREAD_TIMES, with what node_field_row.py --thread-times reads from it; what /proc
 # states for each thread of the program every five seconds, its processor, its user and
-# system time, its faults and its counts of the automatic NUMA balancing; and the change
-# of the counters of /proc/vmstat for that balancing over the run. The files that a run
+# system time, its faults and its counts of the automatic NUMA balancing; the NUMA node
+# of the pages of those arrays and the mappings of the program every 2.5 seconds; and the
+# change of the counters of /proc/vmstat for that balancing over the run. The files that a run
 # writes as its result are removed after its row is written. A run that fails is named
 # at the end and the others are still made. The script ends by packing the table, the
 # logs and the notes into node-field.tar.gz.
@@ -94,7 +104,7 @@ while [[ $# -gt 0 ]]; do
     --track-end)    TRACK_END="$2";    shift 2 ;;
     --gauss-scale)  GAUSS_SCALE="$2";  shift 2 ;;
     --test-threads) TEST_THREADS="$2"; shift 2 ;;
-    -h|--help)      sed -n '2,76p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    -h|--help)      sed -n '2,86p' "${BASH_SOURCE[0]}"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -168,12 +178,16 @@ echo "work directory: $WORK_DIR    table: $OUT    sets: $SETS"
 # run_one <set> <tag> <input> <placement> <memory> <schedule> [<key=value> ...] makes one
 # run and appends its row. The placement is k<k>m<m>s<s>. The memory policy is first
 # (pages lie where they are first written), interleave, local (bound to the sockets of
-# the threads), remote (bound to the other sockets) or malloc (first, with the allocator
-# keeping what is freed). The schedule is program, or a value of OMP_SCHEDULE.
+# the threads), remote (bound to the other sockets), malloc (first, with the allocator
+# keeping what is freed), mmap (first, with the allocator mapping every array of 128 kB
+# or more apart), nobalance (bound to all nodes, which is first with the pages left out
+# of the automatic NUMA balancing) or nohuge (first, with no transparent huge pages). The
+# schedule is program, or a value of OMP_SCHEDULE.
 run_one () {
   local set="$1" tag="$2" input="$3" place="$4" memory="$5" schedule="$6"; shift 6
-  local spec threads places nodes policy="$memory" cmd=() pre=()
-  [[ "$memory" == malloc ]] && policy=first
+  local spec threads places nodes policy="$memory" cmd=() pre=() sample=()
+  [[ "$memory" == malloc || "$memory" == mmap || "$memory" == nobalance || "$memory" == nohuge ]] && policy=first
+  [[ "$memory" == nohuge ]] && sample=(--no-huge-pages)
   spec="$("$PYTHON" "$TOPOLOGY" --place "$place" --memory "$policy" ${TEST_THREADS:+--test-threads "$TEST_THREADS"})" \
     || { echo "  $tag FAILED: no placement $place on this computer"; FAILED="$FAILED $tag"; return 0; }
   threads="$(sed -n 1p <<< "$spec")"; places="$(sed -n 2p <<< "$spec")"; nodes="$(sed -n 3p <<< "$spec")"
@@ -183,12 +197,20 @@ run_one () {
   if [[ "$memory" == malloc ]]; then
     # glibc reads these three at the start of the process. 32 MB is the largest threshold it accepts.
     cmd+=("MALLOC_MMAP_THRESHOLD_=33554432" "MALLOC_TRIM_THRESHOLD_=4294967296" "MALLOC_TOP_PAD_=67108864")
-  elif [[ "$memory" != first ]]; then
+  elif [[ "$memory" == mmap ]]; then
+    # The default value. Setting it stops glibc from raising the threshold to the size of an array that was freed.
+    cmd+=("MALLOC_MMAP_THRESHOLD_=131072")
+  elif [[ "$memory" != first && "$memory" != nohuge ]]; then
     if [[ -z "$NUMACTL" || -z "$places" ]]; then echo "  $tag skipped: no numactl or no topology"; return 0; fi
-    if [[ "$memory" == interleave ]]; then pre=("$NUMACTL" "--interleave=all"); else pre=("$NUMACTL" "--membind=$nodes"); fi
+    case "$memory" in
+      interleave) pre=("$NUMACTL" "--interleave=all") ;;
+      nobalance)  pre=("$NUMACTL" "--membind=all") ;;
+      *)          pre=("$NUMACTL" "--membind=$nodes") ;;
+    esac
   fi
   [[ -n "$PERF" ]] && pre+=("$PERF" stat -x , -o "$tag.perf" -e task-clock:u,cycles:u,instructions:u,cache-references:u,cache-misses:u --)
-  if ! "${cmd[@]}" "$PYTHON" "$ROW" --rusage "$tag.rusage" --tasks "$tag.tasks.tsv" --vmstat "$tag.vmstat.txt" -- \
+  if ! "${cmd[@]}" "$PYTHON" "$ROW" --rusage "$tag.rusage" --tasks "$tag.tasks.tsv" --vmstat "$tag.vmstat.txt" \
+        --pages "$tag.pages.tsv" --maps "$tag.maps.tsv" ${sample[@]+"${sample[@]}"} -- \
         ${pre[@]+"${pre[@]}"} "$EXE" "$input" run.out_root="$tag" "$@" > "$tag.log" 2>&1; then
     echo "  $tag FAILED, see $WORK_DIR/$tag.log"; FAILED="$FAILED $tag"; return 0
   fi
@@ -196,7 +218,7 @@ run_one () {
       --schedule "$schedule" || FAILED="$FAILED $tag"
   if [[ -s "$tag.threads.tsv" ]]; then
     "$PYTHON" "$ROW" --thread-times "$tag.threads.tsv" --place "$place" --places "$places" --tasks "$tag.tasks.tsv" \
-        > "$tag.threads.txt" 2>&1
+        --pages "$tag.pages.tsv" > "$tag.threads.txt" 2>&1
   fi
   rm -f -- "$tag.stats.h5" "$tag-final.beam.h5" "$tag-final.wf.h5" "$tag-pulse.wf.h5" "$tag.resolved.toml" "$tag.perf" \
       "$tag.rusage"
@@ -236,25 +258,40 @@ for set in $SETS; do
             window.n_slice="$n_slice" beam.bunch_charge="$charge" beam.z_min="-$z_half" beam.z_max="$z_half"
       done ;;
     wait)
-      for place in k2m2s2 k4m2s2 k8m2s2; do
-        window wait "wait_${GRID}_${place}" "$GRID" "$place" first
-        window wait "wait_512_${place}" 512 "$place" first run.track_end="$TRACK_END"
+      window wait "wait_${GRID}_k4m2s2" "$GRID" k4m2s2 first
+      window wait "wait_${GRID}_k4m2s2_again" "$GRID" k4m2s2 first
+      window wait "wait_${GRID}_k8m2s2" "$GRID" k8m2s2 first
+      window wait "wait_512_k4m2s2" 512 k4m2s2 first run.track_end="$TRACK_END"
+      for memory in mmap malloc nobalance nohuge; do
+        window wait "wait_${GRID}_k4m2s2_${memory}" "$GRID" k4m2s2 "$memory"
       done
-      # The cycles of each thread, and of each thread by symbol, at four threads on every last-level cache.
+      # The cycles, the instructions and the misses of each thread by symbol, in the first run. The
+      # events that count misses of the first-level cache and of the address translation are left
+      # out where perf does not know them.
       if [[ -n "$PERF" ]]; then
         place=k4m2s2
         spec="$("$PYTHON" "$TOPOLOGY" --place "$place" --memory first ${TEST_THREADS:+--test-threads "$TEST_THREADS"})" || exit 1
         places="$(sed -n 2p <<< "$spec")"
         tag="wait_profile_${GRID}_${place}"
+        events="cycles:u,instructions:u,cache-misses:u"
+        more="$events,L1-dcache-load-misses:u,dTLB-load-misses:u"
+        "$PERF" stat -e "$more" -o /dev/null -- true > /dev/null 2>&1 && events="$more"
         if env OMP_NUM_THREADS="$(sed -n 1p <<< "$spec")" ${places:+"OMP_PLACES=$places"} ${places:+"OMP_PROC_BIND=close"} \
             LUCIFER_THREAD_TIMES="$tag.threads.tsv" \
-            "$PYTHON" "$ROW" --rusage "$tag.rusage" --tasks "$tag.tasks.tsv" --vmstat "$tag.vmstat.txt" -- \
-            "$PERF" record -F 99 -e cycles:u -o "$tag.data" -- \
-            "$EXE" window.toml run.out_root="$tag" field.grid_n_pts="$GRID" run.track_end="$TRACK_END" > "$tag.log" 2>&1; then
-          "$PERF" report -i "$tag.data" --stdio --sort tid 2> /dev/null | grep -v '^$' > "$tag.by_thread.txt"
-          "$PERF" report -i "$tag.data" --stdio --sort tid,symbol 2> /dev/null | grep -v '^$' | head -2500 > "$tag.by_thread_symbol.txt"
+            "$PYTHON" "$ROW" --rusage "$tag.rusage" --tasks "$tag.tasks.tsv" --vmstat "$tag.vmstat.txt" \
+            --pages "$tag.pages.tsv" --maps "$tag.maps.tsv" -- \
+            "$PERF" record -F 99 -e "$events" -o "$tag.data" -- \
+            "$EXE" window.toml run.out_root="$tag" field.grid_n_pts="$GRID" > "$tag.log" 2>&1; then
+          # A thread is the key pid of perf report. perf script gives the same sums where that key is not known.
+          "$PERF" report -i "$tag.data" --stdio --sort pid,symbol 2> "$tag.report.log" | grep -v '^$' \
+              | awk '/^#/ || $1 + 0 >= 0.02' > "$tag.by_thread_symbol.txt"
+          "$PERF" script -i "$tag.data" -F tid,period,event,sym 2> "$tag.script.log" | awk '
+              { for (i = 2; i <= NF; i++) if ($i ~ /:$/) {
+                  name = ""; for (j = i + 1; j <= NF; j++) name = name (j > i + 1 ? " " : "") $j
+                  sum[$1 "\t" $i "\t" name] += $(i - 1); break } }
+              END { for (key in sum) print key "\t" sum[key] }' | sort > "$tag.by_thread_symbol.tsv"
           "$PYTHON" "$ROW" --thread-times "$tag.threads.tsv" --place "$place" --places "$places" --tasks "$tag.tasks.tsv" \
-              > "$tag.threads.txt" 2>&1
+              --pages "$tag.pages.tsv" > "$tag.threads.txt" 2>&1
           echo "  $tag done"
         else
           echo "  $tag: perf record failed, see $WORK_DIR/$tag.log"

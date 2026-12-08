@@ -5,8 +5,10 @@ Append one run of tests/perf/node_field_table.sh to its table, or print the tabl
   python node_field_row.py --out <table.tsv> --set <name> --tag <run> --place <placement>
                            --threads <n> --memory <policy> --schedule <name>
   python node_field_row.py --print <table.tsv>
-  python node_field_row.py --rusage <file> [--tasks <file>] [--vmstat <file>] -- <command> [<argument> ...]
+  python node_field_row.py --rusage <file> [--tasks <file>] [--vmstat <file>] [--pages <file>] [--maps <file>]
+                           [--no-huge-pages] -- <command> [<argument> ...]
   python node_field_row.py --thread-times <file> [--place <placement>] [--places <OMP_PLACES>] [--tasks <file>]
+                           [--pages <file>]
 
 A row is read from the files that the run left in the current directory: timing/ and
 setup/ of <run>.stats.h5 and, where they exist, the output of perf stat -x , in
@@ -19,7 +21,15 @@ the program lucifer that the command started: the processor of the thread, its u
 system time, its page faults, the times it gave up and lost its processor, and the counts
 of the automatic NUMA balancing where the kernel gives them. With --vmstat it writes the
 change over the run of the counters of /proc/vmstat that count that balancing and the
-migration of pages. Both files are left out on a system without /proc.
+migration of pages. With --pages it asks the kernel, every 2.5 seconds, which NUMA node
+holds each page of the arrays whose addresses lucifer wrote to the file of
+LUCIFER_THREAD_TIMES (the system call move_pages, which moves nothing where it is given no
+nodes): the two tables of the propagator, the two transform buffers of each thread, and
+one page in sixteen of the field record in 256 equal parts. With --maps it writes at the
+same times, for each mapping of the program that holds 512 kB or more, its addresses, its
+resident memory, the part of it in huge pages (smaps) and its pages by node (numa_maps).
+The four files are left out on a system without /proc. With --no-huge-pages the command
+and what it starts are given no transparent huge pages (prctl, on Linux).
 The columns are separated by tabs, and the head of the file states them. A time is in
 seconds. A column whose name ends in _threads is the time of a loop over slices, or of a
 part of it, summed over the threads, and field_solve_wait is the time that the loops of
@@ -35,9 +45,14 @@ With --thread-times the script reads the file that lucifer writes under LUCIFER_
 the time of each thread in the loops of the field solve for every step, and prints what
 it holds: the time that the loops waited for their slowest thread, how that time divides
 between the thread that took the tail slice of the window and the others, the threads
-that were slowest most often, and the time of each thread over the run. --place gives
-the NUMA node of a thread, and --places with --tasks joins the threads to the rows of
-the file of --tasks by their processors.
+that were slowest most often, and the time of each thread over the run. Where the file
+holds them it also prints the time of the threads that hold most of the wait against the
+median of the threads, in the deposit, in the transforms and in the other passes, between
+the steps at which the tables of the propagator were built again, and for each thread
+the addresses of its two transform buffers within a page of 4096 bytes. --place gives
+the NUMA node of a thread, --places with --tasks joins the threads to the rows of the
+file of --tasks by their processors, and --pages adds the nodes that held the pages of
+each thread's buffers at the last sample.
 """
 import argparse
 import glob
@@ -172,23 +187,155 @@ def vmstat():
     return {k: int(v) for k, v in keyed(f"{PROC}/vmstat", " ").items() if k.startswith(VMSTAT) and v.isdigit()}
 
 
-def rusage(path, command, tasks=None, vmstat_out=None):
+PAGE = 4096
+PAGE_HEAD = ("elapsed", "step", "name", "thread", "address", "bytes", "pages", "nodes")
+MAP_HEAD = ("elapsed", "start", "end", "resident_kB", "huge_kB", "nodes")
+MOVE_PAGES = {"x86_64": 279, "aarch64": 239}       # The number of the system call move_pages.
+
+
+def notes(path):
+    """The arrays of a file of LUCIFER_THREAD_TIMES as {(name, thread): (step, address, bytes)}, the last of each."""
+    out = {}
+    try:
+        with open(path, encoding="ascii", errors="replace") as fh:
+            for line in fh:
+                if line.startswith("#@"):
+                    f = line.rstrip("\n").split("\t")
+                    if len(f) == 6:
+                        out[(f[2], int(f[3]))] = (int(f[1]), int(f[4]), int(f[5]))
+    except (OSError, ValueError):
+        pass
+    return out
+
+
+def page_nodes(pid, addresses):
+    """The NUMA node of the page at each address of a process, a negative error number where it has none.
+
+    None on a system that is not Linux or whose number of the call is not known here. A call that fails raises OSError.
+    """
+    import ctypes
+
+    number = MOVE_PAGES.get(os.uname().machine)
+    if number is None or not sys.platform.startswith("linux") or not addresses:
+        return None
+    libc = ctypes.CDLL(None, use_errno=True)
+    libc.syscall.restype = ctypes.c_long
+    count = len(addresses)
+    pages = (ctypes.c_void_p * count)(*addresses)
+    status = (ctypes.c_int * count)()
+    # With no nodes given the call moves nothing and states where each page lies.
+    if libc.syscall(ctypes.c_long(number), ctypes.c_long(pid), ctypes.c_ulong(count), pages, None, status, ctypes.c_long(0)) != 0:
+        raise OSError(ctypes.get_errno(), f"move_pages: {os.strerror(ctypes.get_errno())}")
+    return list(status)
+
+
+def page_rows(pid, elapsed, arrays):
+    """One row for each array, and for each of 256 parts of the field record, in the columns of PAGE_HEAD."""
+    spans = []
+    for (name, thread), (step, address, size) in sorted(arrays.items()):
+        first, last = address // PAGE, (address + max(size, 1) - 1) // PAGE
+        if name == "record":
+            parts = 256
+            for k in range(parts):
+                lo, hi = first + (last + 1 - first) * k // parts, first + (last + 1 - first) * (k + 1) // parts
+                spans.append((step, name, k, lo * PAGE, (hi - lo) * PAGE, list(range(lo, hi, 16))))
+        else:
+            spans.append((step, name, thread, address, size, list(range(first, last + 1))))
+    found = page_nodes(pid, [p * PAGE for span in spans for p in span[5]])
+    if found is None:
+        return []
+    rows, at = [], 0
+    for step, name, thread, address, size, pages in spans:
+        count = {}
+        for node in found[at:at + len(pages)]:
+            count[node] = count.get(node, 0) + 1
+        at += len(pages)
+        rows.append([f"{elapsed:.1f}", str(step), name, str(thread), str(address), str(size), str(len(pages)),
+                     " ".join(f"{k}:{v}" for k, v in sorted(count.items()))])
+    return rows
+
+
+def map_rows(pid, elapsed):
+    """One row for each mapping of the process that holds 512 kB or more, in the columns of MAP_HEAD."""
+    by_node = {}
+    try:
+        for line in pathlib.Path(f"{PROC}/{pid}/numa_maps").read_text(encoding="ascii", errors="replace").split("\n"):
+            f = line.split()
+            if f and re.fullmatch(r"[0-9a-f]+", f[0]):
+                by_node[int(f[0], 16)] = " ".join(x for x in f[1:] if re.fullmatch(r"N\d+=\d+", x))
+        text = pathlib.Path(f"{PROC}/{pid}/smaps").read_text(encoding="ascii", errors="replace")
+    except OSError:
+        return []
+    rows, span, held = [], None, {}
+
+    def close():
+        if span and held.get("Rss", 0) >= 512:
+            rows.append([f"{elapsed:.1f}", span[0], span[1], str(held.get("Rss", 0)), str(held.get("AnonHugePages", 0)),
+                         by_node.get(int(span[0], 16), "")])
+
+    for line in text.split("\n"):
+        head = re.match(r"([0-9a-f]+)-([0-9a-f]+) ", line)
+        if head:
+            close()
+            span, held = (head.group(1), head.group(2)), {}
+        else:
+            key, found, value = line.partition(":")
+            if found and key in ("Rss", "AnonHugePages"):
+                held[key] = int(value.split()[0])
+    close()
+    return rows
+
+
+def write_rows(path, head, rows):
+    if path and rows:
+        pathlib.Path(path).write_text("\n".join("\t".join(r) for r in [list(head)] + rows) + "\n", encoding="utf-8")
+
+
+def no_huge_pages():
+    """Give this process, and what it starts from now on, no transparent huge pages. False where that failed."""
+    import ctypes
+
+    if not sys.platform.startswith("linux"):
+        return False
+    return ctypes.CDLL(None, use_errno=True).prctl(41, 1, 0, 0, 0) == 0        # 41 is PR_SET_THP_DISABLE.
+
+
+def rusage(path, command, tasks=None, vmstat_out=None, pages=None, maps=None, huge=True):
     """Run the command and write what the system charged to it."""
     import resource
     import time
 
+    if not huge and not no_huge_pages():
+        print("node_field_row.py: the transparent huge pages were not turned off", file=sys.stderr)
     before = vmstat() if vmstat_out else {}
     start = time.time()
     child = subprocess.Popen(command)
-    pid, rows = None, []
+    pid, rows, page, mapped, sample = None, [], [], [], 0
     while True:
         try:
-            status = child.wait(timeout=5.0 if tasks else None)
+            status = child.wait(timeout=2.5 if tasks or pages or maps else None)
             break
         except subprocess.TimeoutExpired:
             pid = pid or find_program(child.pid)
-            if pid:
-                rows += task_rows(pid, time.time() - start, os.sysconf("SC_CLK_TCK"))
+            if not pid:
+                continue
+            elapsed = time.time() - start
+            sample += 1
+            if tasks and sample % 2 == 0:
+                rows += task_rows(pid, elapsed, os.sysconf("SC_CLK_TCK"))
+            # A failure of either of these two leaves its file short and the run goes on.
+            try:
+                if pages:
+                    page += page_rows(pid, elapsed, notes(os.environ.get("LUCIFER_THREAD_TIMES", "")))
+            except Exception as err:      # pylint: disable=broad-except
+                print(f"node_field_row.py: the pages at {elapsed:.1f} s were not read: {err!r}", file=sys.stderr)
+            try:
+                if maps:
+                    mapped += map_rows(pid, elapsed)
+            except Exception as err:      # pylint: disable=broad-except
+                print(f"node_field_row.py: the mappings at {elapsed:.1f} s were not read: {err!r}", file=sys.stderr)
+    write_rows(pages, PAGE_HEAD, page)
+    write_rows(maps, MAP_HEAD, mapped)
     if tasks and rows:
         pathlib.Path(tasks).write_text("\n".join("\t".join(r) for r in [list(TASK_HEAD)] + rows) + "\n", encoding="utf-8")
     after = vmstat() if vmstat_out else {}
@@ -223,15 +370,25 @@ def show(path):
               f"| {fld:.2f} | {ipc} | {system} | {f['minor_faults']:.3g} |")
 
 
-def threads(path, place, places, tasks):
+def median(values):
+    ordered = sorted(values)
+    return ordered[len(ordered) // 2] if ordered else 0.0
+
+
+def threads(path, place, places, tasks, pages=None):
     """Print what the file of LUCIFER_THREAD_TIMES holds."""
-    rows = [x.split("\t") for x in pathlib.Path(path).read_text(encoding="utf-8").split("\n") if x and not x.startswith("#")]
+    text = pathlib.Path(path).read_text(encoding="utf-8").split("\n")
+    rows = [x.split("\t") for x in text if x and not x.startswith("#")]
     if not rows:
         print("no step in the file")
         return
+    head = dict(re.findall(r"^# (threads|parts): (\d+)$", "\n".join(text), flags=re.M))
+    n = int(head.get("threads", len(rows[0]) - 2))
+    parts = int(head.get("parts", 1))
+    step_of = [int(r[0]) for r in rows]
     tail = [int(r[1]) for r in rows]
-    us = [[int(v) for v in r[2:]] for r in rows]
-    n, steps = len(us[0]), len(us)
+    us = [[int(v) for v in r[2:2 + n]] for r in rows]
+    steps = len(us)
     mean = [sum(u) / n for u in us]
     slow = [max(range(n), key=u.__getitem__) for u in us]
     excess = [u[s] - m for u, s, m in zip(us, slow, mean)]
@@ -262,15 +419,57 @@ def threads(path, place, places, tasks):
         mine = [i for i in range(n) if node[i] == k]
         print(f"NUMA node {k}: threads {mine[0]}-{mine[-1]}, mean time of a thread {sum(total[i] for i in mine) / len(mine):.2f} s, "
               f"slowest in {sum(count[i] for i in mine)} steps, {sum(held[i] for i in mine):.2f} s of the wait")
+
+    # The arrays that the run wrote: the steps at which the tables moved, and the buffers of each thread.
+    arrays, moved = {}, []
+    for line in text:
+        if line.startswith("#@"):
+            f = line.split("\t")
+            if len(f) == 6:
+                arrays[(f[2], int(f[3]))] = (int(f[1]), int(f[4]), int(f[5]))
+                if f[2] == "exp_k2":
+                    moved.append((int(f[1]), int(f[4])))
+    for step, address in moved:
+        print(f"the propagator lies at {address:#x} from step {step}, {address % PAGE} bytes into a page")
+
+    # The parts of the solve in the threads that hold the wait, between the steps at which the tables moved.
+    part = [[[int(v) for v in r[2 + k * n:2 + (k + 1) * n]] for r in rows] for k in range(parts)] if parts >= 3 else []
+    if part:
+        part.append([[a - b - c for a, b, c in zip(*three)] for three in zip(*part)])
+        edges = sorted({step_of[0]} | {step for step, _ in moved if step > step_of[0]}) + [step_of[-1] + 1]
+        print("thread\tsteps\tloops_ms\tover_median\tdeposit_ms\tover_median\ttransforms_ms\tover_median\tpasses_ms\tover_median")
+        for i in [t for t in top[:3] if held[t] > 0.02 * 1e-6 * wait]:
+            for lo, hi in zip(edges, edges[1:]):
+                at = [k for k in range(steps) if lo <= step_of[k] < hi]
+                if not at:
+                    continue
+                cells = []
+                for values in (part[0], part[1], part[2], part[3]):
+                    mine = sum(values[k][i] for k in at) / len(at)
+                    others = median([sum(values[k][j] for k in at) / len(at) for j in range(n) if j != i])
+                    cells += [f"{1e-3 * mine:.2f}", f"{mine / others:.2f}" if others > 0 else ""]
+                print(f"{i}\t{lo}-{hi - 1}\t" + "\t".join(cells))
+
     last = {}
     cores = [int(c) for c in re.findall(r"\d+", places or "")]
     if tasks and pathlib.Path(tasks).exists() and len(cores) == n:
         lines = [x.split("\t") for x in pathlib.Path(tasks).read_text(encoding="utf-8").split("\n") if x]
         for r in lines[1:]:
             last[r[2]] = r       # The rows are in the order of the samples, so the last of a processor stays.
-    print("thread\tnode\tsolve_s\tslowest_steps\twait_s" + ("\t" + "\t".join(TASK_HEAD[2:]) if last else ""))
+    where = {}
+    if pages and pathlib.Path(pages).exists():
+        for r in [x.split("\t") for x in pathlib.Path(pages).read_text(encoding="utf-8").split("\n")[1:] if x]:
+            where[(r[2], int(r[3]))] = r[7]      # The last sample of an array stays.
+    buffers = [k for k in ("work", "source") if (k, 0) in arrays]
+    cols = "thread\tnode\tsolve_s\tslowest_steps\twait_s"
+    cols += "".join(f"\t{k}_in_page" for k in buffers) + ("".join(f"\t{k}_nodes" for k in buffers) if where else "")
+    print(cols + ("\t" + "\t".join(TASK_HEAD[2:]) if last else ""))
     for i in range(n):
-        extra = "\t" + "\t".join(last.get(str(cores[i]), [""] * len(TASK_HEAD))[2:]) if last else ""
+        extra = "".join(f"\t{arrays[(k, i)][1] % PAGE if (k, i) in arrays else ''}" for k in buffers)
+        if where:
+            extra += "".join(f"\t{where.get((k, i), '')}" for k in buffers)
+        if last:
+            extra += "\t" + "\t".join(last.get(str(cores[i]), [""] * len(TASK_HEAD))[2:])
         print(f"{i}\t{node[i]}\t{total[i]:.2f}\t{count[i]}\t{held[i]:.2f}{extra}")
 
 
@@ -280,6 +479,9 @@ def main():
     ap.add_argument("--rusage", metavar="FILE")
     ap.add_argument("--tasks", metavar="FILE")
     ap.add_argument("--vmstat", metavar="FILE")
+    ap.add_argument("--pages", metavar="FILE")
+    ap.add_argument("--maps", metavar="FILE")
+    ap.add_argument("--no-huge-pages", action="store_true")
     ap.add_argument("--thread-times", metavar="FILE")
     ap.add_argument("--places")
     ap.add_argument("command", nargs="*")
@@ -292,9 +494,9 @@ def main():
     ap.add_argument("--schedule")
     args = ap.parse_args()
     if args.rusage:
-        sys.exit(rusage(args.rusage, args.command, args.tasks, args.vmstat))
+        sys.exit(rusage(args.rusage, args.command, args.tasks, args.vmstat, args.pages, args.maps, not args.no_huge_pages))
     if args.thread_times:
-        threads(args.thread_times, args.place, args.places, args.tasks)
+        threads(args.thread_times, args.place, args.places, args.tasks, args.pages)
         return
     if args.show:
         show(args.show)
