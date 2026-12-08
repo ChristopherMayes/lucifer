@@ -488,7 +488,7 @@ The second limit is the time that the threads of a loop wait for its slowest thr
 | 512 | 64 | 8.6 s | 8.8 s | 2.8 s | 0.4 s |
 | 512 | 128 | 15.2 s | 5.2 s | 4.5 s | 0.5 s |
 
-The statistics wait 0.3 to 1.1 s where they waited 1.9 to 4.5 s. The field solve after the change waits 1 to 2 s at 16 and 32 threads and 5 to 11 s at 64 and 128, a third of its wall time on 256 points, although every slice of this window holds the same number of particles and every thread the same number of planes. The time of each thread was not recorded, so that whether the same threads are late at every step is not known, and the cause was not measured. It is the reason for the one row in which the field solve became longer.
+The statistics wait 0.3 to 1.1 s where they waited 1.9 to 4.5 s. The field solve after the change waits 1 to 2 s at 16 and 32 threads and 5 to 11 s at 64 and 128, a third of its wall time on 256 points, although every slice of this window holds the same number of particles and every thread the same number of planes. The time of each thread was not recorded, so that whether the same threads are late at every step is not known, and the cause was not measured in these runs. [](#perf-field-solve-wait) records it. It is the reason for the one row in which the field solve became longer.
 
 Of the numbers of threads that were run, 128 give the shortest walk on 256 points and 32 the shortest on 512 points.
 
@@ -514,6 +514,67 @@ The walk, the push, the field solve, the statistics and the interludes take the 
 *Measured 2026-12-07: Apple M3 Max, 12 performance cores, production builds against Bmad 20261122-0, GNU Fortran 15.3.0. The two programs were run in alternation while another program held a quarter of one core.*
 
 The computer has one memory, so that the order by planes gains nothing for the planes there, and a slip still moves one slice of every thread to the next thread. At 12 threads the walk of the 96 slices of the performance benchmark took 19.99, 20.96, 20.02, 20.08 and 20.18 s before the change and 20.74, 20.77, 20.43, 20.21 and 20.22 s after it, the medians 20.08 s and 20.43 s, and the field solve 11.47 s and 11.68 s in the median. The walk of its 504 slices took 117.8 s and 99.6 s before and 98.1 s and 97.8 s after. At one thread the walk of 96 slices took 171.6 s and 171.3 s before and 172.3 s and 174.6 s after. On 96 slices at 12 threads the program after the change is 1 to 2 percent slower, which is the spread of the five runs of the program before it, and on 504 slices it is not slower. Every dataset of the stats file outside `meta/` and `timing/`, the final field, the final beam and the pulse are the same to the bit in the two programs, for this window and for the two bunches of `tests/perf/thread_balance/`.
+
+(perf-field-solve-wait)=
+### The wait of the field solve on 128 cores
+
+After the change of [](#perf-field-planes) the loops of the field solve on 256 points waited 11.1 s and 8.7 s for their slowest thread at 64 and at 128 threads. This section records which thread was late, what made it late and the change that followed.
+
+*Measured 2026-12-08 on the node of [](#perf-field-planes), with the same compiler, Bmad and FFTW. Every row is a single run of the window of that section on 256 points, 1024 slices along the whole line in 1068 steps, unless the row states another grid or line. The program is the one after the change of that section, with the record of the time of each thread ([](#perf-reproducing)).*
+
+#### The thread that planned the transform first
+
+With the time of each thread recorded at every step, the wait was found in one worker thread. In six of nine runs one worker was the slowest thread in nearly every step from the first to the last, a different thread from run to run, and the loops waited 10.2 to 13.2 s for it at 64 threads, 7.9 s at 128 and 8.0 s at 64 threads on 512 points. In the other three runs no thread took more than 1.04 times the median and the loops waited 1.3 to 1.5 s. The excess of the slow thread was in its transforms alone. In one run it took 25.3 ms a step in them against 13.7 ms for the median thread, 2.7 ms against 2.9 ms in its deposit and 5.5 ms against 6.3 ms in the other passes of the solve.
+
+FFTW keeps one planner and one set of tables of trigonometric constants for the process, and allocates them in the call that plans first. The program makes a plan for each thread (`wavefront_fft2_plan_threads` of `src/wavefront_mod.f90`), and the threads planned in the order in which they arrived. The C library allocates for each thread from a region of memory of its own. The tables that the plans of all threads read therefore lay in the region of the thread that had planned first, among the buffers of that thread. In each of the six runs the slow thread, and no other, held 15392 bytes more than another worker between its two transform buffers. In the three runs without a slow thread no worker held them, and the main thread had planned first.
+
+#### With the planning thread chosen
+
+The environment variable `LUCIFER_FFT_FIRST_THREAD` names the thread that plans first. The last column is the time of that thread in its transforms over the median of the other threads.
+
+| threads | plans first | run | field solve | of it wait | transforms, that thread over the median |
+|---|---|---|---|---|---|
+| 64 | main thread | | 25.6 s | 1.2 s | 1.03 |
+| 64 | main thread | repeated | 25.8 s | 1.3 s | 1.04 |
+| 128 | main thread | | 21.3 s | 2.5 s | 1.05 |
+| 64 | main thread | 512 points, to the end of the third undulator | 52.1 s | 6.5 s | 1.15 |
+| 64 | thread 37 | | 35.6 s | 10.7 s | 1.81 |
+| 64 | thread 37 | repeated | 35.8 s | 10.9 s | 1.83 |
+| 64 | thread 37 | repeated | 35.9 s | 11.1 s | 1.85 |
+| 128 | thread 96 | | 26.8 s | 7.8 s | 1.92 |
+| 128 | thread 37 | | 27.0 s | 7.9 s | 1.93 |
+| 64 | thread 37 | 512 points, to the end of the third undulator | 56.1 s | 9.3 s | 1.47 |
+| 64 | thread 37 | `MALLOC_MMAP_THRESHOLD_=131072` | 36.1 s | 11.2 s | 1.86 |
+| 64 | thread 37 | `MALLOC_TOP_PAD_`, `MALLOC_TRIM_THRESHOLD_` and `MALLOC_MMAP_THRESHOLD_` raised | 40.4 s | 13.2 s | 1.78 |
+| 64 | thread 37 | `numactl --membind=all`, which ends the automatic balancing of the kernel for the process | 37.0 s | 11.2 s | 1.84 |
+| 64 | thread 37 | no transparent huge pages | 35.2 s | 10.3 s | 1.79 |
+
+The wait follows the thread that plans first. With a worker first the loops wait 10.3 to 13.2 s at 64 threads and 7.8 s at 128, and the settings of the allocator, the balancing of the kernel and the huge pages change nothing. With the main thread first they wait 1.2 s and 2.5 s, and the walk takes 54.7 s at 64 threads and 44.8 s at 128, against 65.5 s and 50.1 s with a worker first.
+
+The excess grows with the number of threads that read the tables. With thread 1 planning first and the line ended after the third undulator:
+
+| threads | field solve | of it wait | transforms, thread 1 over the median |
+|---|---|---|---|
+| 4 | 81.6 s | 2.3 s | 1.04 |
+| 8 | 42.7 s | 2.5 s | 1.11 |
+| 16 | 25.3 s | 5.2 s | 1.43 |
+| 32 | 15.2 s | 3.8 s | 1.56 |
+| 64 | 8.4 s | 2.2 s | 1.68 |
+| 128 | 6.5 s | 1.7 s | 1.78 |
+
+#### What the thread does
+
+The plan of the node for 256 points holds two buffered solvers of FFTW (`dft-buffered`). A buffered solver allocates a working buffer at the start of a call and frees it at the end: 4864 bytes for each of the 256 rows of a plane, into which the codelet `n2fv_32` writes and from which `memmove` copies, and 33536 bytes once for a plane. The buffers come from the region of the thread. In the thread that planned first they lie 15 kB further into that region than in another worker, after the tables.
+
+In a sampling profile by thread at 64 threads (`perf record` in user mode, thread 37 planning first), thread 37 spends $3.05\times10^{10}$ cycles in `n2fv_32` where the median thread spends $6.4\times10^{9}$, and $9.9\times10^{9}$ against $2.5\times10^{9}$ in `memmove`, on the same instructions within 12 percent. The second profile counts the fills of the first-level data cache by their source (processor event 0x43). Thread 37 takes $1.27\times10^{8}$ fills from the cache of another group of eight cores, where every other thread takes $1.6\times10^{5}$: $6.2\times10^{7}$ of them in `n2fv_32`, $2.8\times10^{7}$ in `memmove`, $1.7\times10^{7}$ in `t2fv_8`, a codelet that reads a table, and $1.4\times10^{7}$ in the routines of the allocator and of the solver that take and return the buffer. With the main thread planning first, thread 37 takes $1.5\times10^{5}$ such fills and the main thread $3.9\times10^{6}$.
+
+The thread that holds the tables thus writes, in every row of every transform, memory that the other cores keep in their caches, and each such write fetches its line back from another core. Whether the other cores hold those lines because a table shares a line with the buffer, or because they read ahead past the end of a table, was not separated.
+
+#### The change
+
+`wavefront_fft2_plan_threads` plans in the calling thread before the parallel region, so that the main thread holds the tables. Its region is the heap of the process, and its transforms take 1.03 to 1.05 times the median of the threads where those of a worker took 1.8 to 1.9 times. The plans are the same in either order, and the stats file outside `meta/` and `timing/`, the final field, the final beam and the pulse of the window of the performance benchmark are the same to the bit on the M3 Max, with the main thread and with another thread planning first.
+
+On 256 points the loops of the field solve wait 1.2 s of 25.6 s at 64 threads, near the 0.5 to 1.1 s that the stats record waits, and 2.5 s of 21.3 s at 128 threads, of which no thread holds more than 0.4 s. On 512 points to the end of the third undulator they wait 6.5 s of 52.1 s at 64 threads. Of that, 5.1 s are held by the eight threads of the first NUMA node, each of which takes 1.10 to 1.15 times the median in its deposit, in its transforms and in its other passes alike. The two tables of the propagator, 6.3 MB that every thread reads in every solve, lay mostly on that node, 694 of the 1025 pages of one and at first all 513 pages of the other. The cause of this remainder was not separated.
 
 (perf-the-sampling-split)=
 ## The sampling split, averaged mode
