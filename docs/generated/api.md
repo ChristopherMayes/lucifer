@@ -2736,6 +2736,18 @@ The default is steady state. With timerun false, fel_apply_slippage does nothing
 in Genesis, and with first = 0, fel_field_index is the identity.
 ```
 
+(api-fel-loop-struct)=
+### `fel_loop_struct`
+
+*Struct*
+
+```
+A loop over the slices in which fewer threads are at work than the run has
+(fel_loop_plan, fel_loop_unit). The loop of OpenMP runs over units. A unit is one slice
+where every thread is at work. Otherwise it is one thread of the run, and it holds the
+slices that this thread takes or none.
+```
+
 (api-fel-bank-struct)=
 ### `fel_bank_struct`
 
@@ -4439,6 +4451,29 @@ on it.
 ```
 Output:
   n_bytes -- integer(8): The largest such plane [bytes].
+```
+
+(api-fel-plane-threads)=
+### `fel_plane_threads`
+
+*Subroutine* `(n_solve, n_stats)`
+
+```
+Routine to return the threads that the environment variable LUCIFER_PLANE_THREADS asks
+for in the loops over the slices that pass over the planes of the field record: the
+loops of the field solve, and the loop of the stats record (fel_loop_plan). The
+variable holds one whole number for both, or two separated by a comma, that of the field
+solve first. The other loops of the run keep the threads of the run. The variable
+serves to measure such a loop on fewer threads within a run of many. No result depends
+on it.
+```
+
+```
+Output:
+  n_solve -- integer: Threads of the loops of the field solve. 0, which is every thread
+               of the run, where the variable is not set or does not hold whole numbers
+               that are 0 or more.
+  n_stats -- integer: Threads of the loop of the stats record, likewise.
 ```
 
 (api-fel-dump-beam)=
@@ -8153,15 +8188,15 @@ Output:
 (api-fel-timer-step-threads)=
 ### `fel_timer_step_threads`
 
-*Subroutine* `(secs, it_tail)`
+*Subroutine* `(secs, it_tail, n_work)`
 
 ```
 Routine to take the seconds that each thread spent in the loops of the field solve of
 one step, and in two parts of them.
 
 The loop lasts as long as its slowest thread, so the largest of secs(1,:) less their
-mean is the time that the threads waited in this step. It is added to the sum that
-fel_timer_wait_seconds returns.
+mean over the n_work threads at work is the time that those threads waited in this
+step. It is added to the sum that fel_timer_wait_seconds returns.
 
 Where the environment variable LUCIFER_THREAD_TIMES names a file, the routine opens it
 at its first call and writes one line for each step: the count of the step, it_tail,
@@ -8182,6 +8217,8 @@ Input:
   it_tail    -- integer: The thread that took slice 1, the tail of the window, whose
                   plane of the field record is the one that the slippage last zeroed.
                   -1 if none.
+  n_work     -- integer: The threads at work in the loops (fel_loop_plan). The other
+                  threads of secs hold 0.
 ```
 
 (api-fel-timer-thread-file-steps)=
@@ -8473,6 +8510,20 @@ With migrate_check, the whole-beam weighted phasor S = sum(w e^{i theta}) must s
 to rounding. Every mover's phase shifts by an exact multiple of 2*pi*sample, and a
 drop removes exactly its own term. Any larger deviation is a bookkeeping bug (wrong z
 adjustment, weight not moved). Statistics cannot cause it.
+```
+
+(api-set-loop-threads)=
+### `set_loop_threads`
+
+*Subroutine* `()`
+
+```
+Routine to set the threads at work in the loops of the field solve and of the stats
+record over the slices, after fel_slice_schedule has chosen the schedule.
+
+Fewer threads than the run has are put to work only under the static schedule that the
+program sets. Under the dynamic schedule, and under OMP_SCHEDULE, a unit of
+fel_loop_plan is not met by its thread, and the loops keep every thread.
 ```
 
 (api-whole-beam-phasor)=
@@ -8904,6 +8955,78 @@ Input:
 
 Output:
   is     -- integer: Beam slice, 1-based.
+```
+
+(api-fel-loop-plan)=
+### `fel_loop_plan`
+
+*Function* `(n_slice, n_ask) result (lp)`
+
+```
+Routine to lay out a loop over the slices in which n_ask threads are at work, where the
+run has more threads than that.
+
+The loops of the field solve and of the stats record pass over the planes of the field
+record, and on a computer of many cores the rate of its memory holds them
+(docs/performance.md, perf-field-planes). Such a loop can be shorter on fewer threads
+than the run has, while the particle push gains from every thread.
+
+The team of the run is kept, and the loop of OpenMP runs over units (fel_loop_struct).
+With every thread at work a unit is one slice, and the loop is the loop over the slices
+under the schedule of the run. With fewer, a unit is one thread of the run: under the
+static schedule the loop of n_thread units hands unit ju to thread ju - 1. The threads
+at work are spread evenly over the threads of the run, thread (m * n_thread) / n_work
+for m = 0 to n_work - 1, and the slices are divided among them as a static schedule of
+n_work threads divides them. Where n_work divides n_thread and n_thread divides the
+number of slices, a thread at work therefore takes the slices of itself and of the
+threads between it and the next thread at work, and so the planes that those threads
+first wrote (wavefront_init, fel_loop_slice). The units of the other threads hold no
+slice.
+
+Note: A clause num_threads on the loop is not used. The OpenMP library of GCC ends the
+threads that a smaller team leaves out and starts new ones for the next larger team, so
+that every step would start threads, and a thread that is started holds no plan of the
+transform (wavefront_fft2_plan_threads).
+
+Note: The caller asks for fewer threads only under the static schedule that
+fel_slice_schedule sets. Under another schedule a unit is not met by its thread, which
+changes the memory that a thread reads and no result.
+```
+
+```
+Input:
+  n_slice -- integer: Slices that the loop takes.
+  n_ask   -- integer: Threads to put to work. A number below 1, or one that is not below
+               the threads of the run, puts every thread to work.
+
+Output:
+  lp      -- fel_loop_struct: The loop. Its trip count is lp%n_unit.
+```
+
+(api-fel-loop-unit)=
+### `fel_loop_unit`
+
+*Subroutine* `(lp, ju, js_lo, js_hi)`
+
+```
+Routine to return the indices of the loop over slices that unit ju of a loop of
+fel_loop_plan takes. The caller passes each index to fel_loop_slice.
+
+With every thread at work the unit is the index ju. Otherwise the unit is thread
+it = ju - 1 of the run. Thread it is at work if it = (m * n_thread) / n_work for a whole
+number m, and it is then thread m of n_work under a static schedule: it takes the
+n_slice / n_work indices after the first m * (n_slice / n_work) + min(m, r), and one more
+where m < r, with r = mod(n_slice, n_work).
+```
+
+```
+Input:
+  lp     -- fel_loop_struct: The loop.
+  ju     -- integer: The unit, 1 to lp%n_unit.
+
+Output:
+  js_lo  -- integer: First index of the unit.
+  js_hi  -- integer: Last index of the unit. Below js_lo where the unit holds no slice.
 ```
 
 (api-fel-field-planes)=

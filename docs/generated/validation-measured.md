@@ -352,6 +352,8 @@ where the two builds agree to every printed digit.
 | threads, the coherent source: the dynamic schedule at 8 threads, and the same stats file and dumps in the three runs |  | same | holds |
 | threads, radiation damping: the dynamic schedule at 8 threads, and the same stats file and dumps in the three runs |  | same | holds |
 | threads, the unaveraged mode: the dynamic schedule at 8 threads, and the same stats file and dumps in the three runs |  | same | holds |
+| threads, a uniform current: the static schedule at 8 threads, and 3 threads at work in the loops of the field solve and 5 in that of the stats record where the environment asks for them |  | same | holds |
+| threads, a uniform current: the same stats file and dumps at 1 thread, at 8 and at 8 with those loops on fewer threads |  | same | holds |
 
 (val-levels-sase-startup)=
 ### `sase-startup`

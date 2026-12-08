@@ -43,6 +43,27 @@ type fel_slip_struct
   logical :: by_plane = .false. ! Do the loops over slices take the slices in the order of
                                 !   their planes of this record (fel_loop_slice)? Set by
                                 !   fel_track_und_step. It changes no result.
+  integer :: n_thread_solve = 0 ! Threads at work in the loops of the field solve over the
+                                !   slices (fel_loop_plan). 0: every thread of the run.
+                                !   Read from the record of the fundamental. It changes no
+                                !   result.
+  integer :: n_thread_stats = 0 ! The same for the loop of the stats record over the slices.
+end type
+
+!+
+! Struct fel_loop_struct
+!
+! A loop over the slices in which fewer threads are at work than the run has
+! (fel_loop_plan, fel_loop_unit). The loop of OpenMP runs over units. A unit is one slice
+! where every thread is at work. Otherwise it is one thread of the run, and it holds the
+! slices that this thread takes or none.
+!-
+
+type fel_loop_struct
+  integer :: n_slice = 0        ! Slices that the loop takes.
+  integer :: n_thread = 1       ! Threads of the run.
+  integer :: n_work = 1         ! Threads at work in the loop.
+  integer :: n_unit = 0         ! Units, the trip count of the loop of OpenMP.
 end type
 
 !+

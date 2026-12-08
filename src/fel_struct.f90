@@ -501,6 +501,9 @@ type fel_run_struct
   ! it was chosen from (fel_slice_schedule), as of the last migration pass.
   real(rp) :: share_static = 1, share_dynamic = 1
   logical :: sched_dynamic = .false., sched_from_env = .false.
+  ! The threads asked for in the loops of the field solve and of the stats record over
+  ! the slices (fel_plane_threads). 0: every thread of the run.
+  integer :: n_thread_solve = 0, n_thread_stats = 0
   ! Diagnostics state.
   type (fel_slice_diag_struct), allocatable :: bdiag_arr(:)
   real(rp), allocatable :: fpow_arr(:), fonax_arr(:)
