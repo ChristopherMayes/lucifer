@@ -197,14 +197,16 @@ def flat(n_slice, n_electron):
 
 
 def run(exe, wd, root, extra, seed=777, ngrid=32, sig_pz=SIG_PZ, threads="4", args=(),
-        lattice="aramis_1seg.bmad", schedule=None):
-    """One run. schedule is the OMP_SCHEDULE of its environment, which is not set by
-    default. Returns (returncode, output)."""
+        lattice="aramis_1seg.bmad", schedule=None, plane_threads=None):
+    """One run. schedule is the OMP_SCHEDULE of its environment and plane_threads its
+    LUCIFER_PLANE_THREADS, neither of which is set by default. Returns (returncode, output)."""
     (wd / f"{root}.toml").write_text(to_toml(BASE.format(root=root, seed=seed, ngrid=ngrid, lattice=lattice,
                                                          sig_pz=sig_pz, extra=extra)))
     env = {"OMP_NUM_THREADS": threads, "PATH": "/usr/bin:/bin"}
     if schedule:
         env["OMP_SCHEDULE"] = schedule
+    if plane_threads:
+        env["LUCIFER_PLANE_THREADS"] = plane_threads
     r = subprocess.run([str(exe), f"{root}.toml", *args], cwd=wd, capture_output=True, text=True, env=env)
     (wd / f"{root}.log").write_text(r.stdout + r.stderr)
     return r.returncode, r.stdout + r.stderr
@@ -1013,6 +1015,28 @@ def the_threads(exe, wd):
                     for tag in ("8", "8s") for d in ("final.beam", "final.wf", "pulse.wf"))
         ok &= flag(f"threads, {name}: the dynamic schedule at 8 threads, and the same stats file and dumps "
                    "in the three runs", chosen == "dynamic" and same)
+
+    # The loops of the field solve and of the stats record with fewer threads at work than the run
+    # has (LUCIFER_PLANE_THREADS). The program does that only under its static schedule, which a
+    # uniform current keeps.
+    flat_keys = flat(64, n_e) + '  beam.load_mode = "electrons"\n  migrate = T\n  write_final_beam = T\n'
+    for tag, threads, planes in (("1", "1", None), ("8", "8", None), ("8p", "8", "3,5")):
+        must_run(exe, wd, f"thr_flat{tag}", flat_keys, seed=4100, sig_pz="5.282703940115e-3", threads=threads,
+                 lattice="el_two.bmad", plane_threads=planes)
+    at_work = {}
+    for tag in ("8", "8p"):
+        with h5py.File(wd / f"thr_flat{tag}.stats.h5") as f:
+            at_work[tag] = (f["timing/slice_schedule"][()].decode().strip(),
+                            int(f["timing/field_solve_loop_threads"][()]), int(f["timing/stats_loop_threads"][()]))
+    ok &= flag("threads, a uniform current: the static schedule at 8 threads, and 3 threads at work in the loops "
+               "of the field solve and 5 in that of the stats record where the environment asks for them",
+               at_work["8"] == ("static", 8, 8) and at_work["8p"] == ("static", 3, 5))
+    same = all(files_equal(wd / "thr_flat1.stats.h5", wd / f"thr_flat{tag}.stats.h5", ("meta/", "timing/"))
+               for tag in ("8", "8p"))
+    same &= all(files_equal(wd / f"thr_flat1-{d}.h5", wd / f"thr_flat{tag}-{d}.h5")
+                for tag in ("8", "8p") for d in ("final.beam", "final.wf", "pulse.wf"))
+    ok &= flag("threads, a uniform current: the same stats file and dumps at 1 thread, at 8 and at 8 with those "
+               "loops on fewer threads", same)
     return ok
 
 

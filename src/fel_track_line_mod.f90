@@ -150,6 +150,7 @@ interlude_model = run%global%interlude_model
 comb = run%global%comb_ds_save
 run%z_last_rec = -1e30_rp
 stat_bytes = fel_stats_plane_bytes()
+call fel_plane_threads (run%n_thread_solve, run%n_thread_stats)
 
 ! The spectral propagator (fel_spectral_mod) takes the field half of every step and
 ! interlude when it is on, the slippage riding inside it as the ramp, so the record is
@@ -187,6 +188,7 @@ run%t_interlude = 0
 ! Migration changes those, so do_migrate chooses again.
 
 call fel_slice_schedule (fbeam, run%sched_dynamic, run%sched_from_env, run%share_static, run%share_dynamic)
+call set_loop_threads ()
 
 ! One bunch for each thread, which the seam interlude keeps from slice to slice.
 
@@ -876,8 +878,10 @@ if (migrate_check) then
 endif
 n_moved_tot = n_moved_tot + nm
 charge_dropped_tot = charge_dropped_tot + chd
-if (nm > 0 .or. chd > 0) call fel_slice_schedule (fbeam, run%sched_dynamic, run%sched_from_env, &
-                                                    run%share_static, run%share_dynamic)
+if (nm > 0 .or. chd > 0) then
+  call fel_slice_schedule (fbeam, run%sched_dynamic, run%sched_from_env, run%share_static, run%share_dynamic)
+  call set_loop_threads ()
+endif
 
 ! Migration changes the current profile, and the wake convolution is computed from that
 ! profile. So the wake is recomputed at this stride. A particle dropped off the window's
@@ -911,6 +915,31 @@ endif
 call fel_toc (fel_t_migration$)
 
 end subroutine do_migrate
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine set_loop_threads ()
+!
+! Routine to set the threads at work in the loops of the field solve and of the stats
+! record over the slices, after fel_slice_schedule has chosen the schedule.
+!
+! Fewer threads than the run has are put to work only under the static schedule that the
+! program sets. Under the dynamic schedule, and under OMP_SCHEDULE, a unit of
+! fel_loop_plan is not met by its thread, and the loops keep every thread.
+!-
+
+subroutine set_loop_threads ()
+
+logical static
+
+!
+
+static = (.not. run%sched_dynamic .and. .not. run%sched_from_env)
+ffield(1)%slip%n_thread_solve = merge(run%n_thread_solve, 0, static)
+ffield(1)%slip%n_thread_stats = merge(run%n_thread_stats, 0, static)
+
+end subroutine set_loop_threads
 
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------

@@ -164,6 +164,50 @@ end function fel_stats_plane_bytes
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
 !+
+! Subroutine fel_plane_threads (n_solve, n_stats)
+!
+! Routine to return the threads that the environment variable LUCIFER_PLANE_THREADS asks
+! for in the loops over the slices that pass over the planes of the field record: the
+! loops of the field solve, and the loop of the stats record (fel_loop_plan). The
+! variable holds one whole number for both, or two separated by a comma, that of the field
+! solve first. The other loops of the run keep the threads of the run. The variable
+! serves to measure such a loop on fewer threads within a run of many. No result depends
+! on it.
+!
+! Output:
+!   n_solve -- integer: Threads of the loops of the field solve. 0, which is every thread
+!                of the run, where the variable is not set or does not hold whole numbers
+!                that are 0 or more.
+!   n_stats -- integer: Threads of the loop of the stats record, likewise.
+!-
+
+subroutine fel_plane_threads (n_solve, n_stats)
+
+integer n_solve, n_stats, stat, ios
+character(40) text
+
+!
+
+n_solve = 0
+n_stats = 0
+call get_environment_variable ('LUCIFER_PLANE_THREADS', text, status = stat)
+if (stat /= 0 .or. text == '') return
+read (text, *, iostat = ios) n_solve, n_stats
+if (ios /= 0) then
+  read (text, *, iostat = ios) n_solve
+  n_stats = n_solve
+endif
+if (ios /= 0 .or. n_solve < 0 .or. n_stats < 0) then
+  n_solve = 0
+  n_stats = 0
+endif
+
+end subroutine fel_plane_threads
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
 ! Subroutine fel_dump_beam (run, ele, prefix, err_flag, s_pos)
 !
 ! Routine to write the beam at the given filename prefix as openPMD (.beam.h5). This is
@@ -1640,6 +1684,7 @@ type (fel_run_struct), target :: run
 type (fel_stats_struct), pointer :: stats
 type (fel_convergence_struct) cvg
 type (fel_column_struct) c_left, c_right
+type (fel_loop_struct) lp_solve, lp_stats
 character(400) line
 character(*), parameter :: r_name = 'lucifer'
 integer ir, ih, n_listed, is, n_thin, n_shown, nbl, ie, nrec, n_left, ip
@@ -1766,6 +1811,12 @@ call fel_record_real ('timing', 'stats_reduce_threads', 's', 'Time of the stats 
       'the field, summed over the threads.', fel_timer_part_seconds(fel_tp_stats_reduce$))
 call fel_record_int8 ('timing', 'stats_planes_kept', 'Planes of the field, summed over the records, whose ' // &
       'passes the thread that solved the plane took after the solve.', stats%n_plane_kept)
+lp_solve = fel_loop_plan(run%nslice, run%ffield(1)%slip%n_thread_solve)
+lp_stats = fel_loop_plan(run%nslice, run%ffield(1)%slip%n_thread_stats)
+call fel_record_int ('timing', 'field_solve_loop_threads', 'Threads at work in the loops of the field solve ' // &
+      'over slices at the end of the walk. The other threads of the run take no slice there.', lp_solve%n_work)
+call fel_record_int ('timing', 'stats_loop_threads', 'Threads at work in the loop of the stats record over ' // &
+      'slices at the end of the walk. The other threads of the run take no slice there.', lp_stats%n_work)
 call fel_record_str ('timing', 'slice_schedule', 'The schedule of the loops over slices at the end of the ' // &
       'walk: static, dynamic, or OMP_SCHEDULE where the environment set it.', &
       merge('OMP_SCHEDULE', merge('dynamic     ', 'static      ', run%sched_dynamic), run%sched_from_env))

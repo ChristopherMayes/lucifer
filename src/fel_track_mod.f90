@@ -488,6 +488,120 @@ end function fel_loop_slice
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
 !+
+! Function fel_loop_plan (n_slice, n_ask) result (lp)
+!
+! Routine to lay out a loop over the slices in which n_ask threads are at work, where the
+! run has more threads than that.
+!
+! The loops of the field solve and of the stats record pass over the planes of the field
+! record, and on a computer of many cores the rate of its memory holds them
+! (docs/performance.md, perf-field-planes). Such a loop can be shorter on fewer threads
+! than the run has, while the particle push gains from every thread.
+!
+! The team of the run is kept, and the loop of OpenMP runs over units (fel_loop_struct).
+! With every thread at work a unit is one slice, and the loop is the loop over the slices
+! under the schedule of the run. With fewer, a unit is one thread of the run: under the
+! static schedule the loop of n_thread units hands unit ju to thread ju - 1. The threads
+! at work are spread evenly over the threads of the run, thread (m * n_thread) / n_work
+! for m = 0 to n_work - 1, and the slices are divided among them as a static schedule of
+! n_work threads divides them. Where n_work divides n_thread and n_thread divides the
+! number of slices, a thread at work therefore takes the slices of itself and of the
+! threads between it and the next thread at work, and so the planes that those threads
+! first wrote (wavefront_init, fel_loop_slice). The units of the other threads hold no
+! slice.
+!
+! Note: A clause num_threads on the loop is not used. The OpenMP library of GCC ends the
+! threads that a smaller team leaves out and starts new ones for the next larger team, so
+! that every step would start threads, and a thread that is started holds no plan of the
+! transform (wavefront_fft2_plan_threads).
+!
+! Note: The caller asks for fewer threads only under the static schedule that
+! fel_slice_schedule sets. Under another schedule a unit is not met by its thread, which
+! changes the memory that a thread reads and no result.
+!
+! Input:
+!   n_slice -- integer: Slices that the loop takes.
+!   n_ask   -- integer: Threads to put to work. A number below 1, or one that is not below
+!                the threads of the run, puts every thread to work.
+!
+! Output:
+!   lp      -- fel_loop_struct: The loop. Its trip count is lp%n_unit.
+!-
+
+function fel_loop_plan (n_slice, n_ask) result (lp)
+
+type (fel_loop_struct) lp
+integer n_slice, n_ask
+
+!
+
+lp%n_slice = n_slice
+lp%n_thread = 1
+!$ lp%n_thread = omp_get_max_threads()
+lp%n_work = lp%n_thread
+if (n_ask >= 1 .and. n_ask < lp%n_thread) lp%n_work = n_ask
+lp%n_unit = n_slice
+if (lp%n_work < lp%n_thread) lp%n_unit = lp%n_thread
+
+end function fel_loop_plan
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine fel_loop_unit (lp, ju, js_lo, js_hi)
+!
+! Routine to return the indices of the loop over slices that unit ju of a loop of
+! fel_loop_plan takes. The caller passes each index to fel_loop_slice.
+!
+! With every thread at work the unit is the index ju. Otherwise the unit is thread
+! it = ju - 1 of the run. Thread it is at work if it = (m * n_thread) / n_work for a whole
+! number m, and it is then thread m of n_work under a static schedule: it takes the
+! n_slice / n_work indices after the first m * (n_slice / n_work) + min(m, r), and one more
+! where m < r, with r = mod(n_slice, n_work).
+!
+! Input:
+!   lp     -- fel_loop_struct: The loop.
+!   ju     -- integer: The unit, 1 to lp%n_unit.
+!
+! Output:
+!   js_lo  -- integer: First index of the unit.
+!   js_hi  -- integer: Last index of the unit. Below js_lo where the unit holds no slice.
+!-
+
+elemental subroutine fel_loop_unit (lp, ju, js_lo, js_hi)
+
+type (fel_loop_struct), intent(in) :: lp
+integer, intent(in) :: ju
+integer, intent(out) :: js_lo, js_hi
+integer it, m, n_each, n_more
+
+!
+
+js_lo = ju
+js_hi = ju
+if (lp%n_work >= lp%n_thread) return
+
+! m is the smallest whole number with (m * n_thread) / n_work at or above it.
+
+js_lo = 1
+js_hi = 0
+it = ju - 1
+m = (it * lp%n_work + lp%n_thread - 1) / lp%n_thread
+if (m >= lp%n_work) return
+if ((m * lp%n_thread) / lp%n_work /= it) return
+
+n_each = lp%n_slice / lp%n_work
+n_more = mod(lp%n_slice, lp%n_work)
+js_lo = m * n_each + min(m, n_more) + 1
+js_hi = (m + 1) * n_each + min(m + 1, n_more)
+
+end subroutine fel_loop_unit
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
 ! Function fel_field_planes (nslice, n_per) result (nplane)
 !
 ! Routine to return the planes a field record holds over a window of nslice beam slices
@@ -1031,7 +1145,8 @@ real(rp) ks, phi0_new, phi0_old, kappa, b2_tot, g2_tot, t_0, t_thr, t_sub(2), dt
 real(rp) fp_rtmp, fp_gridmax, fp_scl
 real(rp), allocatable :: dev_s0(:,:,:), t_by(:,:)
 type (fel_coherent_struct), allocatable :: coh(:)
-integer is, js, io, nslice, n_slice, nslice_f, ngrid_arr(3), it, it_tail, n_thr
+type (fel_loop_struct) lp
+integer is, js, ju, js_lo, js_hi, io, nslice, n_slice, nslice_f, ngrid_arr(3), it, it_tail, n_thr
 logical any_err, err, ok, fp_on, dev_on, dev_twin, dev_prod
 character(*), parameter :: r_name = 'fel_track_und_step'
 
@@ -1336,9 +1451,13 @@ endif
 ! line.
 ! it_tail is the thread that takes slice 1, whose plane the slippage last zeroed. One
 ! thread alone meets that slice in a loop.
+!
+! The loops run over the units of fel_loop_plan, so that fewer threads than the run has
+! take the planes where ff(1)%slip%n_thread_solve asks for that. The mean over the
+! threads is then the mean over the threads at work.
 
-n_thr = 1
-!$ n_thr = omp_get_max_threads()
+lp = fel_loop_plan(n_slice, ff(1)%slip%n_thread_solve)
+n_thr = lp%n_thread
 allocate (t_by(8, 0:n_thr-1))
 t_by = 0
 it_tail = -1
@@ -1352,61 +1471,67 @@ do io = 1, size(ff)
   nslice_f = size(ff(io)%wf%Ex, 3)
   any_err = .false.
   if (und%source_model == fel_source_coherent$) then
-    !$OMP parallel do private(is, err, t_0, dt, it, t_p) reduction(.or.: any_err) &
+    !$OMP parallel do private(js, js_lo, js_hi, is, err, t_0, dt, it, t_p) reduction(.or.: any_err) &
     !$OMP          reduction(+: t_thr, t_sub, t_stat) schedule(runtime)
-    do js = 1, n_slice
-      is = fel_loop_slice(ff(1)%slip, js, n_slice)
-      it = 0
-      !$ it = omp_get_thread_num()
-      t_p = 0
-      t_0 = fel_timer_run_seconds()
-      call fel_field_step (und, beam, beam%slice(is), ff(io)%wf, &
-                           fel_field_index(ff(io)%slip, is, nslice_f), und%dz, ff(io)%harm, ks, err, &
-                           coh(is), kappa, t_part = t_p)
-      any_err = any_err .or. err
-      dt = fel_timer_run_seconds() - t_0
-      t_thr = t_thr + dt
-      t_sub = t_sub + t_p
-      t_by(1, it) = t_by(1, it) + dt
-      t_by(2:3, it) = t_by(2:3, it) + t_p
-      if (is == 1) it_tail = it
-      if (io == 1 .and. ff(1)%stat_on) then
+    do ju = 1, lp%n_unit
+      call fel_loop_unit (lp, ju, js_lo, js_hi)
+      do js = js_lo, js_hi
+        is = fel_loop_slice(ff(1)%slip, js, n_slice)
+        it = 0
+        !$ it = omp_get_thread_num()
+        t_p = 0
         t_0 = fel_timer_run_seconds()
-        call fel_field_stat_take (ff(1), fel_field_index(ff(1)%slip, is, nslice_f), beam%slice_spacing)
+        call fel_field_step (und, beam, beam%slice(is), ff(io)%wf, &
+                             fel_field_index(ff(io)%slip, is, nslice_f), und%dz, ff(io)%harm, ks, err, &
+                             coh(is), kappa, t_part = t_p)
+        any_err = any_err .or. err
         dt = fel_timer_run_seconds() - t_0
-        t_stat = t_stat + dt
+        t_thr = t_thr + dt
+        t_sub = t_sub + t_p
         t_by(1, it) = t_by(1, it) + dt
-        t_by(4, it) = t_by(4, it) + dt
-      endif
+        t_by(2:3, it) = t_by(2:3, it) + t_p
+        if (is == 1) it_tail = it
+        if (io == 1 .and. ff(1)%stat_on) then
+          t_0 = fel_timer_run_seconds()
+          call fel_field_stat_take (ff(1), fel_field_index(ff(1)%slip, is, nslice_f), beam%slice_spacing)
+          dt = fel_timer_run_seconds() - t_0
+          t_stat = t_stat + dt
+          t_by(1, it) = t_by(1, it) + dt
+          t_by(4, it) = t_by(4, it) + dt
+        endif
+      enddo
     enddo
     !$OMP end parallel do
   else
-    !$OMP parallel do private(is, err, t_0, dt, it, t_p) reduction(.or.: any_err) &
+    !$OMP parallel do private(js, js_lo, js_hi, is, err, t_0, dt, it, t_p) reduction(.or.: any_err) &
     !$OMP          reduction(+: t_thr, t_sub, t_stat) schedule(runtime)
-    do js = 1, n_slice
-      is = fel_loop_slice(ff(1)%slip, js, n_slice)
-      it = 0
-      !$ it = omp_get_thread_num()
-      t_p = 0
-      t_0 = fel_timer_run_seconds()
-      call fel_field_step (und, beam, beam%slice(is), ff(io)%wf, &
-                           fel_field_index(ff(io)%slip, is, nslice_f), und%dz, ff(io)%harm, ks, err, &
-                           t_part = t_p)
-      any_err = any_err .or. err
-      dt = fel_timer_run_seconds() - t_0
-      t_thr = t_thr + dt
-      t_sub = t_sub + t_p
-      t_by(1, it) = t_by(1, it) + dt
-      t_by(2:3, it) = t_by(2:3, it) + t_p
-      if (is == 1) it_tail = it
-      if (io == 1 .and. ff(1)%stat_on) then
+    do ju = 1, lp%n_unit
+      call fel_loop_unit (lp, ju, js_lo, js_hi)
+      do js = js_lo, js_hi
+        is = fel_loop_slice(ff(1)%slip, js, n_slice)
+        it = 0
+        !$ it = omp_get_thread_num()
+        t_p = 0
         t_0 = fel_timer_run_seconds()
-        call fel_field_stat_take (ff(1), fel_field_index(ff(1)%slip, is, nslice_f), beam%slice_spacing)
+        call fel_field_step (und, beam, beam%slice(is), ff(io)%wf, &
+                             fel_field_index(ff(io)%slip, is, nslice_f), und%dz, ff(io)%harm, ks, err, &
+                             t_part = t_p)
+        any_err = any_err .or. err
         dt = fel_timer_run_seconds() - t_0
-        t_stat = t_stat + dt
+        t_thr = t_thr + dt
+        t_sub = t_sub + t_p
         t_by(1, it) = t_by(1, it) + dt
-        t_by(4, it) = t_by(4, it) + dt
-      endif
+        t_by(2:3, it) = t_by(2:3, it) + t_p
+        if (is == 1) it_tail = it
+        if (io == 1 .and. ff(1)%stat_on) then
+          t_0 = fel_timer_run_seconds()
+          call fel_field_stat_take (ff(1), fel_field_index(ff(1)%slip, is, nslice_f), beam%slice_spacing)
+          dt = fel_timer_run_seconds() - t_0
+          t_stat = t_stat + dt
+          t_by(1, it) = t_by(1, it) + dt
+          t_by(4, it) = t_by(4, it) + dt
+        endif
+      enddo
     enddo
     !$OMP end parallel do
   endif
@@ -1414,7 +1539,7 @@ do io = 1, size(ff)
 enddo
 call fel_timer_add_threads (fel_t_solve$, t_thr)
 if (.not. und%spectral) then
-  call fel_timer_step_threads (t_by(1:4,:), it_tail)
+  call fel_timer_step_threads (t_by(1:4,:), it_tail, lp%n_work)
   if (fel_timer_thread_file_steps() > 0) call note_addresses ()
 endif
 call fel_timer_add_part (fel_tp_deposit$, t_sub(1))
@@ -1423,7 +1548,7 @@ call fel_toc (fel_t_solve$)
 if (t_stat > 0) then
   call fel_timer_add_threads (fel_t_stats$, t_stat)
   call fel_timer_add_part (fel_tp_stats_field$, t_stat)
-  call fel_timer_move (fel_t_solve$, fel_t_stats$, t_stat / n_thr)
+  call fel_timer_move (fel_t_solve$, fel_t_stats$, t_stat / lp%n_work)
 endif
 
 ! The FP32 field twin, serial after the production solve (fel_fp32_mod). It makes one

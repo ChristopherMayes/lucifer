@@ -247,14 +247,14 @@ end function fel_timer_thread_seconds
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
 !+
-! Subroutine fel_timer_step_threads (secs, it_tail)
+! Subroutine fel_timer_step_threads (secs, it_tail, n_work)
 !
 ! Routine to take the seconds that each thread spent in the loops of the field solve of
 ! one step, and in two parts of them.
 !
 ! The loop lasts as long as its slowest thread, so the largest of secs(1,:) less their
-! mean is the time that the threads waited in this step. It is added to the sum that
-! fel_timer_wait_seconds returns.
+! mean over the n_work threads at work is the time that those threads waited in this
+! step. It is added to the sum that fel_timer_wait_seconds returns.
 !
 ! Where the environment variable LUCIFER_THREAD_TIMES names a file, the routine opens it
 ! at its first call and writes one line for each step: the count of the step, it_tail,
@@ -273,19 +273,21 @@ end function fel_timer_thread_seconds
 !   it_tail    -- integer: The thread that took slice 1, the tail of the window, whose
 !                   plane of the field record is the one that the slippage last zeroed.
 !                   -1 if none.
+!   n_work     -- integer: The threads at work in the loops (fel_loop_plan). The other
+!                   threads of secs hold 0.
 !-
 
-subroutine fel_timer_step_threads (secs, it_tail)
+subroutine fel_timer_step_threads (secs, it_tail, n_work)
 
 real(rp) secs(:, 0:)
-integer it_tail, ios, n_len, i, j
+integer it_tail, n_work, ios, n_len, i, j
 character(1000) path
 character(1), parameter :: tab = achar(9)
 
 !
 
 if (size(secs, 2) == 0) return
-t_wait = t_wait + (maxval(secs(1,:)) - sum(secs(1,:)) / size(secs, 2))
+t_wait = t_wait + (maxval(secs(1,:)) - sum(secs(1,:)) / max(1, min(n_work, size(secs, 2))))
 n_thread_step = n_thread_step + 1
 
 if (thread_file == 0) then
@@ -310,6 +312,7 @@ if (thread_file == 0) then
       write (thread_unit, '(a)', iostat = ios) &
             '# A line that begins with #= is a name and a text, such as the plan of the transform.'
       write (thread_unit, '(a, i0)', iostat = ios) '# threads: ', size(secs, 2)
+      write (thread_unit, '(a, i0)', iostat = ios) '# threads at work: ', n_work
       write (thread_unit, '(a, i0)', iostat = ios) '# parts: ', size(secs, 1)
     endif
   endif

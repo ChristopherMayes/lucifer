@@ -62,7 +62,8 @@ use beam_utils, only: calc_bunch_params, calc_emittances_and_twiss_from_sigma_ma
 use fel_beam_mod
 use wavefront_mod
 use fel_track_mod, only: fel_slip_struct, fel_field_struct, fel_field_index, fel_loop_slice, fel_field_diag, fel_slice_to_bunch, &
-                         fel_field_sample, fel_field_slice_plane, fel_field_diag_plane, fel_field_stat_kept
+                         fel_field_sample, fel_field_slice_plane, fel_field_diag_plane, fel_field_stat_kept, &
+                         fel_loop_struct, fel_loop_plan, fel_loop_unit
 use hdf5_interface
 use fel_h5_mod
 use fel_timer_mod, only: fel_timer_run_seconds, fel_timer_add_threads, fel_timer_add_part, fel_t_stats$, &
@@ -466,7 +467,8 @@ logical with_angles, err_flag
 
 complex(wf_rp), allocatable :: pl(:,:), pl_y(:,:)
 real(rp) w, wsum, mean(6), cen(6), sig(6,6), v(6), vmin(6), vmax(6), beta0, ks, wz, t_0, t_thr, t_1, t_fld
-integer ir, is, js, ip, i, j, nslice, ifld, ifld2
+type (fel_loop_struct) lp
+integer ir, is, js, ju, js_lo, js_hi, ip, i, j, nslice, ifld, ifld2
 integer(8) n_kept
 logical err, any_err, kept
 character(*), parameter :: r_name = 'fel_stats_record'
@@ -504,175 +506,182 @@ any_err = .false.
 ! the solve (fel_field_stat_take) and the plane has not been written since, they are
 ! read from ff(1)%stat and the plane is not read (fel_field_stat_kept). They are the
 ! numbers the calls below give, since the calls and the plane are the same.
+!
+! The loop runs over the units of fel_loop_plan, so that fewer threads than the run has
+! take the slices where ff(1)%slip%n_thread_stats asks for that.
 
 t_thr = 0
 t_fld = 0
 n_kept = 0
-!$OMP parallel do private(is, sl, w, wsum, mean, cen, sig, v, vmin, vmax, ip, i, j, io, pms, p_in, p_in_y, err, &
-!$OMP&                     ifld, ifld2, wz, pl, pl_y, t_0, t_1, kept) &
+lp = fel_loop_plan(nslice, ff(1)%slip%n_thread_stats)
+!$OMP parallel do private(js, js_lo, js_hi, is, sl, w, wsum, mean, cen, sig, v, vmin, vmax, ip, i, j, io, pms, &
+!$OMP&                     p_in, p_in_y, err, ifld, ifld2, wz, pl, pl_y, t_0, t_1, kept) &
 !$OMP&   reduction(.or.: any_err) reduction(+: t_thr, t_fld, n_kept) schedule(runtime)
-do js = 1, nslice
-  is = fel_loop_slice(ff(1)%slip, js, nslice)
-  t_0 = fel_timer_run_seconds()
-  sl => beam%slice(is)
+do ju = 1, lp%n_unit
+  call fel_loop_unit (lp, ju, js_lo, js_hi)
+  do js = js_lo, js_hi
+    is = fel_loop_slice(ff(1)%slip, js, nslice)
+    t_0 = fel_timer_run_seconds()
+    sl => beam%slice(is)
 
-  ! The field the slice reads: its own plane, or under a field coarser than the slices
-  ! the two planes around it by the readback's weights (fel_field_sample), so a field
-  ! row is what the beam saw at that slice.
+    ! The field the slice reads: its own plane, or under a field coarser than the slices
+    ! the two planes around it by the readback's weights (fel_field_sample), so a field
+    ! row is what the beam saw at that slice.
 
-  call fel_field_sample (ff(1)%slip, is, ff(1)%n_per, size(wf%Ex, 3), ifld, ifld2, wz)
-  kept = fel_field_stat_kept (ff(1), ifld, with_angles, stats%split_angle)
-  if (kept) then
-    n_kept = n_kept + 1
-    fpow(is) = ff(1)%stat(ifld)%power
-    fonax(is) = ff(1)%stat(ifld)%on_axis
-  elseif (ff(1)%n_per == 1) then
-    call fel_field_diag (wf, ifld, fpow(is), fonax(is))
-  else
-    call fel_field_slice_plane (wf, ifld, ifld2, wz, pl, pl_y)
-    if (allocated(pl_y)) then
-      call fel_field_diag_plane (pl, wf%dx, fpow(is), fonax(is), pl_y)
+    call fel_field_sample (ff(1)%slip, is, ff(1)%n_per, size(wf%Ex, 3), ifld, ifld2, wz)
+    kept = fel_field_stat_kept (ff(1), ifld, with_angles, stats%split_angle)
+    if (kept) then
+      n_kept = n_kept + 1
+      fpow(is) = ff(1)%stat(ifld)%power
+      fonax(is) = ff(1)%stat(ifld)%on_axis
+    elseif (ff(1)%n_per == 1) then
+      call fel_field_diag (wf, ifld, fpow(is), fonax(is))
     else
-      call fel_field_diag_plane (pl, wf%dx, fpow(is), fonax(is))
+      call fel_field_slice_plane (wf, ifld, ifld2, wz, pl, pl_y)
+      if (allocated(pl_y)) then
+        call fel_field_diag_plane (pl, wf%dx, fpow(is), fonax(is), pl_y)
+      else
+        call fel_field_diag_plane (pl, wf%dx, fpow(is), fonax(is))
+      endif
     endif
-  endif
-  t_fld = t_fld + (fel_timer_run_seconds() - t_0)
-  call fel_slice_diag (beam, sl, ks, bdiag_arr(is))
+    t_fld = t_fld + (fel_timer_run_seconds() - t_0)
+    call fel_slice_diag (beam, sl, ks, bdiag_arr(is))
 
-  ! Two-pass weighted moments: mean first, then centered second moments
-  ! (manual sec-numerics).
+    ! Two-pass weighted moments: mean first, then centered second moments
+    ! (manual sec-numerics).
 
-  wsum = 0;  mean = 0
-  do ip = 1, sl%n
-    w = sl%weight(ip)
-    wsum = wsum + w
-    mean = mean + w * [sl%x(ip), sl%px(ip), sl%y(ip), sl%py(ip), sl%z(ip), sl%pz(ip)]
-  enddo
-  if (wsum > 0) mean = mean / wsum
+    wsum = 0;  mean = 0
+    do ip = 1, sl%n
+      w = sl%weight(ip)
+      wsum = wsum + w
+      mean = mean + w * [sl%x(ip), sl%px(ip), sl%y(ip), sl%py(ip), sl%z(ip), sl%pz(ip)]
+    enddo
+    if (wsum > 0) mean = mean / wsum
 
-  sig = 0
-  vmin = huge(1.0_rp);  vmax = -huge(1.0_rp)
-  do ip = 1, sl%n
-    v = [sl%x(ip), sl%px(ip), sl%y(ip), sl%py(ip), sl%z(ip), sl%pz(ip)] - mean
-    vmin = min(vmin, v);  vmax = max(vmax, v)
-    w = sl%weight(ip)
-    do j = 1, 6
-      do i = 1, j
-        sig(i,j) = sig(i,j) + w * v(i) * v(j)
+    sig = 0
+    vmin = huge(1.0_rp);  vmax = -huge(1.0_rp)
+    do ip = 1, sl%n
+      v = [sl%x(ip), sl%px(ip), sl%y(ip), sl%py(ip), sl%z(ip), sl%pz(ip)] - mean
+      vmin = min(vmin, v);  vmax = max(vmax, v)
+      w = sl%weight(ip)
+      do j = 1, 6
+        do i = 1, j
+          sig(i,j) = sig(i,j) + w * v(i) * v(j)
+        enddo
       enddo
     enddo
-  enddo
-  if (wsum > 0) sig = sig / wsum
-  do j = 1, 6
-    do i = j+1, 6
-      sig(i,j) = sig(j,i)
+    if (wsum > 0) sig = sig / wsum
+    do j = 1, 6
+      do i = j+1, 6
+        sig(i,j) = sig(j,i)
+      enddo
     enddo
-  enddo
 
-  cen = mean
-  stats%b_centroid(:, is, ir) = cen
-  stats%b_sigma(:, is, ir) = reshape(sig, [36])
-  stats%charge_live(is, ir) = wsum
-  stats%n_particle_live(is, ir) = sl%n
-  stats%t(is, ir) = z_now / c_light - cen(5) / (beta0 * c_light)
-  stats%sigma_t(is, ir) = sqrt(max(0.0_rp, sig(5,5))) / (beta0 * c_light)
+    cen = mean
+    stats%b_centroid(:, is, ir) = cen
+    stats%b_sigma(:, is, ir) = reshape(sig, [36])
+    stats%charge_live(is, ir) = wsum
+    stats%n_particle_live(is, ir) = sl%n
+    stats%t(is, ir) = z_now / c_light - cen(5) / (beta0 * c_light)
+    stats%sigma_t(is, ir) = sqrt(max(0.0_rp, sig(5,5))) / (beta0 * c_light)
 
-  ! Bunching from the diag instrument just evaluated: |b| at the fundamental. The
-  ! phase carries the common phi0, as in Genesis.
+    ! Bunching from the diag instrument just evaluated: |b| at the fundamental. The
+    ! phase carries the common phi0, as in Genesis.
 
-  stats%bunching(is, ir) = bdiag_arr(is)%bunching
-  stats%bunching_phase(is, ir) = bdiag_arr(is)%bunching_phase
+    stats%bunching(is, ir) = bdiag_arr(is)%bunching
+    stats%bunching_phase(is, ir) = bdiag_arr(is)%bunching_phase
 
-  ! The per-coordinate extremes, relative to the centroid just computed. They come from
-  ! the same sweep. The time entry maps through t - <t> = -(z - <z>)/(beta0 c), so the
-  ! largest time offset is the smallest z offset.
+    ! The per-coordinate extremes, relative to the centroid just computed. They come from
+    ! the same sweep. The time entry maps through t - <t> = -(z - <z>)/(beta0 c), so the
+    ! largest time offset is the smallest z offset.
 
-  if (sl%n > 0) then
-    stats%b_rel_max(1:6, is, ir) = vmax
-    stats%b_rel_min(1:6, is, ir) = vmin
-    stats%b_rel_max(7, is, ir) = -vmin(5) / (beta0 * c_light)
-    stats%b_rel_min(7, is, ir) = -vmax(5) / (beta0 * c_light)
-  else
-    stats%b_rel_max(:, is, ir) = ieee_value(1.0_rp, ieee_quiet_nan)
-    stats%b_rel_min(:, is, ir) = ieee_value(1.0_rp, ieee_quiet_nan)
-  endif
-
-  ! The field slice this beam slice couples to, unrotated exactly as the dumps are.
-
-  t_1 = fel_timer_run_seconds()
-  if (kept) then
-    pms = ff(1)%stat(ifld)%pms
-    p_in = ff(1)%stat(ifld)%p_in
-    err = ff(1)%stat(ifld)%err
-  elseif (ff(1)%n_per == 1) then
-    call wavefront_params_of_plane (wf%Ex(:,:,ifld), wf%dx, &
-                                    wf%wavelength, beam%slice_spacing, pms, with_angles, err, &
-                                    theta_cut = stats%split_angle, power_inside = p_in)
-  else
-    call wavefront_params_of_plane (pl, wf%dx, &
-                                    wf%wavelength, beam%slice_spacing, pms, with_angles, err, &
-                                    theta_cut = stats%split_angle, power_inside = p_in)
-  endif
-  any_err = any_err .or. err
-  pms%s = z_now
-  stats%f_centroid(:, is, ir) = pms%centroid
-  stats%f_sigma(:, is, ir) = reshape(pms%sigma, [16])
-  stats%f_energy(is, ir) = pms%energy
-  stats%f_power(is, ir) = pms%power
-  stats%f_p_in(is, ir) = p_in
-  stats%f_on_axis(is, ir) = pms%on_axis_intensity
-  stats%f_emit_x(is, ir) = pms%emit_x
-  stats%f_emit_y(is, ir) = pms%emit_y
-  stats%f_angles_valid(is, ir) = merge(1, 0, pms%angle_moments_valid)
-
-  ! The second plane counts toward the slice's power inside the split where it falls,
-  ! integrated within the same angle, so on a run with one plane nothing moves. A dark
-  ! plane returns NaN, since it has nothing to take moments of, and holds no power to add.
-
-  if (allocated(wf%Ey)) then
-    if (kept) then
-      pms = ff(1)%stat(ifld)%pms_y
-      p_in_y = ff(1)%stat(ifld)%p_in_y
-      err = ff(1)%stat(ifld)%err_y
-    elseif (ff(1)%n_per == 1) then
-      call wavefront_params_of_plane (wf%Ey(:,:,ifld), wf%dx, &
-                                      wf%wavelength, beam%slice_spacing, pms, with_angles, err, &
-                                      theta_cut = stats%split_angle, power_inside = p_in_y)
+    if (sl%n > 0) then
+      stats%b_rel_max(1:6, is, ir) = vmax
+      stats%b_rel_min(1:6, is, ir) = vmin
+      stats%b_rel_max(7, is, ir) = -vmin(5) / (beta0 * c_light)
+      stats%b_rel_min(7, is, ir) = -vmax(5) / (beta0 * c_light)
     else
-      call wavefront_params_of_plane (pl_y, wf%dx, &
+      stats%b_rel_max(:, is, ir) = ieee_value(1.0_rp, ieee_quiet_nan)
+      stats%b_rel_min(:, is, ir) = ieee_value(1.0_rp, ieee_quiet_nan)
+    endif
+
+    ! The field slice this beam slice couples to, unrotated exactly as the dumps are.
+
+    t_1 = fel_timer_run_seconds()
+    if (kept) then
+      pms = ff(1)%stat(ifld)%pms
+      p_in = ff(1)%stat(ifld)%p_in
+      err = ff(1)%stat(ifld)%err
+    elseif (ff(1)%n_per == 1) then
+      call wavefront_params_of_plane (wf%Ex(:,:,ifld), wf%dx, &
                                       wf%wavelength, beam%slice_spacing, pms, with_angles, err, &
-                                      theta_cut = stats%split_angle, power_inside = p_in_y)
+                                      theta_cut = stats%split_angle, power_inside = p_in)
+    else
+      call wavefront_params_of_plane (pl, wf%dx, &
+                                      wf%wavelength, beam%slice_spacing, pms, with_angles, err, &
+                                      theta_cut = stats%split_angle, power_inside = p_in)
     endif
     any_err = any_err .or. err
-    if (pms%power > 0) stats%f_p_in(is, ir) = stats%f_p_in(is, ir) + p_in_y
-    stats%f2_centroid(:, is, ir) = pms%centroid
-    stats%f2_sigma(:, is, ir) = reshape(pms%sigma, [16])
-    stats%f2_energy(is, ir) = pms%energy
-    stats%f2_power(is, ir) = pms%power
-    stats%f2_on_axis(is, ir) = pms%on_axis_intensity
-    stats%f2_emit_x(is, ir) = pms%emit_x
-    stats%f2_emit_y(is, ir) = pms%emit_y
-  endif
+    pms%s = z_now
+    stats%f_centroid(:, is, ir) = pms%centroid
+    stats%f_sigma(:, is, ir) = reshape(pms%sigma, [16])
+    stats%f_energy(is, ir) = pms%energy
+    stats%f_power(is, ir) = pms%power
+    stats%f_p_in(is, ir) = p_in
+    stats%f_on_axis(is, ir) = pms%on_axis_intensity
+    stats%f_emit_x(is, ir) = pms%emit_x
+    stats%f_emit_y(is, ir) = pms%emit_y
+    stats%f_angles_valid(is, ir) = merge(1, 0, pms%angle_moments_valid)
 
-  ! Harmonic fields: full wavefront_params per extra field, at its wavelength and
-  ! record rotation.
+    ! The second plane counts toward the slice's power inside the split where it falls,
+    ! integrated within the same angle, so on a run with one plane nothing moves. A dark
+    ! plane returns NaN, since it has nothing to take moments of, and holds no power to add.
 
-  do io = 2, size(ff)
-    call wavefront_params_of_plane ( &
-            ff(io)%wf%Ex(:,:,fel_field_index(ff(io)%slip, is, size(ff(io)%wf%Ex,3))), &
-            ff(io)%wf%dx, ff(io)%wf%wavelength, beam%slice_spacing, pms, with_angles, err)
-    any_err = any_err .or. err
-    stats%fh_centroid(:, is, ir, io-1) = pms%centroid
-    stats%fh_sigma(:, is, ir, io-1) = reshape(pms%sigma, [16])
-    stats%fh_energy(is, ir, io-1) = pms%energy
-    stats%fh_power(is, ir, io-1) = pms%power
-    stats%fh_on_axis(is, ir, io-1) = pms%on_axis_intensity
-    stats%fh_emit_x(is, ir, io-1) = pms%emit_x
-    stats%fh_emit_y(is, ir, io-1) = pms%emit_y
-    stats%fh_angles_valid(is, ir, io-1) = merge(1, 0, pms%angle_moments_valid)
+    if (allocated(wf%Ey)) then
+      if (kept) then
+        pms = ff(1)%stat(ifld)%pms_y
+        p_in_y = ff(1)%stat(ifld)%p_in_y
+        err = ff(1)%stat(ifld)%err_y
+      elseif (ff(1)%n_per == 1) then
+        call wavefront_params_of_plane (wf%Ey(:,:,ifld), wf%dx, &
+                                        wf%wavelength, beam%slice_spacing, pms, with_angles, err, &
+                                        theta_cut = stats%split_angle, power_inside = p_in_y)
+      else
+        call wavefront_params_of_plane (pl_y, wf%dx, &
+                                        wf%wavelength, beam%slice_spacing, pms, with_angles, err, &
+                                        theta_cut = stats%split_angle, power_inside = p_in_y)
+      endif
+      any_err = any_err .or. err
+      if (pms%power > 0) stats%f_p_in(is, ir) = stats%f_p_in(is, ir) + p_in_y
+      stats%f2_centroid(:, is, ir) = pms%centroid
+      stats%f2_sigma(:, is, ir) = reshape(pms%sigma, [16])
+      stats%f2_energy(is, ir) = pms%energy
+      stats%f2_power(is, ir) = pms%power
+      stats%f2_on_axis(is, ir) = pms%on_axis_intensity
+      stats%f2_emit_x(is, ir) = pms%emit_x
+      stats%f2_emit_y(is, ir) = pms%emit_y
+    endif
+
+    ! Harmonic fields: full wavefront_params per extra field, at its wavelength and
+    ! record rotation.
+
+    do io = 2, size(ff)
+      call wavefront_params_of_plane ( &
+              ff(io)%wf%Ex(:,:,fel_field_index(ff(io)%slip, is, size(ff(io)%wf%Ex,3))), &
+              ff(io)%wf%dx, ff(io)%wf%wavelength, beam%slice_spacing, pms, with_angles, err)
+      any_err = any_err .or. err
+      stats%fh_centroid(:, is, ir, io-1) = pms%centroid
+      stats%fh_sigma(:, is, ir, io-1) = reshape(pms%sigma, [16])
+      stats%fh_energy(is, ir, io-1) = pms%energy
+      stats%fh_power(is, ir, io-1) = pms%power
+      stats%fh_on_axis(is, ir, io-1) = pms%on_axis_intensity
+      stats%fh_emit_x(is, ir, io-1) = pms%emit_x
+      stats%fh_emit_y(is, ir, io-1) = pms%emit_y
+      stats%fh_angles_valid(is, ir, io-1) = merge(1, 0, pms%angle_moments_valid)
+    enddo
+    t_fld = t_fld + (fel_timer_run_seconds() - t_1)
+    t_thr = t_thr + (fel_timer_run_seconds() - t_0)
   enddo
-  t_fld = t_fld + (fel_timer_run_seconds() - t_1)
-  t_thr = t_thr + (fel_timer_run_seconds() - t_0)
 enddo
 !$OMP end parallel do
 call fel_timer_add_threads (fel_t_stats$, t_thr)
