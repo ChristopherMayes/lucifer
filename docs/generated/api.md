@@ -4422,6 +4422,25 @@ Output:
              number that is 0 or more. 0 is the main thread.
 ```
 
+(api-fel-stats-plane-bytes)=
+### `fel_stats_plane_bytes`
+
+*Function* `() result (n_bytes)`
+
+```
+Routine to return the largest plane of a field record, in bytes, whose reductions for
+the stats record are taken by the thread that solves the plane (fel_field_stat_arm).
+It is fel_stat_plane_bytes$, or the environment variable LUCIFER_STATS_PLANE_BYTES
+where that is set to a whole number that is 0 or more. 0 leaves every plane to the
+record. The variable serves to measure the two orders on a computer. No result depends
+on it.
+```
+
+```
+Output:
+  n_bytes -- integer(8): The largest such plane [bytes].
+```
+
 (api-fel-dump-beam)=
 ### `fel_dump_beam`
 
@@ -10014,7 +10033,7 @@ Output:
 (api-fel-field-stat-arm)=
 ### `fel_field_stat_arm`
 
-*Subroutine* `(fld, with_angles, theta_cut)`
+*Subroutine* `(fld, with_angles, theta_cut, plane_bytes_max)`
 
 ```
 Routine to ask that in the step that follows the thread that solves a plane of a field
@@ -10030,13 +10049,19 @@ Nothing is asked of a run on one thread either. What the order saves is the seco
 fetch of a plane from a memory that several threads read at once. One thread is not
 held by that, and its record then takes the passes plane after plane with nothing
 between them.
+
+Nothing is asked where a plane holds more bytes than plane_bytes_max. For a plane of
+4 MB the field solve was measured to lose more thread time to the reductions between
+two solves than the record saves, at some numbers of threads (fel_stat_plane_bytes$).
 ```
 
 ```
 Input:
-  fld         -- fel_field_struct: A member of the field set.
-  with_angles -- logical: with_angles of the record that follows the step.
-  theta_cut   -- real(rp): theta_cut of that record [rad].
+  fld             -- fel_field_struct: A member of the field set.
+  with_angles     -- logical: with_angles of the record that follows the step.
+  theta_cut       -- real(rp): theta_cut of that record [rad].
+  plane_bytes_max -- integer(8): The largest plane for which the reductions are asked
+                       [bytes] (fel_stats_plane_bytes).
 
 Output:
   fld         -- fel_field_struct: stat_on, stat_angles and stat_theta_cut set,

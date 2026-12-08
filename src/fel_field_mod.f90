@@ -62,6 +62,18 @@ type fel_bank_struct
   integer :: n = 0                             ! How many this call transmitted.
 end type
 
+! The largest plane of a field record whose reductions for the stats record are taken by
+! the thread that solves the plane (fel_field_stat_arm) [bytes]. It is 2 MB, the plane of
+! a grid of 362 points. With the reductions taken there, the thread time of the field
+! solve and of the stats record together was measured 2 to 12 percent shorter for a plane
+! of 1.05 MB, 256 points, at every number of threads. For a plane of 2.36 MB, 384 points,
+! it was within 2 percent of the other order, shorter or longer by the number of threads.
+! For a plane of 4.19 MB, 512 points, it was 5 percent longer at 32 threads of a computer
+! of 128 cores, where the field solve lost more than the record gained, and 2 percent
+! shorter at 128 threads (docs/performance.md).
+
+integer(8), parameter :: fel_stat_plane_bytes$ = 2097152_8
+
 !+
 ! Struct fel_plane_stat_struct
 !
