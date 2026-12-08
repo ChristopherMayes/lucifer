@@ -210,10 +210,16 @@ integer, parameter :: fel_source_coherent$ = 1
 
 type (fel_kernel_struct), allocatable, target, private, save :: fel_kernels(:)
 
-! The address of the propagator that fel_track_und_step last wrote to the file of the
-! threads' times (fel_timer_thread_note).
+! What fel_track_und_step last wrote to the file of the threads' times
+! (fel_timer_thread_note): the address of the propagator, and for each thread the
+! addresses of its two transform buffers and of the working buffers that FFTW allocates
+! in a transform, whose sizes are buffer_bytes(1:n_buffer). n_buffer is -1 until the plan
+! was read.
 
 integer(c_intptr_t), private, save :: kernel_noted = 0
+integer(8), allocatable, private, save :: buffer_noted(:,:)
+integer(8), private, save :: buffer_bytes(4) = 0
+integer, private, save :: n_buffer = -1
 
 !+
 ! Subroutine fel_sincos (theta, s, c)
@@ -1443,23 +1449,30 @@ contains
 !
 ! Routine to write to the file of the threads' times (fel_timer_thread_note) where the
 ! arrays of the field solve lie in memory: the propagator and the sigmoid of the first
-! field's kernel, the field record, and the two transform buffers of each thread. It
-! writes at the first step of the file and at every step whose propagator lies at
-! another address than the one last written, which is each time the kernel was built
-! again.
+! field's kernel, the field record, the two transform buffers of each thread, and the
+! working buffer that FFTW's buffered solver allocates in every transform of the thread
+! (wavefront_fft2_plan_buffers). Each is written at the first step of the file and at
+! every step at which its address differs from the one last written. At the first step
+! it also writes the plan of the transform as FFTW prints it and the thread that planned
+! first.
 !
 ! It is called after the loops of the field solve, so that every buffer it asks for was
-! allocated by the solve and nothing is allocated here on the solve's behalf.
+! allocated by the solve and nothing is allocated here on the solve's behalf. The working
+! buffer of a transform is freed when the transform ends. Its address is the one that
+! FFTW's allocator gives for the same size straight after the loops
+! (wavefront_fft2_malloc_address).
 !-
 
 subroutine note_addresses ()
 
 complex(rp), pointer, contiguous :: work(:,:), source(:,:)
 integer(c_intptr_t) a_k
-integer(c_intptr_t), allocatable :: a_buf(:,:)
+integer(8), allocatable :: a_buf(:,:)
 integer(8) n_bytes
-integer ik, jt, ng
+integer ik, jt, ng, j
 logical berr
+character(:), allocatable :: text
+character(16) number
 
 !
 
@@ -1467,34 +1480,67 @@ ngrid_arr = wavefront_shape(ff(1)%wf)
 ng = ngrid_arr(1)
 ik = fel_kernel_index(ng, ff(1)%wf%dx, twopi / ff(1)%wf%wavelength, und%dz)
 if (ik == 0) return
-a_k = transfer(c_loc(fel_kernels(ik)%exp_k2(1,1)), a_k)
-if (a_k == kernel_noted .and. fel_timer_thread_file_steps() > 1) return
-kernel_noted = a_k
-
 n_bytes = storage_size(fel_kernels(ik)%exp_k2, 8) / 8 * size(fel_kernels(ik)%exp_k2, kind = 8)
-call fel_timer_thread_note ('exp_k2', -1, int(a_k, 8), n_bytes)
-if (allocated(fel_kernels(ik)%sigmoid)) then
-  call fel_timer_thread_note ('sigmoid', -1, int(transfer(c_loc(fel_kernels(ik)%sigmoid(1,1)), a_k), 8), &
-        storage_size(fel_kernels(ik)%sigmoid, 8) / 8 * size(fel_kernels(ik)%sigmoid, kind = 8))
-endif
-call fel_timer_thread_note ('record', -1, int(transfer(c_loc(ff(1)%wf%Ex(1,1,1)), a_k), 8), &
-      storage_size(ff(1)%wf%Ex, 8) / 8 * size(ff(1)%wf%Ex, kind = 8))
 
-allocate (a_buf(2, 0:ubound(t_by, 2)))
+a_k = transfer(c_loc(fel_kernels(ik)%exp_k2(1,1)), a_k)
+if (a_k /= kernel_noted .or. fel_timer_thread_file_steps() == 1) then
+  kernel_noted = a_k
+  call fel_timer_thread_note ('exp_k2', -1, int(a_k, 8), n_bytes)
+  if (allocated(fel_kernels(ik)%sigmoid)) then
+    call fel_timer_thread_note ('sigmoid', -1, int(transfer(c_loc(fel_kernels(ik)%sigmoid(1,1)), a_k), 8), &
+          storage_size(fel_kernels(ik)%sigmoid, 8) / 8 * size(fel_kernels(ik)%sigmoid, kind = 8))
+  endif
+  call fel_timer_thread_note ('record', -1, int(transfer(c_loc(ff(1)%wf%Ex(1,1,1)), a_k), 8), &
+        storage_size(ff(1)%wf%Ex, 8) / 8 * size(ff(1)%wf%Ex, kind = 8))
+endif
+
+if (n_buffer < 0 .or. fel_timer_thread_file_steps() == 1) then
+  text = wavefront_fft2_plan_text()
+  call wavefront_fft2_plan_buffers (text, buffer_bytes, n_buffer)
+  call fel_timer_thread_text ('plan', text)
+  write (number, '(i0)') wavefront_fft2_first_thread()
+  call fel_timer_thread_text ('first_thread', trim(number))
+  if (allocated(buffer_noted)) deallocate (buffer_noted)
+endif
+
+! Each thread asks for the working buffers before anything else, so that the allocator
+! is as the last transform of the thread left it.
+
+allocate (a_buf(2 + n_buffer, 0:ubound(t_by, 2)))
 a_buf = 0
-!$OMP parallel private(jt, work, source, berr)
+!$OMP parallel private(jt, j, work, source, berr)
 jt = 0
 !$ jt = omp_get_thread_num()
-call wavefront_fft2_buffers (ng, ng, work, source, berr)
-if (.not. berr .and. jt <= ubound(a_buf, 2)) then
-  a_buf(1, jt) = transfer(c_loc(work(1,1)), a_k)
-  a_buf(2, jt) = transfer(c_loc(source(1,1)), a_k)
+if (jt <= ubound(a_buf, 2)) then
+  do j = 1, n_buffer
+    a_buf(2 + j, jt) = wavefront_fft2_malloc_address(buffer_bytes(j))
+  enddo
+  call wavefront_fft2_buffers (ng, ng, work, source, berr)
+  if (.not. berr) then
+    a_buf(1, jt) = int(transfer(c_loc(work(1,1)), a_k), 8)
+    a_buf(2, jt) = int(transfer(c_loc(source(1,1)), a_k), 8)
+  endif
 endif
 !$OMP end parallel
+
+if (allocated(buffer_noted)) then
+  if (any(shape(buffer_noted) /= shape(a_buf))) deallocate (buffer_noted)
+endif
+if (.not. allocated(buffer_noted)) then
+  allocate (buffer_noted(2 + n_buffer, 0:ubound(t_by, 2)))
+  buffer_noted = 0
+endif
+
 do jt = 0, ubound(a_buf, 2)
-  if (a_buf(1, jt) == 0) cycle
-  call fel_timer_thread_note ('work', jt, int(a_buf(1, jt), 8), n_bytes)
-  call fel_timer_thread_note ('source', jt, int(a_buf(2, jt), 8), n_bytes)
+  do j = 1, 2 + n_buffer
+    if (a_buf(j, jt) == 0 .or. a_buf(j, jt) == buffer_noted(j, jt)) cycle
+    buffer_noted(j, jt) = a_buf(j, jt)
+    select case (j)
+    case (1);      call fel_timer_thread_note ('work', jt, a_buf(j, jt), n_bytes)
+    case (2);      call fel_timer_thread_note ('source', jt, a_buf(j, jt), n_bytes)
+    case default;  call fel_timer_thread_note ('buffer', jt, a_buf(j, jt), buffer_bytes(j - 2))
+    end select
+  enddo
 enddo
 
 end subroutine note_addresses
