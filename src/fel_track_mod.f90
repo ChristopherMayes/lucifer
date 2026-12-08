@@ -3322,7 +3322,9 @@ if (present(t_part)) t_part(1) = t_part(1) + (fel_timer_run_seconds() - t_0)
 
 ! The source filter (manual sec-source-filter). The source gets a forward
 ! transform of its own and the sigmoid multiplies it there. It is added to the field in
-! Fourier space before the one inverse transform. FieldSolverFFT::FFT carries both
+! Fourier space before the one inverse transform. The sigmoid multiplies the source in
+! the pass that adds it (fel_solve_filter_propagate_add in solve_plane), so that the
+! transform of the source is read once and is not written. FieldSolverFFT::FFT carries both
 ! branches for the same reason. Without the filter the transform pair is linear, and
 ! IFFT(FFT(crsource))/ngrid^2 is crsource again. So the unfiltered branch adds the
 ! source in real space, one FFT less per field per step. That branch is kept whole, so
@@ -3342,7 +3344,6 @@ if (und%filter%on) then
   ! comparison tells the two apart.
 
   call transform (2, wf_fft_forward$);  if (err) return
-  if (.not. und%filter%mutate) call fel_solve_filter (ngrid*ngrid, crsource, fel_kernels(ik)%sigmoid)
 
 endif
 
@@ -3419,9 +3420,10 @@ end subroutine coherent_gaussian_source
 ! multiplied by the propagator and transformed back, and the source is added, in
 ! Fourier space with the source filter on and in real space with it off. The plane is
 ! copied into the thread's work buffer once, and the last pass writes it back. With the
-! filter on, crsource is already transformed, and under und%filter%mutate the sigmoid
-! multiplies the field's transform in place of the source's. The passes are those of
-! fel_field_solve_mod, where the rounding of each operation is fixed by the source.
+! filter on, crsource is already transformed and the sigmoid multiplies it in the pass
+! that adds it. Under und%filter%mutate the sigmoid multiplies the field's transform in
+! place of the source's. The passes are those of fel_field_solve_mod, where the rounding
+! of each operation is fixed by the source.
 !
 ! Input:
 !   e(ngrid,ngrid)  -- complex(rp): The plane.
@@ -3444,8 +3446,12 @@ call fel_solve_copy (n, work, e)
 call transform (1, wf_fft_forward$);  if (err) return
 
 if (und%filter%on) then
-  if (und%filter%mutate) call fel_solve_filter (n, work, fel_kernels(ik)%sigmoid)
-  call fel_solve_propagate_add (n, work, fel_kernels(ik)%exp_k2, crsource, p)
+  if (und%filter%mutate) then
+    call fel_solve_filter (n, work, fel_kernels(ik)%sigmoid)
+    call fel_solve_propagate_add (n, work, fel_kernels(ik)%exp_k2, crsource, p)
+  else
+    call fel_solve_filter_propagate_add (n, work, fel_kernels(ik)%exp_k2, crsource, fel_kernels(ik)%sigmoid, p)
+  endif
   call transform (1, wf_fft_backward$);  if (err) return
   call fel_solve_normalize (n, e, work, real(n, rp))
 else
