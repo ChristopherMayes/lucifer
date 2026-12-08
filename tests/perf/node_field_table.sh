@@ -67,6 +67,18 @@
 #            at 1 GB), --rounds times, the order of the two exchanged from one round
 #            to the next. A program that does not read the variable makes the same run
 #            twice in a round, which gives the spread of its runs.
+#   loops    For the loops over the field planes on fewer threads than the run has, and in
+#            no default run. The window to --track-end on each grid of --grids: a run with
+#            eight threads on every last-level cache in which the loops of the field
+#            solve and of the stats record have every thread at work, then four, two and
+#            one thread of every last-level cache (LUCIFER_PLANE_THREADS at a half, a
+#            quarter and an eighth of the threads), against runs started with four, two
+#            and one thread on every last-level cache. Then the first kind of run with a
+#            quarter of the threads in the loops of the field solve and half of them in
+#            that of the stats record, and with a quarter in both and the threads that
+#            wait put to sleep at once (OMP_WAIT_POLICY=passive) and kept awake
+#            (OMP_WAIT_POLICY=active). --rounds times, the order of the runs reversed
+#            from one round to the next.
 #   gauss    The Gaussian bunch and the uniform current of tests/perf/thread_balance/ at
 #            --gauss-scale on every core, under the schedule that the program chooses and
 #            under OMP_SCHEDULE=static, with the memory as first touched and interleaved.
@@ -132,7 +144,7 @@ while [[ $# -gt 0 ]]; do
     --gauss-scale)  GAUSS_SCALE="$2";  shift 2 ;;
     --rounds)       ROUNDS="$2";       shift 2 ;;
     --test-threads) TEST_THREADS="$2"; shift 2 ;;
-    -h|--help)      sed -n '2,113p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    -h|--help)      sed -n '2,125p' "${BASH_SOURCE[0]}"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -213,7 +225,9 @@ echo "work directory: $WORK_DIR    table: $OUT    sets: $SETS"
 # schedule is program, or a value of OMP_SCHEDULE. Where FIRST_THREAD is set, that thread
 # plans the transverse transform first (LUCIFER_FFT_FIRST_THREAD). Where STATS_BYTES is
 # set, it is the largest plane whose reductions for the stats record the solving thread
-# takes (LUCIFER_STATS_PLANE_BYTES).
+# takes (LUCIFER_STATS_PLANE_BYTES). Where PLANE_THREADS is set, it is the threads at work
+# in the loops of the field solve and of the stats record (LUCIFER_PLANE_THREADS). Where
+# WAIT_POLICY is set, it is the OMP_WAIT_POLICY of the run.
 run_one () {
   local set="$1" tag="$2" input="$3" place="$4" memory="$5" schedule="$6"; shift 6
   local spec threads places nodes policy="$memory" cmd=() pre=() sample=()
@@ -227,6 +241,8 @@ run_one () {
   [[ "$schedule" != program ]] && cmd+=("OMP_SCHEDULE=$schedule")
   [[ -n "${FIRST_THREAD:-}" ]] && cmd+=("LUCIFER_FFT_FIRST_THREAD=$FIRST_THREAD")
   [[ -n "${STATS_BYTES:-}" ]] && cmd+=("LUCIFER_STATS_PLANE_BYTES=$STATS_BYTES")
+  [[ -n "${PLANE_THREADS:-}" ]] && cmd+=("LUCIFER_PLANE_THREADS=$PLANE_THREADS")
+  [[ -n "${WAIT_POLICY:-}" ]] && cmd+=("OMP_WAIT_POLICY=$WAIT_POLICY")
   if [[ "$memory" == malloc ]]; then
     # glibc reads these three at the start of the process. 32 MB is the largest threshold it accepts.
     cmd+=("MALLOC_MMAP_THRESHOLD_=33554432" "MALLOC_TRIM_THRESHOLD_=4294967296" "MALLOC_TOP_PAD_=67108864")
@@ -375,6 +391,38 @@ for set in $SETS; do
               STATS_BYTES="$bytes" window record "record_${grid}_${place}_${order}_${round}" "$grid" "$place" first \
                   run.track_end="$TRACK_END"
             done
+          done
+        done
+      done ;;
+    loops)
+      # The threads of the run with eight on every last-level cache, for the three smaller numbers.
+      spec="$("$PYTHON" "$TOPOLOGY" --place k8m2s2 --memory first ${TEST_THREADS:+--test-threads "$TEST_THREADS"})" || exit 1
+      all="$(sed -n 1p <<< "$spec")"
+      for ((round = 1; round <= ROUNDS; round++)); do
+        cases="in:1 in:2 in:4 in:8 run:k4m2s2 run:k2m2s2 run:k1m2s2 two:4 passive:4 active:4"
+        (( round % 2 == 0 )) && cases="active:4 passive:4 two:4 run:k1m2s2 run:k2m2s2 run:k4m2s2 in:8 in:4 in:2 in:1"
+        for grid in $GRIDS; do
+          for c in $cases; do
+            kind="${c%%:*}"; arg="${c##*:}"
+            case "$kind" in
+              in)
+                tag="loops_${grid}_k8m2s2_p$((all / arg))_${round}"
+                if (( arg == 1 )); then
+                  window loops "$tag" "$grid" k8m2s2 first run.track_end="$TRACK_END"
+                else
+                  PLANE_THREADS="$((all / arg))" window loops "$tag" "$grid" k8m2s2 first run.track_end="$TRACK_END"
+                fi ;;
+              run)
+                window loops "loops_${grid}_${arg}_${round}" "$grid" "$arg" first run.track_end="$TRACK_END" ;;
+              two)
+                PLANE_THREADS="$((all / arg)),$((2 * all / arg))" window loops \
+                    "loops_${grid}_k8m2s2_p$((all / arg))s$((2 * all / arg))_${round}" "$grid" k8m2s2 first \
+                    run.track_end="$TRACK_END" ;;
+              passive|active)
+                PLANE_THREADS="$((all / arg))" WAIT_POLICY="$kind" window loops \
+                    "loops_${grid}_k8m2s2_p$((all / arg))_${kind}_${round}" "$grid" k8m2s2 first \
+                    run.track_end="$TRACK_END" ;;
+            esac
           done
         done
       done ;;
