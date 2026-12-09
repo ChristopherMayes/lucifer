@@ -204,6 +204,16 @@ end type
 integer, parameter :: fel_source_deposit$ = 0
 integer, parameter :: fel_source_coherent$ = 1
 
+! The trial that chooses the threads at work in a loop over the slices (fel_loop_trial):
+! the steps that pass before the first is timed, the steps timed on one number of
+! threads, and the part of the time of a step by which a step on half the threads must be
+! shorter for that number to be kept. docs/performance.md, perf-field-loop-threads, holds
+! the measurement behind each.
+
+integer, parameter :: fel_trial_warm_steps = 8
+integer, parameter :: fel_trial_steps = 4
+real(rp), parameter :: fel_trial_margin = 0.1_rp
+
 ! The FEL mode of an element is its fel_method attribute. Bmad names the two values,
 ! averaged$ and unaveraged$ (bmad_struct.f90), so there is no mode enum here. The
 ! element's tracking_method still sets how one particle crosses it outside the FEL walk.
@@ -597,6 +607,215 @@ js_lo = m * n_each + min(m, n_more) + 1
 js_hi = (m + 1) * n_each + min(m + 1, n_more)
 
 end subroutine fel_loop_unit
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine fel_loop_choice_set (choice, static, n_ask, from_ask)
+!
+! Routine to set what decides the threads at work in a loop over the slices, once the
+! schedule of the loops is known (fel_slice_schedule).
+!
+! Under a schedule other than the static one of the program every thread stays at work
+! (fel_loop_plan). A number that the input file or the environment asks for is taken as it
+! is. Otherwise the program chooses the number in a trial over the first steps of the
+! loop (fel_loop_trial): a trial not yet begun is armed, and a trial under way or done is
+! kept.
+!
+! Input:
+!   choice   -- fel_loop_choice_struct: The choice of the loop so far.
+!   static   -- logical: Is the schedule of the loops the static one of the program?
+!   n_ask    -- integer: Threads asked for. 0: the program chooses.
+!   from_ask -- integer: What asks: fel_loop_from_input$ or fel_loop_from_env$.
+!
+! Output:
+!   choice   -- fel_loop_choice_struct: With n_work, from and state set.
+!-
+
+subroutine fel_loop_choice_set (choice, static, n_ask, from_ask)
+
+type (fel_loop_choice_struct) choice
+logical static
+integer n_ask, from_ask
+
+!
+
+if (.not. static) then
+  choice%state = fel_trial_off$
+  choice%n_work = 0
+  choice%from = fel_loop_from_schedule$
+elseif (n_ask >= 1) then
+  choice%state = fel_trial_off$
+  choice%n_work = n_ask
+  choice%from = from_ask
+elseif (choice%state == fel_trial_off$) then
+  choice%state = fel_trial_idle$
+  choice%n_work = 0
+  choice%from = fel_loop_from_trial$
+  choice%n_step = 0
+  choice%n_tried = 0
+endif
+
+end subroutine fel_loop_choice_set
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine fel_loop_trial (choice, lp, seconds)
+!
+! Routine to advance by one step of a loop over the slices the trial that chooses the
+! threads at work in it, from the wall-clock time that the step took.
+!
+! On a computer of many cores the rate of its memory holds a loop that passes over the
+! planes of the field record, and the loop can be shorter on fewer threads than the run
+! has (docs/performance.md, perf-field-loop-threads). The number at which it is shortest
+! depends on the size of a plane and on the computer, so that the program measures it.
+!
+! The first fel_trial_warm_steps steps of the loop pass with every thread at work, since
+! the first steps of a run take longer than the later ones. The next fel_trial_steps
+! steps are timed, and the shortest of them is the time of the loop on every thread.
+! Half as many threads are then put to work. One step passes untimed, in which the
+! threads at work meet the slices of the other threads for the first time, and the
+! shortest of the next fel_trial_steps steps is the time of the loop on that number. Where
+! it is shorter than the time on twice the number by more than fel_trial_margin of it,
+! the smaller number is kept and halved again. Otherwise the trial ends with the larger
+! number. The shortest of several steps is taken because single steps take much longer
+! than their neighbors and none takes much less.
+!
+! The trial is not made in a run of one thread or of fewer slices than threads, in which
+! every thread stays at work. No result depends on the number of threads at work.
+!
+! Input:
+!   choice  -- fel_loop_choice_struct: The choice so far.
+!   lp      -- fel_loop_struct: The loop of the step, from fel_loop_plan.
+!   seconds -- real(rp): Wall-clock time of the loop in the step.
+!
+! Output:
+!   choice  -- fel_loop_choice_struct: With the step counted. choice%n_work is the number
+!                of threads to put to work in the next step, 0 for every thread.
+!-
+
+subroutine fel_loop_trial (choice, lp, seconds)
+
+type (fel_loop_choice_struct) choice
+type (fel_loop_struct) lp
+real(rp) seconds
+
+!
+
+select case (choice%state)
+case (fel_trial_idle$)
+  if (lp%n_thread < 2 .or. lp%n_slice < lp%n_thread) then
+    choice%state = fel_trial_off$
+    choice%n_work = 0
+    choice%from = fel_loop_from_slices$
+    return
+  endif
+  choice%state = fel_trial_warm$
+  choice%n_step = 1
+
+case (fel_trial_warm$)
+  choice%n_step = choice%n_step + 1
+  if (choice%n_step < fel_trial_warm_steps) return
+  choice%state = fel_trial_ref$
+  choice%n_step = 0
+  choice%n_best = lp%n_thread
+  choice%t_best = huge(1.0_rp)
+
+case (fel_trial_ref$)
+  choice%n_step = choice%n_step + 1
+  choice%t_best = min(choice%t_best, seconds)
+  if (choice%n_step < fel_trial_steps) return
+  call note (choice%n_best, choice%t_best)
+  call halve ()
+
+case (fel_trial_settle$)
+  choice%state = fel_trial_try$
+  choice%n_step = 0
+  choice%t_try = huge(1.0_rp)
+
+case (fel_trial_try$)
+  choice%n_step = choice%n_step + 1
+  choice%t_try = min(choice%t_try, seconds)
+  if (choice%n_step < fel_trial_steps) return
+  call note (choice%n_work, choice%t_try)
+  if (choice%t_try < (1 - fel_trial_margin) * choice%t_best) then
+    choice%n_best = choice%n_work
+    choice%t_best = choice%t_try
+    call halve ()
+  else
+    call finish ()
+  endif
+end select
+
+!------------------------------------------------------------------------------
+contains
+
+!+
+! Subroutine halve ()
+!
+! Routine to put half of the best number of threads on trial, or to end the trial where
+! that number is one thread.
+!-
+
+subroutine halve ()
+
+!
+
+if (choice%n_best < 2) then
+  call finish ()
+  return
+endif
+choice%n_work = choice%n_best / 2
+choice%state = fel_trial_settle$
+
+end subroutine halve
+
+!------------------------------------------------------------------------------
+!+
+! Subroutine finish ()
+!
+! Routine to end the trial with the best number of threads.
+!-
+
+subroutine finish ()
+
+!
+
+choice%n_work = choice%n_best
+if (choice%n_best >= lp%n_thread) choice%n_work = 0
+choice%state = fel_trial_done$
+
+end subroutine finish
+
+!------------------------------------------------------------------------------
+!+
+! Subroutine note (n, t)
+!
+! Routine to keep a number of threads and the shortest step on it for the stats file.
+!
+! Input:
+!   n -- integer: The number of threads at work.
+!   t -- real(rp): The shortest step of the loop on that number [s].
+!-
+
+subroutine note (n, t)
+
+integer n
+real(rp) t
+
+!
+
+if (choice%n_tried >= fel_trial_n_max$) return
+choice%n_tried = choice%n_tried + 1
+choice%threads(choice%n_tried) = n
+choice%seconds(choice%n_tried) = t
+
+end subroutine note
+
+end subroutine fel_loop_trial
 
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
@@ -1141,7 +1360,7 @@ type (fel_device_struct), optional :: dev
 logical err_flag
 
 type (fel_device_par_struct) dpar
-real(rp) ks, phi0_new, phi0_old, kappa, b2_tot, g2_tot, t_0, t_thr, t_sub(2), dt, t_p(2), t_stat
+real(rp) ks, phi0_new, phi0_old, kappa, b2_tot, g2_tot, t_0, t_thr, t_sub(2), dt, t_p(2), t_stat, t_loop
 real(rp) fp_rtmp, fp_gridmax, fp_scl
 real(rp), allocatable :: dev_s0(:,:,:), t_by(:,:)
 type (fel_coherent_struct), allocatable :: coh(:)
@@ -1453,10 +1672,11 @@ endif
 ! thread alone meets that slice in a loop.
 !
 ! The loops run over the units of fel_loop_plan, so that fewer threads than the run has
-! take the planes where ff(1)%slip%n_thread_solve asks for that. The mean over the
-! threads is then the mean over the threads at work.
+! take the planes where ff(1)%slip%solve_loop asks for that. The mean over the threads is
+! then the mean over the threads at work. t_loop is the wall-clock time of the loops in
+! this step, from which fel_loop_trial chooses that number.
 
-lp = fel_loop_plan(n_slice, ff(1)%slip%n_thread_solve)
+lp = fel_loop_plan(n_slice, ff(1)%slip%solve_loop%n_work)
 n_thr = lp%n_thread
 allocate (t_by(8, 0:n_thr-1))
 t_by = 0
@@ -1466,6 +1686,7 @@ call fel_tic (fel_t_solve$)
 t_thr = 0
 t_sub = 0
 t_stat = 0
+t_loop = fel_timer_run_seconds()
 do io = 1, size(ff)
   if (und%spectral) exit     ! The walk deposits and propagates (fel_spectral_step).
   nslice_f = size(ff(io)%wf%Ex, 3)
@@ -1539,6 +1760,7 @@ do io = 1, size(ff)
 enddo
 call fel_timer_add_threads (fel_t_solve$, t_thr)
 if (.not. und%spectral) then
+  call fel_loop_trial (ff(1)%slip%solve_loop, lp, fel_timer_run_seconds() - t_loop)
   call fel_timer_step_threads (t_by(1:4,:), it_tail, lp%n_work)
   if (fel_timer_thread_file_steps() > 0) call note_addresses ()
 endif

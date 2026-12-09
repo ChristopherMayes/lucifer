@@ -2723,6 +2723,24 @@ ffield(:)%wf, makes the compiler pack a temporary of allocatable arrays and deep
 it on return. fel_track_mod re-exports these types.
 ```
 
+(api-fel-loop-choice-struct)=
+### `fel_loop_choice_struct`
+
+*Struct*
+
+```
+The threads at work in one loop over the slices that passes over the planes of the
+field record, and the state of the trial that chooses their number from the times of
+the first steps of the loop (fel_loop_choice_set, fel_loop_trial).
+
+The states of the trial follow one another. In fel_trial_idle$ the loop has not run. In
+fel_trial_warm$ the first steps pass with every thread at work. In fel_trial_ref$ the
+steps with every thread at work are timed. In fel_trial_settle$ one step passes on a
+smaller number of threads, and in fel_trial_try$ the steps on that number are timed.
+fel_trial_done$ holds the number chosen. fel_trial_off$ is a loop without a trial,
+whose number of threads something else set.
+```
+
 (api-fel-slip-struct)=
 ### `fel_slip_struct`
 
@@ -4487,24 +4505,27 @@ Output:
 (api-fel-plane-threads)=
 ### `fel_plane_threads`
 
-*Subroutine* `(n_solve, n_stats)`
+*Subroutine* `(n_solve, n_stats, is_set)`
 
 ```
 Routine to return the threads that the environment variable LUCIFER_PLANE_THREADS asks
 for in the loops over the slices that pass over the planes of the field record: the
 loops of the field solve, and the loop of the stats record (fel_loop_plan). The
 variable holds one whole number for both, or two separated by a comma, that of the field
-solve first. The other loops of the run keep the threads of the run. The variable
-serves to measure such a loop on fewer threads within a run of many. No result depends
-on it.
+solve first. A number is read as the keys run.field_solve_loop_threads and
+run.stats_loop_threads are, and the variable takes their place where it is set: 0 is
+the choice of the program, and a number at or above the threads of the run is every
+thread. The other loops of the run keep the threads of the run. The variable serves to
+measure such a loop on a given number of threads without a change of the input file. No
+result depends on it.
 ```
 
 ```
 Output:
-  n_solve -- integer: Threads of the loops of the field solve. 0, which is every thread
-               of the run, where the variable is not set or does not hold whole numbers
-               that are 0 or more.
+  n_solve -- integer: Threads of the loops of the field solve. 0 where the variable is
+               not set or does not hold whole numbers that are 0 or more.
   n_stats -- integer: Threads of the loop of the stats record, likewise.
+  is_set  -- logical: Does the variable hold such numbers?
 ```
 
 (api-fel-dump-beam)=
@@ -4925,6 +4946,25 @@ so that a column of times lines up.
 ```
 Routine to add one phase to the timing part, in the left column and the right in turn:
 its seconds and its share of the walk.
+```
+
+(api-trial-text)=
+### `trial_text`
+
+*Function* `(choice) result (txt)`
+
+```
+Routine to write the numbers of threads that the trial of a loop over the slices timed
+(fel_loop_trial), each followed by a colon and the shortest of its timed steps in
+seconds, with a blank between two numbers of threads.
+```
+
+```
+Input:
+  choice -- fel_loop_choice_struct: The choice of the loop.
+
+Output:
+  txt    -- character(:), allocatable: The text. none where no step was timed.
 ```
 
 (api-warn-result)=
@@ -8549,8 +8589,9 @@ adjustment, weight not moved). Statistics cannot cause it.
 *Subroutine* `()`
 
 ```
-Routine to set the threads at work in the loops of the field solve and of the stats
-record over the slices, after fel_slice_schedule has chosen the schedule.
+Routine to set what decides the threads at work in the loops of the field solve and of
+the stats record over the slices, after fel_slice_schedule has chosen the schedule
+(fel_loop_choice_set).
 
 Fewer threads than the run has are put to work only under the static schedule that the
 program sets. Under the dynamic schedule, and under OMP_SCHEDULE, a unit of
@@ -9058,6 +9099,107 @@ Input:
 Output:
   js_lo  -- integer: First index of the unit.
   js_hi  -- integer: Last index of the unit. Below js_lo where the unit holds no slice.
+```
+
+(api-fel-loop-choice-set)=
+### `fel_loop_choice_set`
+
+*Subroutine* `(choice, static, n_ask, from_ask)`
+
+```
+Routine to set what decides the threads at work in a loop over the slices, once the
+schedule of the loops is known (fel_slice_schedule).
+
+Under a schedule other than the static one of the program every thread stays at work
+(fel_loop_plan). A number that the input file or the environment asks for is taken as it
+is. Otherwise the program chooses the number in a trial over the first steps of the
+loop (fel_loop_trial): a trial not yet begun is armed, and a trial under way or done is
+kept.
+```
+
+```
+Input:
+  choice   -- fel_loop_choice_struct: The choice of the loop so far.
+  static   -- logical: Is the schedule of the loops the static one of the program?
+  n_ask    -- integer: Threads asked for. 0: the program chooses.
+  from_ask -- integer: What asks: fel_loop_from_input$ or fel_loop_from_env$.
+
+Output:
+  choice   -- fel_loop_choice_struct: With n_work, from and state set.
+```
+
+(api-fel-loop-trial)=
+### `fel_loop_trial`
+
+*Subroutine* `(choice, lp, seconds)`
+
+```
+Routine to advance by one step of a loop over the slices the trial that chooses the
+threads at work in it, from the wall-clock time that the step took.
+
+On a computer of many cores the rate of its memory holds a loop that passes over the
+planes of the field record, and the loop can be shorter on fewer threads than the run
+has (docs/performance.md, perf-field-loop-threads). The number at which it is shortest
+depends on the size of a plane and on the computer, so that the program measures it.
+
+The first fel_trial_warm_steps steps of the loop pass with every thread at work, since
+the first steps of a run take longer than the later ones. The next fel_trial_steps
+steps are timed, and the shortest of them is the time of the loop on every thread.
+Half as many threads are then put to work. One step passes untimed, in which the
+threads at work meet the slices of the other threads for the first time, and the
+shortest of the next fel_trial_steps steps is the time of the loop on that number. Where
+it is shorter than the time on twice the number by more than fel_trial_margin of it,
+the smaller number is kept and halved again. Otherwise the trial ends with the larger
+number. The shortest of several steps is taken because single steps take much longer
+than their neighbors and none takes much less.
+
+The trial is not made in a run of one thread or of fewer slices than threads, in which
+every thread stays at work. No result depends on the number of threads at work.
+```
+
+```
+Input:
+  choice  -- fel_loop_choice_struct: The choice so far.
+  lp      -- fel_loop_struct: The loop of the step, from fel_loop_plan.
+  seconds -- real(rp): Wall-clock time of the loop in the step.
+
+Output:
+  choice  -- fel_loop_choice_struct: With the step counted. choice%n_work is the number
+               of threads to put to work in the next step, 0 for every thread.
+```
+
+(api-halve)=
+### `halve`
+
+*Subroutine* `()`
+
+```
+Routine to put half of the best number of threads on trial, or to end the trial where
+that number is one thread.
+```
+
+(api-finish)=
+### `finish`
+
+*Subroutine* `()`
+
+```
+Routine to end the trial with the best number of threads.
+```
+
+(api-note)=
+### `note`
+
+*Subroutine* `(n, t)`
+
+```
+Routine to keep a number of threads and the shortest step on it for the stats file.
+```
+
+```
+Input:
+  n -- integer: The number of threads at work.
+  t -- real(rp): The shortest step of the loop on that number [s].
 ```
 
 (api-fel-field-planes)=

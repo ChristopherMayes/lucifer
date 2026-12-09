@@ -164,32 +164,37 @@ end function fel_stats_plane_bytes
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
 !+
-! Subroutine fel_plane_threads (n_solve, n_stats)
+! Subroutine fel_plane_threads (n_solve, n_stats, is_set)
 !
 ! Routine to return the threads that the environment variable LUCIFER_PLANE_THREADS asks
 ! for in the loops over the slices that pass over the planes of the field record: the
 ! loops of the field solve, and the loop of the stats record (fel_loop_plan). The
 ! variable holds one whole number for both, or two separated by a comma, that of the field
-! solve first. The other loops of the run keep the threads of the run. The variable
-! serves to measure such a loop on fewer threads within a run of many. No result depends
-! on it.
+! solve first. A number is read as the keys run.field_solve_loop_threads and
+! run.stats_loop_threads are, and the variable takes their place where it is set: 0 is
+! the choice of the program, and a number at or above the threads of the run is every
+! thread. The other loops of the run keep the threads of the run. The variable serves to
+! measure such a loop on a given number of threads without a change of the input file. No
+! result depends on it.
 !
 ! Output:
-!   n_solve -- integer: Threads of the loops of the field solve. 0, which is every thread
-!                of the run, where the variable is not set or does not hold whole numbers
-!                that are 0 or more.
+!   n_solve -- integer: Threads of the loops of the field solve. 0 where the variable is
+!                not set or does not hold whole numbers that are 0 or more.
 !   n_stats -- integer: Threads of the loop of the stats record, likewise.
+!   is_set  -- logical: Does the variable hold such numbers?
 !-
 
-subroutine fel_plane_threads (n_solve, n_stats)
+subroutine fel_plane_threads (n_solve, n_stats, is_set)
 
 integer n_solve, n_stats, stat, ios
+logical is_set
 character(40) text
 
 !
 
 n_solve = 0
 n_stats = 0
+is_set = .false.
 call get_environment_variable ('LUCIFER_PLANE_THREADS', text, status = stat)
 if (stat /= 0 .or. text == '') return
 read (text, *, iostat = ios) n_solve, n_stats
@@ -200,7 +205,9 @@ endif
 if (ios /= 0 .or. n_solve < 0 .or. n_stats < 0) then
   n_solve = 0
   n_stats = 0
+  return
 endif
+is_set = .true.
 
 end subroutine fel_plane_threads
 
@@ -1689,8 +1696,9 @@ character(400) line
 character(*), parameter :: r_name = 'lucifer'
 integer ir, ih, n_listed, is, n_thin, n_shown, nbl, ie, nrec, n_left, ip
 real(rp) pow, ene, bun, pul, worst, secs, ratio_s, e_thin, walk, t_phase(8), t_other
-logical few, any_warning, rec_err
+logical few, any_warning, rec_err, any_loop
 character(8) hsuf
+character(40) loop_text(2)
 character(16) backend
 character(420) root, dname
 character(20), parameter :: phase_name(8) = [character(20) :: 'particle push', 'field solve', &
@@ -1811,12 +1819,26 @@ call fel_record_real ('timing', 'stats_reduce_threads', 's', 'Time of the stats 
       'the field, summed over the threads.', fel_timer_part_seconds(fel_tp_stats_reduce$))
 call fel_record_int8 ('timing', 'stats_planes_kept', 'Planes of the field, summed over the records, whose ' // &
       'passes the thread that solved the plane took after the solve.', stats%n_plane_kept)
-lp_solve = fel_loop_plan(run%nslice, run%ffield(1)%slip%n_thread_solve)
-lp_stats = fel_loop_plan(run%nslice, run%ffield(1)%slip%n_thread_stats)
+lp_solve = fel_loop_plan(run%nslice, run%ffield(1)%slip%solve_loop%n_work)
+lp_stats = fel_loop_plan(run%nslice, run%ffield(1)%slip%stats_loop%n_work)
 call fel_record_int ('timing', 'field_solve_loop_threads', 'Threads at work in the loops of the field solve ' // &
       'over slices at the end of the walk. The other threads of the run take no slice there.', lp_solve%n_work)
 call fel_record_int ('timing', 'stats_loop_threads', 'Threads at work in the loop of the stats record over ' // &
       'slices at the end of the walk. The other threads of the run take no slice there.', lp_stats%n_work)
+call fel_record_str ('timing', 'field_solve_loop_threads_from', 'What set field_solve_loop_threads: input, ' // &
+      'the key run.field_solve_loop_threads; environment, the variable LUCIFER_PLANE_THREADS; trial, the ' // &
+      'program from the times of the first steps of the loops; schedule, every thread under a schedule ' // &
+      'other than the static one of the program; slices, every thread in a run of one thread or of fewer ' // &
+      'slices than threads; none where the loops did not run.', &
+      trim(fel_loop_from_name(run%ffield(1)%slip%solve_loop%from)))
+call fel_record_str ('timing', 'stats_loop_threads_from', 'What set stats_loop_threads, as ' // &
+      'field_solve_loop_threads_from names it, with the key run.stats_loop_threads.', &
+      trim(fel_loop_from_name(run%ffield(1)%slip%stats_loop%from)))
+call fel_record_str ('timing', 'field_solve_loop_trial', 'The numbers of threads that the trial of the loops ' // &
+      'of the field solve timed, each with the shortest of its timed steps in seconds, in the order of ' // &
+      'the trial. none where no trial timed a step.', trial_text(run%ffield(1)%slip%solve_loop))
+call fel_record_str ('timing', 'stats_loop_trial', 'The same for the loop of the stats record.', &
+      trial_text(run%ffield(1)%slip%stats_loop))
 call fel_record_str ('timing', 'slice_schedule', 'The schedule of the loops over slices at the end of the ' // &
       'walk: static, dynamic, or OMP_SCHEDULE where the environment set it.', &
       merge('OMP_SCHEDULE', merge('dynamic     ', 'static      ', run%sched_dynamic), run%sched_from_env))
@@ -1849,11 +1871,36 @@ call fel_box_rule (fel_rule_mid$, 'timing', '', .true., .true.)
 call fel_box_columns (c_left, c_right)
 if (fel_print_com%verbose) call fel_timer_write (r_name)
 
+! The threads at work in the loops over the planes of the field, where a key, the
+! environment or the trial of the program set them, under the names of their keys. The
+! mark is that of a derived value where the program chose the number (fel_loop_trial).
+
+loop_text = ''
+select case (run%ffield(1)%slip%solve_loop%from)
+case (fel_loop_from_input$, fel_loop_from_env$, fel_loop_from_trial$)
+  loop_text(1) = 'field_solve_loop_threads ' // int_str(lp_solve%n_work)
+  if (run%ffield(1)%slip%solve_loop%from == fel_loop_from_trial$) loop_text(1) = trim(loop_text(1)) // ' *'
+end select
+select case (run%ffield(1)%slip%stats_loop%from)
+case (fel_loop_from_input$, fel_loop_from_env$, fel_loop_from_trial$)
+  loop_text(2) = 'stats_loop_threads ' // int_str(lp_stats%n_work)
+  if (run%ffield(1)%slip%stats_loop%from == fel_loop_from_trial$) loop_text(2) = trim(loop_text(2)) // ' *'
+end select
+any_loop = any(loop_text /= '')
+if (any_loop) then
+  call fel_box_rule (fel_rule_mid$, 'threads at work', '', .true., .false.)
+  if (all(loop_text /= '')) then
+    call fel_box_full (trim(loop_text(1)) // '      ' // trim(loop_text(2)))
+  else
+    call fel_box_full (trim(loop_text(1)) // trim(loop_text(2)))
+  endif
+endif
+
 ! Every file the run wrote. A dump is gated by the switch that writes it and then by its
 ! existence, so a file from an earlier run with the same out_root is not listed. A frame
 ! series is one row in shell brace syntax.
 
-call fel_box_rule (fel_rule_mid$, 'output', '', .true., .false.)
+call fel_box_rule (fel_rule_mid$, 'output', '', .not. any_loop, .false.)
 n_listed = 0
 root = run%global%out_root
 if (run%global%write_initial) call note_dumps (trim(root) // '-initial', .true., .true.)
@@ -1984,6 +2031,40 @@ else
 endif
 
 end subroutine add_time
+
+!------------------------------------------------------------------------------
+!+
+! Function trial_text (choice) result (txt)
+!
+! Routine to write the numbers of threads that the trial of a loop over the slices timed
+! (fel_loop_trial), each followed by a colon and the shortest of its timed steps in
+! seconds, with a blank between two numbers of threads.
+!
+! Input:
+!   choice -- fel_loop_choice_struct: The choice of the loop.
+!
+! Output:
+!   txt    -- character(:), allocatable: The text. none where no step was timed.
+!-
+
+function trial_text (choice) result (txt)
+
+type (fel_loop_choice_struct) choice
+character(:), allocatable :: txt
+character(40) one
+integer i
+
+!
+
+txt = ''
+do i = 1, choice%n_tried
+  write (one, '(i0, a, es9.3)') choice%threads(i), ':', choice%seconds(i)
+  if (i > 1) txt = txt // ' '
+  txt = txt // trim(one)
+enddo
+if (txt == '') txt = 'none'
+
+end function trial_text
 
 !------------------------------------------------------------------------------
 !+

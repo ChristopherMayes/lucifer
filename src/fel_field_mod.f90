@@ -17,6 +17,48 @@ use wavefront_mod
 implicit none
 
 !+
+! Struct fel_loop_choice_struct
+!
+! The threads at work in one loop over the slices that passes over the planes of the
+! field record, and the state of the trial that chooses their number from the times of
+! the first steps of the loop (fel_loop_choice_set, fel_loop_trial).
+!
+! The states of the trial follow one another. In fel_trial_idle$ the loop has not run. In
+! fel_trial_warm$ the first steps pass with every thread at work. In fel_trial_ref$ the
+! steps with every thread at work are timed. In fel_trial_settle$ one step passes on a
+! smaller number of threads, and in fel_trial_try$ the steps on that number are timed.
+! fel_trial_done$ holds the number chosen. fel_trial_off$ is a loop without a trial,
+! whose number of threads something else set.
+!-
+
+integer, parameter :: fel_trial_off$ = 0, fel_trial_idle$ = 1, fel_trial_warm$ = 2, fel_trial_ref$ = 3
+integer, parameter :: fel_trial_settle$ = 4, fel_trial_try$ = 5, fel_trial_done$ = 6
+
+! What set the threads at work: nothing yet, the key of [run], the environment variable
+! LUCIFER_PLANE_THREADS, the trial, a schedule under which every thread stays at work, or
+! a run of one thread or of fewer slices than threads.
+
+integer, parameter :: fel_loop_from_none$ = 0, fel_loop_from_input$ = 1, fel_loop_from_env$ = 2
+integer, parameter :: fel_loop_from_trial$ = 3, fel_loop_from_schedule$ = 4, fel_loop_from_slices$ = 5
+character(12), parameter :: fel_loop_from_name(0:5) = [character(12) :: 'none', 'input', 'environment', &
+                                                       'trial', 'schedule', 'slices']
+
+integer, parameter :: fel_trial_n_max$ = 16     ! Numbers of threads that a trial can time.
+
+type fel_loop_choice_struct
+  integer :: n_work = 0         ! Threads at work in the next step. 0: every thread of the run.
+  integer :: from = fel_loop_from_none$    ! What set n_work.
+  integer :: state = fel_trial_off$        ! State of the trial.
+  integer :: n_step = 0         ! Steps of the loop counted in this state.
+  integer :: n_best = 0         ! Threads of the shortest step so far.
+  real(rp) :: t_best = 0        ! That step [s].
+  real(rp) :: t_try = 0         ! Shortest step on the number of threads on trial [s].
+  integer :: n_tried = 0        ! Numbers of threads timed so far.
+  integer :: threads(fel_trial_n_max$) = 0     ! Those numbers, in the order of the trial.
+  real(rp) :: seconds(fel_trial_n_max$) = 0    ! The shortest step of each [s].
+end type
+
+!+
 ! Struct fel_slip_struct
 !
 ! Slippage state of one field record: Genesis's Field::first and Field::accuslip, and
@@ -43,11 +85,11 @@ type fel_slip_struct
   logical :: by_plane = .false. ! Do the loops over slices take the slices in the order of
                                 !   their planes of this record (fel_loop_slice)? Set by
                                 !   fel_track_und_step. It changes no result.
-  integer :: n_thread_solve = 0 ! Threads at work in the loops of the field solve over the
-                                !   slices (fel_loop_plan). 0: every thread of the run.
-                                !   Read from the record of the fundamental. It changes no
-                                !   result.
-  integer :: n_thread_stats = 0 ! The same for the loop of the stats record over the slices.
+  type (fel_loop_choice_struct) :: solve_loop   ! Threads at work in the loops of the field
+                                !   solve over the slices (fel_loop_plan), and the trial
+                                !   that chooses them. Read from the record of the
+                                !   fundamental. It changes no result.
+  type (fel_loop_choice_struct) :: stats_loop   ! The same for the loop of the stats record.
 end type
 
 !+

@@ -207,6 +207,14 @@ call add ('run', 'fft_plan', key_string$, '', 'fft plan', &
 call add ('run', 'fft_wisdom_file', key_string$, '', 'fft wisdom file', &
       'The wisdom file fft_plan = wisdom plans from where the source records no plan: cache, the ' // &
       'file of the cache directory, a path, or blank for none.')
+call add ('run', 'field_solve_loop_threads', key_int$, '', 'field solve loop threads', &
+      'The threads at work in the loops of the field solve over the slices, of the threads of the ' // &
+      'run. 0 is the number that the program chooses from the times of the first steps. No result ' // &
+      'depends on it.', lo = 0.0_rp)
+call add ('run', 'stats_loop_threads', key_int$, '', 'stats loop threads', &
+      'The threads at work in the loop of the stats record over the slices, of the threads of the ' // &
+      'run. 0 is the number that the program chooses from the times of the first records. No ' // &
+      'result depends on it.', lo = 0.0_rp)
 
 ! [window]: fel_slicing_struct.
 
@@ -603,6 +611,8 @@ case ('run.device_dep_mutate');            run%global%device_dep_mutate = iv
 case ('run.device_wake_mutate');           run%global%device_wake_mutate = lv
 case ('run.fft_plan');                     call put (run%global%fft_plan)
 case ('run.fft_wisdom_file');              call put (run%global%fft_wisdom_file)
+case ('run.field_solve_loop_threads');     run%global%field_solve_loop_threads = iv
+case ('run.stats_loop_threads');           run%global%stats_loop_threads = iv
 case ('window.window_length');             run%slicing%window_length = rv
 case ('window.n_wavelength');              run%slicing%n_wavelength = iv
 case ('window.n_slice');                   run%slicing%n_slice = iv
@@ -1053,6 +1063,8 @@ case ('run.device_dep_mutate');            iv = run%global%device_dep_mutate
 case ('run.device_wake_mutate');           lv = run%global%device_wake_mutate
 case ('run.fft_plan');                     sv = run%global%fft_plan
 case ('run.fft_wisdom_file');              sv = run%global%fft_wisdom_file
+case ('run.field_solve_loop_threads');     iv = run%global%field_solve_loop_threads
+case ('run.stats_loop_threads');           iv = run%global%stats_loop_threads
 case ('window.window_length');             rv = run%slicing%window_length
 case ('window.n_wavelength');              iv = run%slicing%n_wavelength
 case ('window.n_slice');                   iv = run%slicing%n_slice

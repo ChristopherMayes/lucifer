@@ -63,7 +63,8 @@ use fel_beam_mod
 use wavefront_mod
 use fel_track_mod, only: fel_slip_struct, fel_field_struct, fel_field_index, fel_loop_slice, fel_field_diag, fel_slice_to_bunch, &
                          fel_field_sample, fel_field_slice_plane, fel_field_diag_plane, fel_field_stat_kept, &
-                         fel_loop_struct, fel_loop_plan, fel_loop_unit
+                         fel_loop_struct, fel_loop_plan, fel_loop_unit, fel_loop_trial, fel_trial_off$, &
+                         fel_trial_idle$, fel_trial_warm$, fel_trial_ref$, fel_trial_settle$, fel_trial_try$
 use hdf5_interface
 use fel_h5_mod
 use fel_timer_mod, only: fel_timer_run_seconds, fel_timer_add_threads, fel_timer_add_part, fel_t_stats$, &
@@ -466,7 +467,7 @@ integer ix_ele
 logical with_angles, err_flag
 
 complex(wf_rp), allocatable :: pl(:,:), pl_y(:,:)
-real(rp) w, wsum, mean(6), cen(6), sig(6,6), v(6), vmin(6), vmax(6), beta0, ks, wz, t_0, t_thr, t_1, t_fld
+real(rp) w, wsum, mean(6), cen(6), sig(6,6), v(6), vmin(6), vmax(6), beta0, ks, wz, t_0, t_thr, t_1, t_fld, t_loop
 type (fel_loop_struct) lp
 integer ir, is, js, ju, js_lo, js_hi, ip, i, j, nslice, ifld, ifld2
 integer(8) n_kept
@@ -508,12 +509,17 @@ any_err = .false.
 ! numbers the calls below give, since the calls and the plane are the same.
 !
 ! The loop runs over the units of fel_loop_plan, so that fewer threads than the run has
-! take the slices where ff(1)%slip%n_thread_stats asks for that.
+! take the slices where ff(1)%slip%stats_loop asks for that. t_loop is the wall-clock time
+! of the loop, from which fel_loop_trial chooses that number. Where the thread that
+! solved a plane takes its reductions, the time of this loop depends on the threads of
+! the field solve. The trial of this loop therefore waits for that of the field solve,
+! and begins again where that one is under way.
 
 t_thr = 0
 t_fld = 0
 n_kept = 0
-lp = fel_loop_plan(nslice, ff(1)%slip%n_thread_stats)
+lp = fel_loop_plan(nslice, ff(1)%slip%stats_loop%n_work)
+t_loop = fel_timer_run_seconds()
 !$OMP parallel do private(js, js_lo, js_hi, is, sl, w, wsum, mean, cen, sig, v, vmin, vmax, ip, i, j, io, pms, &
 !$OMP&                     p_in, p_in_y, err, ifld, ifld2, wz, pl, pl_y, t_0, t_1, kept) &
 !$OMP&   reduction(.or.: any_err) reduction(+: t_thr, t_fld, n_kept) schedule(runtime)
@@ -685,6 +691,16 @@ do ju = 1, lp%n_unit
 enddo
 !$OMP end parallel do
 call fel_timer_add_threads (fel_t_stats$, t_thr)
+select case (ff(1)%slip%solve_loop%state)
+case (fel_trial_warm$, fel_trial_ref$, fel_trial_settle$, fel_trial_try$)
+  if (ff(1)%slip%stats_loop%state /= fel_trial_off$) then
+    ff(1)%slip%stats_loop%state = fel_trial_idle$
+    ff(1)%slip%stats_loop%n_work = 0
+    ff(1)%slip%stats_loop%n_tried = 0
+  endif
+case default
+  call fel_loop_trial (ff(1)%slip%stats_loop, lp, fel_timer_run_seconds() - t_loop)
+end select
 call fel_timer_add_part (fel_tp_stats_field$, t_fld)
 stats%n_plane_kept = stats%n_plane_kept + n_kept
 

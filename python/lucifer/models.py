@@ -107,6 +107,10 @@ class Run:
     """The plan of the transverse transform: wisdom, the measured plan the source records; estimate, FFTW's estimated plan; or measure, a plan measured in this run. wisdom_file is wisdom, and is what a run records where a wisdom file made the plan."""
     fft_wisdom_file: str = 'cache'
     """The wisdom file fft_plan = wisdom plans from where the source records no plan: cache, the file of the cache directory, a path, or blank for none."""
+    field_solve_loop_threads: int = 0
+    """The threads at work in the loops of the field solve over the slices, of the threads of the run. 0 is the number that the program chooses from the times of the first steps. No result depends on it. Bounds: from 0."""
+    stats_loop_threads: int = 0
+    """The threads at work in the loop of the stats record over the slices, of the threads of the run. 0 is the number that the program chooses from the times of the first records. No result depends on it. Bounds: from 0."""
 
 
 @dataclass

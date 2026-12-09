@@ -1017,26 +1017,42 @@ def the_threads(exe, wd):
                    "in the three runs", chosen == "dynamic" and same)
 
     # The loops of the field solve and of the stats record with fewer threads at work than the run
-    # has (LUCIFER_PLANE_THREADS). The program does that only under its static schedule, which a
-    # uniform current keeps.
+    # has. The program does that only under its static schedule, which a uniform current keeps. At
+    # 8 threads it chooses the two numbers in a trial over the first steps of each loop, which times
+    # the loop on 8 threads and on 4. The environment (LUCIFER_PLANE_THREADS) and the keys of [run]
+    # set the numbers in place of the trial.
     flat_keys = flat(64, n_e) + '  beam.load_mode = "electrons"\n  migrate = T\n  write_final_beam = T\n'
-    for tag, threads, planes in (("1", "1", None), ("8", "8", None), ("8p", "8", "3,5")):
+    loop_keys = ("run.field_solve_loop_threads", "run.stats_loop_threads")
+    cases = (("1", "1", None, ()), ("8", "8", None, ()), ("8p", "8", "3,5", ()),
+             ("8k", "8", None, (f"{loop_keys[0]}=5", f"{loop_keys[1]}=3")))
+    for tag, threads, planes, args in cases:
         must_run(exe, wd, f"thr_flat{tag}", flat_keys, seed=4100, sig_pz="5.282703940115e-3", threads=threads,
-                 lattice="el_two.bmad", plane_threads=planes)
-    at_work = {}
-    for tag in ("8", "8p"):
+                 lattice="el_two.bmad", plane_threads=planes, args=args)
+    at_work, timed = {}, {}
+    for tag in ("8", "8p", "8k"):
         with h5py.File(wd / f"thr_flat{tag}.stats.h5") as f:
-            at_work[tag] = (f["timing/slice_schedule"][()].decode().strip(),
-                            int(f["timing/field_solve_loop_threads"][()]), int(f["timing/stats_loop_threads"][()]))
-    ok &= flag("threads, a uniform current: the static schedule at 8 threads, and 3 threads at work in the loops "
-               "of the field solve and 5 in that of the stats record where the environment asks for them",
-               at_work["8"] == ("static", 8, 8) and at_work["8p"] == ("static", 3, 5))
-    same = all(files_equal(wd / "thr_flat1.stats.h5", wd / f"thr_flat{tag}.stats.h5", ("meta/", "timing/"))
-               for tag in ("8", "8p"))
+            text = lambda name: f["timing/" + name][()].decode().strip()
+            at_work[tag] = (text("slice_schedule"), int(f["timing/field_solve_loop_threads"][()]),
+                            int(f["timing/stats_loop_threads"][()]), text("field_solve_loop_threads_from"),
+                            text("stats_loop_threads_from"))
+            timed[tag] = [[int(pair.split(":")[0]) for pair in text(name).split() if ":" in pair]
+                          for name in ("field_solve_loop_trial", "stats_loop_trial")]
+    ok &= flag("threads, a uniform current: the static schedule at 8 threads, and the threads at work in the loops "
+               "of the field solve and in that of the stats record chosen in trials that timed 8 threads and 4",
+               at_work["8"][0] == "static" and at_work["8"][3:] == ("trial", "trial")
+               and all(1 <= n <= 8 for n in at_work["8"][1:3]) and all(t[:2] == [8, 4] for t in timed["8"]))
+    ok &= flag("threads, a uniform current: 3 threads at work in the loops of the field solve and 5 in that of "
+               "the stats record where the environment asks for them, and 5 and 3 where the keys of [run] do",
+               at_work["8p"] == ("static", 3, 5, "environment", "environment")
+               and at_work["8k"] == ("static", 5, 3, "input", "input"))
+    # params/ holds the two keys, which the fourth run sets.
+    skip = ("meta/", "timing/") + tuple("params/" + k.replace(".", "/") for k in loop_keys)
+    same = all(files_equal(wd / "thr_flat1.stats.h5", wd / f"thr_flat{tag}.stats.h5", skip)
+               for tag in ("8", "8p", "8k"))
     same &= all(files_equal(wd / f"thr_flat1-{d}.h5", wd / f"thr_flat{tag}-{d}.h5")
-                for tag in ("8", "8p") for d in ("final.beam", "final.wf", "pulse.wf"))
-    ok &= flag("threads, a uniform current: the same stats file and dumps at 1 thread, at 8 and at 8 with those "
-               "loops on fewer threads", same)
+                for tag in ("8", "8p", "8k") for d in ("final.beam", "final.wf", "pulse.wf"))
+    ok &= flag("threads, a uniform current: the same stats file and dumps at 1 thread, at 8 with the trials and "
+               "at 8 with those loops on the numbers of threads asked for", same)
     return ok
 
 

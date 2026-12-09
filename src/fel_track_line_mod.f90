@@ -150,7 +150,11 @@ interlude_model = run%global%interlude_model
 comb = run%global%comb_ds_save
 run%z_last_rec = -1e30_rp
 stat_bytes = fel_stats_plane_bytes()
-call fel_plane_threads (run%n_thread_solve, run%n_thread_stats)
+call fel_plane_threads (run%n_thread_solve, run%n_thread_stats, run%loop_threads_from_env)
+if (.not. run%loop_threads_from_env) then
+  run%n_thread_solve = run%global%field_solve_loop_threads
+  run%n_thread_stats = run%global%stats_loop_threads
+endif
 
 ! The spectral propagator (fel_spectral_mod) takes the field half of every step and
 ! interlude when it is on, the slippage riding inside it as the ramp, so the record is
@@ -921,8 +925,9 @@ end subroutine do_migrate
 !+
 ! Subroutine set_loop_threads ()
 !
-! Routine to set the threads at work in the loops of the field solve and of the stats
-! record over the slices, after fel_slice_schedule has chosen the schedule.
+! Routine to set what decides the threads at work in the loops of the field solve and of
+! the stats record over the slices, after fel_slice_schedule has chosen the schedule
+! (fel_loop_choice_set).
 !
 ! Fewer threads than the run has are put to work only under the static schedule that the
 ! program sets. Under the dynamic schedule, and under OMP_SCHEDULE, a unit of
@@ -931,13 +936,16 @@ end subroutine do_migrate
 
 subroutine set_loop_threads ()
 
+integer from
 logical static
 
 !
 
 static = (.not. run%sched_dynamic .and. .not. run%sched_from_env)
-ffield(1)%slip%n_thread_solve = merge(run%n_thread_solve, 0, static)
-ffield(1)%slip%n_thread_stats = merge(run%n_thread_stats, 0, static)
+from = fel_loop_from_input$
+if (run%loop_threads_from_env) from = fel_loop_from_env$
+call fel_loop_choice_set (ffield(1)%slip%solve_loop, static, run%n_thread_solve, from)
+call fel_loop_choice_set (ffield(1)%slip%stats_loop, static, run%n_thread_stats, from)
 
 end subroutine set_loop_threads
 
