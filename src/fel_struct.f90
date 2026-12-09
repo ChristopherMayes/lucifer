@@ -249,6 +249,12 @@ type fel_global_struct
   ! 'cache', the file of the user's cache directory (fel_fft_wisdom_path), a path, or
   ! blank for none. 'lucifer --fft-wisdom' makes the file.
   character(400) :: fft_wisdom_file = 'cache'
+  ! The threads at work in the loops of the field solve over the slices, and in the loop
+  ! of the stats record (fel_loop_plan). 0: the program chooses each from the times of
+  ! the first steps of its loop (fel_loop_trial). A number at or above the threads of
+  ! the run is every thread. No result depends on either.
+  integer :: field_solve_loop_threads = 0
+  integer :: stats_loop_threads = 0
 end type
 
 !+
@@ -502,8 +508,10 @@ type fel_run_struct
   real(rp) :: share_static = 1, share_dynamic = 1
   logical :: sched_dynamic = .false., sched_from_env = .false.
   ! The threads asked for in the loops of the field solve and of the stats record over
-  ! the slices (fel_plane_threads). 0: every thread of the run.
+  ! the slices, by the keys of [run] or by the environment (fel_plane_threads), and
+  ! whether the environment asks. 0: the program chooses (fel_loop_trial).
   integer :: n_thread_solve = 0, n_thread_stats = 0
+  logical :: loop_threads_from_env = .false.
   ! Diagnostics state.
   type (fel_slice_diag_struct), allocatable :: bdiag_arr(:)
   real(rp), allocatable :: fpow_arr(:), fonax_arr(:)
