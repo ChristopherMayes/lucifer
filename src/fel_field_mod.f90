@@ -26,13 +26,14 @@ implicit none
 ! The states of the trial follow one another. In fel_trial_idle$ the loop has not run. In
 ! fel_trial_warm$ the first steps pass with every thread at work. In fel_trial_ref$ the
 ! steps with every thread at work are timed. In fel_trial_settle$ one step passes on a
-! smaller number of threads, and in fel_trial_try$ the steps on that number are timed.
+! smaller number of threads, and in fel_trial_try$ the steps on that number are timed. In
+! fel_trial_again$ the larger number is timed once more, before the smaller is kept.
 ! fel_trial_done$ holds the number chosen. fel_trial_off$ is a loop without a trial,
 ! whose number of threads something else set.
 !-
 
 integer, parameter :: fel_trial_off$ = 0, fel_trial_idle$ = 1, fel_trial_warm$ = 2, fel_trial_ref$ = 3
-integer, parameter :: fel_trial_settle$ = 4, fel_trial_try$ = 5, fel_trial_done$ = 6
+integer, parameter :: fel_trial_settle$ = 4, fel_trial_try$ = 5, fel_trial_done$ = 6, fel_trial_again$ = 7
 
 ! What set the threads at work: nothing yet, the key of [run], the environment variable
 ! LUCIFER_PLANE_THREADS, the trial, a schedule under which every thread stays at work, or
@@ -53,6 +54,10 @@ type fel_loop_choice_struct
   integer :: n_best = 0         ! Threads of the shortest step so far.
   real(rp) :: t_best = 0        ! That step [s].
   real(rp) :: t_try = 0         ! Shortest step on the number of threads on trial [s].
+  real(rp) :: t_settle = 0      ! The untimed step that followed the change to that number [s].
+  logical :: more = .false.     ! Has the number on trial been given its further steps?
+  integer :: n_try = 0          ! The number on trial, while the larger number is timed again.
+  real(rp) :: t_again = 0       ! Shortest step on the larger number, timed again [s].
   integer :: n_tried = 0        ! Numbers of threads timed so far.
   integer :: threads(fel_trial_n_max$) = 0     ! Those numbers, in the order of the trial.
   real(rp) :: seconds(fel_trial_n_max$) = 0    ! The shortest step of each [s].
