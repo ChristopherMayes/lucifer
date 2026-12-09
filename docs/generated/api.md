@@ -2736,7 +2736,8 @@ the first steps of the loop (fel_loop_choice_set, fel_loop_trial).
 The states of the trial follow one another. In fel_trial_idle$ the loop has not run. In
 fel_trial_warm$ the first steps pass with every thread at work. In fel_trial_ref$ the
 steps with every thread at work are timed. In fel_trial_settle$ one step passes on a
-smaller number of threads, and in fel_trial_try$ the steps on that number are timed.
+smaller number of threads, and in fel_trial_try$ the steps on that number are timed. In
+fel_trial_again$ the larger number is timed once more, before the smaller is kept.
 fel_trial_done$ holds the number chosen. fel_trial_off$ is a loop without a trial,
 whose number of threads something else set.
 ```
@@ -9152,6 +9153,22 @@ it is shorter than the time on twice the number by more than fel_trial_margin of
 the smaller number is kept and halved again. Otherwise the trial ends with the larger
 number. The shortest of several steps is taken because single steps take much longer
 than their neighbors and none takes much less.
+
+Two things shorten or lengthen the steps on a number on trial. Where the untimed step
+and the step after it are both longer than fel_trial_far times the step on twice the
+number, the trial ends with the larger number after those two steps: half the threads
+then take about twice the time, and the remaining steps would only delay the run. Where
+the shortest of the timed steps lies within fel_trial_margin of the time on twice the
+number on either side, fel_trial_steps further steps are timed once and the shortest of
+all decides, since the first steps after a change of threads can be longer than the
+later ones and one thread can be late in several of them.
+
+A smaller number that passes is not yet kept. The larger number is put to work again
+for fel_trial_again_steps steps, and the smaller number is kept only where its time is
+also shorter by fel_trial_margin than the shortest of those. Something else at work on
+the computer while the larger number was timed makes its steps long and the smaller
+number appear shorter, and steps on the larger number that follow those on the smaller
+show it.
 
 The trial is not made in a run of one thread or of fewer slices than threads, in which
 every thread stays at work. No result depends on the number of threads at work.

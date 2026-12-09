@@ -64,7 +64,8 @@ use wavefront_mod
 use fel_track_mod, only: fel_slip_struct, fel_field_struct, fel_field_index, fel_loop_slice, fel_field_diag, fel_slice_to_bunch, &
                          fel_field_sample, fel_field_slice_plane, fel_field_diag_plane, fel_field_stat_kept, &
                          fel_loop_struct, fel_loop_plan, fel_loop_unit, fel_loop_trial, fel_trial_off$, &
-                         fel_trial_idle$, fel_trial_warm$, fel_trial_ref$, fel_trial_settle$, fel_trial_try$
+                         fel_trial_idle$, fel_trial_warm$, fel_trial_ref$, fel_trial_settle$, fel_trial_try$, &
+                         fel_trial_again$
 use hdf5_interface
 use fel_h5_mod
 use fel_timer_mod, only: fel_timer_run_seconds, fel_timer_add_threads, fel_timer_add_part, fel_t_stats$, &
@@ -692,7 +693,7 @@ enddo
 !$OMP end parallel do
 call fel_timer_add_threads (fel_t_stats$, t_thr)
 select case (ff(1)%slip%solve_loop%state)
-case (fel_trial_warm$, fel_trial_ref$, fel_trial_settle$, fel_trial_try$)
+case (fel_trial_warm$, fel_trial_ref$, fel_trial_settle$, fel_trial_try$, fel_trial_again$)
   if (ff(1)%slip%stats_loop%state /= fel_trial_off$) then
     ff(1)%slip%stats_loop%state = fel_trial_idle$
     ff(1)%slip%stats_loop%n_work = 0

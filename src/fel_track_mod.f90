@@ -206,13 +206,17 @@ integer, parameter :: fel_source_coherent$ = 1
 
 ! The trial that chooses the threads at work in a loop over the slices (fel_loop_trial):
 ! the steps that pass before the first is timed, the steps timed on one number of
-! threads, and the part of the time of a step by which a step on half the threads must be
-! shorter for that number to be kept. docs/performance.md, perf-field-loop-threads, holds
-! the measurement behind each.
+! threads, the part of the time of a step by which a step on half the threads must be
+! shorter for that number to be kept, the multiple of that time above which two
+! successive steps on half the threads end their trial at once, and the steps for which
+! the larger number is timed again before the smaller is kept.
+! docs/performance.md, perf-field-loop-threads, holds the measurement behind each.
 
 integer, parameter :: fel_trial_warm_steps = 8
 integer, parameter :: fel_trial_steps = 4
 real(rp), parameter :: fel_trial_margin = 0.1_rp
+real(rp), parameter :: fel_trial_far = 1.5_rp
+integer, parameter :: fel_trial_again_steps = 2
 
 ! The FEL mode of an element is its fel_method attribute. Bmad names the two values,
 ! averaged$ and unaveraged$ (bmad_struct.f90), so there is no mode enum here. The
@@ -684,6 +688,22 @@ end subroutine fel_loop_choice_set
 ! number. The shortest of several steps is taken because single steps take much longer
 ! than their neighbors and none takes much less.
 !
+! Two things shorten or lengthen the steps on a number on trial. Where the untimed step
+! and the step after it are both longer than fel_trial_far times the step on twice the
+! number, the trial ends with the larger number after those two steps: half the threads
+! then take about twice the time, and the remaining steps would only delay the run. Where
+! the shortest of the timed steps lies within fel_trial_margin of the time on twice the
+! number on either side, fel_trial_steps further steps are timed once and the shortest of
+! all decides, since the first steps after a change of threads can be longer than the
+! later ones and one thread can be late in several of them.
+!
+! A smaller number that passes is not yet kept. The larger number is put to work again
+! for fel_trial_again_steps steps, and the smaller number is kept only where its time is
+! also shorter by fel_trial_margin than the shortest of those. Something else at work on
+! the computer while the larger number was timed makes its steps long and the smaller
+! number appear shorter, and steps on the larger number that follow those on the smaller
+! show it.
+!
 ! The trial is not made in a run of one thread or of fewer slices than threads, in which
 ! every thread stays at work. No result depends on the number of threads at work.
 !
@@ -702,6 +722,7 @@ subroutine fel_loop_trial (choice, lp, seconds)
 type (fel_loop_choice_struct) choice
 type (fel_loop_struct) lp
 real(rp) seconds
+integer n_need
 
 !
 
@@ -735,14 +756,47 @@ case (fel_trial_settle$)
   choice%state = fel_trial_try$
   choice%n_step = 0
   choice%t_try = huge(1.0_rp)
+  choice%t_settle = seconds
+  choice%more = .false.
 
 case (fel_trial_try$)
   choice%n_step = choice%n_step + 1
   choice%t_try = min(choice%t_try, seconds)
-  if (choice%n_step < fel_trial_steps) return
-  call note (choice%n_work, choice%t_try)
+
+  ! Two successive steps far above the time on twice the number end the trial.
+
+  if (choice%n_step == 1 .and. min(choice%t_settle, seconds) > fel_trial_far * choice%t_best) then
+    call note (choice%n_work, choice%t_try)
+    call finish ()
+    return
+  endif
+
+  n_need = fel_trial_steps
+  if (choice%more) n_need = 2 * fel_trial_steps
+  if (choice%n_step < n_need) return
+
   if (choice%t_try < (1 - fel_trial_margin) * choice%t_best) then
-    choice%n_best = choice%n_work
+    call note (choice%n_work, choice%t_try)
+    choice%n_try = choice%n_work
+    choice%n_work = choice%n_best
+    if (choice%n_best >= lp%n_thread) choice%n_work = 0
+    choice%state = fel_trial_again$
+    choice%n_step = 0
+    choice%t_again = huge(1.0_rp)
+  elseif (.not. choice%more .and. choice%t_try < (1 + fel_trial_margin) * choice%t_best) then
+    choice%more = .true.
+  else
+    call note (choice%n_work, choice%t_try)
+    call finish ()
+  endif
+
+case (fel_trial_again$)
+  choice%n_step = choice%n_step + 1
+  choice%t_again = min(choice%t_again, seconds)
+  if (choice%n_step < fel_trial_again_steps) return
+  call note (choice%n_best, choice%t_again)
+  if (choice%t_try < (1 - fel_trial_margin) * min(choice%t_best, choice%t_again)) then
+    choice%n_best = choice%n_try
     choice%t_best = choice%t_try
     call halve ()
   else
