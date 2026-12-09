@@ -79,6 +79,15 @@
 #            wait put to sleep at once (OMP_WAIT_POLICY=passive) and kept awake
 #            (OMP_WAIT_POLICY=active). --rounds times, the order of the runs reversed
 #            from one round to the next.
+#   rule     For the number of threads that the program chooses for those loops in a
+#            trial over its first steps, and in no default run. The window to --track-end
+#            on each grid of --grids: with eight threads on every last-level cache as the
+#            program runs it, and with every thread at work in the loops
+#            (LUCIFER_PLANE_THREADS at the threads of the run), and with four and two
+#            threads on every last-level cache as the program runs it. Where --exe-base
+#            names the executable of the program before the change, its runs at the three
+#            placements alternate with these. --rounds times, the order of the runs
+#            reversed from one round to the next.
 #   gauss    The Gaussian bunch and the uniform current of tests/perf/thread_balance/ at
 #            --gauss-scale on every core, under the schedule that the program chooses and
 #            under OMP_SCHEDULE=static, with the memory as first touched and interleaved.
@@ -115,7 +124,8 @@
 # logs and the notes into node-field.tar.gz.
 #
 # Usage:
-#   ./node_field_table.sh [--exe <path>] [--python <path>] [--work-dir <path>] [--out <file>]
+#   ./node_field_table.sh [--exe <path>] [--exe-base <path>] [--python <path>] [--work-dir <path>]
+#                         [--out <file>]
 #                         [--sets "grids places memory probe profile gauss full"]
 #                         [--grids "128 256 512"] [--grid 256] [--slices 1024]
 #                         [--track-end "UND##3"] [--gauss-scale 4] [--rounds 2]
@@ -128,11 +138,12 @@ set -o pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=../../util/locations.sh
 source "$SCRIPT_DIR/../../util/locations.sh"
-EXE=""; PYTHON=""; WORK_DIR=""; OUT=""; SETS="grids places memory probe profile gauss full"
+EXE=""; EXE_BASE=""; PYTHON=""; WORK_DIR=""; OUT=""; SETS="grids places memory probe profile gauss full"
 GRIDS="128 256 512"; GRID=256; SLICES=1024; TRACK_END="UND##3"; GAUSS_SCALE=4; ROUNDS=2; TEST_THREADS=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --exe)          EXE="$2";          shift 2 ;;
+    --exe-base)     EXE_BASE="$2";     shift 2 ;;
     --python)       PYTHON="$2";       shift 2 ;;
     --work-dir)     WORK_DIR="$2";     shift 2 ;;
     --out)          OUT="$2";          shift 2 ;;
@@ -144,7 +155,7 @@ while [[ $# -gt 0 ]]; do
     --gauss-scale)  GAUSS_SCALE="$2";  shift 2 ;;
     --rounds)       ROUNDS="$2";       shift 2 ;;
     --test-threads) TEST_THREADS="$2"; shift 2 ;;
-    -h|--help)      sed -n '2,125p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    -h|--help)      sed -n '2,135p' "${BASH_SOURCE[0]}"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -157,6 +168,10 @@ if [[ -z "$EXE" || ! -x "$EXE" ]]; then
   echo "Error: no lucifer binary found (use --exe)." >&2; exit 1
 fi
 [[ "$EXE" == /* ]] || EXE="$(cd "$(dirname "$EXE")" && pwd)/$(basename "$EXE")"
+if [[ -n "$EXE_BASE" ]]; then
+  [[ -x "$EXE_BASE" ]] || { echo "Error: --exe-base names no executable: $EXE_BASE" >&2; exit 1; }
+  [[ "$EXE_BASE" == /* ]] || EXE_BASE="$(cd "$(dirname "$EXE_BASE")" && pwd)/$(basename "$EXE_BASE")"
+fi
 if [[ -z "$PYTHON" ]]; then
   for candidate in "${LUCIFER_PYTHON:-}" "${CONDA_PREFIX:-}/bin/python3" \
                    "$(conda info --base 2>/dev/null)/envs/bmad-fel-validate/bin/python3" \
@@ -200,6 +215,7 @@ awk -v n="$SLICES" 'BEGIN {
   echo "date: $(date -u +%Y-%m-%dT%H:%MZ)"
   echo "host kind: $(uname -sm)"
   "$EXE" --version
+  [[ -n "$EXE_BASE" ]] && { echo "the executable of --exe-base:"; "$EXE_BASE" --version; }
   echo "perf: ${PERF:-none}    numactl: ${NUMACTL:-none}"
   [[ -r /proc/sys/kernel/numa_balancing ]] && echo "numa_balancing: $(cat /proc/sys/kernel/numa_balancing)"
   command -v lscpu > /dev/null && lscpu | grep -E 'Model name|^CPU\(s\)|Thread|Core|Socket|NUMA node\(s\)|L1d|L2|L3'
@@ -227,7 +243,8 @@ echo "work directory: $WORK_DIR    table: $OUT    sets: $SETS"
 # set, it is the largest plane whose reductions for the stats record the solving thread
 # takes (LUCIFER_STATS_PLANE_BYTES). Where PLANE_THREADS is set, it is the threads at work
 # in the loops of the field solve and of the stats record (LUCIFER_PLANE_THREADS). Where
-# WAIT_POLICY is set, it is the OMP_WAIT_POLICY of the run.
+# WAIT_POLICY is set, it is the OMP_WAIT_POLICY of the run. Where RUN_EXE is set, it is the
+# executable of the run in place of that of --exe.
 run_one () {
   local set="$1" tag="$2" input="$3" place="$4" memory="$5" schedule="$6"; shift 6
   local spec threads places nodes policy="$memory" cmd=() pre=() sample=()
@@ -260,7 +277,7 @@ run_one () {
   [[ -n "$PERF" ]] && pre+=("$PERF" stat -x , -o "$tag.perf" -e task-clock:u,cycles:u,instructions:u,cache-references:u,cache-misses:u --)
   if ! "${cmd[@]}" "$PYTHON" "$ROW" --rusage "$tag.rusage" --tasks "$tag.tasks.tsv" --vmstat "$tag.vmstat.txt" \
         --pages "$tag.pages.tsv" --maps "$tag.maps.tsv" ${sample[@]+"${sample[@]}"} -- \
-        ${pre[@]+"${pre[@]}"} "$EXE" "$input" run.out_root="$tag" "$@" > "$tag.log" 2>&1; then
+        ${pre[@]+"${pre[@]}"} "${RUN_EXE:-$EXE}" "$input" run.out_root="$tag" "$@" > "$tag.log" 2>&1; then
     echo "  $tag FAILED, see $WORK_DIR/$tag.log"; FAILED="$FAILED $tag"; return 0
   fi
   "$PYTHON" "$ROW" --out "$OUT" --set "$set" --tag "$tag" --place "$place" --threads "$threads" --memory "$memory" \
@@ -422,6 +439,29 @@ for set in $SETS; do
                 PLANE_THREADS="$((all / arg))" WAIT_POLICY="$kind" window loops \
                     "loops_${grid}_k8m2s2_p$((all / arg))_${kind}_${round}" "$grid" k8m2s2 first \
                     run.track_end="$TRACK_END" ;;
+            esac
+          done
+        done
+      done ;;
+    rule)
+      spec="$("$PYTHON" "$TOPOLOGY" --place k8m2s2 --memory first ${TEST_THREADS:+--test-threads "$TEST_THREADS"})" || exit 1
+      all="$(sed -n 1p <<< "$spec")"
+      for ((round = 1; round <= ROUNDS; round++)); do
+        cases="base:k8m2s2 rule:k8m2s2 all:k8m2s2 base:k4m2s2 rule:k4m2s2 base:k2m2s2 rule:k2m2s2"
+        (( round % 2 == 0 )) && cases="rule:k2m2s2 base:k2m2s2 rule:k4m2s2 base:k4m2s2 all:k8m2s2 rule:k8m2s2 base:k8m2s2"
+        for grid in $GRIDS; do
+          for c in $cases; do
+            kind="${c%%:*}"; place="${c##*:}"
+            tag="rule_${grid}_${place}_${kind}_${round}"
+            case "$kind" in
+              base)
+                if [[ -n "$EXE_BASE" ]]; then
+                  RUN_EXE="$EXE_BASE" window rule "$tag" "$grid" "$place" first run.track_end="$TRACK_END"
+                fi ;;
+              rule)
+                window rule "$tag" "$grid" "$place" first run.track_end="$TRACK_END" ;;
+              all)
+                PLANE_THREADS="$all" window rule "$tag" "$grid" "$place" first run.track_end="$TRACK_END" ;;
             esac
           done
         done
