@@ -569,10 +569,8 @@ end function fel_loop_plan
 ! fel_loop_plan takes. The caller passes each index to fel_loop_slice.
 !
 ! With every thread at work the unit is the index ju. Otherwise the unit is thread
-! it = ju - 1 of the run. Thread it is at work if it = (m * n_thread) / n_work for a whole
-! number m, and it is then thread m of n_work under a static schedule: it takes the
-! n_slice / n_work indices after the first m * (n_slice / n_work) + min(m, r), and one more
-! where m < r, with r = mod(n_slice, n_work).
+! it = ju - 1 of the run, and its indices are the share of that thread among the threads
+! at work (wavefront_loop_share).
 !
 ! Input:
 !   lp     -- fel_loop_struct: The loop.
@@ -588,27 +586,13 @@ elemental subroutine fel_loop_unit (lp, ju, js_lo, js_hi)
 type (fel_loop_struct), intent(in) :: lp
 integer, intent(in) :: ju
 integer, intent(out) :: js_lo, js_hi
-integer it, m, n_each, n_more
 
 !
 
 js_lo = ju
 js_hi = ju
 if (lp%n_work >= lp%n_thread) return
-
-! m is the smallest whole number with (m * n_thread) / n_work at or above it.
-
-js_lo = 1
-js_hi = 0
-it = ju - 1
-m = (it * lp%n_work + lp%n_thread - 1) / lp%n_thread
-if (m >= lp%n_work) return
-if ((m * lp%n_thread) / lp%n_work /= it) return
-
-n_each = lp%n_slice / lp%n_work
-n_more = mod(lp%n_slice, lp%n_work)
-js_lo = m * n_each + min(m, n_more) + 1
-js_hi = (m + 1) * n_each + min(m + 1, n_more)
+call wavefront_loop_share (lp%n_slice, lp%n_thread, lp%n_work, ju - 1, js_lo, js_hi)
 
 end subroutine fel_loop_unit
 

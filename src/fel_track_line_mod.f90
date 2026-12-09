@@ -640,8 +640,11 @@ do ie = run%i_start, run%i_end
       else
         do ih = 1, n_harm    ! Each field diffracts at its own wavelength. Through a
                              ! geometry break the light takes the chord and not the arc.
-                             ! The correction lands on the break's last element.
-          call wavefront_drift (ffield(ih)%wf, l_piece - light_corr(ie) * f_piece, err)
+                             ! The correction lands on the break's last element. The
+                             ! loop over the planes has the threads at work of the loops
+                             ! of the field solve (fel_loop_trial).
+          call wavefront_drift (ffield(ih)%wf, l_piece - light_corr(ie) * f_piece, err, &
+                                n_work = ffield(1)%slip%solve_loop%n_work)
           if (err) exit
         enddo
       endif
