@@ -15,8 +15,8 @@ of that history. The entries before that date describe that branch.
   and in the loop of the stats record, which pass over the planes of the field. On a computer of many
   cores the rate of its memory holds these loops, and they can be shorter on fewer threads than the
   run has, while the particle push is shortest on every thread. On a Perlmutter CPU node, two AMD
-  EPYC 7763 with 128 cores, a window of 1024 slices on 512 points took 93.5 s at 128 threads and 69.0
-  s at 32. The loops keep the team of the run and pass over the units of `fel_loop_plan` of
+  EPYC 7763 with 128 cores, a window of 1024 slices on 512 points took 93.79 s at 128 threads and
+  68.98 s at 32. The loops keep the team of the run and pass over the units of `fel_loop_plan` of
   `src/fel_track_mod.f90`: with fewer threads at work, those threads are spread evenly over the team
   and divide the slices as a static schedule of that number does, and the other threads take no
   slice. A `num_threads` clause was not used, since the OpenMP library of GCC ends the threads that a
@@ -29,23 +29,24 @@ of that history. The entries before that date describe that branch.
   of it is timed for 4 further steps. The trial of the stats record follows that of the field solve,
   and the drift of the field through a break between undulators (`wavefront_drift` of
   `src/wavefront_mod.f90`) has the threads at work of the field solve. No trial is made in a run of
-  one thread, of fewer slices than threads or under another schedule. With a first form of the trial,
-  which timed 4 steps on every number and no more, the run of 128 threads took 65.8 s on 512 points,
-  with 64 threads at work in both loops, and 26.0 s where it took 32.9 s on 384 points. On 256 points
-  it kept every thread and took 10.2 s where it took 10.5 s. The new keys
-  `run.field_solve_loop_threads` and `run.stats_loop_threads` set the two numbers, and 0, their
-  default, is the choice of the program. The environment variable `LUCIFER_PLANE_THREADS` takes their
-  place where it is set. The timing box of the printout states both numbers under `threads at work`,
-  and `timing/` of the stats file records them, what set them and the times of the trial. No result
-  depends on the numbers: `the_threads` holds the stats file and the dumps to the bit with the trial,
-  the keys and the variable at 8 threads. With the source filter on, `fel_field_step` multiplied the
-  transform of the source by the sigmoid of the filter in a pass of its own.
-  `fel_solve_filter_propagate_add` of `src/fel_field_solve_mod.f90` now forms that product in the
-  pass that applies the propagator and adds the source, with every product rounded as before, so that
-  the transform of the source is read once. Its passes take 8 to 13 percent less time at one thread
-  on 256 to 512 points, and the field solve 0.3 to 1.4 percent less. The sets `loops` and `rule` of
-  `tests/perf/node_field_table.sh` make the measurements of the node
-  ([](performance.md#perf-field-loop-threads)).
+  one thread, of fewer slices than threads or under another schedule. With the trial the run of 128
+  threads takes 64.41 s on 512 points, with 64 threads at work in both loops, where the fastest run
+  started on fewer threads takes 64.42 s, at 64 threads with the trial. On 384 points it takes 26.15
+  s where it took 33.16 s, and on 256 points it keeps every thread and takes 10.16 s where it took
+  10.37 s. A run that keeps its threads passes two steps of each loop on half of them, which is 0.4
+  to 0.6 percent of a walk of 267 steps at 16 threads. The new keys `run.field_solve_loop_threads`
+  and `run.stats_loop_threads` set the two numbers, and 0, their default, is the choice of the
+  program. The environment variable `LUCIFER_PLANE_THREADS` takes their place where it is set. The
+  timing box of the printout states both numbers under `threads at work`, and `timing/` of the stats
+  file records them, what set them and the times of the trial. No result depends on the numbers:
+  `the_threads` holds the stats file and the dumps to the bit with the trial, the keys and the
+  variable at 8 threads. With the source filter on, `fel_field_step` multiplied the transform of the
+  source by the sigmoid of the filter in a pass of its own. `fel_solve_filter_propagate_add` of
+  `src/fel_field_solve_mod.f90` now forms that product in the pass that applies the propagator and
+  adds the source, with every product rounded as before, so that the transform of the source is read
+  once. Its passes take 8 to 13 percent less time at one thread on 256 to 512 points, and the field
+  solve 0.3 to 1.4 percent less. The sets `loops` and `rule` of `tests/perf/node_field_table.sh` make
+  the measurements of the node ([](performance.md#perf-field-loop-threads)).
 - 2026-12-08 Changed: on a computer of many cores the loops of the field solve of a time-dependent
   run no longer wait for the thread that planned the transverse transform first, and on a grid of
   362 points or fewer the reductions of the stats record over a field plane are taken by the thread
