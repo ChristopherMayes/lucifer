@@ -35,7 +35,10 @@ seconds. A column whose name ends in _threads is the time of a loop over slices,
 part of it, summed over the threads, and field_solve_wait is the time that the loops of
 the field solve waited for their slowest thread. field_solve_loop_threads and
 stats_loop_threads are the threads at work in the loops of the field solve and of the stats
-record. A record that the stats file lacks is written as 0.
+record. A record that the stats file lacks is written as 0. The last four columns are texts
+of timing/: what set each of those two numbers, and the numbers of threads that the trial
+of each loop timed with the shortest step at each in seconds. A text that the stats file
+lacks is written as none.
 
 With --print the script prints, for each row, the seconds of the threads in the field
 solve and in the stats record for one slice and one step, in microseconds, with the share
@@ -75,6 +78,7 @@ TIMING = ("walk", "run", "particle_push", "field_solve", "stats_and_diag", "slip
           "field_solve_loop_threads", "stats_loop_threads")
 PERF = ("task-clock:u", "cycles:u", "instructions:u", "cache-references:u", "cache-misses:u")
 RUSAGE = ("user_time", "system_time", "minor_faults", "major_faults", "max_resident")
+LOOPS = ("field_solve_loop_threads_from", "stats_loop_threads_from", "field_solve_loop_trial", "stats_loop_trial")
 KEYS = ("set", "tag", "place", "threads", "memory", "schedule", "grid", "slices", "slice_schedule")
 HEAD = """# The runs of tests/perf/node_field_table.sh, one row a run, written by tests/perf/node_field_row.py.
 # set and tag name the run, place is its placement k<k>m<m>s<s> (k cores on each last-level cache, m
@@ -82,10 +86,13 @@ HEAD = """# The runs of tests/perf/node_field_table.sh, one row a run, written b
 # schedule is program or a value of OMP_SCHEDULE. grid and slices are the transverse grid and the slices of the window.
 # The columns from walk to stats_loop_threads are records of timing/ of the stats file, in seconds
 # or as counts. The last two of them are the threads at work in the loops of the field solve and of
-# the stats record, which LUCIFER_PLANE_THREADS sets below the threads of the run.
+# the stats record, which the program chooses in a trial and which a key or LUCIFER_PLANE_THREADS sets.
 # The next five are the counters of perf stat in user mode, 0 where perf was not found.
-# The last five are of the whole process: its user and system time in seconds, its minor and major
-# page faults and its largest resident memory as the system counts it. The columns are separated by tabs.
+# The next five are of the whole process: its user and system time in seconds, its minor and major
+# page faults and its largest resident memory as the system counts it.
+# The last four are texts of timing/: what set the threads at work in the loops of the field solve and
+# in that of the stats record, and the numbers of threads that the trial of each timed, each with the
+# shortest of its steps in seconds. The columns are separated by tabs.
 """
 
 
@@ -95,12 +102,19 @@ def scalar(h, name):
     return float(h[name][()].ravel()[0])
 
 
+def text(h, name):
+    if name not in h:
+        return "none"
+    return h[name][()].decode().strip() or "none"
+
+
 def row(args):
     import h5py
 
     with h5py.File(f"{args.tag}.stats.h5") as h:
         times = [scalar(h, f"timing/{k}") for k in TIMING]
         schedule = h["timing/slice_schedule"][()].decode().strip() if "timing/slice_schedule" in h else ""
+        loops = [text(h, f"timing/{k}") for k in LOOPS]
         grid = int(scalar(h, "setup/grid_n_pts"))
         slices = int(scalar(h, "setup/n_field_plane") * max(scalar(h, "setup/slices_per_plane"), 1.0))
     perf = dict.fromkeys(PERF, 0.0)
@@ -119,9 +133,9 @@ def row(args):
         usage = path.read_text(encoding="utf-8").split()
     out = pathlib.Path(args.out)
     if not out.exists():
-        out.write_text(HEAD + "\t".join(KEYS + TIMING + PERF + RUSAGE) + "\n", encoding="utf-8")
+        out.write_text(HEAD + "\t".join(KEYS + TIMING + PERF + RUSAGE + LOOPS) + "\n", encoding="utf-8")
     cells = [args.set, args.tag, args.place, str(args.threads), args.memory, args.schedule, str(grid), str(slices), schedule]
-    cells += [f"{t:.4f}" for t in times] + [f"{perf[k]:.6g}" for k in PERF] + usage
+    cells += [f"{t:.4f}" for t in times] + [f"{perf[k]:.6g}" for k in PERF] + usage + loops
     with out.open("a", encoding="utf-8") as fh:
         fh.write("\t".join(cells) + "\n")
     walk = times[TIMING.index("walk")]
