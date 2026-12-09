@@ -837,6 +837,54 @@ The further loop is the drift of the field through a break between undulators, w
 
 Every dataset of the stats file outside `meta/` and `timing/`, the final field, the final beam and the pulse are the same to the bit as before the changes of this section, for the window of the performance benchmark to the end of the second undulator on 255, 256 and 512 points, at 1 thread and at 8 with the trial, and at 8 threads with 3 threads at work in the field solve and the drift and 5 in the stats record, on the debug and production builds.
 
+#### The trial with its three rules, on 128 cores
+
+*Measured 2026-12-09 on the node of the table of the loops on fewer threads, with its toolchain, after the runs of the table of the trial on 128 cores. The program has the trial with its three further rules, and its drift of the field has the threads at work of the field solve. `tests/perf/node_field_table.sh --sets rule` as for that table, in runs of 128, 64, 32 and 16 threads and in three rounds with the order reversed in the second. Each cell is the median of three runs. The threads at work are those at the end of the walk, and the three runs of every row agree in them.*
+
+| grid | threads of the run | program | threads at work, field solve | threads at work, stats record | walk | particle push | field solve | statistics | drift of the field | field solve, thread time | statistics, thread time |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 256 | 128 | before the changes | 128 | 128 | 10.37 s | 2.03 s | 5.62 s | 1.24 s | 0.10 s | 619 s | 134 s |
+| 256 | 128 | every thread at work | 128 | 128 | 10.27 s | 2.08 s | 5.49 s | 1.24 s | 0.10 s | 604 s | 132 s |
+| 256 | 128 | the trial | 128 | 128 | 10.16 s | 2.01 s | 5.47 s | 1.22 s | 0.09 s | 589 s | 132 s |
+| 256 | 64 | before the changes | 64 | 64 | 12.73 s | 3.75 s | 6.26 s | 1.41 s | 0.11 s | 375 s | 81 s |
+| 256 | 64 | the trial | 64 | 64 | 12.83 s | 3.99 s | 6.15 s | 1.39 s | 0.11 s | 371 s | 80 s |
+| 256 | 32 | before the changes | 32 | 32 | 22.80 s | 7.43 s | 11.56 s | 2.44 s | 0.18 s | 356 s | 75 s |
+| 256 | 32 | the trial | 32 | 32 | 22.74 s | 7.41 s | 11.45 s | 2.45 s | 0.18 s | 355 s | 75 s |
+| 256 | 16 | before the changes | 16 | 16 | 39.76 s | 13.54 s | 20.39 s | 4.27 s | 0.32 s | 317 s | 67 s |
+| 256 | 16 | the trial | 16 | 16 | 40.64 s | 13.61 s | 21.03 s | 4.27 s | 0.32 s | 318 s | 66 s |
+| 384 | 128 | before the changes | 128 | 128 | 33.16 s | 1.96 s | 23.28 s | 4.97 s | 0.40 s | 2659 s | 589 s |
+| 384 | 128 | every thread at work | 128 | 128 | 32.05 s | 2.07 s | 22.03 s | 5.04 s | 0.41 s | 2473 s | 594 s |
+| 384 | 128 | the trial | 64 | 128 | 26.15 s | 1.98 s | 16.64 s | 4.91 s | 0.30 s | 1052 s | 571 s |
+| 384 | 64 | before the changes | 64 | 64 | 26.56 s | 3.76 s | 16.30 s | 3.97 s | 0.28 s | 1002 s | 236 s |
+| 384 | 64 | the trial | 64 | 64 | 26.21 s | 3.78 s | 15.87 s | 4.00 s | 0.28 s | 963 s | 235 s |
+| 384 | 32 | before the changes | 32 | 32 | 42.23 s | 7.47 s | 27.07 s | 4.95 s | 0.45 s | 831 s | 152 s |
+| 384 | 32 | the trial | 32 | 32 | 41.92 s | 7.48 s | 26.71 s | 4.95 s | 0.46 s | 832 s | 152 s |
+| 384 | 16 | before the changes | 16 | 16 | 72.78 s | 13.61 s | 47.72 s | 8.35 s | 0.79 s | 742 s | 129 s |
+| 384 | 16 | the trial | 16 | 16 | 73.23 s | 13.67 s | 48.11 s | 8.37 s | 0.78 s | 741 s | 130 s |
+| 512 | 128 | before the changes | 128 | 128 | 93.79 s | 2.05 s | 75.28 s | 10.84 s | 1.70 s | 8867 s | 1321 s |
+| 512 | 128 | every thread at work | 128 | 128 | 92.30 s | 2.00 s | 73.89 s | 10.83 s | 1.69 s | 8882 s | 1320 s |
+| 512 | 128 | the trial | 64 | 64 | 64.41 s | 2.10 s | 49.09 s | 8.31 s | 0.98 s | 3047 s | 559 s |
+| 512 | 64 | before the changes | 64 | 64 | 68.82 s | 3.80 s | 52.23 s | 8.04 s | 0.98 s | 2925 s | 489 s |
+| 512 | 64 | the trial | 32 | 64 | 64.42 s | 3.81 s | 47.92 s | 8.04 s | 0.83 s | 1534 s | 485 s |
+| 512 | 32 | before the changes | 32 | 32 | 68.98 s | 7.52 s | 48.07 s | 8.75 s | 0.81 s | 1498 s | 269 s |
+| 512 | 32 | the trial | 32 | 32 | 68.66 s | 7.54 s | 47.68 s | 8.77 s | 0.81 s | 1476 s | 268 s |
+| 512 | 16 | before the changes | 16 | 16 | 114.88 s | 13.89 s | 81.69 s | 13.78 s | 1.34 s | 1273 s | 214 s |
+| 512 | 16 | the trial | 16 | 16 | 115.97 s | 13.89 s | 83.09 s | 13.90 s | 1.36 s | 1270 s | 214 s |
+
+In the runs of 128 threads the trial kept every thread on 256 points, with a timed step of the loops of the field solve on 64 threads 1.13 to 1.14 times that on 128. On 384 points it chose 64 threads for the field solve, with ratios of 0.75, 0.73 and 0.81 for 64 threads, a step on 128 threads again 1.22 to 1.34 times that on 64, and ratios of 1.62 to 1.69 for 32 threads, whose trial ended after two steps. On 512 points it chose 64 threads for both loops. In the field solve the ratios are 0.65 to 0.66 for 64 threads and 0.98, 1.00 and 1.02 for 32 threads after 8 timed steps, and in the stats record 0.77 to 0.79 and then 1.23 to 1.25. In the runs of 64 threads it chose 32 threads for the field solve on 512 points, with ratios of 0.84 to 0.85 and then of 1.75 to 1.84 for 16 threads, and kept 64 threads in every other loop. In the runs of 32 and of 16 threads it kept the threads of the run in every loop, with a step on half of them 1.74 to 2.11 times as long.
+
+A run of 128 threads takes 10.16 s on 256 points, 26.15 s on 384 and 64.41 s on 512, where the program before the changes takes 10.37 s, 33.16 s and 93.79 s. The fastest run of either program on fewer threads is at 64 threads on each grid and takes 12.73 s, 26.21 s and 64.42 s, the last two with the trial. On 512 points the three runs of 128 threads took 64.11, 64.41 and 65.07 s, and the three runs of 64 threads with the trial 63.84, 64.42 and 64.54 s. The field solve of the run of 128 threads has 64 threads at work and takes 49.09 s, and that of the run of 64 threads has 32 at work and takes 47.92 s. The run of 128 threads passes 14 steps on 128 threads, 12 before the trial of 64 threads and 2 to confirm it, each 0.09 s longer than a step on 64 threads, which is 1.3 s. Its push takes 2.10 s against 3.81 s.
+
+The drift of the field takes 0.98 s on 512 points and 0.30 s on 384 in the runs of 128 threads with the trial, where it takes 1.70 s and 0.40 s before the changes. In the run of 64 threads on 512 points it takes 0.83 s with 32 threads at work, where it takes 0.98 s before the changes.
+
+On 384 points the trial of the stats record read 0.92, 0.93 and 0.91 for 64 threads after 8 timed steps and kept 128 threads in the three runs. The statistics of these runs take 4.91 s. They take 4.00 s in the run of 64 threads, and they took 4.02 s in the one run of the table of the trial on 128 cores that put 64 threads to work in the stats record. The 4 further steps of the second rule did not bring the reading under 0.9. The thread files hold the time of each step of the loops of the field solve and not of this loop, so that it was not measured whether its steps on 64 threads become shorter after the 9 steps of the trial, as those of the field solve do on this grid.
+
+Where the trial keeps the threads of the run it has passed two steps of each loop on half of them. At 16 threads two steps of the loops of the field solve on 8 threads take 0.17 s, 0.35 s and 0.60 s more than two steps on 16 threads on the three grids, and those of the stats record 0.01 s, 0.04 s and 0.07 s, together 0.4 to 0.6 percent of a walk of 267 steps. The walks with the trial take 12.83 s against 12.73 s, 22.74 s against 22.80 s and 40.64 s against 39.76 s on 256 points at 64, 32 and 16 threads, 26.21 s against 26.56 s, 41.92 s against 42.23 s and 73.23 s against 72.78 s on 384 points, and 68.66 s against 68.98 s and 115.97 s against 114.88 s on 512 points at 32 and 16 threads.
+
+At 16 threads the walks with the trial are 0.88 s, 0.45 s and 1.09 s longer on the three grids, which on 256 and on 512 points is more than the two steps of the trial. The thread time of the field solve is the same, 318 s against 317 s, 741 s against 742 s and 1270 s against 1273 s, and the rest of the difference is the time for which the loops wait for their slowest thread. In three of the nine runs with the trial at 16 threads, two on 256 points and one on 512, one thread took 4 to 6 percent longer in the loops of the field solve than the median thread, in the first 8 steps of the run, which precede the trial, as in the later steps. Over the steps that pass on every thread the slowest thread was 1.30 s, 1.02 s and 4.83 s behind the median thread in these three runs. In the other runs of both programs it was 0.41 to 0.63 s behind on 256 points and 2.17 to 2.89 s behind on 512. The third run with the trial on 256 points, which has no such thread, took 40.03 s, where the three runs before the changes took 39.72 to 40.01 s. One run of the program before the changes has such a thread as well: at 32 threads on 384 points one thread took 9 percent longer from the first steps on, and that run took 43.59 s where the other two took 41.94 s and 42.23 s. The part of the loop that is longer differs from run to run. The transforms of the slow thread took 10 percent longer than those of the median thread in one run, and its deposit 26 percent longer in another. No counter was read for the cause, and nine runs of each program do not show whether such a thread is more frequent with the trial.
+
+At 64 threads on 256 points the field solve with the trial takes 6.15 s against 6.26 s, and the walk 12.83 s against 12.73 s. The push, which the changes of this section leave as it was, took 3.99 s and 4.00 s in two of the runs with the trial and 3.74 to 3.79 s in the other four runs of the two programs, in 235 to 236 s of thread time in all six. Among the runs of 64 threads on 384 points are a push of 4.05 s with the trial and one of 4.15 s before the changes.
+
 #### The source filter in the pass that adds the source
 
 With the source filter on, `fel_field_step` multiplied the transform of the source by the sigmoid of the filter in a pass of its own, which read the source buffer of the thread and wrote it again, and the pass that multiplies the plane by the propagator and adds the source then read that buffer once more. `fel_solve_filter_propagate_add` of `src/fel_field_solve_mod.f90` forms the product with the sigmoid in the second pass, so that the transform of the source is read once and is not written. Each product is rounded before it enters the next, as it was where the buffer stored it. Every dataset of the stats file outside `meta/` and `timing/`, the final field, the final beam and the pulse are the same to the bit as before the change on 255, 256 and 512 points, at 1 thread and at 8, on the debug and production builds.
@@ -862,7 +910,7 @@ At one thread the passes take 8, 11 and 13 percent less time on 256, 384 and 512
 
 #### The changes against the program before them, on 128 cores
 
-*Measured 2026-12-09 on the same node, after the runs of the trial. `tests/perf/node_field_table.sh --sets scaling` for the program after the changes and then for the program before them: the window on 256 points along the whole line in 1068 steps, the window on 512 points to the end of the third undulator in 267 steps, and the two bunches of [](#perf-thread-balance-node). Every row is a single run of each program. The threads at work are those of the program after the changes, in the loops of the field solve and in the loop of the stats record.*
+*Measured 2026-12-09 on the same node, after the runs of the trial. `tests/perf/node_field_table.sh --sets scaling` for the program after the changes and then for the program before them: the window on 256 points along the whole line in 1068 steps, the window on 512 points to the end of the third undulator in 267 steps, and the two bunches of [](#perf-thread-balance-node). Every row is a single run of each program. The threads at work are those of the program after the changes, in the loops of the field solve and in the loop of the stats record. The trial of these runs was that of the table of the trial on 128 cores, which timed 4 steps on every number and passed five steps on a number that it then left.*
 
 | case | threads | threads at work | walk, before | walk, after | particle push, before | particle push, after | field solve, before | field solve, after | statistics, before | statistics, after |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -891,16 +939,18 @@ On 512 points at 16 threads the walk takes 115.81 s against 112.34 s and the fie
 
 #### The changes against the program before them, on the M3 Max
 
-*Measured 2026-12-08: Apple M3 Max, 12 performance cores, production builds against Bmad 20261122-0, GNU Fortran 15.3.0 with the OpenMP library of LLVM. The program before the changes of this section and the program after them, with its trial, were run in alternation on the window of the performance benchmark, 96 slices of 2048 particles on 256 points along the whole line: five pairs at 12 threads and five at one thread. The load average of the computer was 1.4 to 3.9 during the runs at one thread. Each cell is the median with the smallest and the largest run.*
+*Measured 2026-12-09: Apple M3 Max, 12 performance cores, production builds against Bmad 20261122-0, GNU Fortran 15.3.0 with the OpenMP library of LLVM. The program before the changes of this section and the program after them, with its trial and its three further rules, were run in alternation on the window of the performance benchmark, 96 slices of 2048 particles on 256 points along the whole line: five pairs at 12 threads and five at one thread, with the order of the two programs reversed in the even pairs. During the pairs at one thread other programs used the computer: the load average was 5 to 8 in the first three pairs and 34 during the run of the program after the changes in the fourth, which took 177.03 s. Each cell is the median with the smallest and the largest run.*
 
 | threads | program | walk | particle push | field solve | statistics |
 |---|---|---|---|---|---|
-| 12 | before | 20.20 s (20.15 to 20.53) | 3.43 s (3.35 to 3.49) | 11.71 s (11.61 to 11.87) | 2.45 s (2.42 to 2.46) |
-| 12 | after | 20.24 s (20.11 to 20.55) | 3.41 s (3.36 to 3.42) | 11.70 s (11.63 to 11.84) | 2.44 s (2.41 to 2.48) |
-| 1 | before | 172.35 s (171.57 to 173.55) | 35.68 s (34.55 to 35.88) | 107.70 s (107.06 to 108.92) | 23.34 s (23.16 to 23.40) |
-| 1 | after | 171.89 s (171.61 to 172.09) | 35.56 s (35.45 to 35.58) | 107.39 s (107.13 to 107.62) | 23.37 s (23.06 to 23.40) |
+| 12 | before | 20.43 s (20.38 to 20.91) | 3.42 s (3.38 to 3.55) | 11.85 s (11.76 to 11.98) | 2.47 s (2.46 to 2.52) |
+| 12 | after | 20.47 s (20.11 to 20.86) | 3.43 s (3.37 to 3.59) | 11.80 s (11.58 to 11.90) | 2.49 s (2.47 to 2.53) |
+| 1 | before | 173.49 s (172.51 to 173.89) | 35.87 s (35.40 to 36.08) | 108.49 s (107.76 to 108.70) | 23.46 s (23.41 to 23.48) |
+| 1 | after | 173.86 s (172.81 to 177.03) | 36.22 s (35.58 to 36.44) | 108.37 s (108.08 to 110.83) | 23.51 s (23.47 to 23.97) |
 
-At 12 threads the trial timed each loop on 12 and on 6 threads and kept 12 threads in both loops in all five runs. A timed step of the loops of the field solve on 6 threads took 1.80 to 1.88 times as long as on 12, and a timed step of the loop of the stats record 1.75 to 1.83 times as long. The medians of the two programs differ by 0.04 s in the walk and by 0.01 to 0.02 s in each phase, where the five runs of one program range over 0.4 s in the walk. The thread time of the field solve is 128.1 s against 129.4 s, that of the statistics 26.8 s against 26.8 s and that of the particle push 37.7 s against 37.9 s. In a run of one thread no trial is made, and the walk takes 171.89 s against 172.35 s. The statistics there take 23.37 s against 23.34 s, where the five runs of either program range over 0.24 to 0.34 s.
+At 12 threads the trial timed each loop on 12 and on 6 threads and kept 12 threads in both loops in all five runs. A timed step of the loops of the field solve on 6 threads took 1.83 to 1.92 times as long as on 12, and a timed step of the loop of the stats record 1.63 to 1.81 times as long, so that the trial of 6 threads ended after two steps. The medians of the two programs differ by 0.04 s in the walk and by 0.01 to 0.05 s in each phase, where the five runs of one program range over 0.5 to 0.8 s in the walk. The thread time of the field solve is 131.1 s against 132.3 s, that of the statistics 27.4 s against 27.3 s and that of the particle push 37.8 s against 37.9 s.
+
+In a run of one thread no trial is made. The walk takes 173.86 s against 173.49 s, and in the four pairs other than the fourth it is 0.17 to 0.99 s longer after the changes. The particle push, which the changes leave as it was, is 0.00 to 0.57 s of that difference. The field solve takes 108.37 s against 108.49 s. The statistics take 23.51 s against 23.46 s and are 0.02 to 0.13 s longer in those four pairs. The same pairs were measured on 2026-12-08 for the program before the three further rules of the trial, with a load average of 1.4 to 3.9: the walk at one thread took 171.89 s against 172.35 s, the particle push 35.56 s against 35.68 s, the field solve 107.39 s against 107.70 s and the statistics 23.37 s against 23.34 s. The two measurements agree in the statistics, which are 0.03 to 0.05 s longer after the changes, 0.1 to 0.2 percent, and they differ in the sign of the walk and of the push.
 
 (perf-the-sampling-split)=
 ## The sampling split, averaged mode
