@@ -83,9 +83,9 @@
 #            trial over its first steps, and in no default run. The window to --track-end
 #            on each grid of --grids: with eight threads on every last-level cache as the
 #            program runs it, and with every thread at work in the loops
-#            (LUCIFER_PLANE_THREADS at the threads of the run), and with four and two
-#            threads on every last-level cache as the program runs it. Where --exe-base
-#            names the executable of the program before the change, its runs at the three
+#            (LUCIFER_PLANE_THREADS at the threads of the run), and with four, two and
+#            one thread on every last-level cache as the program runs it. Where --exe-base
+#            names the executable of the program before the change, its runs at the four
 #            placements alternate with these. --rounds times, the order of the runs
 #            reversed from one round to the next.
 #   gauss    The Gaussian bunch and the uniform current of tests/perf/thread_balance/ at
@@ -447,8 +447,8 @@ for set in $SETS; do
       spec="$("$PYTHON" "$TOPOLOGY" --place k8m2s2 --memory first ${TEST_THREADS:+--test-threads "$TEST_THREADS"})" || exit 1
       all="$(sed -n 1p <<< "$spec")"
       for ((round = 1; round <= ROUNDS; round++)); do
-        cases="base:k8m2s2 rule:k8m2s2 all:k8m2s2 base:k4m2s2 rule:k4m2s2 base:k2m2s2 rule:k2m2s2"
-        (( round % 2 == 0 )) && cases="rule:k2m2s2 base:k2m2s2 rule:k4m2s2 base:k4m2s2 all:k8m2s2 rule:k8m2s2 base:k8m2s2"
+        cases="base:k8m2s2 rule:k8m2s2 all:k8m2s2 base:k4m2s2 rule:k4m2s2 base:k2m2s2 rule:k2m2s2 base:k1m2s2 rule:k1m2s2"
+        (( round % 2 == 0 )) && cases="rule:k1m2s2 base:k1m2s2 rule:k2m2s2 base:k2m2s2 rule:k4m2s2 base:k4m2s2 all:k8m2s2 rule:k8m2s2 base:k8m2s2"
         for grid in $GRIDS; do
           for c in $cases; do
             kind="${c%%:*}"; place="${c##*:}"
