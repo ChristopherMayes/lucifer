@@ -9086,10 +9086,8 @@ Routine to return the indices of the loop over slices that unit ju of a loop of
 fel_loop_plan takes. The caller passes each index to fel_loop_slice.
 
 With every thread at work the unit is the index ju. Otherwise the unit is thread
-it = ju - 1 of the run. Thread it is at work if it = (m * n_thread) / n_work for a whole
-number m, and it is then thread m of n_work under a static schedule: it takes the
-n_slice / n_work indices after the first m * (n_slice / n_work) + min(m, r), and one more
-where m < r, with r = mod(n_slice, n_work).
+it = ju - 1 of the run, and its indices are the share of that thread among the threads
+at work (wavefront_loop_share).
 ```
 
 ```
@@ -11343,7 +11341,7 @@ Output:
 (api-wavefront-drift)=
 ### `wavefront_drift`
 
-*Subroutine* `(wf, z_drift, err_flag, curvature)`
+*Subroutine* `(wf, z_drift, err_flag, curvature, n_work)`
 
 ```
 Routine to propagate a wavefront a distance z_drift through free space.
@@ -11373,6 +11371,13 @@ the line (crop, pad, a lens phase) leave s_position alone.
 Note: z_drift is the optical path. Through a geometry break the light goes the chord
 while the lattice position advances by the arc. So the FEL walk, which knows the
 lattice, sets s_position itself after each piece (fel_track_line_mod).
+
+Note: The loop over the slices passes over every plane of the field, and on a computer
+of many cores the rate of its memory holds it, as it holds the loops of the FEL field
+solve (docs/performance.md, perf-field-loop-threads). With n_work below the threads of
+the run the team of the run is kept, and the loop runs over its threads: the n_work
+threads of wavefront_loop_share divide the slices and the others take none. No result
+depends on n_work.
 ```
 
 ```
@@ -11382,10 +11387,40 @@ Input:
   curvature   -- real(rp), optional: Accepted only as zero. Default is 0. A nonzero
                    curvature selects quadratic phase rescaling with an expanding grid,
                    which is not implemented here. Passing one is an error.
+  n_work      -- integer, optional: Threads to put to work in the loop over the slices.
+                   Absent, below 1, or not below the threads of the run: every thread.
 
 Output:
   wf          -- wavefront_struct: Propagated wavefront, s_position advanced.
   err_flag    -- logical, optional: Set True on error, False otherwise.
+```
+
+(api-wavefront-loop-share)=
+### `wavefront_loop_share`
+
+*Subroutine* `(n_item, n_thread, n_work, it, i_lo, i_hi)`
+
+```
+Routine to return the items of a loop that thread it of a run of n_thread threads takes
+when n_work of the threads are at work in it.
+
+The threads at work are spread evenly over the threads of the run, thread
+(m * n_thread) / n_work for m = 0 to n_work - 1. Thread it is at work if it is one of
+them, and it is then thread m of n_work under a static schedule: it takes the
+n_item / n_work items after the first m * (n_item / n_work) + min(m, r), and one more
+where m < r, with r = mod(n_item, n_work). Every other thread takes no item.
+```
+
+```
+Input:
+  n_item   -- integer: Items of the loop.
+  n_thread -- integer: Threads of the run.
+  n_work   -- integer: Threads at work, 1 to n_thread.
+  it       -- integer: The thread, 0 to n_thread - 1.
+
+Output:
+  i_lo     -- integer: First item of the thread.
+  i_hi     -- integer: Last item of the thread. Below i_lo where the thread takes none.
 ```
 
 (api-wavefront-drift-kernel)=

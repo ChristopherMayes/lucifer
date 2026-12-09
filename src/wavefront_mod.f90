@@ -740,7 +740,7 @@ end subroutine wavefront_transverse_moments
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
 !+
-! Subroutine wavefront_drift (wf, z_drift, err_flag, curvature)
+! Subroutine wavefront_drift (wf, z_drift, err_flag, curvature, n_work)
 !
 ! Routine to propagate a wavefront a distance z_drift through free space.
 !
@@ -770,27 +770,40 @@ end subroutine wavefront_transverse_moments
 ! while the lattice position advances by the arc. So the FEL walk, which knows the
 ! lattice, sets s_position itself after each piece (fel_track_line_mod).
 !
+! Note: The loop over the slices passes over every plane of the field, and on a computer
+! of many cores the rate of its memory holds it, as it holds the loops of the FEL field
+! solve (docs/performance.md, perf-field-loop-threads). With n_work below the threads of
+! the run the team of the run is kept, and the loop runs over its threads: the n_work
+! threads of wavefront_loop_share divide the slices and the others take none. No result
+! depends on n_work.
+!
 ! Input:
 !   wf          -- wavefront_struct: Wavefront to propagate.
 !   z_drift     -- real(rp): Drift distance [m]. May be negative.
 !   curvature   -- real(rp), optional: Accepted only as zero. Default is 0. A nonzero
 !                    curvature selects quadratic phase rescaling with an expanding grid,
 !                    which is not implemented here. Passing one is an error.
+!   n_work      -- integer, optional: Threads to put to work in the loop over the slices.
+!                    Absent, below 1, or not below the threads of the run: every thread.
 !
 ! Output:
 !   wf          -- wavefront_struct: Propagated wavefront, s_position advanced.
 !   err_flag    -- logical, optional: Set True on error, False otherwise.
 !-
 
-subroutine wavefront_drift (wf, z_drift, err_flag, curvature)
+subroutine wavefront_drift (wf, z_drift, err_flag, curvature, n_work)
+
+!$ use omp_lib, only: omp_get_max_threads
 
 type (wavefront_struct), target :: wf
 real(rp) z_drift
 real(rp), optional :: curvature
 logical, optional :: err_flag
+integer, optional :: n_work
 logical err
 
 integer n_grid(3), nx, ny, nz, iz, i_pol
+integer n_thread, n_at_work, n_unit, iu, iz_lo, iz_hi
 complex(wf_rp), allocatable :: kernel(:,:)
 complex(wf_rp), pointer :: field(:,:,:)
 logical any_err
@@ -840,6 +853,18 @@ kernel = wavefront_drift_kernel(wf, z_drift)
 
 call wavefront_fft2_plan_threads (nx, ny, err);  if (err) return
 
+! The loop of OpenMP runs over units. With every thread at work a unit is one slice. With
+! fewer, a unit is one thread of the run, which the static schedule hands its own unit.
+
+n_thread = 1
+!$ n_thread = omp_get_max_threads()
+n_at_work = n_thread
+if (present(n_work)) then
+  if (n_work >= 1 .and. n_work < n_thread) n_at_work = n_work
+endif
+n_unit = nz
+if (n_at_work < n_thread) n_unit = n_thread
+
 do i_pol = 1, 2
   if (i_pol == 1) then
     if (.not. allocated(wf%Ex)) cycle
@@ -850,15 +875,20 @@ do i_pol = 1, 2
   endif
 
   any_err = .false.
-  !$OMP parallel do private(err) reduction(.or.: any_err)
-  do iz = 1, nz
-    call wavefront_fft2 (field(:,:,iz), wf_fft_forward$, err)
-    if (.not. err) then
-      field(:,:,iz) = kernel * field(:,:,iz)
-      call wavefront_fft2 (field(:,:,iz), wf_fft_backward$, err)
-      if (.not. err) field(:,:,iz) = field(:,:,iz) / real(nx * ny, wf_rp)
-    endif
-    any_err = any_err .or. err
+  !$OMP parallel do schedule(static) private(err, iz, iz_lo, iz_hi) reduction(.or.: any_err)
+  do iu = 1, n_unit
+    iz_lo = iu
+    iz_hi = iu
+    if (n_at_work < n_thread) call wavefront_loop_share (nz, n_thread, n_at_work, iu - 1, iz_lo, iz_hi)
+    do iz = iz_lo, iz_hi
+      call wavefront_fft2 (field(:,:,iz), wf_fft_forward$, err)
+      if (.not. err) then
+        field(:,:,iz) = kernel * field(:,:,iz)
+        call wavefront_fft2 (field(:,:,iz), wf_fft_backward$, err)
+        if (.not. err) field(:,:,iz) = field(:,:,iz) / real(nx * ny, wf_rp)
+      endif
+      any_err = any_err .or. err
+    enddo
   enddo
   !$OMP end parallel do
   if (any_err) return
@@ -869,6 +899,53 @@ wf%s_position = wf%s_position + z_drift
 if (present(err_flag)) err_flag = .false.
 
 end subroutine wavefront_drift
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine wavefront_loop_share (n_item, n_thread, n_work, it, i_lo, i_hi)
+!
+! Routine to return the items of a loop that thread it of a run of n_thread threads takes
+! when n_work of the threads are at work in it.
+!
+! The threads at work are spread evenly over the threads of the run, thread
+! (m * n_thread) / n_work for m = 0 to n_work - 1. Thread it is at work if it is one of
+! them, and it is then thread m of n_work under a static schedule: it takes the
+! n_item / n_work items after the first m * (n_item / n_work) + min(m, r), and one more
+! where m < r, with r = mod(n_item, n_work). Every other thread takes no item.
+!
+! Input:
+!   n_item   -- integer: Items of the loop.
+!   n_thread -- integer: Threads of the run.
+!   n_work   -- integer: Threads at work, 1 to n_thread.
+!   it       -- integer: The thread, 0 to n_thread - 1.
+!
+! Output:
+!   i_lo     -- integer: First item of the thread.
+!   i_hi     -- integer: Last item of the thread. Below i_lo where the thread takes none.
+!-
+
+elemental subroutine wavefront_loop_share (n_item, n_thread, n_work, it, i_lo, i_hi)
+
+integer, intent(in) :: n_item, n_thread, n_work, it
+integer, intent(out) :: i_lo, i_hi
+integer m, n_each, n_more
+
+! m is the smallest whole number with (m * n_thread) / n_work at or above it.
+
+i_lo = 1
+i_hi = 0
+m = (it * n_work + n_thread - 1) / n_thread
+if (m >= n_work) return
+if ((m * n_thread) / n_work /= it) return
+
+n_each = n_item / n_work
+n_more = mod(n_item, n_work)
+i_lo = m * n_each + min(m, n_more) + 1
+i_hi = (m + 1) * n_each + min(m + 1, n_more)
+
+end subroutine wavefront_loop_share
 
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
