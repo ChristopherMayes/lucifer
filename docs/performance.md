@@ -67,6 +67,14 @@ It reads the sockets, the NUMA nodes and the third-level caches of the computer 
 
 A loop over slices lasts as long as its slowest thread. `timing/field_solve_wait` of the stats file is the time of the slowest thread of the field solve less the mean of the threads, summed over the steps. On more than one thread, in a step that a stats record follows, a thread of the field solve also takes the passes of that record over the plane it has just solved, where a plane is 2 MB or less. `timing/stats_planes_kept` counts the planes whose passes were taken there. The environment variable `LUCIFER_STATS_PLANE_BYTES` sets another largest plane in bytes for a measurement, and 0 leaves every plane to the record. Their time is recorded with the stats record: summed over the threads in `timing/stats_and_diag_threads` and `timing/stats_field_threads`, and as its mean over the threads in the wall time `timing/stats_and_diag`, by which `timing/field_solve` is reduced. Where the environment variable `LUCIFER_THREAD_TIMES` names a file, the program writes to it one line for each step: the count of the step, the thread that took the tail slice of the [window](glossary.md#gl-window), and the microseconds of each thread in the loops of the field solve of that step, in their deposit, in their transforms and in the reductions that the thread takes for the stats record. It also writes the addresses of the two tables of the propagator, of the field record, of the two transform buffers of each thread and of the working buffer that the buffered solver of FFTW allocates in each transform, at the first step and at each later step at which an address has changed. At the first step it writes the plan of the transform as FFTW prints it and the thread that planned first. The script sets the variable for every run and keeps the file, with what `tests/perf/node_field_row.py --thread-times` reads from it: the wait, its division among the threads and among the NUMA nodes, the share of it in the thread of the tail slice, whose plane the slippage last zeroed, and the time of the slowest threads against the median of the threads in the deposit, in the transforms and in the other passes. On Linux each run also leaves what `/proc` states for each thread every five seconds, its processor, its user and system time, its page faults and its counts of the automatic NUMA balancing of the kernel, and the change of the counters of `/proc/vmstat` for that balancing over the run. Every 2.5 seconds it leaves the NUMA node that holds each page of those arrays, which the system call `move_pages` states, and the mappings of the program with their resident memory, their part in huge pages and their pages by node. The set `wait` runs the window at 64 and 128 threads and repeats the run at 64 threads under two settings of the allocator of the C library, with the memory bound to all nodes by `numactl`, which takes its pages out of the automatic NUMA balancing, and with no transparent huge pages. It then takes a profile by thread and symbol with `perf record`. FFTW allocates its planner and the twiddle tables of a transform size in the thread that plans first, and the plans of all threads read them there. The program plans in the main thread first, and the environment variable `LUCIFER_FFT_FIRST_THREAD` names another thread for a measurement. The set `owner` runs the window with the main thread planning first, then with a worker thread planning first at 4 to 128 threads, and takes profiles of both by thread and symbol, in cycles and in the fills of the first-level data cache by their source. The set `record` runs the window on the grids of `--grids` at 32, 64 and 128 threads with the passes of the stats record taken by the record and by the solving thread, in turn. The threads at work in the loops of the field solve and of the stats record over the slices are chosen by the program in a trial over the first steps ([](#perf-field-loop-threads)), while every other loop keeps the threads of the run. The keys `run.field_solve_loop_threads` and `run.stats_loop_threads` set the two numbers. The environment variable `LUCIFER_PLANE_THREADS` sets them for a measurement without a change of the input file: it holds one number for both loops, or two separated by a comma, that of the field solve first, where 0 is the choice of the program and a number at or above the threads of the run puts every thread to work. The threads at work are spread evenly over the threads of the run, and the others take no slice in those loops. Fewer threads are put to work under the static schedule that the program sets, and every thread stays at work under the dynamic schedule and under `OMP_SCHEDULE`. `timing/field_solve_loop_threads` and `timing/stats_loop_threads` record the threads at work at the end of the walk, `timing/field_solve_loop_threads_from` and `timing/stats_loop_threads_from` what set them, and `timing/field_solve_loop_trial` and `timing/stats_loop_trial` the numbers of threads that a trial timed, each with its shortest step. The wait of the field solve is counted from the mean of the threads at work. The set `loops` runs the window on the grids of `--grids` at 128 threads with those loops on 128, 64, 32 and 16 threads, against runs started at 64, 32 and 16 threads. The set `rule` runs it at 128, 64, 32 and 16 threads as the program chooses and at 128 threads with every thread at work, in alternation with the executable that `--exe-base` names.
 
+The time of a step of the averaged field solve in five forms of its transforms ([](#perf-solve-form)) is measured with:
+
+```
+./tests/perf/solve_form_table.sh
+```
+
+It compiles `tests/perf/solve_form_probe.f90` with the compiler that `FC` names, against the FFTW under `FFTW_ROOT` or `CONDA_PREFIX`, and runs it on 256, 384 and 512 points at one thread and at the number of cores. The first run of a grid measures its plans and writes them to a wisdom file in the work directory, from which the runs of that grid at the other numbers of threads take them. The rows of the M3 Max were made with `--threads 12 --planes 96 --steps 40` and with `--threads 1 --planes 8 --steps 40`.
+
 The record of the transform's plan and its table of one transform's time ([](#perf-the-transform-length)) are written by `util/make_fft_wisdom.py`, run in the build's environment.
 
 The estimate-against-the-clock table reads `timing/walk` and `timing/estimate_walk` from the stats files of runs made one at a time:
@@ -951,6 +959,96 @@ On 512 points at 16 threads the walk takes 115.81 s against 112.34 s and the fie
 At 12 threads the trial timed each loop on 12 and on 6 threads and kept 12 threads in both loops in all five runs. A timed step of the loops of the field solve on 6 threads took 1.83 to 1.92 times as long as on 12, and a timed step of the loop of the stats record 1.63 to 1.81 times as long, so that the trial of 6 threads ended after two steps. The medians of the two programs differ by 0.04 s in the walk and by 0.01 to 0.05 s in each phase, where the five runs of one program range over 0.5 to 0.8 s in the walk. The thread time of the field solve is 131.1 s against 132.3 s, that of the statistics 27.4 s against 27.3 s and that of the particle push 37.8 s against 37.9 s.
 
 In a run of one thread no trial is made. The walk takes 173.86 s against 173.49 s, and in the four pairs other than the fourth it is 0.17 to 0.99 s longer after the changes. The particle push, which the changes leave as it was, is 0.00 to 0.57 s of that difference. The field solve takes 108.37 s against 108.49 s. The statistics take 23.51 s against 23.46 s and are 0.02 to 0.13 s longer in those four pairs. The same pairs were measured on 2026-12-08 for the program before the three further rules of the trial, with a load average of 1.4 to 3.9: the walk at one thread took 171.89 s against 172.35 s, the particle push 35.56 s against 35.68 s, the field solve 107.39 s against 107.70 s and the statistics 23.37 s against 23.34 s. The two measurements agree in the statistics, which are 0.03 to 0.05 s longer after the changes, 0.1 to 0.2 percent, and they differ in the sign of the walk and of the push.
+
+(perf-solve-form)=
+### The transforms of the field solve on the planes of the record
+
+With the [source filter](glossary.md#gl-source-filter) on, the averaged field solve passes over a plane of the field three times outside its transforms (`fel_field_step` of `src/fel_track_mod.f90`). It copies the plane from the field record into a buffer of the thread. It multiplies the transform of the plane by the propagator and adds the filtered source. It divides by the number of points while it writes the plane back to the record. Both transforms of the plane run in place in the buffer. FFTW also transforms from one array into another. A forward transform that reads the plane of the record and an inverse transform that writes it leave only the pass between them, and the factors of that pass then carry the division. This section records the time of the three passes in the program and the time of a step of the solve in both forms, measured outside the program.
+
+#### The passes in the program
+
+`timing/` of the stats file holds the time of the field solve summed over the threads, and of it the time in the deposit and the time in the transforms ([](#perf-reproducing)). The remainder is the time of the three passes and of the zeroing of the source array. A plane has three transforms in a step, that of its source and the two of its field.
+
+*M3 Max: measured 2026-12-09 on 12 performance cores, production build against Bmad 20261122-0, GNU Fortran 15.3.0 with the OpenMP library of LLVM, fftw 3.3.11 under `run.fft_plan = "wisdom"`. The window of the performance benchmark, 96 slices of 2048 particles, to the end of the third undulator in 267 steps. Each cell is the median of five runs. Node: the runs of the program after the changes in the table of the trial with its three rules ([](#perf-field-loop-threads)), with 1024 slices. Each cell is the median of three runs. The times are summed over the threads, and the threads at work are those of the loops of the field solve at the end of the walk.*
+
+| computer | points | threads | at work | field solve | deposit | transforms | passes | passes of the field solve |
+|---|---|---|---|---|---|---|---|---|
+| M3 Max | 256 | 12 | 12 | 31.8 s | 1.4 s | 26.6 s | 3.7 s | 12 percent |
+| M3 Max | 384 | 12 | 12 | 72.7 s | 1.8 s | 58.9 s | 12.0 s | 16 percent |
+| M3 Max | 512 | 12 | 12 | 200.8 s | 2.8 s | 170.7 s | 27.4 s | 14 percent |
+| node | 256 | 16 | 16 | 318 s | 38 s | 206 s | 73 s | 23 percent |
+| node | 256 | 32 | 32 | 355 s | 44 s | 228 s | 83 s | 23 percent |
+| node | 256 | 64 | 64 | 371 s | 44 s | 233 s | 94 s | 25 percent |
+| node | 256 | 128 | 128 | 589 s | 60 s | 345 s | 183 s | 31 percent |
+| node | 384 | 16 | 16 | 741 s | 45 s | 531 s | 166 s | 22 percent |
+| node | 384 | 32 | 32 | 832 s | 51 s | 592 s | 190 s | 23 percent |
+| node | 384 | 64 | 64 | 963 s | 68 s | 625 s | 269 s | 28 percent |
+| node | 384 | 128 | 64 | 1052 s | 79 s | 674 s | 300 s | 29 percent |
+| node | 512 | 16 | 16 | 1270 s | 51 s | 921 s | 298 s | 23 percent |
+| node | 512 | 32 | 32 | 1476 s | 68 s | 1041 s | 366 s | 25 percent |
+| node | 512 | 64 | 32 | 1534 s | 78 s | 1065 s | 391 s | 25 percent |
+| node | 512 | 128 | 64 | 3047 s | 297 s | 1789 s | 963 s | 32 percent |
+
+The passes are 12 to 16 percent of the thread time of the field solve on the M3 Max. On the node they are 22 to 25 percent where one or two threads are at work on the cores of a third-level cache, and 25 to 32 percent where four or eight are.
+
+#### A step in five forms
+
+`tests/perf/solve_form_probe.f90` holds a field record, a propagator, the sigmoid of the filter and, for each thread, the two buffers that a thread of the program holds. It holds no particles. For each plane of the record a step zeroes the source buffer, writes 2048 of its cells and transforms it, as the solve does after its deposit. The step then advances the plane in one of five forms.
+
+| form | forward transform | inverse transform | passes outside the transforms |
+|---|---|---|---|
+| of the program | in place in the buffer | in place in the buffer | the copy, the propagator with the source, the division |
+| both on the record | from the plane into the buffer | from the buffer into the plane | the propagator with the source |
+| both on the record, input overwritten | from the plane into the buffer, by a plan that may overwrite the plane (`FFTW_DESTROY_INPUT`) | from the buffer into the plane | the propagator with the source |
+| inverse on the record | in place in the buffer | from the buffer into the plane | the copy, the propagator with the source |
+| forward on the record | from the plane into the buffer | in place in the buffer | the propagator with the source, the division |
+
+The passes are the loops of `src/fel_field_solve_mod.f90`, compiled with the options of that file. Where the division has no pass of its own, the propagator and the factor on the source are divided by the number of points beforehand. The plans are measured at the level of the plans of the program (`FFTW_PATIENT`), and every thread runs them on its own buffers and planes. FFTW requires that an array other than the one a plan was made with have the alignment of that one, which its function `fftw_alignment_of` states. On the M3 Max the function gives 0 for every plane of a record that Fortran has allocated and for a buffer that FFTW has allocated, on the three grids. After the same steps the sum of $|E|^2$ over the record agrees among the five forms within two parts in $10^{15}$.
+
+*Measured 2026-12-09: Apple M3 Max, 12 performance cores, GNU Fortran 15.3.0 with the OpenMP library of LLVM, fftw 3.3.11. `tests/perf/solve_form_table.sh` with 96 planes at 12 threads and with 8 planes at one thread ([](#perf-reproducing)): 40 timed steps of each form in each of five rounds, with the order of the forms reversed in the even rounds and each thread bound to a core. The load average of the computer over one minute was 2.3 before the runs and 3.5 after them. The times are summed over the threads. Each cell is the median of the five rounds, the sum is followed by its smallest and its largest round, and the last column is the sum against that of the form of the program.*
+
+| points | threads | form | transforms | passes and source | sum | against the form of the program |
+|---|---|---|---|---|---|---|
+| 256 | 1 | of the program | 0.274 s | 0.039 s | 0.313 s (0.312 to 0.318) | 1.00 |
+| 256 | 1 | both on the record | 0.266 s | 0.027 s | 0.293 s (0.293 to 0.295) | 0.94 |
+| 256 | 1 | both on the record, input overwritten | 0.267 s | 0.027 s | 0.294 s (0.294 to 0.295) | 0.94 |
+| 256 | 1 | inverse on the record | 0.270 s | 0.033 s | 0.303 s (0.303 to 0.306) | 0.97 |
+| 256 | 1 | forward on the record | 0.270 s | 0.033 s | 0.303 s (0.302 to 0.303) | 0.97 |
+| 384 | 1 | of the program | 0.649 s | 0.079 s | 0.728 s (0.728 to 0.734) | 1.00 |
+| 384 | 1 | both on the record | 0.631 s | 0.052 s | 0.682 s (0.681 to 0.688) | 0.94 |
+| 384 | 1 | both on the record, input overwritten | 0.634 s | 0.052 s | 0.685 s (0.681 to 0.686) | 0.94 |
+| 384 | 1 | inverse on the record | 0.640 s | 0.065 s | 0.706 s (0.704 to 0.706) | 0.97 |
+| 384 | 1 | forward on the record | 0.640 s | 0.065 s | 0.706 s (0.704 to 0.706) | 0.97 |
+| 512 | 1 | of the program | 1.233 s | 0.132 s | 1.365 s (1.364 to 1.369) | 1.00 |
+| 512 | 1 | both on the record | 1.201 s | 0.084 s | 1.285 s (1.281 to 1.289) | 0.94 |
+| 512 | 1 | both on the record, input overwritten | 1.200 s | 0.084 s | 1.285 s (1.279 to 1.290) | 0.94 |
+| 512 | 1 | inverse on the record | 1.213 s | 0.108 s | 1.321 s (1.320 to 1.329) | 0.97 |
+| 512 | 1 | forward on the record | 1.213 s | 0.108 s | 1.320 s (1.320 to 1.324) | 0.97 |
+| 256 | 12 | of the program | 3.77 s | 0.63 s | 4.40 s (4.33 to 4.46) | 1.00 |
+| 256 | 12 | both on the record | 3.92 s | 0.43 s | 4.36 s (4.35 to 4.42) | 0.99 |
+| 256 | 12 | both on the record, input overwritten | 3.88 s | 0.42 s | 4.30 s (4.29 to 4.33) | 0.98 |
+| 256 | 12 | inverse on the record | 3.80 s | 0.59 s | 4.40 s (4.36 to 4.40) | 1.00 |
+| 256 | 12 | forward on the record | 3.81 s | 0.50 s | 4.30 s (4.27 to 4.33) | 0.98 |
+| 384 | 12 | of the program | 9.11 s | 1.95 s | 11.08 s (10.94 to 11.61) | 1.00 |
+| 384 | 12 | both on the record | 9.97 s | 1.40 s | 11.37 s (11.35 to 11.70) | 1.03 |
+| 384 | 12 | both on the record, input overwritten | 10.06 s | 1.35 s | 11.40 s (11.29 to 12.13) | 1.03 |
+| 384 | 12 | inverse on the record | 9.98 s | 1.77 s | 11.74 s (11.56 to 12.93) | 1.06 |
+| 384 | 12 | forward on the record | 9.63 s | 1.51 s | 11.11 s (10.79 to 11.58) | 1.00 |
+| 512 | 12 | of the program | 25.04 s | 4.65 s | 29.73 s (29.41 to 29.91) | 1.00 |
+| 512 | 12 | both on the record | 27.69 s | 3.05 s | 30.68 s (30.44 to 30.75) | 1.03 |
+| 512 | 12 | both on the record, input overwritten | 27.67 s | 3.03 s | 30.70 s (30.49 to 30.80) | 1.03 |
+| 512 | 12 | inverse on the record | 27.25 s | 3.76 s | 31.01 s (30.98 to 31.19) | 1.04 |
+| 512 | 12 | forward on the record | 25.36 s | 3.80 s | 29.28 s (29.00 to 29.63) | 0.98 |
+
+On one thread the form with both transforms on the record takes 0.94 of the time of the form of the program on each grid, and a form with one of them on the record 0.97. The passes fall from 0.039 to 0.027 s on 256 points, from 0.079 to 0.052 s on 384 and from 0.132 to 0.084 s on 512, and the transforms are 3 percent shorter as well.
+
+At 12 threads the passes fall by as much, from 0.63 to 0.43 s, from 1.95 to 1.40 s and from 4.65 to 3.05 s, and the transforms take 3.92 s against 3.77 s, 9.97 s against 9.11 s and 27.69 s against 25.04 s. The sum is 0.99, 1.03 and 1.03 of that of the form of the program, whose five rounds range over 3, 6 and 2 percent. The longer transform is the inverse that writes the plane of the record: with the forward transform in place it takes the transforms to 9.98 s on 384 points and to 27.25 s on 512. With the forward transform alone on the record the sum is 0.98, 1.00 and 0.98. A forward plan that may overwrite the plane changes nothing.
+
+The transforms of a plane take more thread time at 12 threads than at one, 0.98 ms against 0.86 ms for the three transforms of a plane of 256 points in the form of the program, 2.37 ms against 2.03 ms on 384 and 6.52 ms against 3.85 ms on 512. It is in this state, with every core at work on planes of 1 to 4 MB, that the inverse transform into the record takes longer than the inverse transform in the buffer and the pass after it. Which stage of the plan takes the time was not separated.
+
+The planner of FFTW times its candidates, and a second measurement of the same plans can choose another. The same runs were made earlier on the same day with a load average of 3.8. Their plans were those of the table on 384 points and others on 256 and 512, and the form with both transforms on the record took 0.94 of the time of the form of the program on each grid at one thread, and 0.99, 1.02 and 1.08 of it at 12 threads. A plan measured while the other cores are at work was not tried.
+
+The program keeps its form. At 12 threads, one on each performance core, a form with a transform on the record takes as long as the form of the program or longer on 384 and 512 points. Such a form would also change the results of a run at the size of rounding, since the division by the points would be taken in the factors of the pass.
 
 (perf-the-sampling-split)=
 ## The sampling split, averaged mode
