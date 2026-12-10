@@ -73,7 +73,7 @@ The time of a step of the averaged field solve in five forms of its transforms (
 ./tests/perf/solve_form_table.sh
 ```
 
-It compiles `tests/perf/solve_form_probe.f90` with the compiler that `FC` names, against the FFTW under `FFTW_ROOT` or `CONDA_PREFIX`, and runs it on 256, 384 and 512 points at one thread and at the number of cores. The first run of a grid measures its plans and writes them to a wisdom file in the work directory, from which the runs of that grid at the other numbers of threads take them. The rows of the M3 Max were made with `--threads 12 --planes 96 --steps 40` and with `--threads 1 --planes 8 --steps 40`.
+It compiles `tests/perf/solve_form_probe.f90` with the compiler that `FC` names, against the FFTW under `FFTW_ROOT` or `CONDA_PREFIX`, and runs it on 256, 384 and 512 points at one thread and at the number of cores. The first run of a grid measures its plans and writes them to a wisdom file in the work directory, from which the runs of that grid at the other numbers of threads take them. The rows of the M3 Max were made with `--threads 12 --planes 96 --steps 40` and with `--threads 1 --planes 8 --steps 40`, and those of the node with `--threads "16 32 64 128" --planes 1024 --steps 8 --rounds 3`, run twice.
 
 The record of the transform's plan and its table of one transform's time ([](#perf-the-transform-length)) are written by `util/make_fft_wisdom.py`, run in the build's environment.
 
@@ -963,7 +963,7 @@ In a run of one thread no trial is made. The walk takes 173.86 s against 173.49 
 (perf-solve-form)=
 ### The transforms of the field solve on the planes of the record
 
-With the [source filter](glossary.md#gl-source-filter) on, the averaged field solve passes over a plane of the field three times outside its transforms (`fel_field_step` of `src/fel_track_mod.f90`). It copies the plane from the field record into a buffer of the thread. It multiplies the transform of the plane by the propagator and adds the filtered source. It divides by the number of points while it writes the plane back to the record. Both transforms of the plane run in place in the buffer. FFTW also transforms from one array into another. A forward transform that reads the plane of the record and an inverse transform that writes it leave only the pass between them, and the factors of that pass then carry the division. This section records the time of the three passes in the program and the time of a step of the solve in both forms, measured outside the program.
+With the [source filter](glossary.md#gl-source-filter) on, the averaged field solve passes over a plane of the field three times outside its transforms (`fel_field_step` of `src/fel_track_mod.f90`). It copies the plane from the field record into a buffer of the thread. It multiplies the transform of the plane by the propagator and adds the filtered source. It divides by the number of points while it writes the plane back to the record. Both transforms of the plane run in place in the buffer. FFTW also transforms from one array into another. A forward transform that reads the plane of the record and an inverse transform that writes it leave only the pass between them, and the factors of that pass then carry the division. This section records the time of the three passes in the program and the time of a step of the solve in both forms, measured outside the program on the M3 Max and on a node of 128 cores. On neither computer does the second form take less time on every grid at every number of threads, and the program keeps the first.
 
 #### The passes in the program
 
@@ -991,7 +991,7 @@ With the [source filter](glossary.md#gl-source-filter) on, the averaged field so
 
 The passes are 12 to 16 percent of the thread time of the field solve on the M3 Max. On the node they are 22 to 25 percent where one or two threads are at work on the cores of a third-level cache, and 25 to 32 percent where four or eight are.
 
-#### A step in five forms
+#### A step in five forms, on the M3 Max
 
 `tests/perf/solve_form_probe.f90` holds a field record, a propagator, the sigmoid of the filter and, for each thread, the two buffers that a thread of the program holds. It holds no particles. For each plane of the record a step zeroes the source buffer, writes 2048 of its cells and transforms it, as the solve does after its deposit. The step then advances the plane in one of five forms.
 
@@ -1048,7 +1048,65 @@ The transforms of a plane take more thread time at 12 threads than at one, 0.98 
 
 The planner of FFTW times its candidates, and a second measurement of the same plans can choose another. The same runs were made earlier on the same day with a load average of 3.8. Their plans were those of the table on 384 points and others on 256 and 512, and the form with both transforms on the record took 0.94 of the time of the form of the program on each grid at one thread, and 0.99, 1.02 and 1.08 of it at 12 threads. A plan measured while the other cores are at work was not tried.
 
-The program keeps its form. At 12 threads, one on each performance core, a form with a transform on the record takes as long as the form of the program or longer on 384 and 512 points. Such a form would also change the results of a run at the size of rounding, since the division by the points would be taken in the factors of the pass.
+#### The five forms on 128 cores
+
+*Measured 2026-12-09 on the node of the table of the loops on fewer threads ([](#perf-field-loop-threads)), with its compiler and FFTW. `tests/perf/solve_form_table.sh` with 1024 planes at 16, 32, 64 and 128 threads: 8 timed steps of each form in each of three rounds, with the order of the forms reversed in the second round. Each thread is bound to a core and the threads are spread, which puts one, two, four and eight threads on the cores of every third-level cache. Every thread is at work, since the probe makes no trial. The script was run twice, so that the plans were measured twice: those of 384 points were the same in the two runs, and those of 256 and of 512 points were not. `fftw_alignment_of` gives 0 for every plane and for a buffer, as on the M3 Max, and the sum of $|E|^2$ agrees among the forms within two parts in $10^{15}$. The times are summed over the threads, and each cell is the median of three rounds.*
+
+| points | threads | plans | transforms, program | passes and source, program | transforms, both on the record | passes and source, both on the record | sum against the program |
+|---|---|---|---|---|---|---|---|
+| 256 | 16 | first | 5.91 s | 2.55 s | 6.95 s | 1.37 s | 0.98 |
+| 256 | 16 | second | 5.98 s | 2.56 s | 6.96 s | 1.38 s | 0.98 |
+| 256 | 32 | first | 6.59 s | 2.93 s | 7.72 s | 1.54 s | 0.97 |
+| 256 | 32 | second | 6.52 s | 2.92 s | 7.77 s | 1.55 s | 0.99 |
+| 256 | 64 | first | 6.72 s | 3.50 s | 8.26 s | 1.54 s | 0.95 |
+| 256 | 64 | second | 6.65 s | 3.18 s | 8.19 s | 1.54 s | 0.99 |
+| 256 | 128 | first | 8.70 s | 5.36 s | 14.31 s | 2.49 s | 1.20 |
+| 256 | 128 | second | 8.67 s | 5.40 s | 14.13 s | 2.44 s | 1.18 |
+| 384 | 16 | first | 16.38 s | 6.02 s | 17.17 s | 3.18 s | 0.91 |
+| 384 | 16 | second | 16.03 s | 5.88 s | 17.14 s | 3.06 s | 0.92 |
+| 384 | 32 | first | 17.72 s | 6.53 s | 18.59 s | 3.37 s | 0.91 |
+| 384 | 32 | second | 17.75 s | 6.48 s | 18.56 s | 3.41 s | 0.91 |
+| 384 | 64 | first | 18.74 s | 7.77 s | 23.41 s | 4.17 s | 1.04 |
+| 384 | 64 | second | 18.81 s | 7.78 s | 23.57 s | 4.15 s | 1.04 |
+| 384 | 128 | first | 44.95 s | 23.62 s | 65.99 s | 20.50 s | 1.26 |
+| 384 | 128 | second | 44.68 s | 24.03 s | 66.05 s | 20.52 s | 1.26 |
+| 512 | 16 | first | 28.78 s | 9.96 s | 30.49 s | 5.03 s | 0.92 |
+| 512 | 16 | second | 29.13 s | 9.91 s | 30.80 s | 5.02 s | 0.92 |
+| 512 | 32 | first | 32.24 s | 11.61 s | 36.63 s | 6.65 s | 0.99 |
+| 512 | 32 | second | 32.90 s | 11.39 s | 35.83 s | 6.06 s | 0.95 |
+| 512 | 64 | first | 48.44 s | 31.19 s | 69.40 s | 16.50 s | 1.08 |
+| 512 | 64 | second | 44.34 s | 29.59 s | 67.19 s | 19.43 s | 1.17 |
+| 512 | 128 | first | 131.7 s | 123.3 s | 172.9 s | 59.66 s | 0.91 |
+| 512 | 128 | second | 116.0 s | 111.6 s | 159.4 s | 54.77 s | 0.94 |
+
+The next table gives the sum of each form against that of the form of the program, for the first and for the second measurement of the plans, and the range of the three rounds of the form of the program in each.
+
+| points | threads | both on the record | both on the record, input overwritten | inverse on the record | forward on the record | range of the rounds of the form of the program |
+|---|---|---|---|---|---|---|
+| 256 | 16 | 0.98 and 0.98 | 0.98 and 0.96 | 0.98 and 0.97 | 1.00 and 1.00 | 0.4 and 0.4 percent |
+| 256 | 32 | 0.97 and 0.99 | 1.01 and 0.95 | 0.95 and 0.96 | 0.99 and 1.00 | 1.0 and 1.0 percent |
+| 256 | 64 | 0.95 and 0.99 | 0.99 and 0.98 | 0.95 and 0.99 | 0.95 and 1.00 | 4.6 and 3.4 percent |
+| 256 | 128 | 1.20 and 1.18 | 1.20 and 1.19 | 1.17 and 1.14 | 0.99 and 0.99 | 2.3 and 0.6 percent |
+| 384 | 16 | 0.91 and 0.92 | 0.90 and 0.92 | 0.90 and 0.91 | 0.98 and 1.00 | 5.5 and 0.7 percent |
+| 384 | 32 | 0.91 and 0.91 | 0.91 and 0.90 | 0.90 and 0.90 | 1.00 and 1.00 | 0.1 and 0.1 percent |
+| 384 | 64 | 1.04 and 1.04 | 1.04 and 1.04 | 1.05 and 1.05 | 1.02 and 1.02 | 1.9 and 0.9 percent |
+| 384 | 128 | 1.26 and 1.26 | 1.27 and 1.26 | 1.30 and 1.30 | 1.00 and 1.01 | 0.8 and 0.2 percent |
+| 512 | 16 | 0.92 and 0.92 | 0.94 and 0.92 | 0.91 and 0.92 | 1.00 and 1.00 | 0.6 and 0.6 percent |
+| 512 | 32 | 0.99 and 0.95 | 0.98 and 0.95 | 0.99 and 0.95 | 1.00 and 1.00 | 0.4 and 0.8 percent |
+| 512 | 64 | 1.08 and 1.17 | 1.09 and 1.18 | 1.13 and 1.18 | 0.96 and 1.03 | 9.2 and 3.9 percent |
+| 512 | 128 | 0.91 and 0.94 | 0.88 and 0.94 | 0.97 and 0.99 | 0.93 and 0.96 | 0.8 and 1.6 percent |
+
+With one or two threads on the cores of a third-level cache, at 16 and at 32 threads, the form with both transforms on the record takes 0.97 to 0.99 of the thread time of the form of the program on 256 points, 0.91 to 0.92 of it on 384 and 0.92 to 0.99 on 512. With four threads on a cache it takes 0.95 to 0.99 on 256 points, 1.04 on 384 and 1.08 to 1.17 on 512. With eight it takes 1.18 to 1.20 on 256 points, 1.26 on 384 and 0.91 to 0.94 on 512.
+
+The passes take about half their time in that form, except on 384 points at 128 threads, where they take 20.5 s against 23.6 s. The transforms take longer in every row: by 5 to 19 percent at 16 and 32 threads, by 23 to 52 percent at 64 and by 31 to 64 percent at 128. On 512 points at 128 threads the passes of the form of the program take 112 to 123 s of 228 to 255 s, a larger part than in any other row, and the form with both transforms on the record takes 57 to 64 s less in the passes and 41 to 43 s more in the transforms.
+
+The program does not run in the state of that row. Its trial puts 64 of 128 threads to work in the field solve on 384 and on 512 points, and 32 of 64 on 512 ([](#perf-field-loop-threads)). At those numbers of threads the form with both transforms on the record takes 1.04, 1.08 to 1.17 and 0.95 to 0.99 of the time of the form of the program. On 256 points the program keeps 128 threads at work, where that form takes 1.18 to 1.20.
+
+The form with the forward transform alone on the record takes 0.93 to 1.03 of the time of the form of the program. It is within 2 percent of it in every row but those of 512 points at 64 and at 128 threads and one of 256 points at 64. Which stage of a plan takes the time of the inverse transform into the record was not separated on the node either.
+
+#### The form that is kept
+
+The program keeps its form. On neither computer does a form with a transform on the record take less thread time on every grid. The form with both transforms on the record takes less on one thread of the M3 Max and with one or two threads on a third-level cache of the node. It takes as long or longer at 12 threads of the M3 Max on 384 and 512 points, and longer with four or eight threads on a cache of the node in every row but two, those of 256 points at 64 threads and of 512 points at 128. Such a form would also change the results of a run at the size of rounding, since the division by the points would be taken in the factors of the pass.
 
 (perf-the-sampling-split)=
 ## The sampling split, averaged mode

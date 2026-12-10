@@ -10,6 +10,21 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-09 Added: `tests/perf/solve_form_table.sh`, which times one step of the averaged field
+  solve on the planes of a field record in five forms of its transforms
+  (`tests/perf/solve_form_probe.f90`). With the source filter on, `fel_field_step` copies a plane
+  into a buffer of the thread, transforms it in place there and divides by the points while it
+  writes the plane back, three passes outside the transforms. In the other forms the forward
+  transform reads the plane of the record, the inverse transform writes it, or both, and the factors
+  of the one pass between them carry the division. On an Apple M3 Max the form with both transforms
+  on the record takes 0.94 of the thread time of the form of the program at one thread on 256, 384
+  and 512 points, and 0.99, 1.03 and 1.03 of it at 12 threads. On a Perlmutter CPU node of 128 cores
+  it takes 0.91 to 0.99 of it at 16 and 32 threads, 0.95 to 1.17 at 64, and at 128 threads 1.18 to
+  1.26 on 256 and 384 points and 0.91 to 0.94 on 512. Where it takes longer, the inverse transform
+  into the record takes more time than the inverse transform in the buffer and the pass after it.
+  The form of the program is kept, and no result of a run changes. The passes outside the transforms
+  are 12 to 16 percent of the thread time of the field solve on the M3 Max and 22 to 32 percent on
+  the node. The tables are on the performance page ([](performance.md#perf-solve-form)).
 - 2026-12-09 Changed: in a time-dependent run under the static schedule of the loops over slices, the
   program now chooses how many of the threads of the run are at work in the loops of the field solve
   and in the loop of the stats record, which pass over the planes of the field. On a computer of many
