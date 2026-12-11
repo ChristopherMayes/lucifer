@@ -10,6 +10,26 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-10 Changed: the comparison with Genesis4 on one FLASH1 cell and the phase profile of the
+  performance page ([](performance.md#perf-flash1-cell), [](performance.md#perf-the-phase-profile))
+  are measured again on the program as it stands, with the columns of 2026-11-15 beside the new
+  ones. No source of the program and no result of a run changes. On an Apple M3 Max at 12 threads
+  the cell takes 20.73 s with Genesis4's transport and interlude models against 19.32 s for Genesis4
+  4.6.16 with its FFT solver at 12 ranks, which is 1.07 times as on 2026-11-15, and 21.20 s with
+  Lucifer's own models, 1.10 times where it took 1.19 times. The second and the third round of every
+  row agree within 0.10 s. The page divides the difference of 1.5 s. Genesis4 takes 1.1 s to start
+  its ranks. Lucifer takes 1.07 s more to read the beam and the field and 1.10 s more to write them,
+  and its walk is 0.47 s longer than the core simulation of Genesis4, 18.01 s against 17.55 s. Under
+  5 percent of the read and of the write of the beam is in the HDF5 library. The time is in the
+  loops of Bmad's `hdf5_read_bunch` and `hdf5_write_beam` over the array of particle structures, in
+  the copies of the bunch for its patches and in `fel_slice_to_bunch`. The particles take 11.4 s in
+  Lucifer and 11.3 s in Genesis4, and the field 5.7 s and 6.1 s. In the phase profile the walk is
+  19.62 s at 96 slices and 94.97 s at 504, where it was 20.42 s and 100.81 s: the particle push is
+  shorter by 16 and 20 percent and the field solve is the same. The bank's serial writes of the
+  pulse file are 2.06 s and 2.23 s of the slippage phase. `fel_finish_pulse` takes 2.37 s and 2.56 s
+  more after the walk, which no entry of `timing/` holds, so that the bank takes 4.4 s of a run of
+  22.2 s at 96 slices. `tests/perf/flash1_cell_table.sh` now prints the wall time of every round and
+  keeps the stats file of every round of a Lucifer run.
 - 2026-12-10 Fixed: the record of the sampling error of a bunch file on the page of the electrons
   mode ([](electrons-mode.md#el-files)). The record of 2026-12-05 gave the radiated energy of a
   seeded Gaussian bunch whose electrons are drawn from files of 20,000 particles as 0.979 of that of

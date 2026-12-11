@@ -113,28 +113,33 @@ It takes the compile command from the production build's own makefile, so the re
 (perf-the-phase-profile)=
 ## The phase profile
 
-The machine and configuration are an Apple M3 Max with 12 performance cores, a production build, the full 6-FODO [Benchmark1-SASE line](glossary.md#gl-aramis), 2048 particles per slice, `ngrid` 256, 12 threads and the [source filter](glossary.md#gl-source-filter) at its default. Each column is one run. The `2026-10-24` columns are the same configuration under FFTW's estimated plan, the record this one replaces.
+The machine and configuration are an Apple M3 Max with 12 performance cores, a production build, the full 6-FODO [Benchmark1-SASE line](glossary.md#gl-aramis), 2048 particles per slice, `ngrid` 256, 12 threads and the [source filter](glossary.md#gl-source-filter) at its default. Each column is one run. The `2026-11-15` columns are the record that this one replaces, of the same configuration on the same machine.
 
-*Measured 2026-11-15: Apple M3 Max, 12 performance cores, production build, gfortran 15.3 and clang 21.1 from conda-forge, fftw 3.3.11 under `run.fft_plan = "wisdom"`.*
+*Measured 2026-12-10: Apple M3 Max, 12 performance cores, production build, gfortran 15.3 and clang 21.1 from conda-forge, fftw 3.3.11 under `run.fft_plan = "wisdom"`.*
 
-| phase | 96 slices | 2026-10-24 | 504 slices | 2026-10-24 |
+| phase | 96 slices | 2026-11-15 | 504 slices | 2026-11-15 |
 |---|---|---|---|---|
-| field solve (deposit and FFT) | 11.324 s, 55.5% | 25.152 s, 74.9% | 60.978 s, 60.5% | 124.885 s, 75.4% |
-| particle push (transverse maps, RK4) | 3.929 s, 19.2% | 4.199 s, 12.5% | 21.355 s, 21.2% | 21.031 s, 12.7% |
-| `= FEL step`, the sum of the phases inside it | 15.294 s, 74.9% | 29.406 s, 87.6% | 82.378 s, 81.7% | 145.972 s, 88.2% |
-| stats and diag | 2.622 s, 12.8% | 3.326 s, 9.9% | 13.776 s, 13.7% | 16.083 s, 9.7% |
-| slippage, with the [bank](glossary.md#gl-bank)'s writes | 2.089 s, 10.2% | 0.095 s, 0.3% | 2.508 s, 2.5% | 0.092 s, 0.1% |
-| field drift through the breaks | 0.289 s, 1.4% | 0.619 s, 1.8% | 1.466 s, 1.5% | 2.783 s, 1.7% |
-| [seam](glossary.md#gl-seam) interlude | 0.092 s, 0.5% | 0.096 s, 0.3% | 0.505 s, 0.5% | 0.469 s, 0.3% |
-| undulator prep (plans, kernel cache) | 0.040 s, 0.2% | 0.056 s, 0.2% | 0.045 s, 0.0% | 0.056 s, 0.0% |
+| field solve (deposit and FFT) | 11.205 s, 57.1% | 11.324 s, 55.5% | 61.016 s, 64.2% | 60.978 s, 60.5% |
+| particle push (transverse maps, RK4) | 3.317 s, 16.9% | 3.929 s, 19.2% | 17.053 s, 18.0% | 21.355 s, 21.2% |
+| `= FEL step`, the sum of the phases inside it | 14.601 s, 74.4% | 15.294 s, 74.9% | 78.152 s, 82.3% | 82.378 s, 81.7% |
+| stats and diag | 2.441 s, 12.4% | 2.622 s, 12.8% | 12.406 s, 13.1% | 13.776 s, 13.7% |
+| slippage, with the [bank](glossary.md#gl-bank)'s writes | 2.147 s, 10.9% | 2.089 s, 10.2% | 2.319 s, 2.4% | 2.508 s, 2.5% |
+| field drift through the breaks | 0.300 s, 1.5% | 0.289 s, 1.4% | 1.437 s, 1.5% | 1.466 s, 1.5% |
+| [seam](glossary.md#gl-seam) interlude | 0.096 s, 0.5% | 0.092 s, 0.5% | 0.488 s, 0.5% | 0.505 s, 0.5% |
+| undulator prep (plans, kernel cache) | 0.078 s, 0.4% | 0.040 s, 0.2% | 0.081 s, 0.1% | 0.045 s, 0.0% |
 | wake | 0.000 s, 0.0% | 0.000 s, 0.0% | 0.000 s, 0.0% | 0.000 s, 0.0% |
-| element end | 0.030 s, 0.1% | 0.030 s, 0.1% | 0.171 s, 0.2% | 0.142 s, 0.1% |
-| unaccounted | 0.004 s, 0.0% | 0.003 s, 0.0% | 0.006 s, 0.0% | 0.006 s, 0.0% |
-| walk | 20.419 s | 33.574 s | 100.810 s | 165.546 s |
+| element end | 0.030 s, 0.2% | 0.030 s, 0.1% | 0.157 s, 0.2% | 0.171 s, 0.2% |
+| unaccounted | 0.005 s, 0.0% | 0.004 s, 0.0% | 0.008 s, 0.0% | 0.006 s, 0.0% |
+| walk | 19.619 s | 20.419 s | 94.967 s | 100.810 s |
+| run, which is the walk with the reads, the setup and the writes | 22.194 s | | 98.313 s | |
 
-The field solve takes 45 percent of what it took at 96 slices and 49 percent at 504, and the walk 61 percent at both. The plan of the transform is most of that: FFTW's estimated plan for a 256-point grid, which every run made until 2026-11-14, takes 2.2 times as long on twelve threads as the plan its planner finds by timing, and the program now makes that plan from a record of it ([](#perf-the-transform-length)). The field drift, which is the same transform, fell with it. The rest is the solve's own passes over a plane. Since 2026-11-15 `fel_field_step` copies a plane into the thread's FFTW buffer once, transforms, multiplies and transforms back there, and writes the plane back in its last pass, where each transform had copied the plane in and out, and the source is accumulated in a second buffer the thread keeps. Under the recorded plan alone, on 2026-11-14, the two solves read 12.494 and 69.737 s. The solve is still the largest phase, more than half of the walk at both sizes.
+A second pair of runs on the same day gave walks of 19.804 s and 93.244 s, so that two columns that differ by 2 percent agree within the spread of one run. Against 2026-11-15 the walk is shorter by 0.8 s at 96 slices and by 5.8 s at 504. The particle push is shorter by 0.6 s and 4.3 s, 16 and 20 percent. The transverse map of the Bmad transport model was changed on 2026-11-16, the day after that record, and that change shortened the push of the FLASH1 cell by 14 percent ([](#perf-flash1-cell)). The statistics are shorter by 0.2 s and 1.4 s. The field solve is the same within the spread, 11.2 s against 11.3 s and 61.0 s against 61.0 s, with 59.9 s in the second run at 504 slices. It is the largest phase, more than half of the walk at both sizes.
 
-The slippage phase rose from 0.1 s to more than 2 s, and that is the bank. Since 2026-10-25 a run keeps the escaped field by default, and the planes that slip past the head are written to the pulse file inside the slippage phase, serially. The 504-slice run with `run.keep_escaped_field = false` spends 0.102 s there. The seconds are nearly the same at 96 and at 504 slices, since the planes that leave are counted by the steps and not by the [window](glossary.md#gl-window).
+The record of 2026-11-15 was the first under the recorded plan of the transform. Against the record of 2026-10-24, under FFTW's estimated plan, its field solve took 45 percent of the time at 96 slices, 11.324 s against 25.152 s, and 49 percent at 504, 60.978 s against 124.885 s, and its walk 61 percent at both, 20.419 s against 33.574 s and 100.810 s against 165.546 s. The plan of the transform was most of that: FFTW's estimated plan for a 256-point grid, which every run made until 2026-11-14, takes 2.2 times as long on twelve threads as the plan its planner finds by timing, and the program now makes that plan from a record of it ([](#perf-the-transform-length)). The field drift, which is the same transform, fell with it, from 0.619 s to 0.289 s at 96 slices. The rest was the solve's own passes over a plane. Since 2026-11-15 `fel_field_step` copies a plane into the thread's FFTW buffer once, transforms, multiplies and transforms back there, and writes the plane back in its last pass, where each transform had copied the plane in and out, and the source is accumulated in a second buffer the thread keeps. Under the recorded plan alone, on 2026-11-14, the two solves read 12.494 and 69.737 s.
+
+The slippage phase is the bank. Since 2026-10-25 a run keeps the escaped field by default, and the planes that slip past the head are written to the pulse file inside the slippage phase, serially. With `run.keep_escaped_field = false` the phase takes 0.091 s at 96 slices and 0.093 s at 504, so that the writes are 2.06 s and 2.23 s. On 2026-10-24, before the bank, the phase took 0.095 s and 0.092 s. The seconds are nearly the same at 96 and at 504 slices, since the planes that leave are counted by the steps and not by the [window](glossary.md#gl-window): 1184 planes leave in both runs.
+
+The bank takes a second time of that size after the walk, which no entry of `timing/` of the stats file holds. `fel_finish_pulse` reads each banked plane from the pulse file, drifts it to the exit and writes it at its place in the order of the mesh, one plane after another on one thread. The run less its walk is 2.58 s at 96 slices and 3.35 s at 504 with the bank, and 0.21 s and 0.78 s with `run.keep_escaped_field = false`, so that the pulse file is finished in 2.37 s and 2.56 s. The bank thus takes 4.4 s of a run of 22.2 s at 96 slices, and 4.8 s of a run of 98.3 s at 504. The two input files state a window that is shorter than the slippage of the line. A run whose window holds the slippage, as a derived window does, banks no plane and writes no pulse file.
 
 (perf-the-transform-length)=
 ## The transform length
@@ -1144,22 +1149,38 @@ An estimate of the field solve near 10% of a run holds only at many more particl
 (perf-flash1-cell)=
 ## One FLASH1 cell against Genesis4
 
-The two codes are timed on one cell of the FLASH1 example ([](generated/examples/flash1.md)): one 165-period planar segment and the 0.8 m intersection with its doublet, 5.3045 m, in steps of one period. Both start from the same particles and the same dark field, which Genesis4 makes once: 528 slices of 12 wavelengths, 8192 particles a slice, a flat 2500 A, on a 256-point grid. There is no wake and no space charge, the source filter and the bank are off, and both codes write their final beam and field. Genesis4 runs at one MPI rank a performance core and Lucifer at one thread a core. `tests/perf/flash1_cell_table.sh` runs the six cases three times in rotation and prints the best wall time of each, as `/usr/bin/time` measures it, with the phases of that Lucifer run.
+The two codes are timed on one cell of the FLASH1 example ([](generated/examples/flash1.md)): one 165-period planar segment and the 0.8 m intersection with its doublet, 5.3045 m, in steps of one period. Both start from the same particles and the same dark field, which Genesis4 makes once: 528 slices of 12 wavelengths, 8192 particles a slice, a flat 2500 A, on a 256-point grid. There is no wake and no space charge, the source filter and the bank are off, and both codes write their final beam and field. Genesis4 runs at one MPI rank a performance core and Lucifer at one thread a core. `tests/perf/flash1_cell_table.sh` runs the six cases three times in rotation and prints the best wall time of each, as `/usr/bin/time` measures it, with the phases of that Lucifer run. It also prints the wall time of every round and keeps the stats file of every round of a Lucifer run.
 
-*Measured 2026-11-15: Apple M3 Max, 12 performance cores, production build, gfortran 15.3 and clang 21.1 from conda-forge, fftw 3.3.11, Genesis4 4.6.16 from conda-forge.*
+*Measured 2026-12-10: Apple M3 Max, 12 performance cores, production build, gfortran 15.3 and clang 21.1 from conda-forge, fftw 3.3.11, Genesis4 4.6.16 from conda-forge with Open MPI 5.0.11.*
 
-| run | wall | field solve | particle push | plan in use | wall, 2026-11-14 |
+| run | wall | field solve | particle push | plan in use | wall, 2026-11-15 |
 |---|---|---|---|---|---|
-| Genesis4, ADI solver, 12 ranks | 19.43 s | | | | 19.35 s |
-| Genesis4, FFT solver, 12 ranks | 19.07 s | | | | 19.14 s |
-| Lucifer, Genesis4's models, `fft_plan = "wisdom"`, 12 threads | 20.40 s | 7.0 s | 10.0 s | wisdom | 24.98 s |
-| Lucifer, Genesis4's models, `fft_plan = "estimate"`, 12 threads | 28.07 s | 14.1 s | 10.0 s | estimate | 28.74 s |
-| Lucifer, its own models, `fft_plan = "wisdom"`, 12 threads | 22.73 s | 7.0 s | 11.9 s | wisdom | 27.17 s |
-| Lucifer, its own models, `fft_plan = "estimate"`, 12 threads | 30.25 s | 14.0 s | 11.9 s | estimate | 31.09 s |
+| Genesis4, ADI solver, 12 ranks | 19.31 s | | | | 19.43 s |
+| Genesis4, FFT solver, 12 ranks | 19.32 s | | | | 19.07 s |
+| Lucifer, Genesis4's models, `fft_plan = "wisdom"`, 12 threads | 20.73 s | 7.2 s | 10.0 s | wisdom | 20.40 s |
+| Lucifer, Genesis4's models, `fft_plan = "estimate"`, 12 threads | 28.26 s | 14.1 s | 10.0 s | estimate | 28.07 s |
+| Lucifer, its own models, `fft_plan = "wisdom"`, 12 threads | 21.20 s | 7.1 s | 10.2 s | wisdom | 22.73 s |
+| Lucifer, its own models, `fft_plan = "estimate"`, 12 threads | 28.86 s | 14.2 s | 10.3 s | estimate | 30.25 s |
 
-With Genesis4's transport and interlude models Lucifer takes 1.07 times Genesis4's wall time, and with its own 1.19 times. Until 2026-11-14 the two ratios were 1.50 and 1.62, under the estimated plan, which is the row a platform without the recorded plan still runs. Genesis4 plans its transform with `FFTW_MEASURE`, so the plan was 3.8 s of the 9.6 s between the two codes. The field solve's passes were 3.9 s more of the solve under the recorded plan, 10.9 s on 2026-11-14 and 7.0 s now: this run turns the source filter off, where a plane was copied four times and passed over twice a step and is now copied once.
+The table is the second of two measurements of that day. The first gave 19.32, 19.25, 20.65, 28.29, 21.32 and 28.79 s for the six rows. In the second measurement the second and the third round of every row agree within 0.10 s. Three rounds were longer. The first run of Genesis4 with the FFT solver took 20.83 s and 20.82 s in the two measurements. The first run of Lucifer in the second measurement took 21.52 s, with 0.8 s more in its field solve. In the first measurement the first two rounds of the third row took 24.13 s and 23.39 s, and their phases had not been kept.
 
-The 1.3 s that remain are in three places. The first is the files. The run spends 2.6 s outside its [walk](glossary.md#gl-walk), which `timing/` of the stats file splits: 1.14 s to read the 363 MB beam and slice it, 0.05 s to read the field, 1.17 s to write the final beam and 0.22 s to write the final field. The beam is read and written by Bmad's HDF5 routines, and Genesis4's wall time contains its own reading and writing. The second is what the field solve does beside the transform. A sampling profile of the run with Genesis4's models puts 73 percent of the field solve's samples in FFTW, 13 percent in the passes of `fel_field_solve_mod`, 9 percent in the deposit and 4 percent in the copies FFTW's buffered plan makes. The third, with Lucifer's own models, is the 1.9 s that the Bmad transport model adds to the push, `quad_mat2_calc` evaluated for every particle at every step. Since 2026-11-16 that is 0.3 s: `fel_transverse_track_bmad` evaluates the same matrix in its own particle loop, with one paired sine and cosine a particle in the focusing plane and a drift in the plane without focusing, and the push of this run with Lucifer's own models takes 10.3 s where it took 12.0 s, against 10.0 s with Genesis4's. The push itself, at 10.0 s for $7.1 \times 10^8$ particle-steps, is 170 ns a particle-step on a thread, and a sample of one Genesis4 rank on 2026-11-14 put about three quarters of its 2.5 ms of processor time a slice a step outside its transform.
+With Genesis4's transport and interlude models Lucifer takes 1.07 times Genesis4's wall time, as on 2026-11-15, and with its own 1.10 times, where it took 1.19 times. The field solve and the push of the third row are those of 2026-11-15, which were 7.0 s and 10.0 s. The run is a window of uniform current on 12 threads: it keeps the static schedule of the loops over slices and all 12 threads at work in the loops over the planes (`timing/slice_schedule` and `timing/field_solve_loop_threads` of the stats file), so that it is made as it was before the changes of December 2026 to that schedule and to those threads ([](#perf-thread-balance), [](#perf-field-loop-threads)).
+
+Until 2026-11-14 the two ratios were 1.50 and 1.62, under the estimated plan, which is the row a platform without the recorded plan still runs. Genesis4 plans its transform with `FFTW_MEASURE`, so the plan was 3.8 s of the 9.6 s between the two codes. The field solve's passes were 3.9 s more of the solve under the recorded plan, 10.9 s on 2026-11-14 and 7.0 s on 2026-11-15: this run turns the source filter off, where a plane was copied four times and passed over twice a step and has been copied once since that day. With Lucifer's own models the Bmad transport model added 1.9 s to the push on 2026-11-15, `quad_mat2_calc` evaluated for every particle at every step. Since 2026-11-16 `fel_transverse_track_bmad` evaluates the same matrix in its own particle loop, with one paired sine and cosine a particle in the focusing plane and a drift in the plane without focusing, and the push with Lucifer's own models takes 10.2 s against 10.0 s with Genesis4's.
+
+The wall time of the third row is divided below against that of Genesis4 with the FFT solver. The parts of Lucifer are entries of `timing/` of the stats file of its third round, and its wall time less `timing/run` is the start and the end of the process. The parts of Genesis4 are the times at which the lines of its log arrived, in a run of 19.22 s made for this division.
+
+| part of the run | Lucifer | Genesis4 | Lucifer less Genesis4 |
+|---|---|---|---|
+| the start and the end of the process, outside the clock of the program | 0.05 s | 1.18 s | $-1.13$ s |
+| the reads of the beam and of the field, and the setup | 1.26 s | 0.19 s | $+1.07$ s |
+| the walk, which is the core simulation of Genesis4 | 18.01 s | 17.55 s | $+0.47$ s |
+| the writes of the final beam and field | 1.42 s | 0.31 s | $+1.10$ s |
+| wall | 20.73 s | 19.22 s | $+1.51$ s |
+
+Three of the four parts are a fixed time for a run with this beam and do not increase with the length of the line. Genesis4 takes 1.14 s to start its 12 ranks under Open MPI before the first line of its log. Lucifer takes 2.2 s more for its files: 1.11 s to read the beam of 363 MB and to slice it, 0.06 s to read the field, 0.10 s of setup, 1.19 s to write the final beam and 0.23 s to write the final field. The beam is read and written by Bmad's HDF5 routines. A sampling profile of the main thread puts 5 percent of the read of the beam and 4 percent of its write in the HDF5 library and the kernel. Of the read, 52 percent is in the loops of Bmad's `hdf5_read_bunch` and 23 percent in the copies of the bunch that `hdf5_read_beam` makes for its patches. Of the write, 64 percent is in the loops of Bmad's `hdf5_write_beam`, which forms each of about twenty datasets from the array of particle structures in a pass of its own, and 24 percent in `fel_slice_to_bunch`, most of it in the `init_coord` that it calls for each particle.
+
+The walk is 0.47 s longer than the core simulation of Genesis4, which is 2.7 percent of it. The walk is 9.99 s of push, 7.16 s of field solve, 0.61 s of statistics at the six element ends, 0.21 s of interlude and 0.04 s in its other phases. The thread time of the field solve is 68 percent transforms, 20 percent deposit of the source and 12 percent the other passes over a plane (`timing/field_solve_transform_threads` and `timing/field_solve_deposit_threads`). A sampling profile of one rank of Genesis4 over 12 s of its core simulation has 43 percent of the samples in the tracking of the particles ([`Beam::track`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/Beam.cpp#L98)), 21 percent in the source of its field solver, 28 percent in FFTW and 7 percent in the loop of [`FieldSolverFFT::FFT`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/FieldSolverFFT.cpp#L64) around the transform. In seconds, the particles take 11.4 s in Lucifer, pushed and deposited, and 11.3 s in Genesis4, tracked and deposited, which is 192 ns and 190 ns a particle-step on a thread for $7.1 \times 10^8$ particle-steps. The field takes 5.7 s in Lucifer and 6.1 s in Genesis4. The statistics and the interlude of Lucifer, 0.86 s with the other phases, have 0.1 s on the side of Genesis4, which writes two records in this run where Lucifer writes six.
 
 (perf-the-sampling-split-unaveraged)=
 ## The sampling split, unaveraged mode
