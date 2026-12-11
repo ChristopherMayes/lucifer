@@ -141,31 +141,39 @@ The record of 2026-11-15 was the first under the recorded plan of the transform.
 
 The slippage phase is the bank. Since 2026-10-25 a run keeps the escaped field by default, and inside the slippage phase the moments of the planes that slip past the head are taken and the planes are written to the pulse file. With `run.keep_escaped_field = false` the phase takes 0.091 s at 96 slices and 0.093 s at 504, so that the bank takes 2.06 s and 2.23 s of it. On 2026-10-24, before the bank, the phase took 0.095 s and 0.092 s. The seconds are nearly the same at 96 and at 504 slices, since the planes that leave are counted by the steps and not by the [window](glossary.md#gl-window): 1184 planes leave in both runs.
 
-The bank takes a second time of that size after the walk, in which `fel_finish_pulse` finishes the pulse file. The run less its walk is 2.58 s at 96 slices and 3.35 s at 504 with the bank, and 0.21 s and 0.78 s with `run.keep_escaped_field = false`, so that the pulse file is finished in 2.37 s and 2.56 s. The bank thus takes 4.4 s of a run of 22.2 s at 96 slices, and 4.8 s of a run of 98.3 s at 504. [](#perf-the-bank) divides both times by part. The two input files state a window that is shorter than the slippage of the line. A run whose window holds the slippage, as a derived window does, banks no plane and writes no pulse file.
+The bank takes a second time of that size after the walk, in which `fel_finish_pulse` finishes the pulse file. The run less its walk is 2.58 s at 96 slices and 3.35 s at 504 with the bank, and 0.21 s and 0.78 s with `run.keep_escaped_field = false`, so that the pulse file is finished in 2.37 s and 2.56 s. The bank thus takes 4.4 s of a run of 22.2 s at 96 slices, and 4.8 s of a run of 98.3 s at 504. [](#perf-the-bank) divides both times by part, and since the change it records there the bank takes 1.2 s of the first run and 1.3 s of the second. The two input files state a window that is shorter than the slippage of the line. A run whose window holds the slippage, as a derived window does, banks no plane and writes no pulse file.
 
 (perf-the-bank)=
 ## The escaped-field bank
 
-A run that keeps the escaped field spends time on its [bank](glossary.md#gl-bank) in two places. Inside the slippage phase of the walk `fel_drain_bank` takes the moments of each plane that leaves the window and writes the plane to the pulse file. After the walk `fel_finish_pulse` reads each banked plane from the pulse file, drifts it to the exit and writes it at its place in the order of the mesh. The entries `bank` and `final_pulse` of `timing/` of the stats file hold the two times, and the parts of each are entries of their own. The table gives them for the two input files of [](#perf-the-phase-profile), in each of which 1184 planes of 256 by 256 points leave the window. Each number is the smallest of three rounds, and the largest follows it in parentheses.
+A run that keeps the escaped field spends time on its [bank](glossary.md#gl-bank) in two places. Inside the slippage phase of the walk the planes that leave the window are drained: their moments are taken and they are written to the pulse file. After the walk `fel_finish_pulse` reads each banked plane from the pulse file, drifts it to the exit and writes it at its place in the order of the mesh. The entries `bank` and `final_pulse` of `timing/` of the stats file hold the two times, and the parts of each are entries of their own.
+
+Until 2026-12-10 the drain and the finish each passed over the planes one after another in one thread. Since then the planes are taken in blocks of as many planes as the run has threads. `fel_drain_bank` copies each plane that leaves into a block, and when the block is full `fel_flush_bank` takes the moments of its planes, one plane in each thread, and writes the block. `fel_finish_pulse` reads one block from each end of the banked planes. Each thread drifts one plane of the first block and the plane of the second block with which it is exchanged, and the two blocks are written. The bank holds one plane for each thread during the walk and three for each thread while the pulse file is finished, whatever the length of the pulse.
+
+The table gives the times of both programs for the two input files of [](#perf-the-phase-profile), in each of which 1184 planes of 256 by 256 points leave the window. The two programs were run in turn, three rounds of each. Each number is the smallest of the three rounds, and the largest follows it in parentheses.
 
 *Measured 2026-12-10: Apple M3 Max, 12 performance cores, production build, gfortran 15.3 and clang 21.1 from conda-forge, fftw 3.3.11 under `run.fft_plan = "wisdom"`, hdf5 2.2.0, 12 threads.*
 
-| entry of `timing/` | 96 slices | 504 slices |
-|---|---|---|
-| `bank`, the drain of the planes inside the slippage phase | 2.060 s (2.138 s) | 2.187 s (2.443 s) |
-| `bank_moments`, the moments of the planes | 1.738 s (1.828 s) | 1.839 s (2.091 s) |
-| `bank_write`, the planes written as they leave | 0.309 s (0.330 s) | 0.336 s (0.352 s) |
-| `final_pulse`, the finish of the pulse file after the walk | 2.381 s (2.441 s) | 2.502 s (2.618 s) |
-| `final_pulse_read`, the banked planes read | 0.127 s (0.130 s) | 0.132 s (0.134 s) |
-| `final_pulse_drift`, the banked planes drifted to the exit | 1.990 s (2.056 s) | 2.018 s (2.134 s) |
-| `final_pulse_write`, the banked planes and the window written | 0.120 s (0.122 s) | 0.159 s (0.163 s) |
-| `final_pulse_group`, the rows of the banked planes written and the file closed | 0.138 s (0.140 s) | 0.187 s (0.194 s) |
-| `bank` and `final_pulse` together | 4.442 s (4.579 s) | 4.689 s (5.062 s) |
-| `slippage`, the phase of the walk | 2.175 s (2.251 s) | 2.304 s (2.578 s) |
-| `walk` | 20.011 s (20.338 s) | 92.138 s (102.773 s) |
-| `run` | 22.606 s (22.989 s) | 95.455 s (106.202 s) |
+| entry of `timing/` | 96 slices, before | 96 slices, after | 504 slices, before | 504 slices, after |
+|---|---|---|---|---|
+| `bank`, the drain of the planes inside the slippage phase | 2.060 s (2.138 s) | 0.533 s (0.576 s) | 2.187 s (2.443 s) | 0.550 s (0.566 s) |
+| `bank_moments`, the moments of the planes | 1.738 s (1.828 s) | 0.246 s (0.266 s) | 1.839 s (2.091 s) | 0.252 s (0.255 s) |
+| `bank_write`, the planes written as they leave | 0.309 s (0.330 s) | 0.260 s (0.285 s) | 0.336 s (0.352 s) | 0.272 s (0.287 s) |
+| `final_pulse`, the finish of the pulse file after the walk | 2.381 s (2.441 s) | 0.642 s (0.685 s) | 2.502 s (2.618 s) | 0.752 s (0.914 s) |
+| `final_pulse_read`, the banked planes read | 0.127 s (0.130 s) | 0.127 s (0.138 s) | 0.132 s (0.134 s) | 0.134 s (0.170 s) |
+| `final_pulse_drift`, the banked planes drifted to the exit | 1.990 s (2.056 s) | 0.214 s (0.222 s) | 2.018 s (2.134 s) | 0.214 s (0.239 s) |
+| `final_pulse_write`, the banked planes and the window written | 0.120 s (0.122 s) | 0.159 s (0.184 s) | 0.159 s (0.163 s) | 0.203 s (0.234 s) |
+| `final_pulse_group`, the rows of the banked planes written and the file closed | 0.138 s (0.140 s) | 0.138 s (0.139 s) | 0.187 s (0.194 s) | 0.196 s (0.266 s) |
+| `bank` and `final_pulse` together | 4.442 s (4.579 s) | 1.182 s (1.261 s) | 4.689 s (5.062 s) | 1.316 s (1.464 s) |
+| `slippage`, the phase of the walk | 2.175 s (2.251 s) | 0.646 s (0.702 s) | 2.304 s (2.578 s) | 0.670 s (0.686 s) |
+| `walk` | 20.011 s (20.338 s) | 18.621 s (20.059 s) | 92.138 s (102.773 s) | 91.888 s (94.244 s) |
+| `run` | 22.606 s (22.989 s) | 19.471 s (20.950 s) | 95.455 s (106.202 s) | 93.527 s (95.809 s) |
 
-The drain and the finish each pass over the planes one after another in one thread. The moments of a plane with its angles take three transforms of the plane (`wavefront_params_of_plane`), and they are 1.74 s of the 2.06 s of the drain at 96 slices, which is 1.5 ms for each plane. The drift of a plane evaluates the propagator at every point of the grid and transforms the plane twice (`wavefront_drift`), and it is 1.99 s of the 2.38 s of the finish, 1.7 ms for each plane. The planes amount to 1.24 GB. They are written once as they leave, read once at the finish and written once more there, and these three passes and the close of the file take 0.69 s together. The run less its walk and its seven entries outside the walk is 0.001 s at 96 slices and at 504.
+The bank takes 1.18 s at 96 slices where it took 4.44 s, and 1.32 s at 504 slices where it took 4.69 s. The moments of a plane with its angles take three transforms of the plane (`wavefront_params_of_plane`), which was 1.5 ms for each plane in one thread, and the 1184 planes now take 0.25 s where they took 1.74 s. The drift of a plane evaluates the propagator at every point of the grid and transforms the plane twice (`wavefront_drift`), which was 1.7 ms for each plane, and the drifts now take 0.21 s where they took 1.99 s. On twelve threads the moments are thus taken in a seventh of the time and the drifts in a ninth.
+
+The reads and the writes of the file are not shorter. The planes amount to 1.24 GB. They are written once as their blocks fill, read once after the walk and written once more there, as they were before, and these three passes and the close of the file take 0.68 s of the 1.18 s at 96 slices, where they took 0.69 s. A plane could be written once at its place only if the number of planes that leave and the position of the exit were known when the first plane leaves. The walk accumulates both step by step, and the distance of the drift of a plane enters its propagator, so that a predicted position that differed from the accumulated one in its last bit would change the pulse. The writes after the walk take 0.16 s where they took 0.12 s, in blocks of twelve planes where they were written one plane at a time. The remainder of `bank` beside its two parts, 0.025 s, is the copy of each plane into its block. The run less its walk and its seven entries outside the walk is 0.001 s at 96 slices and 0.002 s at 504.
+
+The pulse file, the escaped file that `run.write_escaped` adds, the final field, the final beam and the stats file outside `meta/` and `timing/` are the same to the bit in the two programs, in every dataset and every attribute, at 1 thread and at 12. That holds for the two input files of the table, for a field of two polarizations in the unaveraged mode, for a fundamental with its third harmonic, under the [spectral propagator](glossary.md#gl-propagator), for a run that `run.track_end` ends at the second undulator of the line, and for a bunch in the tail half of the window, of whose 187 planes the first 24 to leave are empty. The environment variable `LUCIFER_BANK_BLOCK` sets another number of planes of a block for a measurement, and the [validation suite](glossary.md#gl-validation-suite) holds the files to be the same with blocks of 1, 5 and 1000 planes ([](validation.md#val-bank-blocks)).
 
 (perf-the-transform-length)=
 ## The transform length
@@ -200,7 +208,7 @@ The walk at each grid follows. The input file is the phases input file above, 96
 | 256 | 2^8 | recorded | 65536 | 20.291 s | 3.10e-4 | 32.308 s |
 | 257 | prime | estimated | 66049 | 57.328 s | 8.68e-4 | 53.614 s |
 
-The 256-point grid now runs in 62 percent of the walk of the 255-point one, where the two were within 0.3 percent of each other under the estimated plan. The three grids on the estimated plan read 1 to 7 percent longer than on 2026-10-24: the bank's writes in the slippage phase add about 2 s a run ([](#perf-the-phase-profile)), and the solve's passes take less than they did. A prime is the slowest on either plan, since the transform falls back to its general algorithm.
+The 256-point grid now runs in 62 percent of the walk of the 255-point one, where the two were within 0.3 percent of each other under the estimated plan. The three grids on the estimated plan read 1 to 7 percent longer than on 2026-10-24: the drain of the bank in the slippage phase added about 2 s a run on that day ([](#perf-the-bank)), and the solve's passes take less than they did. A prime is the slowest on either plan, since the transform falls back to its general algorithm.
 
 The record serves the FFTW it was measured with. On another platform, and for a grid that is not a power of two, `lucifer --fft-wisdom` measures the plan once into a file of the machine, and a run plans from that file as it plans from the record ([](input-reference.md#param-global-fft-wisdom-file)). The 127-point plan it measured here took 1.6 s to find.
 
@@ -261,11 +269,11 @@ The configuration is 96 slices of 2048 particles per slice through the full line
 | 8 | 26.9 s | 6.54 | 82% | 3.2% |
 | 12 | 20.4 s | 8.62 | 72% | 3.6% |
 
-The one-thread walk is 47 percent of the 372.3 s of 2026-10-24, and the twelve-thread speedup is 8.62x against 11.22x. The parallel part of the walk shrank with the transform while the serial part grew: the slippage phase, serial, holds the bank's writes, 2.1 s of this run at every thread count, which is 1.2 percent of the one-thread walk and 10.2 percent of the twelve-thread one. The implied serial fraction is 3.2 to 5.7 percent over the sweep, and the estimate takes 3.55 percent, fitted over the whole sweep.
+The one-thread walk is 47 percent of the 372.3 s of 2026-10-24, and the twelve-thread speedup is 8.62x against 11.22x. The parallel part of the walk shrank with the transform while the serial part grew: the slippage phase, serial on that day, held the drain of the bank, 2.1 s of this run at every thread count, which is 1.2 percent of the one-thread walk and 10.2 percent of the twelve-thread one. Since 2026-12-10 the moments of the banked planes, which were 1.7 s of the 2.1 s, are taken on all threads ([](#perf-the-bank)), and this table was not measured again. The implied serial fraction is 3.2 to 5.7 percent over the sweep, and the estimate takes 3.55 percent, fitted over the whole sweep.
 
 [](validation.md#val-parallelism-openmp-over-slices) records 3.97x at 8 threads on 32 slices in a debug build and says that is the floor of the scaling rather than its ceiling. At 96 slices in a production build the same 8 threads give 6.54x, so the claim holds.
 
-The slippage phase with the bank's writes is the largest serial phase, and the other serial phases this page names account for 0.7% of the walk. Two parallel regions are spawned per integration step (1068 steps, so about 4300 region entries).
+The slippage phase with the drain of the bank was the largest serial phase of this record, and the other serial phases this page names account for 0.7% of the walk. Two parallel regions are spawned per integration step (1068 steps, so about 4300 region entries).
 
 A steady-state run gets nothing from threads. The parallelism is over slices, and a steady-state [window](glossary.md#gl-window) has one: the unaveraged example measured 21.94 s at 1 thread and 21.76 s at 12 on 2026-09-01, before the hoist and the interchange took the mode's step to 60 percent of itself.
 
@@ -1166,7 +1174,7 @@ On 2026-11-14 `wavefront_fft2` copied each plane into FFTW's buffer and back at 
 
 The `memmove` and `madvise` samples that remain are FFTW's. The recorded plan of a 256-point transform is a buffered one: it copies rows into a buffer of its own, which it allocates and frees inside each transform. Part of what the row of 2026-11-14 assigned to the source array's allocation was this.
 
-The thread wait is 16.4 percent: the slippage phase writes the bank's planes serially, 10.2 percent of this walk ([](#perf-the-phase-profile)), and eleven threads wait while one writes.
+The thread wait is 16.4 percent: on the day of this sample the slippage phase took the moments of the bank's planes and wrote them in one thread, 10.2 percent of this walk ([](#perf-the-bank)), and eleven threads waited meanwhile.
 
 An estimate of the field solve near 10% of a run holds only at many more particles per slice, where the table above shows the balance reversing. At these parameters it is 55.5% by the phase timer and 41.5% in the transform alone by samples.
 

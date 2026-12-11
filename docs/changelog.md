@@ -10,6 +10,35 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-10 Changed: a run that keeps the escaped field takes the moments of the planes that leave
+  the window, and their drift to the exit, on all of its threads. The planes were treated one after
+  another in one thread: `fel_drain_bank` took the moments of each plane as it left and wrote it to
+  the pulse file, and `fel_finish_pulse` read each plane back, drifted it and wrote it at its place.
+  The planes are now held in a block of as many planes as the run has threads. `fel_flush_bank`
+  takes the moments of a full block, one plane in each thread, and writes it, and `fel_finish_pulse`
+  reads, drifts and exchanges a block from each end of the banked planes at a time. The bank holds
+  one plane for each thread during the walk and three while the pulse file is finished. On 12
+  threads of an Apple M3 Max, with 1184 planes of 256 by 256 points leaving the window, the bank
+  takes 1.18 s where it took 4.44 s in a run of 96 slices, and 1.32 s where it took 4.69 s in a run
+  of 504, each the best of three rounds ([](performance.md#perf-the-bank)). The moments take 0.25 s
+  where they took 1.74 s and the drifts 0.21 s where they took 1.99 s. The reads and writes of the
+  1.24 GB of planes take 0.68 s as before. No result changes: the pulse file, the escaped file, the
+  final field, the final beam and the stats file outside `meta/` and `timing/` are the same to the
+  bit at 1 thread and at 12, for those two runs, for two polarizations, for a harmonic, under the
+  spectral propagator, with `run.track_end` inside the line and with empty planes leaving first.
+  `timing/` of the stats file gains ten entries. `setup`, `stats_file` and `final_pulse` are the
+  time before the walk outside `init_beam` and `init_field`, the time to write the stats file and
+  the time to finish the pulse file, so that the run less its walk and its seven entries outside the
+  walk is 0.002 s. `bank`, `bank_moments` and `bank_write` divide the slippage phase, and
+  `final_pulse_read`, `final_pulse_drift`, `final_pulse_write` and `final_pulse_group` the finish.
+  The `timing` part of the printout states the time of the pulse file beside that of the run, and
+  `--verbose` prints every entry. The entry of this day below and the performance page had called
+  the bank's 2.06 s of the slippage phase its writes. The timers show the moments to have been
+  1.74 s of it and the writes 0.31 s, and the page is corrected. The environment variable
+  `LUCIFER_BANK_BLOCK` sets another number of planes of a block for a measurement, and the
+  validation suite holds the files to be the same with blocks of 1, 5 and 1000 planes, holds each
+  banked plane of the pulse to the escaped plane drifted to the exit by a transform of its own, and
+  holds a window whose first planes to leave are empty ([](validation.md#val-bank-blocks)).
 - 2026-12-10 Changed: the comparison with Genesis4 on one FLASH1 cell and the phase profile of the
   performance page ([](performance.md#perf-flash1-cell), [](performance.md#perf-the-phase-profile))
   are measured again on the program as it stands, with the columns of 2026-11-15 beside the new

@@ -525,8 +525,10 @@ type fel_run_struct
   ! Escaped-field bank state, one slot per field: the count banked, each banked slice's
   ! transmission position and wavefront params (25 per slice, the y component's apart),
   ! in transmission order, and the open pulse file and, with write_escaped, the open
-  ! escaped file. The files are made when the first plane with light leaves, so until
-  ! then n_banked counts planes that are all zero.
+  ! escaped file. n_banked counts the planes that are in the files, and until a plane
+  ! with light leaves, the planes that are all zero. The planes of the field's held block
+  ! (fel_bank_struct) follow them: bank_z holds their positions from the drain on, and
+  ! bank_pms their params once the block is flushed (fel_flush_bank).
   integer, allocatable :: n_banked(:)
   real(rp), allocatable :: bank_z(:,:), bank_pms(:,:,:), bank_pms_y(:,:,:)
   integer(hid_t), allocatable :: pul_id(:), esc_id(:)

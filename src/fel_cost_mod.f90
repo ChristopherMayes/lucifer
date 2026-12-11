@@ -76,9 +76,11 @@ real(rp), parameter :: fel_cost_tau$ = 6.72e-10_rp  ! s per point per log2(n_t) 
 
 ! The thread scan's serial fraction, and the share of the walk the push and the solve
 ! own. The share is 73.1, 74.7 and 78.3 percent over a factor of 16 in particles per
-! slice at 96 slices and 81.7 percent at 504 slices. The rest holds the bank's writes,
-! about 2 s on each of those runs whatever its slice count, and the stats, which grow
-! with the slices. The fit takes one constant over the set.
+! slice at 96 slices and 81.7 percent at 504 slices. The rest holds the drain of the
+! escaped-field bank, which was about 2 s on each of those runs whatever its slice
+! count when the constants were fit and is about 0.6 s on twelve threads since
+! fel_flush_bank takes the moments of the planes on all threads, and the stats, which
+! grow with the slices. The fit takes one constant over the set.
 
 real(rp), parameter :: fel_cost_serial$ = 0.0355_rp
 real(rp), parameter :: fel_cost_walk_share$ = 0.812_rp

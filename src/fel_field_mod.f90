@@ -120,14 +120,21 @@ end type
 ! The caller passes it for the light itself (keep_escaped_field), and not only its
 ! energy. It is reset and refilled each call.
 !
-! The caller drains it at once to file, so it holds one grid plane per rotation of the
-! call: about 1 inside an undulator and about 10 over an interlude.
+! The caller drains it at once (fel_drain_bank), so plane holds one grid plane per
+! rotation of the call: about 1 inside an undulator and about 10 over an interlude.
+! The drain copies the planes into held, a block of as many planes as the run has
+! threads, and the block goes to file when it is full (fel_flush_bank). So the bank
+! holds a plane a thread whatever the length of the pulse.
 !-
 
 type fel_bank_struct
-  complex(wf_rp), allocatable :: plane(:,:,:)  ! Transmitted planes, in transmission order.
+  complex(wf_rp), allocatable :: plane(:,:,:)    ! Transmitted planes, in transmission order.
   complex(wf_rp), allocatable :: plane_y(:,:,:)  ! Ey planes, allocated when Ey is live.
-  integer :: n = 0                             ! How many this call transmitted.
+  integer :: n = 0                               ! How many this call transmitted.
+  complex(wf_rp), allocatable :: held(:,:,:)     ! The block of drained planes not yet in the file.
+  complex(wf_rp), allocatable :: held_y(:,:,:)   ! Its Ey planes, allocated when Ey is live.
+  integer :: n_held = 0                          ! How many the block holds.
+  logical :: lit = .false.                       ! A plane with light has left the window.
 end type
 
 ! The largest plane of a field record whose reductions for the stats record are taken by

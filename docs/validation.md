@@ -713,6 +713,17 @@ This table was measured on a 255-point grid, before the input files moved to pow
 
 Lucifer is 1.2x faster serial and 1.85x faster at 12 workers. The parallel gap is the cost of communication. Genesis4's 12-rank run spent 68 s of system time on the per-step MPI slippage ring exchange and diagnostics gather, where this code's slippage is an index rotation in shared memory and costs nothing to communicate.
 
+(val-bank-blocks)=
+## The escaped-field bank in blocks
+
+The planes that leave the [window](glossary.md#gl-window) are held in a block of as many planes as the run has threads. When the block is full, each thread takes the moments of one of its planes and the block is written, and after the walk the banked planes are read, drifted to the exit and exchanged into the order of the mesh, a block from each end of them at a time ([](performance.md#perf-the-bank)). Each plane is treated as it would be alone, and the transform follows one plan in every thread ([](#val-fft-plan)), so that no file may depend on the number of planes of a block. The environment variable `LUCIFER_BANK_BLOCK` sets that number for a measurement.
+
+`check_diagnostics.py` holds this on one Aramis segment in the unaveraged mode with `run.write_escaped`, at 8 threads. 267 planes leave the window, an odd number, so that one plane remains in the middle of the exchange. With blocks of 1 plane, of 5 planes, which leaves a part of a block at each end of the count, and of 1000 planes, which holds every plane until the walk has ended, every dataset of the stats file, of the escaped file and of the pulse must be the same as with the block of the run.
+
+A second check holds each banked plane of the pulse to the corresponding plane of the escaped file, which is the plane as it left the window. That plane is carried from its transmission position to the exit by a propagator that the check writes out, with the transform of numpy, and must agree with the plane of the pulse to $10^{-12}$ of its peak. The place of each plane in the mesh, its transmission position and its drift are thereby held plane by plane. The energy of the planes in their order is held separately.
+
+In a third run the bunch fills the tail half of the window and no seed is present, so that the planes that leave first are empty. Those planes must be zero in both files and the last planes of the mesh, their moments must be those of an empty plane, and the files must again be the same with blocks of 1 and of 1000 planes. The levels are in [](#val-levels-diagnostics).
+
 (val-fft-plan)=
 ## The plan of the transverse transform
 

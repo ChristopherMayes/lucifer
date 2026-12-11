@@ -297,10 +297,10 @@ def headroom_checks(tag, stats_file, n_wavelength, chicane):
     check(f"window: {tag}'s chicanes contribute {chicane} rotations (count)", abs(s["slippage_chicane"] - chicane), 0.5)
 
 
-def run(exe, wd, name, text, threads="8"):
+def run(exe, wd, name, text, threads="8", env=None):
     (wd / (name + ".toml")).write_text(to_groups(text))
     r = subprocess.run([str(exe), name + ".toml"], cwd=wd, capture_output=True, text=True,
-                       env={"OMP_NUM_THREADS": threads, "PATH": "/usr/bin:/bin"})
+                       env={"OMP_NUM_THREADS": threads, "PATH": "/usr/bin:/bin", **(env or {})})
     if r.returncode != 0:
         print(f"FAIL: {name} exited {r.returncode}:\n{r.stdout[-3000:]}\n{r.stderr[-1000:]}")
         sys.exit(1)
@@ -1298,6 +1298,85 @@ def main():
                for s in (".stats.h5", "-escaped.wf.h5", "-pulse.wf.h5"))
     check("thread invariance: stats/escaped/pulse data identical 1 vs 8 (0 = yes)",
           0.0 if same else 1.0, 0.5)
+
+    # 5b. The bank in blocks. The planes that leave are held in a block of as many planes
+    # as the run has threads. When the block is full, the moments of its planes are taken, a
+    # plane to a thread, and the block is written. At the end the planes are read, drifted
+    # to the exit and exchanged, a block from each end of the banked planes at a time
+    # (fel_flush_bank, fel_finish_pulse). LUCIFER_BANK_BLOCK sets another number of planes.
+    # dg banks an odd number of planes at 8 threads, so that one plane is left in the middle.
+    # With blocks of 1 plane, of 5, which leaves a part of a block at each end of the count,
+    # and of 1000, which holds every plane to the end, the stats file, the escaped file and
+    # the pulse must be those of dg, dataset for dataset.
+    worst_block = 0.0
+    for nb in ("1", "5", "1000"):
+        run(exe, wd, f"dgb{nb}", NML.format(lat="dg_wrap.bmad", root=f"dgb{nb}", extra=""),
+            env={"LUCIFER_BANK_BLOCK": nb})
+        if not all(h5_identical(wd / f"dg{s}", wd / f"dgb{nb}{s}")
+                   for s in (".stats.h5", "-escaped.wf.h5", "-pulse.wf.h5")):
+            worst_block = 1.0
+    with h5py.File(wd / "dg-pulse.wf.h5") as h5:
+        n_dg = len(h5["lucifer/pulse/zTransmit"])
+    check("bank blocks: stats/escaped/pulse data identical with blocks of 1, 5 and 1000 planes (0 = yes)",
+          worst_block, 0.5, note=f"[{n_dg} banked planes, the block of the run 8]")
+    check("bank blocks: dg banks an odd number of planes, so a plane is left in the middle (0 = yes)",
+          0.0 if n_dg % 2 == 1 else 1.0, 0.5)
+
+    # Each banked plane of the pulse is the escaped file's plane, as it was when it left,
+    # carried through free space from where it left to the exit. The transform here is
+    # numpy's and the propagator is written out, so that the place of each plane in the
+    # mesh, its transmission position and its drift are held together, plane by plane.
+    esc = fieldio.read_field(wd / "dg-escaped.wf.h5")
+    pul = fieldio.read_field(wd / "dg-pulse.wf.h5")
+    with h5py.File(wd / "dg-pulse.wf.h5") as h5:
+        zt_p = h5["lucifer/pulse/zTransmit"][...]
+    n_b = esc["u"].shape[0]
+    n_w = pul["u"].shape[0] - n_b
+    kx = 2 * np.pi * np.fft.fftfreq(esc["u"].shape[2], esc["dx"])
+    ky = 2 * np.pi * np.fft.fftfreq(esc["u"].shape[1], esc["dy"])
+    k2 = ky[:, None] ** 2 + kx[None, :] ** 2
+    worst_drift, far = 0.0, 0.0
+    for i in range(n_b):
+        phase = -(pul["s_position"] - zt_p[i]) * esc["wavelength"] * k2 / (4 * np.pi)
+        want = np.fft.ifft2(np.fft.fft2(esc["u"][i]) * np.exp(1j * phase))
+        scale = np.max(np.abs(want))
+        if scale > 0:
+            worst_drift = max(worst_drift, float(np.max(np.abs(pul["u"][n_w + i] - want)) / scale))
+            far = max(far, float(np.max(np.abs(esc["u"][i] - want)) / scale))
+    check("pulse file: each banked plane vs the escaped plane drifted to the exit by numpy, max rel",
+          worst_drift, 1e-12, note=f"[{n_b} planes]")
+    check("pulse file: the drift to the exit changes a plane, so the check above is not empty (0 = yes)",
+          0.0 if far > 0.1 else 1.0, 0.5, note=f"[by up to {far:.2f} of the plane's peak]")
+
+    # A window whose head is empty. The bunch fills the tail half of the window and no
+    # seed fills the rest, so the planes that leave first are all zero. They are counted as
+    # they leave and are written when the first plane with light has left. Their rows of
+    # params are NaN in the angles, their planes are zero in both files, they are the last
+    # planes of the mesh, which runs from the tail, and the files do not depend on the block.
+    dark = NML.format(lat="dg_wrap.bmad", root="{root}", extra="").replace(
+        "beam.z_max = 4e-10", "beam.z_max = 0").replace("seed_power = 1e4", "seed_power = 0")
+    run(exe, wd, "dgd", dark.format(root="dgd"))
+    with h5py.File(wd / "dgd-pulse.wf.h5") as hp, h5py.File(wd / "dgd-escaped.wf.h5") as he:
+        rows = hp["lucifer/pulse/wavefrontParams"][...]
+        empty = np.isnan(rows[:, 1])
+        n_empty = int(empty.sum())
+        last = bool(n_empty) and bool(np.all(empty[-n_empty:])) and bool(np.all(rows[-n_empty:, 21] == 0))
+        m_p, m_e = hp[fieldio.MESH_PATH]["x"], he[fieldio.MESH_PATH]["x"]
+        zero_p = float(np.max(np.abs(np.asarray(m_p[m_p.shape[0] - n_empty:], dtype=complex)))) if n_empty else 1.0
+        zero_e = float(np.max(np.abs(np.asarray(m_e[m_e.shape[0] - n_empty:], dtype=complex)))) if n_empty else 1.0
+        lit_e = float(np.max(np.abs(np.asarray(m_e[:m_e.shape[0] - n_empty], dtype=complex))))
+    check("empty head: the planes that left first are empty, the last rows of the mesh (0 = yes)",
+          0.0 if last else 1.0, 0.5, note=f"[{n_empty} of {len(rows)} planes empty]")
+    check("empty head: those planes of the pulse and of the escaped file are zero, max abs [V/m]",
+          max(zero_p, zero_e), 0.0, note=f"[the planes after them reach {lit_e:.3e} V/m]")
+    worst_dark = 0.0
+    for nb in ("1", "1000"):
+        run(exe, wd, f"dgd{nb}", dark.format(root=f"dgd{nb}"), env={"LUCIFER_BANK_BLOCK": nb})
+        if not all(h5_identical(wd / f"dgd{s}", wd / f"dgd{nb}{s}")
+                   for s in (".stats.h5", "-escaped.wf.h5", "-pulse.wf.h5")):
+            worst_dark = 1.0
+    check("empty head: stats/escaped/pulse data identical with blocks of 1 and 1000 planes (0 = yes)",
+          worst_dark, 0.5)
 
     # 5a. Zero-length wake elements of both polarities. This lattice gives the
     # repeated-s check of 0a3 a real repeat. On a lattice without one that check sees
