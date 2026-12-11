@@ -35,6 +35,13 @@
 ! file receives the seconds of each thread for every step, which is the record from
 ! which a thread that is late at every step is told from threads that are late in turn.
 !
+! The spans are wall clocks beside the phases (fel_span_tic, fel_span_toc). Three of them
+! hold the run outside the walk: the setup before it, and the stats file and the pulse
+! file after it. With the four clocks of the program, of the beam and the field before
+! the walk and after it, they account for the run less its walk. The others divide the
+! escape bank: its drain inside the slippage phase, and its part of the finish of the
+! pulse file. A span is opened and closed outside every parallel region, as a phase is.
+!
 ! The timers are always on. Each region costs two system_clock calls against
 ! milliseconds of work, which is below the run-to-run spread in docs/performance.md.
 !
@@ -103,12 +110,36 @@ character(20), parameter :: fel_phase_name(0:fel_t_n$) = [character(20) :: &
       'seam interlude', 'field drift', 'genesis interlude', &
       'stats and diag', 'element end', 'dumps', 'device step']
 
+! The spans, wall clocks that are not phases of the walk. The first three are the run
+! outside the walk and outside the clocks of the program (init_beam, init_field,
+! final_beam, final_field). The others are parts of the slippage phase and of the
+! finish of the pulse file, and are counted in those.
+
+integer, parameter :: fel_ts_setup$ = 1          ! Before the walk, outside init_beam and init_field.
+integer, parameter :: fel_ts_stats_file$ = 2     ! After the walk: the stats file written.
+integer, parameter :: fel_ts_final_pulse$ = 3    ! After the walk: the pulse and escaped files finished.
+integer, parameter :: fel_ts_bank$ = 4           ! Slippage: the drain of the escape bank, whole.
+integer, parameter :: fel_ts_bank_moments$ = 5   ! Of the drain: the moments of the planes.
+integer, parameter :: fel_ts_bank_write$ = 6     ! Of the drain: the planes written.
+integer, parameter :: fel_ts_pulse_read$ = 7     ! Of the finish: the banked planes read.
+integer, parameter :: fel_ts_pulse_drift$ = 8    ! Of the finish: the banked planes drifted to the exit.
+integer, parameter :: fel_ts_pulse_write$ = 9    ! Of the finish: the planes written.
+integer, parameter :: fel_ts_pulse_group$ = 10   ! Of the finish: the group of the rows and the close.
+
+integer, parameter :: fel_ts_n$ = 10
+
+character(20), parameter :: fel_span_name(fel_ts_n$) = [character(20) :: &
+      'setup', 'stats_file', 'final_pulse', 'bank', 'bank_moments', 'bank_write', &
+      'final_pulse_read', 'final_pulse_drift', 'final_pulse_write', 'final_pulse_group']
+
 integer(8), private :: t_open(0:fel_t_n$) = 0
 integer(8), private :: t_acc(0:fel_t_n$) = 0
 integer(8), private :: n_region(0:fel_t_n$) = 0
 integer(8), private :: t_run0 = 0
 real(rp), private :: t_thread(0:fel_t_n$) = 0
 real(rp), private :: t_part(fel_tp_n$) = 0
+integer(8), private :: t_span_open(fel_ts_n$) = 0
+integer(8), private :: t_span(fel_ts_n$) = 0
 real(rp), private :: t_wait = 0                ! Field solve: slowest thread less the mean, over the steps.
 integer(8), private :: n_thread_step = 0       ! Steps handed to fel_timer_step_threads.
 integer, private :: thread_file = 0            ! File of LUCIFER_THREAD_TIMES. 0: not looked for, 1: open, -1: none.
@@ -135,6 +166,8 @@ t_acc = 0
 n_region = 0
 t_thread = 0
 t_part = 0
+t_span_open = 0
+t_span = 0
 t_wait = 0
 n_thread_step = 0
 if (thread_file == 1) close (thread_unit)
@@ -527,6 +560,81 @@ end function fel_timer_part_seconds
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
 !+
+! Subroutine fel_span_tic (ispan)
+!
+! Routine to open a span.
+!
+! Note: Call this outside every parallel region, as fel_tic is called.
+!
+! Input:
+!   ispan  -- integer: One of the fel_ts_...$ span indices.
+!-
+
+subroutine fel_span_tic (ispan)
+
+integer ispan
+
+!
+
+call system_clock (t_span_open(ispan))
+
+end subroutine fel_span_tic
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine fel_span_toc (ispan)
+!
+! Routine to close a span. The elapsed clock is added to the total of the span.
+!
+! Input:
+!   ispan  -- integer: The span that fel_span_tic opened.
+!-
+
+subroutine fel_span_toc (ispan)
+
+integer ispan
+integer(8) now
+
+!
+
+call system_clock (now)
+t_span(ispan) = t_span(ispan) + (now - t_span_open(ispan))
+
+end subroutine fel_span_toc
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Function fel_span_seconds (ispan) result (secs)
+!
+! Routine to give the accumulated seconds of one span.
+!
+! Input:
+!   ispan  -- integer: One of the fel_ts_...$ span indices.
+!
+! Output:
+!   secs   -- real(rp): The seconds accumulated in the span, 0 before the clock was started.
+!-
+
+function fel_span_seconds (ispan) result (secs)
+
+real(rp) secs
+integer ispan
+
+!
+
+secs = 0
+if (t_rate > 0) secs = real(t_span(ispan), rp) / t_rate
+
+end function fel_span_seconds
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
 ! Function fel_timer_seconds (iphase) result (secs)
 !
 ! Routine to give one phase's accumulated seconds. fel_t_walk$ gives the walk.
@@ -608,8 +716,8 @@ end function fel_timer_run_seconds
 !
 ! Routine to print the phase table.
 ! Each phase this run entered gets its region count, its seconds and its share of the
-! walk. The unaccounted remainder, the walk and the run follow. Phases the run never
-! entered are left out.
+! walk. The unaccounted remainder, the walk and the run follow, and after them the spans
+! that took time. Phases the run never entered are left out.
 !
 ! The phases partition the walk, so the unaccounted row is the walk's own overhead: the
 ! element loop, the comb tests, the wake and space-charge setup per element, and the
@@ -688,6 +796,16 @@ call out_io (s_blank$, r_name, trim(line))
 label = 'run'
 write (line, '(a, a20, a13, f13.3)') '             ', label, '', run
 call out_io (s_blank$, r_name, trim(line))
+
+! The spans that took time, under the names of their entries in the stats file. The
+! first three are of the run outside the walk, and the others are parts of the slippage
+! phase and of final_pulse.
+
+do ip = 1, fel_ts_n$
+  if (t_span(ip) == 0) cycle
+  write (line, '(a, a20, a13, f13.3)') '             ', fel_span_name(ip), '', fel_span_seconds(ip)
+  call out_io (s_blank$, r_name, trim(line))
+enddo
 
 !------------------------------------------------------------------------------
 contains

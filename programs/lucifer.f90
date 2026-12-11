@@ -93,6 +93,7 @@ character(*), parameter :: r_name = 'lucifer'
 ! whole process, and the work outside the walk is the difference.
 
 call fel_timer_reset()
+call fel_span_tic (fel_ts_setup$)
 
 n_arg = command_argument_count()
 param_file = ''
@@ -319,6 +320,7 @@ call wavefront_fft2_set_first_thread (fel_fft_first_thread())
 call fel_setup_lattice (run, err)
 if (err) stop 1
 
+call fel_span_toc (fel_ts_setup$)
 call system_clock (t_0, t_rate)
 call fel_init_beam (run, err)
 if (err) stop 1
@@ -332,6 +334,7 @@ if (err) stop 1
 call system_clock (t_1)
 call fel_record_real ('timing', 'init_field', 's', 'The time to read or build the field, before the walk.', &
       real(t_1 - t_0, rp) / t_rate)
+call fel_span_tic (fel_ts_setup$)
 
 call fel_setup_schedule (run, err)
 if (err) stop 1
@@ -392,6 +395,7 @@ if (run%global%load_only) then
   stop 0
 endif
 
+call fel_span_toc (fel_ts_setup$)
 call track_fel_line (run, err)
 if (err) stop 1
 

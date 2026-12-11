@@ -1703,6 +1703,18 @@ character(16) backend
 character(420) root, dname
 character(20), parameter :: phase_name(8) = [character(20) :: 'particle push', 'field solve', &
       'unaveraged step', 'device step', 'slippage', 'interludes', 'stats and diag', 'dumps']
+character(200), parameter :: span_descrip(fel_ts_n$) = [character(200) :: &
+      'The time before the walk outside init_beam and init_field: the input and the lattice read, the run ' // &
+      'set up, the header printed and the initial dumps written.', &
+      'The time to write the stats file, after the walk.', &
+      'The time to finish the pulse file, and the escaped file with it, after the walk.', &
+      'Time of the slippage phase in the escape bank, for the planes that left the window.', &
+      'Time of the escape bank in the moments of the planes that left the window.', &
+      'Time of the escape bank in writing the planes that left the window, during the walk.', &
+      'Time of final_pulse in reading banked planes from the pulse file and from the escaped file.', &
+      'Time of final_pulse in the drift of the banked planes to the exit.', &
+      'Time of final_pulse in writing planes of the pulse file and of the escaped file.', &
+      'Time of final_pulse in writing the rows of the banked planes and in closing the files.']
 integer, parameter :: n_thin_max$ = 8
 
 !
@@ -1852,6 +1864,9 @@ call fel_record_real ('timing', 'interlude_track', 's', 'Time of the seam interl
       'over the threads.', run%t_interlude(2))
 call fel_record_real ('timing', 'interlude_to_slice', 's', 'Time of the seam interlude in converting Bmad ' // &
       'bunches to slices, summed over the threads.', run%t_interlude(3))
+do ip = 1, fel_ts_n$
+  call fel_record_real ('timing', trim(fel_span_name(ip)), 's', trim(span_descrip(ip)), fel_span_seconds(ip))
+enddo
 call fel_record_real ('timing', 'walk', 's', 'Wall-clock time of the walk.', walk)
 call fel_record_real ('timing', 'run', 's', 'Wall-clock time of the run up to the closing printout.', &
       fel_timer_run_seconds())
@@ -1866,6 +1881,8 @@ else
   call fel_column_add (c_right, '', '')
 endif
 call fel_column_add (c_left, 'run', secs_right(fel_timer_run_seconds()))
+if (fel_span_seconds(fel_ts_final_pulse$) >= 0.005_rp * fel_timer_run_seconds()) &
+      call fel_column_add (c_right, 'pulse file', secs_right(fel_span_seconds(fel_ts_final_pulse$)))
 
 call fel_box_rule (fel_rule_mid$, 'timing', '', .true., .true.)
 call fel_box_columns (c_left, c_right)
@@ -2573,6 +2590,7 @@ if (bnk%n == 0) then
 endif
 two = allocated(wfl%Ey)
 n0 = run%n_banked(ihh)
+call fel_span_tic (fel_ts_bank$)
 
 ! The params, kept in memory in transmission order. The arrays double when full.
 
@@ -2592,6 +2610,7 @@ elseif (n0 + bnk%n > size(run%bank_z, 1)) then
   endif
 endif
 
+call fel_span_tic (fel_ts_bank_moments$)
 do k = 1, bnk%n
   call wavefront_params_of_plane (bnk%plane(:,:,k), wfl%dx, wfl%wavelength, &
                                   wfl%dz, pms, .true., berr)
@@ -2608,6 +2627,7 @@ do k = 1, bnk%n
                            pms%energy, pms%power, pms%on_axis_intensity, pms%emit_x, pms%emit_y]
   endif
 enddo
+call fel_span_toc (fel_ts_bank_moments$)
 
 ! The files, at the first plane with light. The pulse's first nslice planes are the
 ! window's, written at finalize.
@@ -2618,9 +2638,11 @@ if (run%pul_id(ihh) == 0) then
   if (dark .and. two) dark = all(bnk%plane_y(:,:,1:bnk%n) == 0)
   if (dark) then
     run%n_banked(ihh) = n0 + bnk%n
+    call fel_span_toc (fel_ts_bank$)
     err_flag = .false.
     return
   endif
+  call fel_span_tic (fel_ts_bank_write$)
   call wavefront_openpmd_create (trim(fel_bank_file_name(run, ihh, 'pulse')), wfl, run%nfield, &
                                  run%pul_id(ihh), m_id, berr, extendable = .true.)
   if (berr) return
@@ -2633,12 +2655,16 @@ if (run%pul_id(ihh) == 0) then
     call H5Gclose_f (m_id, h5e)
   endif
   fresh = .true.
+  call fel_span_toc (fel_ts_bank_write$)
 endif
 
+call fel_span_tic (fel_ts_bank_write$)
 call append_planes (run%pul_id(ihh), run%nfield);  if (berr) return
 if (run%esc_id(ihh) /= 0) call append_planes (run%esc_id(ihh), 0)
 if (berr) return
+call fel_span_toc (fel_ts_bank_write$)
 run%n_banked(ihh) = n0 + bnk%n
+call fel_span_toc (fel_ts_bank$)
 
 err_flag = .false.
 
@@ -2734,9 +2760,11 @@ if (berr) then
   return
 endif
 
+call fel_span_tic (fel_ts_pulse_group$)
 call fel_write_bank_group (run%esc_id(ihh), run, ihh, 'escaped', &
       'Each plane of the mesh left the window at its own beamline position, zTransmit, and is ' // &
       'as it was then. No one position holds them all, so zCoordinate is NaN.', err_flag)
+call fel_span_toc (fel_ts_pulse_group$)
 
 !------------------------------------------------------------------------------
 contains
@@ -2753,10 +2781,14 @@ character(*) name
 
 !
 
+call fel_span_tic (fel_ts_pulse_read$)
 call wavefront_openpmd_read_planes (m_id, name, k, lo, berr);  if (berr) return
 call wavefront_openpmd_read_planes (m_id, name, n - k + 1, hi, berr);  if (berr) return
+call fel_span_toc (fel_ts_pulse_read$)
+call fel_span_tic (fel_ts_pulse_write$)
 call wavefront_openpmd_write_planes (m_id, name, k, hi, berr);  if (berr) return
 call wavefront_openpmd_write_planes (m_id, name, n - k + 1, lo, berr)
+call fel_span_toc (fel_ts_pulse_write$)
 
 end subroutine swap_planes
 
@@ -2972,14 +3004,17 @@ n_harm = run%n_harm
 keep_escaped_field = run%global%keep_escaped_field
 out_root = run%global%out_root
 
+call fel_span_tic (fel_ts_stats_file$)
 call fel_write_stats_file (run, ferr)
 if (ferr) return
+call fel_span_toc (fel_ts_stats_file$)
 
 if (.not. keep_escaped_field) then
   err_flag = .false.
   return
 endif
 
+call fel_span_tic (fel_ts_final_pulse$)
 do ihh = 1, n_harm
 
   ! A bank that holds no light, only the empty slices that left ahead of the bunch, is
@@ -3006,7 +3041,9 @@ do ihh = 1, n_harm
   if (run%esc_id(ihh) /= 0) then
     call fel_order_bank (run, ihh, ferr)
     if (ferr) return
+    call fel_span_tic (fel_ts_pulse_group$)
     call H5Fclose_f (run%esc_id(ihh), h5e)
+    call fel_span_toc (fel_ts_pulse_group$)
     run%esc_id(ihh) = 0
     call out_io (s_info$, r_name, 'Wrote ' // trim(fel_bank_file_name(run, ihh, 'escaped')))
   endif
@@ -3015,6 +3052,7 @@ do ihh = 1, n_harm
   if (ferr) return
   call out_io (s_info$, r_name, 'Wrote ' // trim(fel_bank_file_name(run, ihh, 'pulse')))
 enddo
+call fel_span_toc (fel_ts_final_pulse$)
 
 err_flag = .false.
 
@@ -3093,10 +3131,10 @@ call one_plane (lo);  call one_plane (hi)
 call wavefront_openpmd_mesh (run%pul_id(ihh), pm_id, ferr);  if (ferr) return
 do k = 1, (n + 1) / 2
   call read_plane (lo, k);  if (ferr) exit
-  call wavefront_drift (lo, run%z_now - run%bank_z(k, ihh), ferr);  if (ferr) exit
+  call drift_plane (lo, k);  if (ferr) exit
   if (k /= n - k + 1) then
     call read_plane (hi, n - k + 1);  if (ferr) exit
-    call wavefront_drift (hi, run%z_now - run%bank_z(n - k + 1, ihh), ferr);  if (ferr) exit
+    call drift_plane (hi, n - k + 1);  if (ferr) exit
     call write_plane (hi, k);  if (ferr) exit
   endif
   call write_plane (lo, n - k + 1);  if (ferr) exit
@@ -3104,8 +3142,11 @@ enddo
 
 ! The live window ahead of them, and the exit plane as the file's beamline position.
 
+call fel_span_tic (fel_ts_pulse_write$)
 if (.not. ferr) call wavefront_openpmd_write_planes (pm_id, 'x', 1, wfl%Ex, ferr)
 if (.not. ferr .and. two) call wavefront_openpmd_write_planes (pm_id, 'y', 1, wfl%Ey, ferr)
+call fel_span_toc (fel_ts_pulse_write$)
+call fel_span_tic (fel_ts_pulse_group$)
 if (.not. ferr) call hdf5_write_attribute_real (pm_id, 'zCoordinate', wfl%s_position, ferr)
 call H5Gclose_f (pm_id, h5e)
 if (ferr) then
@@ -3118,6 +3159,7 @@ write (descrip, '(a, i0, a, i0, a)') 'Planes ', nslice + 1, ' to ', nslice + n, 
       'was drifted to the exit. The planes before them are the window''s.'
 call fel_write_bank_group (run%pul_id(ihh), run, ihh, 'pulse', trim(descrip), ferr)
 call H5Fclose_f (run%pul_id(ihh), h5e)
+call fel_span_toc (fel_ts_pulse_group$)
 run%pul_id(ihh) = 0
 if (ferr) return
 
@@ -3158,10 +3200,31 @@ integer k
 
 !
 
+call fel_span_tic (fel_ts_pulse_read$)
 call wavefront_openpmd_read_planes (pm_id, 'x', nslice + k, w%Ex, ferr)
 if (.not. ferr .and. two) call wavefront_openpmd_read_planes (pm_id, 'y', nslice + k, w%Ey, ferr)
+call fel_span_toc (fel_ts_pulse_read$)
 
 end subroutine read_plane
+
+!+
+! Subroutine drift_plane (w, k)
+!
+! Routine to drift w, which holds banked plane k, from where it left to the exit.
+!-
+
+subroutine drift_plane (w, k)
+
+type (wavefront_struct) w
+integer k
+
+!
+
+call fel_span_tic (fel_ts_pulse_drift$)
+call wavefront_drift (w, run%z_now - run%bank_z(k, ihh), ferr)
+call fel_span_toc (fel_ts_pulse_drift$)
+
+end subroutine drift_plane
 
 !+
 ! Subroutine write_plane (w, i)
@@ -3176,8 +3239,10 @@ integer i
 
 !
 
+call fel_span_tic (fel_ts_pulse_write$)
 call wavefront_openpmd_write_planes (pm_id, 'x', nslice + i, w%Ex, ferr)
 if (.not. ferr .and. two) call wavefront_openpmd_write_planes (pm_id, 'y', nslice + i, w%Ey, ferr)
+call fel_span_toc (fel_ts_pulse_write$)
 
 end subroutine write_plane
 
