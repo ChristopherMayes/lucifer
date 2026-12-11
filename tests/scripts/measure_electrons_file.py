@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
-Measure the electrons drawn from a bunch file on a seeded line, the records el-window and
-el-file-gain of docs/electrons-mode.md. The script is run by hand and by no test.
+Measure the electrons drawn from a bunch file on a seeded line, the records el-window,
+el-files and el-file-gain of docs/electrons-mode.md. The script is run by hand and by no test.
 
   measure_electrons_file.py window  --exe <lucifer> --workdir <dir> --machine aramis|lcls [--jobs N]
   measure_electrons_file.py files   --exe <lucifer> --workdir <dir> --machine aramis|lcls [--jobs N]
-                                    [--particles M] [--smoothing K]
+                                    [--particles M] [--n-files K] [--n-described S]
+                                    [--window W] [--smoothing X] [--seeds J] [--tsv <file>]
   measure_electrons_file.py genesis --exe <lucifer> --workdir <dir> --genesis <genesis4> [--jobs N]
                                     [--curves <file>]
 
@@ -28,13 +29,33 @@ beam.electrons_smoothing = 0.
 The table gives, with each radiated energy, the slice emittances of the load of the first
 seed, which core_emittance states, in units of those of the described bunch.
 
-files. N_FILES files of M particles, by default the machine's first number, generated with
-the seeds FILE_SEED to FILE_SEED + N_FILES - 1, each loaded at the derived window over the first two
-of SEEDS, against the described bunch of those seeds, with beam.electrons_smoothing = K
-where --smoothing is given. A file is one sample of the bunch, and
-the scatter of the radiated energy over the files is the sampling error that one file
-carries. The slice emittances of each load are printed with it, as means over the slices
-above half the peak current, in units of the described bunch's.
+files. K files of M particles, by default 32 files of the machine's first number, against
+the described bunch over S seeds, by default 32. File k is generated with the seed
+FILE_SEED + k and loaded at the derived window with run.ran_seed = RUN_SEED + k, and the
+described bunch is run with the seeds RUN_SEED to RUN_SEED + S - 1. A file is one sample of
+the bunch and a seed is one draw of the electrons, so that the mean over the files is
+divided by the mean over the described runs, and the standard error of the ratio is that
+of the two means. Two ratios that share a described run, or a set of files that share a
+seed, have errors in common that the rms over the files does not show. The rms of the
+radiated energy over the files, less in quadrature that of the described bunch over its
+seeds, is the sampling error that one file carries. The slice emittances of the loads are
+printed as means over the files, in units of the described bunch's.
+With --window W or --smoothing X the files are loaded a second time with
+beam.electrons_window = W or beam.electrons_smoothing = X and the same seeds, and the
+ratio of each such load to the load of the same file at the derived window and the default
+kernel is printed as a mean over the files with its standard error. With --window the
+described bunch is also run with the rms length sqrt(sig_z**2 + W**2 / 12) that the window
+gives the current, over the first 16 of its seeds, against itself at those seeds.
+With --seeds J each file is loaded J times at the derived window and the default kernel, the
+load j of file k with run.ran_seed = RUN_SEED + k + SEED_STEP * j, and the two parts of the
+scatter are printed, which components states: the rms over the seeds of one file and the
+rms between the files.
+A run of this measurement whose stats file is in the workdir is read and is not repeated.
+A second call with more files therefore extends a table, and the workdir must hold the
+runs of one build of the program alone. The field files of each run are removed.
+With --tsv the runs of the call are appended to a file of columns separated by tabs, one
+row for each run that the file does not hold, which docs/figures/electrons_files_figure.py
+draws and from which it prints the tables of the record el-files.
 
 genesis. On the Aramis line, the first file through Genesis4 under one4one, with slicewidth
 equal to the derived window of this program over the length of the bunch, against this
@@ -75,8 +96,11 @@ E_CHARGE = 1.602176634e-19
 C_LIGHT = 299792458.0
 SEEDS = (101, 102, 103, 104)
 FILE_SEED = 7
+RUN_SEED = 200
+N_LONG = 16
+# The step of run.ran_seed between two loads of one file under --seeds.
+SEED_STEP = 100
 SEED_POWER = 1e8
-N_FILES = 5
 THREADS = 2
 
 # A machine: its lattice, the keys of its beam and its field, the rms length of the bunch,
@@ -189,13 +213,20 @@ class Setup:
                 f"  beam.sig_pz = {sig_pz or mc['sig_pz']}\n"
                 f"  beam.sig_z = {sig_z}\n  beam.bunch_charge = {self.charge:.15e}\n")
 
-    def run(self, root, seed, extra):
+    def run(self, root, seed, extra, resume=False):
+        """Run the program. With resume a run whose stats file exists is not repeated, and
+        the field files of the run are removed."""
+        if resume and (self.wd / f"{root}.stats.h5").exists():
+            return
         (self.wd / f"{root}.toml").write_text(to_toml(self.text(root, seed, extra)))
         r = subprocess.run([str(self.exe), f"{root}.toml"], cwd=self.wd, capture_output=True, text=True,
                            env={"OMP_NUM_THREADS": str(THREADS), "PATH": "/usr/bin:/bin"})
         (self.wd / f"{root}.out").write_text(r.stdout + r.stderr)
         if r.returncode:
             sys.exit(f"{root} exited {r.returncode}:\n{(r.stdout + r.stderr)[-1500:]}")
+        if resume:
+            for path in self.wd.glob(f"{root}-*.wf.h5"):
+                path.unlink()
 
     def radiated(self, root):
         """The radiated energy at the exit, and the record of the draw where there was one."""
@@ -204,12 +235,12 @@ class Setup:
             n = int(h["setup/electrons_window_particles"][()])
             return e, n, float(h["setup/electrons_kernel_width"][()]), float(h["params/beam/electrons_window"][()])
 
-    def run_described(self, root, seed, sig_z, extra=""):
-        self.run(root, seed, self.described(sig_z) + '  beam.load_mode = "electrons"\n' + extra)
+    def run_described(self, root, seed, sig_z, extra="", resume=False):
+        self.run(root, seed, self.described(sig_z) + '  beam.load_mode = "electrons"\n' + extra, resume)
         return self.radiated(root)
 
-    def run_file(self, root, name, seed, extra=""):
-        self.run(root, seed, f'  beam.load_mode = "electrons"\n  beam.position_file = "{name}.h5"\n' + extra)
+    def run_file(self, root, name, seed, extra="", resume=False):
+        self.run(root, seed, f'  beam.load_mode = "electrons"\n  beam.position_file = "{name}.h5"\n' + extra, resume)
         return self.radiated(root)
 
     def make_file(self, name, m, seed=FILE_SEED):
@@ -287,34 +318,151 @@ def core_emittance(su, root):
         return np.average(h["beam/slice_twiss/twiss/norm_emit"][0][core, :2], axis=0, weights=q[core])
 
 
-def files(su, n_jobs, m=None, smoothing=None):
+def mean_error(x):
+    """The mean of the values, their rms deviation and the standard error of the mean."""
+    x = np.asarray(x, dtype=float)
+    rms = float(x.std(ddof=1)) if len(x) > 1 else 0.0
+    return float(x.mean()), rms, rms / np.sqrt(len(x))
+
+
+def components(v):
+    """The two components of the variance of an array of (file, seed): the rms over the
+    seeds of one file, from the mean over the files of the variance over the seeds, and the
+    rms between the files, from the variance of the means of the files less the part that
+    the seeds leave in a mean. Each is returned with its standard error after the two."""
+    n_f, n_s = v.shape
+    ms_w = float(v.var(axis=1, ddof=1).mean())
+    ms_b = float(n_s * v.mean(axis=1).var(ddof=1))
+    var_b = (ms_b - ms_w) / n_s
+    err_w = ms_w * np.sqrt(2.0 / (n_f * (n_s - 1)))
+    err_b = np.hypot(ms_b * np.sqrt(2.0 / (n_f - 1)), err_w) / n_s
+    within, between = np.sqrt(ms_w), np.sqrt(max(var_b, 0.0))
+    return within, between, err_w / (2 * within), err_b / (2 * between) if between > 0 else np.sqrt(err_b)
+
+
+def files(su, name, n_jobs, m=None, n_files=32, n_described=32, window=None, smoothing=None, n_seeds=1, tsv=None):
     mc = su.mc
     m = m or mc["files"][0]
-    extra = "" if smoothing is None else f"  beam.electrons_smoothing = {smoothing}\n"
-    names = [f"p{m}_{k}" for k in range(N_FILES)]
-    for k, nm in enumerate(names):
-        su.make_file(nm, m, FILE_SEED + k)
-    seeds = SEEDS[:2]
-    jobs = []
-    for sd in seeds:
-        jobs.append((f"d_{sd}", lambda sd=sd: su.run_described(f"d_{sd}", sd, mc["sig_z"])))
-        for nm in names:
-            jobs.append((f"{nm}_{sd}", lambda sd=sd, nm=nm: su.run_file(f"{nm}_{sd}", nm, sd, extra)))
-    out = in_pool(jobs, n_jobs)
+    names = [f"p{m}_{k}" for k in range(n_files)]
+    in_pool([(f"mk_{nm}", lambda nm=nm, k=k: su.make_file(nm, m, FILE_SEED + k))
+             for k, nm in enumerate(names) if not (su.wd / f"{nm}.h5").exists()], n_jobs)
 
-    e_d = np.array(core_emittance(su, f"d_{seeds[0]}"))
-    print(f"\n{N_FILES} files of {m} particles, each over the seeds {seeds}, kernel width {out[names[0] + f'_{seeds[0]}'][2]:.3f}")
-    print("file       radiated / described   emit_x / described   emit_y / described   candidates  window (m)")
-    ratios = []
-    for nm in names:
-        r = float(np.mean([out[f"{nm}_{sd}"][0] / out[f"d_{sd}"][0] for sd in seeds]))
-        e = np.array(core_emittance(su, f"{nm}_{seeds[0]}")) / e_d
-        ratios.append([r, e[0], e[1]])
-        print(f"{nm:9s}  {r:8.4f}               {e[0]:8.4f}             {e[1]:8.4f}            "
-              f"{out[f'{nm}_{seeds[0]}'][1]:6d}   {out[f'{nm}_{seeds[0]}'][3]:10.3e}")
-    ratios = np.array(ratios)
-    print("mean       " + "               ".join(f"{x:8.4f}" for x in ratios.mean(0)))
-    print("rms        " + "               ".join(f"{x:8.4f}" for x in ratios.std(0, ddof=1)))
+    extra, tag = "", ""
+    if window is not None:
+        extra += f"  beam.electrons_window = {window}\n"
+        tag += f"_w{window * 1e9:.2f}"
+    if smoothing is not None:
+        extra += f"  beam.electrons_smoothing = {smoothing}\n"
+        tag += f"_k{smoothing:g}"
+    seeds_d = [RUN_SEED + i for i in range(n_described)]
+    seeds_l = seeds_d[:N_LONG] if window is not None else []
+    sig_long = float(np.sqrt(mc["sig_z"] ** 2 + (window or 0.0) ** 2 / 12))
+    jobs = []
+    rows = []
+    for sd in seeds_d:
+        jobs.append((f"d_{sd}", lambda sd=sd: su.run_described(f"d_{sd}", sd, mc["sig_z"], resume=True)))
+        rows.append((f"d_{sd}", "described", 0, -1, sd, mc["sig_z"], 0.0, 1.0))
+    for sd in seeds_l:
+        root = f"d_{sd}_z{sig_long * 1e9:.3f}"
+        jobs.append((root, lambda sd=sd, root=root: su.run_described(root, sd, sig_long, resume=True)))
+        rows.append((root, "described", 0, -1, sd, sig_long, 0.0, 1.0))
+    for k, nm in enumerate(names):
+        sd = RUN_SEED + k
+        for tg, ex in (("", ""), (tag, extra)) if tag else (("", ""),):
+            root = f"q{m}_{k}_s{sd}{tg}"
+            jobs.append((root, lambda root=root, nm=nm, sd=sd, ex=ex: su.run_file(root, nm, sd, ex, resume=True)))
+            rows.append((root, "file", m, k, sd, mc["sig_z"], (window or 0.0) if tg else 0.0,
+                         1.0 if smoothing is None or not tg else smoothing))
+        for j in range(1, n_seeds):
+            sd = RUN_SEED + k + SEED_STEP * j
+            root = f"q{m}_{k}_s{sd}"
+            jobs.append((root, lambda root=root, nm=nm, sd=sd: su.run_file(root, nm, sd, "", resume=True)))
+            rows.append((root, "file", m, k, sd, mc["sig_z"], 0.0, 1.0))
+    out = in_pool(jobs, n_jobs)
+    if tsv:
+        append_rows(tsv, [(name, *row[1:], 0, out[row[0]][0], out[row[0]][1], out[row[0]][2], out[row[0]][3],
+                           *core_emittance(su, row[0])) for row in rows])
+
+    d = np.array([out[f"d_{sd}"][0] for sd in seeds_d])
+    d_mean, d_rms, d_err = mean_error(d)
+    e_d = np.mean([core_emittance(su, f"d_{sd}") for sd in seeds_d], axis=0)
+    print(f"\nthe described bunch over the {n_described} seeds from {RUN_SEED}: mean {d_mean:.4e} J, "
+          f"rms {d_rms / d_mean:.4f} of it")
+
+    def table(tg, text):
+        roots = [f"q{m}_{k}_s{RUN_SEED + k}{tg}" for k in range(n_files)]
+        v = np.array([out[r] for r in roots])
+        f_mean, f_rms, f_err = mean_error(v[:, 0])
+        ratio = f_mean / d_mean
+        emit = np.mean([core_emittance(su, r) for r in roots], axis=0) / e_d
+        net = np.sqrt(max((f_rms / f_mean) ** 2 - (d_rms / d_mean) ** 2, 0.0))
+        print(f"\n{n_files} files of {m} particles, file k with the seeds {FILE_SEED} + k and {RUN_SEED} + k, {text}")
+        print(f"  radiated / described              {ratio:.4f} +- {ratio * np.hypot(f_err / f_mean, d_err / d_mean):.4f}")
+        print(f"  rms over the files                {f_rms / f_mean:.4f}")
+        print(f"  the same less that of the seeds   {net:.4f}")
+        print(f"  candidates {v[:, 1].min():.0f} to {v[:, 1].max():.0f}, window {v[:, 3].min():.3e} to "
+              f"{v[:, 3].max():.3e} m, kernel width {v[:, 2].mean():.3f}")
+        print(f"  slice emittances / described      {emit[0]:.4f}  {emit[1]:.4f}")
+        return v[:, 0]
+
+    base = table("", "at the derived window")
+    if tag:
+        varied = table(tag, "with" + extra.replace("\n", "").replace("  beam.", " beam."))
+        p_mean, p_rms, p_err = mean_error(varied / base)
+        print(f"  over the same file at the derived window and the default kernel"
+              f"   {p_mean:.4f} +- {p_err:.4f}, rms {p_rms:.4f}")
+    if n_seeds > 1:
+        v = np.array([[out[f"q{m}_{k}_s{RUN_SEED + k + SEED_STEP * j}"][0] for j in range(n_seeds)]
+                      for k in range(n_files)]) / d_mean
+        within, between, w_err, b_err = components(v)
+        print(f"\n{n_files} files of {m} particles, each with the {n_seeds} seeds {RUN_SEED} + k + {SEED_STEP} j")
+        print(f"  rms over the seeds of one file    {within:.4f} +- {w_err:.4f}")
+        print(f"  rms between the files             {between:.4f} +- {b_err:.4f}")
+    if seeds_l:
+        r = np.array([out[f"d_{sd}_z{sig_long * 1e9:.3f}"][0] / out[f"d_{sd}"][0] for sd in seeds_l])
+        l_mean, l_rms, l_err = mean_error(r)
+        print(f"\nthe described bunch with sig_z = {sig_long:.6e} m over the described bunch, "
+              f"seed by seed over {len(seeds_l)} seeds: {l_mean:.4f} +- {l_err:.4f}")
+
+
+# The columns of the file of --tsv, and the lines of its head.
+TSV_COLUMNS = ("machine", "kind", "particles", "file", "seed", "sig_z", "window_stated", "smoothing", "replaced",
+               "radiated", "candidates", "kernel_width", "window", "emit_x", "emit_y")
+TSV_HEAD = """\
+# The runs of the record el-files of docs/electrons-mode.md, a seeded Gaussian bunch on two lines, to which
+# tests/scripts/measure_electrons_file.py files --tsv appends the runs of a call.
+# docs/figures/electrons_files_figure.py draws the figure and prints the tables from this file. A row is
+# one run. kind is described for the bunch loaded from its description and file for the electrons drawn
+# from a bunch file. particles is the number of particles of the file and file its number k, generated
+# with the seed 7 + k, and both are 0 and -1 for a described bunch. seed is run.ran_seed. sig_z is the rms
+# length of the described bunch in m, and for a file that of the bunch it was generated from.
+# window_stated is beam.electrons_window in m, 0 where the window is derived. smoothing is
+# beam.electrons_smoothing. replaced is 0 for a run of the program. Another value is a run of a build made
+# for this record, which is not part of the program, in which properties of the draw were replaced. The
+# value is the sum of 1 for the numbers of electrons of the slices, taken from a Gaussian current with the
+# mean and the rms length of the file, 2 for the mean and the slope of a window, replaced by the mean of
+# the file, 4 for the covariance of a window, replaced by that of the file, and 8 for the form of the
+# distribution, each electron being a Gaussian deviate of the covariance of its window. radiated is the
+# pulse energy at the exit less that of the seed, in J. candidates, kernel_width and window are
+# setup/electrons_window_particles, setup/electrons_kernel_width and params/beam/electrons_window of the
+# stats file. emit_x and emit_y are the normalized slice emittances of the load in m, as means over the
+# slices above half the greatest charge. The columns are separated by tabs.
+"""
+N_KEY = 9
+
+
+def append_rows(path, rows):
+    """Append to the file of --tsv the rows that it does not hold. A row is a tuple in the
+    order of TSV_COLUMNS, and its first N_KEY values identify the run."""
+    path = pathlib.Path(path)
+    text = [f"{r[0]}\t{r[1]}\t{r[2]}\t{r[3]}\t{r[4]}\t{r[5]:.6e}\t{r[6]:.6e}\t{r[7]:g}\t{r[8]}\t{r[9]:.9e}\t"
+            f"{r[10]}\t{r[11]:.4f}\t{r[12]:.6e}\t{r[13]:.6e}\t{r[14]:.6e}" for r in rows]
+    if not path.exists():
+        path.write_text(TSV_HEAD + "\t".join(TSV_COLUMNS) + "\n", encoding="utf-8")
+    held = {tuple(line.split("\t")[:N_KEY]) for line in path.read_text(encoding="utf-8").split("\n")}
+    new = [line for line in text if tuple(line.split("\t")[:N_KEY]) not in held]
+    with open(path, "a", encoding="utf-8") as fh:
+        fh.write("".join(line + "\n" for line in new))
 
 
 def radiated_curve(power, current, spacing):
@@ -453,7 +601,12 @@ def main():
     p.add_argument("--jobs", type=int, default=6)
     p.add_argument("--curves")
     p.add_argument("--particles", type=int)
+    p.add_argument("--n-files", type=int, default=32)
+    p.add_argument("--n-described", type=int, default=32)
+    p.add_argument("--window", type=float)
     p.add_argument("--smoothing", type=float)
+    p.add_argument("--seeds", type=int, default=1)
+    p.add_argument("--tsv")
     args = p.parse_args()
     wd = pathlib.Path(args.workdir).resolve()
     su = Setup(pathlib.Path(args.exe).resolve(), wd, args.machine)
@@ -462,7 +615,8 @@ def main():
     if args.measurement == "window":
         window(su, args.machine, args.jobs)
     elif args.measurement == "files":
-        files(su, args.jobs, args.particles, args.smoothing)
+        files(su, args.machine, args.jobs, args.particles, args.n_files, args.n_described, args.window,
+              args.smoothing, args.seeds, args.tsv)
     else:
         if not args.genesis or args.machine != "aramis":
             sys.exit("genesis needs --genesis and runs the Aramis line")

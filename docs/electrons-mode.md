@@ -75,7 +75,7 @@ $$
   h = \kappa \left( \frac{4}{3\,n_{\mathrm{eff}}} \right)^{1/5}, \qquad n_{\mathrm{eff}} = \frac{\bigl(\sum_{j\in C_i} w_j\bigr)^2}{\sum_{j\in C_i} w_j^2} ,
 $$ (eq-el-kernel)
 
-where $\kappa$ is the key `beam.electrons_smoothing`, whose default is 1. For $\kappa = 1$ this is the width that minimizes the mean integrated square error of the estimate of a Gaussian density in one coordinate ([](references.md#ref-silverman)), and it is 0.27 for 1000 candidates of equal weight. The corresponding width for a density in five coordinates, $(4/7n)^{1/9}$, is 0.44 at that number. The width for one coordinate is used since the quantities that a run depends on are projections of the distribution on one or two coordinates. The choice was made by measurement on distributions that are not Gaussian, against the width for five coordinates and against a width taken from the distance of a candidate to its neighbors ([](#el-kernel)). The gain of a seeded line was found to depend on the width only weakly, within the scatter between one file and another ([](#el-window)). With $\kappa = 0$ there is no kernel, and each electron has the residual of a candidate multiplied by $c_i$.
+where $\kappa$ is the key `beam.electrons_smoothing`, whose default is 1. For $\kappa = 1$ this is the width that minimizes the mean integrated square error of the estimate of a Gaussian density in one coordinate ([](references.md#ref-silverman)), and it is 0.27 for 1000 candidates of equal weight. The corresponding width for a density in five coordinates, $(4/7n)^{1/9}$, is 0.44 at that number. The width for one coordinate is used since the quantities that a run depends on are projections of the distribution on one or two coordinates. The choice was made by measurement on distributions that are not Gaussian, against the width for five coordinates and against a width taken from the distance of a candidate to its neighbors ([](#el-kernel)). On a seeded line the mean of the radiated energy over files was found not to depend on the width, and its scatter from one file to another was found to decrease as the width increases ([](#el-files)). With $\kappa = 0$ there is no kernel, and each electron has the residual of a candidate multiplied by $c_i$.
 
 ### The sampling window
 
@@ -85,9 +85,18 @@ $$
   W = \min\bigl( \max(W_n, \Delta s),\; \max(L_c, \Delta s) \bigr) .
 $$ (eq-el-window)
 
-A window of 1000 candidates determines the current of a slice to 3% and each of its variances to 4.5%, as the standard errors of a sample of that size. The cooperation length is the length over which the radiation averages the properties of the beam, so that a longer window would remove from the load a variation of the bunch to which the gain responds. Where the cooperation length limits the window, the file has fewer than 1000 particles in that length, and a warning states their number. For a file of 1000 particles or fewer, $W_n$ is the length of the bunch, and a warning states the number of its particles where the cooperation length does not limit the window. The number 1000 and the limit were examined by measurement on bunches a few cooperation lengths long ([](#el-window)): the derived window gave the gain of a window of one slice, a window of a cooperation length or more lowered it as the averaging of the current does, and the gain varied more from one file to another where a file had fewer than 1000 particles in a cooperation length.
+A window of 1000 candidates determines the current of a slice to 3% and each of its variances to 4.5%, as the standard errors of a sample of that size. The cooperation length is the length over which the radiation averages the properties of the beam, so that a longer window would remove from the load a variation of the bunch to which the gain responds. Where the cooperation length limits the window, the file has fewer than 1000 particles in that length, and a warning states their number. For a file of 1000 particles or fewer, $W_n$ is the length of the bunch, and a warning states the number of its particles where the cooperation length does not limit the window. The number 1000 and the limit were examined by measurement on bunches a few cooperation lengths long ([](#el-window)): the derived window gave the gain of a window of one slice, a window of a cooperation length or more lowered it as the averaging of the current does, and the scatter of the gain from one file to another followed the number of particles of the file and not the length of the window ([](#el-files)).
 
 The derived length and the width of the kernel at the slice of the greatest charge are printed in the header of the run, and are recorded as `params/beam/electrons_window`, `setup/electrons_window_particles` and `setup/electrons_kernel_width` of the [stats file](glossary.md#gl-statistics-file).
+
+(el-file-error)=
+### The sampling error of a file
+
+A file of $M$ particles is one sample of the bunch that it represents. The draw reproduces the distribution of the candidates of each window, and with it the departure of the sample from the bunch: the statistical errors of the current, of the means and of the covariance of a window, and the departure of the form of the distribution from that of the bunch at given second moments. The radiated energy of the load therefore differs from that of the bunch by an amount that varies from one file to another. The windows of the slices divide the same $M$ particles among them, and a longer window enters each particle in the draw of more slices without adding a particle, so that this error is determined by $M$ and not by $W$.
+
+Four statements were established by measurement on two seeded lines, for Gaussian bunches a few cooperation lengths long ([](#el-files)). The mean of the radiated energy over files is that of the bunch loaded from its description, within a standard error of a few tenths of a percent. The scatter over the seeds of one file is that of the bunch loaded from its description, so that the remainder of the scatter of the loads from files is that between the files. The rms between files decreases approximately as $M^{-1/2}$ and is of the order of a percent for files of some tens of thousands of particles. The larger part of it is carried by the form of the distribution beyond its second moments: the statistical errors of the mean and of the covariance of a window change the radiated energy by a few tenths of a percent each, with opposite signs.
+
+A wider kernel replaces the form of the distribution of the candidates by a Gaussian, and it reduces the scatter from one file to another accordingly. For a bunch that is not Gaussian it removes structure that the file contains ([](#el-kernel)). At a given width of the kernel the scatter decreases only with the number of particles of the file.
 
 ### A file of single electrons
 
@@ -260,7 +269,7 @@ The gain length, the saturation point and the power at saturation agree to bette
 (el-file-measured)=
 ### Electrons drawn from a bunch file
 
-The records of this section were made on 2026-12-05 for the draw of [](#el-file), with the release build of the program as of the changelog entry of that day that added the draw, GNU Fortran 15.3.0, on an Apple M3 Max. Genesis4 is version 4.6.16. The record of the kernel runs no program.
+The records of this section were made on 2026-12-05 for the draw of [](#el-file), with the release build of the program as of the changelog entry of that day that added the draw, GNU Fortran 15.3.0, on an Apple M3 Max. Genesis4 is version 4.6.16. The record of the kernel runs no program. The record of [](#el-files) was made on 2026-12-10 and states its own build.
 
 (el-kernel)=
 #### The width of the kernel
@@ -305,7 +314,7 @@ With the fit the energy spread of a slice does not depend on the length of the w
 (el-window)=
 #### The sampling window, the number of particles of the file and the gain
 
-The dependence of the gain on the sampling window and on the file was measured by `tests/scripts/measure_electrons_file.py` on two lines. A Gaussian bunch with a peak current of 3000 A and a normalized emittance of 0.4 µm in each plane, with no correlation among its coordinates, is tracked through the first undulators of the line with a seed of 100 MW. At that power the contribution of the shot noise is small, so that one run measures the gain of its load. The measured quantity is the radiated energy, which is the pulse energy at the exit less the energy of the seed. The bunch is loaded in the electrons mode from its description ([](#el-load)) and from files that Bmad generated from the same description. Each ratio below is the radiated energy of a load from a file divided by that of the load from the description with the same `run.ran_seed`, as a mean over the seeds 101 to 104 or over the first two of them.
+The dependence of the gain on the sampling window and on the file was measured by `tests/scripts/measure_electrons_file.py` on two lines. A Gaussian bunch with a peak current of 3000 A and a normalized emittance of 0.4 µm in each plane, with no correlation among its coordinates, is tracked through the first undulators of the line with a seed of 100 MW. At that power the contribution of the shot noise is small, so that one run measures the gain of its load. The measured quantity is the radiated energy, which is the pulse energy at the exit less the energy of the seed. The bunch is loaded in the electrons mode from its description ([](#el-load)) and from files that Bmad generated from the same description. Each ratio of [](#tab-el-window) is the radiated energy of a load from a file divided by that of the load from the description with the same `run.ran_seed`, as a mean over the seeds 101 to 104 or over the first two of them.
 
 On the [Aramis line](glossary.md#gl-aramis) of `examples/aramis.bmad` the bunch has $\sigma_z = 30$ nm, which is 1.9 cooperation lengths of 15.5 nm, the slices are 1.6 nm long, and three undulators are tracked. On the LCLS line of `examples/lcls/lcls.bmad` the bunch has $\sigma_z = 60$ nm, which is 2.9 cooperation lengths of 20.6 nm, the slices are 5.1 nm long, and five undulators are tracked. The described bunch radiates 0.188 µJ on the first line and 0.768 µJ on the second, and the rms scatter of each over the four seeds is 0.9%.
 
@@ -324,39 +333,111 @@ On the [Aramis line](glossary.md#gl-aramis) of `examples/aramis.bmad` the bunch 
 | LCLS | 82 nm, $4L_c$ | 10151 | 0.167 | 2 | 0.904 | 1.001 | 1.004 | 0.909 |
 :::
 
-Between a window of one slice and the derived window the radiated energy differs by less than the scatter over the seeds. A window of one cooperation length lowers it by 1% to 5%, and a window of four by 10% to 27%. The described bunch whose current has the same rms length reproduces the reduction to within 3% on the first line and 1% on the second, so that the reduction is that of the averaged current. These bunches are two to three cooperation lengths long, and a longer bunch is averaged less by the same window.
+Between a window of one slice and the derived window the radiated energy differs by less than the scatter over the seeds. A window of one cooperation length lowers it by 1% to 5%, and a window of four by 10% to 27%. The described bunch whose current has the same rms length reproduces the reduction to within 3% on the first line and 1% on the second, so that the reduction is that of the averaged current. These bunches are two to three cooperation lengths long, and a longer bunch is averaged less by the same window. Every row of a line is the same file. The radiated energy of one file differs from the mean over files by 2.2% rms on the first line and by 1.5% on the second, and the ratio of two windows on one file varies by 0.8% from file to file ([](#el-files)). The table therefore gives the dependence on the window, and the mean over files is given below.
 
-A file is one sample of the bunch. The sampling error that it carries was measured with five files of each number of particles, generated with five seeds, each loaded at the derived window over two seeds of the run.
+(el-files)=
+#### The sampling error of a file
 
-:::{table} The radiated energy over five files, in units of that of the described bunch: the mean and the rms deviation over the files. A file of 5000 or of 1000 particles has fewer than 1000 in a cooperation length, and its window is the cooperation length, at which the described bunch of the lengthened current radiates 0.983 on the Aramis line.
+A file is one sample of the bunch. The record of this subsection was made on 2026-12-10 by `tests/scripts/measure_electrons_file.py files`, on the two lines and with the seeded bunch above, with GNU Fortran 15.3.0 on an Apple M3 Max. A set is a number of files of $M$ particles that Bmad generated from the description of the bunch, file $k$ with the seed $7 + k$, each loaded in one run with `run.ran_seed` $= 200 + k$. The described bunch was run with the 32 seeds from 200 to 231. As a mean over those seeds it radiates 0.1869 µJ on the Aramis line and 0.7685 µJ on the LCLS line, and its rms over the seeds is 0.84% and 0.98% of the mean. The radiated energy of a set is the mean over its files divided by the mean of the described bunch, and its standard error is that of the two means. Where two sets hold the same files, their ratio is taken file by file, since the two loads of a file have the same seed, and its standard error is that of the mean of those ratios.
+
+Two dependences among the runs were examined. A file with $k$ below 32 has the `run.ran_seed` of one run of the described bunch. Over the 32 such pairs with files of 20,000 particles the correlation of the two radiated energies is $-0.06$ on the first line and $-0.09$ on the second, so that the two means are taken as independent. The files that Bmad generates with one seed and two numbers of particles are not independent of each other: the correlation of the radiated energies of the files of 20,000 and of 80,000 particles with the same $k$ is 0.66 on the first line and 0.77 on the second. The rows of one line in [](#tab-el-files) therefore have errors in common.
+
+The runs were made by a release build of the program as of the changelog entries of 2026-12-09, to which the replacements of [](#tab-el-replaced) had been added. That build is not part of the program. With no replacement it gave the rows of the release build of the program to every digit that the file holds, on 14 runs of the two lines: the described bunch, and files at the derived window, at a stated window and with $\kappa = 4$. `docs/figures/electrons-files.tsv` holds every run, and `docs/figures/electrons_files_figure.py` draws the figure and prints the five tables from it.
+
+The scatter of the radiated energy over the runs of a set has two parts, that between the files and that between the seeds of one file. They were separated on 16 files of 20,000 particles of the first line and on 8 of the second, each loaded with several seeds, $200 + k + 100j$ for the load $j$ of file $k$.
+
+:::{table} The two parts of the scatter of the radiated energy of files of 20,000 particles, in units of the mean of the described bunch: the rms over the seeds of one file, from the variance over the seeds as a mean over the files, and the rms between the files, from the variance of the means of the files less the part that the seeds leave in a mean.
+:label: tab-el-seeds
+
+| line | particles of a file | files | seeds of a file | rms over the seeds of one file | rms between the files | described bunch, rms over its seeds |
+|---|---|---|---|---|---|---|
+| Aramis | 20,000 | 16 | 6 | 0.82 ± 0.06% | 2.43 ± 0.45% | 0.84% |
+| LCLS | 20,000 | 8 | 4 | 0.89 ± 0.13% | 1.03 ± 0.33% | 0.98% |
+:::
+
+The rms over the seeds of one file is that of the described bunch over its seeds, within its error, on both lines. The seed of a run therefore contributes to the load from a file what it contributes to the load from the description, and the remainder of the scatter of a set is that between the files. In the tables below the rms of a file is accordingly the rms over the files of a set less the rms of the described bunch over its seeds, in quadrature.
+
+:::{figure} figures/electrons-files.svg
+:label: fig-el-files
+:width: 95%
+:alt: Two panels. The left panel has logarithmic axes, the rms of a file in percent from 0.4 to 25 against the particles of a file from 200 to 200,000. Six points of the Aramis line fall from 19 percent at 200 particles through 10 at 1000, 5.3 at 5000, 2.2 at 20,000 and 1.1 at 80,000 to 0.9 at 200,000, along a dotted line of slope minus one half. Three points of the LCLS line, 2.3 percent at 5000, 1.5 at 20,000 and 0.9 at 80,000, lie near a second dotted line of the same slope below the first. The right panel has linear axes, the rms over the files in percent from 0 to 3.3 against the width of the kernel from 0 to 4. The curve of the Aramis line falls from 2.9 percent with no kernel through 2.4 at the width 0.25 and 1.9 at 0.43 to 1.5 at the width 1 and 1.3 at the width 4. The curve of the LCLS line falls from 1.7 through 1.6 and 1.4 to 1.1 and 0.9. Two dashed horizontal lines at 0.84 and 0.98 percent are the described bunch of each line over its seeds.
+The scatter of the radiated energy from one bunch file to another, on the Aramis line over three undulators and on the LCLS line over five, for a Gaussian bunch seeded with 100 MW. Left: the rms of a file against the number of its particles, at the derived window and the default width of the kernel, with the dependence $M^{-1/2}$ drawn from the value at 20,000 particles of each line. Right: the rms over files of 20,000 particles against the width $h$ of the kernel, which includes the scatter over the seeds, and as dashed lines the rms of the described bunch over its seeds. A bar is the standard error of an rms. `docs/figures/electrons-files.tsv` holds every run.
+:::
+
+:::{table} The radiated energy of the electrons drawn from files of $M$ particles, at the derived window and the default width of the kernel, in units of that of the described bunch and with its standard error. $W$ and the candidates are ranges over the files and $h$ is a mean. The last column is the described bunch with the rms length $\sqrt{\sigma_z^2 + W^2/12}$ that the mean window of the set gives the current, over the described bunch, seed by seed over 16 seeds, where such a bunch was run.
 :label: tab-el-files
 
-| line | particles of a file | $W$ | candidates of the densest slice | $h$ | mean | rms over the files |
-|---|---|---|---|---|---|---|
-| Aramis | 20,000 | 4.6 to 4.8 nm | 1245 to 1359 | 0.25 | 0.979 | 0.008 |
-| Aramis | 5000 | 15.4 to 15.8 nm | 993 to 1073 | 0.26 | 0.991 | 0.019 |
-| Aramis | 1000 | 15.0 to 16.2 nm | 200 to 227 | 0.36 | 0.943 | 0.087 |
-| LCLS | 20,000 | 9.2 to 9.6 nm | 1251 to 1370 | 0.25 | 0.995 | 0.011 |
+| line | particles of a file | files | $W$ | candidates of the densest slice | $h$ | radiated energy | rms of a file | described, lengthened |
+|---|---|---|---|---|---|---|---|---|
+| Aramis | 200 | 16 | 12.8 to 16.9 nm | 39 to 56 | 0.494 | 0.9583 ± 0.0446 | 18.6% |  |
+| Aramis | 1,000 | 32 | 14.7 to 16.2 nm | 193 to 228 | 0.363 | 0.9887 ± 0.0181 | 10.3% | 0.9818 ± 0.0002 |
+| Aramis | 5,000 | 32 | 15.1 to 16.0 nm | 991 to 1073 | 0.264 | 0.9834 ± 0.0094 | 5.3% | 0.9818 ± 0.0002 |
+| Aramis | 20,000 | 64 | 4.5 to 5.0 nm | 1225 to 1398 | 0.253 | 1.0005 ± 0.0033 | 2.2% | 0.9983 ± 0.0002 |
+| Aramis | 80,000 | 16 | 1.6 nm | 1728 to 1805 | 0.238 | 1.0019 ± 0.0037 | 1.1% |  |
+| Aramis | 200,000 | 8 | 1.6 nm | 4250 to 4392 | 0.199 | 1.0046 ± 0.0047 | 0.9% |  |
+| LCLS | 5,000 | 32 | 19.8 to 20.8 nm | 656 to 718 | 0.287 | 0.9930 ± 0.0046 | 2.3% | 0.9937 ± 0.0001 |
+| LCLS | 20,000 | 32 | 9.1 to 10.0 nm | 1219 to 1370 | 0.253 | 0.9997 ± 0.0036 | 1.5% | 0.9986 ± 0.0001 |
+| LCLS | 80,000 | 16 | 5.1 nm | 2723 to 2840 | 0.217 | 0.9965 ± 0.0038 | 0.9% |  |
 :::
 
-On the Aramis line one file of 200,000 particles, whose derived window is one slice with 4268 candidates, gave 0.996 over four seeds, and one file of 200 particles, with 45 candidates in a window of 15.8 nm, gave 0.878. On the LCLS line one file of 5000 particles, with 695 candidates in a window of 20.2 nm, gave 1.010.
+The mean over the files of 20,000 particles is the radiated energy of the described bunch within its standard error, which is 0.3% on the first line and 0.4% on the second, and the means over the files of 80,000 and of 200,000 particles are within one standard error of it. A file of 5000 particles or fewer has fewer than 1000 particles in a cooperation length, so that its window is the cooperation length. The means over the files of 5000 and of 1000 particles are within one standard error of the described bunch of the lengthened current. The slice emittances of the loads, as means over the files of a set and in units of those of the described bunch, are between 0.994 and 1.000 for files of 1000 particles or more, and 0.980 and 0.988 for files of 200. No difference between the load from a file and the load from the description was therefore found, other than the averaging of the current over the window.
 
-The scatter over the files falls from 9% for files of 1000 particles, which have 200 candidates in a cooperation length, to 2% for files of 5000 and to 1% for files of 20,000, whose derived window is less than half a cooperation length. The mean over the five files of 20,000 particles is 0.5% below the described bunch on the LCLS line, which is its standard error. On the Aramis line it is 2% below, which is six times its standard error. The slice emittances of those loads do not account for that difference: their means over the five files are 0.999 and 1.003 of the described values. The cause of the difference was not determined.
+The rms of a file is 2.2% for 20,000 particles on the first line and 1.5% on the second ([](#fig-el-files)). On the first line it decreases from 19% at 200 particles to 0.9% at 200,000. Every value of both lines is within 1.2 standard errors of the dependence $M^{-1/2}$ drawn from the value at 20,000 particles of its line.
 
-The width of the kernel was varied on the same five files of the Aramis line.
+:::{table} The files of a set loaded a second time with a stated window $W$: the radiated energy over that of the same file at the derived window, the rms of those ratios over the files, and the rms of a file at each of the two windows. The last column is the described bunch lengthened by $W$ over the described bunch lengthened by the mean of the derived windows, seed by seed over 16 seeds. The derived window of the files of 80,000 particles is one slice, for which no lengthened bunch was run, and that row is over the described bunch itself.
+:label: tab-el-files-window
 
-:::{table} The radiated energy over the five files of 20,000 particles of the Aramis line, in units of that of the described bunch, against `beam.electrons_smoothing`. The value 1.68 gives the width of Silverman for five coordinates at this number of candidates.
+| line | particles of a file | files | $W$ | candidates of the densest slice | over the same file at the derived window | rms of those ratios | rms of a file, at $W$ | at the derived window | described, lengthened by the two windows |
+|---|---|---|---|---|---|---|---|---|---|
+| Aramis | 20,000 | 32 | 15.5 nm | 4014 to 4234 | 0.9869 ± 0.0015 | 0.8% | 2.3% | 2.3% | 0.9834 ± 0.0001 |
+| Aramis | 80,000 | 16 | 4.7 nm | 4951 to 5120 | 0.9958 ± 0.0019 | 0.8% | 1.4% | 1.1% | 0.9983 ± 0.0002 |
+| LCLS | 20,000 | 32 | 9.5 nm | 1247 to 1357 | 1.0001 ± 0.0012 | 0.7% | 1.3% | 1.5% | 1 |
+| LCLS | 20,000 | 32 | 20.5 nm | 2673 to 2864 | 0.9967 ± 0.0013 | 0.7% | 1.4% | 1.5% | 0.9951 ± 0.0001 |
+:::
+
+A stated window of one cooperation length contains three times the candidates of the derived window on the first line and twice on the second, and the rms of a file is unchanged by it: 2.3% at both windows on the first line and 1.4% against 1.5% on the second, for files of 20,000 particles, and 1.4% against 1.1% for the files of 80,000, where the standard error of each rms is 0.3%. The sampling error of a file therefore follows the number of its particles and not the number of candidates of a window. The radiated energy at the longer window differs from that at the derived window as the two lengthened currents differ, by $+0.35\%$, $-0.25\%$ and $+0.16\%$ in the three rows with a longer window, which are 2.3, 1.3 and 1.2 standard errors. On the second line a stated window equal to the mean of the derived windows, which lie between 9.1 and 10.0 nm, leaves the mean unchanged and changes the radiated energy of one file by 0.7% rms. The rms of the ratio of two windows on one file is 0.7% to 0.8% in every row, whether the window changes by a twentieth or by a factor of three, and it is of the size of the scatter over the seeds of one file.
+
+:::{table} The files of 20,000 particles loaded a second time with a factor $\kappa$ of the width of the kernel (`beam.electrons_smoothing`), at the derived window: the radiated energy over that of the same file at $\kappa = 1$, the rms of those ratios over the files, and the rms over the files at each of the two widths, which includes the scatter over the seeds. The value 1.68 gives the width of Silverman for five coordinates at this number of candidates.
 :label: tab-el-smoothing
 
-| $\kappa$ | $h$ | mean | rms over the files |
-|---|---|---|---|
-| 0 | 0 | 0.976 | 0.010 |
-| 1 | 0.253 | 0.979 | 0.008 |
-| 1.68 | 0.426 | 0.982 | 0.008 |
-| 4 | 1.01 | 0.990 | 0.012 |
+| line | $\kappa$ | $h$ | files | over the same file at $\kappa = 1$ | rms of those ratios | rms over the files | at $\kappa = 1$ |
+|---|---|---|---|---|---|---|---|
+| Aramis | 0 | 0.000 | 32 | 1.0032 ± 0.0013 | 0.7% | 2.9% | 2.4% |
+| Aramis | 1.68 | 0.425 | 32 | 0.9998 ± 0.0013 | 0.8% | 1.9% | 2.4% |
+| Aramis | 4 | 1.012 | 32 | 1.0014 ± 0.0035 | 2.0% | 1.5% | 2.4% |
+| Aramis | 16 | 4.047 | 32 | 1.0023 ± 0.0041 | 2.3% | 1.3% | 2.4% |
+| LCLS | 0 | 0.000 | 16 | 1.0009 ± 0.0008 | 0.3% | 1.7% | 1.6% |
+| LCLS | 1.68 | 0.425 | 16 | 0.9996 ± 0.0008 | 0.3% | 1.4% | 1.6% |
+| LCLS | 4 | 1.013 | 16 | 1.0003 ± 0.0023 | 0.9% | 1.1% | 1.6% |
+| LCLS | 16 | 4.049 | 32 | 0.9998 ± 0.0021 | 1.2% | 1.0% | 1.8% |
 :::
 
-The mean rises by 1.4% from no kernel to a kernel as wide as the distribution, which is of the size of the scatter over the files. The gain therefore does not select a width, and the width of Eq. [](#eq-el-kernel) rests on the densities of [](#el-kernel).
+The mean does not depend on the width of the kernel. The ratio to the default width on the same files is within 0.4% of 1 at every width on both lines, and it differs from 1 by more than two standard errors only with no kernel on the first line. The rms over the files decreases as the kernel widens, from 2.9% with no kernel to 1.3% at $\kappa = 16$ on the first line and from 1.7% to 1.0% on the second, where the described bunch has 0.84% and 0.98% over its seeds ([](#fig-el-files)). At $\kappa = 16$ the kernel is four times as wide as the distribution of the candidates, so that the electrons of a slice are nearly Gaussian deviates with the mean, the slope and the covariance of its window. The bunch of this record is Gaussian, and a wide kernel is then closer to the bunch than the candidates are. The width of Eq. [](#eq-el-kernel) rests on the densities of [](#el-kernel), where a kernel wider than the default has the larger error on a distribution with an edge.
+
+The parts of the draw that carry the scatter were separated with the build named above, on the first 16 files of 20,000 particles of each line. Four properties of the draw of a slice were replaced, each by one with a smaller statistical error. The numbers of electrons of the slices were drawn from a Gaussian current with the mean and the rms length of the file, in place of the charge of each window. The mean of a window and its slope (Eq. [](#eq-el-fit)) were replaced by the mean of the whole file with no slope. The covariance of a window was replaced by that of the whole file, the residual of a candidate being transformed from the first covariance to the second. For the form of the distribution, each electron was a Gaussian deviate with the covariance of its window, in place of the residual of a candidate with its kernel. The moments of a file of 20,000 particles have a quarter of the statistical error of those of a window of 1300 candidates.
+
+:::{table} The first 16 files of 20,000 particles of each line, loaded with properties of the draw replaced: the radiated energy over that of the same file and seed with no replacement, the rms of those ratios over the files, and the rms over the files, which includes the scatter over the seeds.
+:label: tab-el-replaced
+
+| line | replaced | files | over the same file with no replacement | rms of those ratios | rms over the files |
+|---|---|---|---|---|---|
+| Aramis | none | 16 | 1 | | 2.8% |
+| Aramis | numbers of electrons | 16 | 1.0014 ± 0.0011 | 0.4% | 2.8% |
+| Aramis | mean and slope | 16 | 1.0049 ± 0.0008 | 0.3% | 2.7% |
+| Aramis | covariance | 16 | 0.9946 ± 0.0030 | 1.2% | 2.8% |
+| Aramis | those three | 16 | 1.0000 ± 0.0035 | 1.4% | 2.7% |
+| Aramis | form of the distribution | 16 | 1.0040 ± 0.0068 | 2.7% | 1.4% |
+| Aramis | all four | 16 | 1.0048 ± 0.0069 | 2.7% | 0.7% |
+| LCLS | none | 16 | 1 | | 1.6% |
+| LCLS | numbers of electrons | 16 | 1.0011 ± 0.0010 | 0.4% | 1.5% |
+| LCLS | mean and slope | 16 | 1.0023 ± 0.0003 | 0.1% | 1.6% |
+| LCLS | covariance | 16 | 0.9978 ± 0.0013 | 0.5% | 1.7% |
+| LCLS | form of the distribution | 16 | 1.0003 ± 0.0034 | 1.4% | 0.9% |
+| LCLS | all four | 16 | 1.0014 ± 0.0034 | 1.4% | 0.7% |
+:::
+
+The mean of a window and its slope, taken from the whole file, raise the radiated energy by 0.5% on the first line and by 0.2% on the second, and the covariance of the whole file lowers it by the same amounts, so that the statistical errors of the first and of the second moments of a window have opposite effects that cancel within their errors. On the first line the three replacements of the numbers and the moments together give $1.0000 \pm 0.0035$. None of them reduces the rms over the files. The Gaussian form reduces it from 2.8% to 1.4% on the first line and from 1.6% to 0.9% on the second, and with all four replacements it is 0.7% on both lines, where the described bunch has 0.84% and 0.98% over its seeds. The larger part of the scatter from one file to another is therefore carried by the form of the distribution of the candidates beyond their second moments, and the remainder by the moments of the windows.
+
 
 (el-file-genesis)=
 #### Comparison with the import of Genesis4
@@ -399,4 +480,4 @@ The radiated energy along the first three undulators of the Aramis line for a bu
 | this program, from the description with the slice emittances and the energy spread of the load of Genesis4 from the file | 0.2326 µJ | 1.231 |
 :::
 
-The two codes agree on the described bunch to 0.1%, where the scatter of one run over the seeds is 0.9%. The electrons drawn from the file radiate 1.5% less than the described bunch, as in [](#tab-el-files). The load of the same file by Genesis4 radiates 37% more than the load of the description by Genesis4. The slice emittances of that load are 0.930 and 0.978 of the described values and its energy spread is 0.960, as means over the slices above half the peak current. This program, run from the description with those emittances and that energy spread, radiates 23% more than with the described values. The narrower second moments of the load of Genesis4 thus account for about two thirds of its excess, and the remainder was not attributed.
+The two codes agree on the described bunch to 0.1%, where the scatter of one run over the seeds is 0.9%. The electrons drawn from the file radiate 1.5% less than the described bunch, which is within the rms of 2.2% from one file to another ([](#tab-el-files)). The load of the same file by Genesis4 radiates 37% more than the load of the description by Genesis4. The slice emittances of that load are 0.930 and 0.978 of the described values and its energy spread is 0.960, as means over the slices above half the peak current. This program, run from the description with those emittances and that energy spread, radiates 23% more than with the described values. The narrower second moments of the load of Genesis4 thus account for about two thirds of its excess, and the remainder was not attributed.
