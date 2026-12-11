@@ -1504,9 +1504,9 @@ end function frame_bytes
 !
 ! Routine to return what the escaped-field bank will write: the slices that leave the
 ! window over the tracked line, the bytes of the files the run keeps over the members of
-! the field set that carry light, and how many members those are. The banked planes
-! stream into those files as they leave (fel_drain_bank), so the bytes kept are also the
-! peak on disk.
+! the field set that carry light, and how many members those are. The banked planes are
+! written to those files a block at a time as they leave (fel_flush_bank), so the bytes
+! kept are also the peak on disk.
 !
 ! The slices are the rotations the walk makes over the tracked elements, from the
 ! schedule's own slippage (fel_setup_slippage) and the residual a continuation starts
@@ -2510,22 +2510,62 @@ end subroutine fel_import_harmonic_field
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
 !+
+! Function fel_bank_block () result (n_block)
+!
+! Routine to return the number of planes of a block of the escaped-field bank: the
+! planes that fel_drain_bank holds before fel_flush_bank takes their moments and writes
+! them, and the planes of each of the two blocks that fel_finish_pulse reads, drifts
+! and writes at a time. It is the number of threads of the run, so that each thread
+! takes one plane of a block, or the environment variable LUCIFER_BANK_BLOCK where that
+! is set to a whole number that is 1 or more. The variable serves a measurement or a
+! check. No result depends on it.
+!
+! Output:
+!   n_block -- integer: The planes of a block.
+!-
+
+function fel_bank_block () result (n_block)
+
+integer n_block, n_env, stat, ios
+character(40) text
+
+!
+
+n_block = 1
+!$ n_block = omp_get_max_threads()
+call get_environment_variable ('LUCIFER_BANK_BLOCK', text, status = stat)
+if (stat /= 0 .or. text == '') return
+read (text, *, iostat = ios) n_env
+if (ios == 0 .and. n_env >= 1) n_block = n_env
+
+end function fel_bank_block
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
 ! Subroutine fel_drain_bank (run, ihh, err_flag)
 !
-! Routine to drain the slippage bank. Each slice carried out streams to the pulse file,
-! <out_root>-pulse.wf.h5, as it leaves, so peak memory is a handful of grid planes and
-! the pulse is the one file on disk. With write_escaped it also streams to the escaped
-! file, <out_root>-escaped.wf.h5. Both are openPMD EXT_Wavefront files
-! (wavefront_openpmd_mod), made with the live window's grid and wavelength and
-! component datasets that grow along z (wavefront_openpmd_create). Their planes are in
-! V/m, as the dumps are.
+! Routine to drain the slippage bank. Each slice carried out goes to the pulse file,
+! <out_root>-pulse.wf.h5, and the pulse is the one file on disk. With write_escaped it
+! also goes to the escaped file, <out_root>-escaped.wf.h5. Both are openPMD
+! EXT_Wavefront files (wavefront_openpmd_mod), made with the live window's grid and
+! wavelength and component datasets that grow along z (wavefront_openpmd_create). Their
+! planes are in V/m, as the dumps are.
 !
-! The files are made when the first plane with light leaves. The planes before it are
-! the empty slices ahead of the bunch, all zero, and they are written then as the
-! files' first banked planes, so the files are the same as if they had been made at the
-! first slice. A run whose light never leaves the window, as a derived window holds the
-! slippage, makes no file at all. Until the files are made, run%n_banked counts the
-! zero planes.
+! The planes are copied into the bank's held block, and a full block is flushed
+! (fel_flush_bank): the moments of its planes are taken, one plane to a thread, and
+! the block is written in one call for each component. A block is as many planes as the
+! run has threads (fel_bank_block), so peak memory is a plane a thread whatever the
+! length of the pulse. The planes that the block holds at the end of the walk are
+! flushed at finalize (fel_finalize_diagnostics).
+!
+! The files are made at the first flush, after the first plane with light has left. The
+! planes before that drain are the empty slices ahead of the bunch, all zero. They are
+! counted in run%n_banked as they leave, with their params, and are written at the
+! first flush as the files' first banked planes, so the files are the same as if they
+! had been made at the first slice. A run whose light never leaves the window, as a
+! derived window holds the slippage, makes no file at all.
 !
 ! Each slice's wavefront_params and transmission z are kept in run%bank_pms and
 ! run%bank_z, the params the full 4x4 at bank time, which the analytic free-space
@@ -2550,50 +2590,42 @@ end subroutine fel_import_harmonic_field
 !   ihh       -- integer: Field-set index whose bank is drained.
 !
 ! Output:
-!   run       -- fel_run_struct: Banked params appended to run%bank_z, run%bank_pms and,
-!                  with a live y component, run%bank_pms_y. run%n_banked(ihh),
-!                  run%pul_id(ihh) and run%esc_id(ihh) updated.
+!   run       -- fel_run_struct: Positions appended to run%bank_z, and the planes to the
+!                  held block of run%ffield(ihh)%bank or, flushed, to the files, with
+!                  their params in run%bank_pms and, with a live y component,
+!                  run%bank_pms_y. run%n_banked(ihh), run%pul_id(ihh) and run%esc_id(ihh)
+!                  updated.
 !   err_flag  -- logical: Set True on a write error. False otherwise.
 !-
 
 subroutine fel_drain_bank (run, ihh, err_flag)
 
 type (fel_run_struct), target :: run
-type (fel_field_struct), pointer :: ffield(:)
-type (fel_beam_struct), pointer :: fbeam
-real(rp), pointer :: z_now
-logical err_flag
-integer n_harm
-
 type (wavefront_params_struct) pms
 type (fel_bank_struct), pointer :: bnk
 type (wavefront_struct), pointer :: wfl
-integer(hid_t) m_id
 real(rp), allocatable :: gz(:,:), gp(:,:,:), gpy(:,:,:)
-complex(wf_rp), allocatable :: zero(:,:,:)
-integer ihh, k, n0, n_cap, h5e
-logical berr, two, dark, fresh
+integer ihh, k, n0, n_cap, n_block, n_harm
+logical err_flag, berr, two, dark
 
 !
 
 err_flag = .true.
-ffield => run%ffield
-fbeam => run%fbeam
-z_now => run%z_now
 n_harm = run%n_harm
-
-bnk => ffield(ihh)%bank
-wfl => ffield(ihh)%wf
+bnk => run%ffield(ihh)%bank
+wfl => run%ffield(ihh)%wf
 if (bnk%n == 0) then
   err_flag = .false.
   return
 endif
 two = allocated(wfl%Ey)
-n0 = run%n_banked(ihh)
 call fel_span_tic (fel_ts_bank$)
 
-! The params, kept in memory in transmission order. The arrays double when full.
+! The positions and the params, kept in memory in transmission order. The planes of
+! this drain follow those in the files and those of the held block. The arrays double
+! when full.
 
+n0 = run%n_banked(ihh) + bnk%n_held
 if (.not. allocated(run%bank_z)) then
   n_cap = max(1024, n0 + bnk%n)
   allocate (run%bank_z(n_cap, n_harm), run%bank_pms(25, n_cap, n_harm))
@@ -2609,40 +2641,140 @@ elseif (n0 + bnk%n > size(run%bank_z, 1)) then
     run%bank_pms_y(:, 1:size(gz,1), :) = gpy
   endif
 endif
+run%bank_z(n0 + 1:n0 + bnk%n, ihh) = run%z_now
 
-call fel_span_tic (fel_ts_bank_moments$)
-do k = 1, bnk%n
-  call wavefront_params_of_plane (bnk%plane(:,:,k), wfl%dx, wfl%wavelength, &
-                                  wfl%dz, pms, .true., berr)
-  if (berr) return
-  pms%s = z_now
-  run%bank_z(n0 + k, ihh) = z_now
-  run%bank_pms(:, n0 + k, ihh) = [pms%centroid, reshape(pms%sigma, [16]), &
-                           pms%energy, pms%power, pms%on_axis_intensity, pms%emit_x, pms%emit_y]
-  if (two) then
-    call wavefront_params_of_plane (bnk%plane_y(:,:,k), wfl%dx, wfl%wavelength, &
-                                    wfl%dz, pms, .true., berr)
-    if (berr) return
-    run%bank_pms_y(:, n0 + k, ihh) = [pms%centroid, reshape(pms%sigma, [16]), &
-                           pms%energy, pms%power, pms%on_axis_intensity, pms%emit_x, pms%emit_y]
-  endif
-enddo
-call fel_span_toc (fel_ts_bank_moments$)
+! Until a plane with light leaves, a drain whose planes are all zero is counted and
+! not held. The params of an empty plane are taken here, which is one pass over it.
 
-! The files, at the first plane with light. The pulse's first nslice planes are the
-! window's, written at finalize.
-
-fresh = .false.
-if (run%pul_id(ihh) == 0) then
+if (.not. bnk%lit) then
   dark = all(bnk%plane(:,:,1:bnk%n) == 0)
   if (dark .and. two) dark = all(bnk%plane_y(:,:,1:bnk%n) == 0)
   if (dark) then
+    call fel_span_tic (fel_ts_bank_moments$)
+    do k = 1, bnk%n
+      call wavefront_params_of_plane (bnk%plane(:,:,k), wfl%dx, wfl%wavelength, wfl%dz, pms, .true., berr)
+      if (berr) return
+      run%bank_pms(:, n0 + k, ihh) = [pms%centroid, reshape(pms%sigma, [16]), &
+                               pms%energy, pms%power, pms%on_axis_intensity, pms%emit_x, pms%emit_y]
+      if (two) then
+        call wavefront_params_of_plane (bnk%plane_y(:,:,k), wfl%dx, wfl%wavelength, wfl%dz, pms, .true., berr)
+        if (berr) return
+        run%bank_pms_y(:, n0 + k, ihh) = [pms%centroid, reshape(pms%sigma, [16]), &
+                               pms%energy, pms%power, pms%on_axis_intensity, pms%emit_x, pms%emit_y]
+      endif
+    enddo
+    call fel_span_toc (fel_ts_bank_moments$)
     run%n_banked(ihh) = n0 + bnk%n
     call fel_span_toc (fel_ts_bank$)
     err_flag = .false.
     return
   endif
-  call fel_span_tic (fel_ts_bank_write$)
+  bnk%lit = .true.
+endif
+
+! The planes into the held block, which is flushed each time it is full.
+
+n_block = fel_bank_block()
+if (.not. allocated(bnk%held)) then
+  allocate (bnk%held(size(wfl%Ex, 1), size(wfl%Ex, 2), n_block))
+  if (two) allocate (bnk%held_y(size(wfl%Ex, 1), size(wfl%Ex, 2), n_block))
+endif
+
+do k = 1, bnk%n
+  bnk%n_held = bnk%n_held + 1
+  bnk%held(:,:,bnk%n_held) = bnk%plane(:,:,k)
+  if (two) bnk%held_y(:,:,bnk%n_held) = bnk%plane_y(:,:,k)
+  if (bnk%n_held < size(bnk%held, 3)) cycle
+  call fel_flush_bank (run, ihh, berr)
+  if (berr) return
+enddo
+
+call fel_span_toc (fel_ts_bank$)
+err_flag = .false.
+
+end subroutine fel_drain_bank
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine fel_flush_bank (run, ihh, err_flag)
+!
+! Routine to take the moments of the planes that the bank of one field holds
+! (fel_drain_bank) and to write the planes to the pulse file and, with write_escaped,
+! to the escaped file, after the banked planes those files hold. The files are made here
+! where they are not open, and the zero planes that left before the first plane with
+! light are then written first.
+!
+! The moments of a plane with their angles take three transforms
+! (wavefront_params_of_plane), and each thread takes those of one plane. The transform
+! of every thread follows the one plan (wavefront_fft2_plan_threads), so that the params
+! of a plane do not depend on the thread that takes them.
+!
+! Input:
+!   run       -- fel_run_struct: Run state. run%ffield(ihh)%bank holds the block.
+!   ihh       -- integer: Field-set index.
+!
+! Output:
+!   run       -- fel_run_struct: The block emptied, its params in run%bank_pms and, with a
+!                  live y component, run%bank_pms_y. run%n_banked(ihh), run%pul_id(ihh)
+!                  and run%esc_id(ihh) updated.
+!   err_flag  -- logical: Set True on an error of a transform or of a write. False
+!                  otherwise.
+!-
+
+subroutine fel_flush_bank (run, ihh, err_flag)
+
+type (fel_run_struct), target :: run
+type (wavefront_params_struct) pms
+type (fel_bank_struct), pointer :: bnk
+type (wavefront_struct), pointer :: wfl
+complex(wf_rp), allocatable :: zero(:,:,:)
+integer(hid_t) m_id
+integer ihh, k, n0, n_held, h5e
+logical err_flag, berr, perr, two, fresh, any_err
+
+!
+
+err_flag = .true.
+bnk => run%ffield(ihh)%bank
+wfl => run%ffield(ihh)%wf
+n_held = bnk%n_held
+if (n_held == 0) then
+  err_flag = .false.
+  return
+endif
+two = allocated(wfl%Ey)
+n0 = run%n_banked(ihh)
+
+! The params of the block's planes, one plane to a thread.
+
+call fel_span_tic (fel_ts_bank_moments$)
+call wavefront_fft2_plan_threads (size(wfl%Ex, 1), size(wfl%Ex, 2), berr);  if (berr) return
+any_err = .false.
+!$OMP parallel do schedule(static) private(k, pms, perr) reduction(.or.: any_err)
+do k = 1, n_held
+  call wavefront_params_of_plane (bnk%held(:,:,k), wfl%dx, wfl%wavelength, wfl%dz, pms, .true., perr)
+  any_err = any_err .or. perr
+  run%bank_pms(:, n0 + k, ihh) = [pms%centroid, reshape(pms%sigma, [16]), &
+                           pms%energy, pms%power, pms%on_axis_intensity, pms%emit_x, pms%emit_y]
+  if (two) then
+    call wavefront_params_of_plane (bnk%held_y(:,:,k), wfl%dx, wfl%wavelength, wfl%dz, pms, .true., perr)
+    any_err = any_err .or. perr
+    run%bank_pms_y(:, n0 + k, ihh) = [pms%centroid, reshape(pms%sigma, [16]), &
+                             pms%energy, pms%power, pms%on_axis_intensity, pms%emit_x, pms%emit_y]
+  endif
+enddo
+!$OMP end parallel do
+if (any_err) return
+call fel_span_toc (fel_ts_bank_moments$)
+
+! The files, at the first flush. The pulse's first nslice planes are the window's,
+! written at finalize.
+
+call fel_span_tic (fel_ts_bank_write$)
+fresh = .false.
+if (run%pul_id(ihh) == 0) then
   call wavefront_openpmd_create (trim(fel_bank_file_name(run, ihh, 'pulse')), wfl, run%nfield, &
                                  run%pul_id(ihh), m_id, berr, extendable = .true.)
   if (berr) return
@@ -2655,16 +2787,14 @@ if (run%pul_id(ihh) == 0) then
     call H5Gclose_f (m_id, h5e)
   endif
   fresh = .true.
-  call fel_span_toc (fel_ts_bank_write$)
 endif
 
-call fel_span_tic (fel_ts_bank_write$)
 call append_planes (run%pul_id(ihh), run%nfield);  if (berr) return
 if (run%esc_id(ihh) /= 0) call append_planes (run%esc_id(ihh), 0)
 if (berr) return
 call fel_span_toc (fel_ts_bank_write$)
-run%n_banked(ihh) = n0 + bnk%n
-call fel_span_toc (fel_ts_bank$)
+run%n_banked(ihh) = n0 + n_held
+bnk%n_held = 0
 
 err_flag = .false.
 
@@ -2674,7 +2804,7 @@ contains
 !+
 ! Subroutine append_planes (f_id, i_first)
 !
-! Routine to write this drain's planes into one open file after the banked planes it
+! Routine to write the block's planes into one open file after the banked planes it
 ! holds, which follow i_first planes, and in a new file after the zero planes that left
 ! before it. Sets berr on a write error.
 !-
@@ -2696,14 +2826,14 @@ if (fresh .and. n0 > 0) then
     if (berr) exit
   enddo
 endif
-if (.not. berr) call wavefront_openpmd_write_planes (m_id, 'x', i_first + n0 + 1, bnk%plane(:,:,1:bnk%n), berr)
+if (.not. berr) call wavefront_openpmd_write_planes (m_id, 'x', i_first + n0 + 1, bnk%held(:,:,1:n_held), berr)
 if (.not. berr .and. two) call wavefront_openpmd_write_planes (m_id, 'y', i_first + n0 + 1, &
-                                                               bnk%plane_y(:,:,1:bnk%n), berr)
+                                                               bnk%held_y(:,:,1:n_held), berr)
 call H5Gclose_f (m_id, h5e)
 
 end subroutine append_planes
 
-end subroutine fel_drain_bank
+end subroutine fel_flush_bank
 
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
@@ -3017,9 +3147,14 @@ endif
 call fel_span_tic (fel_ts_final_pulse$)
 do ihh = 1, n_harm
 
+  ! The planes that the bank still holds, into the files.
+
+  call fel_flush_bank (run, ihh, ferr)
+  if (ferr) return
+
   ! A bank that holds no light, only the empty slices that left ahead of the bunch, is
   ! no output, since the pulse is then the window, which the final dump holds.
-  ! fel_drain_bank makes no file for such a bank, and files that hold no energy are
+  ! fel_flush_bank makes no file for such a bank, and files that hold no energy are
   ! removed.
   if (run%pul_id(ihh) == 0) then
     run%n_banked(ihh) = 0
@@ -3084,15 +3219,24 @@ end subroutine fel_finalize_diagnostics
 !+
 ! Subroutine fel_finish_pulse (run, ihh, err_flag)
 !
-! Routine to finish the pulse file of one field, which fel_drain_bank opened and filled
+! Routine to finish the pulse file of one field, which fel_flush_bank opened and filled
 ! with the banked planes in transmission order after nslice empty planes. Banked plane
 ! k left at run%bank_z(k) and is drifted to the exit over z_end - run%bank_z(k). Its
-! place in the mesh's order is nslice + n_banked - k + 1, so planes k and
-! n_banked - k + 1 are read, drifted and exchanged two at a time, and peak memory is a
-! few planes whatever the pulse's length. The live window then fills planes 1 to nslice,
-! the group lucifer/pulse takes each banked plane's transmission z and params
-! (fel_write_bank_group), and zCoordinate is set to the exit plane, the window's
-! position, which the walk set to the exit. The file is then closed.
+! place in the mesh's order is nslice + n_banked - k + 1, so the planes are exchanged
+! as they are drifted, a block from each end of the banked planes at a time: the two
+! blocks are read, each thread drifts one plane of the first block and the plane it is
+! exchanged with, and the two blocks are written. A block is as many planes as the run
+! has threads (fel_bank_block), so peak memory is three planes a thread whatever the
+! pulse's length. The live window then fills planes 1 to nslice, the group lucifer/pulse
+! takes each banked plane's transmission z and params (fel_write_bank_group), and
+! zCoordinate is set to the exit plane, the window's position, which the walk set to the
+! exit. The file is then closed.
+!
+! Each plane is drifted by a call of wavefront_drift on a wavefront of that one plane,
+! whose own loop over the slices is then a region of one thread inside the loop over
+! the planes here. The transform of every thread follows the one plan
+! (wavefront_fft2_plan_threads), so that a drifted plane does not depend on the thread
+! that drifts it or on the size of the blocks.
 !
 ! Input:
 !   run       -- fel_run_struct: Run state. run%pul_id(ihh) is the open pulse file.
@@ -3106,12 +3250,12 @@ end subroutine fel_finalize_diagnostics
 subroutine fel_finish_pulse (run, ihh, err_flag)
 
 type (fel_run_struct), target :: run
-type (wavefront_struct) lo, hi
 type (wavefront_struct), pointer :: wfl
+complex(wf_rp), allocatable :: lo(:,:,:), hi(:,:,:), lo_y(:,:,:), hi_y(:,:,:)
 logical err_flag
 integer(hid_t) pm_id
-integer ihh, k, n, nslice, h5e
-logical ferr, two
+integer ihh, j, k_lo, k_hi, n, n_left, n_pair, n_block, nslice, h5e
+logical ferr, derr, two, any_err
 character(300) descrip
 character(*), parameter :: r_name = 'fel_finish_pulse'
 
@@ -3123,21 +3267,47 @@ n = run%n_banked(ihh)
 wfl => run%ffield(ihh)%wf
 two = allocated(wfl%Ey)
 
-! Two one-plane wavefronts at the window's grid and wavelength. Ex and Ey do not couple
-! in free space, so the one drift carries both.
+! The two blocks, at the window's grid. Ex and Ey do not couple in free space, so the
+! one drift carries both.
 
-call one_plane (lo);  call one_plane (hi)
+n_block = min(fel_bank_block(), max(1, n / 2))
+allocate (lo(size(wfl%Ex, 1), size(wfl%Ex, 2), n_block), hi(size(wfl%Ex, 1), size(wfl%Ex, 2), n_block))
+if (two) allocate (lo_y(size(wfl%Ex, 1), size(wfl%Ex, 2), n_block), hi_y(size(wfl%Ex, 1), size(wfl%Ex, 2), n_block))
 
 call wavefront_openpmd_mesh (run%pul_id(ihh), pm_id, ferr);  if (ferr) return
-do k = 1, (n + 1) / 2
-  call read_plane (lo, k);  if (ferr) exit
-  call drift_plane (lo, k);  if (ferr) exit
-  if (k /= n - k + 1) then
-    call read_plane (hi, n - k + 1);  if (ferr) exit
-    call drift_plane (hi, n - k + 1);  if (ferr) exit
-    call write_plane (hi, k);  if (ferr) exit
-  endif
-  call write_plane (lo, n - k + 1);  if (ferr) exit
+call wavefront_fft2_plan_threads (size(wfl%Ex, 1), size(wfl%Ex, 2), ferr)
+
+! Banked planes k_lo to k_lo + n_pair - 1 are the first block and their mirrors, planes
+! k_hi to k_hi + n_pair - 1, the second. Plane j of the first block is exchanged with
+! plane n_pair - j + 1 of the second. Where the count is odd, the plane in the middle
+! is left for a last pass, in which it is drifted and written where it was.
+
+k_lo = 1
+do
+  if (ferr) exit
+  n_left = n - 2 * (k_lo - 1)
+  if (n_left <= 0) exit
+  n_pair = min(n_block, n_left / 2)
+  k_hi = n - k_lo - n_pair + 2
+
+  call read_block (lo, lo_y, k_lo, max(1, n_pair));  if (ferr) exit
+  if (n_pair > 0) call read_block (hi, hi_y, k_hi, n_pair)
+  if (ferr) exit
+
+  call fel_span_tic (fel_ts_pulse_drift$)
+  any_err = .false.
+  !$OMP parallel do schedule(static) private(j, derr) reduction(.or.: any_err)
+  do j = 1, max(1, n_pair)
+    call drift_and_exchange (j, derr)
+    any_err = any_err .or. derr
+  enddo
+  !$OMP end parallel do
+  call fel_span_toc (fel_ts_pulse_drift$)
+  ferr = any_err;  if (ferr) exit
+
+  call write_block (lo, lo_y, k_lo, max(1, n_pair));  if (ferr) exit
+  if (n_pair > 0) call write_block (hi, hi_y, k_hi, n_pair)
+  k_lo = k_lo + max(1, n_pair)
 enddo
 
 ! The live window ahead of them, and the exit plane as the file's beamline position.
@@ -3169,14 +3339,60 @@ err_flag = .false.
 contains
 
 !+
-! Subroutine one_plane (w)
+! Subroutine read_block (blk, blk_y, k, n_pl)
 !
-! Routine to make w a one-plane wavefront on the window's grid.
+! Routine to read banked planes k to k + n_pl - 1, in transmission order, into a block.
 !-
 
-subroutine one_plane (w)
+subroutine read_block (blk, blk_y, k, n_pl)
+
+complex(wf_rp), allocatable :: blk(:,:,:), blk_y(:,:,:)
+integer k, n_pl
+
+!
+
+call fel_span_tic (fel_ts_pulse_read$)
+call wavefront_openpmd_read_planes (pm_id, 'x', nslice + k, blk(:,:,1:n_pl), ferr)
+if (.not. ferr .and. two) call wavefront_openpmd_read_planes (pm_id, 'y', nslice + k, blk_y(:,:,1:n_pl), ferr)
+call fel_span_toc (fel_ts_pulse_read$)
+
+end subroutine read_block
+
+!+
+! Subroutine write_block (blk, blk_y, i, n_pl)
+!
+! Routine to write a block as banked planes i to i + n_pl - 1 in the mesh's order.
+!-
+
+subroutine write_block (blk, blk_y, i, n_pl)
+
+complex(wf_rp), allocatable :: blk(:,:,:), blk_y(:,:,:)
+integer i, n_pl
+
+!
+
+call fel_span_tic (fel_ts_pulse_write$)
+call wavefront_openpmd_write_planes (pm_id, 'x', nslice + i, blk(:,:,1:n_pl), ferr)
+if (.not. ferr .and. two) call wavefront_openpmd_write_planes (pm_id, 'y', nslice + i, blk_y(:,:,1:n_pl), ferr)
+call fel_span_toc (fel_ts_pulse_write$)
+
+end subroutine write_block
+
+!+
+! Subroutine drift_and_exchange (j, derr)
+!
+! Routine to drift plane j of the first block and the plane of the second block that it
+! is exchanged with, each from where it left to the exit, and to put each in the place
+! of the other. With n_pair zero the first block holds the one plane in the middle,
+! which is drifted where it is. A thread of the loop over the planes calls this, and w
+! is its own.
+!-
+
+subroutine drift_and_exchange (j, derr)
 
 type (wavefront_struct) w
+integer j, j_hi
+logical derr
 
 !
 
@@ -3185,66 +3401,29 @@ if (two) allocate (w%Ey(size(wfl%Ex, 1), size(wfl%Ex, 2), 1))
 w%dx = wfl%dx;  w%dy = wfl%dy;  w%dz = wfl%dz
 w%wavelength = wfl%wavelength
 
-end subroutine one_plane
+w%Ex(:,:,1) = lo(:,:,j)
+if (two) w%Ey(:,:,1) = lo_y(:,:,j)
+call wavefront_drift (w, run%z_now - run%bank_z(k_lo + j - 1, ihh), derr);  if (derr) return
+if (n_pair == 0) then
+  lo(:,:,j) = w%Ex(:,:,1)
+  if (two) lo_y(:,:,j) = w%Ey(:,:,1)
+  return
+endif
 
-!+
-! Subroutine read_plane (w, k)
-!
-! Routine to read banked plane k, in transmission order, into w.
-!-
+j_hi = n_pair - j + 1
+lo(:,:,j) = hi(:,:,j_hi)
+hi(:,:,j_hi) = w%Ex(:,:,1)
+w%Ex(:,:,1) = lo(:,:,j)
+if (two) then
+  lo_y(:,:,j) = hi_y(:,:,j_hi)
+  hi_y(:,:,j_hi) = w%Ey(:,:,1)
+  w%Ey(:,:,1) = lo_y(:,:,j)
+endif
+call wavefront_drift (w, run%z_now - run%bank_z(k_hi + j_hi - 1, ihh), derr);  if (derr) return
+lo(:,:,j) = w%Ex(:,:,1)
+if (two) lo_y(:,:,j) = w%Ey(:,:,1)
 
-subroutine read_plane (w, k)
-
-type (wavefront_struct) w
-integer k
-
-!
-
-call fel_span_tic (fel_ts_pulse_read$)
-call wavefront_openpmd_read_planes (pm_id, 'x', nslice + k, w%Ex, ferr)
-if (.not. ferr .and. two) call wavefront_openpmd_read_planes (pm_id, 'y', nslice + k, w%Ey, ferr)
-call fel_span_toc (fel_ts_pulse_read$)
-
-end subroutine read_plane
-
-!+
-! Subroutine drift_plane (w, k)
-!
-! Routine to drift w, which holds banked plane k, from where it left to the exit.
-!-
-
-subroutine drift_plane (w, k)
-
-type (wavefront_struct) w
-integer k
-
-!
-
-call fel_span_tic (fel_ts_pulse_drift$)
-call wavefront_drift (w, run%z_now - run%bank_z(k, ihh), ferr)
-call fel_span_toc (fel_ts_pulse_drift$)
-
-end subroutine drift_plane
-
-!+
-! Subroutine write_plane (w, i)
-!
-! Routine to write w as banked plane i in the mesh's order.
-!-
-
-subroutine write_plane (w, i)
-
-type (wavefront_struct) w
-integer i
-
-!
-
-call fel_span_tic (fel_ts_pulse_write$)
-call wavefront_openpmd_write_planes (pm_id, 'x', nslice + i, w%Ex, ferr)
-if (.not. ferr .and. two) call wavefront_openpmd_write_planes (pm_id, 'y', nslice + i, w%Ey, ferr)
-call fel_span_toc (fel_ts_pulse_write$)
-
-end subroutine write_plane
+end subroutine drift_and_exchange
 
 end subroutine fel_finish_pulse
 

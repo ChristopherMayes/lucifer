@@ -1435,6 +1435,13 @@ where the two builds agree to every printed digit.
 | bank: analytic vs FFT-propagated rms at exit, max rel | 9.2942e-03 | same | <= 2.0000e-02 |
 | pulse: pooled sigma_xx analytic vs numerical routes, rel | 3.8823e-03 | same | <= 2.0000e-02 |
 | thread invariance: stats/escaped/pulse data identical 1 vs 8 (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
+| bank blocks: stats/escaped/pulse data identical with blocks of 1, 5 and 1000 planes (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
+| bank blocks: dg banks an odd number of planes, so a plane is left in the middle (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
+| pulse file: each banked plane vs the escaped plane drifted to the exit by numpy, max rel | 7.2021e-16 | 8.0550e-16 | <= 1.0000e-12 |
+| pulse file: the drift to the exit changes a plane, so the check above is not empty (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
+| empty head: the planes that left first are empty, the last rows of the mesh (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
+| empty head: those planes of the pulse and of the escaped file are zero, max abs [V/m] | 0.0000e+00 | same | <= 0.0000e+00 |
+| empty head: stats/escaped/pulse data identical with blocks of 1 and 1000 planes (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
 | zero-length wake: coords/s repeats where one CAN kick | 0.0000e+00 | same | <= 5.0000e-01 |
 | zero-length wake: and every repeat straddles an element boundary | 0 | same | <= 5.0000e-01 |
 | zero-length wake: s is still non-decreasing | 0 | same | <= 5.0000e-01 |

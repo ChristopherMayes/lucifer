@@ -2777,8 +2777,11 @@ Scratch carrier for the slices one fel_apply_slippage call carries out of the wi
 The caller passes it for the light itself (keep_escaped_field), and not only its
 energy. It is reset and refilled each call.
 
-The caller drains it at once to file, so it holds one grid plane per rotation of the
-call: about 1 inside an undulator and about 10 over an interlude.
+The caller drains it at once (fel_drain_bank), so plane holds one grid plane per
+rotation of the call: about 1 inside an undulator and about 10 over an interlude.
+The drain copies the planes into held, a block of as many planes as the run has
+threads, and the block goes to file when it is full (fel_flush_bank). So the bank
+holds a plane a thread whatever the length of the pulse.
 ```
 
 (api-fel-plane-stat-struct)=
@@ -4863,9 +4866,9 @@ grid point, over the slice range the frames keep.
 ```
 Routine to return what the escaped-field bank will write: the slices that leave the
 window over the tracked line, the bytes of the files the run keeps over the members of
-the field set that carry light, and how many members those are. The banked planes
-stream into those files as they leave (fel_drain_bank), so the bytes kept are also the
-peak on disk.
+the field set that carry light, and how many members those are. The banked planes are
+written to those files a block at a time as they leave (fel_flush_bank), so the bytes
+kept are also the peak on disk.
 
 The slices are the rotations the walk makes over the tracked elements, from the
 schedule's own slippage (fel_setup_slippage) and the residual a continuation starts
@@ -5072,26 +5075,52 @@ Output:
                  mismatch. False otherwise.
 ```
 
+(api-fel-bank-block)=
+### `fel_bank_block`
+
+*Function* `() result (n_block)`
+
+```
+Routine to return the number of planes of a block of the escaped-field bank: the
+planes that fel_drain_bank holds before fel_flush_bank takes their moments and writes
+them, and the planes of each of the two blocks that fel_finish_pulse reads, drifts
+and writes at a time. It is the number of threads of the run, so that each thread
+takes one plane of a block, or the environment variable LUCIFER_BANK_BLOCK where that
+is set to a whole number that is 1 or more. The variable serves a measurement or a
+check. No result depends on it.
+```
+
+```
+Output:
+  n_block -- integer: The planes of a block.
+```
+
 (api-fel-drain-bank)=
 ### `fel_drain_bank`
 
 *Subroutine* `(run, ihh, err_flag)`
 
 ```
-Routine to drain the slippage bank. Each slice carried out streams to the pulse file,
-<out_root>-pulse.wf.h5, as it leaves, so peak memory is a handful of grid planes and
-the pulse is the one file on disk. With write_escaped it also streams to the escaped
-file, <out_root>-escaped.wf.h5. Both are openPMD EXT_Wavefront files
-(wavefront_openpmd_mod), made with the live window's grid and wavelength and
-component datasets that grow along z (wavefront_openpmd_create). Their planes are in
-V/m, as the dumps are.
+Routine to drain the slippage bank. Each slice carried out goes to the pulse file,
+<out_root>-pulse.wf.h5, and the pulse is the one file on disk. With write_escaped it
+also goes to the escaped file, <out_root>-escaped.wf.h5. Both are openPMD
+EXT_Wavefront files (wavefront_openpmd_mod), made with the live window's grid and
+wavelength and component datasets that grow along z (wavefront_openpmd_create). Their
+planes are in V/m, as the dumps are.
 
-The files are made when the first plane with light leaves. The planes before it are
-the empty slices ahead of the bunch, all zero, and they are written then as the
-files' first banked planes, so the files are the same as if they had been made at the
-first slice. A run whose light never leaves the window, as a derived window holds the
-slippage, makes no file at all. Until the files are made, run%n_banked counts the
-zero planes.
+The planes are copied into the bank's held block, and a full block is flushed
+(fel_flush_bank): the moments of its planes are taken, one plane to a thread, and
+the block is written in one call for each component. A block is as many planes as the
+run has threads (fel_bank_block), so peak memory is a plane a thread whatever the
+length of the pulse. The planes that the block holds at the end of the walk are
+flushed at finalize (fel_finalize_diagnostics).
+
+The files are made at the first flush, after the first plane with light has left. The
+planes before that drain are the empty slices ahead of the bunch, all zero. They are
+counted in run%n_banked as they leave, with their params, and are written at the
+first flush as the files' first banked planes, so the files are the same as if they
+had been made at the first slice. A run whose light never leaves the window, as a
+derived window holds the slippage, makes no file at all.
 
 Each slice's wavefront_params and transmission z are kept in run%bank_pms and
 run%bank_z, the params the full 4x4 at bank time, which the analytic free-space
@@ -5118,10 +5147,43 @@ Input:
   ihh       -- integer: Field-set index whose bank is drained.
 
 Output:
-  run       -- fel_run_struct: Banked params appended to run%bank_z, run%bank_pms and,
-                 with a live y component, run%bank_pms_y. run%n_banked(ihh),
-                 run%pul_id(ihh) and run%esc_id(ihh) updated.
+  run       -- fel_run_struct: Positions appended to run%bank_z, and the planes to the
+                 held block of run%ffield(ihh)%bank or, flushed, to the files, with
+                 their params in run%bank_pms and, with a live y component,
+                 run%bank_pms_y. run%n_banked(ihh), run%pul_id(ihh) and run%esc_id(ihh)
+                 updated.
   err_flag  -- logical: Set True on a write error. False otherwise.
+```
+
+(api-fel-flush-bank)=
+### `fel_flush_bank`
+
+*Subroutine* `(run, ihh, err_flag)`
+
+```
+Routine to take the moments of the planes that the bank of one field holds
+(fel_drain_bank) and to write the planes to the pulse file and, with write_escaped,
+to the escaped file, after the banked planes those files hold. The files are made here
+where they are not open, and the zero planes that left before the first plane with
+light are then written first.
+
+The moments of a plane with their angles take three transforms
+(wavefront_params_of_plane), and each thread takes those of one plane. The transform
+of every thread follows the one plan (wavefront_fft2_plan_threads), so that the params
+of a plane do not depend on the thread that takes them.
+```
+
+```
+Input:
+  run       -- fel_run_struct: Run state. run%ffield(ihh)%bank holds the block.
+  ihh       -- integer: Field-set index.
+
+Output:
+  run       -- fel_run_struct: The block emptied, its params in run%bank_pms and, with a
+                 live y component, run%bank_pms_y. run%n_banked(ihh), run%pul_id(ihh)
+                 and run%esc_id(ihh) updated.
+  err_flag  -- logical: Set True on an error of a transform or of a write. False
+                 otherwise.
 ```
 
 (api-append-planes)=
@@ -5130,7 +5192,7 @@ Output:
 *Subroutine* `(f_id, i_first)`
 
 ```
-Routine to write this drain's planes into one open file after the banked planes it
+Routine to write the block's planes into one open file after the banked planes it
 holds, which follow i_first planes, and in a new file after the zero planes that left
 before it. Sets berr on a write error.
 ```
@@ -5290,15 +5352,24 @@ Routine to remove one file of the bank.
 *Subroutine* `(run, ihh, err_flag)`
 
 ```
-Routine to finish the pulse file of one field, which fel_drain_bank opened and filled
+Routine to finish the pulse file of one field, which fel_flush_bank opened and filled
 with the banked planes in transmission order after nslice empty planes. Banked plane
 k left at run%bank_z(k) and is drifted to the exit over z_end - run%bank_z(k). Its
-place in the mesh's order is nslice + n_banked - k + 1, so planes k and
-n_banked - k + 1 are read, drifted and exchanged two at a time, and peak memory is a
-few planes whatever the pulse's length. The live window then fills planes 1 to nslice,
-the group lucifer/pulse takes each banked plane's transmission z and params
-(fel_write_bank_group), and zCoordinate is set to the exit plane, the window's
-position, which the walk set to the exit. The file is then closed.
+place in the mesh's order is nslice + n_banked - k + 1, so the planes are exchanged
+as they are drifted, a block from each end of the banked planes at a time: the two
+blocks are read, each thread drifts one plane of the first block and the plane it is
+exchanged with, and the two blocks are written. A block is as many planes as the run
+has threads (fel_bank_block), so peak memory is three planes a thread whatever the
+pulse's length. The live window then fills planes 1 to nslice, the group lucifer/pulse
+takes each banked plane's transmission z and params (fel_write_bank_group), and
+zCoordinate is set to the exit plane, the window's position, which the walk set to the
+exit. The file is then closed.
+
+Each plane is drifted by a call of wavefront_drift on a wavefront of that one plane,
+whose own loop over the slices is then a region of one thread inside the loop over
+the planes here. The transform of every thread follows the one plan
+(wavefront_fft2_plan_threads), so that a drifted plane does not depend on the thread
+that drifts it or on the size of the blocks.
 ```
 
 ```
@@ -5311,40 +5382,35 @@ Output:
   err_flag  -- logical: Set True on a read or write error. False otherwise.
 ```
 
-(api-one-plane)=
-### `one_plane`
+(api-read-block)=
+### `read_block`
 
-*Subroutine* `(w)`
-
-```
-Routine to make w a one-plane wavefront on the window's grid.
-```
-
-(api-read-plane)=
-### `read_plane`
-
-*Subroutine* `(w, k)`
+*Subroutine* `(blk, blk_y, k, n_pl)`
 
 ```
-Routine to read banked plane k, in transmission order, into w.
+Routine to read banked planes k to k + n_pl - 1, in transmission order, into a block.
 ```
 
-(api-drift-plane)=
-### `drift_plane`
+(api-write-block)=
+### `write_block`
 
-*Subroutine* `(w, k)`
-
-```
-Routine to drift w, which holds banked plane k, from where it left to the exit.
-```
-
-(api-write-plane)=
-### `write_plane`
-
-*Subroutine* `(w, i)`
+*Subroutine* `(blk, blk_y, i, n_pl)`
 
 ```
-Routine to write w as banked plane i in the mesh's order.
+Routine to write a block as banked planes i to i + n_pl - 1 in the mesh's order.
+```
+
+(api-drift-and-exchange)=
+### `drift_and_exchange`
+
+*Subroutine* `(j, derr)`
+
+```
+Routine to drift plane j of the first block and the plane of the second block that it
+is exchanged with, each from where it left to the exit, and to put each in the place
+of the other. With n_pair zero the first block holds the one plane in the middle,
+which is drifted where it is. A thread of the loop over the planes calls this, and w
+is its own.
 ```
 
 (api-fel-write-wake-block)=
