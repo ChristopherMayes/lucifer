@@ -36,9 +36,10 @@ described bunch is run with the seeds RUN_SEED to RUN_SEED + S - 1. A file is on
 the bunch and a seed is one draw of the electrons, so that the mean over the files is
 divided by the mean over the described runs, and the standard error of the ratio is that
 of the two means. Two ratios that share a described run, or a set of files that share a
-seed, have errors in common that the rms over the files does not show. The rms of the
-radiated energy over the files, less in quadrature that of the described bunch over its
-seeds, is the sampling error that one file carries. The slice emittances of the loads are
+seed, have errors in common that the standard deviation over the files does not show. The
+standard deviation of the radiated energy over the runs of a set, less in quadrature that
+of the described bunch over its seeds, is that between files, the sampling error that one
+file carries. The slice emittances of the loads are
 printed as means over the files, in units of the described bunch's.
 With --window W or --smoothing X the files are loaded a second time with
 beam.electrons_window = W or beam.electrons_smoothing = X and the same seeds, and the
@@ -48,8 +49,8 @@ described bunch is also run with the rms length sqrt(sig_z**2 + W**2 / 12) that 
 gives the current, over the first 16 of its seeds, against itself at those seeds.
 With --seeds J each file is loaded J times at the derived window and the default kernel, the
 load j of file k with run.ran_seed = RUN_SEED + k + SEED_STEP * j, and the two parts of the
-scatter are printed, which components states: the rms over the seeds of one file and the
-rms between the files.
+scatter are printed, which components states: the standard deviation over the seeds of one file
+and that between the files.
 A run of this measurement whose stats file is in the workdir is read and is not repeated.
 A second call with more files therefore extends a table, and the workdir must hold the
 runs of one build of the program alone. The field files of each run are removed.
@@ -319,16 +320,16 @@ def core_emittance(su, root):
 
 
 def mean_error(x):
-    """The mean of the values, their rms deviation and the standard error of the mean."""
+    """The mean of the values, their standard deviation and the standard error of the mean."""
     x = np.asarray(x, dtype=float)
     rms = float(x.std(ddof=1)) if len(x) > 1 else 0.0
     return float(x.mean()), rms, rms / np.sqrt(len(x))
 
 
 def components(v):
-    """The two components of the variance of an array of (file, seed): the rms over the
-    seeds of one file, from the mean over the files of the variance over the seeds, and the
-    rms between the files, from the variance of the means of the files less the part that
+    """The two components of the variance of an array of (file, seed): the standard deviation
+    over the seeds of one file, from the mean over the files of the variance over the seeds,
+    and that between the files, from the variance of the means of the files less the part that
     the seeds leave in a mean. Each is returned with its standard error after the two."""
     n_f, n_s = v.shape
     ms_w = float(v.var(axis=1, ddof=1).mean())
@@ -387,7 +388,7 @@ def files(su, name, n_jobs, m=None, n_files=32, n_described=32, window=None, smo
     d_mean, d_rms, d_err = mean_error(d)
     e_d = np.mean([core_emittance(su, f"d_{sd}") for sd in seeds_d], axis=0)
     print(f"\nthe described bunch over the {n_described} seeds from {RUN_SEED}: mean {d_mean:.4e} J, "
-          f"rms {d_rms / d_mean:.4f} of it")
+          f"standard deviation {d_rms / d_mean:.4f} of it")
 
     def table(tg, text):
         roots = [f"q{m}_{k}_s{RUN_SEED + k}{tg}" for k in range(n_files)]
@@ -398,8 +399,8 @@ def files(su, name, n_jobs, m=None, n_files=32, n_described=32, window=None, smo
         net = np.sqrt(max((f_rms / f_mean) ** 2 - (d_rms / d_mean) ** 2, 0.0))
         print(f"\n{n_files} files of {m} particles, file k with the seeds {FILE_SEED} + k and {RUN_SEED} + k, {text}")
         print(f"  radiated / described              {ratio:.4f} +- {ratio * np.hypot(f_err / f_mean, d_err / d_mean):.4f}")
-        print(f"  rms over the files                {f_rms / f_mean:.4f}")
-        print(f"  the same less that of the seeds   {net:.4f}")
+        print(f"  standard deviation over the runs  {f_rms / f_mean:.4f}")
+        print(f"  standard deviation between files  {net:.4f}")
         print(f"  candidates {v[:, 1].min():.0f} to {v[:, 1].max():.0f}, window {v[:, 3].min():.3e} to "
               f"{v[:, 3].max():.3e} m, kernel width {v[:, 2].mean():.3f}")
         print(f"  slice emittances / described      {emit[0]:.4f}  {emit[1]:.4f}")
@@ -410,14 +411,14 @@ def files(su, name, n_jobs, m=None, n_files=32, n_described=32, window=None, smo
         varied = table(tag, "with" + extra.replace("\n", "").replace("  beam.", " beam."))
         p_mean, p_rms, p_err = mean_error(varied / base)
         print(f"  over the same file at the derived window and the default kernel"
-              f"   {p_mean:.4f} +- {p_err:.4f}, rms {p_rms:.4f}")
+              f"   {p_mean:.4f} +- {p_err:.4f}, standard deviation {p_rms:.4f}")
     if n_seeds > 1:
         v = np.array([[out[f"q{m}_{k}_s{RUN_SEED + k + SEED_STEP * j}"][0] for j in range(n_seeds)]
                       for k in range(n_files)]) / d_mean
         within, between, w_err, b_err = components(v)
         print(f"\n{n_files} files of {m} particles, each with the {n_seeds} seeds {RUN_SEED} + k + {SEED_STEP} j")
-        print(f"  rms over the seeds of one file    {within:.4f} +- {w_err:.4f}")
-        print(f"  rms between the files             {between:.4f} +- {b_err:.4f}")
+        print(f"  standard deviation over the seeds of one file  {within:.4f} +- {w_err:.4f}")
+        print(f"  standard deviation between files               {between:.4f} +- {b_err:.4f}")
     if seeds_l:
         r = np.array([out[f"d_{sd}_z{sig_long * 1e9:.3f}"][0] / out[f"d_{sd}"][0] for sd in seeds_l])
         l_mean, l_rms, l_err = mean_error(r)
