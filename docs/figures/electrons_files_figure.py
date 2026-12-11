@@ -14,16 +14,18 @@ description, or its electrons drawn from one file of the bunch.
 A set is the files of one line and one number of particles, loaded with one sampling
 window and one width of the kernel. The mean of a set is divided by the mean of the
 described bunch of its line over its seeds, and the standard error of the ratio is that of
-the two means. The rms of a file is the rms of the set less that of the described bunch
-over its seeds, in quadrature. Where two sets are compared, the ratio is taken file by
+the two means. The runs of a set differ in file and in seed. The standard deviation of the
+radiated energy between files is that over the runs of the set less that of the described
+bunch over its seeds, in quadrature. Where two sets are compared, the ratio is taken file by
 file over the files that both hold, which have the same seeds, and its standard error is
 that of the mean of those ratios.
 
-The first panel of the figure is the rms of a file against the number of particles of the
-file, at the derived window and the default kernel, with a line that falls as the inverse
-square root of that number from the set of 20,000 particles. The second is the rms over
-the files against the width of the kernel, over the files that the sets of a line share,
-with the rms of the described bunch over its seeds. A bar is the standard error of an rms.
+The first panel of the figure is the standard deviation between files against the number of
+particles of the file, at the derived window and the default kernel, with a line that falls as the inverse
+square root of that number from the set of 20,000 particles. The second is the standard
+deviation over the runs against the width of the kernel, over the files that the sets of a
+line share, with that of the described bunch over its seeds. A bar is the standard error of
+a standard deviation.
 
 With --table the script prints one table of the page and draws nothing: the sets at the
 derived window, the sets with a stated window, the widths of the kernel, the runs of the
@@ -72,7 +74,7 @@ def read(path):
 
 
 def mean_error(x):
-    """The mean of the values, their rms deviation and the standard error of the mean."""
+    """The mean of the values, their standard deviation and the standard error of the mean."""
     x = np.asarray(x, dtype=float)
     rms = float(x.std(ddof=1)) if len(x) > 1 else 0.0
     return float(x.mean()), rms, rms / np.sqrt(len(x))
@@ -105,8 +107,8 @@ class Line:
 
     def ratio(self, key, files=None):
         """Of a set, or of the given files of it: the number of files, the mean over the
-        described bunch with its standard error, the rms over the files in units of the
-        mean, the rms of a file, and the standard errors of the two rms values."""
+        described bunch with its standard error, the standard deviation over the runs in
+        units of the mean, that between files, and the standard errors of the two."""
         rows = self.sets[key]
         v = np.array([rows[k]["radiated"] for k in (files if files is not None else sorted(rows))])
         f_mean, f_rms, f_err = mean_error(v)
@@ -120,7 +122,7 @@ class Line:
 
     def paired(self, key, base):
         """The files that both sets hold, and the ratio of the first set to the second file
-        by file: its mean, the rms of the ratios and the standard error of the mean."""
+        by file: its mean, the standard deviation of the ratios and the standard error of the mean."""
         a, b = self.sets[key], self.sets[base]
         files = sorted(set(a) & set(b))
         return files, mean_error([a[k]["radiated"] / b[k]["radiated"] for k in files])
@@ -170,7 +172,7 @@ def percent(x):
 
 def table_files(lines):
     out = ["| line | particles of a file | files | $W$ | candidates of the densest slice | $h$ | radiated energy | "
-           "rms of a file | described, lengthened |", "|---|---|---|---|---|---|---|---|---|"]
+           "standard deviation between files | described, lengthened |", "|---|---|---|---|---|---|---|---|---|"]
     for name, ln in lines.items():
         for key in sorted(k for k in ln.sets if k[1:] == (0.0, 1.0, 0)):
             n, r, err, _, net, _, _ = ln.ratio(key)
@@ -182,7 +184,7 @@ def table_files(lines):
 
 def table_window(lines):
     out = ["| line | particles of a file | files | $W$ | candidates of the densest slice | over the same file at the "
-           "derived window | rms of those ratios | rms of a file, at $W$ | at the derived window | "
+           "derived window | standard deviation of those ratios | standard deviation between files, at $W$ | at the derived window | "
            "described, lengthened by the two windows |", "|---|---|---|---|---|---|---|---|---|---|"]
     for name, ln in lines.items():
         for key in sorted(k for k in ln.sets if k[1] != 0 and k[2:] == (1.0, 0)):
@@ -204,8 +206,8 @@ def kernel_sets(ln):
 
 
 def table_smoothing(lines):
-    out = ["| line | $\\kappa$ | $h$ | files | over the same file at $\\kappa = 1$ | rms of those ratios | "
-           "rms over the files | at $\\kappa = 1$ |", "|---|---|---|---|---|---|---|---|"]
+    out = ["| line | $\\kappa$ | $h$ | files | over the same file at $\\kappa = 1$ | standard deviation of those ratios | "
+           "standard deviation over the runs | at $\\kappa = 1$ |", "|---|---|---|---|---|---|---|---|"]
     for name, ln in lines.items():
         base = (M_REF, 0.0, 1.0, 0)
         for key in kernel_sets(ln)[0]:
@@ -218,8 +220,8 @@ def table_smoothing(lines):
 
 
 def table_replaced(lines):
-    out = ["| line | replaced | files | over the same file with no replacement | rms of those ratios | "
-           "rms over the files |", "|---|---|---|---|---|---|"]
+    out = ["| line | replaced | files | over the same file with no replacement | standard deviation of those ratios | "
+           "standard deviation over the runs |", "|---|---|---|---|---|---|"]
     for name, ln in lines.items():
         base = (M_REF, 0.0, 1.0, 0)
         first = True
@@ -237,9 +239,9 @@ def table_replaced(lines):
 
 
 def components(v):
-    """The two components of the variance of an array of (file, seed): the rms over the
-    seeds of one file, from the mean over the files of the variance over the seeds, and the
-    rms between the files, from the variance of the means of the files less the part that
+    """The two components of the variance of an array of (file, seed): the standard deviation
+    over the seeds of one file, from the mean over the files of the variance over the seeds,
+    and that between the files, from the variance of the means of the files less the part that
     the seeds leave in a mean. Each is returned with its standard error after the two."""
     n_f, n_s = v.shape
     ms_w = float(v.var(axis=1, ddof=1).mean())
@@ -252,8 +254,8 @@ def components(v):
 
 
 def table_seeds(lines):
-    out = ["| line | particles of a file | files | seeds of a file | rms over the seeds of one file | "
-           "rms between the files | described bunch, rms over its seeds |", "|---|---|---|---|---|---|---|"]
+    out = ["| line | particles of a file | files | seeds of a file | standard deviation over the seeds of one file | "
+           "standard deviation between files | described bunch, standard deviation over its seeds |", "|---|---|---|---|---|---|---|"]
     for name, ln in lines.items():
         for m in sorted(ln.seeds):
             n_s = max(len(x) for x in ln.seeds[m].values())
@@ -303,10 +305,10 @@ def draw(lines, out):
         ax.yaxis.set_minor_formatter(FuncFormatter(lambda v, _: f"{v:g}" if round(v, 6) in (0.5, 2, 5, 20) else ""))
         ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.0f}"))
         ax.set_xlabel("particles of a file, $M$")
-        ax.set_ylabel("rms of a file (%)")
+        ax.set_ylabel("standard deviation of the radiated energy\nbetween files (%)")
         ax.legend(frameon=False, fontsize=8.5, loc="upper right")
         bx.set_xlabel("width of the kernel, $h$")
-        bx.set_ylabel("rms over the files (%)")
+        bx.set_ylabel("standard deviation of the radiated energy\nover the runs (%)")
         bx.set_ylim(bottom=0)
         bx.legend(frameon=False, fontsize=8.5, loc="upper right")
         lp.save(fig, out)
