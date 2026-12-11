@@ -13,7 +13,9 @@
 #   each with Genesis4's transport and interlude models and with its own.
 # The table gives each run's best wall time, as /usr/bin/time measures it, and for
 # Lucifer the field solve and the particle push of that run (docs/performance.md,
-# perf-flash1-cell).
+# perf-flash1-cell). Under the table it prints the wall time of every round of each run,
+# and it keeps the stats file of every round of a Lucifer run as <run>.round<n>.stats.h5,
+# so that a round that took longer can be read phase by phase.
 #
 # Usage:
 #   ./flash1_cell_table.sh [--exe <path>] [--genesis <path>] [--mpirun <path>]
@@ -36,7 +38,7 @@ while [[ $# -gt 0 ]]; do
     --rounds)    ROUNDS="$2";   shift 2 ;;
     --work-dir)  WORK_DIR="$2"; shift 2 ;;
     --python)    PYTHON="$2";   shift 2 ;;
-    -h|--help)   sed -n '2,24p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    -h|--help)   sed -n '2,27p' "${BASH_SOURCE[0]}"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -106,6 +108,7 @@ for round in $(seq "$ROUNDS"); do
       name="luc_${model}_${plan}"
       timed "$name" "$EXE" lucifer.toml run.out_root="$name" run.transport_model="$model" \
             run.interlude_model="$model" run.fft_plan="$plan"
+      cp "$name.stats.h5" "$name.round$round.stats.h5"
       # The phases of the fastest round so far, from the stats file of that run.
       if [[ "$(sort -n "$name.wall" | head -n 1)" == "$(tail -n 1 "$name.wall")" ]]; then
         "$PYTHON" - "$name" > "$name.phases" <<'PYEOF'
@@ -134,4 +137,9 @@ for model in genesis bmad; do
     name="luc_${model}_${plan}"
     echo "| Lucifer, $label, fft_plan = $plan, $WORKERS threads | $(best "$name") s | $(cat "$name.phases") |"
   done
+done
+echo
+echo "The wall time of every round, in seconds:"
+for name in g4_adi g4_fft luc_genesis_wisdom luc_genesis_estimate luc_bmad_wisdom luc_bmad_estimate; do
+  echo "  $name  $(tr '\n' ' ' < "$name.wall")"
 done
