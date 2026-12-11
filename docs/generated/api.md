@@ -5329,6 +5329,15 @@ Routine to make w a one-plane wavefront on the window's grid.
 Routine to read banked plane k, in transmission order, into w.
 ```
 
+(api-drift-plane)=
+### `drift_plane`
+
+*Subroutine* `(w, k)`
+
+```
+Routine to drift w, which holds banked plane k, from where it left to the exit.
+```
+
 (api-write-plane)=
 ### `write_plane`
 
@@ -8165,6 +8174,13 @@ reductions for the stats record included. Where the environment variable LUCIFER
 file receives the seconds of each thread for every step, which is the record from
 which a thread that is late at every step is told from threads that are late in turn.
 
+The spans are wall clocks beside the phases (fel_span_tic, fel_span_toc). Three of them
+hold the run outside the walk: the setup before it, and the stats file and the pulse
+file after it. With the four clocks of the program, of the beam and the field before
+the walk and after it, they account for the run less its walk. The others divide the
+escape bank: its drain inside the slippage phase, and its part of the finish of the
+pulse file. A span is opened and closed outside every parallel region, as a phase is.
+
 The timers are always on. Each region costs two system_clock calls against
 milliseconds of work, which is below the run-to-run spread in docs/performance.md.
 
@@ -8418,6 +8434,53 @@ Output:
   secs   -- real(rp): The seconds summed over the threads.
 ```
 
+(api-fel-span-tic)=
+### `fel_span_tic`
+
+*Subroutine* `(ispan)`
+
+```
+Routine to open a span.
+
+Note: Call this outside every parallel region, as fel_tic is called.
+```
+
+```
+Input:
+  ispan  -- integer: One of the fel_ts_...$ span indices.
+```
+
+(api-fel-span-toc)=
+### `fel_span_toc`
+
+*Subroutine* `(ispan)`
+
+```
+Routine to close a span. The elapsed clock is added to the total of the span.
+```
+
+```
+Input:
+  ispan  -- integer: The span that fel_span_tic opened.
+```
+
+(api-fel-span-seconds)=
+### `fel_span_seconds`
+
+*Function* `(ispan) result (secs)`
+
+```
+Routine to give the accumulated seconds of one span.
+```
+
+```
+Input:
+  ispan  -- integer: One of the fel_ts_...$ span indices.
+
+Output:
+  secs   -- real(rp): The seconds accumulated in the span, 0 before the clock was started.
+```
+
 (api-fel-timer-seconds)=
 ### `fel_timer_seconds`
 
@@ -8475,8 +8538,8 @@ Output:
 ```
 Routine to print the phase table.
 Each phase this run entered gets its region count, its seconds and its share of the
-walk. The unaccounted remainder, the walk and the run follow. Phases the run never
-entered are left out.
+walk. The unaccounted remainder, the walk and the run follow, and after them the spans
+that took time. Phases the run never entered are left out.
 
 The phases partition the walk, so the unaccounted row is the walk's own overhead: the
 element loop, the comb tests, the wake and space-charge setup per element, and the
