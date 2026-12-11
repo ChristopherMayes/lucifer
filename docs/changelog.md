@@ -10,6 +10,35 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-10 Fixed: the record of the sampling error of a bunch file on the page of the electrons
+  mode ([](electrons-mode.md#el-files)). The record of 2026-12-05 gave the radiated energy of a
+  seeded Gaussian bunch whose electrons are drawn from files of 20,000 particles as 0.979 of that of
+  the bunch loaded from its description on the Aramis line, six standard errors below 1. That mean
+  was over five files, each loaded with two seeds and divided by the same two runs of the described
+  bunch, and its standard error was taken from the rms over the five files. Over 64 files, each
+  against the described bunch over 32 seeds, the ratio is 1.0005 ± 0.0033 on the Aramis line, and
+  over 32 files it is 0.9997 ± 0.0036 on the LCLS line. No difference between the load from a file
+  and the load from the description was found, other than the averaging of the current over the
+  sampling window, which the described bunch of the lengthened current reproduces within 2.3
+  standard errors. The scatter of the radiated energy over the seeds of one file is that of the
+  described bunch over its seeds, 0.82% against 0.84% on the first line and 0.89% against 0.98% on
+  the second. The remainder is between the files: its rms is 2.2% for files of 20,000 particles on
+  the first line and 1.5% on the second, it decreases as the inverse square root of the number of
+  particles of a file, from 19% at 200 particles to 0.9% at 200,000, and a stated window of three
+  times the candidates leaves it unchanged. The mean does not depend on `beam.electrons_smoothing`,
+  and for this Gaussian bunch the rms over the files decreases from 2.9% with no kernel to 1.3% with
+  a kernel four times as wide as the distribution. In a build made for the record, which is not part
+  of the program, the mean and the slope of a window taken from the whole file raise the radiated
+  energy by 0.5% on the first line and by 0.2% on the second, the covariance of the whole file
+  lowers it by the same amounts, and electrons drawn as Gaussian deviates of the covariance of their
+  window halve the rms over the files, so that the larger part of the sampling error of a file is in
+  the form of its distribution beyond the second moments. `load_electrons_from_bunch` and the
+  default width of the kernel are unchanged, and no result of a run changes.
+  `tests/scripts/measure_electrons_file.py files` now takes the number of particles, of files and of
+  seeds, a stated window and a factor of the width of the kernel, repeats no run whose stats file
+  exists, and appends its runs to `docs/figures/electrons-files.tsv`, which holds the 976 runs of
+  the record. `docs/figures/electrons_files_figure.py` draws the figure of the record and prints its
+  five tables from that file.
 - 2026-12-09 Added: `tests/perf/solve_form_table.sh`, which times one step of the averaged field
   solve on the planes of a field record in five forms of its transforms
   (`tests/perf/solve_form_probe.f90`). With the source filter on, `fel_field_step` copies a plane
