@@ -10,6 +10,30 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-11 Changed: the section `What the numbers say to do` of `docs/performance.md` is
+  removed. It was written in September 2026 from the sampling split of the averaged mode at 255
+  points with the source filter off, a column that the page no longer has, and it ordered work to
+  be done by those shares. Three of its statements disagreed with later tables of the page. It
+  gave the transform as 61 percent of a run, where the split of 2026-11-15 gives 45.9 percent
+  ([](performance.md#perf-the-sampling-split)). It gave 5.9 percent to Bmad's `cexp` in the
+  transverse map, which `fel_transverse_track_bmad` has not called since 2026-11-16. It gave the
+  serial part as 0.6 percent of the walk, where the drain of the bank alone was 10.2 percent of it
+  on 2026-11-15 ([](performance.md#perf-thread-scaling)). The four paragraphs on the loops that
+  the compiler does not vectorize now stand with the audit
+  ([](performance.md#perf-the-vectorization-audit)), each checked against the source of
+  2026-12-11. Two of their statements are corrected: `fel_advance` reaches `fel_sincos` through
+  `fel_runge_kutta` and `fel_ode` and does not call it, and the models of Genesis4 are selected by
+  the rows of the FLASH1 cell as well as by the validation suite. Two cells of the audit's table
+  are corrected with them. The loop of `fel_transverse_track_bmad` never called `fel_apply_focus`,
+  as its cell had said: it calls `rot_xy` and `octupole_kick` under a condition, with
+  `quad_mat2_calc` until 2026-11-16 and `plane_mat2` since. The new section
+  [](performance.md#perf-fp32-twin) holds the two measurements of the single-precision twin that
+  no other page has, each with its day: the reading of the residual guard on FLASH1 of 2026-11-10,
+  and the walk of 6.1 s against 3.5 s with the unaveraged twin of 2026-09-10. What
+  `docs/validation.md` states of the twin is no longer repeated on the page, and
+  `docs/shot-noise.md` links to the new section. The sentences that said what should be done, what
+  was worth more or what was still to be decided are removed. No number was measured again, no
+  source of the program changes and no result of a run changes.
 - 2026-12-10 Changed: a run that keeps the escaped field takes the moments of the planes that leave
   the window, and their drift to the exit, on all of its threads. The planes were treated one after
   another in one thread: `fel_drain_bank` took the moments of each plane as it left and wrote it to
