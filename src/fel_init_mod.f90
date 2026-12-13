@@ -19,7 +19,7 @@ implicit none
 
 ! The particles of a bunch file that the sampling window of the electrons mode holds where
 ! beam.electrons_window is unset (load_electrons_from_bunch). At 1000 candidates the width
-! of the kernel is 0.27 of their rms.
+! of the kernel at beam.electrons_smoothing = 1 is 0.27 of their rms.
 
 integer, parameter :: fel_electrons_candidates$ = 1000
 
@@ -861,6 +861,14 @@ end subroutine load_electrons
 ! the edges of a profile that is not Gaussian. A width from the distance to a neighbor
 ! gave a Gaussian a kurtosis of 3.3.
 !
+! beam.electrons_smoothing is 0 by default, so that h = 0 and an electron has the residual
+! of a candidate. The kernel has the covariance S of all the candidates of the window.
+! Where the candidates are a core of covariance S_c with a halo, and S = q S_c, an
+! electron that takes a candidate of the core is drawn from the covariance
+! S_c (1 + q h^2) / (1 + h^2), which exceeds that of the core for q > 1. The Gaussian
+! numbers are drawn at h = 0 as well, so that a seed takes the same candidates and the
+! same phases at every width.
+!
 ! The sampling window is beam.electrons_window. Unset, it is the shortest length that holds
 ! fel_electrons_candidates$ particles of the file, which is that length where the bunch is
 ! densest, and at most the cooperation length there, since the radiation slips a
@@ -1199,9 +1207,15 @@ else
                '  Sampling window \es10.3\ m, derived: the shortest length that holds \i0\ particles of the file.', &
                r_array = [win], i_array = [fel_electrons_candidates$])
 endif
-call out_io (s_info$, r_name, &
-             '  Kernel width \f0.3\ of the rms of the \i0\ candidates of the slice with the most charge.', &
-             r_array = [h_peak], i_array = [i_hi(j_peak) - i_lo(j_peak) + 1])
+if (h_peak > 0) then
+  call out_io (s_info$, r_name, &
+               '  Kernel width \f0.3\ of the rms of the \i0\ candidates of the slice with the most charge.', &
+               r_array = [h_peak], i_array = [i_hi(j_peak) - i_lo(j_peak) + 1])
+else
+  call out_io (s_info$, r_name, &
+               '  No kernel. The slice with the most charge has \i0\ candidates.', &
+               i_array = [i_hi(j_peak) - i_lo(j_peak) + 1])
+endif
 run%electrons_n_cand = i_hi(j_peak) - i_lo(j_peak) + 1
 run%electrons_kernel = h_peak
 
@@ -1704,7 +1718,7 @@ if (electrons) then
     call load_electrons_from_bunch (bp)
     return
   endif
-  if (run%bparam%electrons_window /= 0 .or. run%bparam%electrons_smoothing /= 1) then
+  if (run%bparam%electrons_window /= 0 .or. run%bparam%electrons_smoothing /= 0) then
     call out_io (s_error$, r_name, 'BEAM.ELECTRONS_WINDOW OR BEAM.ELECTRONS_SMOOTHING IS SET, AND EACH PARTICLE', &
                  'OF THE BUNCH FILE IS ONE ELECTRON, SO THAT THE FILE IS KEPT AS IT IS AND NO ELECTRON', &
                  'IS DRAWN.', &
