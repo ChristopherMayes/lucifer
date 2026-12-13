@@ -10,6 +10,49 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-12 Changed: the draw of the electrons from a bunch file ([](electrons-mode.md#el-file)),
+  in four respects, after it was measured on bunches that are not Gaussian. The derived sampling
+  window is the shortest length that holds 1000 particles of the file, which is the length of 1000
+  particles where the bunch is densest. It was the median of that length over the particles, and the
+  limits of the cooperation length and of one slice are unchanged. The default of
+  `beam.electrons_smoothing` is 0, for which there is no kernel, where it was 1. The mean of a slice
+  is the value of the fitted line less a part of the second difference of the lines of the two
+  neighboring windows, which is the mean of the coordinate over the slice where the value of the
+  line is its mean over the window. Each electron has the mean of the line at its own arrival
+  coordinate, so that the variation of a mean within a slice is loaded, and the covariance is scaled
+  for the statistical error of the slope. Four forms were measured against files of the same bunch
+  in which every particle is one electron, on the Aramis and LCLS lines with a seed of 100 MW and
+  files of 20,000 particles ([](electrons-mode.md#el-forms)): a flat current with sharp edges, a
+  horn one cooperation length long on a pedestal of a fifth of its current, a transverse halo of a
+  tenth of the particles, and an energy modulated with a period of two cooperation lengths. Before
+  the change the greatest power of the horn was 0.954 and 0.938 of that of the reference on the two
+  lines, since the window of the median length was that of the pedestal and lowered the maximum of
+  the current to 0.84 and 0.85. The radiated energy of the halo was 0.903 and 0.922, since the
+  kernel of $\kappa = 1$ enlarges the core of such a beam. The energy of the modulated bunch above
+  the seed power was 1.20 and 1.24. After the change the three are 1.011 and 1.017, 0.994 and 1.000,
+  and 1.037 and 1.021, with standard errors of 0.2% to 1.1%. The radiated energy of the Gaussian
+  bunch and of the flat current is that of the reference within a standard error of 0.5% on both
+  lines. What remains is the sampling error of the file, which has a mean as well as a scatter
+  ([](electrons-mode.md#el-file-error)): at 20,000 particles the parts of a bunch that absorb the
+  seed absorb 1% to 3% less, and each departure decreases as the file gains particles. With no
+  kernel the standard deviation of the radiated energy of the Gaussian bunch between files is 3.3%
+  on the Aramis line, where the earlier program gave 3.0%. A run that draws electrons from a file at
+  the defaults gives other electrons than before. `beam.electrons_smoothing = 1` restores the kernel
+  and `beam.electrons_window` states a window, and no key restores the earlier mean of a slice. The
+  earlier records of [](electrons-mode.md#el-file-measured) were made with the draw of their day and
+  are not measured again. The record also shows that the load of a flat current from its description
+  gives the full current to every slice whose center lies within the length of the bunch, so that
+  its charge is that of the bunch only where the length is a whole number of slices: on the LCLS
+  line it has 30 slices of the full current for a length of 29.3 slices, 2.4% more charge and 3.0%
+  more radiated energy than the file of single electrons. That load is not changed here.
+  `tests/scripts/bunch_forms.py` writes the files of the four forms, and the section `electron-load`
+  of the validation suite holds each file to its distribution, the derived window to the shortest
+  length of 1000 particles, and the mean and the slope of a slice of the modulated file.
+  `tests/scripts/measure_electrons_forms.py` makes the runs, `docs/figures/electrons-forms.tsv`
+  holds them and `docs/figures/electrons_forms_figure.py` draws the figure and prints the tables.
+  `write_bunch` of `tests/scripts/bunchfile.py` writes the record `totalMomentum` less its offset,
+  as Bmad does. Every level of the section `electron-load` that depends on the drawn electrons
+  changes, and no level of another section changes.
 - 2026-12-11 Changed: the section `What the numbers say to do` of `docs/performance.md` is
   removed. It was written in September 2026 from the sampling split of the averaged mode at 255
   points with the source filter off, a column that the page no longer has, and it ordered work to
