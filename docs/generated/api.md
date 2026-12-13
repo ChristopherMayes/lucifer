@@ -4297,7 +4297,9 @@ sources meet here, so the loaders never ask which one they have.
 
 ```
 Routine for load_mode = "keep". Every live particle of the bunch stays, binned by its
-arrival time into the slices. A slice's charge is what fell into it.
+arrival time into the slices. A slice's charge is what fell into it. For a generated
+bunch with no length, window.current states the charge of its one slice, the current
+times the slice spacing over c_light.
 
 With the quiet start each particle becomes a beamlet of beamlet_size copies at
 weight/beamlet_size. The copies share its five other coordinates. Copy j of a particle
