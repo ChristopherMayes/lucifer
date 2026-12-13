@@ -193,7 +193,7 @@ chicane	lucifer.toml	initial_alpha_x	-1.1696e-02
 chicane	lucifer.toml	initial_alpha_y	5.1150e-03	
 chicane	lucifer.toml	initial_beta_x	1.5255e+01	m
 chicane	lucifer.toml	initial_beta_y	1.5344e+01	m
-chicane	lucifer.toml	initial_bunching	3.9308e-17	
+chicane	lucifer.toml	initial_bunching	3.8601e-17	
 chicane	lucifer.toml	initial_energy	5.8038e+09	eV
 chicane	lucifer.toml	initial_sigma_energy	5.0137e+05	eV
 chicane	lucifer.toml	initial_sigma_pz	8.6386e-05	
@@ -236,7 +236,7 @@ chicane	lucifer_detuned.toml	beamlet_size_derived	yes
 chicane	lucifer_detuned.toml	bend_angle_max	1.0004e-03	rad
 chicane	lucifer_detuned.toml	bunching_max	1.2786e-01	
 chicane	lucifer_detuned.toml	bunching_max_s	1.5250e+00	m
-chicane	lucifer_detuned.toml	bunching_peak	3.9308e-17	
+chicane	lucifer_detuned.toml	bunching_peak	3.8601e-17	
 chicane	lucifer_detuned.toml	current	3.0000e+03	A
 chicane	lucifer_detuned.toml	current_uniform	yes	
 chicane	lucifer_detuned.toml	energy_change	3.7231e+03	eV
@@ -267,7 +267,7 @@ chicane	lucifer_detuned.toml	initial_alpha_x	-1.1696e-02
 chicane	lucifer_detuned.toml	initial_alpha_y	5.1150e-03	
 chicane	lucifer_detuned.toml	initial_beta_x	1.5255e+01	m
 chicane	lucifer_detuned.toml	initial_beta_y	1.5344e+01	m
-chicane	lucifer_detuned.toml	initial_bunching	3.9308e-17	
+chicane	lucifer_detuned.toml	initial_bunching	3.8601e-17	
 chicane	lucifer_detuned.toml	initial_energy	5.8038e+09	eV
 chicane	lucifer_detuned.toml	initial_sigma_energy	5.0137e+05	eV
 chicane	lucifer_detuned.toml	initial_sigma_pz	8.6386e-05	
@@ -337,7 +337,7 @@ coherent_source	lucifer.toml	initial_alpha_x	-9.9874e-01
 coherent_source	lucifer.toml	initial_alpha_y	1.6821e+00	
 coherent_source	lucifer.toml	initial_beta_x	9.7082e+00	m
 coherent_source	lucifer.toml	initial_beta_y	1.8804e+01	m
-coherent_source	lucifer.toml	initial_bunching	3.8856e-17	
+coherent_source	lucifer.toml	initial_bunching	3.8633e-17	
 coherent_source	lucifer.toml	initial_energy	5.8038e+09	eV
 coherent_source	lucifer.toml	initial_sigma_energy	4.7654e+05	eV
 coherent_source	lucifer.toml	initial_sigma_pz	8.2108e-05	
@@ -414,7 +414,7 @@ coherent_source	lucifer_low_m.toml	initial_alpha_x	-9.9874e-01
 coherent_source	lucifer_low_m.toml	initial_alpha_y	1.6821e+00	
 coherent_source	lucifer_low_m.toml	initial_beta_x	9.7082e+00	m
 coherent_source	lucifer_low_m.toml	initial_beta_y	1.8804e+01	m
-coherent_source	lucifer_low_m.toml	initial_bunching	3.8856e-17	
+coherent_source	lucifer_low_m.toml	initial_bunching	3.8633e-17	
 coherent_source	lucifer_low_m.toml	initial_energy	5.8038e+09	eV
 coherent_source	lucifer_low_m.toml	initial_sigma_energy	4.7654e+05	eV
 coherent_source	lucifer_low_m.toml	initial_sigma_pz	8.2108e-05	
@@ -491,7 +491,7 @@ coherent_source	lucifer_reference.toml	initial_alpha_x	-7.5246e-01
 coherent_source	lucifer_reference.toml	initial_alpha_y	1.3971e+00	
 coherent_source	lucifer_reference.toml	initial_beta_x	8.7877e+00	m
 coherent_source	lucifer_reference.toml	initial_beta_y	1.7490e+01	m
-coherent_source	lucifer_reference.toml	initial_bunching	3.9886e-17	
+coherent_source	lucifer_reference.toml	initial_bunching	3.8753e-17	
 coherent_source	lucifer_reference.toml	initial_energy	5.8038e+09	eV
 coherent_source	lucifer_reference.toml	initial_sigma_energy	5.0879e+05	eV
 coherent_source	lucifer_reference.toml	initial_sigma_pz	8.7664e-05	
@@ -568,7 +568,7 @@ crossed_undulator	lucifer.toml	initial_alpha_x	-2.5294e-02
 crossed_undulator	lucifer.toml	initial_alpha_y	1.9780e-02	
 crossed_undulator	lucifer.toml	initial_beta_x	1.1902e+01	m
 crossed_undulator	lucifer.toml	initial_beta_y	1.1919e+01	m
-crossed_undulator	lucifer.toml	initial_bunching	4.2511e-17	
+crossed_undulator	lucifer.toml	initial_bunching	4.3943e-17	
 crossed_undulator	lucifer.toml	initial_energy	5.8038e+09	eV
 crossed_undulator	lucifer.toml	initial_sigma_energy	5.2937e+05	eV
 crossed_undulator	lucifer.toml	initial_sigma_pz	9.1210e-05	
@@ -766,7 +766,7 @@ harmonics	lucifer.toml	beamlet_size	8
 harmonics	lucifer.toml	beamlet_size_derived	yes	
 harmonics	lucifer.toml	bunching_max	1.1071e-01	
 harmonics	lucifer.toml	bunching_max_s	3.9600e+00	m
-harmonics	lucifer.toml	bunching_peak	3.9886e-17	
+harmonics	lucifer.toml	bunching_peak	3.8753e-17	
 harmonics	lucifer.toml	current	3.0000e+03	A
 harmonics	lucifer.toml	current_uniform	yes	
 harmonics	lucifer.toml	energy_change	5.0518e+03	eV
@@ -794,7 +794,7 @@ harmonics	lucifer.toml	initial_alpha_x	-2.8514e-02
 harmonics	lucifer.toml	initial_alpha_y	-1.4469e-02	
 harmonics	lucifer.toml	initial_beta_x	1.5440e+01	m
 harmonics	lucifer.toml	initial_beta_y	1.5086e+01	m
-harmonics	lucifer.toml	initial_bunching	3.9886e-17	
+harmonics	lucifer.toml	initial_bunching	3.8753e-17	
 harmonics	lucifer.toml	initial_energy	5.8038e+09	eV
 harmonics	lucifer.toml	initial_sigma_energy	5.0879e+05	eV
 harmonics	lucifer.toml	initial_sigma_pz	8.7664e-05	
@@ -1261,7 +1261,7 @@ mixed_line	lucifer.toml	initial_alpha_x	-6.9006e-01
 mixed_line	lucifer.toml	initial_alpha_y	1.3624e+00	
 mixed_line	lucifer.toml	initial_beta_x	8.5096e+00	m
 mixed_line	lucifer.toml	initial_beta_y	1.7215e+01	m
-mixed_line	lucifer.toml	initial_bunching	4.4450e-17	
+mixed_line	lucifer.toml	initial_bunching	4.4287e-17	
 mixed_line	lucifer.toml	initial_energy	5.8038e+09	eV
 mixed_line	lucifer.toml	initial_sigma_energy	5.0149e+05	eV
 mixed_line	lucifer.toml	initial_sigma_pz	8.6407e-05	
@@ -1334,7 +1334,7 @@ mixed_line	lucifer_averaged.toml	initial_alpha_x	-6.9006e-01
 mixed_line	lucifer_averaged.toml	initial_alpha_y	1.3624e+00	
 mixed_line	lucifer_averaged.toml	initial_beta_x	8.5096e+00	m
 mixed_line	lucifer_averaged.toml	initial_beta_y	1.7215e+01	m
-mixed_line	lucifer_averaged.toml	initial_bunching	4.4450e-17	
+mixed_line	lucifer_averaged.toml	initial_bunching	4.4287e-17	
 mixed_line	lucifer_averaged.toml	initial_energy	5.8038e+09	eV
 mixed_line	lucifer_averaged.toml	initial_sigma_energy	5.0149e+05	eV
 mixed_line	lucifer_averaged.toml	initial_sigma_pz	8.6407e-05	
@@ -1809,7 +1809,7 @@ space_charge	lucifer_short_range.toml	initial_alpha_x	-7.2697e-01
 space_charge	lucifer_short_range.toml	initial_alpha_y	1.4408e+00	
 space_charge	lucifer_short_range.toml	initial_beta_x	8.6824e+00	m
 space_charge	lucifer_short_range.toml	initial_beta_y	1.7789e+01	m
-space_charge	lucifer_short_range.toml	initial_bunching	3.9308e-17	
+space_charge	lucifer_short_range.toml	initial_bunching	3.8601e-17	
 space_charge	lucifer_short_range.toml	initial_energy	5.8038e+09	eV
 space_charge	lucifer_short_range.toml	initial_sigma_energy	5.0137e+05	eV
 space_charge	lucifer_short_range.toml	initial_sigma_pz	8.6386e-05	
@@ -1886,7 +1886,7 @@ spontaneous	lucifer.toml	initial_alpha_x	-7.2697e-01
 spontaneous	lucifer.toml	initial_alpha_y	1.4408e+00	
 spontaneous	lucifer.toml	initial_beta_x	8.6824e+00	m
 spontaneous	lucifer.toml	initial_beta_y	1.7789e+01	m
-spontaneous	lucifer.toml	initial_bunching	3.9308e-17	
+spontaneous	lucifer.toml	initial_bunching	3.8601e-17	
 spontaneous	lucifer.toml	initial_energy	5.8038e+09	eV
 spontaneous	lucifer.toml	initial_sigma_energy	5.0137e+05	eV
 spontaneous	lucifer.toml	initial_sigma_pz	8.6386e-05	
@@ -1963,7 +1963,7 @@ spontaneous	lucifer_damping_only.toml	initial_alpha_x	-7.2697e-01
 spontaneous	lucifer_damping_only.toml	initial_alpha_y	1.4408e+00	
 spontaneous	lucifer_damping_only.toml	initial_beta_x	8.6824e+00	m
 spontaneous	lucifer_damping_only.toml	initial_beta_y	1.7789e+01	m
-spontaneous	lucifer_damping_only.toml	initial_bunching	3.9308e-17	
+spontaneous	lucifer_damping_only.toml	initial_bunching	3.8601e-17	
 spontaneous	lucifer_damping_only.toml	initial_energy	5.8038e+09	eV
 spontaneous	lucifer_damping_only.toml	initial_sigma_energy	5.0137e+05	eV
 spontaneous	lucifer_damping_only.toml	initial_sigma_pz	8.6386e-05	
@@ -2040,7 +2040,7 @@ steady_state	lucifer.toml	initial_alpha_x	-7.2697e-01
 steady_state	lucifer.toml	initial_alpha_y	1.4408e+00	
 steady_state	lucifer.toml	initial_beta_x	8.6824e+00	m
 steady_state	lucifer.toml	initial_beta_y	1.7789e+01	m
-steady_state	lucifer.toml	initial_bunching	3.9308e-17	
+steady_state	lucifer.toml	initial_bunching	3.8601e-17	
 steady_state	lucifer.toml	initial_energy	5.8038e+09	eV
 steady_state	lucifer.toml	initial_sigma_energy	5.0137e+05	eV
 steady_state	lucifer.toml	initial_sigma_pz	8.6386e-05	
@@ -2117,7 +2117,7 @@ taper	lucifer.toml	initial_alpha_x	-7.2697e-01
 taper	lucifer.toml	initial_alpha_y	1.4408e+00	
 taper	lucifer.toml	initial_beta_x	8.6824e+00	m
 taper	lucifer.toml	initial_beta_y	1.7789e+01	m
-taper	lucifer.toml	initial_bunching	3.9308e-17	
+taper	lucifer.toml	initial_bunching	3.8601e-17	
 taper	lucifer.toml	initial_energy	5.8038e+09	eV
 taper	lucifer.toml	initial_sigma_energy	5.0137e+05	eV
 taper	lucifer.toml	initial_sigma_pz	8.6386e-05	
@@ -2163,7 +2163,7 @@ unaveraged	lucifer.toml	beamlet_size	4
 unaveraged	lucifer.toml	beamlet_size_derived	yes	
 unaveraged	lucifer.toml	bunching_max	6.2174e-04	
 unaveraged	lucifer.toml	bunching_max_s	3.9900e+00	m
-unaveraged	lucifer.toml	bunching_peak	4.4450e-17	
+unaveraged	lucifer.toml	bunching_peak	4.4287e-17	
 unaveraged	lucifer.toml	current	3.0000e+03	A
 unaveraged	lucifer.toml	current_uniform	yes	
 unaveraged	lucifer.toml	energy_change	1.9219e-01	eV
@@ -2194,7 +2194,7 @@ unaveraged	lucifer.toml	initial_alpha_x	-6.9006e-01
 unaveraged	lucifer.toml	initial_alpha_y	1.3624e+00	
 unaveraged	lucifer.toml	initial_beta_x	8.5096e+00	m
 unaveraged	lucifer.toml	initial_beta_y	1.7215e+01	m
-unaveraged	lucifer.toml	initial_bunching	4.4450e-17	
+unaveraged	lucifer.toml	initial_bunching	4.4287e-17	
 unaveraged	lucifer.toml	initial_energy	5.8038e+09	eV
 unaveraged	lucifer.toml	initial_sigma_energy	5.0149e+05	eV
 unaveraged	lucifer.toml	initial_sigma_pz	8.6407e-05	
@@ -2235,7 +2235,7 @@ unaveraged	lucifer_averaged.toml	beamlet_size	4
 unaveraged	lucifer_averaged.toml	beamlet_size_derived	yes	
 unaveraged	lucifer_averaged.toml	bunching_max	6.2626e-04	
 unaveraged	lucifer_averaged.toml	bunching_max_s	3.9900e+00	m
-unaveraged	lucifer_averaged.toml	bunching_peak	4.4450e-17	
+unaveraged	lucifer_averaged.toml	bunching_peak	4.4287e-17	
 unaveraged	lucifer_averaged.toml	current	3.0000e+03	A
 unaveraged	lucifer_averaged.toml	current_uniform	yes	
 unaveraged	lucifer_averaged.toml	energy_change	1.9024e-01	eV
@@ -2262,7 +2262,7 @@ unaveraged	lucifer_averaged.toml	initial_alpha_x	-6.9006e-01
 unaveraged	lucifer_averaged.toml	initial_alpha_y	1.3624e+00	
 unaveraged	lucifer_averaged.toml	initial_beta_x	8.5096e+00	m
 unaveraged	lucifer_averaged.toml	initial_beta_y	1.7215e+01	m
-unaveraged	lucifer_averaged.toml	initial_bunching	4.4450e-17	
+unaveraged	lucifer_averaged.toml	initial_bunching	4.4287e-17	
 unaveraged	lucifer_averaged.toml	initial_energy	5.8038e+09	eV
 unaveraged	lucifer_averaged.toml	initial_sigma_energy	5.0149e+05	eV
 unaveraged	lucifer_averaged.toml	initial_sigma_pz	8.6407e-05	

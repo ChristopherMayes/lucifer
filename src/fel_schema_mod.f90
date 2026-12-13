@@ -225,7 +225,8 @@ call add ('window', 'n_wavelength', key_int$, '', 'wavelengths per slice', &
 call add ('window', 'n_slice', key_int$, '', 'slice count', &
       'The window as a slice count. 0 takes it from window_length. Both set is refused.', lo = 0.0_rp)
 call add ('window', 'current', key_real$, 'A', 'flat current', &
-      'A flat current. 0 derives the current from the bunch''s z structure.', lo = 0.0_rp)
+      'A flat current, and with no window the steady state. 0 takes the current from the bunch''s charge and z structure.', &
+      lo = 0.0_rp)
 
 ! [beam]: beam_init_struct's honored components and the beam-side scalars.
 
@@ -240,7 +241,8 @@ call add ('beam', 'n_particle', key_int$, '', 'particles per slice', &
 call add ('beam', 'bunch_charge', key_real$, 'C', 'charge', &
       'Total bunch charge. The current is derived from it and never input.', lo = 0.0_rp)
 call add ('beam', 'sig_z', key_real$, 'm', 'bunch length', &
-      'Bunch length, read with z_distribution. 0 is the steady state of one slice.', lo = 0.0_rp)
+      'Bunch length, read with z_distribution. 0 puts bunch_charge in one slice. A steady state is stated by window.current.', &
+      lo = 0.0_rp)
 call add ('beam', 'sig_pz', key_real$, '', 'momentum spread', &
       'Fractional momentum spread dP/P0.', lo = 0.0_rp)
 call add ('beam', 'a_norm_emit', key_real$, 'm rad', 'a norm emit', &

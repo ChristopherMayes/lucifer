@@ -116,8 +116,7 @@ PROBE = """! flat keys; routed into the input file's tables by lucifer.flat.to_t
   source_filter = F
   lambda0 = {lam}
   beam.n_particle = 2048
-  beam.bunch_charge = {q}
-  beam.sig_z = 0
+  window.current = 3000
   beam.sig_pz = 8.804506566858e-07
   beam.a_norm_emit = 4e-9
   beam.b_norm_emit = 4e-9
@@ -135,9 +134,8 @@ PROBE = """! flat keys; routed into the input file's tables by lucifer.flat.to_t
 """
 
 def probe_nml(wd, **kw):
-    """probe with the steady-state charge derived (I = Q*c/spacing, spacing = lam), the
-    unaveraged mode selected on the lattice and its two numbers stated by the run."""
-    kw.setdefault("q", f"{3000 * float(kw['lam']) / 2.99792458e8:.12e}")
+    """probe in the steady state at 3000 A, the unaveraged mode selected on the lattice
+    and its two numbers stated by the run."""
     kw["ramp"] = int(kw["ramp"])
     kw["lat"] = unavg_wrapper(wd, kw["lat"])
     return PROBE.format(**kw)
@@ -148,8 +146,7 @@ GAIN = """! flat keys; routed into the input file's tables by lucifer.flat.to_to
   source_filter = F
   lambda0 = 1e-10
   beam.n_particle = 2048
-  beam.bunch_charge = 1.000692285594e-15
-  beam.sig_z = 0
+  window.current = 3000
   beam.sig_pz = 8.804506566858e-05
   beam.a_norm_emit = 4e-7
   beam.b_norm_emit = 4e-7

@@ -63,8 +63,7 @@ BASE = """! flat keys; routed into the input file's tables by lucifer.flat.to_to
   source_filter = F
   lambda0 = 1e-10
   beam.n_particle = 1024
-  beam.bunch_charge = 1.000692285594e-15
-  beam.sig_z = 0
+  window.current = 3000
   beam.sig_pz = 8.804506566858e-5
   beam.a_norm_emit = 4e-7
   beam.b_norm_emit = 4e-7
@@ -77,7 +76,8 @@ BASE = """! flat keys; routed into the input file's tables by lucifer.flat.to_to
 {extra}&end
 """
 
-TD_EXTRA = """  beam.bunch_charge = 1.601107656951e-14
+TD_EXTRA = """  window.current = 0
+  beam.bunch_charge = 1.601107656951e-14
   beam.sig_z = 0
   beam.z_distribution = "GRID"
   beam.z_min = -1.200000e-09

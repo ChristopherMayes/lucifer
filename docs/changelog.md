@@ -10,6 +10,49 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-13 Changed: a steady state is stated by its current. Every steady-state example, every
+  steady-state input of the validation suite and of the performance benchmark, and the pages of the
+  manual set `window.current` in amperes ([](input-reference.md#param-slicing)). They set
+  `beam.bunch_charge` with `beam.sig_z = 0` before, which is the charge of the one slice. The
+  program accepts either statement, as it did. The charge of those inputs, 1.000692285594e-15 C in a
+  slice of 0.1 nm, is a current of 2999.999999999 A, which is lower than 3000 A by 4.6e-13 of it.
+  The inputs of Genesis4 in the comparisons state 3000 A. Of the 223 runs of one slice in the suite,
+  204 were stated by a charge and are stated by their current, and 19 are read from files. The
+  currents of the checks that are not 3000 A are stated to the digits of their charges: 2.99792458
+  A, 23.98339664 A, 23983.39664 A and 2.99792458e-12 A. `beam.load_mode = "keep"` takes
+  `window.current` for a steady state. The generated bunch of no length then has the charge of its
+  one slice, the current times the slice spacing over the speed of light. The run ended with a
+  message about a bunch of no charge before. The key is refused under that load for a bunch from a
+  file, for a bunch with a length and for a window of several slices, since a kept bunch has the
+  current of its particles. The load check ([](validation.md#val-the-load-path)) runs one steady
+  state of 3000 A twice, by the current and by the charge of that current written to seventeen
+  digits, in the averaged and in the unaveraged mode, under the sample load and under the keep load.
+  The current, the weights and the power at the exit of the two runs are equal in every digit in the
+  four cases. The electrons load has no steady state, and the check holds its refusal of one slice
+  under either statement. On the production build 59 of the levels of the suite differ from their
+  values before the change, and none leaves its bound. The measured numbers of the examples are
+  unchanged at their five digits but the bunching of the quiet load, which is a rounding residue of
+  4e-17. Of the 59 levels, 38 are of the averaged mode. They change by 2.6e-12 or less in absolute
+  value but one, the relative difference of the exit power of the steady-state example at 255 and at
+  256 grid points, which changes by 4.0e-10. The other 21 are of the unaveraged mode and of its
+  single-precision twin. The largest changes among them are of the observed order of the field, from
+  0.57868 to 0.57861, and of the difference from the averaged mode at the exit of one segment,
+  $|\ln(P_{\mathrm{unav}}/P_{\mathrm{av}})|$, from 0.002745508 to 0.002745719. The cause of every
+  change greater than that of the current is the rounding of the rate of the phase. The unaveraged
+  push advances the lag of a particle at the rate $\gamma/u_s - 1/\beta_0$. Each term is within
+  1.3e-8 of one and is rounded at 2.2e-16, so that one stage of the push leaves 1.7e-9 rad of
+  rounding in the phase at 0.1 nm, and a change of the energy of a particle in its last digit
+  changes that rounding. On one Aramis segment with a seed of 5 kW the power at the exit changes by
+  5e-9 to 2e-6 of itself for changes of the current between 2e-13 and 1e-6 of it, and not in
+  proportion. With the rate formed as $(1 + u_x^2 + u_y^2)/(u_s(\gamma + u_s)) - 1/(p_0(\gamma_0 +
+  p_0))$, in which no term is near one, the power follows the current as 0.315 of its relative
+  change from 1e-13 to 1e-6, the difference from the averaged mode above changes by 9e-12 of itself
+  under the change of the inputs, and the power at the exit is higher by 1.5e-5 of itself. That form
+  was measured on a separate build and is not part of this change. The averaged push advances the
+  phase at the rate $k_s(1 - 1/\beta_z) + k_u$, the form of Genesis4, whose rounding is 2.1e-7 rad
+  for one particle in one step of 45 mm at 0.1 nm. On the steady-state example, the Aramis line to
+  saturation, the power at the exit changes by 3e-14 to 4e-9 of itself for changes of the current
+  between 5e-13 and 1e-10 of it, and not in proportion.
 - 2026-12-12 Changed: the draw of the electrons from a bunch file ([](electrons-mode.md#el-file)),
   in four respects, after it was measured on bunches that are not Gaussian. The derived sampling
   window is the shortest length that holds 1000 particles of the file, which is the length of 1000
