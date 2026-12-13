@@ -4128,13 +4128,17 @@ The rule for five coordinates, of the power -1/9, is 0.44 at 1000 candidates and
 the edges of a profile that is not Gaussian. A width from the distance to a neighbor
 gave a Gaussian a kurtosis of 3.3.
 
-The sampling window is beam.electrons_window. Unset, it is the length that holds
-fel_electrons_candidates$ particles of the file about the median particle, and at most
-the cooperation length where the bunch is densest, since the radiation slips a
+The sampling window is beam.electrons_window. Unset, it is the shortest length that holds
+fel_electrons_candidates$ particles of the file, which is that length where the bunch is
+densest, and at most the cooperation length there, since the radiation slips a
 cooperation length in a gain length and averages the beam over it. It is at least one
-slice. A file with fewer particles than that in a cooperation length, or in all, is
-loaded with a warning that states the number. A stated window shorter than a slice is
-refused, since the particles between the windows of two slices would enter no draw.
+slice. A longer window averages the current of the densest part of the bunch over more
+than its particles require. The median over the particles of the length that holds the
+number is set by the long part of a bunch whose current has a narrow maximum, and a
+window of that length lowers the maximum. A file with fewer particles than that in a
+cooperation length, or in all, is loaded with a warning that states the number. A stated
+window shorter than a slice is refused, since the particles between the windows of two
+slices would enter no draw.
 
 An electron's phase is uniform over the wavelengths of its slice. Each slice draws from a
 random state of its own, as in load_electrons, and the slices are filled in threads.
