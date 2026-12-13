@@ -844,16 +844,41 @@ end subroutine load_electrons
 !
 ! An electron takes a candidate with probability in proportion to its charge. Its five
 ! coordinates x, px, y, py and pz are
-!   u = m + c (r + h L g) / sqrt(1 + h^2).
-! m is the weighted mean of the candidates at the slice's center, from a weighted linear
-! fit of each coordinate against the arrival time. r is the candidate's residual about
-! that fit. L is the Cholesky factor of the weighted covariance of the residuals, g is
+!   u = m + b t + c (r + h L g) / sqrt(1 + h^2).
+! r is the candidate's residual about a weighted linear fit of each coordinate of the
+! candidates against the arrival time, b is the slope of that fit and t is the arrival
+! time of the electron from the center of its slice, which its phase gives. m is the mean
+! of the slice, from the value a of that fit at the slice's center. The value of a line
+! fitted over a window of length W is the mean of the coordinate over the window. Where
+! the mean of the coordinate along the bunch is f, with the second derivative f'', the
+! value a is f + f'' W^2 / 24, and the mean over a slice of length d is
+! f + f'' d^2 / 24. The amplitude of a modulation of wavenumber k is multiplied by
+! sin(k W / 2) / (k W / 2) in the one and by sin(k d / 2) / (k d / 2) in the other. The
+! second difference of a over the windows centered one window length before and after the
+! slice, a_hi - 2 a + a_lo, is f'' W^2 to the same order, so
+!   m = a - (1 - d^2 / W^2) (a_hi - 2 a + a_lo) / 24
+! is the mean over the slice with an error of the fourth order: the amplitude of m over
+! that of the mean over the slice is 1 - (1 - d^2 / W^2) (9 - d^2 / W^2) (k W)^4 / 1920.
+! For a window of one slice a is the mean over the slice and m = a. The standard error of
+! m is at most 1.085 times that of a. A fit of the second degree over the window removes
+! the same term with 1.5 times the standard error of a, and lowered the gain of a bunch
+! with no such variation. The difference is not removed where a neighboring window holds
+! fewer than three particles.
+!
+! L is the Cholesky factor of the weighted covariance S of the residuals, g is
 ! five unit Gaussian numbers and h is the width of the kernel. The fit takes the mean and
 ! the slope from the n candidates, which leaves the covariance of the residuals low by
-! (n - 2) / n in the mean, and c^2 = n / (n - 2) removes that. The covariance of the
-! electrons of a slice is then c^2 times that of its candidates' residuals for any h. The
-! linear fit keeps a correlation with the arrival time, an energy chirp among them, out of
-! the slice: without it the chirp across the window would be loaded as energy spread.
+! (n - 2) / n in the mean. The term b t gives a slice of length d the covariance
+! b b^T d^2 / 12, which is that of the variation of the mean along the slice with, in the
+! mean, the part q / n of the covariance of the residuals from the statistical error of b,
+! where q = d^2 / (12 var), var being the variance of the arrival times of the candidates,
+! and q = d^2 / W^2 for a window filled evenly. c^2 = (n - q) / (n - 2) removes both, so
+! that the covariance of the electrons of a slice, c^2 S + b b^T d^2 / 12 for any h, is in
+! the mean that of the bunch over the slice. The linear fit keeps a correlation with the
+! arrival time, an energy chirp among them, out of the spread of the slice beyond its own
+! length: without it the chirp across the window would be loaded as energy spread. Where
+! q > n / 2, the candidates lie within a small part of the slice and do not determine the
+! slope over it. The term b t is then left out, and c^2 = n / (n - 2).
 !
 ! h is Silverman's rule for one coordinate, (4 / (3 n))^(1/5) for n candidates, times
 ! beam.electrons_smoothing. n is the candidates' effective number, (sum w)^2 / sum w^2.
@@ -905,11 +930,13 @@ type (random_state_struct) state_saved
 real(rp), allocatable :: s(:), w(:), cw(:), u(:,:), s_in(:), n_e(:), q_win(:)
 real(rp) p0_mc, ks_l, spacing_k, smin, ttotal, offset, s_first, s_c, win, win_n, len_s, l_coop, rho
 real(rp) q_in, q_total, q_unit, q_left, q_slice, n_left, n_total, cur, sig, fc, wsum, xm, ym
-real(rp) m_c(5), slope(5), chol(5,5), g(5), kick(5), r(5), n_eff, grow, h, h_peak, shrink, uu, pick
+real(rp) m_c(5), m_lo(5), m_hi(5), m_s(5), slope(5), slope_in(5), chol(5,5), g(5), kick(5), r(5)
+real(rp) n_eff, grow, h, h_peak
+real(rp) shrink, uu, pick
 real(rp) p_mc, gam
 integer, allocatable :: indx(:), ix_live(:), i_lo(:), i_hi(:)
 integer m, nslice_k, ip, i, j, k, is_e, n_s, lo, hi, mid, seed_now, je, je_first, j_peak, n_out, n_peak, pass
-logical derived
+logical derived, fit_lo, fit_hi
 character(*), parameter :: r_name = 'load_electrons_from_bunch'
 
 ! The live particles in the order of their arrival time, tau = -z/beta, with the five
@@ -1133,8 +1160,8 @@ h_peak = 0
 j_peak = maxloc(q_win, 1)
 
 !$omp parallel do schedule(dynamic) default(shared) &
-!$omp     private(is_e, sl, n_s, ip, lo, hi, mid, j, k, s_c, m_c, slope, chol, n_eff, grow, h, shrink, uu, &
-!$omp             pick, g, kick, r, p_mc, gam)
+!$omp     private(is_e, sl, n_s, ip, lo, hi, mid, j, k, s_c, m_c, m_lo, m_hi, m_s, fit_lo, fit_hi, slope, &
+!$omp             slope_in, chol, n_eff, grow, h, shrink, uu, pick, g, kick, r, p_mc, gam)
 do is_e = 1, nslice_k
   sl => fbeam%slice(is_e)
   n_s = nint(n_e(is_e))
@@ -1144,7 +1171,23 @@ do is_e = 1, nslice_k
   if (n_s == 0) cycle
 
   s_c = s_first + (is_e - 0.5_rp) * spacing_k
-  call window_moments (s, w, u, i_lo(is_e), i_hi(is_e), s_c, m_c, slope, chol, n_eff, grow)
+  call window_moments (s, w, u, i_lo(is_e), i_hi(is_e), s_c, spacing_k, m_c, slope, slope_in, chol, &
+                       n_eff, grow)
+
+  ! The mean of the slice: the value of the line at the center, which is the mean over the
+  ! window, less the part of its second difference over the windows one window length
+  ! before and after by which the mean over the window exceeds the mean over the slice.
+
+  m_s = m_c
+  if (win > spacing_k) then
+    call window_bounds (s, s_c - win, win, lo, hi)
+    call window_mean (s, w, u, lo, hi, s_c - win, m_lo, fit_lo)
+    call window_bounds (s, s_c + win, win, lo, hi)
+    call window_mean (s, w, u, lo, hi, s_c + win, m_hi, fit_hi)
+    if (fit_lo .and. fit_hi .and. i_hi(is_e) - i_lo(is_e) >= 2) &
+      m_s = m_c - (1 - (spacing_k / win)**2) * (m_hi - 2 * m_c + m_lo) / 24
+  endif
+
   h = run%bparam%electrons_smoothing * (4 / (3 * n_eff)) ** 0.2_rp
   shrink = grow / sqrt(1 + h**2)
   if (is_e == j_peak) h_peak = h
@@ -1173,7 +1216,12 @@ do is_e = 1, nslice_k
     do k = 1, 5
       kick(k) = sum(chol(k,1:k) * g(1:k))
     enddo
-    r = m_c + (r + h * kick) * shrink
+
+    ! The phase, uniform over the slice, places the electron at the arrival time
+    ! (uu - 1/2) spacing_k from the center, and the line gives the mean there.
+
+    call ran_uniform (uu, state(is_e))
+    r = m_s + slope_in * (uu - 0.5_rp) * spacing_k + (r + h * kick) * shrink
 
     sl%x(ip) = r(1);  sl%px(ip) = r(2)
     sl%y(ip) = r(3);  sl%py(ip) = r(4)
@@ -1183,7 +1231,6 @@ do is_e = 1, nslice_k
 
     p_mc = (1 + r(5)) * p0_mc
     gam = sqrt(p_mc**2 + 1)
-    call ran_uniform (uu, state(is_e))
     sl%z(ip) = (p_mc / gam) * (twopi * window_sample * uu) / ks_l
     sl%weight(ip) = q_unit
   enddo
@@ -1271,25 +1318,76 @@ end subroutine window_bounds
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
 !+
-! Subroutine window_moments (s, w, u, lo, hi, s_c, m_c, slope, chol, n_eff, grow)
+! Subroutine window_mean (s, w, u, lo, hi, s_c, m_c, fitted)
 !
-! Routine to give the moments of the candidates lo to hi of a slice whose center is s_c,
-! for load_electrons_from_bunch. Each of the five coordinates u is fitted by a weighted
-! straight line in the arrival time s. m_c is the fit at s_c and slope its slope, which is
-! zero for fewer than three candidates. chol is the lower Cholesky factor of the weighted
-! covariance of the residuals about the fit, with a row of zeros for a coordinate that has
-! no spread of its own. n_eff is (sum w)^2 / sum w^2.
+! Routine to give the value m_c at s_c of the weighted straight line that fits each of the
+! five coordinates u of the particles lo to hi against the arrival time s, for
+! load_electrons_from_bunch. fitted is false, and m_c is zero, for fewer than three
+! particles or for particles at one arrival time.
+!-
+
+subroutine window_mean (s, w, u, lo, hi, s_c, m_c, fitted)
+
+real(rp) s(:), w(:), u(:,:), s_c, m_c(5)
+real(rp) w0, s_m, u_m(5), var_s, cov_s(5), ds
+integer lo, hi, i, k
+logical fitted
+
+!
+
+m_c = 0
+fitted = .false.
+if (hi - lo < 2) return
+
+w0 = sum(w(lo:hi))
+s_m = sum(w(lo:hi) * s(lo:hi)) / w0
+do k = 1, 5
+  u_m(k) = sum(w(lo:hi) * u(k,lo:hi)) / w0
+enddo
+
+var_s = 0;  cov_s = 0
+do i = lo, hi
+  ds = s(i) - s_m
+  var_s = var_s + w(i) * ds**2
+  cov_s = cov_s + w(i) * ds * (u(:,i) - u_m)
+enddo
+if (var_s <= 0) return
+
+m_c = u_m + (cov_s / var_s) * (s_c - s_m)
+fitted = .true.
+
+end subroutine window_mean
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine window_moments (s, w, u, lo, hi, s_c, len_slice, m_c, slope, slope_in, chol, n_eff, grow)
+!
+! Routine to give the moments of the candidates lo to hi of a slice whose center is s_c
+! and whose length is len_slice, for load_electrons_from_bunch. Each of the five
+! coordinates u is fitted by a weighted straight line in the arrival time s. m_c is the
+! fit at s_c and slope its slope, which is zero for fewer than three candidates. chol is
+! the lower Cholesky factor of the weighted covariance of the residuals about the fit,
+! with a row of zeros for a coordinate that has no spread of its own. n_eff is
+! (sum w)^2 / sum w^2.
+!
+! slope_in is the slope that the electrons of the slice take along the slice. The
+! statistical error of the slope gives the slice, in the mean, the part q / n_eff of the
+! covariance of the residuals, with q = len_slice^2 / (12 var_s) for the weighted variance
+! var_s of the arrival times of the candidates. slope_in is slope where q <= n_eff / 2,
+! and zero where the candidates do not determine the slope over the slice.
 !
 ! The fit takes n_fit parameters of each coordinate from the candidates, the mean and, where
 ! it is fitted, the slope, so the covariance of the residuals is low by (n_eff - n_fit) / n_eff
-! in the mean. grow is sqrt(n_eff / max(n_eff - n_fit, 1)), the factor on a residual and on
-! chol that removes it.
+! in the mean. grow is the factor on a residual and on chol that removes this and the part
+! q / n_eff: sqrt((n_eff - q) / max(n_eff - n_fit, 1)), with q = 0 where slope_in is zero.
 !-
 
-subroutine window_moments (s, w, u, lo, hi, s_c, m_c, slope, chol, n_eff, grow)
+subroutine window_moments (s, w, u, lo, hi, s_c, len_slice, m_c, slope, slope_in, chol, n_eff, grow)
 
-real(rp) s(:), w(:), u(:,:), s_c, m_c(5), slope(5), chol(5,5), n_eff, grow
-real(rp) w0, s_m, u_m(5), var_s, cov_s(5), cov(5,5), ds, du(5), d
+real(rp) s(:), w(:), u(:,:), s_c, len_slice, m_c(5), slope(5), slope_in(5), chol(5,5), n_eff, grow
+real(rp) w0, s_m, u_m(5), var_s, cov_s(5), cov(5,5), ds, du(5), d, q
 integer lo, hi, i, k, l, n_fit
 
 !
@@ -1315,16 +1413,20 @@ var_s = var_s / w0;  cov_s = cov_s / w0;  cov = cov / w0
 
 ! The covariance of the residuals is that of the coordinates less what the line explains.
 
-slope = 0;  n_fit = 1
+slope = 0;  slope_in = 0;  n_fit = 1;  q = 0
 if (hi - lo >= 2 .and. var_s > 0) then
   slope = cov_s / var_s
   n_fit = 2
+  if (len_slice**2 <= 6 * n_eff * var_s) then
+    slope_in = slope
+    q = len_slice**2 / (12 * var_s)
+  endif
 endif
 do k = 1, 5
   cov(k,1:k) = cov(k,1:k) - slope(k) * slope(1:k) * var_s
 enddo
 m_c = u_m + slope * (s_c - s_m)
-grow = sqrt(n_eff / max(n_eff - n_fit, 1.0_rp))
+grow = sqrt((n_eff - q) / max(n_eff - n_fit, 1.0_rp))
 
 ! The factor, row by row. A pivot at the rounding error of its variance is a coordinate
 ! with no spread left, and its row and column are zero.

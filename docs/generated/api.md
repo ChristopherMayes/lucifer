@@ -4111,16 +4111,41 @@ the charge of the bunch held, as load_electrons draws them.
 
 An electron takes a candidate with probability in proportion to its charge. Its five
 coordinates x, px, y, py and pz are
-  u = m + c (r + h L g) / sqrt(1 + h^2).
-m is the weighted mean of the candidates at the slice's center, from a weighted linear
-fit of each coordinate against the arrival time. r is the candidate's residual about
-that fit. L is the Cholesky factor of the weighted covariance of the residuals, g is
+  u = m + b t + c (r + h L g) / sqrt(1 + h^2).
+r is the candidate's residual about a weighted linear fit of each coordinate of the
+candidates against the arrival time, b is the slope of that fit and t is the arrival
+time of the electron from the center of its slice, which its phase gives. m is the mean
+of the slice, from the value a of that fit at the slice's center. The value of a line
+fitted over a window of length W is the mean of the coordinate over the window. Where
+the mean of the coordinate along the bunch is f, with the second derivative f'', the
+value a is f + f'' W^2 / 24, and the mean over a slice of length d is
+f + f'' d^2 / 24. The amplitude of a modulation of wavenumber k is multiplied by
+sin(k W / 2) / (k W / 2) in the one and by sin(k d / 2) / (k d / 2) in the other. The
+second difference of a over the windows centered one window length before and after the
+slice, a_hi - 2 a + a_lo, is f'' W^2 to the same order, so
+  m = a - (1 - d^2 / W^2) (a_hi - 2 a + a_lo) / 24
+is the mean over the slice with an error of the fourth order: the amplitude of m over
+that of the mean over the slice is 1 - (1 - d^2 / W^2) (9 - d^2 / W^2) (k W)^4 / 1920.
+For a window of one slice a is the mean over the slice and m = a. The standard error of
+m is at most 1.085 times that of a. A fit of the second degree over the window removes
+the same term with 1.5 times the standard error of a, and lowered the gain of a bunch
+with no such variation. The difference is not removed where a neighboring window holds
+fewer than three particles.
+
+L is the Cholesky factor of the weighted covariance S of the residuals, g is
 five unit Gaussian numbers and h is the width of the kernel. The fit takes the mean and
 the slope from the n candidates, which leaves the covariance of the residuals low by
-(n - 2) / n in the mean, and c^2 = n / (n - 2) removes that. The covariance of the
-electrons of a slice is then c^2 times that of its candidates' residuals for any h. The
-linear fit keeps a correlation with the arrival time, an energy chirp among them, out of
-the slice: without it the chirp across the window would be loaded as energy spread.
+(n - 2) / n in the mean. The term b t gives a slice of length d the covariance
+b b^T d^2 / 12, which is that of the variation of the mean along the slice with, in the
+mean, the part q / n of the covariance of the residuals from the statistical error of b,
+where q = d^2 / (12 var), var being the variance of the arrival times of the candidates,
+and q = d^2 / W^2 for a window filled evenly. c^2 = (n - q) / (n - 2) removes both, so
+that the covariance of the electrons of a slice, c^2 S + b b^T d^2 / 12 for any h, is in
+the mean that of the bunch over the slice. The linear fit keeps a correlation with the
+arrival time, an energy chirp among them, out of the spread of the slice beyond its own
+length: without it the chirp across the window would be loaded as energy spread. Where
+q > n / 2, the candidates lie within a small part of the slice and do not determine the
+slope over it. The term b t is then left out, and c^2 = n / (n - 2).
 
 h is Silverman's rule for one coordinate, (4 / (3 n))^(1/5) for n candidates, times
 beam.electrons_smoothing. n is the candidates' effective number, (sum w)^2 / sum w^2.
@@ -4174,23 +4199,42 @@ load_electrons_from_bunch. s is in ascending order. The particles are lo to hi, 
 hi = lo - 1 where there is none.
 ```
 
+(api-window-mean)=
+### `window_mean`
+
+*Subroutine* `(s, w, u, lo, hi, s_c, m_c, fitted)`
+
+```
+Routine to give the value m_c at s_c of the weighted straight line that fits each of the
+five coordinates u of the particles lo to hi against the arrival time s, for
+load_electrons_from_bunch. fitted is false, and m_c is zero, for fewer than three
+particles or for particles at one arrival time.
+```
+
 (api-window-moments)=
 ### `window_moments`
 
-*Subroutine* `(s, w, u, lo, hi, s_c, m_c, slope, chol, n_eff, grow)`
+*Subroutine* `(s, w, u, lo, hi, s_c, len_slice, m_c, slope, slope_in, chol, n_eff, grow)`
 
 ```
-Routine to give the moments of the candidates lo to hi of a slice whose center is s_c,
-for load_electrons_from_bunch. Each of the five coordinates u is fitted by a weighted
-straight line in the arrival time s. m_c is the fit at s_c and slope its slope, which is
-zero for fewer than three candidates. chol is the lower Cholesky factor of the weighted
-covariance of the residuals about the fit, with a row of zeros for a coordinate that has
-no spread of its own. n_eff is (sum w)^2 / sum w^2.
+Routine to give the moments of the candidates lo to hi of a slice whose center is s_c
+and whose length is len_slice, for load_electrons_from_bunch. Each of the five
+coordinates u is fitted by a weighted straight line in the arrival time s. m_c is the
+fit at s_c and slope its slope, which is zero for fewer than three candidates. chol is
+the lower Cholesky factor of the weighted covariance of the residuals about the fit,
+with a row of zeros for a coordinate that has no spread of its own. n_eff is
+(sum w)^2 / sum w^2.
+
+slope_in is the slope that the electrons of the slice take along the slice. The
+statistical error of the slope gives the slice, in the mean, the part q / n_eff of the
+covariance of the residuals, with q = len_slice^2 / (12 var_s) for the weighted variance
+var_s of the arrival times of the candidates. slope_in is slope where q <= n_eff / 2,
+and zero where the candidates do not determine the slope over the slice.
 
 The fit takes n_fit parameters of each coordinate from the candidates, the mean and, where
 it is fitted, the slope, so the covariance of the residuals is low by (n_eff - n_fit) / n_eff
-in the mean. grow is sqrt(n_eff / max(n_eff - n_fit, 1)), the factor on a residual and on
-chol that removes it.
+in the mean. grow is the factor on a residual and on chol that removes this and the part
+q / n_eff: sqrt((n_eff - q) / max(n_eff - n_fit, 1)), with q = 0 where slope_in is zero.
 ```
 
 (api-slice-seed)=

@@ -24,7 +24,7 @@ docs/figures/load-path.svg	hand	docs/figures/particle_load_figures.py	python/luc
 docs/figures/load-slice.svg	hand	docs/figures/particle_load_figures.py	python/lucifer/plot.py	f09389660d59d6a6274c95cd036eb94e1dfefeab9f4a6594f79e386d1d0313a8
 docs/figures/load-count.svg	hand	docs/figures/particle_load_figures.py	python/lucifer/plot.py	f09389660d59d6a6274c95cd036eb94e1dfefeab9f4a6594f79e386d1d0313a8
 docs/figures/migration-beamlet.svg	hand	docs/figures/particle_load_figures.py	python/lucifer/plot.py	f09389660d59d6a6274c95cd036eb94e1dfefeab9f4a6594f79e386d1d0313a8
-docs/figures/electrons-file.svg	hand	docs/figures/electrons_file_figure.py	python/lucifer/plot.py	8a68848b8ef231d0829a6e692fbadb4153423f3aff3353ad8391f4cf78b09cd7
+docs/figures/electrons-file.svg	hand	docs/figures/electrons_file_figure.py	python/lucifer/plot.py	a96010c8cc20a72fe7f407a264806d0f01db5e89b51cd2f51dad44974370a725
 docs/figures/electrons-kernel.svg	hand	docs/figures/electrons_kernel_figure.py	docs/figures/electrons-kernel.tsv,python/lucifer/plot.py	76b05b717ef37333a09f1fa69557e8f78ae40bbcda86ba67d5ccc20a81361974
 docs/figures/electrons-file-gain.svg	hand	docs/figures/electrons_gain_figure.py	docs/figures/electrons-file-gain.tsv,python/lucifer/plot.py	aecf889b1180b0bc8648d12688801267753489f8d23ed8f793785c750c0f4ad8
 docs/figures/electrons-files.svg	hand	docs/figures/electrons_files_figure.py	docs/figures/electrons-files.tsv,python/lucifer/plot.py	bd77c5ab480eb8c6a3726d99a3fc80bb133376126b1270f217bcd702beacdfd2
