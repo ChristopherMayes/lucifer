@@ -273,8 +273,8 @@ What each of these runs measured, from its own statistics file. A value has the 
   - `lucifer_damping_only.toml`
   -
 * - [at the start](examples.md#q-bunching-at-the-start)
-  - $3.9308\times10^{-17}$
-  - $3.9308\times10^{-17}$
+  - $3.8601\times10^{-17}$
+  - $3.8601\times10^{-17}$
   -
 * - [at the exit](examples.md#q-bunching-at-the-exit)
   - 0.22935
@@ -424,10 +424,11 @@ lattice = "../aramis.bmad"
 [run]
 out_root = "spontaneous"
 
+[window]
+current = 3000
+
 [beam]
 n_particle = 8192
-bunch_charge = 1.000692285594e-15
-sig_z = 0
 sig_pz = 8.804506566858e-5
 a_norm_emit = 4e-7
 b_norm_emit = 4e-7
@@ -454,10 +455,11 @@ lattice = "../aramis.bmad"
 [run]
 out_root = "damping_only"
 
+[window]
+current = 3000
+
 [beam]
 n_particle = 8192
-bunch_charge = 1.000692285594e-15
-sig_z = 0
 sig_pz = 8.804506566858e-5
 a_norm_emit = 4e-7
 b_norm_emit = 4e-7
@@ -541,17 +543,17 @@ The printout of each input file, the header with its settings and its derived qu
  ├── lattice ───────────────────────────┬── window ────────────────────────────┤
  │ length       57.0 m                  │ n_wavelength 1                     * │
  │ elements     49                      │ n_slice      1                       │
- │ FEL segments 12                      │                                      │
+ │ FEL segments 12                      │ current      3.0 kA                  │
  │ e_tot        5.804 GeV               │                                      │
  ├── beam ──────────────────────────────┼── field ─────────────────────────────┤
  │ n_particle   8192                    │ lambda0           100.0 pm           │
- │ bunch_charge 1.001 fC                │ grid_n_pts        256                │
- │ sig_z        0 m                     │ grid_half_width   200.0 µm           │
- │ sig_pz       8.804506566858e-5       │ seed_power        5.0 kW             │
- │ a_norm_emit  400.0 nm rad            │ seed_waist_size   30.0 µm            │
- │ b_norm_emit  400.0 nm rad            │ harmonics         1                  │
- │ load_mode    sample                  ├── noise ─────────────────────────────┤
- │ beamlet_size 4                     * │ quiet_start       true               │
+ │ sig_pz       8.804506566858e-5       │ grid_n_pts        256                │
+ │ a_norm_emit  400.0 nm rad            │ grid_half_width   200.0 µm           │
+ │ b_norm_emit  400.0 nm rad            │ seed_power        5.0 kW             │
+ │ load_mode    sample                  │ seed_waist_size   30.0 µm            │
+ │ beamlet_size 4                     * │ harmonics         1                  │
+ │                                      ├── noise ─────────────────────────────┤
+ │                                      │ quiet_start       true               │
  │                                      │ shot_noise        false              │
  │                                      │ shot_noise_method weight             │
  ├── run ───────────────────────────────┼── bmad ──────────────────────────────┤
@@ -597,17 +599,17 @@ The printout of each input file, the header with its settings and its derived qu
  ├── lattice ───────────────────────────┬── window ────────────────────────────┤
  │ length       57.0 m                  │ n_wavelength 1                     * │
  │ elements     49                      │ n_slice      1                       │
- │ FEL segments 12                      │                                      │
+ │ FEL segments 12                      │ current      3.0 kA                  │
  │ e_tot        5.804 GeV               │                                      │
  ├── beam ──────────────────────────────┼── field ─────────────────────────────┤
  │ n_particle   8192                    │ lambda0           100.0 pm           │
- │ bunch_charge 1.001 fC                │ grid_n_pts        256                │
- │ sig_z        0 m                     │ grid_half_width   200.0 µm           │
- │ sig_pz       8.804506566858e-5       │ seed_power        5.0 kW             │
- │ a_norm_emit  400.0 nm rad            │ seed_waist_size   30.0 µm            │
- │ b_norm_emit  400.0 nm rad            │ harmonics         1                  │
- │ load_mode    sample                  ├── noise ─────────────────────────────┤
- │ beamlet_size 4                     * │ quiet_start       true               │
+ │ sig_pz       8.804506566858e-5       │ grid_n_pts        256                │
+ │ a_norm_emit  400.0 nm rad            │ grid_half_width   200.0 µm           │
+ │ b_norm_emit  400.0 nm rad            │ seed_power        5.0 kW             │
+ │ load_mode    sample                  │ seed_waist_size   30.0 µm            │
+ │ beamlet_size 4                     * │ harmonics         1                  │
+ │                                      ├── noise ─────────────────────────────┤
+ │                                      │ quiet_start       true               │
  │                                      │ shot_noise        false              │
  │                                      │ shot_noise_method weight             │
  ├── run ───────────────────────────────┼── bmad ──────────────────────────────┤

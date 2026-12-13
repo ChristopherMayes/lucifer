@@ -148,8 +148,7 @@ BASE = """! flat keys; routed into the input file's tables by lucifer.flat.to_to
   source_filter = F
   lambda0 = 1e-10
   beam.n_particle = 1024
-  beam.bunch_charge = 1.000692285594e-15
-  beam.sig_z = 0
+  window.current = 3000
   beam.sig_pz = 8.804506566858e-5
   beam.a_norm_emit = 4e-7
   beam.b_norm_emit = 4e-7
@@ -162,7 +161,8 @@ BASE = """! flat keys; routed into the input file's tables by lucifer.flat.to_to
 {extra}&end
 """
 
-TD_EXTRA = """  beam.bunch_charge = 1.601107656951e-14
+TD_EXTRA = """  window.current = 0
+  beam.bunch_charge = 1.601107656951e-14
   beam.sig_z = 0
   beam.z_distribution = "GRID"
   beam.z_min = -1.200000e-09
@@ -298,8 +298,7 @@ HARM_BASE = """! flat keys; routed into the input file's tables by lucifer.flat.
   source_filter = F
   lambda0 = 1e-10
   beam.n_particle = 8192
-  beam.bunch_charge = 1.000692285594e-15
-  beam.sig_z = 0
+  window.current = 3000
   beam.sig_pz = 8.804506566858e-05
   beam.a_norm_emit = 4e-7
   beam.b_norm_emit = 4e-7
@@ -1041,7 +1040,7 @@ def unaveraged(args, wd, exe):
         if root.endswith("a"):
             text = text.replace(lat, "aramis_1seg.bmad")
         r = run(args.exe, wd, f"{root}.in",
-                text.replace("bunch_charge = 1.000692285594e-15", "bunch_charge = 1e-30"))
+                text.replace("window.current = 3000", "window.current = 2.99792458e-12"))
         p0 = diag_power(wd, root, 1)
         rows = [l.split() for l in (wd / f"{root}.diag.txt").read_text().splitlines()
                 if not l.startswith("#")]
@@ -1125,7 +1124,7 @@ def unaveraged(args, wd, exe):
     # and the band is the one section 7 holds.
     r = run(args.exe, wd, "dvu_d2.in",
             xb.format(root="dvud2", extra=DEV + "  run.write_initial = T\n").replace(
-                "bunch_charge = 1.000692285594e-15", "bunch_charge = 1e-30"))
+                "window.current = 3000", "window.current = 2.99792458e-12"))
     p0 = sum(tp.dump_power(wd, "dvud2-initial.wf.h5", c) for c in ("x", "y"))
     p1 = sum(tp.dump_power(wd, "dvud2-final.wf.h5", c) for c in ("x", "y"))
     npair = scalars(wd / "dvud2.stats.h5", "setup")["n_fel_step"]   # this line's own count, not the steady input file's
@@ -1276,7 +1275,7 @@ def unavg_handedness(args, wd, exe):
     cold = tp.ss(tp.NML).replace("seed_waist_size = 30e-6", "seed_waist_size = 1e-2").replace(
         "seed_power = 1e4", "seed_power = 1e9").replace(
         "beam.sig_pz = 8.804506566858e-05", "beam.sig_pz = 1e-12").replace(
-        "beam.bunch_charge = 8.0e-15", "beam.bunch_charge = 8.0e-18")
+        "window.current = 23983.39664", "window.current = 23.98339664")
     run(args.exe, wd, "dvh_src.in", cold.format(lat="dvu_hel.bmad", root="dvhsrc",
         extra="  write_initial = T\n  load_only = T\n"))
 
@@ -1482,7 +1481,7 @@ def field_set(args, wd, exe):
     # P3 is the floor radiating and is printed, not asserted.
     qs = ch.NML_TD.replace("grid_n_pts = 63", "grid_n_pts = 64").replace('transport_model = "genesis"',
                                                                             'transport_model = "bmad"')
-    qs = tp.ss(qs).replace("beam.bunch_charge = 8.0e-15", "beam.bunch_charge = 1.000692285594e-15")
+    qs = tp.ss(qs).replace("window.current = 23983.39664", "window.current = 3000")
     qs = qs.replace("seed_power = 1e4", "seed_power = 5e3")
     run(args.exe, wd, "devh_qs.in", qs.format(lat="dev_planar.bmad", root="devhqs", extra=""))
     run(args.exe, wd, "devh_qsdev.in", qs.format(lat="dev_planar.bmad", root="devhqsdev", extra=DEV))

@@ -2,7 +2,7 @@
 """
 Check the load path (manual sec-loading).
 
-Four things, each on the check built for it:
+Five things, each on the check built for it:
 
   keep exactness   load_mode = "keep" hands every particle of the bunch through as a
                    beamlet of copies. The per-slice currents and charge-weighted moments
@@ -33,6 +33,14 @@ Four things, each on the check built for it:
                    coordinates. A slice dump given as beam.position_file is refused.
                    A negative window.n_wavelength is refused with the value in the
                    message, where 0 derives the spacing from the gain.
+  steady state     a steady state is stated by window.current. The same steady state
+                   stated by the charge of its one slice, beam.bunch_charge = I * spacing
+                   / c with beam.sig_z = 0, must load the same current and the same
+                   weights and give the same power at the exit, to the rounding of that
+                   charge, in the averaged and the unaveraged mode and under the sample
+                   and the keep load. The current is refused together with a charge, and
+                   for a kept bunch with a length. The electrons load admits no steady
+                   state and refuses the one slice.
 
 Usage:
 
@@ -86,12 +94,24 @@ BUNCH = """  beam.n_particle = 40000
   beam.bunch_charge = 1.5e-14
 """
 
+# The steady state: a seeded slice of one wavelength at 3000 A.
+
+STEADY = INPUT.replace("  field.seed_power = 0\n", "  field.seed_power = 5e3\n  field.seed_waist_size = 30e-6\n")
+STEADY_CURRENT = 3000.0
+STEADY_BEAM = """  beam.n_particle = 1024
+  beamlet_size = 8
+  beam.a_norm_emit = 4e-7
+  beam.b_norm_emit = 4e-7
+  beam.sig_pz = 8.8e-5
+"""
+
 
 def run(exe, wd, root, bextra, pextra="", lat="aramis_1seg.bmad", seed=777, ngrid=64,
-        sample=SAMPLE, threads="4"):
+        sample=SAMPLE, threads="4", template=None):
     """One run. Returns (returncode, stdout)."""
-    (wd / f"{root}.toml").write_text(to_toml(INPUT.format(lat=lat, root=root, seed=seed, pextra=pextra,
-                                                  bextra=bextra, lam=LAMBDA0, ngrid=ngrid, sample=sample)))
+    template = INPUT if template is None else template
+    (wd / f"{root}.toml").write_text(to_toml(template.format(lat=lat, root=root, seed=seed, pextra=pextra,
+                                                     bextra=bextra, lam=LAMBDA0, ngrid=ngrid, sample=sample)))
     r = subprocess.run([exe, f"{root}.toml"], cwd=wd, capture_output=True, text=True,
                        env={"OMP_NUM_THREADS": threads, "PATH": "/usr/bin:/bin"})
     (wd / f"{root}.log").write_text(r.stdout + r.stderr)
@@ -352,6 +372,73 @@ def refusals(exe, wd):
     return ok
 
 
+def steady_state(exe, wd):
+    """A steady state stated by its current against the one stated by the charge of its
+    slice, and the refusals of window.current."""
+    ok = True
+    charge = STEADY_CURRENT * LAMBDA0 / bunchfile.C_LIGHT
+    by_current = f"  window.current = {STEADY_CURRENT:.1f}\n"
+    by_charge = f"  beam.bunch_charge = {charge:.17e}\n  beam.sig_z = 0\n"
+    for mode, lat in (("averaged", "aramis_1seg.bmad"), ("unaveraged", "aramis_1seg_unavg.bmad")):
+        for load in ("sample", "keep"):
+            res = {}
+            for tag, lines in (("i", by_current), ("q", by_charge)):
+                root = f"ldss_{mode[:2]}_{load[0]}{tag}"
+                rc, out = run(exe, wd, root, STEADY_BEAM + f'  load_mode = "{load}"\n' + lines,
+                              pextra="  run.write_initial = T\n", lat=lat, sample=1, template=STEADY)
+                if rc != 0:
+                    print(f"FAIL: {root} exited {rc}:\n{out[-1500:]}")
+                    return False
+                sl = beamio.read_slices(wd / f"{root}-initial.beam.h5", LAMBDA0, LAMBDA0)
+                run_s = scalars(wd / f"{root}.stats.h5", "run")
+                res[tag] = (len(sl), sl[0]["current"], np.sort(sl[0]["weight"]), float(run_s["exit_power"]))
+            what = f"steady state by current against by charge, {mode}, {load} load"
+            good = res["i"][0] == 1 and res["q"][0] == 1 and res["i"][2].shape == res["q"][2].shape
+            print(f"  {what}: one slice and {res['i'][2].size} particles in each: {'ok' if good else 'FAIL'}")
+            record(f"{what}: one slice and the same number of particles", None, None, "bool", good)
+            ok = ok and good
+            if not good:
+                continue
+            d_stated = abs(res["i"][1] - STEADY_CURRENT) / STEADY_CURRENT
+            d_cur = abs(res["i"][1] - res["q"][1]) / res["q"][1]
+            d_w = float(np.max(np.abs(res["i"][2] - res["q"][2]) / res["q"][2]))
+            d_p = abs(res["i"][3] - res["q"][3]) / res["q"][3]
+            for name, value, tol in (("the current of the slice against the stated current, rel", d_stated, 1e-13),
+                                     ("the current of the slice, rel", d_cur, 1e-13),
+                                     ("the weights of the particles, rel", d_w, 1e-13),
+                                     ("the power at the exit, rel", d_p, 1e-9)):
+                good = value <= tol
+                print(f"  {what}: {name} {value:.3e} (check <= {tol:.0e})  {'ok' if good else 'FAIL'}")
+                record(f"{what}: {name}", value, tol, "max", good)
+                ok = ok and good
+
+    # The current and a charge both state the charge of the slice.
+    rc, out = run(exe, wd, "ldss_both", STEADY_BEAM + by_current + "  beam.bunch_charge = 1e-15\n",
+                  pextra="  run.load_only = T\n", sample=1, template=STEADY)
+    good = rc != 0 and "WINDOW.CURRENT AND BEAM.BUNCH_CHARGE BOTH SET THE CHARGE" in out
+    print(f"  refused, window.current with beam.bunch_charge: {'ok' if good else 'MISSED'}")
+    record("refused, window.current with beam.bunch_charge", None, None, "bool", good)
+    ok = ok and good
+
+    # A kept bunch with a length has the current of its particles.
+    rc, out = run(exe, wd, "ldss_keeplen", STEADY_BEAM + by_current + '  load_mode = "keep"\n  beam.sig_z = 3e-10\n',
+                  pextra="  run.load_only = T\n", sample=1, template=STEADY)
+    good = rc != 0 and 'WINDOW.CURRENT IS SET WITH beam.load_mode = "keep"' in out
+    print(f"  refused, window.current for a kept bunch with a length: {'ok' if good else 'MISSED'}")
+    record("refused, window.current for a kept bunch with a length", None, None, "bool", good)
+    ok = ok and good
+
+    # One periodic slice of electrons is a bunch train, so the electrons load has no steady state.
+    rc, out = run(exe, wd, "ldss_electrons", STEADY_BEAM.replace("  beam.n_particle = 1024\n", "").replace(
+                  "  beamlet_size = 8\n", "") + by_current + '  load_mode = "electrons"\n',
+                  pextra="  run.load_only = T\n", sample=1, template=STEADY)
+    good = rc != 0 and "NEEDS A TIME-DEPENDENT WINDOW" in out
+    print(f"  refused, a steady state under the electrons load: {'ok' if good else 'MISSED'}")
+    record("refused, a steady state under the electrons load", None, None, "bool", good)
+    ok = ok and good
+    return ok
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--exe", required=True)
@@ -363,6 +450,7 @@ def main():
     ok = keep_exactness(exe, wd)
     ok = refusals(exe, wd) and ok
     ok = incone(exe, wd) and ok
+    ok = steady_state(exe, wd) and ok
     print("  load-path checks: PASS" if ok else "  load-path checks: FAIL")
     return 0 if ok else 1
 

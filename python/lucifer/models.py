@@ -123,7 +123,7 @@ class Window:
     n_slice: int = 0
     """The window as a slice count. 0 takes it from window_length. Both set is refused. Bounds: from 0."""
     current: float = 0.0
-    """A flat current. 0 derives the current from the bunch's z structure. [A] Bounds: from 0.0."""
+    """A flat current, and with no window the steady state. 0 takes the current from the bunch's charge and z structure. [A] Bounds: from 0.0."""
 
 
 @dataclass
@@ -153,7 +153,7 @@ class Beam:
     bunch_charge: float = 0.0
     """Total bunch charge. The current is derived from it and never input. [C] Bounds: from 0.0."""
     sig_z: float = 0.0
-    """Bunch length, read with z_distribution. 0 is the steady state of one slice. [m] Bounds: from 0.0."""
+    """Bunch length, read with z_distribution. 0 puts bunch_charge in one slice. A steady state is stated by window.current. [m] Bounds: from 0.0."""
     sig_pz: float = 0.0
     """Fractional momentum spread dP/P0. Bounds: from 0.0."""
     a_norm_emit: float = 0.0

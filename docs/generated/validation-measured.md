@@ -229,7 +229,7 @@ where the two builds agree to every printed digit.
 | shot noise, the occupants of each deposit cell, harmonic 1 | 1.0530e+00 | same | 5.6387e-01 to 1.4158e+00 |
 | shot noise, the occupants of each deposit cell, harmonic 2 | 9.4860e-01 | same | 5.6663e-01 to 1.4227e+00 |
 | shot noise, the occupants of each deposit cell, harmonic 3 | 9.0833e-01 | same | 5.5990e-01 to 1.4058e+00 |
-| mode split against the dump's far field | 4.4901e-16 | same | <= 1.0000e-06 |
+| mode split against the dump's far field | 8.9803e-16 | 6.7352e-16 | <= 1.0000e-06 |
 
 (val-levels-load)=
 ### `load`
@@ -249,6 +249,29 @@ where the two builds agree to every printed digit.
 | in-cone startup, Gaussian bunch in sample mode | 4.3087e-02 | same | <= 3.5000e-01 |
 | in-cone startup, Gaussian bunch in sample mode, fewer beamlets in the slices of little charge | 2.1412e-01 | same | <= 3.5000e-01 |
 | in-cone startup, Gaussian bunch in sample mode, the weight load, mean of 4 seeds | 3.1388e-02 | same | <= 3.5000e-01 |
+| steady state by current against by charge, averaged, sample load: one slice and the same number of particles |  | same | holds |
+| steady state by current against by charge, averaged, sample load: the current of the slice against the stated current, rel | 3.0316e-16 | same | <= 1.0000e-13 |
+| steady state by current against by charge, averaged, sample load: the current of the slice, rel | 0.0000e+00 | same | <= 1.0000e-13 |
+| steady state by current against by charge, averaged, sample load: the weights of the particles, rel | 0.0000e+00 | same | <= 1.0000e-13 |
+| steady state by current against by charge, averaged, sample load: the power at the exit, rel | 0.0000e+00 | same | <= 1.0000e-09 |
+| steady state by current against by charge, averaged, keep load: one slice and the same number of particles |  | same | holds |
+| steady state by current against by charge, averaged, keep load: the current of the slice against the stated current, rel | 3.0316e-16 | same | <= 1.0000e-13 |
+| steady state by current against by charge, averaged, keep load: the current of the slice, rel | 0.0000e+00 | same | <= 1.0000e-13 |
+| steady state by current against by charge, averaged, keep load: the weights of the particles, rel | 0.0000e+00 | same | <= 1.0000e-13 |
+| steady state by current against by charge, averaged, keep load: the power at the exit, rel | 0.0000e+00 | same | <= 1.0000e-09 |
+| steady state by current against by charge, unaveraged, sample load: one slice and the same number of particles |  | same | holds |
+| steady state by current against by charge, unaveraged, sample load: the current of the slice against the stated current, rel | 3.0316e-16 | same | <= 1.0000e-13 |
+| steady state by current against by charge, unaveraged, sample load: the current of the slice, rel | 0.0000e+00 | same | <= 1.0000e-13 |
+| steady state by current against by charge, unaveraged, sample load: the weights of the particles, rel | 0.0000e+00 | same | <= 1.0000e-13 |
+| steady state by current against by charge, unaveraged, sample load: the power at the exit, rel | 0.0000e+00 | same | <= 1.0000e-09 |
+| steady state by current against by charge, unaveraged, keep load: one slice and the same number of particles |  | same | holds |
+| steady state by current against by charge, unaveraged, keep load: the current of the slice against the stated current, rel | 3.0316e-16 | same | <= 1.0000e-13 |
+| steady state by current against by charge, unaveraged, keep load: the current of the slice, rel | 0.0000e+00 | same | <= 1.0000e-13 |
+| steady state by current against by charge, unaveraged, keep load: the weights of the particles, rel | 0.0000e+00 | same | <= 1.0000e-13 |
+| steady state by current against by charge, unaveraged, keep load: the power at the exit, rel | 0.0000e+00 | same | <= 1.0000e-09 |
+| refused, window.current with beam.bunch_charge |  | same | holds |
+| refused, window.current for a kept bunch with a length |  | same | holds |
+| refused, a steady state under the electrons load |  | same | holds |
 
 (val-levels-electron-load)=
 ### `electron-load`
@@ -724,15 +747,15 @@ where the two builds agree to every printed digit.
 | unaveraged lockstep steady worst_pz | 2.1513e-06 | same | <= 6.5000e-06 |
 | unaveraged lockstep steady worst_theta | 2.7855e-06 | 2.7795e-06 | <= 1.1000e-05 |
 | unaveraged lockstep steady worst_phasor | 6.5338e-08 | 6.5645e-08 | <= 2.5000e-07 |
-| unaveraged lockstep steady worst_source | 6.6029e-05 | 6.2477e-05 | <= 5.0000e-03 |
-| unaveraged lockstep steady worst_field | 6.2929e-06 | 6.3214e-06 | <= 2.0000e-05 |
+| unaveraged lockstep steady worst_source | 6.6133e-05 | 6.2477e-05 | <= 5.0000e-03 |
+| unaveraged lockstep steady worst_field | 6.3978e-06 | 6.3733e-06 | <= 2.0000e-05 |
 | unaveraged lockstep steady guard [ticks] | 3.1319e+09 | same | >= 1.0000e+09 |
 | unaveraged FP64 diag byte-identical, device twin on vs off |  | same | holds |
 | unaveraged FP64 ledger byte-identical, device twin on vs off |  | same | holds |
 | unaveraged mutation moves worst_theta | 9.8122e-05 | 9.8236e-05 | >= 2.7855e-05 (debug), >= 2.7795e-05 (production) |
 | unaveraged mutation moves worst_phasor | 3.2598e-05 | same | >= 3.2669e-06 (debug), >= 3.2823e-06 (production) |
-| unaveraged mutation moves worst_field | 7.7095e-04 | 7.7100e-04 | >= 1.2586e-04 (debug), >= 1.2643e-04 (production) |
-| unaveraged production power vs CPU | 1.5435e-03 | 1.5463e-03 | <= 5.0000e-03 |
+| unaveraged mutation moves worst_field | 7.7097e-04 | 7.7100e-04 | >= 1.2796e-04 (debug), >= 1.2747e-04 (production) |
+| unaveraged production power vs CPU | 1.5436e-03 | 1.5463e-03 | <= 5.0000e-03 |
 | unaveraged frames on the device, count against the CPU | 9 | same | = 9 |
 | unaveraged field frames on the device, count against the CPU | 9 | same | = 9 |
 | unaveraged frames on against off, final beam and field identical (device) |  | same | holds |
@@ -767,13 +790,13 @@ where the two builds agree to every printed digit.
 | two-plane unaveraged lockstep worst_theta | 2.3221e-06 | same | <= 1.1000e-05 |
 | two-plane unaveraged lockstep worst_phasor | 1.6918e-08 | same | <= 2.5000e-07 |
 | two-plane unaveraged lockstep worst_source | 2.1770e-04 | same | <= 5.0000e-03 |
-| two-plane unaveraged lockstep worst_field | 1.9826e-06 | 2.0031e-06 | <= 2.0000e-05 |
+| two-plane unaveraged lockstep worst_field | 1.9913e-06 | 2.0395e-06 | <= 2.0000e-05 |
 | two-plane unaveraged lockstep guard [ticks] | 1.1170e+08 | same | >= 1.0000e+07 |
 | two-plane unaveraged FP64 diag byte-identical, device twin on vs off |  | same | holds |
 | two-plane unaveraged FP64 ledger byte-identical, device twin on vs off |  | same | holds |
 | two-plane unaveraged mutation moves worst_theta | 9.7414e-05 | same | >= 2.3221e-05 |
 | two-plane unaveraged mutation moves worst_phasor | 3.1507e-05 | same | >= 8.4590e-07 |
-| two-plane unaveraged mutation moves worst_field | 2.1731e-04 | same | >= 3.9652e-05 (debug), >= 4.0062e-05 (production) |
+| two-plane unaveraged mutation moves worst_field | 2.1731e-04 | same | >= 3.9826e-05 (debug), >= 4.0790e-05 (production) |
 | two-plane unaveraged production power x vs CPU | 2.0167e-04 | 2.0137e-04 | <= 5.0000e-03 |
 | two-plane unaveraged production power y vs CPU | 3.4956e-02 | 3.5013e-02 | <= 1.0000e-01 |
 | two-plane unaveraged frames on against off, final beam and field identical (device) |  | same | holds |
@@ -889,11 +912,11 @@ where the two builds agree to every printed digit.
 
 | Check | Debug | Production | Bound |
 |---|---|---|---|
-| energy ledger: max\|d(E_beam+U_field)\| / sum\|dU\| | 4.8122e-06 | 4.8119e-06 | <= 1.0000e-04 |
-| ledger internal: \|dE_kick - dE_beam\| / max\|dE\| | 9.6433e-06 | 9.6432e-06 | <= 1.0000e-04 |
+| energy ledger: max\|d(E_beam+U_field)\| / sum\|dU\| | 4.8101e-06 | 4.8122e-06 | <= 1.0000e-04 |
+| ledger internal: \|dE_kick - dE_beam\| / max\|dE\| | 9.6432e-06 | same | <= 1.0000e-04 |
 | energy ledger, 100 um seed, 20 substeps a period: max\|d(E_beam+U_field)\| / sum\|dU\| | 1.3233e-05 | same | <= 1.0000e-04 |
-| energy ledger, 100 um seed, 40 substeps a period: max\|d(E_beam+U_field)\| / sum\|dU\| | 5.3601e-06 | 5.3600e-06 | <= 1.0000e-04 |
-| order: field, observed between 20 and 40 substeps a period (2 expected, floor 1.7) | 5.7861e-01 | 5.7868e-01 | <= 1.0000e+00 |
+| energy ledger, 100 um seed, 40 substeps a period: max\|d(E_beam+U_field)\| / sum\|dU\| | 5.3599e-06 | same | <= 1.0000e-04 |
+| order: field, observed between 20 and 40 substeps a period (2 expected, floor 1.7) | 5.7861e-01 | same | <= 1.0000e+00 |
 | order: particle energy, observed between 20 and 40 (2 expected, floor 1.7) | 4.2788e-01 | same | <= 1.0000e+00 |
 | ballistic: max\|dgamma\| (B does no work) | 4.8046e-16 | same | <= 1.0000e-12 |
 | ballistic: \|emit_x out/in - 1\| (ramp handoff) | 9.7567e-11 | 9.7574e-11 | <= 1.0000e-06 |
@@ -904,9 +927,9 @@ where the two builds agree to every printed digit.
 | fc measured vs closed form, helical (h=1): \|ratio-1\| | 5.9279e-04 | same | <= 5.0000e-03 |
 | fc measured vs closed form, planar_h3 (h=3): \|ratio-1\| | 7.0543e-04 | same | <= 5.0000e-03 |
 | convergence: \|fc(30)/fc(20) - 1\| | 7.5001e-06 | same | <= 5.0000e-04 |
-| gain curve: \|ln(P_unavg/P_avg)\| at segment exit | 2.7443e-03 | 2.7455e-03 | <= 2.0000e-01 |
+| gain curve: \|ln(P_unavg/P_avg)\| at segment exit | 2.7440e-03 | 2.7457e-03 | <= 2.0000e-01 |
 | sandwich: ledger rows confined to the unaveraged segment (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| sandwich: ledger max\|d(E+U)\| / sum\|dU\| on the middle segment | 1.4589e-04 | same | <= 1.0000e-03 |
+| sandwich: ledger max\|d(E+U)\| / sum\|dU\| on the middle segment | 1.4591e-04 | same | <= 1.0000e-03 |
 | sandwich: frames on against off, final beam and field identical to the bit (5 frames inside the unaveraged segment) (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
 | sandwich: frames landed inside the unaveraged segment (5 expected) | 0 | same | <= 5.0000e-01 |
 | sandwich: \|ln(P_mixed/P_averaged)\| at exit | 1.0428e-03 | same | <= 5.0000e-02 |
@@ -918,8 +941,8 @@ where the two builds agree to every printed digit.
 | twin: worst energy row | 2.1086e-06 | 2.1051e-06 | <= 1.0000e-04 |
 | twin: worst phase row | 9.9637e-06 | 9.9196e-06 | <= 1.0000e-03 |
 | twin: worst phasor row | 7.8680e-08 | 8.3188e-08 | <= 1.0000e-05 |
-| twin: worst ledger row, its energy against the FP64 step's | 1.5553e-05 | 1.5561e-05 | <= 1.0000e-04 |
-| twin: worst field row, after every substep of the record step | 5.9722e-06 | 6.0137e-06 | <= 5.0000e-05 |
+| twin: worst ledger row, its energy against the FP64 step's | 1.5556e-05 | 1.5560e-05 | <= 1.0000e-04 |
+| twin: worst field row, after every substep of the record step | 6.0041e-06 | 5.9537e-06 | <= 5.0000e-05 |
 | twin: the FP64 stream is identical with it on against off (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
 | twin: the ledger is identical with it on against off (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
 | twin: freerun refused in the unaveraged mode (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
@@ -1068,11 +1091,11 @@ where the two builds agree to every printed digit.
 
 | Check | Debug | Production | Bound |
 |---|---|---|---|
-| rotation, averaged: power \|x-run - y-run\| / max, all records | 7.4577e-15 | 6.7301e-15 | <= 1.0000e-08 |
-| rotation, averaged: beam-size swap identity at exit | 2.2204e-16 | 0.0000e+00 | <= 1.0000e-08 |
+| rotation, averaged: power \|x-run - y-run\| / max, all records | 7.2758e-15 | 7.4577e-15 | <= 1.0000e-08 |
+| rotation, averaged: beam-size swap identity at exit | 0.0000e+00 | 2.2204e-16 | <= 1.0000e-08 |
 | rotation, unaveraged: power \|x-run - y-run\| / max, all records | 5.5091e-07 | 5.7792e-07 | <= 1.0000e-05 |
-| rotation, unaveraged: beam-size swap identity at exit | 2.2204e-16 | 6.6613e-16 | <= 1.0000e-08 |
-| crossed, averaged: x-field gain ISOLATION through the y set, \|ln(Px/P_drift)\| | 1.5543e-15 | same | <= 5.0000e-02 |
+| rotation, unaveraged: beam-size swap identity at exit | 4.4409e-16 | 6.6613e-16 | <= 1.0000e-08 |
+| crossed, averaged: x-field gain ISOLATION through the y set, \|ln(Px/P_drift)\| | 1.5543e-15 | 1.1102e-15 | <= 5.0000e-02 |
 | crossed, averaged: afterburner floor, Px/Py (y must light up) | 1.1377e+02 | same | <= 2.0000e+02 |
 | crossed, averaged: the y plane's share outside the split, (outside at exit - the x plane's own) / Py | 1.3978e-01 | same | <= 5.0000e-01 |
 | crossed, unaveraged: x-field gain ISOLATION through the y set, \|ln(Px/P_drift)\| | 2.5052e-06 | 2.5048e-06 | <= 5.0000e-02 |
@@ -1226,7 +1249,7 @@ where the two builds agree to every printed digit.
 | Python openPMD reader (vs Genesis dump) | 1.9693e-16 | 3.1138e-16 | <= 1.0000e-13 |
 | Python openPMD write/read round trip exact | 0.0000e+00 | same | <= 5.0000e-01 |
 | Fortran reads the Python writer's file, re-dump identical | 0.0000e+00 | same | <= 5.0000e-01 |
-| one-step deposit P3/P1 vs the Bessel fc + h*theta sum | 2.2427e-14 | 1.5543e-14 | <= 1.0000e-12 |
+| one-step deposit P3/P1 vs the Bessel fc + h*theta sum | 2.2871e-14 | 1.6875e-14 | <= 1.0000e-12 |
 | 1 vs 8 threads byte/dataset-identical | 0.0000e+00 | same | <= 5.0000e-01 |
 | bank bytes: h1's stated pulse file vs on disk, rel | 1.6024e-03 | same | <= 1.0000e-02 |
 | bank bytes: h3's stated pulse file vs on disk, rel | 1.6024e-03 | same | <= 1.0000e-02 |
@@ -1250,7 +1273,7 @@ where the two builds agree to every printed digit.
 | chicane, relative mode: geometric fraction dropped (flat, rad span) | 7.7680e-06 | 7.1368e-06 | <= 5.0000e-03 |
 | chicane, absolute mode vs independent geometry (rad) | 6.8281e-04 | 6.6948e-04 | <= 2.0000e-03 |
 | 2D trace vs the small-angle closed form | 6.4361e-08 | same | <= 1.0000e-06 |
-| unaveraged ledger closure across the chicane | 3.6747e-11 | 1.7104e-11 | <= 1.0000e-04 |
+| unaveraged ledger closure across the chicane | 3.7200e-11 | 1.9656e-11 | <= 1.0000e-04 |
 | extra banked slices == floor(delay/lambda), three delays | 0.0000e+00 | same | <= 5.0000e-01 |
 | TD chicane 1 vs 8 threads byte/dataset-identical | 0.0000e+00 | same | <= 5.0000e-01 |
 | refusal non-closed-bump break |  | same | holds |
@@ -1512,9 +1535,9 @@ where the two builds agree to every printed digit.
 | range: and its transverse origin is the whole window's [m] | 0.0000e+00 | same | <= 1.0000e-18 |
 | refusal: a slice range outside the window refused (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
 | interlude: the knob at zero is the run that never named it (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| interlude: the pipe alone cut, exit power against the whole element | 5.9159e-14 | 6.0797e-14 | <= 1.0000e-09 |
-| interlude: the pipe alone cut, exit sigma_x against the whole element | 0.0000e+00 | same | <= 1.0000e-09 |
-| interlude: cut into pieces, exit power against the hand-split lattice of the same pieces, so the fringe difference the iterator buys is below notice here | 1.4562e-15 | 4.0046e-15 | <= 1.0000e-09 |
+| interlude: the pipe alone cut, exit power against the whole element | 5.9159e-14 | 6.1161e-14 | <= 1.0000e-09 |
+| interlude: the pipe alone cut, exit sigma_x against the whole element | 1.4902e-16 | 0.0000e+00 | <= 1.0000e-09 |
+| interlude: cut into pieces, exit power against the hand-split lattice of the same pieces, so the fringe difference the iterator buys is below notice here | 7.2811e-16 | 4.0046e-15 | <= 1.0000e-09 |
 | interlude: cut into pieces, exit sigma_x against the hand-split lattice of the same pieces | 2.9803e-16 | same | <= 1.0000e-09 |
 | interlude: rows strictly inside the quadrupole, whole (0 expected) | 0 | same | <= 5.0000e-01 |
 | interlude: rows strictly inside the quadrupole, cut (4 expected) | 0 | same | <= 5.0000e-01 |
@@ -1529,14 +1552,14 @@ where the two builds agree to every printed digit.
 | interlude: and none where nothing is cut | 0.0000e+00 | same | <= 5.0000e-01 |
 | interlude: a wake-carrying element is not cut | 0 | same | <= 5.0000e-01 |
 | interlude: and the elements without a wake still are | 0 | same | <= 5.0000e-01 |
-| interlude: the zero wake left the physics alone, so only the rows differ | 2.7177e-13 | 2.7213e-13 | <= 1.0000e-09 |
+| interlude: the zero wake left the physics alone, so only the rows differ | 2.7104e-13 | 2.7195e-13 | <= 1.0000e-09 |
 | interlude: refused with the transcribed Genesis interlude (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
 | interlude: with sr_wakes_on off the wake element is cut like any other | 0 | same | <= 5.0000e-01 |
 | interlude: and its physics is the whole-element run's | 0.0000e+00 | same | <= 1.0000e-09 |
 | interlude: space charge on a seam interlude is refused (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
 | interlude: and Bmad's own centroid message never printed (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
 | thin kicker: a zero-length kicker kicks (1e-5 expected) | 8.0794e-05 | same | <= 1.0000e-03 |
-| thin kicker: the same kick through a finite length agrees | 1.9074e-10 | same | <= 1.0000e-03 |
+| thin kicker: the same kick through a finite length agrees | 1.9073e-10 | same | <= 1.0000e-03 |
 | thin kicker: it takes a record, and the zero-length pipe is still skipped | 0 | same | <= 5.0000e-01 |
 | frames: the particle sPosition is the frame's own [m] | 8.8818e-16 | 1.1102e-15 | <= 1.0000e-12 |
 | frames: the particle timeOffset is the iteration's time [s] | 2.4815e-24 | 4.1359e-24 | <= 1.0000e-18 |

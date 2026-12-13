@@ -70,9 +70,7 @@ NML = """[run]
 {extra}/
 [beam]
   beam.n_particle = {m}
-  beam.bunch_charge = 1.000692285594e-15
-  beam.sig_z = 0
-  beam.sig_pz = 8.804506566858e-5
+{zlines}  beam.sig_pz = 8.804506566858e-5
   beam.a_norm_emit = 4e-7
   beam.b_norm_emit = 4e-7
 {bextra}/
@@ -116,15 +114,20 @@ def check(name, value, tol, note="", low=None):
 def run(exe, wd, root, m, coherent, seed=777, bextra="", wextra="", pextra="", threads="8",
         sase=False, expect_fail=None, sig_z=None, lat="coh.bmad"):
     extra = (COHERENT if coherent else "") + (SASE_W if sase else "") + pextra
-    text = NML.format(root=root, m=m, seed=seed, extra=extra, lat=lat,
+    # The steady state is stated by its current. A bunch with a length states the charge
+    # of one slice at that current.
+    if sase:
+        zlines = "  beam.bunch_charge = 1.000692285594e-15\n"
+    elif sig_z is not None:
+        zlines = f"  beam.bunch_charge = 1.000692285594e-15\n  beam.sig_z = {sig_z}\n"
+    else:
+        zlines = "  window.current = 3000\n"
+    text = NML.format(root=root, m=m, seed=seed, extra=extra, lat=lat, zlines=zlines,
                       bextra=(SASE_B if sase or "  beamlet_size" in bextra else "  beamlet_size = 8\n") + bextra,
                       wextra=wextra)
-    if sig_z is not None:
-        text = text.replace("  beam.sig_z = 0\n", f"  beam.sig_z = {sig_z}\n")
     if sase:
         text = text.replace("  field.seed_power = 5e3\n",
                             "  field.seed_power = 0\n")
-        text = text.replace("  beam.sig_z = 0\n", "")
     (wd / f"{root}.toml").write_text(to_toml(text))
     r = subprocess.run([str(exe), f"{root}.toml"], cwd=wd, capture_output=True, text=True,
                        env={"OMP_NUM_THREADS": threads, "PATH": "/usr/bin:/bin"})

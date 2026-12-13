@@ -593,8 +593,7 @@ use, QL
   source_filter = F
   lambda0 = 1e-10
   beam.n_particle = 256
-  beam.bunch_charge = 1.000692285594e-15
-  beam.sig_z = 0
+  window.current = 3000
   beam.sig_pz = 8.804506566858e-05
   beam.a_norm_emit = 4e-7
   beam.b_norm_emit = 4e-7

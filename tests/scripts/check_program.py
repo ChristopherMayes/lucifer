@@ -152,8 +152,7 @@ NML_TWIN = """[run]
 [beam]
   beam.n_particle = 2048
   beam.beamlet_size = 8
-  beam.bunch_charge = 1.000692285594e-15
-  beam.sig_z = 0
+  window.current = 3000
   beam.sig_pz = 8.804506566858e-5
   beam.a_norm_emit = 4e-7
   beam.b_norm_emit = 4e-7
@@ -640,7 +639,7 @@ def main():
             ok = (int(h5["params/beam/n_particle"][()]) == 512
                   and h5["params/beam/n_particle"].attrs["origin"].decode() == "command line"
                   and h5["params/run/ran_seed"].attrs["origin"].decode() == "command line"
-                  and h5["params/beam/bunch_charge"].attrs["origin"].decode() == "input file"
+                  and h5["params/window/current"].attrs["origin"].decode() == "input file"
                   and int(h5["params/run/ran_seed"][()]) == 778
                   and 'out_root = "ovr2"' in echo and "n_particle = 512" in echo
                   and "ran_seed = 778" in echo)
