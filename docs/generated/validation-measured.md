@@ -337,6 +337,25 @@ where the two builds agree to every printed digit.
 | a file of 1500 particles: candidates recorded for the slice with the most charge, below 1000 | 4.0500e+02 | same | <= 999 |
 | a file of 1500 particles: sampling window over the length that holds 1000 particles, below 1 | 2.1782e-01 | same | <= 1.0000e+00 |
 | a file of 1500 particles: sampling window against the cooperation length of the loaded beam, less 1 | 2.3600e-02 | same | <= 1.1712e-01 |
+| the flat file: rms arrival position over that of the distribution, less 1 | 1.7319e-03 | same | <= 2.5000e-02 |
+| the flat file: share of the charge within half a cooperation length of the center, from the distribution's in standard errors | 1.7947e+00 | same | <= 5 |
+| the flat file: extent over the length of the flat current, at most 1 | 9.9993e-01 | same | <= 1.0000e+00 |
+| the flat file: extent over the length of the flat current, at least 0.999 | 9.9993e-01 | same | >= 9.9900e-01 |
+| the flat file: momentum deviation of the record totalMomentum from that of the momentum records | 2.8547e-16 | 3.5150e-16 | <= 1.0000e-09 |
+| the horn file: rms arrival position over that of the distribution, less 1 | 1.3057e-03 | same | <= 2.5000e-02 |
+| the horn file: share of the charge within half a cooperation length of the center, from the distribution's in standard errors | 1.4733e+00 | same | <= 5 |
+| the horn file: momentum deviation of the record totalMomentum from that of the momentum records | 2.8547e-16 | 3.5150e-16 | <= 1.0000e-09 |
+| the halo file: rms arrival position over that of the distribution, less 1 | 3.8760e-09 | same | <= 2.5000e-02 |
+| the halo file: share of the charge within half a cooperation length of the center, from the distribution's in standard errors | 1.9053e+00 | same | <= 5 |
+| the halo file: particles with 3 / sqrt(1.8) of the transverse coordinates | 2000 | same | = 2000 |
+| the halo file: the other particles, factor times sqrt(1.8) from 1 | 2.2204e-16 | same | <= 1.0000e-09 |
+| the halo file: rms emittance in x over that of the Gaussian file, less 1, in standard errors | 2.8256e-01 | same | <= 5 |
+| the halo file: momentum deviation of the record totalMomentum from that of the momentum records | 3.5788e-16 | same | <= 1.0000e-09 |
+| the modulated file: rms arrival position over that of the distribution, less 1 | 3.8760e-09 | same | <= 2.5000e-02 |
+| the modulated file: share of the charge within half a cooperation length of the center, from the distribution's in standard errors | 1.9053e+00 | same | <= 5 |
+| the modulated file: amplitude of the modulation from the stated one, in standard errors | 1.4758e+00 | same | <= 5 |
+| the modulated file: rms momentum deviation over that of the distribution, less 1 | 1.6470e-03 | same | <= 2.5000e-02 |
+| the modulated file: momentum deviation of the record totalMomentum from that of the momentum records | 3.5928e-16 | same | <= 1.0000e-09 |
 | threads, electrons mode: share of 8 threads at work under static blocks, from the slices | 4.3474e-01 | same | <= 6.0000e-01 |
 | threads, electrons mode: the dynamic schedule at 8 threads, and the environment's where it is set |  | same | holds |
 | threads, electrons mode: particles moved between slices | 125576 | same | >= 10000 |

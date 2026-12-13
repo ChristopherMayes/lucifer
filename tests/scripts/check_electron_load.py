@@ -132,6 +132,22 @@ comparison with it could hold only these same statistics.
    a quarter of the electrons are tracked through the first undulator. Each must run
    under the dynamic schedule at 8 threads and give the same stats file and dumps.
 
+14. Bunch files of other forms. bunch_forms.py maps the file of check 6 to a flat current,
+   to a horn of current on a pedestal, to a bunch with a transverse halo and to a bunch
+   with a sinusoidal modulation of its energy, for a cooperation length of half the rms
+   length of the bunch. Each file is read back and held to the moments of its
+   distribution. The rms of the arrival position is held within 2.5%, five standard
+   errors of the rms of 20,000 normal deviates, and the share of the charge within half
+   a cooperation length of the center within five standard errors of a binomial share.
+   The flat current must lie within the length L = sqrt(2 pi) sig_z and fill it to one
+   part in 1000. In the file of the halo a tenth of the particles must have 3 / sqrt(1.8)
+   of the transverse coordinates of the Gaussian file and the others 1 / sqrt(1.8), and
+   its rms emittance in x is held to that of the Gaussian file within five standard errors
+   of the variance of a sample of its kurtosis. The amplitude of the modulation is held
+   within five standard errors of its estimate from the file. In every file the record
+   totalMomentum, which Bmad reads, must be the momentum of the three momentum records
+   less the reference momentum.
+
 Usage: check_electron_load.py --exe <lucifer> --genesis <genesis4> --workdir <dir> [--seeds N]
 The workdir must hold aramis_1seg.bmad, aramis.bmad and Aramis-1seg.lat. Exit 0 only if
 all pass.
@@ -148,6 +164,8 @@ import sys
 import h5py
 import numpy as np
 
+import bunch_forms
+import bunchfile
 import lucifer.beam as beamio
 from checkrec import record
 from lucifer.flat import to_toml
@@ -927,6 +945,60 @@ def a_sparse_file(exe, wd):
     return ok
 
 
+def other_forms(wd):
+    """The files that bunch_forms.py writes from the file of 20,000 macroparticles."""
+    ok = True
+    l_coop = 0.5 * F_SIGZ
+    print("--- bunch files of other forms, as maps of the file of macroparticles")
+    gauss = bunchfile.read_bunch(wd / "el_macro.h5")
+    m = len(gauss["x"])
+
+    def emittance(b):
+        x, px = b["x"] - b["x"].mean(), b["px"] - b["px"].mean()
+        return float(np.sqrt(np.mean(x ** 2) * np.mean(px ** 2) - np.mean(x * px) ** 2))
+
+    for form in bunch_forms.FORMS:
+        path = wd / f"el_{form}.h5"
+        bunch_forms.write_form(wd / "el_macro.h5", path, form, F_SIGZ, l_coop, SIG_PZ, seed=41)
+        b = bunchfile.read_bunch(path)
+        want = bunch_forms.form_moments(form, F_SIGZ, l_coop, SIG_PZ)
+        have = bunch_forms.measured_moments(b, l_coop)
+        tag = f"the {form} file"
+        ok &= held(f"{tag}: rms arrival position over that of the distribution, less 1",
+                   abs(have["rms_s"] / want["rms_s"] - 1), 0.025)
+        share = want["share_center"]
+        ok &= held(f"{tag}: share of the charge within half a cooperation length of the center, from the "
+                   "distribution's in standard errors", abs(have["share_center"] - share) / np.sqrt(share * (1 - share) / m), 5)
+        if form == "flat":
+            length = np.sqrt(2 * np.pi) * F_SIGZ
+            extent = C_LIGHT * float(np.ptp(b["t"])) / length
+            ok &= held(f"{tag}: extent over the length of the flat current, at most 1", extent, 1.0)
+            ok &= held(f"{tag}: extent over the length of the flat current, at least 0.999", extent, 0.999, "min")
+        if form == "halo":
+            factor = b["x"] / gauss["x"]
+            total = np.sqrt(1 + bunch_forms.HALO_SHARE * (bunch_forms.HALO_WIDTH ** 2 - 1))
+            wide = np.abs(factor * total - bunch_forms.HALO_WIDTH) < 1e-9
+            ok &= held(f"{tag}: particles with {bunch_forms.HALO_WIDTH:g} / sqrt(1.8) of the transverse coordinates",
+                       int(wide.sum()), int(round(bunch_forms.HALO_SHARE * m)), "equal")
+            ok &= held(f"{tag}: the other particles, factor times sqrt(1.8) from 1", float(np.abs(factor[~wide] * total - 1).max()), 1e-9)
+            ok &= held(f"{tag}: rms emittance in x over that of the Gaussian file, less 1, in standard errors",
+                       abs(emittance(b) / emittance(gauss) - 1) / np.sqrt((want["kurtosis_x"] - 1) / m), 5)
+        if form == "modulated":
+            a = want["amplitude"]
+            sin2 = (want["rms_delta"] ** 2 - SIG_PZ ** 2) / a ** 2
+            ok &= held(f"{tag}: amplitude of the modulation from the stated one, in standard errors",
+                       abs(have["amplitude"] - a) / (SIG_PZ / np.sqrt(m * sin2)), 5)
+            ok &= held(f"{tag}: rms momentum deviation over that of the distribution, less 1",
+                       abs(have["rms_delta"] / want["rms_delta"] - 1), 0.025)
+        # The momentum as Bmad reads it, from totalMomentum, against that of the three momentum records.
+        _, _, u = read_bunch_file(path)
+        p0 = b["p0c"] * bunchfile.EV_C
+        delta = np.sqrt(b["px"] ** 2 + b["py"] ** 2 + b["pz"] ** 2) / p0 - 1
+        ok &= held(f"{tag}: momentum deviation of the record totalMomentum from that of the momentum records",
+                   float(np.abs(u[:, 4] - delta).max()), 1e-9)
+    return ok
+
+
 TWO_UNDULATORS = """call, file = aramis.bmad
 TWO: line = (UND, D1, QF, D2, UND)
 use, TWO
@@ -1078,6 +1150,7 @@ def main():
     ok &= a_weighted_file(exe, wd)
     ok &= a_stated_window(exe, wd)
     ok &= a_sparse_file(exe, wd)
+    ok &= other_forms(wd)
     ok &= the_threads(exe, wd)
 
     print("electron-load checks:", "PASS" if ok else "FAIL")
