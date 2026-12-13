@@ -54,9 +54,12 @@ comparison with it could hold only these same statistics.
    - The count of each slice is held to its share of the candidates' charge by chi-square,
      at the derived sampling window and at a window of one slice.
    - The variance of each of the five coordinates in a slice, and the covariances of x
-     with px and of y with py, are held to those of the candidates' residuals multiplied
-     by n / (n - 2), n the effective number of candidates, for the two parameters of the
-     fit. Each electron takes the residual of a particle of the file. The same load with
+     with px and of y with py, are held to those that the loader gives the slice: the
+     covariance of the candidates' residuals multiplied by (n - q) / (n - 2), n the
+     effective number of candidates, for the two parameters of the fit, and the
+     covariance b b^T d^2 / 12 of the line of slope b along the slice of length d, whose
+     statistical error is the part q / n of the first (window_reference). Each electron
+     takes the residual of a particle of the file. The same load with
      beam.electrons_smoothing = 1, in which a kernel displaces the electron from that
      residual, is held to the same numbers.
    - <|S(k)|^2> / N is held to 1 at the wavenumbers of check 1, and the correlation of S
@@ -151,6 +154,23 @@ comparison with it could hold only these same statistics.
    within five standard errors of its estimate from the file. In every file the record
    totalMomentum, which Bmad reads, must be the momentum of the three momentum records
    less the reference momentum.
+
+15. A mean that is curved across the window. The file of check 14 with the modulation,
+   whose period is 8 derived windows and 20 slices, is loaded as 400,000 electrons. The
+   value at the center of the line fitted to the candidates of a window is the mean of
+   the energy over the window, which has 0.974 of the amplitude of the modulation, and
+   the mean over a slice has 0.996 of it. The loader removes the part
+   (1 - d^2 / W^2) / 24 of the second difference of that value over the windows one
+   window length before and after, for the slice length d and the window W. The script
+   computes the mean of each slice as the loader does, and the mean energy of the
+   electrons of each slice within one rms length of the center is held to it within five
+   standard errors of the mean of the electrons. The amplitude of the modulation of
+   those means over the slices within two rms lengths is held to that of the mean of the
+   modulation over a slice within 1.5%, five standard errors of the amplitude from the
+   means of the windows. An electron takes the mean of the line at its own arrival time
+   within the slice, which its phase gives. The slope of the energy of the electrons of
+   a slice against that arrival time is held to the slope of the line of its window
+   within five standard errors of the slope of the electrons.
 
 Usage: check_electron_load.py --exe <lucifer> --genesis <genesis4> --workdir <dir> [--seeds N]
 The workdir must hold aramis_1seg.bmad, aramis.bmad and Aramis-1seg.lat. Exit 0 only if
@@ -548,12 +568,17 @@ def slice_centers(s, n_slice):
     return first + (np.arange(n_slice) + 0.5) * SPACING
 
 
-def window_reference(s, w, u, centers, window):
+def window_reference(s, w, u, centers, window, slopes=False):
     """What the loader takes from the candidates of each slice, computed here from the
     file: their number, their charge, the weighted linear fit of each coordinate at the
-    slice's center and the covariance of the residuals about the fit, multiplied by
-    n / (n - 2) for the two parameters of the fit, n the effective number of candidates."""
-    n_c, q_c, mean, cov = [], [], [], []
+    slice's center and the covariance that the electrons of the slice are given. With n the
+    effective number of candidates, S the covariance of the residuals about the fit, b its
+    slope, d the length of a slice and q = d^2 / (12 var) for the variance var of the
+    arrival times of the candidates, that covariance is S (n - q) / (n - 2) + b b^T d^2 / 12,
+    the second term being the variation of the line along the slice. Where q > n / 2 the
+    loader does not carry the slope into the slice, and the covariance is S n / (n - 2).
+    With slopes, the slope along the slice is returned as well."""
+    n_c, q_c, mean, cov, along = [], [], [], [], []
     for c in centers:
         m = np.abs(s - c) < 0.5 * window
         n_c.append(int(m.sum()))
@@ -561,16 +586,24 @@ def window_reference(s, w, u, centers, window):
         if m.sum() < 3:
             mean.append(np.full(5, np.nan))
             cov.append(np.full((5, 5), np.nan))
+            along.append(np.full(5, np.nan))
             continue
         ww = w[m] / w[m].sum()
         ds = s[m] - np.sum(ww * s[m])
         du = u[m] - ww @ u[m]
-        slope = (ww * ds) @ du / np.sum(ww * ds ** 2)
+        var_s = np.sum(ww * ds ** 2)
+        slope = (ww * ds) @ du / var_s
         res = du - np.outer(ds, slope)
         mean.append(ww @ u[m] + slope * (c - np.sum(ww * s[m])))
         n_eff = 1 / np.sum(ww ** 2)
-        cov.append((res * ww[:, None]).T @ res * n_eff / max(n_eff - 2, 1))
-    return np.array(n_c), np.array(q_c), np.array(mean), np.array(cov)
+        q = SPACING ** 2 / (12 * var_s)
+        if q > 0.5 * n_eff:
+            q, slope = 0.0, np.zeros(5)
+        cov.append((res * ww[:, None]).T @ res * (n_eff - q) / max(n_eff - 2, 1)
+                   + np.outer(slope, slope) * SPACING ** 2 / 12)
+        along.append(slope)
+    out = (np.array(n_c), np.array(q_c), np.array(mean), np.array(cov))
+    return out + (np.array(along),) if slopes else out
 
 
 def slice_columns(sl):
@@ -597,7 +630,7 @@ def held_to_reference(tag, loads, n_c, q_c, cov, n_e):
     for k in range(5):
         r = [np.var(slice_columns(sls[i])[:, k]) / cov[i, k, k] for sls in loads for i in np.flatnonzero(core)]
         off.append(abs(float(np.mean(r)) - 1))
-    ok &= held(f"{tag}: variance of a coordinate in a slice against the candidates' residuals, worst of 5",
+    ok &= held(f"{tag}: variance of a coordinate in a slice against that of the draw from its candidates, worst of 5",
                float(np.max(off)), 5 * np.sqrt(2 / (n_bar * n_sample)))
     off = []
     for a, b in ((0, 1), (2, 3)):
@@ -605,7 +638,7 @@ def held_to_reference(tag, loads, n_c, q_c, cov, n_e):
              np.sqrt(cov[i, a, a] * cov[i, b, b]) for sls in loads for i in np.flatnonzero(core)]
         off.append(abs(float(np.mean(r))))
     ok &= held(f"{tag}: covariance of {names[0]} with {names[1]} and of {names[2]} with {names[3]} "
-               "against the candidates' residuals", float(np.max(off)), 5 * np.sqrt(2 / (n_bar * n_sample)))
+               "against that of the draw from its candidates", float(np.max(off)), 5 * np.sqrt(2 / (n_bar * n_sample)))
     return ok
 
 
@@ -955,6 +988,82 @@ def a_sparse_file(exe, wd):
     return ok
 
 
+def slice_mean_reference(s, w, u, centers, window):
+    """The mean of each slice as the loader takes it from the file: the value at the center
+    of the line fitted to the candidates, which is the mean over the window, less the part
+    (1 - d^2 / W^2) / 24 of its second difference over the windows one window length before
+    and after, for the slice length d and the window W. The difference is not removed where
+    a neighboring window holds fewer than three particles. The value of the line alone is
+    returned after it."""
+    _, _, line, _ = window_reference(s, w, u, centers, window)
+    _, _, before, _ = window_reference(s, w, u, centers - window, window)
+    _, _, after, _ = window_reference(s, w, u, centers + window, window)
+    second = (1 - (SPACING / window) ** 2) * (after - 2 * line + before)
+    return np.where(np.isfinite(second), line - second / 24, line), line
+
+
+def a_curved_mean(exe, wd):
+    """The file of the modulation of other_forms, whose period is two cooperation lengths
+    of half the rms length of the bunch each."""
+    ok = True
+    tag = "a modulated file"
+    period = bunch_forms.MOD_PERIOD * 0.5 * F_SIGZ
+    amplitude = bunch_forms.MOD_AMPLITUDE * SIG_PZ
+    print(f"--- electrons drawn from a bunch file with a modulation of the energy, period {period * 1e9:.1f} nm")
+    s, w, u = read_bunch_file(wd / "el_modulated.h5")
+    centers = slice_centers(s, F_NSLICE)
+    must_run(exe, wd, "ef_mod", '  beam.load_mode = "electrons"\n  beam.position_file = "el_modulated.h5"\n'
+             f"  n_slice = {F_NSLICE}\n  load_only = T\n", seed=6500)
+    sls = beamio.read_slices(wd / "ef_mod-initial.beam.h5", LAMBDA0, SPACING)
+    window = stats_value(wd, "ef_mod", "params/beam/electrons_window")
+    _, _, _, cov, along = window_reference(s, w, u, centers, window, slopes=True)
+    mean, line = slice_mean_reference(s, w, u, centers, window)
+
+    center = np.average(s, weights=w)
+    core = np.flatnonzero(np.abs(centers - center) < F_SIGZ)
+    dev = float(np.max([abs(float(np.mean(sls[i]["pz"])) - mean[i, 4]) / np.sqrt(cov[i, 4, 4] / sls[i]["n"])
+                        for i in core]))
+    ok &= held(f"{tag}: mean energy of a slice from the line and its second difference, "
+               "in standard errors of the mean of the electrons", dev, 5)
+
+    # The slope of the energy along a slice. The phase of an electron is its arrival time
+    # within the slice.
+    dev = 0.0
+    for i in core:
+        tau = (sls[i]["theta"] - np.mean(sls[i]["theta"])) * LAMBDA0 / (2 * np.pi)
+        pz = sls[i]["pz"] - np.mean(sls[i]["pz"])
+        slope = float(np.sum(tau * pz) / np.sum(tau ** 2))
+        err = float(np.sqrt(np.var(pz - slope * tau) / np.sum(tau ** 2)))
+        dev = max(dev, abs(slope - along[i, 4]) / err)
+    ok &= held(f"{tag}: slope of the energy along a slice against that of the line of its window, "
+               "in standard errors of the slope of the electrons", dev, 5)
+    steep = max(core, key=lambda i: abs(along[i, 4]))
+    print(f"  {tag}: the steepest line of a slice has {abs(along[steep, 4]) * period / (2 * np.pi * amplitude):.3f} "
+          f"of the greatest slope of the modulation, and gives the slice "
+          f"{along[steep, 4] ** 2 * SPACING ** 2 / 12 / cov[steep, 4, 4]:.4f} of the variance of its energy")
+
+    # The amplitude of the modulation of the means, by least squares over the slices.
+    wide = np.flatnonzero(np.abs(centers - center) < 2 * F_SIGZ)
+    phase = 2 * np.pi * (centers[wide] - center) / period
+    basis = np.column_stack([np.sin(phase), np.cos(phase), np.ones(len(wide))])
+
+    def fitted(values):
+        coef = np.linalg.lstsq(basis, values, rcond=None)[0]
+        return float(np.hypot(coef[0], coef[1])) / amplitude
+
+    loaded = fitted(np.array([float(np.mean(sls[i]["pz"])) for i in wide]))
+    k_w = 2 * np.pi * window / period
+    k_d = 2 * np.pi * SPACING / period
+    over_slice = np.sin(k_d / 2) / (k_d / 2)
+    print(f"  {tag}: sampling window {window:.4e} m, {period / window:.1f} to a period, and "
+          f"{window / SPACING:.2f} slices. The line alone has {fitted(line[wide, 4]):.4f} of the amplitude, against "
+          f"sin(k W / 2) / (k W / 2) = {np.sin(k_w / 2) / (k_w / 2):.4f}. The mean over a slice has {over_slice:.4f} "
+          f"of it, and the slices of the load {loaded:.4f}")
+    ok &= held(f"{tag}: amplitude of the mean energy of the slices over that of the mean of the modulation over "
+               "a slice, less 1", abs(loaded / over_slice - 1), 0.015)
+    return ok
+
+
 def other_forms(wd):
     """The files that bunch_forms.py writes from the file of 20,000 macroparticles."""
     ok = True
@@ -1161,6 +1270,7 @@ def main():
     ok &= a_stated_window(exe, wd)
     ok &= a_sparse_file(exe, wd)
     ok &= other_forms(wd)
+    ok &= a_curved_mean(exe, wd)
     ok &= the_threads(exe, wd)
 
     print("electron-load checks:", "PASS" if ok else "FAIL")

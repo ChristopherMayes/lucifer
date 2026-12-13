@@ -11,10 +11,11 @@ Those within the sampling window of one slice are its candidates. The line is th
 linear fit of the momentum deviation of the candidates against the arrival coordinate. The
 electrons of the slice are drawn as load_electrons_from_bunch of src/fel_init_mod.f90 draws
 them: an electron takes the residual of a candidate from the line, is displaced by the
-kernel, and is placed about the value of the line at the center of the slice, at a uniform
-position within the slice. The residual and the kernel carry the factor sqrt(n / (n - 2))
-for the two parameters of the line. Every count is for the picture, and the positions come from a
-generator with a fixed seed.
+kernel, and is placed about the line at a uniform position within the slice. The residual
+and the kernel carry the factor sqrt((n - q) / (n - 2)) for the two parameters of the
+line, where q is the square of the length of the slice over 12 times the variance of the
+arrival coordinates of the candidates. Every count is for the picture, and the positions
+come from a generator with a fixed seed.
 
 The style and the colors are those of python/lucifer/plot.py, and the figure is written
 through lucifer.plot.save. The script is run by hand and the image is committed with its
@@ -52,9 +53,10 @@ def main():
     resid = delta[inside] - mean - slope * tau[inside]
     h = (4 / (3 * n)) ** 0.2
     pick = rng.integers(0, n, N_ELECTRONS)
-    grow = np.sqrt(n / (n - 2))
-    e_delta = mean + grow * (resid[pick] + h * resid.std() * rng.standard_normal(N_ELECTRONS)) / np.sqrt(1 + h * h)
+    grow = np.sqrt((n - SLICE ** 2 / (12 * tau[inside].var())) / (n - 2))
+    kick = h * resid.std() * rng.standard_normal(N_ELECTRONS)
     e_tau = rng.uniform(-0.5 * SLICE, 0.5 * SLICE, N_ELECTRONS)
+    e_delta = mean + slope * e_tau + grow * (resid[pick] + kick) / np.sqrt(1 + h * h)
 
     with lp._style():
         fig, ax = plt.subplots(figsize=SIZE, layout="constrained")

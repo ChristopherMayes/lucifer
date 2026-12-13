@@ -284,14 +284,14 @@ where the two builds agree to every printed digit.
 | electrons drawn from a file: loaded charge against the file's | 4.4253e-13 | same | <= 1.0000e-12 |
 | electrons drawn from a file: weight against the charge over the electrons | 4.4209e-13 | same | <= 1.0000e-12 |
 | electrons drawn from a file, the derived window: chi-square per slice of the counts against the candidates' charge | 1.3138e-03 | same | <= 2.1054e-01 |
-| electrons drawn from a file, the derived window: variance of a coordinate in a slice against the candidates' residuals, worst of 5 | 1.3702e-03 | same | <= 4.1395e-03 |
-| electrons drawn from a file, the derived window: covariance of x with px and of y with py against the candidates' residuals | 5.4318e-04 | same | <= 4.1395e-03 |
+| electrons drawn from a file, the derived window: variance of a coordinate in a slice against that of the draw from its candidates, worst of 5 | 1.3646e-03 | same | <= 4.1395e-03 |
+| electrons drawn from a file, the derived window: covariance of x with px and of y with py against that of the draw from its candidates | 5.3929e-04 | same | <= 4.1395e-03 |
 | electrons drawn from a file, a window of one slice: chi-square per slice of the counts against the candidates' charge | 3.6373e-02 | same | <= 2.1359e-01 |
-| electrons drawn from a file, a window of one slice: variance of a coordinate in a slice against the candidates' residuals, worst of 5 | 7.3732e-04 | same | <= 4.1501e-03 |
-| electrons drawn from a file, a window of one slice: covariance of x with px and of y with py against the candidates' residuals | 8.5092e-04 | same | <= 4.1501e-03 |
+| electrons drawn from a file, a window of one slice: variance of a coordinate in a slice against that of the draw from its candidates, worst of 5 | 7.5285e-04 | same | <= 4.1501e-03 |
+| electrons drawn from a file, a window of one slice: covariance of x with px and of y with py against that of the draw from its candidates | 9.0486e-04 | same | <= 4.1501e-03 |
 | electrons drawn from a file, a kernel: chi-square per slice of the counts against the candidates' charge | 1.3138e-03 | same | <= 2.1054e-01 |
-| electrons drawn from a file, a kernel: variance of a coordinate in a slice against the candidates' residuals, worst of 5 | 1.2830e-03 | same | <= 4.1395e-03 |
-| electrons drawn from a file, a kernel: covariance of x with px and of y with py against the candidates' residuals | 1.0504e-03 | same | <= 4.1395e-03 |
+| electrons drawn from a file, a kernel: variance of a coordinate in a slice against that of the draw from its candidates, worst of 5 | 1.2770e-03 | same | <= 4.1395e-03 |
+| electrons drawn from a file, a kernel: covariance of x with px and of y with py against that of the draw from its candidates | 1.0382e-03 | same | <= 4.1395e-03 |
 | electrons drawn from a file: candidates recorded for the slice with the most charge, less this script's | 0.0000e+00 | same | = 0 |
 | electrons drawn from a file: kernel width recorded with no kernel | 0.0000e+00 | same | = 0 |
 | electrons drawn from a file, a kernel: kernel width recorded against Silverman's rule | 4.4409e-16 | same | <= 1.0000e-12 |
@@ -301,43 +301,43 @@ where the two builds agree to every printed digit.
 | electrons drawn from a file: the same file at 1 thread and at 8 |  | same | holds |
 | electrons drawn from a file: rms length of the current against the described bunch's | 5.5360e-04 | same | <= 2.5000e-02 |
 | electrons drawn from a file: largest slice count against the described bunch's | 6.0717e-03 | same | <= 9.5443e-02 |
-| electrons drawn from a file: slice rms of x against the described bunch's | 2.9783e-03 | same | <= 2.6250e-02 |
-| electrons drawn from a file: slice rms of y against the described bunch's | 9.6452e-04 | same | <= 2.6250e-02 |
-| electrons drawn from a file: slice rms of pz against the described bunch's | 4.4452e-03 | same | <= 2.6250e-02 |
+| electrons drawn from a file: slice rms of x against the described bunch's | 2.9547e-03 | same | <= 2.6250e-02 |
+| electrons drawn from a file: slice rms of y against the described bunch's | 1.0097e-03 | same | <= 2.6250e-02 |
+| electrons drawn from a file: slice rms of pz against the described bunch's | 4.4432e-03 | same | <= 2.6250e-02 |
 | electrons drawn from a file: beam.electrons_window is refused where no bunch file is drawn from |  | same | holds |
 | electrons drawn from a file: beam.electrons_smoothing is refused where no bunch file is drawn from |  | same | holds |
 | electrons drawn from a file: a sampling window of half a slice is refused |  | same | holds |
-| chirped file, window 1.5 nm: slice energy spread over the unchirped file's, less 1 | 5.8679e-03 | same | <= 2.0000e-02 |
-| chirped file, window 1.5 nm: slice mean energy from the chirp, in standard errors of the means of the candidates and of the electrons | 1.9184e+00 | same | <= 5 |
-| chirped file, window 5.0 nm: slice energy spread over the unchirped file's, less 1 | 3.4489e-03 | same | <= 2.0000e-02 |
-| chirped file, window 5.0 nm: slice mean energy from the chirp, in standard errors of the means of the candidates and of the electrons | 2.3971e+00 | same | <= 5 |
-| chirped file, window 15.0 nm: slice energy spread over the unchirped file's, less 1 | 3.5947e-03 | same | <= 2.0000e-02 |
-| chirped file, window 15.0 nm: slice mean energy from the chirp, in standard errors of the means of the candidates and of the electrons | 1.8419e+00 | same | <= 5 |
+| chirped file, window 1.5 nm: slice energy spread over the unchirped file's, less 1 | 5.9766e-03 | same | <= 2.0000e-02 |
+| chirped file, window 1.5 nm: slice mean energy from the chirp, in standard errors of the means of the candidates and of the electrons | 2.0978e+00 | same | <= 5 |
+| chirped file, window 5.0 nm: slice energy spread over the unchirped file's, less 1 | 3.5616e-03 | same | <= 2.0000e-02 |
+| chirped file, window 5.0 nm: slice mean energy from the chirp, in standard errors of the means of the candidates and of the electrons | 2.5398e+00 | same | <= 5 |
+| chirped file, window 15.0 nm: slice energy spread over the unchirped file's, less 1 | 3.6856e-03 | same | <= 2.0000e-02 |
+| chirped file, window 15.0 nm: slice mean energy from the chirp, in standard errors of the means of the candidates and of the electrons | 1.9989e+00 | same | <= 5 |
 | Genesis4 one4one: its slice counts less the rounded charge of the same window, largest | 0 | same | <= 1 |
 | Genesis4 one4one: rms difference of this load's slice counts from the mean of Genesis4's two neighboring slices | 1.6339e-02 | same | <= 3.0000e-02 |
-| Genesis4 one4one: slice rms of x, Genesis4's over this load's, less 1, from below | -2.9538e-02 | same | >= -6.0000e-02 |
-| Genesis4 one4one: slice rms of x, Genesis4's over this load's, less 1, from above | -2.9538e-02 | same | <= -1.0000e-02 |
-| Genesis4 one4one: slice rms of y, Genesis4's over this load's, less 1, from below | -2.6925e-02 | same | >= -6.0000e-02 |
-| Genesis4 one4one: slice rms of y, Genesis4's over this load's, less 1, from above | -2.6925e-02 | same | <= -1.0000e-02 |
-| Genesis4 one4one: slice rms of the energy, Genesis4's over this load's, less 1, from below | -3.0115e-02 | same | >= -6.0000e-02 |
-| Genesis4 one4one: slice rms of the energy, Genesis4's over this load's, less 1, from above | -3.0115e-02 | same | <= -1.0000e-02 |
-| electrons drawn from a file against the description: pulse energy after one undulator, ratio less 1 | 1.7299e-02 | same | <= 3.0000e-01 |
+| Genesis4 one4one: slice rms of x, Genesis4's over this load's, less 1, from below | -2.9564e-02 | same | >= -6.0000e-02 |
+| Genesis4 one4one: slice rms of x, Genesis4's over this load's, less 1, from above | -2.9564e-02 | same | <= -1.0000e-02 |
+| Genesis4 one4one: slice rms of y, Genesis4's over this load's, less 1, from below | -2.6895e-02 | same | >= -6.0000e-02 |
+| Genesis4 one4one: slice rms of y, Genesis4's over this load's, less 1, from above | -2.6895e-02 | same | <= -1.0000e-02 |
+| Genesis4 one4one: slice rms of the energy, Genesis4's over this load's, less 1, from below | -3.0080e-02 | same | >= -6.0000e-02 |
+| Genesis4 one4one: slice rms of the energy, Genesis4's over this load's, less 1, from above | -3.0080e-02 | same | <= -1.0000e-02 |
+| electrons drawn from a file against the description: pulse energy after one undulator, ratio less 1 | 1.6918e-02 | same | <= 3.0000e-01 |
 | a file of unequal weights: particles less the charge of the file over e | 0 | same | = 0 |
 | a file of unequal weights: loaded charge against the file's | 2.1094e-13 | same | <= 4.4409e-12 |
 | a file of unequal weights: chi-square per slice of the counts against the candidates' charge | 3.4593e-02 | same | <= 2.0906e-01 |
-| a file of unequal weights: variance of a coordinate in a slice against the candidates' residuals, worst of 5 | 1.0615e-03 | same | <= 4.3244e-03 |
-| a file of unequal weights: covariance of x with px and of y with py against the candidates' residuals | 7.4803e-04 | same | <= 4.3244e-03 |
+| a file of unequal weights: variance of a coordinate in a slice against that of the draw from its candidates, worst of 5 | 1.0235e-03 | same | <= 4.3244e-03 |
+| a file of unequal weights: covariance of x with px and of y with py against that of the draw from its candidates | 7.3099e-04 | same | <= 4.3244e-03 |
 | a file of unequal weights: kernel width recorded against Silverman's rule at the effective number of candidates | 2.2204e-16 | same | <= 1.0000e-12 |
 | a stated window of 50 slices: a warning states the number of the particles outside |  | same | holds |
 | a stated window of 50 slices: particles less the charge inside it over e | 0 | same | = 0 |
 | a stated window of 50 slices: loaded charge against the charge inside it | 4.5208e-13 | same | <= 4.4409e-12 |
 | a stated window of 50 slices: chi-square per slice of the counts against the candidates' charge | 1.3157e-02 | same | <= 3.5355e-01 |
-| a stated window of 50 slices: variance of a coordinate in a slice against the candidates' residuals, worst of 5 | 1.1730e-03 | same | <= 4.4589e-03 |
-| a stated window of 50 slices: covariance of x with px and of y with py against the candidates' residuals | 4.9359e-04 | same | <= 4.4589e-03 |
+| a stated window of 50 slices: variance of a coordinate in a slice against that of the draw from its candidates, worst of 5 | 1.1907e-03 | same | <= 4.4589e-03 |
+| a stated window of 50 slices: covariance of x with px and of y with py against that of the draw from its candidates | 5.0061e-04 | same | <= 4.4589e-03 |
 | a file of 1500 particles: the load states the number of particles in the cooperation length |  | same | holds |
 | a file of 1500 particles: candidates recorded for the slice with the most charge, below 1000 | 4.0700e+02 | same | <= 999 |
 | a file of 1500 particles: sampling window over the length that holds 1000 particles, below 1 | 3.4222e-01 | same | <= 1.0000e+00 |
-| a file of 1500 particles: sampling window against the cooperation length of the loaded beam, less 1 | 1.8998e-02 | same | <= 1.1683e-01 |
+| a file of 1500 particles: sampling window against the cooperation length of the loaded beam, less 1 | 1.8989e-02 | same | <= 1.1683e-01 |
 | the flat file: rms arrival position over that of the distribution, less 1 | 1.7319e-03 | same | <= 2.5000e-02 |
 | the flat file: share of the charge within half a cooperation length of the center, from the distribution's in standard errors | 1.7947e+00 | same | <= 5 |
 | the flat file: extent over the length of the flat current, at most 1 | 9.9993e-01 | same | <= 1.0000e+00 |
@@ -357,6 +357,9 @@ where the two builds agree to every printed digit.
 | the modulated file: amplitude of the modulation from the stated one, in standard errors | 1.4758e+00 | same | <= 5 |
 | the modulated file: rms momentum deviation over that of the distribution, less 1 | 1.6470e-03 | same | <= 2.5000e-02 |
 | the modulated file: momentum deviation of the record totalMomentum from that of the momentum records | 3.5928e-16 | same | <= 1.0000e-09 |
+| a modulated file: mean energy of a slice from the line and its second difference, in standard errors of the mean of the electrons | 2.5066e+00 | same | <= 5 |
+| a modulated file: slope of the energy along a slice against that of the line of its window, in standard errors of the slope of the electrons | 3.2188e+00 | same | <= 5 |
+| a modulated file: amplitude of the mean energy of the slices over that of the mean of the modulation over a slice, less 1 | 5.5546e-03 | same | <= 1.5000e-02 |
 | threads, electrons mode: share of 8 threads at work under static blocks, from the slices | 4.3474e-01 | same | <= 6.0000e-01 |
 | threads, electrons mode: the dynamic schedule at 8 threads, and the environment's where it is set |  | same | holds |
 | threads, electrons mode: particles moved between slices | 125576 | same | >= 10000 |
