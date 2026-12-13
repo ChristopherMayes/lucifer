@@ -28,4 +28,5 @@ docs/figures/electrons-file.svg	hand	docs/figures/electrons_file_figure.py	pytho
 docs/figures/electrons-kernel.svg	hand	docs/figures/electrons_kernel_figure.py	docs/figures/electrons-kernel.tsv,python/lucifer/plot.py	76b05b717ef37333a09f1fa69557e8f78ae40bbcda86ba67d5ccc20a81361974
 docs/figures/electrons-file-gain.svg	hand	docs/figures/electrons_gain_figure.py	docs/figures/electrons-file-gain.tsv,python/lucifer/plot.py	aecf889b1180b0bc8648d12688801267753489f8d23ed8f793785c750c0f4ad8
 docs/figures/electrons-files.svg	hand	docs/figures/electrons_files_figure.py	docs/figures/electrons-files.tsv,python/lucifer/plot.py	bd77c5ab480eb8c6a3726d99a3fc80bb133376126b1270f217bcd702beacdfd2
+docs/figures/electrons-forms.svg	hand	docs/figures/electrons_forms_figure.py	docs/figures/electrons-forms.tsv,python/lucifer/plot.py	369267b7297f6da79ba459641243c5ea3297779bcdf0e5d8fd70cf37c4b8c844
 docs/figures/thread-balance.svg	hand	docs/figures/thread_balance_figure.py	docs/figures/thread-balance.tsv,python/lucifer/plot.py	11d085989006f03827716a959fed6c9fe376d812dd016791d34b2f5ea968fede
