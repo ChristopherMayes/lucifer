@@ -69,9 +69,11 @@ def write_bunch(template, path, b):
     n = len(b["x"])
     with h5py.File(path, "r+") as f:
         g = species_group(f)
+        # Bmad writes totalMomentum as the momentum of a particle less totalMomentumOffset.
+        offset = record(g, "totalMomentumOffset")[0] if "totalMomentumOffset" in g else 0.0
         values = {"position/x": b["x"], "position/y": b["y"], "momentum/x": b["px"],
                   "momentum/y": b["py"], "momentum/z": b["pz"], "time": b["t"], "weight": b["w"],
-                  "totalMomentum": np.sqrt(b["px"] ** 2 + b["py"] ** 2 + b["pz"] ** 2)}
+                  "totalMomentum": np.sqrt(b["px"] ** 2 + b["py"] ** 2 + b["pz"] ** 2) - offset}
         for name in RECORDS:
             old = g[name]
             attrs = {k: old.attrs[k] for k in old.attrs if k not in ("shape", "value", "minValue", "maxValue")}
