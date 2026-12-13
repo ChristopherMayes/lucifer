@@ -4128,6 +4128,14 @@ The rule for five coordinates, of the power -1/9, is 0.44 at 1000 candidates and
 the edges of a profile that is not Gaussian. A width from the distance to a neighbor
 gave a Gaussian a kurtosis of 3.3.
 
+beam.electrons_smoothing is 0 by default, so that h = 0 and an electron has the residual
+of a candidate. The kernel has the covariance S of all the candidates of the window.
+Where the candidates are a core of covariance S_c with a halo, and S = q S_c, an
+electron that takes a candidate of the core is drawn from the covariance
+S_c (1 + q h^2) / (1 + h^2), which exceeds that of the core for q > 1. The Gaussian
+numbers are drawn at h = 0 as well, so that a seed takes the same candidates and the
+same phases at every width.
+
 The sampling window is beam.electrons_window. Unset, it is the shortest length that holds
 fel_electrons_candidates$ particles of the file, which is that length where the bunch is
 densest, and at most the cooperation length there, since the radiation slips a

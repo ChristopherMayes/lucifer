@@ -392,9 +392,11 @@ type fel_beam_init_param_struct
   ! fel_init_mod, docs/electrons-mode.md). electrons_window is the length of the sampling
   ! window, the stretch of the bunch whose particles describe the distribution of a slice.
   ! 0 derives it. electrons_smoothing is the width of the kernel in units of the width of
-  ! Silverman's rule, and 0 applies no kernel.
+  ! Silverman's rule. 0 applies no kernel, so that an electron has the residual of a
+  ! particle of the file. A kernel has the covariance of the whole window, and widens the
+  ! core of a distribution that has a halo.
   real(rp) :: electrons_window = 0
-  real(rp) :: electrons_smoothing = 1
+  real(rp) :: electrons_smoothing = 0
   ! Check instruments, set by the validation suite. They are not physics inputs.
   logical :: split_weights = .false.      ! Coincident w/3 + 2w/3 copies after loading.
   logical :: swap_beam_xy = .false.       ! Swap (x,px) <-> (y,py) after generation.

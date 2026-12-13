@@ -56,8 +56,9 @@ comparison with it could hold only these same statistics.
    - The variance of each of the five coordinates in a slice, and the covariances of x
      with px and of y with py, are held to those of the candidates' residuals multiplied
      by n / (n - 2), n the effective number of candidates, for the two parameters of the
-     fit. The same load with beam.electrons_smoothing = 0, in which each electron takes the
-     residual of a particle of the file with no kernel, is held to the same numbers.
+     fit. Each electron takes the residual of a particle of the file. The same load with
+     beam.electrons_smoothing = 1, in which a kernel displaces the electron from that
+     residual, is held to the same numbers.
    - <|S(k)|^2> / N is held to 1 at the wavenumbers of check 1, and the correlation of S
      between neighboring slices to zero.
    - The load at 1 thread and at 8 is the same file.
@@ -65,9 +66,9 @@ comparison with it could hold only these same statistics.
      held to those of the electrons mode from the description of the same bunch, within
      the sampling error of the particles of the file.
    - The stats file records the candidates of the slice with the most charge and the
-     width of the kernel there, which is Silverman's rule at that number. The derived
-     sampling window is the shortest length that holds 1000 particles of the file, which
-     the script computes.
+     width of the kernel there, which is 0 and is Silverman's rule at that number where
+     beam.electrons_smoothing = 1. The derived sampling window is the shortest length
+     that holds 1000 particles of the file, which the script computes.
    - The two keys of the draw are refused where no bunch file is drawn from, and a
      sampling window of half a slice is refused.
 
@@ -94,9 +95,10 @@ comparison with it could hold only these same statistics.
    multiplied by 0.5 within one rms of x and by 1.5 beyond it, and by 0.6 before the mean
    arrival position and by 1.4 after it, at the same charge, and is loaded over 8 seeds.
    The counts, the variances and the covariances are held as in check 6 to the candidates'
-   charge and to their weighted residuals, and the recorded width of the kernel to
-   Silverman's rule at the effective number of candidates, (sum w)^2 / sum w^2. A draw
-   that counted particles in place of charge would give x a variance 0.63 of the one held.
+   charge and to their weighted residuals, and the width of the kernel that a load with
+   beam.electrons_smoothing = 1 records to Silverman's rule at the effective number of
+   candidates, (sum w)^2 / sum w^2. A draw that counted particles in place of charge would
+   give x a variance 0.63 of the one held.
 
 11. A window shorter than the bunch. The file of check 6 is loaded in a stated window of
    50 slices about the center of the bunch, a quarter of its slices, over 8 seeds. The
@@ -622,9 +624,9 @@ def from_a_macroparticle_file(exe, wd, seeds=F_SEEDS):
         f"  n_slice = {F_NSLICE}\n  load_only = T\n"
     q_file = float(w.sum())
 
-    # The derived window, the window of one slice and the load with no kernel.
+    # The derived window, the window of one slice and the load with a kernel.
     cases = (("ef_d", "", "the derived window"), ("ef_s", f"  beam.electrons_window = {SPACING}\n", "a window of one slice"),
-             ("ef_c", "  beam.electrons_smoothing = 0\n", "no kernel"))
+             ("ef_c", "  beam.electrons_smoothing = 1\n", "a kernel"))
     loads = {}
     for root, extra, _ in cases:
         loads[root] = []
@@ -647,13 +649,16 @@ def from_a_macroparticle_file(exe, wd, seeds=F_SEEDS):
         ok &= held_to_reference(f"electrons drawn from a file, {what}", loads[root], n_c, q_c, cov, F_NE)
 
     # The record of the draw: the candidates of the slice with the most charge and the
-    # kernel's width there, Silverman's rule for one coordinate at that number.
+    # kernel's width there, which is 0 with no kernel and Silverman's rule for one
+    # coordinate at that number with beam.electrons_smoothing = 1.
     n_c, q_c, _, _ = window_reference(s, w, u, centers, window)
     n_peak = stats_value(wd, "ef_d0", "setup/electrons_window_particles")
     ok &= held("electrons drawn from a file: candidates recorded for the slice with the most charge, less this script's",
                abs(n_peak - n_c[np.argmax(q_c)]), 0, "equal")
-    ok &= held("electrons drawn from a file: kernel width recorded against Silverman's rule",
-               abs(stats_value(wd, "ef_d0", "setup/electrons_kernel_width") / (4 / (3 * n_peak)) ** 0.2 - 1), 1e-12)
+    ok &= held("electrons drawn from a file: kernel width recorded with no kernel",
+               stats_value(wd, "ef_d0", "setup/electrons_kernel_width"), 0, "equal")
+    ok &= held("electrons drawn from a file, a kernel: kernel width recorded against Silverman's rule",
+               abs(stats_value(wd, "ef_c0", "setup/electrons_kernel_width") / (4 / (3 * n_peak)) ** 0.2 - 1), 1e-12)
     # The derived window is the shortest length that holds 1000 particles of the file, which is
     # shorter than the cooperation length of this bunch and longer than a slice.
     s_sorted = np.sort(s)
@@ -874,8 +879,10 @@ def a_weighted_file(exe, wd, seeds=F_SEEDS):
     j = int(np.argmax(q_c))
     m = np.abs(s - centers[j]) < 0.5 * window
     n_eff = float(w[m].sum() ** 2 / np.sum(w[m] ** 2))
+    must_run(exe, wd, "ef_wk", '  beam.load_mode = "electrons"\n  beam.position_file = "el_weight.h5"\n'
+             f"  n_slice = {F_NSLICE}\n  beam.electrons_smoothing = 1\n  load_only = T\n", seed=6200)
     ok &= held(f"{tag}: kernel width recorded against Silverman's rule at the effective number of candidates",
-               abs(stats_value(wd, "ef_w0", "setup/electrons_kernel_width") / (4 / (3 * n_eff)) ** 0.2 - 1), 1e-12)
+               abs(stats_value(wd, "ef_wk", "setup/electrons_kernel_width") / (4 / (3 * n_eff)) ** 0.2 - 1), 1e-12)
     print(f"  {tag}: the slice with the most charge has {int(m.sum())} candidates, {n_eff:.1f} effective")
     return ok
 
