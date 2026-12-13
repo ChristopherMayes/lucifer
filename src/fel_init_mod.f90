@@ -1720,7 +1720,9 @@ end subroutine fel_bunch_from_beam_init
 ! Subroutine keep_initial_state ()
 !
 ! Routine for load_mode = "keep". Every live particle of the bunch stays, binned by its
-! arrival time into the slices. A slice's charge is what fell into it.
+! arrival time into the slices. A slice's charge is what fell into it. For a generated
+! bunch with no length, window.current states the charge of its one slice, the current
+! times the slice spacing over c_light.
 !
 ! With the quiet start each particle becomes a beamlet of beamlet_size copies at
 ! weight/beamlet_size. The copies share its five other coordinates. Copy j of a particle
@@ -1752,7 +1754,7 @@ type (coord_struct), pointer :: cp
 type (fel_slice_struct), pointer :: sl
 real(rp), allocatable :: s_k(:)
 real(rp) p0_mc, p_mc, gam, beta_p, ks_l, spacing_k, smin, ttotal, offset, theta0, theta, theta_end, w_copy
-real(rp) floor_max, wsum, q_sum, q_lo, q_hi
+real(rp) floor_max, wsum, q_sum, q_lo, q_hi, q_save
 integer, allocatable :: isl(:), nfill(:), group_w(:)
 type (fel_noise_tally_struct) tally
 integer nalive, nslice_k, ncopy, ip, i, is_g, im, n_out, rule_seen, n_group_w
@@ -1779,7 +1781,27 @@ endif
 
 call ran_seed_put (ran_seed)
 
+! window.current states the steady state of a kept bunch: the one slice of a bunch with
+! no length holds Q = I * spacing / c_light. A bunch with a length, a bunch from a file
+! and a window of several slices have the current of the particles, and the key is
+! refused there.
+
+q_save = beam_init%bunch_charge
+if (run%slicing%current > 0) then
+  if (beam_init%position_file /= '' .or. beam_init%sig_z > 0 .or. &
+      upcase(beam_init%distribution_type(3)) == 'GRID' .or. &
+      window_length > 1.5_rp * window_sample * lambda0) then
+    call out_io (s_error$, r_name, 'WINDOW.CURRENT IS SET WITH beam.load_mode = "keep" FOR A BUNCH WITH A LENGTH,', &
+                 'FROM A FILE OR IN A WINDOW OF SEVERAL SLICES. A KEPT BUNCH HAS THE CURRENT OF ITS', &
+                 'PARTICLES, AND THE KEY STATES ONLY ITS STEADY STATE.', &
+                 'POSSIBLE SOLUTION: STATE BEAM.BUNCH_CHARGE IN PLACE OF WINDOW.CURRENT.')
+    err_flag = .true.;  return
+  endif
+  beam_init%bunch_charge = run%slicing%current * window_sample * lambda0 / c_light
+endif
+
 call fel_bunch_from_beam_init (beam_b, err_i)
+beam_init%bunch_charge = q_save
 if (err_i) then
   err_flag = .true.;  return
 endif
