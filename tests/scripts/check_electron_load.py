@@ -65,7 +65,9 @@ comparison with it could hold only these same statistics.
      held to those of the electrons mode from the description of the same bunch, within
      the sampling error of the particles of the file.
    - The stats file records the candidates of the slice with the most charge and the
-     width of the kernel there, which is Silverman's rule at that number.
+     width of the kernel there, which is Silverman's rule at that number. The derived
+     sampling window is the shortest length that holds 1000 particles of the file, which
+     the script computes.
    - The two keys of the draw are refused where no bunch file is drawn from, and a
      sampling window of half a slice is refused.
 
@@ -106,7 +108,7 @@ comparison with it could hold only these same statistics.
 
 12. The limit of the cooperation length. A bunch of 1500 particles and an rms length of
    60 nm, for 600,000 electrons, has fewer than 1000 particles in a cooperation length,
-   and the length that holds 1000 of them is several cooperation lengths. Its load must
+   and the shortest length that holds 1000 of them is several cooperation lengths. Its load must
    state the number of particles in the cooperation length in a warning, record fewer
    than 1000 candidates for the slice with the most charge, and take a sampling window
    shorter than the length of 1000 particles, which the script computes from the file.
@@ -652,8 +654,11 @@ def from_a_macroparticle_file(exe, wd, seeds=F_SEEDS):
                abs(n_peak - n_c[np.argmax(q_c)]), 0, "equal")
     ok &= held("electrons drawn from a file: kernel width recorded against Silverman's rule",
                abs(stats_value(wd, "ef_d0", "setup/electrons_kernel_width") / (4 / (3 * n_peak)) ** 0.2 - 1), 1e-12)
-    ok &= held("electrons drawn from a file: particles of the file in the derived window at its median particle, "
-               "against 1000", abs(float(np.median(n_c[q_c > 0.5 * q_c.max()])) / 1000 - 1), 0.25)
+    # The derived window is the shortest length that holds 1000 particles of the file, which is
+    # shorter than the cooperation length of this bunch and longer than a slice.
+    s_sorted = np.sort(s)
+    ok &= held("electrons drawn from a file: derived window against the shortest length that holds 1000 particles "
+               "of the file", abs(window / float(np.min(s_sorted[1000:] - s_sorted[:-1000])) - 1), 1e-9)
 
     # Independent phases.
     expect = F_NE * q_c / q_c.sum()
@@ -924,12 +929,10 @@ def a_sparse_file(exe, wd):
     if rc != 0:
         return False
 
-    # The length that holds 1000 particles, as the loader defines it: the median, over the
-    # particles, of the distance from the particle 500 before a particle to the one 500 after.
+    # The length that holds 1000 particles, as the loader defines it: the shortest distance
+    # from a particle to the one 1000 after it.
     s = np.sort(read_bunch_file(wd / "el_sparse.h5")[0])
-    i = np.arange(m)
-    width = np.sort(s[np.minimum(m - 1, i + 500)] - s[np.maximum(0, i - 500)])
-    length_1000 = float(width[(m + 1) // 2 - 1])
+    length_1000 = float(np.min(s[1000:] - s[:-1000]))
 
     window = stats_value(wd, "ef_sparse", "params/beam/electrons_window")
     l_coop = stats_value(wd, "ef_sparse", "setup/cooperation_length")

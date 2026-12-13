@@ -278,8 +278,8 @@ call add ('beam', 'shot_noise_method', key_string$, '', 'shot-noise method', &
       allowed = [character(16) :: 'weight', 'first_order'])
 call add ('beam', 'electrons_window', key_real$, 'm', 'sampling window', &
       'In the electrons mode from a bunch file of macroparticles, the length of the bunch whose ' // &
-      'particles describe the distribution of a slice. 0 derives it: the length that holds 1000 ' // &
-      'particles of the file, and at most the cooperation length.', lo = 0.0_rp)
+      'particles describe the distribution of a slice. 0 derives it: the shortest length that ' // &
+      'holds 1000 particles of the file, and at most the cooperation length.', lo = 0.0_rp)
 call add ('beam', 'electrons_smoothing', key_real$, '', 'kernel width', &
       'In the electrons mode from a bunch file of macroparticles, the width of the kernel that ' // &
       'displaces an electron from its particle of the file, in units of the width of ' // &

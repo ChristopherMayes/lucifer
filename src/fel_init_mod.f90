@@ -861,13 +861,17 @@ end subroutine load_electrons
 ! the edges of a profile that is not Gaussian. A width from the distance to a neighbor
 ! gave a Gaussian a kurtosis of 3.3.
 !
-! The sampling window is beam.electrons_window. Unset, it is the length that holds
-! fel_electrons_candidates$ particles of the file about the median particle, and at most
-! the cooperation length where the bunch is densest, since the radiation slips a
+! The sampling window is beam.electrons_window. Unset, it is the shortest length that holds
+! fel_electrons_candidates$ particles of the file, which is that length where the bunch is
+! densest, and at most the cooperation length there, since the radiation slips a
 ! cooperation length in a gain length and averages the beam over it. It is at least one
-! slice. A file with fewer particles than that in a cooperation length, or in all, is
-! loaded with a warning that states the number. A stated window shorter than a slice is
-! refused, since the particles between the windows of two slices would enter no draw.
+! slice. A longer window averages the current of the densest part of the bunch over more
+! than its particles require. The median over the particles of the length that holds the
+! number is set by the long part of a bunch whose current has a narrow maximum, and a
+! window of that length lowers the maximum. A file with fewer particles than that in a
+! cooperation length, or in all, is loaded with a warning that states the number. A stated
+! window shorter than a slice is refused, since the particles between the windows of two
+! slices would enter no draw.
 !
 ! An electron's phase is uniform over the wavelengths of its slice. Each slice draws from a
 ! random state of its own, as in load_electrons, and the slices are filled in threads.
@@ -890,13 +894,13 @@ type (fel_slice_struct), pointer :: sl
 type (fel_und_struct), pointer :: und
 type (random_state_struct), allocatable :: state(:)
 type (random_state_struct) state_saved
-real(rp), allocatable :: s(:), w(:), cw(:), u(:,:), s_in(:), width(:), n_e(:), q_win(:)
+real(rp), allocatable :: s(:), w(:), cw(:), u(:,:), s_in(:), n_e(:), q_win(:)
 real(rp) p0_mc, ks_l, spacing_k, smin, ttotal, offset, s_first, s_c, win, win_n, len_s, l_coop, rho
 real(rp) q_in, q_total, q_unit, q_left, q_slice, n_left, n_total, cur, sig, fc, wsum, xm, ym
 real(rp) m_c(5), slope(5), chol(5,5), g(5), kick(5), r(5), n_eff, grow, h, h_peak, shrink, uu, pick
 real(rp) p_mc, gam
-integer, allocatable :: indx(:), indx_w(:), ix_live(:), i_lo(:), i_hi(:)
-integer m, nslice_k, ip, i, j, k, is_e, n_s, lo, hi, mid, half, seed_now, je, je_first, j_peak, n_out, n_peak, pass
+integer, allocatable :: indx(:), ix_live(:), i_lo(:), i_hi(:)
+integer m, nslice_k, ip, i, j, k, is_e, n_s, lo, hi, mid, seed_now, je, je_first, j_peak, n_out, n_peak, pass
 logical derived
 character(*), parameter :: r_name = 'load_electrons_from_bunch'
 
@@ -947,9 +951,8 @@ offset = (nslice_k * spacing_k - ttotal) / 2
 if (run%slicing%n_slice <= 0 .and. window_length <= 0) offset = 0
 s_first = smin - offset
 
-! The sampling window. The length that holds the target number of particles is the median,
-! over the particles, of the distance from the particle half that number before a
-! particle to the one half that number after it.
+! The sampling window. The length that holds the target number of particles is the
+! shortest distance from a particle to the one that number after it.
 
 derived = (run%bparam%electrons_window <= 0)
 win = run%bparam%electrons_window
@@ -966,18 +969,10 @@ if (.not. derived .and. win < spacing_k * (1 - 1e-9_rp)) then
 endif
 l_coop = 0;  rho = 0;  n_peak = 0;  win_n = 0
 if (derived) then
-  half = fel_electrons_candidates$ / 2
-  if (m <= fel_electrons_candidates$) then
-    win_n = ttotal
-  else
-    allocate (width(m), indx_w(m))
-    do i = 1, m
-      width(i) = s(min(m, i + half)) - s(max(1, i - half))
-    enddo
-    call indexer (width, indx_w)
-    win_n = width(indx_w((m + 1) / 2))
-    deallocate (width, indx_w)
-  endif
+  win_n = ttotal
+  do i = 1, m - fel_electrons_candidates$
+    win_n = min(win_n, s(i + fel_electrons_candidates$) - s(i))
+  enddo
   win_n = max(win_n, spacing_k)
 
   ! The stretch of that length with the most charge gives the current and the beam size
@@ -1201,7 +1196,7 @@ elseif (m <= fel_electrons_candidates$) then
   call out_io (s_info$, r_name, '  Sampling window \es10.3\ m, derived: the length of the bunch.', r_array = [win])
 else
   call out_io (s_info$, r_name, &
-               '  Sampling window \es10.3\ m, derived: the length that holds \i0\ particles of the file.', &
+               '  Sampling window \es10.3\ m, derived: the shortest length that holds \i0\ particles of the file.', &
                r_array = [win], i_array = [fel_electrons_candidates$])
 endif
 call out_io (s_info$, r_name, &
