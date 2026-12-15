@@ -44,8 +44,8 @@
  ! beamlets / slice = 64, under 128
 
  ╭── result ────────────────────────────┬──────────────────────────────────────╮
- │ exit power       1.182 GW            │ exit pulse energy 394.123 pJ         │
- │ exit bunching    0.1742              │ window energy     394.123 pJ         │
+ │ exit power       1.182 GW            │ exit pulse energy 394.262 pJ         │
+ │ exit bunching    0.1744              │ window energy     394.262 pJ         │
  │ tracked to       57.000 m            │ element ends      48                 │
  │ split angle      2.793 µrad          │ mode peak at      37.240 m           │
  │ outside / inside 0.01 (peak)         │ outside / inside  0.02 (exit)        │

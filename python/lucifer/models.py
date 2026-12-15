@@ -24,7 +24,7 @@ class Run:
     interlude_model: Literal['bmad', 'genesis'] = 'bmad'
     """Interlude transport: bmad (the seam) or genesis (transcribed)."""
     transport_model: Literal['bmad', 'genesis'] = 'bmad'
-    """Transverse transport inside averaged FEL elements: bmad, Bmad's own kernel, or genesis, the transcribed maps for validation only."""
+    """Transverse transport inside averaged FEL elements: bmad, Bmad's own kernel, or genesis, the transcribed maps for validation only. Under genesis the rate of the phase is also formed as Genesis4 writes it."""
     unaveraged_steps_per_period: int = 20
     """Integration steps per undulator period in unaveraged elements. Below 10 the push does not converge. Bounds: from 10."""
     unaveraged_ramp_periods: int = 2

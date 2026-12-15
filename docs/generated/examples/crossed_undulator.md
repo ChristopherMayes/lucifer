@@ -223,13 +223,13 @@ What this run measured, from its statistics file. A value has the five significa
   - $4.3943\times10^{-17}$
   -
 * - [at the exit](examples.md#q-bunching-at-the-exit)
-  - $8.0057\times10^{-4}$
+  - $8.0059\times10^{-4}$
   -
 * - [largest slice at the exit](examples.md#q-bunching-largest-slice-at-the-exit)
-  - $8.0057\times10^{-4}$
+  - $8.0059\times10^{-4}$
   -
 * - [largest](examples.md#q-bunching-largest)
-  - $8.0057\times10^{-4}$
+  - $8.0059\times10^{-4}$
   -
 * - [largest at s](examples.md#q-bunching-largest-at-s)
   - 1.4000
@@ -254,19 +254,19 @@ What this run measured, from its statistics file. A value has the five significa
   - 1.4000
   - m
 * - [bunching at the mode peak](examples.md#q-mode-and-wide-angle-bunching-at-the-mode-peak)
-  - $8.0057\times10^{-4}$
+  - $8.0059\times10^{-4}$
   -
 * - [exit power inside](examples.md#q-mode-and-wide-angle-exit-power-inside)
   - 1.0000
   - MW
 * - [exit power outside](examples.md#q-mode-and-wide-angle-exit-power-outside)
-  - 357.95
+  - 357.88
   - mW
 * - [outside / inside, largest](examples.md#q-mode-and-wide-angle-outside-inside-largest)
-  - $3.5795\times10^{-7}$
+  - $3.5788\times10^{-7}$
   -
 * - [outside / inside, exit](examples.md#q-mode-and-wide-angle-outside-inside-exit)
-  - $3.5795\times10^{-7}$
+  - $3.5788\times10^{-7}$
   -
 :::
 ::::
@@ -282,7 +282,7 @@ What this run measured, from its statistics file. A value has the five significa
   - 5.8038
   - GeV
 * - [mean, exit minus start](examples.md#q-beam-energy-mean-exit-minus-start)
-  - $-3.9091$
+  - $-3.9053$
   - meV
 * - [slice spread, start](examples.md#q-beam-energy-slice-spread-start)
   - 529.37

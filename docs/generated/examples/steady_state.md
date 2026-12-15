@@ -191,7 +191,7 @@ What this run measured, from its statistics file. A value has the five significa
   - 37.240
   - m
 * - [after the first element](examples.md#q-pulse-energy-after-the-first-element)
-  - 1.3567
+  - 1.3566
   - fJ
 * - [e-folding length](examples.md#q-pulse-energy-e-folding-length)
   - 2.1227
@@ -204,13 +204,13 @@ What this run measured, from its statistics file. A value has the five significa
 :::{list-table}
 
 * - [at the exit](examples.md#q-power-at-the-exit)
-  - 875.86
+  - 875.84
   - MW
 * - [at the exit / slice](examples.md#q-power-at-the-exit-slice)
-  - 875.86
+  - 875.84
   - MW
 * - [largest slice at the exit](examples.md#q-power-largest-slice-at-the-exit)
-  - 875.86
+  - 875.84
   - MW
 * - [largest](examples.md#q-power-largest)
   - 1.4608
@@ -219,10 +219,10 @@ What this run measured, from its statistics file. A value has the five significa
   - 37.240
   - m
 * - [after the first element](examples.md#q-power-after-the-first-element)
-  - 4.0672
+  - 4.0671
   - kW
 * - [after the first element / slice](examples.md#q-power-after-the-first-element-slice)
-  - 4.0672
+  - 4.0671
   - kW
 :::
 ::::
@@ -235,10 +235,10 @@ What this run measured, from its statistics file. A value has the five significa
   - $3.8601\times10^{-17}$
   -
 * - [at the exit](examples.md#q-bunching-at-the-exit)
-  - 0.24836
+  - 0.24837
   -
 * - [largest slice at the exit](examples.md#q-bunching-largest-slice-at-the-exit)
-  - 0.24836
+  - 0.24837
   -
 * - [largest](examples.md#q-bunching-largest)
   - 0.30472
@@ -272,16 +272,16 @@ What this run measured, from its statistics file. A value has the five significa
   - 2.1227
   - m
 * - [exit power inside](examples.md#q-mode-and-wide-angle-exit-power-inside)
-  - 872.74
+  - 872.72
   - MW
 * - [exit power outside](examples.md#q-mode-and-wide-angle-exit-power-outside)
-  - 3.1208
+  - 3.1207
   - MW
 * - [outside / inside, largest](examples.md#q-mode-and-wide-angle-outside-inside-largest)
   - $7.1586\times10^{-4}$
   -
 * - [outside / inside, exit](examples.md#q-mode-and-wide-angle-outside-inside-exit)
-  - 0.0035759
+  - 0.0035758
   -
 :::
 ::::
@@ -471,8 +471,8 @@ The printout of `lucifer.toml`, the header with its settings and its derived qua
    * derived     ~ command line     (blank) input file or default
 
  ╭── result ────────────────────────────┬──────────────────────────────────────╮
- │ exit power       875.858 MW          │ exit pulse energy 292.155 pJ         │
- │ exit bunching    0.2484              │ window energy     292.155 pJ         │
+ │ exit power       875.844 MW          │ exit pulse energy 292.15 pJ          │
+ │ exit bunching    0.2484              │ window energy     292.15 pJ          │
  │ tracked to       57.000 m            │ element ends      48                 │
  │ split angle      2.985 µrad          │ mode peak at      37.240 m           │
  │ outside / inside 7.16e-4 (peak)      │ outside / inside  3.58e-3 (exit)     │

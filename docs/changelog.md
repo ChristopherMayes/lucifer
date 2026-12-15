@@ -10,25 +10,53 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
-- 2026-12-15 Changed: the unaveraged push forms the rate of a particle's lag with no difference of
-  numbers near one. The routine `unavg_ode` of `fel_unaveraged_mod.f90` wrote the rate as
-  $\gamma/u_s - 1/\beta_0$. At the energy of Aramis each term is within 1.3e-8 of one, so that the
-  rate was rounded at 1.1e-16 of one and a stage of the push at 0.1 nm carried an error of phase of
-  1.7e-9 rad that changed with the last bit of any input. The routine now evaluates each term less
-  one in closed form ([](fel-physics.md#eq-unavgrate)), and the rate is rounded at 1.1e-16 of the
-  slippage. On one Aramis segment a change of the current of one part in 1e-10 had changed the exit
-  power by 1.4e-6 of itself. The exit power now follows a change of the current in proportion down
-  to a step of 1e-12, with a response of 0.315, and two rows of `check_unaveraged.py` hold that
-  ([](validation.md#val-levels-unaveraged)). Both rows fail on the program before. Recorded levels
-  change with the rate: 66 rows of the production build in the sections device, unaveraged,
-  two-polarization, diagnostics, spontaneous, source-filter and phasing, none of which leaves its
-  bound. The exit power of that segment rose by 1.5e-5 of itself. `tier1_unavg` reads 6.102444e-02
-  on both builds, where it read 6.102392e-02 on the debug build and 6.102604e-02 on the production
-  build. The power of the unaveraged rotation check, an x run against a y run, agrees at 3.5e-11
-  where it agreed at 1.2e-7. The measured numbers of the examples `mixed_line` and `unaveraged`
-  change in the fifth digit, the exit power of `mixed_line` from 1.1706e9 W to 1.1705e9 W. The
-  averaged mode is unchanged. The single-precision twin already formed its rate without the
-  difference, and its rows change with the double-precision push that they are compared with.
+- 2026-12-15 Changed: neither push forms the rate of a particle's phase as a difference of numbers
+  near one. The unaveraged push, `unavg_ode` of `fel_unaveraged_mod.f90`, wrote the rate of the lag
+  as $\gamma/u_s - 1/\beta_0$. At the energy of Aramis each term is within 1.3e-8 of one, so that
+  the rate was rounded at 1.1e-16 of one and a stage of the push at 0.1 nm carried an error of phase
+  of 1.7e-9 rad that changed with the last bit of any input. The routine now evaluates each term
+  less one in closed form ([](fel-physics.md#eq-unavgrate)). The averaged push, `fel_ode` and
+  `fel_ode_multi` of `fel_track_mod.f90`, and the step of the Genesis4 interlude model wrote
+  Genesis4's expression $k_s(1 - 1/\beta_\parallel) + k_u$, whose rounding is about 2e-7 rad a step
+  at 0.1 nm. They now form $1 - 1/\beta_\parallel$ by the identity of
+  [](fel-physics.md#eq-thetarate), and the rate is rounded at 1.1e-16 of $k_u$.
+
+  On one Aramis segment at 3000 A the exit power now follows a change of the current in proportion
+  down to a step of one part in 1e-12, with a response of 0.315 in the unaveraged mode and 0.351 in
+  the averaged mode, and four rows of `check_unaveraged.py` hold that
+  ([](validation.md#val-levels-unaveraged)). All four fail on the program before: in the unaveraged
+  mode a step of 1e-10 of the current had changed the exit power by 1.4e-6 of itself, and in the
+  averaged mode the central difference of the power at steps of 1e-8 and 1e-7 had the wrong sign.
+
+  The averaged push had been Genesis4's expression operation for operation, so the two codes
+  rounded alike and the tiers held at the floor of the constants. With the identity and the
+  transcribed maps, measured once, `tier1` read 2.55e-4 against its tolerance of 1e-4 and the first
+  harmonic tier 1.65e-5 against 1e-6. In the planar steady-state tier with a dark third harmonic,
+  Genesis4 radiates 1.93e-4 W of third harmonic and Lucifer with the identity 1.11e-10 W: that
+  harmonic of the Genesis4 run is the radiation of its rounding. `run.transport_model = "genesis"`,
+  which every comparison with Genesis4 already sets for the transcribed maps, therefore also keeps
+  Genesis4's expression of the rate ([](input-reference.md#param-global-transport-model),
+  [](validation.md#val-phase-rate)). No tolerance of a tier changes. The routine was compiled again
+  and rounds differently in the last bit, so `tier2_genesis` reads 1.365479e-05 (production) and
+  1.365605e-05 (debug) where it read 1.365597e-05, and `weight_split` 3.5e-13 where it read 3.6e-13.
+
+  Recorded levels change with both rates. With the unaveraged rate 66 rows of the production build
+  changed at the printed digits, and with the averaged rate 204, of which 122 are in the device
+  section and 26 in the single-precision lockstep section, whose double-precision reference changed.
+  No row leaves its bound but one. The source row of the device's deposit was unmoved with a quantum
+  24 bits coarser. Against the reference without the rounding it is unmoved at 20 bits and reads
+  1.0011 at 24, so the check holds it at 20 bits with the bound of 1.001 it had
+  ([](validation.md#val-device)). `tier1_unavg` reads 6.102444e-02 on both builds, where it read
+  6.102392e-02 (debug) and 6.102604e-02 (production). The power of the unaveraged rotation check,
+  an x run against a y run, agrees at 3.5e-11 where it agreed at 1.2e-7.
+
+  The measured numbers of the examples change by 1e-5 to 1.5e-3: the exit power of `lcls` by
+  1e-5, that of `coherent_source` by 9.6e-4 and that of `mixed_line` from 1.1706e9 W to
+  1.1705e9 W. Three inputs of `examples/space_charge` have no seed and no shot noise and radiate
+  1e-15 W from rounding, and those numbers change by up to a factor of two. On one thread the
+  averaged push of `tests/perf/steady_1x8192.toml` takes 0.143 s where it took 0.136 s, and the
+  unaveraged step of `tests/perf/unavg_sample.toml` 12.71 s as before. The single-precision twin
+  and the device kernels already formed their rates without the difference and are unchanged.
 - 2026-12-15 Changed: the current of a described beam is `beam.current`
   ([](input-reference.md#param-beam-current)). The key was `window.current`. An input file written
   before states `current` in the `[beam]` table in place of the `[window]` table, and an override on

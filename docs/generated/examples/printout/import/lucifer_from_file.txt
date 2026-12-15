@@ -47,7 +47,7 @@
 
  ╭── result ────────────────────────────┬──────────────────────────────────────╮
  │ exit power        71.408 kW          │ exit pulse energy 16.035 pJ          │
- │ exit bunching     0.0517             │ window energy     71.458 fJ          │
+ │ exit bunching     0.0517             │ window energy     71.457 fJ          │
  │ tracked to        57.000 m           │ element ends      48                 │
  │ split angle       3.001 µrad         │ mode peak at      41.990 m           │
  │ outside / inside  0.02 (peak)        │ outside / inside  0.04 (exit)        │

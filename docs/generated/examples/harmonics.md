@@ -216,7 +216,7 @@ What this run measured, from its statistics file. A value has the five significa
   - 184.64
   - MW
 * - [at the exit, harm3](examples.md#q-power-at-the-exit-one-component)
-  - 4.8069
+  - 4.8068
   - kW
 :::
 ::::
@@ -288,7 +288,7 @@ What this run measured, from its statistics file. A value has the five significa
   - 5.8038
   - GeV
 * - [mean, exit minus start](examples.md#q-beam-energy-mean-exit-minus-start)
-  - 5.0518
+  - 5.0517
   - keV
 * - [slice spread, start](examples.md#q-beam-energy-slice-spread-start)
   - 508.79

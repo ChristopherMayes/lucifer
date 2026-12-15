@@ -110,7 +110,8 @@ call add ('run', 'interlude_model', key_string$, '', 'interludes', &
       allowed = [character(16) :: 'bmad', 'genesis'])
 call add ('run', 'transport_model', key_string$, '', 'undulator transport', &
       'Transverse transport inside averaged FEL elements: bmad, Bmad''s own kernel, or genesis, ' // &
-      'the transcribed maps for validation only.', allowed = [character(16) :: 'bmad', 'genesis'])
+      'the transcribed maps for validation only. Under genesis the rate of the phase is also ' // &
+      'formed as Genesis4 writes it.', allowed = [character(16) :: 'bmad', 'genesis'])
 call add ('run', 'unaveraged_steps_per_period', key_int$, '', 'steps per period', &
       'Integration steps per undulator period in unaveraged elements. Below 10 the push does not converge.', lo = 10.0_rp)
 call add ('run', 'unaveraged_ramp_periods', key_int$, '', 'ramp periods', &

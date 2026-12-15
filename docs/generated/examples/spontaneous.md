@@ -197,11 +197,11 @@ What each of these runs measured, from its own statistics file. A value has the 
   - `lucifer_damping_only.toml`
   -
 * - [at the exit](examples.md#q-pulse-energy-at-the-exit)
-  - 180.55
+  - 180.56
   - 166.38
   - pJ
 * - [in the window, at the exit](examples.md#q-pulse-energy-in-the-window-at-the-exit)
-  - 180.55
+  - 180.56
   - 166.38
   - pJ
 * - [largest](examples.md#q-pulse-energy-largest)
@@ -214,7 +214,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   - m
 * - [after the first element](examples.md#q-pulse-energy-after-the-first-element)
   - 1.3431
-  - 1.3440
+  - 1.3439
   - fJ
 * - [e-folding length](examples.md#q-pulse-energy-e-folding-length)
   - 2.1577
@@ -245,7 +245,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   - 498.79
   - MW
 * - [largest](examples.md#q-power-largest)
-  - 1.0834
+  - 1.0835
   - 1.0996
   - GW
 * - [largest at s](examples.md#q-power-largest-at-s)
@@ -253,12 +253,12 @@ What each of these runs measured, from its own statistics file. A value has the 
   - 37.240
   - m
 * - [after the first element](examples.md#q-power-after-the-first-element)
-  - 4.0265
-  - 4.0291
+  - 4.0267
+  - 4.0290
   - kW
 * - [after the first element / slice](examples.md#q-power-after-the-first-element-slice)
-  - 4.0265
-  - 4.0291
+  - 4.0267
+  - 4.0290
   - kW
 :::
 ::::
@@ -334,7 +334,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   - MW
 * - [exit power outside](examples.md#q-mode-and-wide-angle-exit-power-outside)
   - 3.1509
-  - 2.5192
+  - 2.5190
   - MW
 * - [outside / inside, largest](examples.md#q-mode-and-wide-angle-outside-inside-largest)
   - $9.6864\times10^{-4}$
@@ -342,7 +342,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   -
 * - [outside / inside, exit](examples.md#q-mode-and-wide-angle-outside-inside-exit)
   - 0.0058552
-  - 0.0050762
+  - 0.0050758
   -
 :::
 ::::
@@ -573,8 +573,8 @@ The printout of each input file, the header with its settings and its derived qu
    * derived     ~ command line     (blank) input file or default
 
  ╭── result ────────────────────────────┬──────────────────────────────────────╮
- │ exit power       541.288 MW          │ exit pulse energy 180.554 pJ         │
- │ exit bunching    0.2293              │ window energy     180.554 pJ         │
+ │ exit power       541.291 MW          │ exit pulse energy 180.555 pJ         │
+ │ exit bunching    0.2293              │ window energy     180.555 pJ         │
  │ tracked to       57.000 m            │ element ends      48                 │
  │ split angle      2.985 µrad          │ mode peak at      37.240 m           │
  │ outside / inside 9.69e-4 (peak)      │ outside / inside  5.86e-3 (exit)     │

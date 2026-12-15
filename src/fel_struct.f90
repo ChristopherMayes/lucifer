@@ -88,7 +88,9 @@ type fel_global_struct
   ! Transverse transport inside averaged FEL elements. 'bmad' is Bmad's own periodic-wiggler
   ! kernel, the production model. 'genesis' is Genesis4's maps verbatim, for validation
   ! only: the comparisons against Genesis4 need its transport. So it is a run switch rather
-  ! than a tracking method, and no production run sets it.
+  ! than a tracking method, and no production run sets it. Under 'genesis' the averaged
+  ! push and the Genesis4 interlude model also form the rate of theta as Genesis4 writes
+  ! it, with its rounding (fel_ode).
   character(16) :: transport_model = 'bmad'
   ! The two numbers of the unaveraged model. They were per-element attributes registered
   ! by this program, and every other Bmad program then refused to parse the lattice. So

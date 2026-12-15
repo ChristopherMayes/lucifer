@@ -243,13 +243,13 @@ What this run measured, from its statistics file. A value has the five significa
 :::{list-table}
 
 * - [at the exit](examples.md#q-pulse-energy-at-the-exit)
-  - 285.37
+  - 285.36
   - µJ
 * - [in the window, at the exit](examples.md#q-pulse-energy-in-the-window-at-the-exit)
-  - 268.09
+  - 268.08
   - µJ
 * - [largest](examples.md#q-pulse-energy-largest)
-  - 285.37
+  - 285.36
   - µJ
 * - [largest at s](examples.md#q-pulse-energy-largest-at-s)
   - 132.20
@@ -268,19 +268,19 @@ What this run measured, from its statistics file. A value has the five significa
 :::{list-table}
 
 * - [at the exit](examples.md#q-power-at-the-exit)
-  - 7.8277
+  - 7.8276
   - TW
 * - [at the exit / slice](examples.md#q-power-at-the-exit-slice)
   - 26.092
   - GW
 * - [largest slice at the exit](examples.md#q-power-largest-slice-at-the-exit)
-  - 111.23
+  - 111.22
   - GW
 * - [spread over slices at the exit](examples.md#q-power-spread-over-slices-at-the-exit)
-  - 0.79701
+  - 0.79706
   -
 * - [largest](examples.md#q-power-largest)
-  - 7.8277
+  - 7.8276
   - TW
 * - [largest at s](examples.md#q-power-largest-at-s)
   - 132.20
@@ -302,10 +302,10 @@ What this run measured, from its statistics file. A value has the five significa
   - 0.0010907
   -
 * - [at the exit](examples.md#q-bunching-at-the-exit)
-  - 0.15489
+  - 0.15482
   -
 * - [largest slice at the exit](examples.md#q-bunching-largest-slice-at-the-exit)
-  - 0.40605
+  - 0.40618
   -
 * - [largest](examples.md#q-bunching-largest)
   - 0.39600
@@ -327,28 +327,28 @@ What this run measured, from its statistics file. A value has the five significa
   - 4.5178
   - µrad
 * - [mode peak](examples.md#q-mode-and-wide-angle-mode-peak)
-  - 7.8229
+  - 7.8228
   - TW
 * - [mode peak at s](examples.md#q-mode-and-wide-angle-mode-peak-at-s)
   - 132.20
   - m
 * - [bunching at the mode peak](examples.md#q-mode-and-wide-angle-bunching-at-the-mode-peak)
-  - 0.15488
+  - 0.15481
   -
 * - [gain length](examples.md#q-mode-and-wide-angle-gain-length)
   - 3.5490
   - m
 * - [exit power inside](examples.md#q-mode-and-wide-angle-exit-power-inside)
-  - 7.8229
+  - 7.8228
   - TW
 * - [exit power outside](examples.md#q-mode-and-wide-angle-exit-power-outside)
-  - 4.8059
+  - 4.8032
   - GW
 * - [outside / inside, largest](examples.md#q-mode-and-wide-angle-outside-inside-largest)
-  - $6.1433\times10^{-4}$
+  - $6.1400\times10^{-4}$
   -
 * - [outside / inside, exit](examples.md#q-mode-and-wide-angle-outside-inside-exit)
-  - $6.1433\times10^{-4}$
+  - $6.1400\times10^{-4}$
   -
 :::
 ::::
@@ -364,16 +364,16 @@ What this run measured, from its statistics file. A value has the five significa
   - 13.590
   - GeV
 * - [mean, exit minus start](examples.md#q-beam-energy-mean-exit-minus-start)
-  - $-9.7124$
+  - $-9.7122$
   - MeV
 * - [slice spread, start](examples.md#q-beam-energy-slice-spread-start)
   - 1.7689
   - MeV
 * - [slice spread, exit](examples.md#q-beam-energy-slice-spread-exit)
-  - 11.200
+  - 11.199
   - MeV
 * - [span over slices, exit](examples.md#q-beam-energy-span-over-slices-exit)
-  - 15.145
+  - 15.123
   - MeV
 :::
 ::::
@@ -567,8 +567,8 @@ The printout of `lucifer.toml`, the header with its settings and its derived qua
    * derived     ~ command line     (blank) input file or default
 
  ╭── result ────────────────────────────┬──────────────────────────────────────╮
- │ exit power        7.828 TW           │ exit pulse energy 285.369 µJ         │
- │ exit bunching     0.1549             │ window energy     268.089 µJ         │
+ │ exit power        7.828 TW           │ exit pulse energy 285.364 µJ         │
+ │ exit bunching     0.1548             │ window energy     268.084 µJ         │
  │ tracked to        132.200 m          │ element ends      129                │
  │ split angle       4.518 µrad         │ mode peak at      132.200 m          │
  │ outside / inside  6.14e-4 (peak)     │ outside / inside  6.14e-4 (exit)     │

@@ -9751,7 +9751,7 @@ Output:
 (api-fel-track-interlude-genesis)=
 ### `fel_track_interlude_genesis`
 
-*Subroutine* `(qf, length, beam, ff, coll, err_flag)`
+*Subroutine* `(qf, length, beam, ff, coll, genesis_rate, err_flag, field)`
 
 ```
 Routine to advance one field-free interlude element (a drift or a quadrupole) as
@@ -9765,10 +9765,14 @@ Genesis does, in one integration step:
   5. Field diffraction with zero source.
 
 The longitudinal advance has two paths. With space charge off, the RK4 collapses
-exactly (slope independent of theta, gamma constant). The collapsed step is kept for
-bit identity with the code before collective effects. With space charge on, gamma
-changes inside the step. So the full RK4 runs with rpart = 0 and the per-particle
-ez. That is Genesis's own path in drifts (BeamSolver::advance with aw = 0).
+exactly (slope independent of theta, gamma constant), and the step is one evaluation
+of the slope. Genesis4 writes the slope as xks * (1 - 1/btpar0) + xku. It is formed
+here as in fel_ode, by 1 - 1/btpar0 = -x / (btpar0 * (1 + btpar0)) with
+x = btpar/gam^2, so that no difference of numbers near one is taken over the length
+of the element, and with genesis_rate as Genesis4 writes it, which is bit-identical
+to Genesis4's step. With space charge on, gamma changes inside the step. So the full
+RK4 runs with rpart = 0 and the per-particle ez. That is Genesis's own path in
+drifts (BeamSolver::advance with aw = 0).
 
 This is the Genesis interlude model, transcribed. A full-lattice run with it
 isolates what the Bmad seam changes. The seam integrates the path-length term
@@ -9786,6 +9790,7 @@ Input:
   beam     -- fel_beam_struct: The beam.
   ff(:)    -- fel_field_struct: The field set (phi0 advances with the drift).
   coll     -- fel_collective_struct: Collective terms (space charge acts here).
+  genesis_rate -- logical: Form the rate of theta as Genesis4 does (fel_ode)?
   field    -- logical, optional: Diffract the field over the interlude? Default is
                 True. False leaves the field to the caller, as the spectral
                 propagator's walk does (fel_spectral_drift).
@@ -10017,7 +10022,7 @@ Output:
 (api-fel-runge-kutta)=
 ### `fel_runge_kutta`
 
-*Subroutine* `(delz, xks, xku, btpar, rpart, ez, gamma, theta)`
+*Subroutine* `(delz, xks, xku, btpar, rpart, ez, genesis_rate, gamma, theta)`
 
 ```
 Routine to take one RK4 step. The stage bookkeeping is BeamSolver::RungeKutta,
@@ -10035,6 +10040,7 @@ Input:
   btpar  -- real(rp): Parallel velocity beta_par.
   rpart  -- complex(rp): The particle's gathered field phasor times coupling.
   ez     -- real(rp): Collective longitudinal field at the particle [eV/m scale].
+  genesis_rate -- logical: Form the rate of theta as Genesis4 does (fel_ode)?
   gamma  -- real(rp): Particle Lorentz factor.
   theta  -- real(rp): Ponderomotive phase.
 
@@ -10046,13 +10052,23 @@ Output:
 (api-fel-ode)=
 ### `fel_ode`
 
-*Subroutine* `(tgam, tthet, xks, xku, btpar, rpart, ez, k2gg, k2pp)`
+*Subroutine* `(tgam, tthet, xks, xku, btpar, rpart, ez, genesis_rate, k2gg, k2pp)`
 
 ```
 Routine to evaluate the longitudinal equations of motion, fundamental only.
 Transcribed from BeamSolver::ODE (manual sec-eom). ez is the per-particle
 space-charge term in m_e c^2 per meter (short-range harmonics plus the long-range
 loss). ez is zero when space charge is off, and subtracting zero is exact.
+
+Genesis4 writes the rate of theta as xks * (1 - 1/btpar0) + xku (BeamSolver::ODE).
+The number 1/btpar0 is within (1 + aw^2)/(2 gamma^2) of one, so its difference from
+one is rounded at 1.1e-16 of one and the rate at 1.1e-16 of xks. With
+x = btper0/tgam^2 and btpar0 = sqrt(1 - x), the identity
+  1 - 1/btpar0 = -x / (btpar0 * (1 + btpar0))
+gives the same number with no difference of numbers near one, and the rate is
+rounded at 1.1e-16 of xku. With genesis_rate the rate is Genesis4's expression as
+written, which a comparison with Genesis4 needs: the two codes then round alike,
+and their difference holds the transcription and not the rounding.
 ```
 
 ```
@@ -10062,6 +10078,7 @@ Input:
   btpar       -- real(rp): Parallel velocity beta_par.
   rpart       -- complex(rp): Field phasor times coupling.
   ez          -- real(rp): Collective longitudinal field.
+  genesis_rate -- logical: Form the rate of theta as Genesis4 does?
 
 Output:
   k2gg, k2pp  -- real(rp): The stage derivatives of gamma and theta.
@@ -10070,7 +10087,7 @@ Output:
 (api-fel-runge-kutta-multi)=
 ### `fel_runge_kutta_multi`
 
-*Subroutine* `(delz, xks, xku, btpar, rpart, rharm, ez, gamma, theta)`
+*Subroutine* `(delz, xks, xku, btpar, rpart, rharm, ez, genesis_rate, gamma, theta)`
 
 ```
 Routine to take one RK4 step over a field set. The stage bookkeeping is that of
@@ -10087,6 +10104,7 @@ Input:
   rpart(:) -- complex(rp): Per-field gathered phasors times couplings.
   rharm(:) -- real(rp): The harmonic number of each field, as a real factor.
   ez       -- real(rp): Collective longitudinal field.
+  genesis_rate -- logical: Form the rate of theta as Genesis4 does (fel_ode)?
   gamma    -- real(rp): Particle Lorentz factor.
   theta    -- real(rp): Fundamental ponderomotive phase.
 
@@ -10098,7 +10116,7 @@ Output:
 (api-fel-ode-multi)=
 ### `fel_ode_multi`
 
-*Subroutine* `(tgam, tthet, xks, xku, btpar, rpart, rharm, ez, k2gg, k2pp)`
+*Subroutine* `(tgam, tthet, xks, xku, btpar, rpart, rharm, ez, genesis_rate, k2gg, k2pp)`
 
 ```
 Routine to evaluate the longitudinal equations of motion over a field set.
@@ -10107,6 +10125,11 @@ Transcribed from BeamSolver::ODE (BeamSolver.cpp:150). ctmp sums
 over the fields at the current stage theta. The couplings are held fixed through the
 stages and the harmonic phases change. xks is the fundamental wavenumber. The theta
 equation is the fundamental's, and harmonics enter the slope only through ctmp.
+
+Genesis4 writes the rate of theta as xks * (1 - 1/btpar0) + xku. As in fel_ode, the
+identity 1 - 1/btpar0 = -x / (btpar0 * (1 + btpar0)), with x = btper0/tgam^2 and
+btpar0 = sqrt(1 - x), forms it with no difference of numbers near one, and
+genesis_rate keeps Genesis4's expression for a comparison with Genesis4.
 ```
 
 ```
@@ -10117,6 +10140,7 @@ Input:
   rpart(:)    -- complex(rp): Per-field phasors times couplings.
   rharm(:)    -- real(rp): Harmonic numbers as real factors (phase h*theta).
   ez          -- real(rp): Collective longitudinal field.
+  genesis_rate -- logical: Form the rate of theta as Genesis4 does?
 
 Output:
   k2gg, k2pp  -- real(rp): The stage derivatives of gamma and theta.

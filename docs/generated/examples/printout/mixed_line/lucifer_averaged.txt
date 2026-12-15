@@ -42,8 +42,8 @@
    * derived     ~ command line     (blank) input file or default
 
  ╭── result ────────────────────────────┬──────────────────────────────────────╮
- │ exit power       1.175 GW            │ exit pulse energy 391.948 pJ         │
- │ exit bunching    0.1955              │ window energy     391.948 pJ         │
+ │ exit power       1.175 GW            │ exit pulse energy 391.94 pJ          │
+ │ exit bunching    0.1955              │ window energy     391.94 pJ          │
  │ tracked to       57.000 m            │ element ends      48                 │
  │ split angle      3.001 µrad          │ mode peak at      37.240 m           │
  │ outside / inside 0.15 (peak)         │ outside / inside  1.03 (exit)        │

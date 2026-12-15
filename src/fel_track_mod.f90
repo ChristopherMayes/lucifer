@@ -134,6 +134,10 @@ type fel_und_struct
                                        !   periodic-wiggler kernel, False for the
                                        !   transcribed TrackBeam. Set by the walk from
                                        !   run.transport_model (default 'bmad').
+  logical :: genesis_rate = .false.    ! The rate of theta in Genesis4's form, with
+                                       !   1 - 1/btpar0 taken as a difference (fel_ode).
+                                       !   Set by the walk under run.transport_model =
+                                       !   'genesis', for the comparisons with Genesis4.
   integer :: nstep = 0        ! Number of integration steps over the segment.
   real(rp) :: dz = 0          ! Step length [m].
   integer :: source_model = 0 ! fel_source_deposit$ (default) or fel_source_coherent$.
@@ -2150,7 +2154,7 @@ end subroutine fel_track_und_twin_close
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
 !+
-! Subroutine fel_track_interlude_genesis (qf, length, beam, ff, coll, err_flag)
+! Subroutine fel_track_interlude_genesis (qf, length, beam, ff, coll, genesis_rate, err_flag, field)
 !
 ! Routine to advance one field-free interlude element (a drift or a quadrupole) as
 ! Genesis does, in one integration step:
@@ -2163,10 +2167,14 @@ end subroutine fel_track_und_twin_close
 !   5. Field diffraction with zero source.
 !
 ! The longitudinal advance has two paths. With space charge off, the RK4 collapses
-! exactly (slope independent of theta, gamma constant). The collapsed step is kept for
-! bit identity with the code before collective effects. With space charge on, gamma
-! changes inside the step. So the full RK4 runs with rpart = 0 and the per-particle
-! ez. That is Genesis's own path in drifts (BeamSolver::advance with aw = 0).
+! exactly (slope independent of theta, gamma constant), and the step is one evaluation
+! of the slope. Genesis4 writes the slope as xks * (1 - 1/btpar0) + xku. It is formed
+! here as in fel_ode, by 1 - 1/btpar0 = -x / (btpar0 * (1 + btpar0)) with
+! x = btpar/gam^2, so that no difference of numbers near one is taken over the length
+! of the element, and with genesis_rate as Genesis4 writes it, which is bit-identical
+! to Genesis4's step. With space charge on, gamma changes inside the step. So the full
+! RK4 runs with rpart = 0 and the per-particle ez. That is Genesis's own path in
+! drifts (BeamSolver::advance with aw = 0).
 !
 ! This is the Genesis interlude model, transcribed. A full-lattice run with it
 ! isolates what the Bmad seam changes. The seam integrates the path-length term
@@ -2182,6 +2190,7 @@ end subroutine fel_track_und_twin_close
 !   beam     -- fel_beam_struct: The beam.
 !   ff(:)    -- fel_field_struct: The field set (phi0 advances with the drift).
 !   coll     -- fel_collective_struct: Collective terms (space charge acts here).
+!   genesis_rate -- logical: Form the rate of theta as Genesis4 does (fel_ode)?
 !   field    -- logical, optional: Diffract the field over the interlude? Default is
 !                 True. False leaves the field to the caller, as the spectral
 !                 propagator's walk does (fel_spectral_drift).
@@ -2192,7 +2201,7 @@ end subroutine fel_track_und_twin_close
 !   err_flag -- logical: Set True if there is an error. False otherwise.
 !-
 
-subroutine fel_track_interlude_genesis (qf, length, beam, ff, coll, err_flag, field)
+subroutine fel_track_interlude_genesis (qf, length, beam, ff, coll, genesis_rate, err_flag, field)
 
 type (fel_beam_struct), target :: beam
 type (fel_slice_struct), pointer :: sl
@@ -2200,12 +2209,12 @@ type (fel_field_struct), target :: ff(:)
 type (wavefront_struct), pointer :: wf
 type (fel_collective_struct) coll
 real(rp) qf, length
-logical err_flag
+logical genesis_rate, err_flag
 logical, optional :: field
 
 type (fel_und_struct) und0
 real(rp) xks, xku, qquad, phi0_new, gamma0, p0_mc
-real(rp) px_g, py_g, gam, beta, theta, btpar, btpar0, slope, q_hat, p_mc
+real(rp) px_g, py_g, gam, beta, theta, btpar, btpar0, x, slope, q_hat, p_mc
 integer is, io, ip, nslice, nslice_f, ngrid_arr(3)
 logical err, any_err, sc_active
 
@@ -2232,7 +2241,7 @@ call fel_longrange_esc (coll%efield, beam, gamma0, 0.0_rp, coll%long_esc)
 ! thread-count-independence check catches.
 
 any_err = .false.
-!$OMP parallel do private(sl, ip, gam, beta, theta, px_g, py_g, btpar, btpar0, slope, p_mc, err) &
+!$OMP parallel do private(sl, ip, gam, beta, theta, px_g, py_g, btpar, btpar0, x, slope, p_mc, err) &
 !$OMP     reduction(.or.: any_err) schedule(runtime)
 do is = 1, size(beam%slice)
   sl => beam%slice(is)
@@ -2249,6 +2258,9 @@ do is = 1, size(beam%slice)
     ! theta advance, the collapsed RK4. With no field and no space charge the slope does
     ! not depend on theta and is constant through the stages. So RK4 reduces to one
     ! exact step. btpar = 1 + px_g^2 + py_g^2 (aw = 0), px_g = gamma*beta_x = px * p0_mc.
+    ! The slope is Genesis4's xks * (1 - 1/btpar0) + xku, as written with genesis_rate
+    ! and otherwise with 1 - 1/btpar0 formed as -x / (btpar0 * (1 + btpar0)),
+    ! x = btpar/gam^2 (this routine's header).
 
     do ip = 1, sl%n
       p_mc = p0_mc * (1 + sl%pz(ip))
@@ -2259,8 +2271,13 @@ do is = 1, size(beam%slice)
       px_g = sl%px(ip) * p0_mc
       py_g = sl%py(ip) * p0_mc
       btpar = 1 + px_g*px_g + py_g*py_g
-      btpar0 = sqrt(1 - btpar / (gam * gam))
-      slope = xks * (1 - 1/btpar0) + xku
+      x = btpar / (gam * gam)
+      btpar0 = sqrt(1 - x)
+      if (genesis_rate) then
+        slope = xks * (1 - 1/btpar0) + xku
+      else
+        slope = xku - xks * x / (btpar0 * (1 + btpar0))
+      endif
       theta = theta + length * slope
 
       ! Back to z: tau = (phi0_new - theta)/ks. pz does not change (no energy change), so
@@ -2374,7 +2391,7 @@ do ip = 1, sl%n
   btpar = 1 + px_g*px_g + py_g*py_g
 
   call fel_runge_kutta (length, xks, xku, btpar, cmplx(0.0_rp, 0.0_rp, rp), &
-                        ez(ip) + esc_loss, gam, theta)
+                        ez(ip) + esc_loss, genesis_rate, gam, theta)
 
   p_mc = sqrt(gam**2 - 1)
   sl%pz(ip) = (p_mc - p0_mc) / p0_mc
@@ -2860,7 +2877,7 @@ if (nf == 1 .and. wz /= 0) then
     endif
 
     ez_ip = ez(ip) + esc_loss
-    call fel_runge_kutta (delz, xks, xku, btpar, rpart, ez_ip, gamma, theta)
+    call fel_runge_kutta (delz, xks, xku, btpar, rpart, ez_ip, und%genesis_rate, gamma, theta)
 
     p_mc = sqrt(gamma**2 - 1)
     sl%pz(ip) = (p_mc - p0_mc) / p0_mc
@@ -2906,7 +2923,7 @@ elseif (nf == 1) then
     endif
 
     ez_ip = ez(ip) + esc_loss     ! Short range plus the long-range loss (sec-spacecharge).
-    call fel_runge_kutta (delz, xks, xku, btpar, rpart, ez_ip, gamma, theta)
+    call fel_runge_kutta (delz, xks, xku, btpar, rpart, ez_ip, und%genesis_rate, gamma, theta)
 
     ! Back to the stored chart. pz comes from gamma (the subtraction is exact once p_mc
     ! is formed). z comes from tau = (phi0_new - theta)/ks with the updated beta.
@@ -2956,7 +2973,7 @@ else
     enddo
 
     ez_ip = ez(ip) + esc_loss
-    call fel_runge_kutta_multi (delz, xks, xku, btpar, rpart_h, rharm, ez_ip, gamma, theta)
+    call fel_runge_kutta_multi (delz, xks, xku, btpar, rpart_h, rharm, ez_ip, und%genesis_rate, gamma, theta)
 
     p_mc = sqrt(gamma**2 - 1)
     sl%pz(ip) = (p_mc - p0_mc) / p0_mc
@@ -2972,7 +2989,7 @@ end subroutine fel_advance
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
 !+
-! Subroutine fel_runge_kutta (delz, xks, xku, btpar, rpart, ez, gamma, theta)
+! Subroutine fel_runge_kutta (delz, xks, xku, btpar, rpart, ez, genesis_rate, gamma, theta)
 !
 ! Routine to take one RK4 step. The stage bookkeeping is BeamSolver::RungeKutta,
 ! verbatim (manual sec-eom). ez is held fixed through the stages, as Genesis
@@ -2987,6 +3004,7 @@ end subroutine fel_advance
 !   btpar  -- real(rp): Parallel velocity beta_par.
 !   rpart  -- complex(rp): The particle's gathered field phasor times coupling.
 !   ez     -- real(rp): Collective longitudinal field at the particle [eV/m scale].
+!   genesis_rate -- logical: Form the rate of theta as Genesis4 does (fel_ode)?
 !   gamma  -- real(rp): Particle Lorentz factor.
 !   theta  -- real(rp): Ponderomotive phase.
 !
@@ -2995,10 +3013,11 @@ end subroutine fel_advance
 !   theta  -- real(rp): Advanced by the RK4 step.
 !-
 
-subroutine fel_runge_kutta (delz, xks, xku, btpar, rpart, ez, gamma, theta)
+subroutine fel_runge_kutta (delz, xks, xku, btpar, rpart, ez, genesis_rate, gamma, theta)
 
 real(rp) delz, xks, xku, btpar, ez, gamma, theta
 complex(rp) rpart
+logical genesis_rate
 real(rp) k2gg, k2pp, k3gg, k3pp, stpz
 
 ! first step
@@ -3006,7 +3025,7 @@ real(rp) k2gg, k2pp, k3gg, k3pp, stpz
 k2gg = 0
 k2pp = 0
 
-call fel_ode (gamma, theta, xks, xku, btpar, rpart, ez, k2gg, k2pp)
+call fel_ode (gamma, theta, xks, xku, btpar, rpart, ez, genesis_rate, k2gg, k2pp)
 
 ! second step
 
@@ -3021,7 +3040,7 @@ k3pp = k2pp
 k2gg = 0
 k2pp = 0
 
-call fel_ode (gamma, theta, xks, xku, btpar, rpart, ez, k2gg, k2pp)
+call fel_ode (gamma, theta, xks, xku, btpar, rpart, ez, genesis_rate, k2gg, k2pp)
 
 ! third step
 
@@ -3034,7 +3053,7 @@ k3pp = k3pp / 6
 k2gg = k2gg * (-0.5_rp)
 k2pp = k2pp * (-0.5_rp)
 
-call fel_ode (gamma, theta, xks, xku, btpar, rpart, ez, k2gg, k2pp)
+call fel_ode (gamma, theta, xks, xku, btpar, rpart, ez, genesis_rate, k2gg, k2pp)
 
 ! fourth step
 
@@ -3049,7 +3068,7 @@ k3pp = k3pp - k2pp
 k2gg = k2gg * 2
 k2pp = k2pp * 2
 
-call fel_ode (gamma, theta, xks, xku, btpar, rpart, ez, k2gg, k2pp)
+call fel_ode (gamma, theta, xks, xku, btpar, rpart, ez, genesis_rate, k2gg, k2pp)
 
 gamma = gamma + stpz * (k3gg + k2gg / 6.0_rp)
 theta = theta + stpz * (k3pp + k2pp / 6.0_rp)
@@ -3060,12 +3079,22 @@ end subroutine fel_runge_kutta
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
 !+
-! Subroutine fel_ode (tgam, tthet, xks, xku, btpar, rpart, ez, k2gg, k2pp)
+! Subroutine fel_ode (tgam, tthet, xks, xku, btpar, rpart, ez, genesis_rate, k2gg, k2pp)
 !
 ! Routine to evaluate the longitudinal equations of motion, fundamental only.
 ! Transcribed from BeamSolver::ODE (manual sec-eom). ez is the per-particle
 ! space-charge term in m_e c^2 per meter (short-range harmonics plus the long-range
 ! loss). ez is zero when space charge is off, and subtracting zero is exact.
+!
+! Genesis4 writes the rate of theta as xks * (1 - 1/btpar0) + xku (BeamSolver::ODE).
+! The number 1/btpar0 is within (1 + aw^2)/(2 gamma^2) of one, so its difference from
+! one is rounded at 1.1e-16 of one and the rate at 1.1e-16 of xks. With
+! x = btper0/tgam^2 and btpar0 = sqrt(1 - x), the identity
+!   1 - 1/btpar0 = -x / (btpar0 * (1 + btpar0))
+! gives the same number with no difference of numbers near one, and the rate is
+! rounded at 1.1e-16 of xku. With genesis_rate the rate is Genesis4's expression as
+! written, which a comparison with Genesis4 needs: the two codes then round alike,
+! and their difference holds the transcription and not the rounding.
 !
 ! Input:
 !   tgam, tthet -- real(rp): Stage values of gamma and theta.
@@ -3073,16 +3102,18 @@ end subroutine fel_runge_kutta
 !   btpar       -- real(rp): Parallel velocity beta_par.
 !   rpart       -- complex(rp): Field phasor times coupling.
 !   ez          -- real(rp): Collective longitudinal field.
+!   genesis_rate -- logical: Form the rate of theta as Genesis4 does?
 !
 ! Output:
 !   k2gg, k2pp  -- real(rp): The stage derivatives of gamma and theta.
 !-
 
-subroutine fel_ode (tgam, tthet, xks, xku, btpar, rpart, ez, k2gg, k2pp)
+subroutine fel_ode (tgam, tthet, xks, xku, btpar, rpart, ez, genesis_rate, k2gg, k2pp)
 
 real(rp) tgam, tthet, xks, xku, btpar, ez, k2gg, k2pp
 complex(rp) rpart, ctmp
-real(rp) ztemp1, btper0, btpar0, s_t, c_t
+real(rp) ztemp1, btper0, btpar0, x, s_t, c_t
+logical genesis_rate
 
 !
 
@@ -3091,9 +3122,14 @@ call fel_sincos (tthet, s_t, c_t)
 ctmp = rpart * cmplx(c_t, -s_t, rp)
 
 btper0 = btpar + ztemp1 * real(ctmp, rp)
-btpar0 = sqrt(1 - btper0 / (tgam * tgam))
+x = btper0 / (tgam * tgam)
+btpar0 = sqrt(1 - x)
 
-k2pp = k2pp + xks * (1 - 1/btpar0) + xku
+if (genesis_rate) then
+  k2pp = k2pp + xks * (1 - 1/btpar0) + xku
+else
+  k2pp = k2pp + (xku - xks * x / (btpar0 * (1 + btpar0)))
+endif
 k2gg = k2gg + aimag(ctmp) / btpar0 / tgam - ez
 
 end subroutine fel_ode
@@ -3102,7 +3138,7 @@ end subroutine fel_ode
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
 !+
-! Subroutine fel_runge_kutta_multi (delz, xks, xku, btpar, rpart, rharm, ez, gamma, theta)
+! Subroutine fel_runge_kutta_multi (delz, xks, xku, btpar, rpart, rharm, ez, genesis_rate, gamma, theta)
 !
 ! Routine to take one RK4 step over a field set. The stage bookkeeping is that of
 ! fel_runge_kutta (BeamSolver::RungeKutta). The slope sums every field's contribution
@@ -3116,6 +3152,7 @@ end subroutine fel_ode
 !   rpart(:) -- complex(rp): Per-field gathered phasors times couplings.
 !   rharm(:) -- real(rp): The harmonic number of each field, as a real factor.
 !   ez       -- real(rp): Collective longitudinal field.
+!   genesis_rate -- logical: Form the rate of theta as Genesis4 does (fel_ode)?
 !   gamma    -- real(rp): Particle Lorentz factor.
 !   theta    -- real(rp): Fundamental ponderomotive phase.
 !
@@ -3124,11 +3161,12 @@ end subroutine fel_ode
 !   theta    -- real(rp): Advanced by the RK4 step.
 !-
 
-subroutine fel_runge_kutta_multi (delz, xks, xku, btpar, rpart, rharm, ez, gamma, theta)
+subroutine fel_runge_kutta_multi (delz, xks, xku, btpar, rpart, rharm, ez, genesis_rate, gamma, theta)
 
 real(rp) delz, xks, xku, btpar, ez, gamma, theta
 real(rp) rharm(:)
 complex(rp) rpart(:)
+logical genesis_rate
 real(rp) k2gg, k2pp, k3gg, k3pp, stpz
 
 ! first step
@@ -3136,7 +3174,7 @@ real(rp) k2gg, k2pp, k3gg, k3pp, stpz
 k2gg = 0
 k2pp = 0
 
-call fel_ode_multi (gamma, theta, xks, xku, btpar, rpart, rharm, ez, k2gg, k2pp)
+call fel_ode_multi (gamma, theta, xks, xku, btpar, rpart, rharm, ez, genesis_rate, k2gg, k2pp)
 
 ! second step
 
@@ -3151,7 +3189,7 @@ k3pp = k2pp
 k2gg = 0
 k2pp = 0
 
-call fel_ode_multi (gamma, theta, xks, xku, btpar, rpart, rharm, ez, k2gg, k2pp)
+call fel_ode_multi (gamma, theta, xks, xku, btpar, rpart, rharm, ez, genesis_rate, k2gg, k2pp)
 
 ! third step
 
@@ -3164,7 +3202,7 @@ k3pp = k3pp / 6
 k2gg = k2gg * (-0.5_rp)
 k2pp = k2pp * (-0.5_rp)
 
-call fel_ode_multi (gamma, theta, xks, xku, btpar, rpart, rharm, ez, k2gg, k2pp)
+call fel_ode_multi (gamma, theta, xks, xku, btpar, rpart, rharm, ez, genesis_rate, k2gg, k2pp)
 
 ! fourth step
 
@@ -3179,7 +3217,7 @@ k3pp = k3pp - k2pp
 k2gg = k2gg * 2
 k2pp = k2pp * 2
 
-call fel_ode_multi (gamma, theta, xks, xku, btpar, rpart, rharm, ez, k2gg, k2pp)
+call fel_ode_multi (gamma, theta, xks, xku, btpar, rpart, rharm, ez, genesis_rate, k2gg, k2pp)
 
 gamma = gamma + stpz * (k3gg + k2gg / 6.0_rp)
 theta = theta + stpz * (k3pp + k2pp / 6.0_rp)
@@ -3190,7 +3228,7 @@ end subroutine fel_runge_kutta_multi
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
 !+
-! Subroutine fel_ode_multi (tgam, tthet, xks, xku, btpar, rpart, rharm, ez, k2gg, k2pp)
+! Subroutine fel_ode_multi (tgam, tthet, xks, xku, btpar, rpart, rharm, ez, genesis_rate, k2gg, k2pp)
 !
 ! Routine to evaluate the longitudinal equations of motion over a field set.
 ! Transcribed from BeamSolver::ODE (BeamSolver.cpp:150). ctmp sums
@@ -3199,6 +3237,11 @@ end subroutine fel_runge_kutta_multi
 ! stages and the harmonic phases change. xks is the fundamental wavenumber. The theta
 ! equation is the fundamental's, and harmonics enter the slope only through ctmp.
 !
+! Genesis4 writes the rate of theta as xks * (1 - 1/btpar0) + xku. As in fel_ode, the
+! identity 1 - 1/btpar0 = -x / (btpar0 * (1 + btpar0)), with x = btper0/tgam^2 and
+! btpar0 = sqrt(1 - x), forms it with no difference of numbers near one, and
+! genesis_rate keeps Genesis4's expression for a comparison with Genesis4.
+!
 ! Input:
 !   tgam, tthet -- real(rp): Stage values of gamma and the fundamental theta.
 !   xks, xku    -- real(rp): Fundamental radiation and undulator wavenumbers [1/m].
@@ -3206,18 +3249,20 @@ end subroutine fel_runge_kutta_multi
 !   rpart(:)    -- complex(rp): Per-field phasors times couplings.
 !   rharm(:)    -- real(rp): Harmonic numbers as real factors (phase h*theta).
 !   ez          -- real(rp): Collective longitudinal field.
+!   genesis_rate -- logical: Form the rate of theta as Genesis4 does?
 !
 ! Output:
 !   k2gg, k2pp  -- real(rp): The stage derivatives of gamma and theta.
 !-
 
-subroutine fel_ode_multi (tgam, tthet, xks, xku, btpar, rpart, rharm, ez, k2gg, k2pp)
+subroutine fel_ode_multi (tgam, tthet, xks, xku, btpar, rpart, rharm, ez, genesis_rate, k2gg, k2pp)
 
 real(rp) tgam, tthet, xks, xku, btpar, ez, k2gg, k2pp
 real(rp) rharm(:)
 complex(rp) rpart(:), ctmp
-real(rp) ztemp1, btper0, btpar0, s_t, c_t
+real(rp) ztemp1, btper0, btpar0, x, s_t, c_t
 integer i
+logical genesis_rate
 
 !
 
@@ -3229,9 +3274,14 @@ do i = 1, size(rpart)
 enddo
 
 btper0 = btpar + ztemp1 * real(ctmp, rp)
-btpar0 = sqrt(1 - btper0 / (tgam * tgam))
+x = btper0 / (tgam * tgam)
+btpar0 = sqrt(1 - x)
 
-k2pp = k2pp + xks * (1 - 1/btpar0) + xku
+if (genesis_rate) then
+  k2pp = k2pp + xks * (1 - 1/btpar0) + xku
+else
+  k2pp = k2pp + (xku - xks * x / (btpar0 * (1 + btpar0)))
+endif
 k2gg = k2gg + aimag(ctmp) / btpar0 / tgam - ez
 
 end subroutine fel_ode_multi

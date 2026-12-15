@@ -56,7 +56,7 @@
  ! slippage / window = 148, above 0.5
 
  ╭── result ────────────────────────────┬──────────────────────────────────────╮
- │ exit power         73.384 kW         │ exit pulse energy 2.295 pJ           │
+ │ exit power         73.385 kW         │ exit pulse energy 2.295 pJ           │
  │ exit bunching      0.0272            │ window energy     73.435 fJ          │
  │ tracked to         8.740 m           │ element ends      5                  │
  │ split angle        3.003 µrad        │ mode peak at      8.740 m            │

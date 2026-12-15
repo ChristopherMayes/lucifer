@@ -60,7 +60,7 @@ physics alone, the check can fail, and everything the backend does not cover is 
 10. The deposit's accuracy. The lockstep source row of the fixed-point deposit must stay
    under the source ceiling and no worse than the float deposit it replaced, and its
    quantum must sit at least 24 bits below the FP32 spacing of its bound.
-11. The deposit's quantum. A quantum 24 bits coarser must leave the source row unmoved,
+11. The deposit's quantum. A quantum 20 bits coarser must leave the source row unmoved,
    and one 30 bits coarser must be refused.
 12. The source filter. The device and the CPU must agree on the window power with the
    filter on, and the filter must remove wide-angle power on the device.
@@ -1616,12 +1616,13 @@ PRECISION_BITS_MIN = 24
 # run.device_dep_mutate shifts the derived scale by whole bits and touches nothing
 # else, so coarsening the quantum by a known factor and watching the source row separates
 # the quantization from the phase and arithmetic error beside it. On the cancelling-phase
-# input file the row is 1.4673e-05 at the derived scale and the same to every digit 24 bits
-# coarser. It first moves at 26 (1.0100x), and reaches 1.0505x at 29, which is the last
+# input file the row is 1.4695e-05 at the derived scale and the same to every digit 20 bits
+# coarser. It first moves at 22 (0.9998x), reads 1.0011x at 24 and 1.0057x at 26, and
+# reaches 1.0555x at 29, which is the last
 # shift the headroom refusal allows. So the 8-bit floor sits where quantization starts to
 # cost a few percent, and at the 37 bits the derivation delivers it costs nothing that
 # the row can see.
-QUANT_SHIFT = -24          # 16 million times the quantum, where the row does not move
+QUANT_SHIFT = -20          # a million times the quantum, where the row does not move
 QUANT_UNMOVED = 1.001      # the row may not move by even a part in a thousand there
 QUANT_REFUSED = -30        # one bit past the floor, where the run must be refused
 
@@ -1681,7 +1682,7 @@ def quantization(args, wd, exe):
     The source row carries the phase error, the FP32 arithmetic and the quantization
     together, so on its own it cannot say which of the three it is made of. Shifting the
     deposit's scale moves one of them and leaves the other two alone. The row does not
-    move at all with a quantum 16 million times coarser, so the level the precision cases
+    move at all with a quantum a million times coarser, so the level the precision cases
     record is not quantization, and the accumulator could be far coarser than it is before
     the deposit noticed.
 

@@ -255,7 +255,7 @@ What this run measured, from its statistics file. A value has the five significa
   - 56.760
   - m
 * - [slice power there](examples.md#q-bunching-slice-power-there)
-  - 981.73
+  - 981.72
   - kW
 :::
 ::::
@@ -268,7 +268,7 @@ What this run measured, from its statistics file. A value has the five significa
   - 2.9826
   - µrad
 * - [mode peak](examples.md#q-mode-and-wide-angle-mode-peak)
-  - 85.258
+  - 85.259
   - MW
 * - [mode peak at s](examples.md#q-mode-and-wide-angle-mode-peak-at-s)
   - 41.990

@@ -179,19 +179,19 @@ What this run measured, from its statistics file. A value has the five significa
 :::{list-table}
 
 * - [at the exit](examples.md#q-pulse-energy-at-the-exit)
-  - 2.9352
+  - 2.9353
   - nJ
 * - [in the window, at the exit](examples.md#q-pulse-energy-in-the-window-at-the-exit)
-  - 2.9352
+  - 2.9353
   - nJ
 * - [largest](examples.md#q-pulse-energy-largest)
-  - 2.9352
+  - 2.9353
   - nJ
 * - [largest at s](examples.md#q-pulse-energy-largest-at-s)
   - 56.240
   - m
 * - [after the first element](examples.md#q-pulse-energy-after-the-first-element)
-  - 1.3567
+  - 1.3566
   - fJ
 * - [e-folding length](examples.md#q-pulse-energy-e-folding-length)
   - 2.1227
@@ -204,25 +204,25 @@ What this run measured, from its statistics file. A value has the five significa
 :::{list-table}
 
 * - [at the exit](examples.md#q-power-at-the-exit)
-  - 8.7996
+  - 8.7999
   - GW
 * - [at the exit / slice](examples.md#q-power-at-the-exit-slice)
-  - 8.7996
+  - 8.7999
   - GW
 * - [largest slice at the exit](examples.md#q-power-largest-slice-at-the-exit)
-  - 8.7996
+  - 8.7999
   - GW
 * - [largest](examples.md#q-power-largest)
-  - 8.7996
+  - 8.7999
   - GW
 * - [largest at s](examples.md#q-power-largest-at-s)
   - 56.240
   - m
 * - [after the first element](examples.md#q-power-after-the-first-element)
-  - 4.0672
+  - 4.0671
   - kW
 * - [after the first element / slice](examples.md#q-power-after-the-first-element-slice)
-  - 4.0672
+  - 4.0671
   - kW
 :::
 ::::
@@ -235,10 +235,10 @@ What this run measured, from its statistics file. A value has the five significa
   - $3.8601\times10^{-17}$
   -
 * - [at the exit](examples.md#q-bunching-at-the-exit)
-  - 0.067283
+  - 0.067284
   -
 * - [largest slice at the exit](examples.md#q-bunching-largest-slice-at-the-exit)
-  - 0.067283
+  - 0.067284
   -
 * - [largest](examples.md#q-bunching-largest)
   - 0.30436
@@ -260,28 +260,28 @@ What this run measured, from its statistics file. A value has the five significa
   - 2.9849
   - µrad
 * - [mode peak](examples.md#q-mode-and-wide-angle-mode-peak)
-  - 8.7874
+  - 8.7876
   - GW
 * - [mode peak at s](examples.md#q-mode-and-wide-angle-mode-peak-at-s)
   - 56.240
   - m
 * - [bunching at the mode peak](examples.md#q-mode-and-wide-angle-bunching-at-the-mode-peak)
-  - 0.077904
+  - 0.077902
   -
 * - [gain length](examples.md#q-mode-and-wide-angle-gain-length)
   - 2.1227
   - m
 * - [exit power inside](examples.md#q-mode-and-wide-angle-exit-power-inside)
-  - 8.7874
+  - 8.7876
   - GW
 * - [exit power outside](examples.md#q-mode-and-wide-angle-exit-power-outside)
-  - 12.234
+  - 12.235
   - MW
 * - [outside / inside, largest](examples.md#q-mode-and-wide-angle-outside-inside-largest)
-  - 0.0013922
+  - 0.0013923
   -
 * - [outside / inside, exit](examples.md#q-mode-and-wide-angle-outside-inside-exit)
-  - 0.0013922
+  - 0.0013923
   -
 :::
 ::::
@@ -297,13 +297,13 @@ What this run measured, from its statistics file. A value has the five significa
   - 5.8009
   - GeV
 * - [mean, exit minus start](examples.md#q-beam-energy-mean-exit-minus-start)
-  - $-2.9327$
+  - $-2.9328$
   - MeV
 * - [slice spread, start](examples.md#q-beam-energy-slice-spread-start)
   - 501.37
   - keV
 * - [slice spread, exit](examples.md#q-beam-energy-slice-spread-exit)
-  - 5.2786
+  - 5.2787
   - MeV
 * - [span over slices, exit](examples.md#q-beam-energy-span-over-slices-exit)
   - 0

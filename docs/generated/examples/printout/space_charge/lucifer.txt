@@ -52,10 +52,10 @@
  ! slippage / window = 14.8, above 0.5
 
  ╭── result ────────────────────────────┬──────────────────────────────────────╮
- │ exit power        1.936 fW           │ exit pulse energy 1.182E-32 J        │
- │ exit bunching     0.0000             │ window energy     1.937E-33 J        │
+ │ exit power        2.141 fW           │ exit pulse energy 1.659E-32 J        │
+ │ exit bunching     0.0000             │ window energy     2.143E-33 J        │
  │ tracked to        57.000 m           │ element ends      48                 │
  │ split angle       3.02 µrad          │ mode peak at      56.240 m           │
  │ outside / inside  0.02 (peak)        │ outside / inside  0.02 (exit)        │
- │ escaped energy h1 9.878E-33 J        │ slices that left  1184               │
+ │ escaped energy h1 1.445E-32 J        │ slices that left  1184               │
  ╰─────────────────────────────────────────────────────────────────────────────╯

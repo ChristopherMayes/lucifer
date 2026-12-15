@@ -210,16 +210,16 @@ What this run measured, from its statistics file. A value has the five significa
 :::{list-table}
 
 * - [at the exit](examples.md#q-power-at-the-exit)
-  - 73.384
+  - 73.385
   - kW
 * - [at the exit / slice](examples.md#q-power-at-the-exit-slice)
-  - 9.1730
+  - 9.1731
   - kW
 * - [largest slice at the exit](examples.md#q-power-largest-slice-at-the-exit)
   - 18.594
   - kW
 * - [spread over slices at the exit](examples.md#q-power-spread-over-slices-at-the-exit)
-  - 0.55444
+  - 0.55445
   -
 * - [largest](examples.md#q-power-largest)
   - 78.717
@@ -269,7 +269,7 @@ What this run measured, from its statistics file. A value has the five significa
   - 3.0029
   - µrad
 * - [mode peak](examples.md#q-mode-and-wide-angle-mode-peak)
-  - 71.577
+  - 71.578
   - kW
 * - [mode peak at s](examples.md#q-mode-and-wide-angle-mode-peak-at-s)
   - 8.7400
@@ -278,7 +278,7 @@ What this run measured, from its statistics file. A value has the five significa
   - 0.026091
   -
 * - [exit power inside](examples.md#q-mode-and-wide-angle-exit-power-inside)
-  - 71.577
+  - 71.578
   - kW
 * - [exit power outside](examples.md#q-mode-and-wide-angle-exit-power-outside)
   - 1.8063
@@ -500,7 +500,7 @@ The printout of `lucifer.toml`, the header with its settings and its derived qua
  ! slippage / window = 148, above 0.5
 
  ╭── result ────────────────────────────┬──────────────────────────────────────╮
- │ exit power         73.384 kW         │ exit pulse energy 2.295 pJ           │
+ │ exit power         73.385 kW         │ exit pulse energy 2.295 pJ           │
  │ exit bunching      0.0272            │ window energy     73.435 fJ          │
  │ tracked to         8.740 m           │ element ends      5                  │
  │ split angle        3.003 µrad        │ mode peak at      8.740 m            │

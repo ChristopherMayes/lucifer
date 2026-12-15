@@ -445,7 +445,7 @@ The `avg` run writes it: frame at the end of QU, the whole window, at the same s
               @value            float64 little-endian (1,)  [0]
           time                  dataset                     (128,) float64 little-endian, contiguous
             @localName          string fixed(10) ascii ()   "t - t_ref"
-            @maxValue           float64 little-endian (1,)  [-2.38818e-21]
+            @maxValue           float64 little-endian (1,)  [-2.38819e-21]
             @minValue           float64 little-endian (1,)  [-6.60978e-19]
             @unitDimension      float64 little-endian (7,)  [0, 0, 1, 0, 0, 0, 0]
             @unitSI             float64 little-endian (1,)  [1]
@@ -698,7 +698,7 @@ The `avg` run writes it: final dump at the zero-length END marker Bmad appends t
               @value            float64 little-endian (1,)  [0]
           time                  dataset                     (128,) float64 little-endian, contiguous
             @localName          string fixed(10) ascii ()   "t - t_ref"
-            @maxValue           float64 little-endian (1,)  [-2.38818e-21]
+            @maxValue           float64 little-endian (1,)  [-2.38819e-21]
             @minValue           float64 little-endian (1,)  [-6.60978e-19]
             @unitDimension      float64 little-endian (7,)  [0, 0, 1, 0, 0, 0, 0]
             @unitSI             float64 little-endian (1,)  [1]
@@ -1282,7 +1282,7 @@ The `keep` run writes it: final dump of several patches, two of them empty. Its 
               @value            float64 little-endian (1,)  [0]
           time                  dataset                     (512,) float64 little-endian, contiguous
             @localName          string fixed(10) ascii ()   "t - t_ref"
-            @maxValue           float64 little-endian (1,)  [1.10603e-21]
+            @maxValue           float64 little-endian (1,)  [1.10601e-21]
             @minValue           float64 little-endian (1,)  [-6.63801e-19]
             @unitDimension      float64 little-endian (7,)  [0, 0, 1, 0, 0, 0, 0]
             @unitSI             float64 little-endian (1,)  [1]

@@ -304,9 +304,9 @@ The lattice and the beam of these runs, from the statistics file of each, in the
 
 :::{figure} space_charge-growth.svg
 :label: fig-growth-space-charge
-:alt: The pulse energy on a logarithmic axis as a function of s over the 57.0 m tracked, above the layout of the lattice, with 8.33e-37 J at the end of the first element and 1.18e-32 J at the exit marked.
+:alt: The pulse energy on a logarithmic axis as a function of s over the 57.0 m tracked, above the layout of the lattice, with 6.38e-37 J at the end of the first element and 1.66e-32 J at the exit marked.
 
-The pulse energy of `lucifer.toml` as a function of $s$ on a logarithmic axis, above the layout of the lattice, with the energy of the window where the two differ. The marks are values of the card `pulse energy`: $8.33\times10^{-37}$ J at the end of the first element, $1.18\times10^{-32}$ J at the exit. The broken line is its exponential fit over the five records of the gain length, with an e-folding length of 1.78 m. The dotted line stands at the largest mean bunching of the slices, at 57.0 m. `python -m lucifer.plot growth space_charge.stats.h5` draws the figure.
+The pulse energy of `lucifer.toml` as a function of $s$ on a logarithmic axis, above the layout of the lattice, with the energy of the window where the two differ. The marks are values of the card `pulse energy`: $6.38\times10^{-37}$ J at the end of the first element, $1.66\times10^{-32}$ J at the exit. The broken line is its exponential fit over the five records of the gain length, with an e-folding length of 1.58 m. The dotted line stands at the largest mean bunching of the slices, at 56.7 m. `python -m lucifer.plot growth space_charge.stats.h5` draws the figure.
 :::
 
 What each of these runs measured, from its own statistics file. A value has the five significant digits of the record, `examples/measured.tsv`, which the keystone regenerates, and the unit of a row carries its SI prefix. A label links to its definition in [the list of the quantities](examples.md#ex-quantities), which the site also shows when the pointer rests on the label. A group in which the input files do not differ is shown once.
@@ -325,21 +325,21 @@ What each of these runs measured, from its own statistics file. A value has the 
   - `lucifer_short_range.toml`
   -
 * - [at the exit](examples.md#q-pulse-energy-at-the-exit)
-  - $1.1815\times10^{-32}$
-  - $1.3071\times10^{-32}$
-  - $1.3071\times10^{-32}$
-  - $2.8397\times10^{-10}$
+  - $1.6593\times10^{-32}$
+  - $6.5230\times10^{-33}$
+  - $6.5230\times10^{-33}$
+  - $2.8399\times10^{-10}$
   - J
 * - [in the window, at the exit](examples.md#q-pulse-energy-in-the-window-at-the-exit)
-  - $1.9374\times10^{-33}$
-  - $9.7573\times10^{-34}$
-  - $9.7573\times10^{-34}$
-  - $2.8397\times10^{-10}$
+  - $2.1429\times10^{-33}$
+  - $1.6893\times10^{-33}$
+  - $1.6893\times10^{-33}$
+  - $2.8399\times10^{-10}$
   - J
 * - [largest](examples.md#q-pulse-energy-largest)
-  - $1.1815\times10^{-32}$
-  - $1.3071\times10^{-32}$
-  - $1.3071\times10^{-32}$
+  - $1.6593\times10^{-32}$
+  - $6.5230\times10^{-33}$
+  - $6.5230\times10^{-33}$
   - $4.8123\times10^{-10}$
   - J
 * - [largest at s](examples.md#q-pulse-energy-largest-at-s)
@@ -349,15 +349,15 @@ What each of these runs measured, from its own statistics file. A value has the 
   - 38.045
   - m
 * - [after the first element](examples.md#q-pulse-energy-after-the-first-element)
-  - $8.3272\times10^{-37}$
-  - $2.6600\times10^{-36}$
-  - $2.6600\times10^{-36}$
-  - $1.3567\times10^{-15}$
+  - $6.3849\times10^{-37}$
+  - $5.0809\times10^{-37}$
+  - $5.0809\times10^{-37}$
+  - $1.3566\times10^{-15}$
   - J
 * - [e-folding length](examples.md#q-pulse-energy-e-folding-length)
-  - 1.7794
-  - 2.0387
-  - 2.0387
+  - 1.5785
+  - 1.8252
+  - 1.8252
   - 2.1296
   - m
 :::
@@ -375,52 +375,52 @@ What each of these runs measured, from its own statistics file. A value has the 
   - `lucifer_short_range.toml`
   -
 * - [at the exit](examples.md#q-power-at-the-exit)
-  - $1.9361\times10^{-15}$
-  - $9.7506\times10^{-16}$
-  - $9.7506\times10^{-16}$
-  - $8.5133\times10^{8}$
+  - $2.1414\times10^{-15}$
+  - $1.6881\times10^{-15}$
+  - $1.6881\times10^{-15}$
+  - $8.5138\times10^{8}$
   - W
 * - [at the exit / slice](examples.md#q-power-at-the-exit-slice)
-  - $2.4201\times10^{-17}$
-  - $1.2188\times10^{-17}$
-  - $1.2188\times10^{-17}$
-  - $8.5133\times10^{8}$
+  - $2.6767\times10^{-17}$
+  - $2.1102\times10^{-17}$
+  - $2.1102\times10^{-17}$
+  - $8.5138\times10^{8}$
   - W
 * - [largest slice at the exit](examples.md#q-power-largest-slice-at-the-exit)
-  - $9.2441\times10^{-17}$
-  - $3.3797\times10^{-17}$
-  - $3.3797\times10^{-17}$
-  - $8.5133\times10^{8}$
+  - $1.0940\times10^{-16}$
+  - $5.9339\times10^{-17}$
+  - $5.9339\times10^{-17}$
+  - $8.5138\times10^{8}$
   - W
 * - [spread over slices at the exit](examples.md#q-power-spread-over-slices-at-the-exit)
-  - 1.2500
-  - 1.1103
-  - 1.1103
+  - 1.2365
+  - 1.1445
+  - 1.1445
   -
   -
 * - [largest](examples.md#q-power-largest)
-  - $2.6771\times10^{-15}$
-  - $1.6765\times10^{-15}$
-  - $1.6765\times10^{-15}$
+  - $3.0552\times10^{-15}$
+  - $2.2033\times10^{-15}$
+  - $2.2033\times10^{-15}$
   - $1.4427\times10^{9}$
   - W
 * - [largest at s](examples.md#q-power-largest-at-s)
+  - 56.106
   - 56.240
-  - 54.402
-  - 54.402
+  - 56.240
   - 38.045
   - m
 * - [after the first element](examples.md#q-power-after-the-first-element)
-  - $7.3143\times10^{-19}$
-  - $2.3921\times10^{-18}$
-  - $2.3921\times10^{-18}$
-  - 4067.3
+  - $5.5950\times10^{-19}$
+  - $4.3163\times10^{-19}$
+  - $4.3163\times10^{-19}$
+  - 4067.1
   - W
 * - [after the first element / slice](examples.md#q-power-after-the-first-element-slice)
-  - $9.1429\times10^{-21}$
-  - $2.9901\times10^{-20}$
-  - $2.9901\times10^{-20}$
-  - 4067.3
+  - $6.9938\times10^{-21}$
+  - $5.3954\times10^{-21}$
+  - $5.3954\times10^{-21}$
+  - 4067.1
   - W
 :::
 ::::
@@ -443,33 +443,33 @@ What each of these runs measured, from its own statistics file. A value has the 
   - $3.8601\times10^{-17}$
   -
 * - [at the exit](examples.md#q-bunching-at-the-exit)
-  - $3.2784\times10^{-13}$
-  - $2.3159\times10^{-13}$
-  - $2.3159\times10^{-13}$
-  - 0.24499
+  - $3.4718\times10^{-13}$
+  - $2.4250\times10^{-13}$
+  - $2.4250\times10^{-13}$
+  - 0.24500
   -
 * - [largest slice at the exit](examples.md#q-bunching-largest-slice-at-the-exit)
-  - $1.1790\times10^{-12}$
-  - $6.3345\times10^{-13}$
-  - $6.3345\times10^{-13}$
-  - 0.24499
+  - $1.5445\times10^{-12}$
+  - $6.2266\times10^{-13}$
+  - $6.2266\times10^{-13}$
+  - 0.24500
   -
 * - [largest](examples.md#q-bunching-largest)
-  - $3.2784\times10^{-13}$
-  - $2.3587\times10^{-13}$
-  - $2.3587\times10^{-13}$
+  - $3.5406\times10^{-13}$
+  - $2.4307\times10^{-13}$
+  - $2.4307\times10^{-13}$
   - 0.30435
   -
 * - [largest at s](examples.md#q-bunching-largest-at-s)
-  - 57.000
-  - 52.698
-  - 52.698
+  - 56.680
+  - 56.760
+  - 56.760
   - 39.031
   - m
 * - [slice power there](examples.md#q-bunching-slice-power-there)
-  - $9.2441\times10^{-17}$
-  - $3.0516\times10^{-17}$
-  - $3.0516\times10^{-17}$
+  - $1.0940\times10^{-16}$
+  - $5.9339\times10^{-17}$
+  - $5.9339\times10^{-17}$
   - $1.3867\times10^{9}$
   - W
 :::
@@ -493,9 +493,9 @@ What each of these runs measured, from its own statistics file. A value has the 
   - 2.9849
   - µrad
 * - [mode peak](examples.md#q-mode-and-wide-angle-mode-peak)
-  - $2.6328\times10^{-15}$
-  - $1.2655\times10^{-15}$
-  - $1.2655\times10^{-15}$
+  - $2.9784\times10^{-15}$
+  - $2.1616\times10^{-15}$
+  - $2.1616\times10^{-15}$
   - $1.4415\times10^{9}$
   - W
 * - [mode peak at s](examples.md#q-mode-and-wide-angle-mode-peak-at-s)
@@ -505,40 +505,40 @@ What each of these runs measured, from its own statistics file. A value has the 
   - 37.240
   - m
 * - [bunching at the mode peak](examples.md#q-mode-and-wide-angle-bunching-at-the-mode-peak)
-  - $3.2522\times10^{-13}$
-  - $2.2309\times10^{-13}$
-  - $2.2309\times10^{-13}$
+  - $3.4545\times10^{-13}$
+  - $2.4296\times10^{-13}$
+  - $2.4296\times10^{-13}$
   - 0.29716
   -
 * - [gain length](examples.md#q-mode-and-wide-angle-gain-length)
-  - 1.9987
-  - 2.6433
-  - 2.6433
+  - 1.7363
+  - 2.0868
+  - 2.0868
   - 2.1296
   - m
 * - [exit power inside](examples.md#q-mode-and-wide-angle-exit-power-inside)
-  - $1.9014\times10^{-15}$
-  - $9.4544\times10^{-16}$
-  - $9.4544\times10^{-16}$
-  - $8.4843\times10^{8}$
+  - $2.1004\times10^{-15}$
+  - $1.6569\times10^{-15}$
+  - $1.6569\times10^{-15}$
+  - $8.4848\times10^{8}$
   - W
 * - [exit power outside](examples.md#q-mode-and-wide-angle-exit-power-outside)
-  - $3.4620\times10^{-17}$
-  - $2.9616\times10^{-17}$
-  - $2.9616\times10^{-17}$
-  - $2.8999\times10^{6}$
+  - $4.0986\times10^{-17}$
+  - $3.1211\times10^{-17}$
+  - $3.1211\times10^{-17}$
+  - $2.8995\times10^{6}$
   - W
 * - [outside / inside, largest](examples.md#q-mode-and-wide-angle-outside-inside-largest)
-  - 0.016835
-  - 0.030119
-  - 0.030119
+  - 0.018363
+  - 0.019294
+  - 0.019294
   - $7.2226\times10^{-4}$
   -
 * - [outside / inside, exit](examples.md#q-mode-and-wide-angle-outside-inside-exit)
-  - 0.018207
-  - 0.031325
-  - 0.031325
-  - 0.0034180
+  - 0.019513
+  - 0.018836
+  - 0.018836
+  - 0.0034173
   -
 :::
 ::::
@@ -570,7 +570,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   - 0.68505
   - 0
   - 0
-  - $-284.22$
+  - $-284.24$
   - keV
 * - [slice spread, start](examples.md#q-beam-energy-slice-spread-start)
   - 0
@@ -579,7 +579,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   - 501.37
   - keV
 * - [slice spread, exit](examples.md#q-beam-energy-slice-spread-exit)
-  - $1.3140\times10^{-6}$
+  - $1.4992\times10^{-6}$
   - 0
   - 0
   - $2.5444\times10^{6}$
@@ -913,12 +913,12 @@ The printout of each input file, the header with its settings and its derived qu
  ! slippage / window = 14.8, above 0.5
 
  ╭── result ────────────────────────────┬──────────────────────────────────────╮
- │ exit power        1.936 fW           │ exit pulse energy 1.182E-32 J        │
- │ exit bunching     0.0000             │ window energy     1.937E-33 J        │
+ │ exit power        2.141 fW           │ exit pulse energy 1.659E-32 J        │
+ │ exit bunching     0.0000             │ window energy     2.143E-33 J        │
  │ tracked to        57.000 m           │ element ends      48                 │
  │ split angle       3.02 µrad          │ mode peak at      56.240 m           │
  │ outside / inside  0.02 (peak)        │ outside / inside  0.02 (exit)        │
- │ escaped energy h1 9.878E-33 J        │ slices that left  1184               │
+ │ escaped energy h1 1.445E-32 J        │ slices that left  1184               │
  ╰─────────────────────────────────────────────────────────────────────────────╯
 ```
 
@@ -979,12 +979,12 @@ The printout of each input file, the header with its settings and its derived qu
  ! slippage / window = 14.8, above 0.5
 
  ╭── result ────────────────────────────┬──────────────────────────────────────╮
- │ exit power        975.06 aW          │ exit pulse energy 1.307E-32 J        │
- │ exit bunching     0.0000             │ window energy     9.757E-34 J        │
+ │ exit power        1.688 fW           │ exit pulse energy 6.523E-33 J        │
+ │ exit bunching     0.0000             │ window energy     1.689E-33 J        │
  │ tracked to        57.000 m           │ element ends      48                 │
  │ split angle       3.02 µrad          │ mode peak at      56.240 m           │
- │ outside / inside  0.03 (peak)        │ outside / inside  0.03 (exit)        │
- │ escaped energy h1 1.210E-32 J        │ slices that left  1184               │
+ │ outside / inside  0.02 (peak)        │ outside / inside  0.02 (exit)        │
+ │ escaped energy h1 4.834E-33 J        │ slices that left  1184               │
  ╰─────────────────────────────────────────────────────────────────────────────╯
 ```
 
@@ -1040,12 +1040,12 @@ The printout of each input file, the header with its settings and its derived qu
  ! slippage / window = 14.8, above 0.5
 
  ╭── result ────────────────────────────┬──────────────────────────────────────╮
- │ exit power        975.06 aW          │ exit pulse energy 1.307E-32 J        │
- │ exit bunching     0.0000             │ window energy     9.757E-34 J        │
+ │ exit power        1.688 fW           │ exit pulse energy 6.523E-33 J        │
+ │ exit bunching     0.0000             │ window energy     1.689E-33 J        │
  │ tracked to        57.000 m           │ element ends      48                 │
  │ split angle       3.02 µrad          │ mode peak at      56.240 m           │
- │ outside / inside  0.03 (peak)        │ outside / inside  0.03 (exit)        │
- │ escaped energy h1 1.210E-32 J        │ slices that left  1184               │
+ │ outside / inside  0.02 (peak)        │ outside / inside  0.02 (exit)        │
+ │ escaped energy h1 4.834E-33 J        │ slices that left  1184               │
  ╰─────────────────────────────────────────────────────────────────────────────╯
 ```
 
@@ -1101,8 +1101,8 @@ The printout of each input file, the header with its settings and its derived qu
    * derived     ~ command line     (blank) input file or default
 
  ╭── result ────────────────────────────┬──────────────────────────────────────╮
- │ exit power       851.328 MW          │ exit pulse energy 283.973 pJ         │
- │ exit bunching    0.2450              │ window energy     283.973 pJ         │
+ │ exit power       851.382 MW          │ exit pulse energy 283.99 pJ          │
+ │ exit bunching    0.2450              │ window energy     283.99 pJ          │
  │ tracked to       57.000 m            │ element ends      48                 │
  │ split angle      2.985 µrad          │ mode peak at      37.240 m           │
  │ outside / inside 7.22e-4 (peak)      │ outside / inside  3.42e-3 (exit)     │

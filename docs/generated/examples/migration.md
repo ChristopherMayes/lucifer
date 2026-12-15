@@ -220,7 +220,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   - 1.3446
   - nJ
 * - [in the window, at the exit](examples.md#q-pulse-energy-in-the-window-at-the-exit)
-  - 43.254
+  - 43.255
   - 21.468
   - pJ
 * - [largest](examples.md#q-pulse-energy-largest)
@@ -252,7 +252,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   - `lucifer_no_migrate.toml`
   -
 * - [at the exit](examples.md#q-power-at-the-exit)
-  - 43.224
+  - 43.225
   - 21.453
   - MW
 * - [at the exit / slice](examples.md#q-power-at-the-exit-slice)
@@ -264,12 +264,12 @@ What each of these runs measured, from its own statistics file. A value has the 
   - 1.7134
   - MW
 * - [spread over slices at the exit](examples.md#q-power-spread-over-slices-at-the-exit)
-  - 1.4120
+  - 1.4119
   - 1.5706
   -
 * - [largest](examples.md#q-power-largest)
   - 81.940
-  - 47.209
+  - 47.210
   - MW
 * - [largest at s](examples.md#q-power-largest-at-s)
   - 56.240
@@ -308,8 +308,8 @@ What each of these runs measured, from its own statistics file. A value has the 
   - 0.058029
   -
 * - [largest](examples.md#q-bunching-largest)
-  - 0.029299
-  - 0.014783
+  - 0.029287
+  - 0.014784
   -
 * - [largest at s](examples.md#q-bunching-largest-at-s)
   - 47.500
@@ -317,7 +317,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   - m
 * - [slice power there](examples.md#q-bunching-slice-power-there)
   - 2.2236
-  - 3.5085
+  - 3.5086
   - MW
 :::
 ::::
@@ -337,7 +337,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   - µrad
 * - [mode peak](examples.md#q-mode-and-wide-angle-mode-peak)
   - 80.473
-  - 46.105
+  - 46.106
   - MW
 * - [mode peak at s](examples.md#q-mode-and-wide-angle-mode-peak-at-s)
   - 56.240
@@ -348,24 +348,24 @@ What each of these runs measured, from its own statistics file. A value has the 
   - 0.014713
   -
 * - [gain length](examples.md#q-mode-and-wide-angle-gain-length)
-  - 5.6418
+  - 5.6419
   - 5.1245
   - m
 * - [exit power inside](examples.md#q-mode-and-wide-angle-exit-power-inside)
   - 42.460
-  - 20.893
+  - 20.894
   - MW
 * - [exit power outside](examples.md#q-mode-and-wide-angle-exit-power-outside)
-  - 764.82
+  - 764.81
   - 559.44
   - kW
 * - [outside / inside, largest](examples.md#q-mode-and-wide-angle-outside-inside-largest)
-  - 0.018230
-  - 0.023943
+  - 0.018229
+  - 0.023942
   -
 * - [outside / inside, exit](examples.md#q-mode-and-wide-angle-outside-inside-exit)
   - 0.018013
-  - 0.026776
+  - 0.026775
   -
 :::
 ::::
@@ -388,7 +388,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   - 5.8038
   - GeV
 * - [mean, exit minus start](examples.md#q-beam-energy-mean-exit-minus-start)
-  - 0.82653
+  - 0.82648
   - $-3.7890$
   - keV
 * - [slice spread, start](examples.md#q-beam-energy-slice-spread-start)
@@ -611,8 +611,8 @@ The printout of each input file, the header with its settings and its derived qu
  ! slippage / window = 12.3, above 0.5
 
  ╭── result ────────────────────────────┬──────────────────────────────────────╮
- │ exit power         43.224 MW         │ exit pulse energy 2.02 nJ            │
- │ exit bunching      0.0249            │ window energy     43.254 pJ          │
+ │ exit power         43.225 MW         │ exit pulse energy 2.02 nJ            │
+ │ exit bunching      0.0249            │ window energy     43.255 pJ          │
  │ tracked to         57.000 m          │ element ends      48                 │
  │ split angle        2.973 µrad        │ mode peak at      56.240 m           │
  │ outside / inside   0.02 (peak)       │ outside / inside  0.02 (exit)        │

@@ -282,9 +282,11 @@ do ie = run%i_start, run%i_end
     und = und_of(ie)
     und%spectral = spectral
     ! Transverse transport in an averaged element uses Bmad's own kernel by default.
-    ! transport_model = 'genesis' selects Genesis4's maps, for comparison runs. The
-    ! unaveraged mode integrates the field and has no map to choose.
+    ! transport_model = 'genesis' selects Genesis4's maps and its form of the rate of
+    ! theta (fel_ode), for comparison runs. The unaveraged mode integrates the field
+    ! and has no map to choose.
     und%bmad_transport = (run%global%transport_model == 'bmad')
+    und%genesis_rate = (run%global%transport_model == 'genesis')
     und_slip_step = (1 + und%aw**2) / (2 * gamma0_ref**2 * wf%wavelength)
     und%nstep = max(1, nint(ele%value(num_steps$)))
     und%dz = ele%value(l$) / und%nstep
@@ -718,7 +720,8 @@ do ie = run%i_start, run%i_end
     qf = 0
     if (ele%key == quadrupole$) qf = ele%value(k1$)
     call fel_tic (fel_t_gen_int$)
-    call fel_track_interlude_genesis (qf, ele%value(l$), fbeam, ffield, coll, err, field = .not. spectral)
+    call fel_track_interlude_genesis (qf, ele%value(l$), fbeam, ffield, coll, &
+                                      run%global%transport_model == 'genesis', err, field = .not. spectral)
     if (spectral .and. .not. err) call fel_spectral_drift (run%spectral, ffield, ele%value(l$), ele_slip(ie), &
                                                             keep_escaped_field, err)
     call fel_toc (fel_t_gen_int$)

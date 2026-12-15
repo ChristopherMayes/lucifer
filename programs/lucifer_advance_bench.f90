@@ -112,7 +112,7 @@ do istep = 1, nstep
   do ip = 1, npart
     gamma = 11357.82_rp + 1e-3_rp * ip
     theta = 1e-4_rp * ip
-    call fel_runge_kutta (delz, twopi / 1e-10_rp, und%ku, btpar, rpart, ez_ip, gamma, theta)
+    call fel_runge_kutta (delz, twopi / 1e-10_rp, und%ku, btpar, rpart, ez_ip, .false., gamma, theta)
     chk = chk + gamma
   enddo
 enddo

@@ -224,7 +224,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   - pJ
 * - [in the window, at the exit](examples.md#q-pulse-energy-in-the-window-at-the-exit)
   - 74.024
-  - 71.458
+  - 71.457
   - fJ
 * - [largest](examples.md#q-pulse-energy-largest)
   - 14.762
@@ -255,7 +255,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   - `lucifer_from_file.toml`
   -
 * - [at the exit](examples.md#q-power-at-the-exit)
-  - 73.973
+  - 73.972
   - 71.408
   - kW
 * - [at the exit / slice](examples.md#q-power-at-the-exit-slice)
@@ -308,7 +308,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   -
 * - [largest slice at the exit](examples.md#q-bunching-largest-slice-at-the-exit)
   - 0.39101
-  - 0.25121
+  - 0.25120
   -
 * - [largest](examples.md#q-bunching-largest)
   - 0.089870
@@ -355,7 +355,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   - 4.4703
   - m
 * - [exit power inside](examples.md#q-mode-and-wide-angle-exit-power-inside)
-  - 70.721
+  - 70.720
   - 68.370
   - kW
 * - [exit power outside](examples.md#q-mode-and-wide-angle-exit-power-outside)
@@ -623,7 +623,7 @@ The printout of each input file, the header with its settings and its derived qu
  ! slippage / window = 34.8, above 0.5
 
  ╭── result ────────────────────────────┬──────────────────────────────────────╮
- │ exit power        73.973 kW          │ exit pulse energy 14.762 pJ          │
+ │ exit power        73.972 kW          │ exit pulse energy 14.762 pJ          │
  │ exit bunching     0.0564             │ window energy     74.024 fJ          │
  │ tracked to        57.000 m           │ element ends      48                 │
  │ split angle       2.979 µrad         │ mode peak at      3.990 m            │
@@ -684,7 +684,7 @@ The printout of each input file, the header with its settings and its derived qu
 
  ╭── result ────────────────────────────┬──────────────────────────────────────╮
  │ exit power        71.408 kW          │ exit pulse energy 16.035 pJ          │
- │ exit bunching     0.0517             │ window energy     71.458 fJ          │
+ │ exit bunching     0.0517             │ window energy     71.457 fJ          │
  │ tracked to        57.000 m           │ element ends      48                 │
  │ split angle       3.001 µrad         │ mode peak at      41.990 m           │
  │ outside / inside  0.02 (peak)        │ outside / inside  0.04 (exit)        │

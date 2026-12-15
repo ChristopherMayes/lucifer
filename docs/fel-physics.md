@@ -176,7 +176,13 @@ $$
 \end{aligned}
 $$ (eq-dgamma)
 
-with $e_z$ the space-charge term ([](#sec-spacecharge)) in units of $m_e c^2$ per meter. It is held fixed through the stages, along with $r$, $\hat p_{x,y}$ and $f_{aw}$. The integrator (`fel_runge_kutta`) is the classical fourth-order Runge-Kutta in its incremental form.
+with $e_z$ the space-charge term ([](#sec-spacecharge)) in units of $m_e c^2$ per meter. It is held fixed through the stages, along with $r$, $\hat p_{x,y}$ and $f_{aw}$. The number $1/\beta_\parallel$ exceeds one by a quantity of order $1/\gamma^2$, so that the difference $1 - 1/\beta_\parallel$, formed as written, is rounded at $2^{-53}$ of one and the rate of $\theta$ at $2^{-53}\,k_s$. With $x = 1 - \beta_\parallel^2$, the quantity subtracted under the root, `fel_ode` evaluates
+
+$$
+  1 - \frac{1}{\beta_\parallel} = \frac{-x}{\beta_\parallel\,(1 + \beta_\parallel)},
+$$ (eq-thetarate)
+
+as Eq. [](#eq-phi0rate) does for the reference, and the rate of $\theta$ is rounded at $2^{-53}\,k_u$. Genesis4 forms the difference as written, and `run.transport_model = "genesis"` keeps that form for the comparisons with Genesis4 ([](#sec-undbmad)). The integrator (`fel_runge_kutta`) is the classical fourth-order Runge-Kutta in its incremental form.
 
 *Chart round trip.* $(\theta,\gamma)$ are derived at step entry from Eqs. [](#eq-kinematics)--[](#eq-theta) and written back at exit: $\hat P = \sqrt{\gamma^2-1}$, $p_z = (\hat P m_e c - p_0)/p_0$ (exact once $\hat P$ is formed), $z = -\beta\,(\varphi_0^{\mathrm{new}} - \theta)/k_s$ with the updated $\beta$. The $\theta \leftrightarrow z$ map is affine with a state-independent shift, under which RK4 is exactly invariant. The $\gamma \leftrightarrow p_z$ round trip costs $\sim$1 ulp of $\gamma$ per step ([](#sec-numerics)).
 
@@ -228,7 +234,7 @@ $$
   \beta_\parallel = \sqrt{1 - \frac{1 + \hat p_x^2 + \hat p_y^2}{\gamma^2}},
 $$ (eq-interludetheta)
 
-then the wake decrement and the second transverse half. With space charge off the RK4 collapses exactly (the slope is $\theta$-independent and $\gamma$ constant), and the collapsed step is kept for bit identity. With space charge on the full RK4 runs with $r=0$ and the per-particle $e_z$. This model exists to measure what the Bmad [seam](glossary.md#gl-seam) changes. The seam integrates the path-length term exactly through the quad map, where this model samples it once. The difference is a measured $\sim\!2\times10^{-3}$ rad of bunching phase per quadrupole, compounding to the documented tier2_bmad difference.
+then the wake decrement and the second transverse half. With space charge off the RK4 collapses exactly (the slope is $\theta$-independent and $\gamma$ constant), and the step is one evaluation of the slope, with $1 - 1/\beta_\parallel$ formed by Eq. [](#eq-thetarate). With space charge on the full RK4 runs with $r=0$ and the per-particle $e_z$. This model exists to measure what the Bmad [seam](glossary.md#gl-seam) changes. The seam integrates the path-length term exactly through the quad map, where this model samples it once. The difference is a measured $\sim\!2\times10^{-3}$ rad of bunching phase per quadrupole, compounding to the documented tier2_bmad difference.
 
 (sec-undbmad)=
 ### The Bmad-kernel default

@@ -14,7 +14,7 @@
       "properties": {
         "out_root": {"type": "string", "default": "fel_track", "description": "Root of every output file name."},
         "interlude_model": {"type": "string", "default": "bmad", "enum": ["bmad", "genesis"], "description": "Interlude transport: bmad (the seam) or genesis (transcribed)."},
-        "transport_model": {"type": "string", "default": "bmad", "enum": ["bmad", "genesis"], "description": "Transverse transport inside averaged FEL elements: bmad, Bmad's own kernel, or genesis, the transcribed maps for validation only."},
+        "transport_model": {"type": "string", "default": "bmad", "enum": ["bmad", "genesis"], "description": "Transverse transport inside averaged FEL elements: bmad, Bmad's own kernel, or genesis, the transcribed maps for validation only. Under genesis the rate of the phase is also formed as Genesis4 writes it."},
         "unaveraged_steps_per_period": {"type": "integer", "default": 20, "minimum": 10, "description": "Integration steps per undulator period in unaveraged elements. Below 10 the push does not converge."},
         "unaveraged_ramp_periods": {"type": "integer", "default": 2, "minimum": -1, "description": "Periods the field ramps over at each end of an unaveraged element. 0 keeps the default of 2, -1 is a hard edge."},
         "source_model": {"type": "string", "default": "deposit", "enum": ["deposit", "coherent"], "description": "The FEL source model: deposit, the per-particle scatter, or coherent, the coherent-Gaussian source."},
