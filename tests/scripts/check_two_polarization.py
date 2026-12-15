@@ -95,11 +95,13 @@ def ss(nml):
     """Steady-state variant: a single slice, no slippage and no escape. This is the clean
     frame for the rotation and crossed-undulator physics. An 8-slice time-dependent window
     loses the whole field to slippage over this line, so these checks run in steady state
-    while the ledger and thread checks stay time dependent."""
+    while the ledger and thread checks stay time dependent. The slice has 3000 A. The
+    charge of the window over its length is 2998 A, and that charge is not kept, since in
+    one slice it is eight times that current."""
     out = nml.replace('  beam.z_distribution = "GRID"\n', "")
     out = out.replace("  beam.z_min = -4e-10\n", "")
     out = out.replace("  beam.z_max = 4e-10\n", "")
-    out = out.replace("  beam.bunch_charge = 8.0e-15\n", "  window.current = 23983.39664\n")
+    out = out.replace("  beam.bunch_charge = 8.0e-15\n", "  window.current = 3000\n")
     out = out.replace("  window_length = 8e-10\n", "")
     out = out.replace("  n_wavelength = 1\n", "")
     out = out.replace("  shot_noise = T\n", "")
@@ -227,8 +229,11 @@ def main():
         iso = abs(np.log(px / p_ref))
         check(f"crossed, {mode}: x-field gain ISOLATION through the y set, |ln(Px/P_drift)|",
               iso, 5e-2, note="(the y set must only diffract Ex)")
+        # The y set radiates from the bunching that the seed gave the beam in the x set,
+        # so that Py goes as the square of the current, and Px/Py is 7.3e3 at 3000 A. A y
+        # plane that stayed dark has no power at all.
         check(f"crossed, {mode}: afterburner floor, Px/Py (y must light up)",
-              px / max(py, 1e-300), 2e2, note=f"(Py/Px = {py/max(px,1e-300):.3e})")
+              px / max(py, 1e-300), 1.28e4, note=f"(Py/Px = {py/max(px,1e-300):.3e})")
         # The split counts both planes. The y plane's share outside the split is the
         # exit's outside power less the x plane's own, read at the y set's entrance, over
         # the y power. A split taken on the x plane alone puts the whole y plane outside
@@ -322,7 +327,7 @@ def main():
     cold = ss(NML).replace("seed_waist_size = 30e-6", "seed_waist_size = 1e-2").replace(
         "seed_power = 1e4", "seed_power = 1e9").replace(
         "beam.sig_pz = 8.804506566858e-05", "beam.sig_pz = 1e-12").replace(
-        "window.current = 23983.39664", "window.current = 23.98339664")
+        "window.current = 3000", "window.current = 3")
     run(exe, wd, "p2s_src", cold.format(lat="p2_hel.bmad", root="p2s_src",
                                         extra="  write_initial = T\n  load_only = T\n"))
 
