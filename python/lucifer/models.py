@@ -1,6 +1,6 @@
 """The input file as typed models, generated from the schema. Do not edit.
 
-Written by python -m lucifer.generate from schema.json, schema version 2. A dataclass per table of the input file, and Input with
+Written by python -m lucifer.generate from schema.json, schema version 3. A dataclass per table of the input file, and Input with
 the lattice and one of each. The defaults are the program's, read from the schema,
 and nothing here checks a bound or a set of names: the program refuses a value outside
 one. The field named field is the [field] table, so dataclasses.field is imported as
@@ -122,8 +122,6 @@ class Window:
     """Wavelengths per slice, Genesis4's sample. 0 derives it from the gain. Bounds: from 0."""
     n_slice: int = 0
     """The window as a slice count. 0 takes it from window_length. Both set is refused. Bounds: from 0."""
-    current: float = 0.0
-    """A flat current, and with no window the steady state. 0 takes the current from the bunch's charge and z structure. [A] Bounds: from 0.0."""
 
 
 @dataclass
@@ -152,8 +150,10 @@ class Beam:
     """Macroparticles per slice after the phase copies, a multiple of beamlet_size. 0 in the sample mode derives it, 512 beamlets of beamlet_size. In the keep mode, the particles of the generated bunch. Bounds: from 0."""
     bunch_charge: float = 0.0
     """Total bunch charge. The current is derived from it and never input. [C] Bounds: from 0.0."""
+    current: float = 0.0
+    """A flat current, and with no window the steady state. 0 takes the current from the bunch's charge and z structure. [A] Bounds: from 0.0."""
     sig_z: float = 0.0
-    """Bunch length, read with z_distribution. 0 puts bunch_charge in one slice. A steady state is stated by window.current. [m] Bounds: from 0.0."""
+    """Bunch length, read with z_distribution. 0 puts bunch_charge in one slice. A steady state is stated by current. [m] Bounds: from 0.0."""
     sig_pz: float = 0.0
     """Fractional momentum spread dP/P0. Bounds: from 0.0."""
     a_norm_emit: float = 0.0

@@ -333,10 +333,8 @@ out_root = "harmonics"
 source_filter = false
 ran_seed = 12345
 
-[window]
-current = 3000
-
 [beam]
+current = 3000
 n_particle = 8192
 sig_pz = 8.804506566858e-5
 a_norm_emit = 4e-7
@@ -396,16 +394,16 @@ The printout of `lucifer.toml`, the header with its settings and its derived qua
  ├── lattice ───────────────────────────┬── window ────────────────────────────┤
  │ length       3.96 m                  │ n_wavelength 1                     * │
  │ elements     2                       │ n_slice      1                       │
- │ FEL segments 1                       │ current      3.0 kA                  │
+ │ FEL segments 1                       │                                      │
  │ e_tot        5.804 GeV               │                                      │
  ├── beam ──────────────────────────────┼── field ─────────────────────────────┤
  │ n_particle   8192                    │ lambda0           100.0 pm           │
- │ sig_pz       8.804506566858e-5       │ grid_n_pts        128                │
- │ a_norm_emit  400.0 nm rad            │ grid_half_width   200.0 µm           │
- │ b_norm_emit  400.0 nm rad            │ seed_power        200.0 MW           │
- │ load_mode    sample                  │ seed_waist_size   30.0 µm            │
- │ beamlet_size 8                     * │ harmonics         1, 3               │
- │                                      ├── noise ─────────────────────────────┤
+ │ current      3.0 kA                  │ grid_n_pts        128                │
+ │ sig_pz       8.804506566858e-5       │ grid_half_width   200.0 µm           │
+ │ a_norm_emit  400.0 nm rad            │ seed_power        200.0 MW           │
+ │ b_norm_emit  400.0 nm rad            │ seed_waist_size   30.0 µm            │
+ │ load_mode    sample                  │ harmonics         1, 3               │
+ │ beamlet_size 8                     * ├── noise ─────────────────────────────┤
  │                                      │ quiet_start       true               │
  │                                      │ shot_noise        false              │
  │                                      │ shot_noise_method weight             │

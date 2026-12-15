@@ -482,7 +482,7 @@ def main():
     buncher = buncher.replace("  n_wavelength = 1\n", "")
     buncher = buncher.replace("  shot_noise = T\n", "")
     buncher = buncher.replace("beam.n_particle = 2048", "beam.n_particle = 8192")
-    buncher = buncher.replace("beam.bunch_charge = 8.0e-15", "window.current = 3000")
+    buncher = buncher.replace("beam.bunch_charge = 8.0e-15", "beam.current = 3000")
     buncher = buncher.replace("seed_power = 1e4", "seed_power = 1e9")
     buncher = buncher.replace("grid_n_pts = 64", "grid_n_pts = 128")
     run(exe, wd, "h3bunch", buncher)

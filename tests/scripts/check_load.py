@@ -33,7 +33,7 @@ Five things, each on the check built for it:
                    coordinates. A slice dump given as beam.position_file is refused.
                    A negative window.n_wavelength is refused with the value in the
                    message, where 0 derives the spacing from the gain.
-  steady state     a steady state is stated by window.current. The same steady state
+  steady state     a steady state is stated by beam.current. The same steady state
                    stated by the charge of its one slice, beam.bunch_charge = I * spacing
                    / c with beam.sig_z = 0, must load the same current and the same
                    weights and give the same power at the exit, to the rounding of that
@@ -374,10 +374,10 @@ def refusals(exe, wd):
 
 def steady_state(exe, wd):
     """A steady state stated by its current against the one stated by the charge of its
-    slice, and the refusals of window.current."""
+    slice, and the refusals of beam.current."""
     ok = True
     charge = STEADY_CURRENT * LAMBDA0 / bunchfile.C_LIGHT
-    by_current = f"  window.current = {STEADY_CURRENT:.1f}\n"
+    by_current = f"  beam.current = {STEADY_CURRENT:.1f}\n"
     by_charge = f"  beam.bunch_charge = {charge:.17e}\n  beam.sig_z = 0\n"
     for mode, lat in (("averaged", "aramis_1seg.bmad"), ("unaveraged", "aramis_1seg_unavg.bmad")):
         for load in ("sample", "keep"):
@@ -415,17 +415,17 @@ def steady_state(exe, wd):
     # The current and a charge both state the charge of the slice.
     rc, out = run(exe, wd, "ldss_both", STEADY_BEAM + by_current + "  beam.bunch_charge = 1e-15\n",
                   pextra="  run.load_only = T\n", sample=1, template=STEADY)
-    good = rc != 0 and "WINDOW.CURRENT AND BEAM.BUNCH_CHARGE BOTH SET THE CHARGE" in out
-    print(f"  refused, window.current with beam.bunch_charge: {'ok' if good else 'MISSED'}")
-    record("refused, window.current with beam.bunch_charge", None, None, "bool", good)
+    good = rc != 0 and "BEAM.CURRENT AND BEAM.BUNCH_CHARGE BOTH SET THE CHARGE" in out
+    print(f"  refused, beam.current with beam.bunch_charge: {'ok' if good else 'MISSED'}")
+    record("refused, beam.current with beam.bunch_charge", None, None, "bool", good)
     ok = ok and good
 
     # A kept bunch with a length has the current of its particles.
     rc, out = run(exe, wd, "ldss_keeplen", STEADY_BEAM + by_current + '  load_mode = "keep"\n  beam.sig_z = 3e-10\n',
                   pextra="  run.load_only = T\n", sample=1, template=STEADY)
-    good = rc != 0 and 'WINDOW.CURRENT IS SET WITH beam.load_mode = "keep"' in out
-    print(f"  refused, window.current for a kept bunch with a length: {'ok' if good else 'MISSED'}")
-    record("refused, window.current for a kept bunch with a length", None, None, "bool", good)
+    good = rc != 0 and 'BEAM.CURRENT IS SET WITH beam.load_mode = "keep"' in out
+    print(f"  refused, beam.current for a kept bunch with a length: {'ok' if good else 'MISSED'}")
+    record("refused, beam.current for a kept bunch with a length", None, None, "bool", good)
     ok = ok and good
 
     # One periodic slice of electrons is a bunch train, so the electrons load has no steady state.

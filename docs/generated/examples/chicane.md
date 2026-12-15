@@ -417,10 +417,8 @@ lattice = "chicane.bmad"
 out_root = "chicane"
 ran_seed = 12345
 
-[window]
-current = 3000
-
 [beam]
+current = 3000
 n_particle = 8192
 sig_pz = 8.804506566858e-5
 a_norm_emit = 4e-7
@@ -445,10 +443,8 @@ lattice = "detuned.bmad"
 out_root = "detuned"
 ran_seed = 12345
 
-[window]
-current = 3000
-
 [beam]
+current = 3000
 n_particle = 8192
 sig_pz = 8.804506566858e-5
 a_norm_emit = 4e-7
@@ -540,16 +536,16 @@ The printout of each input file, the header with its settings and its derived qu
  ├── lattice ───────────────────────────┬── window ────────────────────────────┤
  │ length       2.305 m                 │ n_wavelength 1                     * │
  │ elements     12                      │ n_slice      1                       │
- │ FEL segments 2                       │ current      3.0 kA                  │
+ │ FEL segments 2                       │                                      │
  │ e_tot        5.804 GeV               │                                      │
  ├── beam ──────────────────────────────┼── field ─────────────────────────────┤
  │ n_particle   8192                    │ lambda0           100.0 pm           │
- │ sig_pz       8.804506566858e-5       │ grid_n_pts        128                │
- │ a_norm_emit  400.0 nm rad            │ grid_half_width   200.0 µm           │
- │ b_norm_emit  400.0 nm rad            │ seed_power        200.0 MW           │
- │ load_mode    sample                  │ seed_waist_size   30.0 µm            │
- │ beamlet_size 4                     * │ harmonics         1                  │
- │                                      ├── noise ─────────────────────────────┤
+ │ current      3.0 kA                  │ grid_n_pts        128                │
+ │ sig_pz       8.804506566858e-5       │ grid_half_width   200.0 µm           │
+ │ a_norm_emit  400.0 nm rad            │ seed_power        200.0 MW           │
+ │ b_norm_emit  400.0 nm rad            │ seed_waist_size   30.0 µm            │
+ │ load_mode    sample                  │ harmonics         1                  │
+ │ beamlet_size 4                     * ├── noise ─────────────────────────────┤
  │                                      │ quiet_start       true               │
  │                                      │ shot_noise        false              │
  │                                      │ shot_noise_method weight             │
@@ -596,16 +592,16 @@ The printout of each input file, the header with its settings and its derived qu
  ├── lattice ───────────────────────────┬── window ────────────────────────────┤
  │ length       2.305 m                 │ n_wavelength 1                     * │
  │ elements     12                      │ n_slice      1                       │
- │ FEL segments 2                       │ current      3.0 kA                  │
+ │ FEL segments 2                       │                                      │
  │ e_tot        5.804 GeV               │                                      │
  ├── beam ──────────────────────────────┼── field ─────────────────────────────┤
  │ n_particle   8192                    │ lambda0           100.0 pm           │
- │ sig_pz       8.804506566858e-5       │ grid_n_pts        128                │
- │ a_norm_emit  400.0 nm rad            │ grid_half_width   200.0 µm           │
- │ b_norm_emit  400.0 nm rad            │ seed_power        200.0 MW           │
- │ load_mode    sample                  │ seed_waist_size   30.0 µm            │
- │ beamlet_size 4                     * │ harmonics         1                  │
- │                                      ├── noise ─────────────────────────────┤
+ │ current      3.0 kA                  │ grid_n_pts        128                │
+ │ sig_pz       8.804506566858e-5       │ grid_half_width   200.0 µm           │
+ │ a_norm_emit  400.0 nm rad            │ seed_power        200.0 MW           │
+ │ b_norm_emit  400.0 nm rad            │ seed_waist_size   30.0 µm            │
+ │ load_mode    sample                  │ harmonics         1                  │
+ │ beamlet_size 4                     * ├── noise ─────────────────────────────┤
  │                                      │ quiet_start       true               │
  │                                      │ shot_noise        false              │
  │                                      │ shot_noise_method weight             │

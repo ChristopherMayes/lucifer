@@ -388,7 +388,7 @@ lucifer.plot.summary of the output's stats file.
 ```
 The input file as typed models, generated from the schema. Do not edit.
 
-Written by python -m lucifer.generate from schema.json, schema version 2. A dataclass per table of the input file, and Input with
+Written by python -m lucifer.generate from schema.json, schema version 3. A dataclass per table of the input file, and Input with
 the lattice and one of each. The defaults are the program's, read from the schema,
 and nothing here checks a bound or a set of names: the program refuses a value outside
 one. The field named field is the [field] table, so dataclasses.field is imported as

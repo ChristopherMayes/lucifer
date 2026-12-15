@@ -3,10 +3,8 @@ lattice = "../aramis.bmad"
 [run]
 out_root = "reference"
 
-[window]
-current = 3000
-
 [beam]
+current = 3000
 n_particle = 8192
 # The three runs of this comparison count their particles in beamlets of 8.
 beamlet_size = 8

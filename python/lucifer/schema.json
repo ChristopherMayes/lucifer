@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Lucifer input",
   "description": "One TOML file: the lattice and the tables run, window, beam, field, wake, space_charge and bmad.",
-  "x-schema-version": "2",
+  "x-schema-version": "3",
   "type": "object",
   "additionalProperties": false,
   "required": ["lattice"],
@@ -66,8 +66,7 @@
       "properties": {
         "window_length": {"type": "number", "default": 0.0, "minimum": 0.0, "description": "The time window. 0 derives it from the bunch and the slippage the line applies, or is one slice. [m]"},
         "n_wavelength": {"type": "integer", "default": 0, "minimum": 0, "description": "Wavelengths per slice, Genesis4's sample. 0 derives it from the gain."},
-        "n_slice": {"type": "integer", "default": 0, "minimum": 0, "description": "The window as a slice count. 0 takes it from window_length. Both set is refused."},
-        "current": {"type": "number", "default": 0.0, "minimum": 0.0, "description": "A flat current, and with no window the steady state. 0 takes the current from the bunch's charge and z structure. [A]"}
+        "n_slice": {"type": "integer", "default": 0, "minimum": 0, "description": "The window as a slice count. 0 takes it from window_length. Both set is refused."}
       }
     },
     "beam": {
@@ -78,7 +77,8 @@
         "position_file": {"type": "string", "default": "", "description": "An openPMD-beamphysics bunch to load, read whole and then sliced by load_mode."},
         "n_particle": {"type": "integer", "default": 0, "minimum": 0, "description": "Macroparticles per slice after the phase copies, a multiple of beamlet_size. 0 in the sample mode derives it, 512 beamlets of beamlet_size. In the keep mode, the particles of the generated bunch."},
         "bunch_charge": {"type": "number", "default": 0.0, "minimum": 0.0, "description": "Total bunch charge. The current is derived from it and never input. [C]"},
-        "sig_z": {"type": "number", "default": 0.0, "minimum": 0.0, "description": "Bunch length, read with z_distribution. 0 puts bunch_charge in one slice. A steady state is stated by window.current. [m]"},
+        "current": {"type": "number", "default": 0.0, "minimum": 0.0, "description": "A flat current, and with no window the steady state. 0 takes the current from the bunch's charge and z structure. [A]"},
+        "sig_z": {"type": "number", "default": 0.0, "minimum": 0.0, "description": "Bunch length, read with z_distribution. 0 puts bunch_charge in one slice. A steady state is stated by current. [m]"},
         "sig_pz": {"type": "number", "default": 0.0, "minimum": 0.0, "description": "Fractional momentum spread dP/P0."},
         "a_norm_emit": {"type": "number", "default": 0.0, "minimum": 0.0, "description": "Normalized a-mode emittance. [m rad]"},
         "b_norm_emit": {"type": "number", "default": 0.0, "minimum": 0.0, "description": "Normalized b-mode emittance. [m rad]"},

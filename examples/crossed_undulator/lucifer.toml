@@ -4,10 +4,8 @@ lattice = "run_lattice.bmad"
 out_root = "crossed"
 ran_seed = 4242
 
-[window]
-current = 3000
-
 [beam]
+current = 3000
 n_particle = 2048
 sig_pz = 8.804506566858e-05
 a_norm_emit = 4e-7

@@ -52,6 +52,7 @@ Genesis4 is driven by namelists over its own lattice format. Lucifer is driven b
 | `&setup rootname` | `run.out_root` | |
 | `&time sample` | `window.n_wavelength` | [Slice spacing](glossary.md#gl-slice-spacing) in wavelengths, an integer in both |
 | `&time slen` | the number of slices in the starting state | Lucifer takes the window from the beam it is given rather than a length |
+| `&beam current` | `beam.current` | A flat current in amperes in both, and with no window the steady state. A current profile is the z distribution of the bunch or a bunch file, where Genesis4 names a `&profile` |
 | `&beam npart` | `beam.n_particle` | Per slice in both. Lucifer requires a positive multiple of `beamlet_size` |
 | `&beam nbins` | `beamlet_size` | [Beamlet](glossary.md#gl-beamlet) size of the [quiet start](glossary.md#gl-quiet-start). No dump format carries it, so it is named on both sides |
 | `&importdistribution npart` | `beam.resample.n_particle_per_slice` | Per slice in both, and Lucifer's name says so |

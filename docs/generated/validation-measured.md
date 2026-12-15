@@ -269,8 +269,8 @@ where the two builds agree to every printed digit.
 | steady state by current against by charge, unaveraged, keep load: the current of the slice, rel | 0.0000e+00 | same | <= 1.0000e-13 |
 | steady state by current against by charge, unaveraged, keep load: the weights of the particles, rel | 0.0000e+00 | same | <= 1.0000e-13 |
 | steady state by current against by charge, unaveraged, keep load: the power at the exit, rel | 0.0000e+00 | same | <= 1.0000e-09 |
-| refused, window.current with beam.bunch_charge |  | same | holds |
-| refused, window.current for a kept bunch with a length |  | same | holds |
+| refused, beam.current with beam.bunch_charge |  | same | holds |
+| refused, beam.current for a kept bunch with a length |  | same | holds |
 | refused, a steady state under the electrons load |  | same | holds |
 
 (val-levels-electron-load)=
@@ -1333,6 +1333,7 @@ where the two builds agree to every printed digit.
 | run.out_root, run.ran_seed and beam.n_particle overridden: root, echo and params/ follow |  | same | holds |
 | a key no table has on the command line is refused (run.wake_on=true) |  | same | holds |
 | a key in the wrong table on the command line is refused (beam.lambda0=1e-10) |  | same | holds |
+| the current stated in the window table on the command line is refused (window.current=3000) |  | same | holds |
 | a value outside its bounds on the command line is refused (beam.n_particle=-5) |  | same | holds |
 | an argument without = on the command line is refused (beam.n_particle) |  | same | holds |
 | a key without its table on the command line is refused (n_particle=512) |  | same | holds |

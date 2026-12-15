@@ -61,10 +61,8 @@ integer, parameter :: fel_ramp_periods_default$ = 2
 ! spacing in metres by a wavelength gives 12 to within the last bit, and not 12. The
 ! device's exact bucket arithmetic refuses that.
 !
-! The window is set as a length or as a slice count, never both. current sets a flat
-! current directly, as Genesis's &beam current does. With a window this is a flat
-! time-dependent run. With no window it is the steady state of one slice, so there is no
-! separate steady-state switch. Unset, the current comes from the bunch's z structure.
+! The window is set as a length or as a slice count, never both. With no window the run
+! is the steady state of one slice, so there is no separate steady-state switch.
 !-
 
 type fel_slicing_struct
@@ -74,7 +72,6 @@ type fel_slicing_struct
                                      !   the gain. It is 1 in the steady state, where the
                                      !   spacing sets the current.
   integer :: n_slice = 0             ! 0 = from window_length. Both set is refused.
-  real(rp) :: current = 0            ! Flat current [A]. 0 = from the bunch's z structure.
 end type
 
 !+
@@ -364,6 +361,10 @@ type fel_beam_init_param_struct
   ! coordinates, drawn from the description or from the particles of a bunch file. The
   ! noise is the load's own, and the two switches below are not read.
   character(16) :: load_mode = 'sample'
+  ! A flat current [A], set directly as Genesis's &beam current is. With a window this is
+  ! a flat time-dependent run, and with no window the steady state of one slice. 0 takes
+  ! the current from the charge and the z structure of the bunch.
+  real(rp) :: current = 0
   ! The two switches of the load. quiet_start makes beamlets of copies with phases spread
   ! over 2 pi about each particle's own. The load then has no bunching at any harmonic
   ! below beamlet_size. shot_noise imposes the physical level on whatever load there is,

@@ -4,10 +4,8 @@ lattice = "chicane.bmad"
 out_root = "chicane"
 ran_seed = 12345
 
-[window]
-current = 3000
-
 [beam]
+current = 3000
 n_particle = 8192
 sig_pz = 8.804506566858e-5
 a_norm_emit = 4e-7

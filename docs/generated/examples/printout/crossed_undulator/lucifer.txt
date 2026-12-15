@@ -9,16 +9,16 @@
  ├── lattice ───────────────────────────┬── window ────────────────────────────┤
  │ length       1.4 m                   │ n_wavelength 1                     * │
  │ elements     4                       │ n_slice      1                       │
- │ FEL segments 2                       │ current      3.0 kA                  │
+ │ FEL segments 2                       │                                      │
  │ e_tot        5.804 GeV               │                                      │
  ├── beam ──────────────────────────────┼── field ─────────────────────────────┤
  │ n_particle   2048                    │ lambda0           100.0 pm           │
- │ sig_pz       8.804506566858e-5       │ grid_n_pts        128                │
- │ a_norm_emit  400.0 nm rad            │ grid_half_width   200.0 µm           │
- │ b_norm_emit  400.0 nm rad            │ seed_power        1.0 MW             │
- │ load_mode    sample                  │ seed_waist_size   30.0 µm            │
- │ beamlet_size 8                       │ harmonics         1                  │
- │                                      ├── noise ─────────────────────────────┤
+ │ current      3.0 kA                  │ grid_n_pts        128                │
+ │ sig_pz       8.804506566858e-5       │ grid_half_width   200.0 µm           │
+ │ a_norm_emit  400.0 nm rad            │ seed_power        1.0 MW             │
+ │ b_norm_emit  400.0 nm rad            │ seed_waist_size   30.0 µm            │
+ │ load_mode    sample                  │ harmonics         1                  │
+ │ beamlet_size 8                       ├── noise ─────────────────────────────┤
  │                                      │ quiet_start       true               │
  │                                      │ shot_noise        false              │
  │                                      │ shot_noise_method weight             │
