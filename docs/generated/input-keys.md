@@ -73,7 +73,6 @@
 | `window_length` | real | `0` | m | from 0 | The time window. 0 derives it from the bunch and the slippage the line applies, or is one slice. |
 | `n_wavelength` | integer | `0` |  | from 0 | Wavelengths per slice, Genesis4's sample. 0 derives it from the gain. |
 | `n_slice` | integer | `0` |  | from 0 | The window as a slice count. 0 takes it from window_length. Both set is refused. |
-| `current` | real | `0` | A | from 0 | A flat current, and with no window the steady state. 0 takes the current from the bunch's charge and z structure. |
 <!-- end keys-window -->
 
 (keys-beam)=
@@ -86,7 +85,8 @@
 | `position_file` | string | `""` |  |  | An openPMD-beamphysics bunch to load, read whole and then sliced by load_mode. |
 | `n_particle` | integer | `0` |  | from 0 | Macroparticles per slice after the phase copies, a multiple of beamlet_size. 0 in the sample mode derives it, 512 beamlets of beamlet_size. In the keep mode, the particles of the generated bunch. |
 | `bunch_charge` | real | `0` | C | from 0 | Total bunch charge. The current is derived from it and never input. |
-| `sig_z` | real | `0` | m | from 0 | Bunch length, read with z_distribution. 0 puts bunch_charge in one slice. A steady state is stated by window.current. |
+| `current` | real | `0` | A | from 0 | A flat current, and with no window the steady state. 0 takes the current from the bunch's charge and z structure. |
+| `sig_z` | real | `0` | m | from 0 | Bunch length, read with z_distribution. 0 puts bunch_charge in one slice. A steady state is stated by current. |
 | `sig_pz` | real | `0` |  | from 0 | Fractional momentum spread dP/P0. |
 | `a_norm_emit` | real | `0` | m rad | from 0 | Normalized a-mode emittance. |
 | `b_norm_emit` | real | `0` | m rad | from 0 | Normalized b-mode emittance. |
@@ -193,4 +193,4 @@
 | `particle_sigma_cutoff` | real | `-1` |  |  | Bmad's particle sigma cutoff for the space-charge mesh. |
 <!-- end keys-bmad -->
 
-Schema version 2.
+Schema version 3.

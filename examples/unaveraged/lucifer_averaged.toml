@@ -5,10 +5,8 @@ out_root = "averaged"
 source_filter = false
 write_diag = true
 
-[window]
-current = 3000
-
 [beam]
+current = 3000
 n_particle = 2048
 sig_pz = 8.804506566858e-5
 a_norm_emit = 4e-7

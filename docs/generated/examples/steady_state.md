@@ -17,7 +17,7 @@ The example runs in one command, with Bmad only:
 
 This is a seeded, single-slice FEL on the Aramis line of [`../aramis.bmad`](examples.md#ex-the-aramis-line), the lattice of the Benchmark1-SASE case of Genesis4: twelve helical undulator segments of 3.99 m with a period of 15 mm in 6 FODO cells, 57 m in all, resonant at 0.1 nm. A slice of a 5.80 GeV beam with a current of 3.0 kA, normalized emittances of 0.4 µm and an rms relative energy spread of 8.8e-5 is tracked through it with a 5 kW Gaussian seed at its waist. Nothing external is read. The program generates the quiet-start beam and the seed field from the namelist, and the lattice supplies everything else.
 
-`current = 3000` in the `[window]` table states the current in amperes. With no window stated, the run is the steady state: one slice, periodic in time, at that current. The input file gives no bunch charge and no bunch length ([the input reference](../../input-reference.md)).
+`current = 3000` in the `[beam]` table states the current in amperes. With no window stated, the run is the steady state: one slice, periodic in time, at that current. The input file gives no bunch charge and no bunch length ([the input reference](../../input-reference.md)).
 
 On this input the quiet start is exact to the initial bunching in the table, so the FEL grows from the seed and not from sampling noise. The power grows exponentially from the seed, saturates past the middle of the line, and falls back at the exit as particles rotate in the bucket. The gain length, the peak power with its position, and the exit power are in the table below on the example's page. The beam sizes start on the lattice's matched values, since `init_beam_distribution` generates the bunch from the Twiss in the lattice's `beginning` statement.
 
@@ -354,10 +354,8 @@ out_root = "steady_state"
 dump_beam_at = "UND##3"
 dump_field_at = "UND##3"
 
-[window]
-current = 3000
-
 [beam]
+current = 3000
 n_particle = 8192
 sig_pz = 8.804506566858e-5
 a_norm_emit = 4e-7
@@ -437,16 +435,16 @@ The printout of `lucifer.toml`, the header with its settings and its derived qua
  ├── lattice ───────────────────────────┬── window ────────────────────────────┤
  │ length       57.0 m                  │ n_wavelength 1                     * │
  │ elements     49                      │ n_slice      1                       │
- │ FEL segments 12                      │ current      3.0 kA                  │
+ │ FEL segments 12                      │                                      │
  │ e_tot        5.804 GeV               │                                      │
  ├── beam ──────────────────────────────┼── field ─────────────────────────────┤
  │ n_particle   8192                    │ lambda0           100.0 pm           │
- │ sig_pz       8.804506566858e-5       │ grid_n_pts        256                │
- │ a_norm_emit  400.0 nm rad            │ grid_half_width   200.0 µm           │
- │ b_norm_emit  400.0 nm rad            │ seed_power        5.0 kW             │
- │ load_mode    sample                  │ seed_waist_size   30.0 µm            │
- │ beamlet_size 4                     * │ harmonics         1                  │
- │                                      ├── noise ─────────────────────────────┤
+ │ current      3.0 kA                  │ grid_n_pts        256                │
+ │ sig_pz       8.804506566858e-5       │ grid_half_width   200.0 µm           │
+ │ a_norm_emit  400.0 nm rad            │ seed_power        5.0 kW             │
+ │ b_norm_emit  400.0 nm rad            │ seed_waist_size   30.0 µm            │
+ │ load_mode    sample                  │ harmonics         1                  │
+ │ beamlet_size 4                     * ├── noise ─────────────────────────────┤
  │                                      │ quiet_start       true               │
  │                                      │ shot_noise        false              │
  │                                      │ shot_noise_method weight             │

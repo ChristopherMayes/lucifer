@@ -804,8 +804,8 @@ if (fc == 0) return
 
 ! The peak current of the description.
 
-if (run%slicing%current > 0) then
-  cur = run%slicing%current
+if (run%bparam%current > 0) then
+  cur = run%bparam%current
 else if (run%beam_init%bunch_charge <= 0) then
   return
 else if (run%beam_init%sig_z > 0) then

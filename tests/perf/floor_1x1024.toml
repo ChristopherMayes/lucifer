@@ -4,10 +4,8 @@ lattice = "aramis_1seg.bmad"
 out_root = "floor_1x1024"
 comb_ds_save = -1
 
-[window]
-current = 3000
-
 [beam]
+current = 3000
 n_particle = 1024
 sig_pz = 8.804506566858e-5
 a_norm_emit = 4e-7

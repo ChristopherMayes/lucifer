@@ -43,9 +43,9 @@ KEYS = {
         "fp32_mutate", "device", "device_timing", "device_dep_mutate", "device_wake_mutate",
         "fft_plan", "fft_wisdom_file", "field_solve_loop_threads", "stats_loop_threads",
     ],
-    "window": ["window_length", "n_wavelength", "n_slice", "current"],
+    "window": ["window_length", "n_wavelength", "n_slice"],
     "beam": [
-        "file", "position_file", "n_particle", "bunch_charge", "sig_z", "sig_pz", "a_norm_emit",
+        "file", "position_file", "n_particle", "bunch_charge", "current", "sig_z", "sig_pz", "a_norm_emit",
         "b_norm_emit", "z_distribution", "z_min", "z_max", "load_mode", "quiet_start",
         "beamlet_size", "shot_noise", "beamlet_min_electrons", "shot_noise_method", "electrons_window",
         "electrons_smoothing", "write_genesis_dist",

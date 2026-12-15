@@ -30,7 +30,7 @@ implicit none
 ! The schema version, written into every stats file and the JSON Schema. It moves when a
 ! key is added, renamed, retyped or rebounded, so a reader can tell which input file a run read.
 
-character(*), parameter :: fel_schema_version$ = '2'
+character(*), parameter :: fel_schema_version$ = '3'
 
 ! The kinds a key can have. A path is a string that names a file, written into params/
 ! only when set. A string is a short word, a mode or a name.
@@ -224,9 +224,6 @@ call add ('window', 'n_wavelength', key_int$, '', 'wavelengths per slice', &
       'Wavelengths per slice, Genesis4''s sample. 0 derives it from the gain.', lo = 0.0_rp)
 call add ('window', 'n_slice', key_int$, '', 'slice count', &
       'The window as a slice count. 0 takes it from window_length. Both set is refused.', lo = 0.0_rp)
-call add ('window', 'current', key_real$, 'A', 'flat current', &
-      'A flat current, and with no window the steady state. 0 takes the current from the bunch''s charge and z structure.', &
-      lo = 0.0_rp)
 
 ! [beam]: beam_init_struct's honored components and the beam-side scalars.
 
@@ -240,8 +237,11 @@ call add ('beam', 'n_particle', key_int$, '', 'particles per slice', &
       'particles of the generated bunch.', lo = 0.0_rp)
 call add ('beam', 'bunch_charge', key_real$, 'C', 'charge', &
       'Total bunch charge. The current is derived from it and never input.', lo = 0.0_rp)
+call add ('beam', 'current', key_real$, 'A', 'flat current', &
+      'A flat current, and with no window the steady state. 0 takes the current from the bunch''s charge and z structure.', &
+      lo = 0.0_rp)
 call add ('beam', 'sig_z', key_real$, 'm', 'bunch length', &
-      'Bunch length, read with z_distribution. 0 puts bunch_charge in one slice. A steady state is stated by window.current.', &
+      'Bunch length, read with z_distribution. 0 puts bunch_charge in one slice. A steady state is stated by current.', &
       lo = 0.0_rp)
 call add ('beam', 'sig_pz', key_real$, '', 'momentum spread', &
       'Fractional momentum spread dP/P0.', lo = 0.0_rp)
@@ -618,11 +618,11 @@ case ('run.stats_loop_threads');           run%global%stats_loop_threads = iv
 case ('window.window_length');             run%slicing%window_length = rv
 case ('window.n_wavelength');              run%slicing%n_wavelength = iv
 case ('window.n_slice');                   run%slicing%n_slice = iv
-case ('window.current');                   run%slicing%current = rv
 case ('beam.file');                        call put (run%bparam%beam_file)
 case ('beam.position_file');               call put (run%beam_init%position_file)
 case ('beam.n_particle');                  run%beam_init%n_particle = iv
 case ('beam.bunch_charge');                run%beam_init%bunch_charge = rv
+case ('beam.current');                     run%bparam%current = rv
 case ('beam.sig_z');                       run%beam_init%sig_z = rv
 case ('beam.sig_pz');                      run%beam_init%sig_pz = rv
 case ('beam.a_norm_emit');                 run%beam_init%a_norm_emit = rv
@@ -1070,11 +1070,11 @@ case ('run.stats_loop_threads');           iv = run%global%stats_loop_threads
 case ('window.window_length');             rv = run%slicing%window_length
 case ('window.n_wavelength');              iv = run%slicing%n_wavelength
 case ('window.n_slice');                   iv = run%slicing%n_slice
-case ('window.current');                   rv = run%slicing%current
 case ('beam.file');                        sv = run%bparam%beam_file
 case ('beam.position_file');               sv = run%beam_init%position_file
 case ('beam.n_particle');                  iv = run%beam_init%n_particle
 case ('beam.bunch_charge');                rv = run%beam_init%bunch_charge
+case ('beam.current');                     rv = run%bparam%current
 case ('beam.sig_z');                       rv = run%beam_init%sig_z
 case ('beam.sig_pz');                      rv = run%beam_init%sig_pz
 case ('beam.a_norm_emit');                 rv = run%beam_init%a_norm_emit

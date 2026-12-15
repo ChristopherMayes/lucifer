@@ -68,7 +68,7 @@ do ipass = 1, 2
 
   run%beam_init%n_particle = 2048
   run%bparam%beamlet_size = 8
-  run%slicing%current = 3000
+  run%bparam%current = 3000
   run%beam_init%sig_pz = 8.804506566858e-5_rp
   run%beam_init%a_norm_emit = 4e-7_rp
   run%beam_init%b_norm_emit = 4e-7_rp

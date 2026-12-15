@@ -101,7 +101,7 @@ def ss(nml):
     out = nml.replace('  beam.z_distribution = "GRID"\n', "")
     out = out.replace("  beam.z_min = -4e-10\n", "")
     out = out.replace("  beam.z_max = 4e-10\n", "")
-    out = out.replace("  beam.bunch_charge = 8.0e-15\n", "  window.current = 3000\n")
+    out = out.replace("  beam.bunch_charge = 8.0e-15\n", "  beam.current = 3000\n")
     out = out.replace("  window_length = 8e-10\n", "")
     out = out.replace("  n_wavelength = 1\n", "")
     out = out.replace("  shot_noise = T\n", "")
@@ -327,7 +327,7 @@ def main():
     cold = ss(NML).replace("seed_waist_size = 30e-6", "seed_waist_size = 1e-2").replace(
         "seed_power = 1e4", "seed_power = 1e9").replace(
         "beam.sig_pz = 8.804506566858e-05", "beam.sig_pz = 1e-12").replace(
-        "window.current = 3000", "window.current = 3")
+        "beam.current = 3000", "beam.current = 3")
     run(exe, wd, "p2s_src", cold.format(lat="p2_hel.bmad", root="p2s_src",
                                         extra="  write_initial = T\n  load_only = T\n"))
 

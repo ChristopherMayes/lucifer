@@ -431,10 +431,8 @@ lattice = "mixed.bmad"
 out_root = "mixed_line"
 source_filter = false
 
-[window]
-current = 3000
-
 [beam]
+current = 3000
 n_particle = 2048
 sig_pz = 8.804506566858e-5
 a_norm_emit = 4e-7
@@ -459,10 +457,8 @@ lattice = "mixed_averaged.bmad"
 out_root = "mixed_averaged"
 source_filter = false
 
-[window]
-current = 3000
-
 [beam]
+current = 3000
 n_particle = 2048
 sig_pz = 8.804506566858e-5
 a_norm_emit = 4e-7
@@ -579,16 +575,16 @@ The printout of each input file, the header with its settings and its derived qu
  ├── lattice ───────────────────────────┬── window ────────────────────────────┤
  │ length       57.0 m                  │ n_wavelength 1                     * │
  │ elements     49                      │ n_slice      1                       │
- │ FEL segments 12                      │ current      3.0 kA                  │
+ │ FEL segments 12                      │                                      │
  │ e_tot        5.804 GeV               │                                      │
  ├── beam ──────────────────────────────┼── field ─────────────────────────────┤
  │ n_particle   2048                    │ lambda0           100.0 pm           │
- │ sig_pz       8.804506566858e-5       │ grid_n_pts        128                │
- │ a_norm_emit  400.0 nm rad            │ grid_half_width   200.0 µm           │
- │ b_norm_emit  400.0 nm rad            │ seed_power        5.0 kW             │
- │ load_mode    sample                  │ seed_waist_size   30.0 µm            │
- │ beamlet_size 4                     * │ harmonics         1                  │
- │                                      ├── noise ─────────────────────────────┤
+ │ current      3.0 kA                  │ grid_n_pts        128                │
+ │ sig_pz       8.804506566858e-5       │ grid_half_width   200.0 µm           │
+ │ a_norm_emit  400.0 nm rad            │ seed_power        5.0 kW             │
+ │ b_norm_emit  400.0 nm rad            │ seed_waist_size   30.0 µm            │
+ │ load_mode    sample                  │ harmonics         1                  │
+ │ beamlet_size 4                     * ├── noise ─────────────────────────────┤
  │                                      │ quiet_start       true               │
  │                                      │ shot_noise        false              │
  │                                      │ shot_noise_method weight             │
@@ -634,16 +630,16 @@ The printout of each input file, the header with its settings and its derived qu
  ├── lattice ───────────────────────────┬── window ────────────────────────────┤
  │ length       57.0 m                  │ n_wavelength 1                     * │
  │ elements     49                      │ n_slice      1                       │
- │ FEL segments 12                      │ current      3.0 kA                  │
+ │ FEL segments 12                      │                                      │
  │ e_tot        5.804 GeV               │                                      │
  ├── beam ──────────────────────────────┼── field ─────────────────────────────┤
  │ n_particle   2048                    │ lambda0           100.0 pm           │
- │ sig_pz       8.804506566858e-5       │ grid_n_pts        128                │
- │ a_norm_emit  400.0 nm rad            │ grid_half_width   200.0 µm           │
- │ b_norm_emit  400.0 nm rad            │ seed_power        5.0 kW             │
- │ load_mode    sample                  │ seed_waist_size   30.0 µm            │
- │ beamlet_size 4                     * │ harmonics         1                  │
- │                                      ├── noise ─────────────────────────────┤
+ │ current      3.0 kA                  │ grid_n_pts        128                │
+ │ sig_pz       8.804506566858e-5       │ grid_half_width   200.0 µm           │
+ │ a_norm_emit  400.0 nm rad            │ seed_power        5.0 kW             │
+ │ b_norm_emit  400.0 nm rad            │ seed_waist_size   30.0 µm            │
+ │ load_mode    sample                  │ harmonics         1                  │
+ │ beamlet_size 4                     * ├── noise ─────────────────────────────┤
  │                                      │ quiet_start       true               │
  │                                      │ shot_noise        false              │
  │                                      │ shot_noise_method weight             │

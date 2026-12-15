@@ -152,7 +152,7 @@ NML_TWIN = """[run]
 [beam]
   beam.n_particle = 2048
   beam.beamlet_size = 8
-  window.current = 3000
+  beam.current = 3000
   beam.sig_pz = 8.804506566858e-5
   beam.a_norm_emit = 4e-7
   beam.b_norm_emit = 4e-7
@@ -639,7 +639,7 @@ def main():
             ok = (int(h5["params/beam/n_particle"][()]) == 512
                   and h5["params/beam/n_particle"].attrs["origin"].decode() == "command line"
                   and h5["params/run/ran_seed"].attrs["origin"].decode() == "command line"
-                  and h5["params/window/current"].attrs["origin"].decode() == "input file"
+                  and h5["params/beam/current"].attrs["origin"].decode() == "input file"
                   and int(h5["params/run/ran_seed"][()]) == 778
                   and 'out_root = "ovr2"' in echo and "n_particle = 512" in echo
                   and "ran_seed = 778" in echo)
@@ -651,6 +651,8 @@ def main():
     # key=value.
     cases = [("run.wake_on=true", "wake_on IS NOT A KEY OF [run]", "a key no table has"),
              ("beam.lambda0=1e-10", "belongs in [field]", "a key in the wrong table"),
+             ("window.current=3000", "current IS NOT A KEY OF [window]. It belongs in [beam].",
+              "the current stated in the window table"),
              ("beam.n_particle=-5", "OUTSIDE ITS RANGE", "a value outside its bounds"),
              ("beam.n_particle", "IS NOT key=value", "an argument without ="),
              ("n_particle=512", "NAMES NO TABLE", "a key without its table")]

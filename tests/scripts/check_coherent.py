@@ -121,7 +121,7 @@ def run(exe, wd, root, m, coherent, seed=777, bextra="", wextra="", pextra="", t
     elif sig_z is not None:
         zlines = f"  beam.bunch_charge = 1.000692285594e-15\n  beam.sig_z = {sig_z}\n"
     else:
-        zlines = "  window.current = 3000\n"
+        zlines = "  beam.current = 3000\n"
     text = NML.format(root=root, m=m, seed=seed, extra=extra, lat=lat, zlines=zlines,
                       bextra=(SASE_B if sase or "  beamlet_size" in bextra else "  beamlet_size = 8\n") + bextra,
                       wextra=wextra)

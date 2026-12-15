@@ -4298,7 +4298,7 @@ sources meet here, so the loaders never ask which one they have.
 ```
 Routine for load_mode = "keep". Every live particle of the bunch stays, binned by its
 arrival time into the slices. A slice's charge is what fell into it. For a generated
-bunch with no length, window.current states the charge of its one slice, the current
+bunch with no length, beam.current states the charge of its one slice, the current
 times the slice spacing over c_light.
 
 With the quiet start each particle becomes a beamlet of beamlet_size copies at
@@ -8035,10 +8035,8 @@ that whole number, and it is carried as an integer to every consumer. Dividing a
 spacing in metres by a wavelength gives 12 to within the last bit, and not 12. The
 device's exact bucket arithmetic refuses that.
 
-The window is set as a length or as a slice count, never both. current sets a flat
-current directly, as Genesis's &beam current does. With a window this is a flat
-time-dependent run. With no window it is the steady state of one slice, so there is no
-separate steady-state switch. Unset, the current comes from the bunch's z structure.
+The window is set as a length or as a slice count, never both. With no window the run
+is the steady state of one slice, so there is no separate steady-state switch.
 ```
 
 (api-fel-global-struct)=

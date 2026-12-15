@@ -982,7 +982,7 @@ SPLIT_NML = """  lattice = "{lat}"
   lambda0 = 1e-10
   beam.n_particle = 1024
   beamlet_size = 8
-  window.current = 3000
+  beam.current = 3000
   beam.sig_pz = 8.804506566858e-5
   beam.a_norm_emit = 4e-7
   beam.b_norm_emit = 4e-7

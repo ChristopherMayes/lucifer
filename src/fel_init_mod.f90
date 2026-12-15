@@ -146,11 +146,11 @@ if (run%slicing%n_slice > 0) then
 endif
 
 ! A flat current is Genesis's &beam current. The bunch's z structure is then not used.
-! With no window it is the steady state of one slice. window.current and
+! With no window it is the steady state of one slice. beam.current and
 ! beam.bunch_charge are two ways to say the same thing, so both is refused.
 
-if (run%slicing%current > 0 .and. beam_init%bunch_charge > 0) then
-  call out_io (s_error$, r_name, 'WINDOW.CURRENT AND BEAM.BUNCH_CHARGE BOTH SET THE CHARGE.', &
+if (run%bparam%current > 0 .and. beam_init%bunch_charge > 0) then
+  call out_io (s_error$, r_name, 'BEAM.CURRENT AND BEAM.BUNCH_CHARGE BOTH SET THE CHARGE.', &
                                  'GIVE ONE.')
   err_flag = .true.;  return
 endif
@@ -315,9 +315,9 @@ if (beam_init%a_norm_emit <= 0 .or. beam_init%b_norm_emit <= 0) then
   call out_io (s_error$, r_name, 'BEAM.A_NORM_EMIT AND %B_NORM_EMIT MUST BE POSITIVE.')
   err_flag = .true.;  return
 endif
-if (beam_init%bunch_charge <= 0 .and. run%slicing%current <= 0) then
+if (beam_init%bunch_charge <= 0 .and. run%bparam%current <= 0) then
   call out_io (s_error$, r_name, 'THE CHARGE IS UNSTATED: SET BEAM.BUNCH_CHARGE FOR A BUNCH', &
-                                 'WITH A Z STRUCTURE, OR WINDOW.CURRENT FOR A FLAT ONE.')
+                                 'WITH A Z STRUCTURE, OR BEAM.CURRENT FOR A FLAT ONE.')
   err_flag = .true.;  return
 endif
 
@@ -416,13 +416,13 @@ run%slip_headroom = slip_gen
 run%n_headroom = n_head_gen
 
 if (window_length > 0) then
-  if (zlen_gen == 0 .and. run%slicing%current <= 0 .and. window_length > 1.5_rp * spacing_gen) then
+  if (zlen_gen == 0 .and. run%bparam%current <= 0 .and. window_length > 1.5_rp * spacing_gen) then
     call out_io (s_error$, r_name, 'SIG_Z = 0 (THE STEADY-STATE DESCRIPTION) IS INVALID FOR A', &
                  'TIME-DEPENDENT WINDOW. GIVE THE BUNCH A LENGTH (SIG_Z, OR A GRID EXTENT),', &
-                 'OR STATE WINDOW.CURRENT, WHICH IS FLAT AND NEEDS NO Z DESCRIPTION.')
+                 'OR STATE BEAM.CURRENT, WHICH IS FLAT AND NEEDS NO Z DESCRIPTION.')
     err_flag = .true.;  return
   endif
-  if (window_length < zlen_gen .and. run%slicing%current <= 0) then
+  if (window_length < zlen_gen .and. run%bparam%current <= 0) then
     call out_io (s_warn$, r_name, 'window_length = \es10.3\ m CLIPS the described bunch (\es10.3\ m).', &
                  r_array = [window_length, zlen_gen])
   endif
@@ -460,7 +460,7 @@ fbeam%one4one = .false.
 if (allocated(fbeam%slice)) deallocate(fbeam%slice)
 allocate (fbeam%slice(nslice_gen), cur_gen(nslice_gen))
 
-! The derived per-slice current. Where the input file states window.current, that is used.
+! The derived per-slice current. Where the input file states beam.current, that is used.
 ! It needs no z description and is Genesis's &beam current. Otherwise it comes from the
 ! bunch:
 !   Flat:         I = Q*c/extent inside the grid extent.
@@ -470,8 +470,8 @@ allocate (fbeam%slice(nslice_gen), cur_gen(nslice_gen))
 ncenter_gen = nslice_gen - n_head_gen   ! A derived window: the bunch low, the headroom at the head.
                                         ! A stated window centers the bunch it is given.
 
-if (run%slicing%current > 0) then
-  cur_gen = run%slicing%current
+if (run%bparam%current > 0) then
+  cur_gen = run%bparam%current
 elseif (flat_z) then
   cur_gen = 0
   do is_g = 1, nslice_gen
@@ -1721,7 +1721,7 @@ end subroutine fel_bunch_from_beam_init
 !
 ! Routine for load_mode = "keep". Every live particle of the bunch stays, binned by its
 ! arrival time into the slices. A slice's charge is what fell into it. For a generated
-! bunch with no length, window.current states the charge of its one slice, the current
+! bunch with no length, beam.current states the charge of its one slice, the current
 ! times the slice spacing over c_light.
 !
 ! With the quiet start each particle becomes a beamlet of beamlet_size copies at
@@ -1781,23 +1781,23 @@ endif
 
 call ran_seed_put (ran_seed)
 
-! window.current states the steady state of a kept bunch: the one slice of a bunch with
+! beam.current states the steady state of a kept bunch: the one slice of a bunch with
 ! no length holds Q = I * spacing / c_light. A bunch with a length, a bunch from a file
 ! and a window of several slices have the current of the particles, and the key is
 ! refused there.
 
 q_save = beam_init%bunch_charge
-if (run%slicing%current > 0) then
+if (run%bparam%current > 0) then
   if (beam_init%position_file /= '' .or. beam_init%sig_z > 0 .or. &
       upcase(beam_init%distribution_type(3)) == 'GRID' .or. &
       window_length > 1.5_rp * window_sample * lambda0) then
-    call out_io (s_error$, r_name, 'WINDOW.CURRENT IS SET WITH beam.load_mode = "keep" FOR A BUNCH WITH A LENGTH,', &
+    call out_io (s_error$, r_name, 'BEAM.CURRENT IS SET WITH beam.load_mode = "keep" FOR A BUNCH WITH A LENGTH,', &
                  'FROM A FILE OR IN A WINDOW OF SEVERAL SLICES. A KEPT BUNCH HAS THE CURRENT OF ITS', &
                  'PARTICLES, AND THE KEY STATES ONLY ITS STEADY STATE.', &
-                 'POSSIBLE SOLUTION: STATE BEAM.BUNCH_CHARGE IN PLACE OF WINDOW.CURRENT.')
+                 'POSSIBLE SOLUTION: STATE BEAM.BUNCH_CHARGE IN PLACE OF BEAM.CURRENT.')
     err_flag = .true.;  return
   endif
-  beam_init%bunch_charge = run%slicing%current * window_sample * lambda0 / c_light
+  beam_init%bunch_charge = run%bparam%current * window_sample * lambda0 / c_light
 endif
 
 call fel_bunch_from_beam_init (beam_b, err_i)

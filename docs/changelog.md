@@ -10,6 +10,25 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-15 Changed: the current of a described beam is `beam.current`
+  ([](input-reference.md#param-beam-current)). The key was `window.current`. An input file written
+  before states `current` in the `[beam]` table in place of the `[window]` table, and an override on
+  the command line reads `beam.current=3000`. The old name is refused with the message that
+  `current` is not a key of `[window]` and belongs in `[beam]`, and no alias accepts it. The meaning
+  of the key is unchanged: a flat current in amperes, which with no window is the steady state of
+  one slice. The stats file records it as `params/beam/current`, and the header of the printout
+  shows it in the `beam` part. The schema version is 3. The sixteen example inputs, the three inputs
+  of the performance benchmark and the inputs of the check scripts that state a current state it in
+  the `[beam]` table. No recorded level of the validation suite and no measured number of the
+  examples changes with the key. The steady states of the two-polarization check and of the device
+  check ran at 23983 A, since they stated the charge of a window of eight slices in one slice. They
+  run at 3000 A, and the cold beam of their handedness rows at 3 A. Thirty levels of those two
+  sections change with the current ([](validation.md#val-levels-two-polarization)). In the crossed
+  undulator the y set radiates from the bunching that the seed gave the beam in the x set, so that
+  the power in y goes as the square of the current and the ratio $P_x/P_y$ rose by 64, from 113.8 to
+  7278 in the averaged mode and from 146.4 to 9361 in the unaveraged mode. The bound of that ratio
+  changes by the same factor, from 200 to 1.28e4, and the floor of $P_y/P_x$ on the device from 5e-3
+  to 7.8e-5. No other bound changes.
 - 2026-12-13 Changed: a steady state is stated by its current. Every steady-state example, every
   steady-state input of the validation suite and of the performance benchmark, and the pages of the
   manual set `window.current` in amperes ([](input-reference.md#param-slicing)). They set
