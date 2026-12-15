@@ -770,8 +770,9 @@ end function described_beam_size
 ! beam is sliced at it.
 !
 ! The peak current is the input file's own: a stated flat current, else the Gaussian peak
-! Q c / (sqrt(2 pi) sig_z), else the flat extent, else the steady state's whole charge in
-! one slice at the stated spacing.
+! Q c / (sqrt(2 pi) sig_z), else the flat extent, else the stated charge in one slice at
+! the stated spacing. A described bunch does not run with that last form, since
+! fel_init_beam refuses a charge with no length.
 !
 ! Output:
 !   rho -- real(rp): The Pierce parameter, or zero where there is nothing to derive from.
@@ -838,8 +839,8 @@ end function described_pierce
 ! The spacing is the whole number of wavelengths in a quarter of the cooperation length
 ! lambda/(4 pi rho). That is four slices per cooperation length, the resolution at which
 ! FLASH1's pulse energy converged. It is derived only for a time-dependent description.
-! In the steady state the spacing is not a resolution: the whole charge sits in the one
-! slice, so the spacing sets the current, and a derived one would rewrite the beam.
+! In the steady state the spacing is not a resolution: the one slice is periodic and
+! holds the charge of its current over its length, so that none is derived for it.
 !
 ! The step is a twentieth of the one-dimensional gain length lambda_u/(4 pi sqrt(3) rho),
 ! rounded down to whole periods and at least one. Bmad's bookkeeper gives any wiggler
@@ -875,10 +876,9 @@ td = (run%beam_init%sig_z > 0 .or. &
       run%slicing%window_length > 0 .or. run%slicing%n_slice > 0)
 
 ! The spacing is derived only for a time-dependent description this program sizes
-! itself. In the steady state the whole charge sits in the one slice, so the spacing
-! sets the current and not a resolution. A run that loads its beam has no description
-! to derive from. Both keep a spacing of one wavelength, and the spacing is never left
-! unset.
+! itself. In the steady state the one slice is periodic, so the spacing is not a
+! resolution. A run that loads its beam has no description to derive from. Both keep a
+! spacing of one wavelength, and the spacing is never left unset.
 
 if (run%slicing%n_wavelength == 0) then
   call fel_schema_mark (run, 'window.n_wavelength', fel_origin_derived$)
@@ -895,8 +895,8 @@ if (run%slicing%n_wavelength == 0) then
                  'the beam being loaded rather than described.')
   else
     run%slicing%n_wavelength = 1
-    call out_io (s_info$, r_name, 'Slice spacing 1 wavelength: the steady state holds the whole ' // &
-                 'charge in one slice, so the spacing states the current.')
+    call out_io (s_info$, r_name, 'Slice spacing 1 wavelength: the steady state is one periodic ' // &
+                 'slice, whose spacing is not a resolution.')
   endif
 endif
 

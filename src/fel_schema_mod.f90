@@ -236,13 +236,14 @@ call add ('beam', 'n_particle', key_int$, '', 'particles per slice', &
       'the sample mode derives it, 512 beamlets of beamlet_size. In the keep mode, the ' // &
       'particles of the generated bunch.', lo = 0.0_rp)
 call add ('beam', 'bunch_charge', key_real$, 'C', 'charge', &
-      'Total bunch charge. The current is derived from it and never input.', lo = 0.0_rp)
+      'Total charge of the bunch, from which the current follows over its length. Refused ' // &
+      'for a described bunch with no length, whose current is stated by current.', lo = 0.0_rp)
 call add ('beam', 'current', key_real$, 'A', 'flat current', &
-      'A flat current, and with no window the steady state. 0 takes the current from the bunch''s charge and z structure.', &
-      lo = 0.0_rp)
+      'A flat current, and with no window the steady state. 0 takes the current from ' // &
+      'bunch_charge and the z structure of the bunch. Setting both is refused.', lo = 0.0_rp)
 call add ('beam', 'sig_z', key_real$, 'm', 'bunch length', &
-      'Bunch length, read with z_distribution. 0 puts bunch_charge in one slice. A steady state is stated by current.', &
-      lo = 0.0_rp)
+      'Bunch length, read with z_distribution. 0 with no grid extent is a bunch with no ' // &
+      'length: its current is stated by current, and bunch_charge is refused.', lo = 0.0_rp)
 call add ('beam', 'sig_pz', key_real$, '', 'momentum spread', &
       'Fractional momentum spread dP/P0.', lo = 0.0_rp)
 call add ('beam', 'a_norm_emit', key_real$, 'm rad', 'a norm emit', &

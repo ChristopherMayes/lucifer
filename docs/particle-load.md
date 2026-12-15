@@ -97,7 +97,7 @@ $$
   \end{aligned}
 $$ (eq-derivedcurrent)
 
-The current is evaluated at the centers of the slices, with the bunch centered in the window. Where the input file gives `beam.current`, that uniform current is used in its place, and with no window it is the current of the steady state, which has one slice. The steady state is stated in this way. A bunch charge with $\sigma_z = 0$ also denotes it, the whole charge being in the one slice and $I = Qc/\Delta s$, and that form is refused for a time-dependent window.
+The current is evaluated at the centers of the slices, with the bunch centered in the window. Where the input file gives `beam.current`, that uniform current is used in its place, and with no window it is the current of the steady state, which has one slice. The steady state is stated in this way. A bunch charge with $\sigma_z = 0$ and no extent of a flat profile is refused, since a charge is a current only over a length.
 
 When the window is not stated, it covers the described bunch. For a Gaussian bunch the window extends to the position at which a slice would contain less than one electron: its length is $2\sigma_z\sqrt{2\ln N_0}$, where $N_0$ is the number of electrons in the central slice. A bunch whose central slice contains less than one electron has no such length, and its window is $8\sigma_z$ long. For a uniform bunch the window is the extent of the grid. The key `window.window_length` replaces this length, for example to provide room for [slippage](glossary.md#gl-slippage), and a warning states how much of the bunch a shorter window excludes.
 

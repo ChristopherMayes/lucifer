@@ -84,9 +84,9 @@
 | `file` | string | `""` |  |  | An openPMD particle dump to start from, already in slices. Blank loads a bunch instead. |
 | `position_file` | string | `""` |  |  | An openPMD-beamphysics bunch to load, read whole and then sliced by load_mode. |
 | `n_particle` | integer | `0` |  | from 0 | Macroparticles per slice after the phase copies, a multiple of beamlet_size. 0 in the sample mode derives it, 512 beamlets of beamlet_size. In the keep mode, the particles of the generated bunch. |
-| `bunch_charge` | real | `0` | C | from 0 | Total bunch charge. The current is derived from it and never input. |
-| `current` | real | `0` | A | from 0 | A flat current, and with no window the steady state. 0 takes the current from the bunch's charge and z structure. |
-| `sig_z` | real | `0` | m | from 0 | Bunch length, read with z_distribution. 0 puts bunch_charge in one slice. A steady state is stated by current. |
+| `bunch_charge` | real | `0` | C | from 0 | Total charge of the bunch, from which the current follows over its length. Refused for a described bunch with no length, whose current is stated by current. |
+| `current` | real | `0` | A | from 0 | A flat current, and with no window the steady state. 0 takes the current from bunch_charge and the z structure of the bunch. Setting both is refused. |
+| `sig_z` | real | `0` | m | from 0 | Bunch length, read with z_distribution. 0 with no grid extent is a bunch with no length: its current is stated by current, and bunch_charge is refused. |
 | `sig_pz` | real | `0` |  | from 0 | Fractional momentum spread dP/P0. |
 | `a_norm_emit` | real | `0` | m rad | from 0 | Normalized a-mode emittance. |
 | `b_norm_emit` | real | `0` | m rad | from 0 | Normalized b-mode emittance. |

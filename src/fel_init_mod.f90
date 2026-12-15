@@ -185,6 +185,19 @@ if (beam_file /= '' .and. (beam_init%position_file /= '' .or. resample%use_beam_
   err_flag = .true.;  return
 endif
 
+! A charge is a current only over a length. A described bunch with a charge and no
+! length, beam.sig_z = 0 and no GRID extent, is refused under every load. A steady state
+! and a flat current are stated by beam.current.
+
+if (beam_file == '' .and. beam_init%position_file == '' .and. beam_init%bunch_charge > 0 .and. &
+    beam_init%sig_z <= 0 .and. upcase(beam_init%distribution_type(3)) /= 'GRID') then
+  call out_io (s_error$, r_name, 'BEAM.BUNCH_CHARGE IS SET FOR A BUNCH WITH NO LENGTH: BEAM.SIG_Z = 0 AND NO', &
+               'GRID EXTENT. A CHARGE WITH NO LENGTH HAS NO CURRENT.', &
+               'POSSIBLE SOLUTION: STATE BEAM.CURRENT FOR A STEADY STATE OR A FLAT CURRENT,', &
+               'OR GIVE THE BUNCH A LENGTH.')
+  err_flag = .true.;  return
+endif
+
 if (beam_file /= '') then
 
   ! Check where the file was written, or what it lacks, before its format. A frame from
@@ -353,8 +366,8 @@ endif
 ! sigmas does not. A flat bunch takes its grid's extent.
 !
 ! window_length or n_slice overrides all of it, with a warning when it clips the bunch.
-! sig_z = 0 is the steady state (the whole charge in one slice window). It is refused
-! for a time-dependent window.
+! A bunch with no length, sig_z = 0 and no grid extent, has the flat current of
+! beam.current: the steady state of one slice, or a stated window at that current.
 
 ! beam.z_distribution takes RAN_GAUSS, a Gaussian bunch, or GRID, flat as Bmad's uniform,
 ! in any case. The key table refuses any other name as the input file is read.
@@ -388,7 +401,7 @@ elseif (beam_init%sig_z > 0) then
     zlen_gen = 8 * beam_init%sig_z
   endif
 else
-  zlen_gen = 0                            ! Steady state.
+  zlen_gen = 0                            ! No length: the current is beam.current.
 endif
 
 ! A derived window holds the line's slippage ahead of the window head, which is its
@@ -416,12 +429,6 @@ run%slip_headroom = slip_gen
 run%n_headroom = n_head_gen
 
 if (window_length > 0) then
-  if (zlen_gen == 0 .and. run%bparam%current <= 0 .and. window_length > 1.5_rp * spacing_gen) then
-    call out_io (s_error$, r_name, 'SIG_Z = 0 (THE STEADY-STATE DESCRIPTION) IS INVALID FOR A', &
-                 'TIME-DEPENDENT WINDOW. GIVE THE BUNCH A LENGTH (SIG_Z, OR A GRID EXTENT),', &
-                 'OR STATE BEAM.CURRENT, WHICH IS FLAT AND NEEDS NO Z DESCRIPTION.')
-    err_flag = .true.;  return
-  endif
   if (window_length < zlen_gen .and. run%bparam%current <= 0) then
     call out_io (s_warn$, r_name, 'window_length = \es10.3\ m CLIPS the described bunch (\es10.3\ m).', &
                  r_array = [window_length, zlen_gen])
@@ -465,7 +472,6 @@ allocate (fbeam%slice(nslice_gen), cur_gen(nslice_gen))
 ! bunch:
 !   Flat:         I = Q*c/extent inside the grid extent.
 !   Gaussian:     The profile at the slice centers, bunch centered in the window.
-!   Steady state: The whole charge in the one slice window, I = Q*c/spacing.
 
 ncenter_gen = nslice_gen - n_head_gen   ! A derived window: the bunch low, the headroom at the head.
                                         ! A stated window centers the bunch it is given.
@@ -478,14 +484,12 @@ elseif (flat_z) then
     s_i = (is_g - 1) * spacing_gen - (ncenter_gen - 1) * spacing_gen / 2
     if (abs(s_i) <= zbunch_gen / 2) cur_gen(is_g) = beam_init%bunch_charge * c_light / zbunch_gen
   enddo
-elseif (zlen_gen > 0) then
+else
   do is_g = 1, nslice_gen
     s_i = (is_g - 1) * spacing_gen - (ncenter_gen - 1) * spacing_gen / 2
     cur_gen(is_g) = beam_init%bunch_charge * c_light / (sqrt(twopi) * beam_init%sig_z) * &
                     exp(-s_i**2 / (2 * beam_init%sig_z**2))
   enddo
-else
-  cur_gen(1) = beam_init%bunch_charge * c_light / spacing_gen
 endif
 
 if (electrons) then
