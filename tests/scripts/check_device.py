@@ -225,7 +225,7 @@ H_E2E_CEIL = 1.8e-3
 BESSEL_CEIL = 1.3e-5
 ISO_CEIL = 1.3e-5
 PY_E2E_CEIL = 1.3e-2
-PYPX_FLOOR = 5e-3           # check_two_polarization's afterburner floor.
+PYPX_FLOOR = 1 / 1.28e4     # check_two_polarization's afterburner floor.
 
 # Migration: the heavy-migration window's exit power against the CPU, at three times
 # the first measurement. The fixed-point deposit makes the no-op comparison exact, so
@@ -1275,7 +1275,7 @@ def unavg_handedness(args, wd, exe):
     cold = tp.ss(tp.NML).replace("seed_waist_size = 30e-6", "seed_waist_size = 1e-2").replace(
         "seed_power = 1e4", "seed_power = 1e9").replace(
         "beam.sig_pz = 8.804506566858e-05", "beam.sig_pz = 1e-12").replace(
-        "window.current = 23983.39664", "window.current = 23.98339664")
+        "window.current = 3000", "window.current = 3")
     run(args.exe, wd, "dvh_src.in", cold.format(lat="dvu_hel.bmad", root="dvhsrc",
         extra="  write_initial = T\n  load_only = T\n"))
 
@@ -1481,7 +1481,7 @@ def field_set(args, wd, exe):
     # P3 is the floor radiating and is printed, not asserted.
     qs = ch.NML_TD.replace("grid_n_pts = 63", "grid_n_pts = 64").replace('transport_model = "genesis"',
                                                                             'transport_model = "bmad"')
-    qs = tp.ss(qs).replace("window.current = 23983.39664", "window.current = 3000")
+    qs = tp.ss(qs)
     qs = qs.replace("seed_power = 1e4", "seed_power = 5e3")
     run(args.exe, wd, "devh_qs.in", qs.format(lat="dev_planar.bmad", root="devhqs", extra=""))
     run(args.exe, wd, "devh_qsdev.in", qs.format(lat="dev_planar.bmad", root="devhqsdev", extra=DEV))

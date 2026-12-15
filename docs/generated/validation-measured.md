@@ -679,18 +679,18 @@ where the two builds agree to every printed digit.
 | two-plane lockstep worst_px | 1.5119e-07 | same | <= 1.0000e-06 |
 | two-plane lockstep worst_y | 1.4834e-07 | same | <= 1.0000e-06 |
 | two-plane lockstep worst_py | 1.4484e-07 | same | <= 1.0000e-06 |
-| two-plane lockstep worst_pz | 1.3408e-07 | same | <= 1.3000e-06 |
-| two-plane lockstep worst_theta | 2.3838e-06 | same | <= 1.5000e-04 |
+| two-plane lockstep worst_pz | 1.3299e-07 | same | <= 1.3000e-06 |
+| two-plane lockstep worst_theta | 2.3835e-06 | same | <= 1.5000e-04 |
 | two-plane lockstep worst_phasor | 1.8669e-08 | same | <= 2.2000e-05 |
-| two-plane lockstep worst_source | 6.3349e-06 | same | <= 2.2000e-04 |
-| two-plane lockstep worst_field | 6.3375e-06 | same | <= 2.2000e-04 |
+| two-plane lockstep worst_source | 8.2742e-07 | same | <= 2.2000e-04 |
+| two-plane lockstep worst_field | 8.4703e-07 | same | <= 2.2000e-04 |
 | two-plane FP64 diag byte-identical, device twin on vs off |  | same | holds |
-| two-plane mutation moves worst_theta | 1.6319e-03 | same | >= 2.3838e-05 |
-| two-plane mutation moves worst_source | 1.1296e-03 | same | >= 3.1675e-05 |
-| crossed production Px vs CPU | 1.4005e-04 | same | <= 1.6000e-03 |
-| crossed production Py vs CPU | 3.7774e-03 | same | <= 1.3000e-02 |
-| crossed device: x-field isolation through the y set, \|ln(Px/P_drift)\| | 5.0775e-06 | same | <= 1.3000e-05 |
-| crossed device: afterburner floor, Py/Px | 8.8241e-03 | same | >= 5.0000e-03 |
+| two-plane mutation moves worst_theta | 1.6319e-03 | same | >= 2.3835e-05 |
+| two-plane mutation moves worst_source | 1.4112e-04 | same | >= 4.1371e-06 |
+| crossed production Px vs CPU | 2.6149e-05 | same | <= 1.6000e-03 |
+| crossed production Py vs CPU | 3.1532e-03 | same | <= 1.3000e-02 |
+| crossed device: x-field isolation through the y set, \|ln(Px/P_drift)\| | 5.1262e-06 | same | <= 1.3000e-05 |
+| crossed device: afterburner floor, Py/Px | 1.3783e-04 | same | >= 7.8125e-05 |
 | two-plane lockstep TD worst_x | 1.7052e-07 | same | <= 1.0000e-06 |
 | two-plane lockstep TD worst_px | 1.9057e-07 | same | <= 1.0000e-06 |
 | two-plane lockstep TD worst_y | 1.5865e-07 | same | <= 1.0000e-06 |
@@ -820,7 +820,7 @@ where the two builds agree to every printed digit.
 | unaveraged spectral ledger on the device, closure over the turnover | 3.7452e-04 | same | <= 1.1000e-03 |
 | unaveraged spectral pulse planes, device against CPU | 147 | same | = 147 |
 | two unaveraged spectral device runs, every stats array identical | 0 | same | = 0 |
-| handedness on the device: (1, +i) reproduces the scalar seed's energy modulation | 1.7341e-07 | same | <= 1.0000e-05 |
+| handedness on the device: (1, +i) reproduces the scalar seed's energy modulation | 1.6046e-07 | same | <= 1.0000e-05 |
 | handedness on the device: (1, -i) leaves the beam unmodulated | 1.0053e-03 | same | <= 1.0000e-02 |
 | spectral lockstep steady worst_x | 1.4742e-07 | same | <= 1.0000e-06 |
 | spectral lockstep steady worst_px | 2.6274e-07 | same | <= 1.0000e-06 |
@@ -873,13 +873,13 @@ where the two builds agree to every printed digit.
 | spectral two-plane lockstep worst_px | 1.5119e-07 | same | <= 1.0000e-06 |
 | spectral two-plane lockstep worst_y | 1.4834e-07 | same | <= 1.0000e-06 |
 | spectral two-plane lockstep worst_py | 1.4484e-07 | same | <= 1.0000e-06 |
-| spectral two-plane lockstep worst_pz | 1.3408e-07 | same | <= 1.3000e-06 |
-| spectral two-plane lockstep worst_theta | 2.3838e-06 | same | <= 1.5000e-04 |
+| spectral two-plane lockstep worst_pz | 1.3299e-07 | same | <= 1.3000e-06 |
+| spectral two-plane lockstep worst_theta | 2.3835e-06 | same | <= 1.5000e-04 |
 | spectral two-plane lockstep worst_phasor | 1.8669e-08 | same | <= 2.2000e-05 |
-| spectral two-plane lockstep worst_source | 6.3349e-06 | same | <= 2.2000e-04 |
-| spectral two-plane lockstep worst_field | 6.3377e-06 | same | <= 2.2000e-04 |
-| spectral crossed production Px vs CPU | 1.4011e-04 | same | <= 1.6000e-03 |
-| spectral crossed production Py vs CPU | 3.7773e-03 | same | <= 1.3000e-02 |
+| spectral two-plane lockstep worst_source | 8.2742e-07 | same | <= 2.2000e-04 |
+| spectral two-plane lockstep worst_field | 8.4770e-07 | same | <= 2.2000e-04 |
+| spectral crossed production Px vs CPU | 2.6106e-05 | same | <= 1.6000e-03 |
+| spectral crossed production Py vs CPU | 3.1532e-03 | same | <= 1.3000e-02 |
 | wake lockstep TD worst_x | 2.4640e-07 | same | <= 1.0000e-06 |
 | wake lockstep TD worst_px | 2.5713e-07 | same | <= 1.0000e-06 |
 | wake lockstep TD worst_y | 2.7342e-07 | same | <= 1.0000e-06 |
@@ -1091,17 +1091,17 @@ where the two builds agree to every printed digit.
 
 | Check | Debug | Production | Bound |
 |---|---|---|---|
-| rotation, averaged: power \|x-run - y-run\| / max, all records | 7.2758e-15 | 7.4577e-15 | <= 1.0000e-08 |
-| rotation, averaged: beam-size swap identity at exit | 0.0000e+00 | 2.2204e-16 | <= 1.0000e-08 |
-| rotation, unaveraged: power \|x-run - y-run\| / max, all records | 5.5091e-07 | 5.7792e-07 | <= 1.0000e-05 |
-| rotation, unaveraged: beam-size swap identity at exit | 4.4409e-16 | 6.6613e-16 | <= 1.0000e-08 |
-| crossed, averaged: x-field gain ISOLATION through the y set, \|ln(Px/P_drift)\| | 1.5543e-15 | 1.1102e-15 | <= 5.0000e-02 |
-| crossed, averaged: afterburner floor, Px/Py (y must light up) | 1.1377e+02 | same | <= 2.0000e+02 |
-| crossed, averaged: the y plane's share outside the split, (outside at exit - the x plane's own) / Py | 1.3978e-01 | same | <= 5.0000e-01 |
-| crossed, unaveraged: x-field gain ISOLATION through the y set, \|ln(Px/P_drift)\| | 2.5052e-06 | 2.5048e-06 | <= 5.0000e-02 |
-| crossed, unaveraged: afterburner floor, Px/Py (y must light up) | 1.4644e+02 | same | <= 2.0000e+02 |
-| crossed, unaveraged: the y plane's share outside the split, (outside at exit - the x plane's own) / Py | 1.4202e-01 | same | <= 5.0000e-01 |
-| crossed: averaged vs unaveraged y-power, \|ln ratio\| (priced) | 2.5136e-01 | same | <= 5.0000e-01 |
+| rotation, averaged: power \|x-run - y-run\| / max, all records | 4.5475e-15 | 5.0932e-15 | <= 1.0000e-08 |
+| rotation, averaged: beam-size swap identity at exit | 0.0000e+00 | same | <= 1.0000e-08 |
+| rotation, unaveraged: power \|x-run - y-run\| / max, all records | 1.3047e-07 | 1.2346e-07 | <= 1.0000e-05 |
+| rotation, unaveraged: beam-size swap identity at exit | 3.3307e-16 | 2.2204e-16 | <= 1.0000e-08 |
+| crossed, averaged: x-field gain ISOLATION through the y set, \|ln(Px/P_drift)\| | 8.8818e-16 | 1.3323e-15 | <= 5.0000e-02 |
+| crossed, averaged: afterburner floor, Px/Py (y must light up) | 7.2783e+03 | same | <= 1.2800e+04 |
+| crossed, averaged: the y plane's share outside the split, (outside at exit - the x plane's own) / Py | 1.5290e-01 | same | <= 5.0000e-01 |
+| crossed, unaveraged: x-field gain ISOLATION through the y set, \|ln(Px/P_drift)\| | 3.3202e-07 | same | <= 5.0000e-02 |
+| crossed, unaveraged: afterburner floor, Px/Py (y must light up) | 9.3610e+03 | same | <= 1.2800e+04 |
+| crossed, unaveraged: the y plane's share outside the split, (outside at exit - the x plane's own) / Py | 1.5504e-01 | same | <= 5.0000e-01 |
+| crossed: averaged vs unaveraged y-power, \|ln ratio\| (priced) | 2.5151e-01 | same | <= 5.0000e-01 |
 | crossed: unaveraged TD ledger closure, both components | 1.7528e-09 | 1.7309e-09 | <= 1.0000e-03 |
 | crossed: the escaped file carries both polarizations (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
 | crossed: the pulse file carries both polarizations (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
@@ -1111,8 +1111,8 @@ where the two builds agree to every printed digit.
 | crossed: 1-thread vs 8-thread byte-identical (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
 | helical re-anchor: vector vs scalar path, shot-noise power | 1.5959e-14 | 1.5636e-14 | <= 1.0000e-12 |
 | handedness, averaged: the pair (1, +i) reproduces the scalar seed's energy modulation | 0.0000e+00 | same | <= 1.0000e-06 |
-| handedness, averaged: the pair (1, -i) leaves the beam unmodulated | 3.6010e-06 | same | <= 1.0000e-02 |
-| handedness, unaveraged: the pair (1, +i) reproduces the scalar seed's energy modulation | 2.5204e-08 | same | <= 1.0000e-06 |
+| handedness, averaged: the pair (1, -i) leaves the beam unmodulated | 3.6014e-06 | same | <= 1.0000e-02 |
+| handedness, unaveraged: the pair (1, +i) reproduces the scalar seed's energy modulation | 3.2078e-09 | same | <= 1.0000e-06 |
 | handedness, unaveraged: the pair (1, -i) leaves the beam unmodulated | 1.0053e-03 | same | <= 1.0000e-02 |
 | refusal: tilt on helical (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
 | refusal: tilt with transcribed maps (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
