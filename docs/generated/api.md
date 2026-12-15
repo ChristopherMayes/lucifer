@@ -3543,7 +3543,7 @@ the plain form's are.
 Routine to evaluate unavg_ode in single precision. The four transverse lines
 transcribe directly. The fifth does not, and it is the one the mode lives on.
 
-The FP64 form is dtau/ds = gamma/u_s - 1/beta0. Both terms are one to within 1.3e-8,
+The rate is dtau/ds = gamma/u_s - 1/beta0. Both terms are one to within 1.3e-8,
 and their difference is the slippage, 1.9e-9 on the checked input file. In single precision
 a number near one has a quantum of 1.19e-7. So the answer is 0.016 of one quantum, and
 the naive difference is exactly zero: the slippage disappears and with it the physics.
@@ -3554,7 +3554,8 @@ The identity 1/ra - 1/rb = (a - b) / (ra*rb*(ra + rb)), with ra = u_s/gamma,
 rb = beta0, a = 1 - ra^2 and b = 1 - rb^2, moves the cancellation into a - b. That is a
 difference of two small like quantities and carries no ones at all. It is exact and
 not a series, so there is no truncation to budget for. It has the same shape as the
-averaged twin's detuning (this module's header).
+averaged twin's detuning (this module's header). unavg_ode forms the rate in double
+precision without the difference of the two terms as well, by the two terms less one.
 ```
 
 (api-fel-fp32-unavg-push)=

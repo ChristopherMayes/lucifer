@@ -540,7 +540,14 @@ $$
   u_s = \sqrt{\gamma^2 - 1 - u_\perp^2},
 $$ (eq-unavgode)
 
-with $\gamma$ exact ($B$ does no work, so $\gamma$ changes only in the kick), through $b = \nabla\times a$, $a = eA/m_ec$. The planar potential is $a_x = a_0\, g(s) \cos(k_u s)\cosh(k_u y)$ with $a_0 = \sqrt2\,a_w$, and the helical one is $(a_x, a_y) = a_0\, g(s)(\cos, \sin)(k_u s)\,(1 + k_u^2 r^2/4)$ with $a_0 = a_w$. These are near-axis models whose ponderomotive-average focusing reproduces [](#sec-natfocus)'s split exactly. The envelope $g(s)$ is a $\sin^2$ ramp over $n_{\mathrm{ramp}}$ periods at each end, continuous in amplitude and in slope, with the $g'$ terms retained in $b$. The quiver builds adiabatically and vanishes at the segment ends, which is where the averaged and unaveraged momentum conventions coincide. The beam carries a convention flag (`quiver_in_px`), set inside the region and asserted by every averaged-physics and seam entry. A hard-edge handoff injects $K/\gamma$ of spurious transverse momentum.
+Each term of the rate of $\tau$ exceeds one by a quantity of order $1/\gamma^2$. Their difference, formed as written, is rounded at $2^{-53}$ of one and not of the slippage, which over a stage of length $\delta$ is an error of phase of order $2^{-53}\,k_s\delta$ that differs from particle to particle. The routine `unavg_ode` therefore evaluates each term less one in closed form,
+
+$$
+  \frac{\gamma}{u_s} - 1 = \frac{1 + u_\perp^2}{u_s\,(\gamma + u_s)},\qquad
+  \frac{1}{\beta_0} - 1 = \frac{1}{\hat P_0\,(\gamma_{0b} + \hat P_0)},
+$$ (eq-unavgrate)
+
+and the rate is the difference of two quantities of the size of the slippage, in the notation of Eq. [](#eq-phi0rate). The energy $\gamma$ is exact in the push ($B$ does no work, so $\gamma$ changes only in the kick). The field enters through $b = \nabla\times a$, $a = eA/m_ec$. The planar potential is $a_x = a_0\, g(s) \cos(k_u s)\cosh(k_u y)$ with $a_0 = \sqrt2\,a_w$, and the helical one is $(a_x, a_y) = a_0\, g(s)(\cos, \sin)(k_u s)\,(1 + k_u^2 r^2/4)$ with $a_0 = a_w$. These are near-axis models whose ponderomotive-average focusing reproduces [](#sec-natfocus)'s split exactly. The envelope $g(s)$ is a $\sin^2$ ramp over $n_{\mathrm{ramp}}$ periods at each end, continuous in amplitude and in slope, with the $g'$ terms retained in $b$. The quiver builds adiabatically and vanishes at the segment ends, which is where the averaged and unaveraged momentum conventions coincide. The beam carries a convention flag (`quiver_in_px`), set inside the region and asserted by every averaged-physics and seam entry. A hard-edge handoff injects $K/\gamma$ of spurious transverse momentum.
 
 *Kick and source.* The optical phase is $\Psi = (\varphi_0 - k_u s) - k_s\tau$, with the reference $\varphi_0$ of [](#sec-chart) advancing at the averaged rate so every diagnostic stays comparable. The $k_u s$ term is undone because the particles now ride $\cos k_u s$. With the work phasor $W = -i\hat E\, e^{i\Psi}$ and the polarization-basis current $\hat\jmath = u_x$ (planar), $(u_x - iu_y)/\sqrt2$ (helical), the kick and the source are
 
