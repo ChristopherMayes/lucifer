@@ -265,7 +265,7 @@ The table below says what each level means, which the digits above cannot say on
 | Tier | Attribution |
 |---|---|
 | `tier1` | The impedance-constant floor. With Genesis4's own constants transcribed it was 2.8e-11, which is what makes the floor an attribution rather than a guess |
-| `tier1_unavg` | A measured model difference (sin² ramps against hard edges, no averaging, integrator structure), dominated by the final-field phase. The power curve agrees at 6.1e-3 and per-particle gamma at 3.7e-6, and theta shows a constant ~6.6 rad ramp-phase offset with only 2.8e-3 rms about it |
+| `tier1_unavg` | A measured model difference (sin² ramps against hard edges, no averaging, integrator structure), dominated by the final-field phase. The power curve agrees at 6.2e-3 and per-particle gamma at 3.1e-8, and theta shows a near-constant offset of 5.6e-3 rad with 6.1e-4 rad rms about its mean |
 | `tier2_genesis` | The constants floor through full gain. With Genesis4's constants it was 5.9e-8 |
 | `tier2_bmad` | A measured transport model difference, located and measured below. The power curve is 1.3e-2 |
 | `weight_split` | Fortran against itself, so constants-independent |
@@ -510,7 +510,10 @@ The physics, conventions and provenance are in the manual, [](#sec-unaveraged). 
 - fc against the closed forms for the planar and helical fundamentals and the planar third harmonic,
 - the convergence of fc with the steps per period,
 - the full-segment gain curve against the averaged default,
-- a frame's own bunching and transverse centroid against the stats row's.
+- a frame's own bunching and transverse centroid against the stats row's,
+- the exit power against the current at relative steps of the current from 1e-12 to 1e-6.
+
+The last of these holds the rounding of the push. The segment of the gain curve runs at 3000 A and at that current changed by relative steps of 1e-12 to 1e-6 of both signs, and the response is the central difference of the exit power over twice the step. A change of the current of one part in 1e-12 changes every particle's charge and nothing else at the start, so the exit power of a run whose arithmetic is rounded at the size of its quantities changes in proportion, by the response times the step. The first row holds the response at steps of 1e-9 to 1e-7 against that at 1e-6. The second holds the change of the power at steps of 1e-12 to 1e-10 against the response times the step. Until 2026-12-15 the push formed the rate of the lag as the difference $\gamma/u_s - 1/\beta_0$ of two numbers within 1.3e-8 of one, whose rounding is 1.7e-9 rad a stage at 0.1 nm. That rounding changed with the last bit of any input: a step of 1e-10 of the current changed the exit power by 1.4e-6 of itself, and the response at a step of 1e-9 was 1.9e3 times that at 1e-6, whose sign was wrong. On that program the two rows read 1.9e3 and 1.4e-6 against their bounds of 3e-2 and 1e-11. The push now forms each term less one in closed form (Eq. [](#eq-unavgrate) of the manual), and the rows hold the levels in [](#val-levels-unaveraged).
 
 Two choices on merit depart from the references' conventions, and both are measured. The source deposits with `1/u_s` (and not Genesis4's averaged `1/gamma`), making kick and source exact energy duals. The ledger tightened 65× to the gamma-pz round-trip floor, while the period-averaged limit moves only ~5e-9. The magnetic push is explicit RK4 because fourth order is what makes fc measurable at the table's level with 20 steps/period. Its non-symplecticity is measured at gamma exact / emittance ≤ 3.3e-6 over the longest Benchmark1-SASE segment (266 periods, 5320 steps), and the ballistic check holds it should production-length unaveraged runs appear.
 

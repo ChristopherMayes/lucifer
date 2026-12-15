@@ -1236,19 +1236,19 @@ mixed_line	lucifer.toml	bunching_max_s	3.7240e+01	m
 mixed_line	lucifer.toml	bunching_peak	2.6083e-01	
 mixed_line	lucifer.toml	current	3.0000e+03	A
 mixed_line	lucifer.toml	current_uniform	yes	
-mixed_line	lucifer.toml	energy_change	-4.2596e+05	eV
-mixed_line	lucifer.toml	exit_bunching	1.9914e-01	
-mixed_line	lucifer.toml	exit_bunching_max	1.9914e-01	
+mixed_line	lucifer.toml	energy_change	-4.2594e+05	eV
+mixed_line	lucifer.toml	exit_bunching	1.9913e-01	
+mixed_line	lucifer.toml	exit_bunching_max	1.9913e-01	
 mixed_line	lucifer.toml	exit_energy	5.8034e+09	eV
 mixed_line	lucifer.toml	exit_energy_span	0.0000e+00	eV
-mixed_line	lucifer.toml	exit_power	1.1706e+09	W
-mixed_line	lucifer.toml	exit_power_inside	5.7442e+08	W
+mixed_line	lucifer.toml	exit_power	1.1705e+09	W
+mixed_line	lucifer.toml	exit_power_inside	5.7439e+08	W
 mixed_line	lucifer.toml	exit_power_outside	5.9616e+08	W
-mixed_line	lucifer.toml	exit_power_per_slice	1.1706e+09	W
-mixed_line	lucifer.toml	exit_power_slice_max	1.1706e+09	W
-mixed_line	lucifer.toml	exit_pulse_energy	3.9046e-10	J
-mixed_line	lucifer.toml	exit_sigma_energy	2.5499e+06	eV
-mixed_line	lucifer.toml	exit_window_energy	3.9046e-10	J
+mixed_line	lucifer.toml	exit_power_per_slice	1.1705e+09	W
+mixed_line	lucifer.toml	exit_power_slice_max	1.1705e+09	W
+mixed_line	lucifer.toml	exit_pulse_energy	3.9045e-10	J
+mixed_line	lucifer.toml	exit_sigma_energy	2.5498e+06	eV
+mixed_line	lucifer.toml	exit_window_energy	3.9045e-10	J
 mixed_line	lucifer.toml	fel_steps	6319	
 mixed_line	lucifer.toml	gain_length	2.0435e+00	m
 mixed_line	lucifer.toml	gain_length_1d	1.3435e+00	m
@@ -2166,7 +2166,7 @@ unaveraged	lucifer.toml	bunching_max_s	3.9900e+00	m
 unaveraged	lucifer.toml	bunching_peak	4.4287e-17	
 unaveraged	lucifer.toml	current	3.0000e+03	A
 unaveraged	lucifer.toml	current_uniform	yes	
-unaveraged	lucifer.toml	energy_change	1.9219e-01	eV
+unaveraged	lucifer.toml	energy_change	1.9218e-01	eV
 unaveraged	lucifer.toml	exit_bunching	6.2174e-04	
 unaveraged	lucifer.toml	exit_bunching_max	6.2174e-04	
 unaveraged	lucifer.toml	exit_energy	5.8038e+09	eV
@@ -2176,9 +2176,9 @@ unaveraged	lucifer.toml	exit_power_inside	4.3255e+03	W
 unaveraged	lucifer.toml	exit_power_outside	9.8688e+01	W
 unaveraged	lucifer.toml	exit_power_per_slice	4.4242e+03	W
 unaveraged	lucifer.toml	exit_power_slice_max	4.4242e+03	W
-unaveraged	lucifer.toml	exit_pulse_energy	1.4757e-15	J
+unaveraged	lucifer.toml	exit_pulse_energy	1.4758e-15	J
 unaveraged	lucifer.toml	exit_sigma_energy	5.0151e+05	eV
-unaveraged	lucifer.toml	exit_window_energy	1.4757e-15	J
+unaveraged	lucifer.toml	exit_window_energy	1.4758e-15	J
 unaveraged	lucifer.toml	fel_steps	5340	
 unaveraged	lucifer.toml	filter_edge	3.0007e-06	rad
 unaveraged	lucifer.toml	filter_mode_angle	3.0007e-06	rad
@@ -2218,7 +2218,7 @@ unaveraged	lucifer.toml	peak_pulse_energy_s	2.6899e-01	m
 unaveraged	lucifer.toml	photon_energy	1.2398e+04	eV
 unaveraged	lucifer.toml	power_after_first_element	4.4242e+03	W
 unaveraged	lucifer.toml	power_after_first_element_per_slice	4.4242e+03	W
-unaveraged	lucifer.toml	pulse_energy_after_first_element	1.4757e-15	J
+unaveraged	lucifer.toml	pulse_energy_after_first_element	1.4758e-15	J
 unaveraged	lucifer.toml	reference_energy	5.8038e+09	eV
 unaveraged	lucifer.toml	rho_1d	5.1295e-04	
 unaveraged	lucifer.toml	slice_power_max_at_bunching_max	4.4242e+03	W
@@ -2230,7 +2230,7 @@ unaveraged	lucifer.toml	undulator_length	3.9900e+00	m
 unaveraged	lucifer.toml	undulator_period	1.5000e-02	m
 unaveraged	lucifer.toml	wavelength	1.0000e-10	m
 unaveraged	lucifer.toml	wide_angle_ratio	1.0404e-07	
-unaveraged	lucifer.toml	wide_angle_ratio_exit	2.2816e-02	
+unaveraged	lucifer.toml	wide_angle_ratio_exit	2.2815e-02	
 unaveraged	lucifer_averaged.toml	beamlet_size	4	
 unaveraged	lucifer_averaged.toml	beamlet_size_derived	yes	
 unaveraged	lucifer_averaged.toml	bunching_max	6.2626e-04	

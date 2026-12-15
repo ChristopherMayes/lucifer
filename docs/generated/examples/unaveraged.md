@@ -192,11 +192,11 @@ What each of these runs measured, from its own statistics file. A value has the 
   - `lucifer_averaged.toml`
   -
 * - [at the exit](examples.md#q-pulse-energy-at-the-exit)
-  - 1.4757
+  - 1.4758
   - 1.4759
   - fJ
 * - [in the window, at the exit](examples.md#q-pulse-energy-in-the-window-at-the-exit)
-  - 1.4757
+  - 1.4758
   - 1.4759
   - fJ
 * - [largest](examples.md#q-pulse-energy-largest)
@@ -208,7 +208,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   - 0.13449
   - m
 * - [after the first element](examples.md#q-pulse-energy-after-the-first-element)
-  - 1.4757
+  - 1.4758
   - 1.4759
   - fJ
 :::
@@ -328,7 +328,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   - $1.0404\times10^{-7}$
   -
 * - [outside / inside, exit](examples.md#q-mode-and-wide-angle-outside-inside-exit)
-  - 0.022816
+  - 0.022815
   - 0.024401
   -
 :::
@@ -352,7 +352,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   - 5.8038
   - GeV
 * - [mean, exit minus start](examples.md#q-beam-energy-mean-exit-minus-start)
-  - 192.19
+  - 192.18
   - 190.24
   - meV
 * - [slice spread, start](examples.md#q-beam-energy-slice-spread-start)

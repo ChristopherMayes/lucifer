@@ -414,7 +414,7 @@ real(rp), allocatable :: dEturn_slice(:), dev_s0(:,:,:)
 real(rp), allocatable :: kst(:,:,:)
 real(rp), allocatable :: cx(:), cy(:), cpx(:), cpy(:), cz(:), cpz(:)
 complex(rp), allocatable :: crsource(:,:), crsource_y(:,:)
-real(rp) p0_mc, gamma0b, inv_beta0, ks, dsub, s_sub, phi0_rate_avg, scl_u, dgrid
+real(rp) p0_mc, gamma0b, slip0, ks, dsub, s_sub, phi0_rate_avg, scl_u, dgrid
 real(rp) u_s, wx, wy, psi_mid, dgam, p_mc, beta
 real(rp) fq(4,4)     ! The stage field factors, rebuilt per push. Private per thread.
 complex(rp), pointer :: exp_k2_p(:,:)
@@ -443,7 +443,7 @@ endif
 
 p0_mc = fel_p0_mc(beam)
 gamma0b = sqrt(p0_mc**2 + 1)
-inv_beta0 = gamma0b / p0_mc
+slip0 = 1 / (p0_mc * (gamma0b + p0_mc))      ! 1/beta0 - 1, with no difference.
 ks = twopi / wf%wavelength
 dsub = ustate%dsub
 if (abs(ustate%nsub * dsub - dz_record) > 1e-12_rp * dz_record) then
@@ -1215,7 +1215,7 @@ end subroutine unavg_field_quartet
 !
 ! All per-particle state passes by argument. Host-associated variables privatized by the
 ! caller's OMP region are not redirected inside called procedures. So nothing mutable may
-! be host-associated here. und, ustate and inv_beta0 are read-only and shared. gamma is
+! be host-associated here. und, ustate and slip0 are read-only and shared. gamma is
 ! untouched: B does no work, exactly. kst is caller scratch, sized (5, n, 4), so the
 ! allocation is paid once per slice and not once per push.
 
@@ -1260,6 +1260,14 @@ end subroutine unavg_push_all
 ! The exact z-ODEs of ballistic motion in the magnetostatic field:
 !   dx/ds = u_x/u_s, du_x/ds = b_y - u_y b_z/u_s, du_y/ds = -b_x + u_x b_z/u_s,
 !   dtau/ds = gamma/u_s - 1/beta0.
+!
+! Each term of the rate of the lag is one to within 1.3e-8, so their difference would be
+! rounded at 2.2e-16 of one, which is 1.2e-7 of the rate. With gamma^2 = 1 + u_x^2 +
+! u_y^2 + u_s^2 and gamma0^2 = 1 + p0^2 the two terms less one are
+!   gamma/u_s - 1 = (1 + u_x^2 + u_y^2) / (u_s (gamma + u_s)),
+!   1/beta0 - 1   = 1 / (p0 (gamma0 + p0)),
+! and the rate is their difference, in which no number near one is subtracted. The
+! second is slip0 of the host.
 
 subroutine unavg_ode (y, fq, gamma, dyds)
 
@@ -1274,7 +1282,7 @@ dyds(2) = y(4) / us_l
 dyds(3) = by - y(4) * bz / us_l
 dyds(4) = -bx + y(3) * bz / us_l
 
-dyds(5) = gamma / us_l - inv_beta0
+dyds(5) = (1 + y(3)**2 + y(4)**2) / (us_l * (gamma + us_l)) - slip0
 
 end subroutine unavg_ode
 

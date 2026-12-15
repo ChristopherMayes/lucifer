@@ -68,6 +68,17 @@ point is measuring the inputs of the averaged mode (the coupling factor fc).
     tolerances of check 10, and the FP64 stream and the ledger are byte-identical with
     the twin on against off.
 
+12. The exit power follows the current. The segment of check 6 runs at 3000 A and at that
+    current changed by relative steps eps of 1e-12 to 1e-6, of both signs. The response
+    is the central difference (P(+eps) - P(-eps)) / (2 P eps), and the step of 1e-6
+    gives its reference. At steps of 1e-9 to 1e-7 the response must equal the
+    reference. At 1e-12 to 1e-10 the change of the power is within two orders of the
+    rounding that remains in a run, 1e-12 of the power on the debug build and 1e-13 on
+    the production build, and the change must be the reference times eps to an absolute
+    bound of ten times the larger. A rate of the lag formed as gamma/u_s - 1/beta0
+    fails both rows by five orders: its rounding is redrawn at every change of gamma in
+    its last digit, and the power then moves by 1e-7 to 1e-6 of itself whatever the step.
+
 Usage: check_unaveraged.py --exe <lucifer> --latdir <tests/bmad> --workdir <dir>
 """
 
@@ -87,6 +98,7 @@ import lucifer.beam as beamio
 import fieldio
 from checkrec import record
 from lucifer.flat import to_toml as to_groups
+from lucifer.stats import scalars
 from scipy.special import jv
 
 C_LIGHT = 2.99792458e8
@@ -223,6 +235,33 @@ def run(exe, wd, name, text, threads="4"):
     if r.returncode != 0:
         print(f"FAIL: {name} exited {r.returncode}:\n{r.stdout[-3000:]}\n{r.stderr[-1000:]}")
         sys.exit(1)
+
+
+RESPONSE_STEPS = (1e-12, 1e-11, 1e-10, 1e-9, 1e-8, 1e-7, 1e-6)
+
+
+def power_follows_current(exe, wd, mode, lat):
+    """The response of the exit power of one segment to the current, at relative steps of the
+    current over six decades. Returns nothing: the two rows are checked here."""
+    def power(tag, current):
+        root = f"uv_resp_{mode[:2]}_{tag}"
+        run(exe, wd, root, GAIN.format(root=root, lat=lat).replace(
+            "beam.current = 3000", f"beam.current = {current!r}"))
+        return float(scalars(wd / f"{root}.stats.h5", "run")["exit_power"])
+
+    p0 = power("0", 3000.0)
+    central = {}
+    for k, eps in enumerate(RESPONSE_STEPS):
+        central[eps] = (power(f"p{k}", 3000.0 * (1 + eps)) - power(f"m{k}", 3000.0 * (1 - eps))) / (2 * p0)
+    r0 = central[1e-6] / 1e-6
+    for eps in RESPONSE_STEPS:
+        print(f"      step {eps:.0e}: dP/P = {central[eps]:+.6e}, response {central[eps] / eps:.6f}")
+    ratio = max(abs(central[eps] / (r0 * eps) - 1) for eps in RESPONSE_STEPS[3:-1])
+    floor = max(abs(central[eps] - r0 * eps) for eps in RESPONSE_STEPS[:3])
+    check(f"exit power against the current, {mode}: the response at steps of 1e-9 to 1e-7 "
+          f"against that at 1e-6, |ratio - 1|  [{r0:.6f}]", ratio, 3e-2)
+    check(f"exit power against the current, {mode}: the change of the power at steps of 1e-12 "
+          f"to 1e-10 against the response times the step, |dP/P - r eps|", floor, 1e-11)
 
 
 def run_expect_refusal(exe, wd, name, text, fragment):
@@ -656,6 +695,9 @@ def main():
     refused = run_expect_refusal(exe, wd, "uv_spcoarse", coarse, "WHICH THE UNAVERAGED MODE DOES NOT COVER")
     check("spectral: a field coarser than the slice with the unaveraged mode refused (0 = yes)",
           0.0 if refused else 1.0, 0.5)
+
+    # 12. The exit power follows the current, on the segment of check 6.
+    power_follows_current(exe, wd, "unaveraged", unavg_wrapper(wd, "aramis_1seg.bmad"))
 
     if FAILED:
         print("unaveraged checks: FAIL")

@@ -7,7 +7,7 @@ name links to its figure, the run over Genesis4 with the difference beneath each
 | Tier | What runs | Debug | Production |
 |---|---|---|---|
 | [`tier1`](#fig-tier1) | FEL core, one undulator segment | 1.568854e-06 | same |
-| [`tier1_unavg`](#fig-tier1-unavg) | one segment, unaveraged dynamics vs Genesis4 (priced model difference) | 6.102392e-02 | 6.102604e-02 |
+| [`tier1_unavg`](#fig-tier1-unavg) | one segment, unaveraged dynamics vs Genesis4 (priced model difference) | 6.102444e-02 | same |
 | [`tier2_genesis`](#fig-tier2-genesis) | full line, transcribed interludes | 1.365597e-05 | same |
 | [`tier2_bmad`](#fig-tier2-bmad) | full line, Bmad seam interludes | 4.846885e-02 | same |
 | [`td1`](#fig-td1) | FEL core + slippage, one undulator segment | 8.357080e-07 | same |
@@ -519,7 +519,7 @@ where the two builds agree to every printed digit.
 | seed containment at the default edge | 1.0000e+00 | same | >= 9.9000e-01 |
 | the filter is untouched on an unaveraged line | 0.0000e+00 | same | <= 1.0000e-09 |
 | the filter is untouched on a coherent source | 0.0000e+00 | same | <= 1.0000e-09 |
-| the filter moves on a mixed line, two averaged segments of three | 1.1535e-03 | same | >= 1.0000e-09 |
+| the filter moves on a mixed line, two averaged segments of three | 1.1542e-03 | same | >= 1.0000e-09 |
 
 (val-levels-spectral)=
 ### `spectral`
@@ -741,17 +741,17 @@ where the two builds agree to every printed digit.
 | unaveraged lockstep steady worst_y | 9.6089e-07 | same | <= 3.0000e-06 |
 | unaveraged lockstep steady worst_py | 6.3779e-06 | same | <= 2.1000e-05 |
 | unaveraged lockstep steady worst_pz | 2.1513e-06 | same | <= 6.5000e-06 |
-| unaveraged lockstep steady worst_theta | 2.7855e-06 | 2.7795e-06 | <= 1.1000e-05 |
-| unaveraged lockstep steady worst_phasor | 6.5338e-08 | 6.5645e-08 | <= 2.5000e-07 |
-| unaveraged lockstep steady worst_source | 6.6133e-05 | 6.2477e-05 | <= 5.0000e-03 |
-| unaveraged lockstep steady worst_field | 6.3978e-06 | 6.3733e-06 | <= 2.0000e-05 |
+| unaveraged lockstep steady worst_theta | 3.0516e-06 | same | <= 1.1000e-05 |
+| unaveraged lockstep steady worst_phasor | 6.5319e-08 | same | <= 2.5000e-07 |
+| unaveraged lockstep steady worst_source | 6.0857e-05 | 6.0907e-05 | <= 5.0000e-03 |
+| unaveraged lockstep steady worst_field | 6.3222e-06 | 6.3009e-06 | <= 2.0000e-05 |
 | unaveraged lockstep steady guard [ticks] | 3.1319e+09 | same | >= 1.0000e+09 |
 | unaveraged FP64 diag byte-identical, device twin on vs off |  | same | holds |
 | unaveraged FP64 ledger byte-identical, device twin on vs off |  | same | holds |
-| unaveraged mutation moves worst_theta | 9.8122e-05 | 9.8236e-05 | >= 2.7855e-05 (debug), >= 2.7795e-05 (production) |
-| unaveraged mutation moves worst_phasor | 3.2598e-05 | same | >= 3.2669e-06 (debug), >= 3.2823e-06 (production) |
-| unaveraged mutation moves worst_field | 7.7097e-04 | 7.7100e-04 | >= 1.2796e-04 (debug), >= 1.2747e-04 (production) |
-| unaveraged production power vs CPU | 1.5436e-03 | 1.5463e-03 | <= 5.0000e-03 |
+| unaveraged mutation moves worst_theta | 9.8003e-05 | same | >= 3.0516e-05 |
+| unaveraged mutation moves worst_phasor | 3.2596e-05 | same | >= 3.2660e-06 |
+| unaveraged mutation moves worst_field | 7.7094e-04 | 7.7096e-04 | >= 1.2644e-04 (debug), >= 1.2602e-04 (production) |
+| unaveraged production power vs CPU | 1.5405e-03 | 1.5430e-03 | <= 5.0000e-03 |
 | unaveraged frames on the device, count against the CPU | 9 | same | = 9 |
 | unaveraged field frames on the device, count against the CPU | 9 | same | = 9 |
 | unaveraged frames on against off, final beam and field identical (device) |  | same | holds |
@@ -765,12 +765,12 @@ where the two builds agree to every printed digit.
 | unaveraged lockstep TD worst_y | 9.6623e-07 | same | <= 3.0000e-06 |
 | unaveraged lockstep TD worst_py | 6.8603e-06 | same | <= 2.1000e-05 |
 | unaveraged lockstep TD worst_pz | 1.9040e-06 | same | <= 6.5000e-06 |
-| unaveraged lockstep TD worst_theta | 3.1225e-06 | 3.1300e-06 | <= 1.1000e-05 |
-| unaveraged lockstep TD worst_phasor | 8.0086e-08 | 8.0088e-08 | <= 2.5000e-07 |
+| unaveraged lockstep TD worst_theta | 3.1743e-06 | same | <= 1.1000e-05 |
+| unaveraged lockstep TD worst_phasor | 8.2935e-08 | same | <= 2.5000e-07 |
 | unaveraged lockstep TD worst_source | 1.7073e-03 | same | <= 5.0000e-03 |
-| unaveraged lockstep TD worst_field | 6.0201e-06 | 6.0104e-06 | <= 2.0000e-05 |
+| unaveraged lockstep TD worst_field | 6.0329e-06 | same | <= 2.0000e-05 |
 | unaveraged TD FP64 diag byte-identical, device twin on vs off |  | same | holds |
-| unaveraged production TD window power vs CPU | 8.3461e-06 | 8.3059e-06 | <= 5.0000e-03 |
+| unaveraged production TD window power vs CPU | 8.3359e-06 | same | <= 5.0000e-03 |
 | two unaveraged device runs, diag and ledger identical |  | same | holds |
 | FP32 transform pair energy loss, unaveraged input file | 1.2829e-07 | 1.2854e-07 | 5.0000e-08 to 4.0000e-07 |
 | setup counts the transform pairs, unaveraged input file | [5340, 5340] | same | = [5340, 5340] |
@@ -782,19 +782,19 @@ where the two builds agree to every printed digit.
 | two-plane unaveraged lockstep worst_px | 2.9026e-06 | same | <= 2.5000e-05 |
 | two-plane unaveraged lockstep worst_y | 2.2475e-06 | same | <= 3.0000e-06 |
 | two-plane unaveraged lockstep worst_py | 4.6603e-06 | same | <= 2.1000e-05 |
-| two-plane unaveraged lockstep worst_pz | 4.9553e-07 | same | <= 6.5000e-06 |
-| two-plane unaveraged lockstep worst_theta | 2.3221e-06 | same | <= 1.1000e-05 |
-| two-plane unaveraged lockstep worst_phasor | 1.6918e-08 | same | <= 2.5000e-07 |
-| two-plane unaveraged lockstep worst_source | 2.1770e-04 | same | <= 5.0000e-03 |
-| two-plane unaveraged lockstep worst_field | 1.9913e-06 | 2.0395e-06 | <= 2.0000e-05 |
+| two-plane unaveraged lockstep worst_pz | 4.9646e-07 | same | <= 6.5000e-06 |
+| two-plane unaveraged lockstep worst_theta | 2.2081e-06 | same | <= 1.1000e-05 |
+| two-plane unaveraged lockstep worst_phasor | 1.6884e-08 | same | <= 2.5000e-07 |
+| two-plane unaveraged lockstep worst_source | 1.9581e-04 | same | <= 5.0000e-03 |
+| two-plane unaveraged lockstep worst_field | 2.0333e-06 | 2.0200e-06 | <= 2.0000e-05 |
 | two-plane unaveraged lockstep guard [ticks] | 1.1170e+08 | same | >= 1.0000e+07 |
 | two-plane unaveraged FP64 diag byte-identical, device twin on vs off |  | same | holds |
 | two-plane unaveraged FP64 ledger byte-identical, device twin on vs off |  | same | holds |
-| two-plane unaveraged mutation moves worst_theta | 9.7414e-05 | same | >= 2.3221e-05 |
-| two-plane unaveraged mutation moves worst_phasor | 3.1507e-05 | same | >= 8.4590e-07 |
-| two-plane unaveraged mutation moves worst_field | 2.1731e-04 | same | >= 3.9826e-05 (debug), >= 4.0790e-05 (production) |
-| two-plane unaveraged production power x vs CPU | 2.0167e-04 | 2.0137e-04 | <= 5.0000e-03 |
-| two-plane unaveraged production power y vs CPU | 3.4956e-02 | 3.5013e-02 | <= 1.0000e-01 |
+| two-plane unaveraged mutation moves worst_theta | 9.7362e-05 | same | >= 2.2081e-05 |
+| two-plane unaveraged mutation moves worst_phasor | 3.1476e-05 | same | >= 8.4420e-07 |
+| two-plane unaveraged mutation moves worst_field | 2.1730e-04 | 2.1729e-04 | >= 4.0666e-05 (debug), >= 4.0400e-05 (production) |
+| two-plane unaveraged production power x vs CPU | 2.0171e-04 | 2.0141e-04 | <= 5.0000e-03 |
+| two-plane unaveraged production power y vs CPU | 3.4768e-02 | 3.4826e-02 | <= 1.0000e-01 |
 | two-plane unaveraged frames on against off, final beam and field identical (device) |  | same | holds |
 | FP32 transform pair energy loss, two-plane input file | 1.2972e-07 | 1.2997e-07 | 5.0000e-08 to 4.0000e-07 |
 | unaveraged spectral lockstep worst_x | 7.1415e-07 | same | <= 2.8000e-06 |
@@ -802,17 +802,17 @@ where the two builds agree to every printed digit.
 | unaveraged spectral lockstep worst_y | 9.3288e-07 | same | <= 2.8000e-06 |
 | unaveraged spectral lockstep worst_py | 5.9352e-06 | same | <= 1.8000e-05 |
 | unaveraged spectral lockstep worst_pz | 8.9232e-07 | same | <= 5.7000e-05 |
-| unaveraged spectral lockstep worst_theta | 2.3687e-06 | same | <= 1.1000e-05 |
+| unaveraged spectral lockstep worst_theta | 2.3674e-06 | same | <= 1.1000e-05 |
 | unaveraged spectral lockstep worst_phasor | 5.1785e-08 | same | <= 2.1000e-07 |
 | unaveraged spectral lockstep worst_source | 3.4974e-02 | same | <= 2.5000e-01 |
-| unaveraged spectral lockstep worst_field | 5.7714e-06 | same | <= 2.4000e-05 |
+| unaveraged spectral lockstep worst_field | 5.7399e-06 | same | <= 2.4000e-05 |
 | unaveraged spectral lockstep guard [ticks] | 2.7017e+06 | same | >= 9.0000e+05 |
-| unaveraged spectral mutation moves worst_theta | 1.6316e-03 | same | >= 2.3687e-05 |
+| unaveraged spectral mutation moves worst_theta | 1.6316e-03 | same | >= 2.3674e-05 |
 | unaveraged spectral mutation moves worst_phasor | 5.2399e-05 | same | >= 2.5892e-06 |
-| unaveraged spectral mutation moves worst_field | 1.6774e-03 | same | >= 1.1543e-04 |
+| unaveraged spectral mutation moves worst_field | 1.6779e-03 | same | >= 1.1480e-04 |
 | unaveraged spectral FP64 diag byte-identical, device twin on vs off |  | same | holds |
 | unaveraged spectral FP64 ledger byte-identical, device twin on vs off |  | same | holds |
-| unaveraged spectral production exit power vs CPU | 1.8635e-05 | same | <= 5.0000e-03 |
+| unaveraged spectral production exit power vs CPU | 1.8672e-05 | same | <= 5.0000e-03 |
 | unaveraged spectral ledger on the device, closure over the turnover | 3.7452e-04 | same | <= 1.1000e-03 |
 | unaveraged spectral pulse planes, device against CPU | 147 | same | = 147 |
 | two unaveraged spectral device runs, every stats array identical | 0 | same | = 0 |
@@ -908,53 +908,55 @@ where the two builds agree to every printed digit.
 
 | Check | Debug | Production | Bound |
 |---|---|---|---|
-| energy ledger: max\|d(E_beam+U_field)\| / sum\|dU\| | 4.8101e-06 | 4.8122e-06 | <= 1.0000e-04 |
-| ledger internal: \|dE_kick - dE_beam\| / max\|dE\| | 9.6432e-06 | same | <= 1.0000e-04 |
-| energy ledger, 100 um seed, 20 substeps a period: max\|d(E_beam+U_field)\| / sum\|dU\| | 1.3233e-05 | same | <= 1.0000e-04 |
-| energy ledger, 100 um seed, 40 substeps a period: max\|d(E_beam+U_field)\| / sum\|dU\| | 5.3599e-06 | same | <= 1.0000e-04 |
-| order: field, observed between 20 and 40 substeps a period (2 expected, floor 1.7) | 5.7861e-01 | same | <= 1.0000e+00 |
-| order: particle energy, observed between 20 and 40 (2 expected, floor 1.7) | 4.2788e-01 | same | <= 1.0000e+00 |
+| energy ledger: max\|d(E_beam+U_field)\| / sum\|dU\| | 5.9205e-06 | 5.9174e-06 | <= 1.0000e-04 |
+| ledger internal: \|dE_kick - dE_beam\| / max\|dE\| | 1.4780e-05 | same | <= 1.0000e-04 |
+| energy ledger, 100 um seed, 20 substeps a period: max\|d(E_beam+U_field)\| / sum\|dU\| | 1.2686e-05 | same | <= 1.0000e-04 |
+| energy ledger, 100 um seed, 40 substeps a period: max\|d(E_beam+U_field)\| / sum\|dU\| | 6.0669e-06 | 6.0671e-06 | <= 1.0000e-04 |
+| order: field, observed between 20 and 40 substeps a period (2 expected, floor 1.7) | 5.3962e-01 | same | <= 1.0000e+00 |
+| order: particle energy, observed between 20 and 40 (2 expected, floor 1.7) | 4.2791e-01 | same | <= 1.0000e+00 |
 | ballistic: max\|dgamma\| (B does no work) | 4.8046e-16 | same | <= 1.0000e-12 |
 | ballistic: \|emit_x out/in - 1\| (ramp handoff) | 9.7567e-11 | 9.7574e-11 | <= 1.0000e-06 |
 | handoff: \|<x>_out - <x>_in\| (dark) | 1.9339e-09 | same | <= 1.0000e-07 |
 | handoff: \|<px>_out - <px>_in\| (dark, gamma*beta units) | 3.6359e-14 | 3.6426e-14 | <= 1.0000e-06 |
 | ramp: 0 runs the default of 2 periods, diag byte-identical (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| fc measured vs closed form, planar (h=1): \|ratio-1\| | 5.8828e-04 | same | <= 5.0000e-03 |
-| fc measured vs closed form, helical (h=1): \|ratio-1\| | 5.9279e-04 | same | <= 5.0000e-03 |
-| fc measured vs closed form, planar_h3 (h=3): \|ratio-1\| | 7.0543e-04 | same | <= 5.0000e-03 |
-| convergence: \|fc(30)/fc(20) - 1\| | 7.5001e-06 | same | <= 5.0000e-04 |
-| gain curve: \|ln(P_unavg/P_avg)\| at segment exit | 2.7440e-03 | 2.7457e-03 | <= 2.0000e-01 |
+| fc measured vs closed form, planar (h=1): \|ratio-1\| | 5.8904e-04 | same | <= 5.0000e-03 |
+| fc measured vs closed form, helical (h=1): \|ratio-1\| | 5.9430e-04 | same | <= 5.0000e-03 |
+| fc measured vs closed form, planar_h3 (h=3): \|ratio-1\| | 7.0493e-04 | same | <= 5.0000e-03 |
+| convergence: \|fc(30)/fc(20) - 1\| | 5.7464e-06 | same | <= 5.0000e-04 |
+| gain curve: \|ln(P_unavg/P_avg)\| at segment exit | 2.7311e-03 | same | <= 2.0000e-01 |
 | sandwich: ledger rows confined to the unaveraged segment (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| sandwich: ledger max\|d(E+U)\| / sum\|dU\| on the middle segment | 1.4591e-04 | same | <= 1.0000e-03 |
+| sandwich: ledger max\|d(E+U)\| / sum\|dU\| on the middle segment | 1.1699e-04 | same | <= 1.0000e-03 |
 | sandwich: frames on against off, final beam and field identical to the bit (5 frames inside the unaveraged segment) (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
 | sandwich: frames landed inside the unaveraged segment (5 expected) | 0 | same | <= 5.0000e-01 |
-| sandwich: \|ln(P_mixed/P_averaged)\| at exit | 1.0428e-03 | same | <= 5.0000e-02 |
+| sandwich: \|ln(P_mixed/P_averaged)\| at exit | 1.0430e-03 | same | <= 5.0000e-02 |
 | sandwich: wake on the unaveraged segment refused (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
 | thread invariance: 1-thread vs 8-thread TD run byte-identical (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| TD ledger: max\|d(E_beam+U_window+U_escaped-U_spont+E_rad)\| / turnover | 4.5759e-10 | 9.8500e-10 | <= 1.0000e-03 |
+| TD ledger: max\|d(E_beam+U_window+U_escaped-U_spont+E_rad)\| / turnover | 5.3910e-10 | 5.3953e-10 | <= 1.0000e-03 |
 | twin: worst transverse row | 9.9829e-07 | same | <= 1.0000e-05 |
 | twin: worst transverse momentum row | 7.6421e-06 | 7.1084e-06 | <= 1.0000e-04 |
-| twin: worst energy row | 2.1086e-06 | 2.1051e-06 | <= 1.0000e-04 |
-| twin: worst phase row | 9.9637e-06 | 9.9196e-06 | <= 1.0000e-03 |
-| twin: worst phasor row | 7.8680e-08 | 8.3188e-08 | <= 1.0000e-05 |
-| twin: worst ledger row, its energy against the FP64 step's | 1.5556e-05 | 1.5560e-05 | <= 1.0000e-04 |
-| twin: worst field row, after every substep of the record step | 6.0041e-06 | 5.9537e-06 | <= 5.0000e-05 |
+| twin: worst energy row | 2.1291e-06 | same | <= 1.0000e-04 |
+| twin: worst phase row | 1.0218e-05 | same | <= 1.0000e-03 |
+| twin: worst phasor row | 7.5838e-08 | 8.0665e-08 | <= 1.0000e-05 |
+| twin: worst ledger row, its energy against the FP64 step's | 1.5560e-05 | 1.5561e-05 | <= 1.0000e-04 |
+| twin: worst field row, after every substep of the record step | 5.9147e-06 | 5.9778e-06 | <= 5.0000e-05 |
 | twin: the FP64 stream is identical with it on against off (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
 | twin: the ledger is identical with it on against off (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
 | twin: freerun refused in the unaveraged mode (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| spectral: TD ledger on the sandwich, max\|d(E_beam+U_field+U_escaped-U_spont+E_rad)\| / turnover | 8.2436e-09 | 8.2447e-09 | <= 1.0000e-04 |
+| spectral: TD ledger on the sandwich, max\|d(E_beam+U_field+U_escaped-U_spont+E_rad)\| / turnover | 6.6168e-09 | 6.6173e-09 | <= 1.0000e-04 |
 | spectral: ledger rows confined to the unaveraged segment (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
 | spectral: \|ln(P_spectral/P_slices)\| at exit, unaveraged sandwich | 3.6431e-02 | same | <= 5.0000e-02 |
 | spectral twin: worst transverse row | 9.3288e-07 | same | <= 1.0000e-05 |
 | spectral twin: worst transverse momentum row | 5.8301e-06 | 5.9352e-06 | <= 1.0000e-04 |
 | spectral twin: worst energy row | 1.8782e-05 | same | <= 1.0000e-04 |
-| spectral twin: worst phase row | 3.5516e-06 | same | <= 1.0000e-03 |
-| spectral twin: worst phasor row | 6.7293e-08 | 6.3024e-08 | <= 1.0000e-05 |
+| spectral twin: worst phase row | 3.4895e-06 | same | <= 1.0000e-03 |
+| spectral twin: worst phasor row | 5.8494e-08 | 5.7990e-08 | <= 1.0000e-05 |
 | spectral twin: worst ledger row, its energy against the FP64 step's | 8.2516e-02 | same | <= 2.5000e-01 |
-| spectral twin: worst field row, after the substeps and the remainder pass | 7.6590e-06 | 7.6907e-06 | <= 5.0000e-05 |
+| spectral twin: worst field row, after the substeps and the remainder pass | 7.7402e-06 | 7.7577e-06 | <= 5.0000e-05 |
 | spectral twin: the FP64 stream is identical with it on against off (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
 | spectral twin: the ledger is identical with it on against off (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
 | spectral: a field coarser than the slice with the unaveraged mode refused (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
+| exit power against the current, unaveraged: the response at steps of 1e-9 to 1e-7 against that at 1e-6, \|ratio - 1\| | 3.8132e-03 | 2.9773e-03 | <= 3.0000e-02 |
+| exit power against the current, unaveraged: the change of the power at steps of 1e-12 to 1e-10 against the response times the step, \|dP/P - r eps\| | 1.1384e-12 | 1.3339e-13 | <= 1.0000e-11 |
 
 (val-levels-spontaneous)=
 ### `spontaneous`
@@ -967,12 +969,12 @@ where the two builds agree to every printed digit.
 | unaveraged: captured fraction of the analytic rate at the reference grid | 3.3163e-02 | same | 1.0000e-02 to 8.0000e-02 |
 | unaveraged: acceptance SCALING, measured/predicted ratio over 16x solid angle | 1.0788e+00 | same | 5.0000e-01 to 2.0000e+00 |
 | damping: averaged mode vs analytic, \|ratio - 1\| | 4.4380e-04 | same | 0.0000e+00 to 5.0000e-03 |
-| damping: unaveraged mode vs the ramp+capture composite, \|ratio - 1\| | 2.1048e-06 | same | 0.0000e+00 to 2.0000e-02 |
+| damping: unaveraged mode vs the ramp+capture composite, \|ratio - 1\| | 2.1047e-06 | same | 0.0000e+00 to 2.0000e-02 |
 | fluctuations: averaged sigma growth vs analytic, \|ratio - 1\| | 1.3468e-02 | same | 0.0000e+00 to 5.0000e-02 |
 | fluctuations: unaveraged sigma growth vs analytic, \|ratio - 1\| | 1.7894e-02 | same | 0.0000e+00 to 5.0000e-02 |
 | fluctuations: FEL form vs Bmad runge_kutta+fluctuations, \|ln ratio\| | 1.3485e-01 | same | 0.0000e+00 to 2.5000e-01 |
 | fluctuations: 1-thread vs 8-thread byte-identical (0 = yes) | 0.0000e+00 | same | 0.0000e+00 to 5.0000e-01 |
-| ledger: max\|d(E+U+U_esc-U_spont+E_rad)\| / turnover, radiation on | 4.7421e-12 | 5.2661e-12 | 0.0000e+00 to 1.0000e-03 |
+| ledger: max\|d(E+U+U_esc-U_spont+E_rad)\| / turnover, radiation on | 1.7190e-12 | 1.7210e-12 | 0.0000e+00 to 1.0000e-03 |
 
 (val-levels-undulator-spectrum)=
 ### `undulator-spectrum`
@@ -1089,16 +1091,16 @@ where the two builds agree to every printed digit.
 |---|---|---|---|
 | rotation, averaged: power \|x-run - y-run\| / max, all records | 4.5475e-15 | 5.0932e-15 | <= 1.0000e-08 |
 | rotation, averaged: beam-size swap identity at exit | 0.0000e+00 | same | <= 1.0000e-08 |
-| rotation, unaveraged: power \|x-run - y-run\| / max, all records | 1.3047e-07 | 1.2346e-07 | <= 1.0000e-05 |
-| rotation, unaveraged: beam-size swap identity at exit | 3.3307e-16 | 2.2204e-16 | <= 1.0000e-08 |
+| rotation, unaveraged: power \|x-run - y-run\| / max, all records | 3.4976e-11 | 3.4783e-11 | <= 1.0000e-05 |
+| rotation, unaveraged: beam-size swap identity at exit | 2.2204e-16 | 0.0000e+00 | <= 1.0000e-08 |
 | crossed, averaged: x-field gain ISOLATION through the y set, \|ln(Px/P_drift)\| | 8.8818e-16 | 1.3323e-15 | <= 5.0000e-02 |
 | crossed, averaged: afterburner floor, Px/Py (y must light up) | 7.2783e+03 | same | <= 1.2800e+04 |
 | crossed, averaged: the y plane's share outside the split, (outside at exit - the x plane's own) / Py | 1.5290e-01 | same | <= 5.0000e-01 |
-| crossed, unaveraged: x-field gain ISOLATION through the y set, \|ln(Px/P_drift)\| | 3.3202e-07 | same | <= 5.0000e-02 |
-| crossed, unaveraged: afterburner floor, Px/Py (y must light up) | 9.3610e+03 | same | <= 1.2800e+04 |
+| crossed, unaveraged: x-field gain ISOLATION through the y set, \|ln(Px/P_drift)\| | 3.7000e-07 | same | <= 5.0000e-02 |
+| crossed, unaveraged: afterburner floor, Px/Py (y must light up) | 9.3609e+03 | same | <= 1.2800e+04 |
 | crossed, unaveraged: the y plane's share outside the split, (outside at exit - the x plane's own) / Py | 1.5504e-01 | same | <= 5.0000e-01 |
-| crossed: averaged vs unaveraged y-power, \|ln ratio\| (priced) | 2.5151e-01 | same | <= 5.0000e-01 |
-| crossed: unaveraged TD ledger closure, both components | 1.7528e-09 | 1.7309e-09 | <= 1.0000e-03 |
+| crossed: averaged vs unaveraged y-power, \|ln ratio\| (priced) | 2.5150e-01 | same | <= 5.0000e-01 |
+| crossed: unaveraged TD ledger closure, both components | 2.3090e-09 | 2.3104e-09 | <= 1.0000e-03 |
 | crossed: the escaped file carries both polarizations (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
 | crossed: the pulse file carries both polarizations (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
 | crossed: the escaped file's params come per polarization, one row per plane (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
@@ -1108,7 +1110,7 @@ where the two builds agree to every printed digit.
 | helical re-anchor: vector vs scalar path, shot-noise power | 1.5959e-14 | 1.5636e-14 | <= 1.0000e-12 |
 | handedness, averaged: the pair (1, +i) reproduces the scalar seed's energy modulation | 0.0000e+00 | same | <= 1.0000e-06 |
 | handedness, averaged: the pair (1, -i) leaves the beam unmodulated | 3.6014e-06 | same | <= 1.0000e-02 |
-| handedness, unaveraged: the pair (1, +i) reproduces the scalar seed's energy modulation | 3.2078e-09 | same | <= 1.0000e-06 |
+| handedness, unaveraged: the pair (1, +i) reproduces the scalar seed's energy modulation | 3.0638e-09 | same | <= 1.0000e-06 |
 | handedness, unaveraged: the pair (1, -i) leaves the beam unmodulated | 1.0053e-03 | same | <= 1.0000e-02 |
 | refusal: tilt on helical (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
 | refusal: tilt with transcribed maps (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
@@ -1269,7 +1271,7 @@ where the two builds agree to every printed digit.
 | chicane, relative mode: geometric fraction dropped (flat, rad span) | 7.7680e-06 | 7.1368e-06 | <= 5.0000e-03 |
 | chicane, absolute mode vs independent geometry (rad) | 6.8281e-04 | 6.6948e-04 | <= 2.0000e-03 |
 | 2D trace vs the small-angle closed form | 6.4361e-08 | same | <= 1.0000e-06 |
-| unaveraged ledger closure across the chicane | 3.7200e-11 | 1.9656e-11 | <= 1.0000e-04 |
+| unaveraged ledger closure across the chicane | 3.5774e-11 | 2.7922e-11 | <= 1.0000e-04 |
 | extra banked slices == floor(delay/lambda), three delays | 0.0000e+00 | same | <= 5.0000e-01 |
 | TD chicane 1 vs 8 threads byte/dataset-identical | 0.0000e+00 | same | <= 5.0000e-01 |
 | refusal non-closed-bump break |  | same | holds |
@@ -1437,21 +1439,21 @@ where the two builds agree to every printed digit.
 | stats: z_slice is beta0*ct_slice | 2.2204e-16 | same | <= 1.0000e-15 |
 | stats: the slice axis is the index | 0 | same | <= 5.0000e-01 |
 | envelope: position extremes vs the dump's particles, exactly (abs) | 0.0000e+00 | same | <= 1.0000e-30 |
-| envelope: momentum extremes across the dump's unit round trip | 2.8860e-16 | 2.8706e-16 | <= 1.0000e-12 |
+| envelope: momentum extremes across the dump's unit round trip | 2.8860e-16 | 2.8178e-16 | <= 1.0000e-12 |
 | envelope: the t entry is the z entry through -dz/(beta0 c), exactly (abs) | 0.0000e+00 | same | <= 1.0000e-30 |
 | stats: at_element_end selects exactly the element ends | 0 | same | <= 5.0000e-01 |
 | stats: element-end arrays are aligned with the mask | 0 | same | <= 5.0000e-01 |
 | stats: every record sits inside the element ix_ele names | 0 | same | <= 5.0000e-01 |
 | stats: bunch_params reconstruction vs stored calc_bunch_params | 4.5121e-08 | same | <= 1.0000e-06 |
-| stats: whole-window row vs the pooled-covariance identity | 0.0000e+00 | 6.4041e-12 | <= 1.0000e-09 |
+| stats: whole-window row vs the pooled-covariance identity | 0.0000e+00 | 5.9195e-12 | <= 1.0000e-09 |
 | stats: the between-group term is load-bearing (0 = confirmed) | 0.0000e+00 | same | <= 5.0000e-01 |
 | stats: the element-end moments ARE the record's (abs) | 0.0000e+00 | same | <= 1.0000e-30 |
 | stats: angle moments valid exactly where they were computed | 0 | same | <= 5.0000e-01 |
 | stats: theta moments are NaN where they were not computed | 0.0000e+00 | same | <= 5.0000e-01 |
 | stats: and finite where they were | 0.0000e+00 | same | <= 5.0000e-01 |
-| bank: banked slice energies vs ledger U_escaped, rel | 7.3275e-15 | 7.9936e-15 | <= 1.0000e-12 |
-| pulse: pulse_energy vs window energy + escaped_energy, every record, max rel | 1.4355e-16 | 1.8890e-16 | <= 1.0000e-12 |
-| pulse: escaped_energy at the exit vs the banked slices' energies, rel | 7.2164e-15 | 8.1046e-15 | <= 1.0000e-12 |
+| bank: banked slice energies vs ledger U_escaped, rel | 7.5495e-15 | 7.7716e-15 | <= 1.0000e-12 |
+| pulse: pulse_energy vs window energy + escaped_energy, every record, max rel | 2.0651e-16 | 1.6052e-16 | <= 1.0000e-12 |
+| pulse: escaped_energy at the exit vs the banked slices' energies, rel | 7.4385e-15 | 7.6605e-15 | <= 1.0000e-12 |
 | pulse: escaped_energy at the exit vs the ledger's U_escaped, rel | 0.0000e+00 | same | <= 1.0000e-12 |
 | pulse: the largest fall of pulse_energy between records, rel (the window falls) | 0.0000e+00 | same | <= 1.0000e-12 |
 | pulse: run/exit_window_energy vs the last record's, rel | 0.0000e+00 | same | <= 1.0000e-12 |
@@ -1480,7 +1482,7 @@ where the two builds agree to every printed digit.
 | thread invariance: stats/escaped/pulse data identical 1 vs 8 (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
 | bank blocks: stats/escaped/pulse data identical with blocks of 1, 5 and 1000 planes (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
 | bank blocks: dg banks an odd number of planes, so a plane is left in the middle (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| pulse file: each banked plane vs the escaped plane drifted to the exit by numpy, max rel | 7.2021e-16 | 8.0550e-16 | <= 1.0000e-12 |
+| pulse file: each banked plane vs the escaped plane drifted to the exit by numpy, max rel | 8.0984e-16 | 8.7152e-16 | <= 1.0000e-12 |
 | pulse file: the drift to the exit changes a plane, so the check above is not empty (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
 | empty head: the planes that left first are empty, the last rows of the mesh (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
 | empty head: those planes of the pulse and of the escaped file are zero, max abs [V/m] | 0.0000e+00 | same | <= 0.0000e+00 |

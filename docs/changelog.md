@@ -10,6 +10,25 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-15 Changed: the unaveraged push forms the rate of a particle's lag with no difference of
+  numbers near one. The routine `unavg_ode` of `fel_unaveraged_mod.f90` wrote the rate as
+  $\gamma/u_s - 1/\beta_0$. At the energy of Aramis each term is within 1.3e-8 of one, so that the
+  rate was rounded at 1.1e-16 of one and a stage of the push at 0.1 nm carried an error of phase of
+  1.7e-9 rad that changed with the last bit of any input. The routine now evaluates each term less
+  one in closed form ([](fel-physics.md#eq-unavgrate)), and the rate is rounded at 1.1e-16 of the
+  slippage. On one Aramis segment a change of the current of one part in 1e-10 had changed the exit
+  power by 1.4e-6 of itself. The exit power now follows a change of the current in proportion down
+  to a step of 1e-12, with a response of 0.315, and two rows of `check_unaveraged.py` hold that
+  ([](validation.md#val-levels-unaveraged)). Both rows fail on the program before. Recorded levels
+  change with the rate: 66 rows of the production build in the sections device, unaveraged,
+  two-polarization, diagnostics, spontaneous, source-filter and phasing, none of which leaves its
+  bound. The exit power of that segment rose by 1.5e-5 of itself. `tier1_unavg` reads 6.102444e-02
+  on both builds, where it read 6.102392e-02 on the debug build and 6.102604e-02 on the production
+  build. The power of the unaveraged rotation check, an x run against a y run, agrees at 3.5e-11
+  where it agreed at 1.2e-7. The measured numbers of the examples `mixed_line` and `unaveraged`
+  change in the fifth digit, the exit power of `mixed_line` from 1.1706e9 W to 1.1705e9 W. The
+  averaged mode is unchanged. The single-precision twin already formed its rate without the
+  difference, and its rows change with the double-precision push that they are compared with.
 - 2026-12-15 Changed: the current of a described beam is `beam.current`
   ([](input-reference.md#param-beam-current)). The key was `window.current`. An input file written
   before states `current` in the `[beam]` table in place of the `[window]` table, and an override on

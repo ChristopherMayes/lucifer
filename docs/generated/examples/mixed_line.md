@@ -208,11 +208,11 @@ What each of these runs measured, from its own statistics file. A value has the 
   - `lucifer_averaged.toml`
   -
 * - [at the exit](examples.md#q-pulse-energy-at-the-exit)
-  - 390.46
+  - 390.45
   - 391.95
   - pJ
 * - [in the window, at the exit](examples.md#q-pulse-energy-in-the-window-at-the-exit)
-  - 390.46
+  - 390.45
   - 391.95
   - pJ
 * - [largest](examples.md#q-pulse-energy-largest)
@@ -244,15 +244,15 @@ What each of these runs measured, from its own statistics file. A value has the 
   - `lucifer_averaged.toml`
   -
 * - [at the exit](examples.md#q-power-at-the-exit)
-  - 1.1706
+  - 1.1705
   - 1.1750
   - GW
 * - [at the exit / slice](examples.md#q-power-at-the-exit-slice)
-  - 1.1706
+  - 1.1705
   - 1.1750
   - GW
 * - [largest slice at the exit](examples.md#q-power-largest-slice-at-the-exit)
-  - 1.1706
+  - 1.1705
   - 1.1750
   - GW
 * - [largest](examples.md#q-power-largest)
@@ -288,11 +288,11 @@ What each of these runs measured, from its own statistics file. A value has the 
   - $4.4287\times10^{-17}$
   -
 * - [at the exit](examples.md#q-bunching-at-the-exit)
-  - 0.19914
+  - 0.19913
   - 0.19550
   -
 * - [largest slice at the exit](examples.md#q-bunching-largest-slice-at-the-exit)
-  - 0.19914
+  - 0.19913
   - 0.19550
   -
 * - [largest](examples.md#q-bunching-largest)
@@ -340,7 +340,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   - 2.0435
   - m
 * - [exit power inside](examples.md#q-mode-and-wide-angle-exit-power-inside)
-  - 574.42
+  - 574.39
   - 578.22
   - MW
 * - [exit power outside](examples.md#q-mode-and-wide-angle-exit-power-outside)
@@ -376,7 +376,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   - 5.8034
   - GeV
 * - [mean, exit minus start](examples.md#q-beam-energy-mean-exit-minus-start)
-  - $-425.96$
+  - $-425.94$
   - $-427.64$
   - keV
 * - [slice spread, start](examples.md#q-beam-energy-slice-spread-start)
@@ -384,7 +384,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   - 501.49
   - keV
 * - [slice spread, exit](examples.md#q-beam-energy-slice-spread-exit)
-  - 2.5499
+  - 2.5498
   - 2.5534
   - MeV
 * - [span over slices, exit](examples.md#q-beam-energy-span-over-slices-exit)
@@ -608,8 +608,8 @@ The printout of each input file, the header with its settings and its derived qu
    * derived     ~ command line     (blank) input file or default
 
  ╭── result ────────────────────────────┬──────────────────────────────────────╮
- │ exit power       1.171 GW            │ exit pulse energy 390.463 pJ         │
- │ exit bunching    0.1991              │ window energy     390.463 pJ         │
+ │ exit power       1.171 GW            │ exit pulse energy 390.452 pJ         │
+ │ exit bunching    0.1991              │ window energy     390.452 pJ         │
  │ tracked to       57.000 m            │ element ends      48                 │
  │ split angle      3.001 µrad          │ mode peak at      37.240 m           │
  │ outside / inside 0.15 (peak)         │ outside / inside  1.04 (exit)        │
