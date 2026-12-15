@@ -358,7 +358,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   - GeV
 * - [mean, exit minus start](examples.md#q-beam-energy-mean-exit-minus-start)
   - $-18.738$
-  - 3.7231
+  - 3.7232
   - keV
 * - [slice spread, start](examples.md#q-beam-energy-slice-spread-start)
   - 501.37

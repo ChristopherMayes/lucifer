@@ -207,7 +207,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   - 3.0490
   - nJ
 * - [in the window, at the exit](examples.md#q-pulse-energy-in-the-window-at-the-exit)
-  - 77.959
+  - 77.958
   - 79.191
   - pJ
 * - [largest](examples.md#q-pulse-energy-largest)
@@ -219,7 +219,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   - 56.240
   - m
 * - [after the first element](examples.md#q-pulse-energy-after-the-first-element)
-  - 9.4159
+  - 9.4158
   - 9.4148
   - pJ
 * - [e-folding length](examples.md#q-pulse-energy-e-folding-length)
@@ -239,15 +239,15 @@ What each of these runs measured, from its own statistics file. A value has the 
   - `lucifer_transcribed.toml`
   -
 * - [at the exit](examples.md#q-power-at-the-exit)
-  - 77.905
+  - 77.904
   - 79.136
   - MW
 * - [at the exit / slice](examples.md#q-power-at-the-exit-slice)
-  - 811.51
+  - 811.50
   - 824.33
   - kW
 * - [largest slice at the exit](examples.md#q-power-largest-slice-at-the-exit)
-  - 6.6001
+  - 6.6000
   - 6.6966
   - MW
 * - [spread over slices at the exit](examples.md#q-power-spread-over-slices-at-the-exit)
@@ -255,7 +255,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   - 1.8521
   -
 * - [largest](examples.md#q-power-largest)
-  - 171.27
+  - 171.26
   - 173.71
   - MW
 * - [largest at s](examples.md#q-power-largest-at-s)
@@ -323,7 +323,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   - 2.9826
   - µrad
 * - [mode peak](examples.md#q-mode-and-wide-angle-mode-peak)
-  - 167.27
+  - 167.26
   - 170.02
   - MW
 * - [mode peak at s](examples.md#q-mode-and-wide-angle-mode-peak-at-s)
@@ -339,7 +339,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   - 3.8355
   - m
 * - [exit power inside](examples.md#q-mode-and-wide-angle-exit-power-inside)
-  - 76.657
+  - 76.656
   - 77.866
   - MW
 * - [exit power outside](examples.md#q-mode-and-wide-angle-exit-power-outside)
@@ -629,8 +629,8 @@ The printout of each input file, the header with its settings and its derived qu
  ! slippage / window = 12.3, above 0.5
 
  ╭── result ────────────────────────────┬──────────────────────────────────────╮
- │ exit power        77.905 MW          │ exit pulse energy 3.006 nJ           │
- │ exit bunching     0.0178             │ window energy     77.959 pJ          │
+ │ exit power        77.904 MW          │ exit pulse energy 3.005 nJ           │
+ │ exit bunching     0.0178             │ window energy     77.958 pJ          │
  │ tracked to        57.000 m           │ element ends      48                 │
  │ split angle       2.983 µrad         │ mode peak at      56.240 m           │
  │ outside / inside  0.01 (peak)        │ outside / inside  0.02 (exit)        │

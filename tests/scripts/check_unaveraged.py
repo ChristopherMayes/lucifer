@@ -78,6 +78,8 @@ point is measuring the inputs of the averaged mode (the coupling factor fc).
     bound of ten times the larger. A rate of the lag formed as gamma/u_s - 1/beta0
     fails both rows by five orders: its rounding is redrawn at every change of gamma in
     its last digit, and the power then moves by 1e-7 to 1e-6 of itself whatever the step.
+    The averaged run of check 6 is held by the same two rows. Its rate of theta formed
+    as ks*(1 - 1/beta_z) + ku fails the first row by two orders.
 
 Usage: check_unaveraged.py --exe <lucifer> --latdir <tests/bmad> --workdir <dir>
 """
@@ -698,6 +700,7 @@ def main():
 
     # 12. The exit power follows the current, on the segment of check 6.
     power_follows_current(exe, wd, "unaveraged", unavg_wrapper(wd, "aramis_1seg.bmad"))
+    power_follows_current(exe, wd, "averaged", "aramis_1seg.bmad")
 
     if FAILED:
         print("unaveraged checks: FAIL")

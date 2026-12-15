@@ -18,7 +18,7 @@
 |---|---|---|---|---|---|
 | `out_root` | string | `"fel_track"` |  |  | Root of every output file name. |
 | `interlude_model` | string | `"bmad"` |  | `"bmad"`, `"genesis"` | Interlude transport: bmad (the seam) or genesis (transcribed). |
-| `transport_model` | string | `"bmad"` |  | `"bmad"`, `"genesis"` | Transverse transport inside averaged FEL elements: bmad, Bmad's own kernel, or genesis, the transcribed maps for validation only. |
+| `transport_model` | string | `"bmad"` |  | `"bmad"`, `"genesis"` | Transverse transport inside averaged FEL elements: bmad, Bmad's own kernel, or genesis, the transcribed maps for validation only. Under genesis the rate of the phase is also formed as Genesis4 writes it. |
 | `unaveraged_steps_per_period` | integer | `20` |  | from 10 | Integration steps per undulator period in unaveraged elements. Below 10 the push does not converge. |
 | `unaveraged_ramp_periods` | integer | `2` |  | from -1 | Periods the field ramps over at each end of an unaveraged element. 0 keeps the default of 2, -1 is a hard edge. |
 | `source_model` | string | `"deposit"` |  | `"deposit"`, `"coherent"` | The FEL source model: deposit, the per-particle scatter, or coherent, the coherent-Gaussian source. |

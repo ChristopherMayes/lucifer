@@ -193,11 +193,11 @@ What each of these runs measured, from its own statistics file. A value has the 
   -
 * - [at the exit](examples.md#q-pulse-energy-at-the-exit)
   - 1.4758
-  - 1.4759
+  - 1.4760
   - fJ
 * - [in the window, at the exit](examples.md#q-pulse-energy-in-the-window-at-the-exit)
   - 1.4758
-  - 1.4759
+  - 1.4760
   - fJ
 * - [largest](examples.md#q-pulse-energy-largest)
   - 1.6678
@@ -209,7 +209,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   - m
 * - [after the first element](examples.md#q-pulse-energy-after-the-first-element)
   - 1.4758
-  - 1.4759
+  - 1.4760
   - fJ
 :::
 ::::
@@ -225,15 +225,15 @@ What each of these runs measured, from its own statistics file. A value has the 
   -
 * - [at the exit](examples.md#q-power-at-the-exit)
   - 4.4242
-  - 4.4245
+  - 4.4249
   - kW
 * - [at the exit / slice](examples.md#q-power-at-the-exit-slice)
   - 4.4242
-  - 4.4245
+  - 4.4249
   - kW
 * - [largest slice at the exit](examples.md#q-power-largest-slice-at-the-exit)
   - 4.4242
-  - 4.4245
+  - 4.4249
   - kW
 * - [largest](examples.md#q-power-largest)
   - 5.0001
@@ -245,11 +245,11 @@ What each of these runs measured, from its own statistics file. A value has the 
   - m
 * - [after the first element](examples.md#q-power-after-the-first-element)
   - 4.4242
-  - 4.4245
+  - 4.4249
   - kW
 * - [after the first element / slice](examples.md#q-power-after-the-first-element-slice)
   - 4.4242
-  - 4.4245
+  - 4.4249
   - kW
 :::
 ::::
@@ -269,15 +269,15 @@ What each of these runs measured, from its own statistics file. A value has the 
   -
 * - [at the exit](examples.md#q-bunching-at-the-exit)
   - $6.2174\times10^{-4}$
-  - $6.2626\times10^{-4}$
+  - $6.2628\times10^{-4}$
   -
 * - [largest slice at the exit](examples.md#q-bunching-largest-slice-at-the-exit)
   - $6.2174\times10^{-4}$
-  - $6.2626\times10^{-4}$
+  - $6.2628\times10^{-4}$
   -
 * - [largest](examples.md#q-bunching-largest)
   - $6.2174\times10^{-4}$
-  - $6.2626\times10^{-4}$
+  - $6.2628\times10^{-4}$
   -
 * - [largest at s](examples.md#q-bunching-largest-at-s)
   - 3.9900
@@ -285,7 +285,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   - m
 * - [slice power there](examples.md#q-bunching-slice-power-there)
   - 4.4242
-  - 4.4245
+  - 4.4249
   - kW
 :::
 ::::
@@ -317,7 +317,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   -
 * - [exit power inside](examples.md#q-mode-and-wide-angle-exit-power-inside)
   - 4.3255
-  - 4.3191
+  - 4.3195
   - kW
 * - [exit power outside](examples.md#q-mode-and-wide-angle-exit-power-outside)
   - 98.688
@@ -329,7 +329,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   -
 * - [outside / inside, exit](examples.md#q-mode-and-wide-angle-outside-inside-exit)
   - 0.022815
-  - 0.024401
+  - 0.024399
   -
 :::
 ::::
@@ -353,7 +353,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   - GeV
 * - [mean, exit minus start](examples.md#q-beam-energy-mean-exit-minus-start)
   - 192.18
-  - 190.24
+  - 190.12
   - meV
 * - [slice spread, start](examples.md#q-beam-energy-slice-spread-start)
   - 501.49
