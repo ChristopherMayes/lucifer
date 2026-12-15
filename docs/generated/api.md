@@ -6600,8 +6600,9 @@ rather than from the built beam, because the slice spacing must be known before 
 beam is sliced at it.
 
 The peak current is the input file's own: a stated flat current, else the Gaussian peak
-Q c / (sqrt(2 pi) sig_z), else the flat extent, else the steady state's whole charge in
-one slice at the stated spacing.
+Q c / (sqrt(2 pi) sig_z), else the flat extent, else the stated charge in one slice at
+the stated spacing. A described bunch does not run with that last form, since
+fel_init_beam refuses a charge with no length.
 ```
 
 ```
@@ -6621,8 +6622,8 @@ input file states neither (manual sec-window and sec-element).
 The spacing is the whole number of wavelengths in a quarter of the cooperation length
 lambda/(4 pi rho). That is four slices per cooperation length, the resolution at which
 FLASH1's pulse energy converged. It is derived only for a time-dependent description.
-In the steady state the spacing is not a resolution: the whole charge sits in the one
-slice, so the spacing sets the current, and a derived one would rewrite the beam.
+In the steady state the spacing is not a resolution: the one slice is periodic and
+holds the charge of its current over its length, so that none is derived for it.
 
 The step is a twentieth of the one-dimensional gain length lambda_u/(4 pi sqrt(3) rho),
 rounded down to whole periods and at least one. Bmad's bookkeeper gives any wiggler

@@ -249,26 +249,22 @@ where the two builds agree to every printed digit.
 | in-cone startup, Gaussian bunch in sample mode | 4.3087e-02 | same | <= 3.5000e-01 |
 | in-cone startup, Gaussian bunch in sample mode, fewer beamlets in the slices of little charge | 2.1412e-01 | same | <= 3.5000e-01 |
 | in-cone startup, Gaussian bunch in sample mode, the weight load, mean of 4 seeds | 3.1388e-02 | same | <= 3.5000e-01 |
-| steady state by current against by charge, averaged, sample load: one slice and the same number of particles |  | same | holds |
-| steady state by current against by charge, averaged, sample load: the current of the slice against the stated current, rel | 3.0316e-16 | same | <= 1.0000e-13 |
-| steady state by current against by charge, averaged, sample load: the current of the slice, rel | 0.0000e+00 | same | <= 1.0000e-13 |
-| steady state by current against by charge, averaged, sample load: the weights of the particles, rel | 0.0000e+00 | same | <= 1.0000e-13 |
-| steady state by current against by charge, averaged, sample load: the power at the exit, rel | 0.0000e+00 | same | <= 1.0000e-09 |
-| steady state by current against by charge, averaged, keep load: one slice and the same number of particles |  | same | holds |
-| steady state by current against by charge, averaged, keep load: the current of the slice against the stated current, rel | 3.0316e-16 | same | <= 1.0000e-13 |
-| steady state by current against by charge, averaged, keep load: the current of the slice, rel | 0.0000e+00 | same | <= 1.0000e-13 |
-| steady state by current against by charge, averaged, keep load: the weights of the particles, rel | 0.0000e+00 | same | <= 1.0000e-13 |
-| steady state by current against by charge, averaged, keep load: the power at the exit, rel | 0.0000e+00 | same | <= 1.0000e-09 |
-| steady state by current against by charge, unaveraged, sample load: one slice and the same number of particles |  | same | holds |
-| steady state by current against by charge, unaveraged, sample load: the current of the slice against the stated current, rel | 3.0316e-16 | same | <= 1.0000e-13 |
-| steady state by current against by charge, unaveraged, sample load: the current of the slice, rel | 0.0000e+00 | same | <= 1.0000e-13 |
-| steady state by current against by charge, unaveraged, sample load: the weights of the particles, rel | 0.0000e+00 | same | <= 1.0000e-13 |
-| steady state by current against by charge, unaveraged, sample load: the power at the exit, rel | 0.0000e+00 | same | <= 1.0000e-09 |
-| steady state by current against by charge, unaveraged, keep load: one slice and the same number of particles |  | same | holds |
-| steady state by current against by charge, unaveraged, keep load: the current of the slice against the stated current, rel | 3.0316e-16 | same | <= 1.0000e-13 |
-| steady state by current against by charge, unaveraged, keep load: the current of the slice, rel | 0.0000e+00 | same | <= 1.0000e-13 |
-| steady state by current against by charge, unaveraged, keep load: the weights of the particles, rel | 0.0000e+00 | same | <= 1.0000e-13 |
-| steady state by current against by charge, unaveraged, keep load: the power at the exit, rel | 0.0000e+00 | same | <= 1.0000e-09 |
+| steady state by its current, averaged, sample load: one slice |  | same | holds |
+| steady state by its current, averaged, sample load: the current of the slice against the stated current, rel | 3.0316e-16 | same | <= 1.0000e-13 |
+| steady state by its current, averaged, sample load: the weights of the particles against I spacing / (c n), rel | 0.0000e+00 | same | <= 1.0000e-13 |
+| steady state by its current, averaged, keep load: one slice |  | same | holds |
+| steady state by its current, averaged, keep load: the current of the slice against the stated current, rel | 3.0316e-16 | same | <= 1.0000e-13 |
+| steady state by its current, averaged, keep load: the weights of the particles against I spacing / (c n), rel | 0.0000e+00 | same | <= 1.0000e-13 |
+| steady state by its current, unaveraged, sample load: one slice |  | same | holds |
+| steady state by its current, unaveraged, sample load: the current of the slice against the stated current, rel | 3.0316e-16 | same | <= 1.0000e-13 |
+| steady state by its current, unaveraged, sample load: the weights of the particles against I spacing / (c n), rel | 0.0000e+00 | same | <= 1.0000e-13 |
+| steady state by its current, unaveraged, keep load: one slice |  | same | holds |
+| steady state by its current, unaveraged, keep load: the current of the slice against the stated current, rel | 3.0316e-16 | same | <= 1.0000e-13 |
+| steady state by its current, unaveraged, keep load: the weights of the particles against I spacing / (c n), rel | 0.0000e+00 | same | <= 1.0000e-13 |
+| refused, a charge with no length under the sample load |  | same | holds |
+| refused, a charge with no length under the keep load |  | same | holds |
+| refused, a charge with no length under the electrons load |  | same | holds |
+| refused, a charge with no length in a window of eight slices |  | same | holds |
 | refused, beam.current with beam.bunch_charge |  | same | holds |
 | refused, beam.current for a kept bunch with a length |  | same | holds |
 | refused, a steady state under the electrons load |  | same | holds |

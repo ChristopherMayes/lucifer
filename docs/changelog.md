@@ -28,7 +28,16 @@ of that history. The entries before that date describe that branch.
   the power in y goes as the square of the current and the ratio $P_x/P_y$ rose by 64, from 113.8 to
   7278 in the averaged mode and from 146.4 to 9361 in the unaveraged mode. The bound of that ratio
   changes by the same factor, from 200 to 1.28e4, and the floor of $P_y/P_x$ on the device from 5e-3
-  to 7.8e-5. No other bound changes.
+  to 7.8e-5. No other bound changes. A described bunch with a charge and no length,
+  `beam.bunch_charge` with `beam.sig_z = 0` and no grid extent, is refused under every load, with a
+  message that names `beam.current`. That statement was accepted as a steady state before. An input
+  file that makes it states in its place the current of the slice, $Qc/\Delta$ for a slice of
+  length $\Delta$. A charge is a current only over a length, and the refusal that a window of
+  several slices had for that bunch is the same refusal. The load check
+  ([](validation.md#val-the-load-path)) holds the refusal under the sample load, the keep load and
+  the electrons load and in a window of eight slices, where it compared the run by the charge with
+  the run by the current before. No other input of the validation suite, of the examples or of the
+  performance benchmark stated such a bunch.
 - 2026-12-13 Changed: a steady state is stated by its current. Every steady-state example, every
   steady-state input of the validation suite and of the performance benchmark, and the pages of the
   manual set `window.current` in amperes ([](input-reference.md#param-slicing)). They set

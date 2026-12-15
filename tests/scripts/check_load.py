@@ -33,14 +33,15 @@ Five things, each on the check built for it:
                    coordinates. A slice dump given as beam.position_file is refused.
                    A negative window.n_wavelength is refused with the value in the
                    message, where 0 derives the spacing from the gain.
-  steady state     a steady state is stated by beam.current. The same steady state
-                   stated by the charge of its one slice, beam.bunch_charge = I * spacing
-                   / c with beam.sig_z = 0, must load the same current and the same
-                   weights and give the same power at the exit, to the rounding of that
-                   charge, in the averaged and the unaveraged mode and under the sample
-                   and the keep load. The current is refused together with a charge, and
-                   for a kept bunch with a length. The electrons load admits no steady
-                   state and refuses the one slice.
+  steady state     a steady state is stated by beam.current. It must load one slice of
+                   that current, each particle with the weight I * spacing / (c n), in the
+                   averaged and the unaveraged mode and under the sample and the keep
+                   load. The charge of that slice with no length, beam.bunch_charge with
+                   beam.sig_z = 0 and no grid extent, is refused under the three loads and
+                   in a window of several slices, with a message that names beam.current.
+                   The current is refused together with a charge, and for a kept bunch
+                   with a length. The electrons load admits no steady state and refuses
+                   the one slice.
 
 Usage:
 
@@ -373,44 +374,54 @@ def refusals(exe, wd):
 
 
 def steady_state(exe, wd):
-    """A steady state stated by its current against the one stated by the charge of its
-    slice, and the refusals of beam.current."""
+    """A steady state stated by its current, the refusal of a charge with no length, and
+    the refusals of beam.current."""
     ok = True
     charge = STEADY_CURRENT * LAMBDA0 / bunchfile.C_LIGHT
     by_current = f"  beam.current = {STEADY_CURRENT:.1f}\n"
     by_charge = f"  beam.bunch_charge = {charge:.17e}\n  beam.sig_z = 0\n"
     for mode, lat in (("averaged", "aramis_1seg.bmad"), ("unaveraged", "aramis_1seg_unavg.bmad")):
         for load in ("sample", "keep"):
-            res = {}
-            for tag, lines in (("i", by_current), ("q", by_charge)):
-                root = f"ldss_{mode[:2]}_{load[0]}{tag}"
-                rc, out = run(exe, wd, root, STEADY_BEAM + f'  load_mode = "{load}"\n' + lines,
-                              pextra="  run.write_initial = T\n", lat=lat, sample=1, template=STEADY)
-                if rc != 0:
-                    print(f"FAIL: {root} exited {rc}:\n{out[-1500:]}")
-                    return False
-                sl = beamio.read_slices(wd / f"{root}-initial.beam.h5", LAMBDA0, LAMBDA0)
-                run_s = scalars(wd / f"{root}.stats.h5", "run")
-                res[tag] = (len(sl), sl[0]["current"], np.sort(sl[0]["weight"]), float(run_s["exit_power"]))
-            what = f"steady state by current against by charge, {mode}, {load} load"
-            good = res["i"][0] == 1 and res["q"][0] == 1 and res["i"][2].shape == res["q"][2].shape
-            print(f"  {what}: one slice and {res['i'][2].size} particles in each: {'ok' if good else 'FAIL'}")
-            record(f"{what}: one slice and the same number of particles", None, None, "bool", good)
+            root = f"ldss_{mode[:2]}_{load[0]}i"
+            rc, out = run(exe, wd, root, STEADY_BEAM + f'  load_mode = "{load}"\n' + by_current,
+                          pextra="  run.write_initial = T\n", lat=lat, sample=1, template=STEADY)
+            if rc != 0:
+                print(f"FAIL: {root} exited {rc}:\n{out[-1500:]}")
+                return False
+            sl = beamio.read_slices(wd / f"{root}-initial.beam.h5", LAMBDA0, LAMBDA0)
+            what = f"steady state by its current, {mode}, {load} load"
+            good = len(sl) == 1 and sl[0]["weight"].size > 0
+            print(f"  {what}: one slice of {sl[0]['weight'].size} particles: {'ok' if good else 'FAIL'}")
+            record(f"{what}: one slice", None, None, "bool", good)
             ok = ok and good
             if not good:
                 continue
-            d_stated = abs(res["i"][1] - STEADY_CURRENT) / STEADY_CURRENT
-            d_cur = abs(res["i"][1] - res["q"][1]) / res["q"][1]
-            d_w = float(np.max(np.abs(res["i"][2] - res["q"][2]) / res["q"][2]))
-            d_p = abs(res["i"][3] - res["q"][3]) / res["q"][3]
+            w_each = charge / sl[0]["weight"].size
+            d_stated = abs(sl[0]["current"] - STEADY_CURRENT) / STEADY_CURRENT
+            d_w = float(np.max(np.abs(sl[0]["weight"] - w_each)) / w_each)
             for name, value, tol in (("the current of the slice against the stated current, rel", d_stated, 1e-13),
-                                     ("the current of the slice, rel", d_cur, 1e-13),
-                                     ("the weights of the particles, rel", d_w, 1e-13),
-                                     ("the power at the exit, rel", d_p, 1e-9)):
+                                     ("the weights of the particles against I spacing / (c n), rel", d_w, 1e-13)):
                 good = value <= tol
                 print(f"  {what}: {name} {value:.3e} (check <= {tol:.0e})  {'ok' if good else 'FAIL'}")
                 record(f"{what}: {name}", value, tol, "max", good)
                 ok = ok and good
+
+    # A charge is a current only over a length. The charge of the slice with no length is
+    # refused under every load, and in a window of several slices, with a message that names
+    # the key of the current.
+    cases = [(f"under the {load} load", f"ldss_q{load[0]}", STEADY_BEAM + f'  load_mode = "{load}"\n' + by_charge)
+             for load in ("sample", "keep")]
+    cases.append(("under the electrons load", "ldss_qe",
+                  STEADY_BEAM.replace("  beam.n_particle = 1024\n", "").replace("  beamlet_size = 8\n", "")
+                  + by_charge + '  load_mode = "electrons"\n'))
+    cases.append(("in a window of eight slices", "ldss_qw", STEADY_BEAM + by_charge + "  window.n_slice = 8\n"))
+    for what, root, lines in cases:
+        rc, out = run(exe, wd, root, lines, pextra="  run.load_only = T\n", sample=1, template=STEADY)
+        good = (rc != 0 and "BEAM.BUNCH_CHARGE IS SET FOR A BUNCH WITH NO LENGTH" in out
+                and "STATE BEAM.CURRENT" in out)
+        print(f"  refused, a charge with no length {what}: {'ok' if good else 'MISSED'}")
+        record(f"refused, a charge with no length {what}", None, None, "bool", good)
+        ok = ok and good
 
     # The current and a charge both state the charge of the slice.
     rc, out = run(exe, wd, "ldss_both", STEADY_BEAM + by_current + "  beam.bunch_charge = 1e-15\n",

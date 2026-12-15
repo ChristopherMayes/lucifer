@@ -69,8 +69,8 @@ type fel_slicing_struct
   real(rp) :: window_length = 0      ! Time window [m]. 0 = from the bunch, or one slice.
   integer :: n_wavelength = 0        ! Wavelengths per slice (Genesis's sample). An integer:
                                      !   slippage rotates the ring by one. 0 derives it from
-                                     !   the gain. It is 1 in the steady state, where the
-                                     !   spacing sets the current.
+                                     !   the gain. It is 1 in the steady state, whose one
+                                     !   slice is periodic.
   integer :: n_slice = 0             ! 0 = from window_length. Both set is refused.
 end type
 
