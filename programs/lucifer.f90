@@ -40,8 +40,10 @@
 !   lucifer [--ascii | --unicode] [--verbose] [--progress <mode>] <input.toml> [<table>.<key>=<value> ...]
 !   lucifer --schema <file>
 !   lucifer --fft-wisdom [<points> ...]
-!   lucifer --version
-!   lucifer --help
+!   lucifer -V | --version
+!   lucifer -h | --help
+!
+! With no argument the program prints a summary of its use and exits with status 2.
 !-
 
 program lucifer
@@ -86,8 +88,8 @@ character(*), parameter :: r_name = 'lucifer'
 ! The first argument is the input file. The examples name it lucifer.toml by convention. No name
 ! is looked for here. The arguments after it are overrides, table.key=value, which
 ! fel_read_input applies after the input file. --schema <file> writes the input file's schema as JSON
-! Schema and stops. --version prints the Lucifer version, the Bmad version and the device
-! backend and stops, and --help prints the options and the files a run writes.
+! Schema and stops. --version (-V) prints the Lucifer version, the Bmad version and the device
+! backend and stops, and --help (-h) prints the options and the files a run writes.
 
 ! The run clock starts before anything is read. So the footer's run total covers the
 ! whole process, and the work outside the walk is the difference.
@@ -99,12 +101,22 @@ n_arg = command_argument_count()
 param_file = ''
 if (n_arg >= 1) call get_command_argument (1, param_file)
 
-! No argument is an error of use: the usage lines, and where the help is.
+! No argument is an error of use. The program reads no input file it is not given, so the
+! answer is a summary of use: the version, the usage line, the common forms and where the
+! help and the documentation are. The exit status is 2, so a script sees the error.
 
 if (n_arg == 0) then
-  call out_io (s_blank$, r_name, [ &
+  call out_io (s_blank$, r_name, [character(80) :: &
+        'Lucifer ' // trim(lucifer_version$) // ': FEL tracking in Bmad.', &
+        '', &
         'Usage: lucifer [options] <input.toml> [<table>.<key>=<value> ...]', &
-        'Try "lucifer --help" for the options and the files a run writes. '])
+        '', &
+        '  lucifer lucifer.toml                        Run the input file.', &
+        '  lucifer lucifer.toml beam.n_particle=4096   Run it with one key set.', &
+        '  lucifer lucifer.toml run.load_only=true     Print the header and stop.', &
+        '', &
+        'Run "lucifer --help" for every option and the files a run writes.', &
+        'Documentation: https://christophermayes.github.io/lucifer/'])
   flush (output_unit)
   stop 2, quiet = .true.
 endif
@@ -117,8 +129,8 @@ if (param_file == '--help' .or. param_file == '-h') then
         '  lucifer [options] <input.toml> [<table>.<key>=<value> ...]                  ', &
         '  lucifer --schema <file>                                                     ', &
         '  lucifer --fft-wisdom [<points> ...]                                         ', &
-        '  lucifer --version                                                           ', &
-        '  lucifer --help                                                              ', &
+        '  lucifer -V | --version                                                      ', &
+        '  lucifer -h | --help                                                         ', &
         '                                                                              ', &
         'Arguments:                                                                    ', &
         '  <input.toml>             The input file. It names the lattice and holds the ', &
@@ -140,7 +152,7 @@ if (param_file == '--help' .or. param_file == '-h') then
         '  --verbose                Also print the messages of setup and of the        ', &
         '                           lattice parser.                                    ', &
         '  -h, --help               Print this help and exit.                          ', &
-        '  --version                Print the Lucifer version, the Bmad version and the', &
+        '  -V, --version            Print the Lucifer version, the Bmad version and the', &
         '                           device backend, and exit.                          ', &
         '  --schema <file>          Write the schema of the input file as JSON Schema  ', &
         '                           and exit.                                          ', &
@@ -163,7 +175,9 @@ if (param_file == '--help' .or. param_file == '-h') then
         '  lucifer lucifer.toml                                                        ', &
         '  lucifer lucifer.toml beam.n_particle=4096 run.out_root=s7                   ', &
         '  lucifer lucifer.toml run.load_only=true                                     ', &
-        '  lucifer --progress table lucifer.toml > run.log                             '])
+        '  lucifer --progress table lucifer.toml > run.log                             ', &
+        '                                                                              ', &
+        'Documentation: https://christophermayes.github.io/lucifer/                    '])
   flush (output_unit)
   stop
 endif
@@ -173,7 +187,7 @@ endif
 ! toolchain requirement and not the platform. The validation suite takes the backend
 ! from this option to decide whether the device checks can run.
 
-if (param_file == '--version') then
+if (param_file == '--version' .or. param_file == '-V') then
   call out_io (s_blank$, r_name, 'Lucifer version ' // lucifer_version$)
   call out_io (s_blank$, r_name, 'Bmad version ' // bmad_version_date)
   call fel_device_query (dev_usable, dev_name, dev_reason)

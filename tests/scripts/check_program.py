@@ -65,6 +65,9 @@ and the tracking window.
  11. The version. CMake writes it into the build directory beside bin/, and --version,
      the header's version line and the stats file's meta/lucifer_version all carry that
      string.
+ 12. The command line. -V and -h print what --version and --help print. With no argument
+     the program prints a summary of use that names its version and exits with 2, and in
+     a directory holding lucifer.toml it runs nothing.
 
 Run by the validation suite. Exits nonzero on failure. No Genesis run is involved.
 """
@@ -660,6 +663,35 @@ def main():
         r = run([str(exe), "ovr.toml", arg], wd)
         ok = r.returncode != 0 and text in r.stdout and not (wd / "ovr.stats.h5").exists()
         check(f"{what} on the command line is refused ({arg})", ok, note=f"[{text}]")
+
+    # ------------------------------------------------------------------
+    print("== the command line with a short option or no argument ==")
+
+    # The short options print what the long ones print.
+    for short, long in (("-V", "--version"), ("-h", "--help")):
+        rs, rl = run([str(exe), short], wd), run([str(exe), long], wd)
+        ok = rs.returncode == 0 and rl.returncode == 0 and rs.stdout == rl.stdout and rs.stdout != ""
+        check(f"{short} prints what {long} prints", ok, note=f"[exit {rs.returncode}]")
+
+    # No argument is an error of use: a summary of use, which names the version, the usage
+    # and the help, and the exit status 2. The program reads no input file it is not given,
+    # so a directory holding lucifer.toml gets the same summary and no run.
+    r = run([str(exe), "--version"], wd)
+    m = re.match(r"Lucifer version (\S+)\n", r.stdout)
+    version = m.group(1) if m else None
+    bare = wd / "bare"
+    bare.mkdir(exist_ok=True)
+    (bare / "smoke.bmad").write_text(LAT1)
+    (bare / "lucifer.toml").write_text(to_toml(NML_TWIN.format(root="bare", extra="", bextra="")))
+    for where, d in (("an empty directory", wd / "nodflt"), ("a directory holding lucifer.toml", bare)):
+        d.mkdir(exist_ok=True)
+        r = run([str(exe)], d)
+        ok = (r.returncode == 2 and version is not None
+              and r.stdout.startswith(f"Lucifer {version}: ")
+              and "\nUsage: lucifer [options] <input.toml>" in r.stdout and '"lucifer --help"' in r.stdout
+              and not any(d.glob("*.h5")))
+        check(f"no argument, in {where}, prints the summary of use, runs nothing and exits with 2", ok,
+              note=f"[exit {r.returncode}]")
 
     # ------------------------------------------------------------------
     print("== the package: an input file from the models, through the runner ==")
