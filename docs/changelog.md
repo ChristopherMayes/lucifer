@@ -10,6 +10,40 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-16 Changed: the unaveraged step adds the change of a particle's energy to its stored $p_z$
+  without passing it through $\gamma$, and the energy ledger closes at a weak seed. The step formed
+  $\gamma$ from $p_z$ at the entry of a record step, added each kick to it and formed $p_z$ from
+  $\gamma$ at the exit. The ledger (`<out_root>.ledger.txt`) formed the energy of a particle as
+  $\sqrt{\hat P^2 + 1} - \gamma_0$. Both round at the last digit of $\gamma$, 1.8e-12 at the energy
+  of Aramis, for every particle in every record step. A run whose exchange of energy in a record
+  step was not large compared with that rounding wrote a ledger that did not close. On the helical
+  probe of the validation suite the sum of every column was conserved to 1.2e-5 of the field's
+  turnover at a seed of 100 MW and to 3.6e-2 at 10 kW, and at 1 W it was 280 times the turnover. The
+  step now holds the sum of its kicks beside $\gamma$ and adds it to $p_z$ in a form that has no
+  difference of nearly equal numbers ([](fel-physics.md#eq-unavgenergy)), and the ledger forms
+  $\gamma - \gamma_0$ from $p_z$. The loss to radiation under `bmad.radiation_damping_on` and
+  `bmad.radiation_fluctuations_on` is added to $p_z$ in the same form, in both FEL modes. The sum is
+  then conserved to 5.4e-8, 8.9e-7 and 6.1e-3 of the turnover at the three powers, and at 10 kW with
+  radiation damping on to 5.5e-6 where it was conserved to 5.5e-2
+  ([](validation.md#val-energy-change)). The time-dependent ledgers of the suite, which start from
+  noise, close two to three orders of magnitude closer, the first at 4.5e-13 of its turnover where
+  it closed at 5.4e-10. Both forms are required: with the step's alone or the ledger's alone the
+  levels stayed within a factor of four of their values. The sum of the beam's energy and the
+  field's alone, without the other columns, is conserved to the deposit's own energy, the column
+  `U_spont`. That energy is 1.28e-5 of the turnover at 20 substeps a period on the probe, in a
+  steady state as in a window, and half that at 40. The manual said that the column vanishes in a
+  steady state, and the validation page gave 1.0e-5 as the floor of the conversion between $\gamma$
+  and $p_z$. Both statements are corrected. `check_unaveraged.py` gains six rows: the sum of every
+  column at 100 MW, at 10 kW, at 10 kW with radiation damping on and on the seed of 100 um waist at
+  20 and 40 substeps a period, and the kick side against the change of the beam's energy at 10 kW.
+  The bound of that last row at 100 MW is 1e-8 where it was 1e-4. Each of the seven fails on the
+  program before. An unaveraged run changes at the level of its rounding: of the 1355 levels of the
+  suite on the production build 34 differ at their printed digits, none leaves its bound, no tier
+  differs at its printed digits and no measured number of the examples changes. An averaged run with
+  radiation on changes in its last digits, and no level of one differs at its printed digits. The
+  run time of the unaveraged step on `tests/perf/unavg_sample.toml` is 1.01 to 1.02 of its value
+  before. The averaged step converts $\gamma$ to $p_z$ as before: the same form was measured in it
+  and improved neither row of the response of the exit power to the current.
 - 2026-12-15 Changed: neither push forms the rate of a particle's phase as a difference of numbers
   near one. The unaveraged push, `unavg_ode` of `fel_unaveraged_mod.f90`, wrote the rate of the lag
   as $\gamma/u_s - 1/\beta_0$. At the energy of Aramis each term is within 1.3e-8 of one, so that

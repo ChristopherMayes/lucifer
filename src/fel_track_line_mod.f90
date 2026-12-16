@@ -1026,7 +1026,11 @@ end subroutine write_diag_rows
 !   E_beam      Beam energy relative to the reference, sum(w*(gamma-gamma0))*me
 !                 [C*eV = J]. Relative, so the per-record change is not differenced off a
 !                 large baseline at its summation-rounding floor (manual
-!                 sec-numerics).
+!                 sec-numerics). With P = p0*(1+pz) in units of m*c,
+!                   gamma - gamma0 = (P^2 - p0^2) / (gamma + gamma0)
+!                                  = p0^2 * pz * (2 + pz) / (gamma + gamma0),
+!                 which has no difference of nearly equal numbers. sqrt(P^2+1) - gamma0
+!                 would round each particle's term at an ulp of gamma.
 !   U_field     Total window field energy, sum(P_is)*slice_spacing/c [J].
 !   dE_kick     Kick-side change dE_step returned by fel_unavg_step.
 !   U_escaped   Cumulative energy slippage carried out of the window, banked at the zero
@@ -1047,7 +1051,7 @@ end subroutine write_diag_rows
 
 subroutine write_ledger_row ()
 
-real(rp) e_beam, u_field, p_mc_l, g0_l
+real(rp) e_beam, u_field, p0_mc_l, pz_l, gam_l, g0_l
 integer is, ip
 
 ! The field power per slice comes from the stats loop's fel_field_diag evaluation.
@@ -1056,11 +1060,14 @@ integer is, ip
 call fel_tic (fel_t_stats$)
 e_beam = 0
 u_field = 0
+p0_mc_l = fel_p0_mc(fbeam)
 g0_l = fel_gamma0(fbeam)
 do is = 1, nslice
   do ip = 1, fbeam%slice(is)%n
-    p_mc_l = fel_p0_mc(fbeam) * (1 + fbeam%slice(is)%pz(ip))
-    e_beam = e_beam + fbeam%slice(is)%weight(ip) * (sqrt(p_mc_l**2 + 1) - g0_l) * m_electron
+    pz_l = fbeam%slice(is)%pz(ip)
+    gam_l = sqrt((p0_mc_l * (1 + pz_l))**2 + 1)
+    e_beam = e_beam + fbeam%slice(is)%weight(ip) * m_electron * &
+                      (p0_mc_l**2 * pz_l * (2 + pz_l) / (gam_l + g0_l))
   enddo
   u_field = u_field + fpow_arr(is) * fbeam%slice_spacing / c_light
 enddo
@@ -1111,7 +1118,7 @@ end subroutine write_ledger_row
 
 subroutine apply_radiation ()
 
-real(rp) c_loss, fform, sig, gam, p_mc_r, dgam, intg2, s0, g_env, gp_env
+real(rp) c_loss, fform, sig, gam, gam_new, p0_mc_r, p_mc_r, dgam, intg2, s0, g_env, gp_env
 integer isl, ipr, ibl, nb, nbl_max
 !
 
@@ -1160,17 +1167,25 @@ if (bmad_com%radiation_fluctuations_on) then
   enddo
 endif
 
-!$OMP parallel do private(ipr, p_mc_r, gam, dgam) schedule(runtime)
+! pz takes the change of energy and not the energy. With P = sqrt(gamma^2 - 1),
+!   P_new - P = dgam * (gamma_new + gamma) / (P_new + P),
+! which has no difference of nearly equal numbers. pz = (P_new - p0)/p0 would round the
+! particle's energy at an ulp of gamma on every record, which the ledger then reads as
+! energy that no column holds.
+
+p0_mc_r = fel_p0_mc(fbeam)
+!$OMP parallel do private(ipr, p_mc_r, gam, gam_new, dgam) schedule(runtime)
 do isl = 1, nslice
   do ipr = 1, fbeam%slice(isl)%n
-    p_mc_r = fel_p0_mc(fbeam) * (1 + fbeam%slice(isl)%pz(ipr))
+    p_mc_r = p0_mc_r * (1 + fbeam%slice(isl)%pz(ipr))
     gam = sqrt(p_mc_r**2 + 1)
     dgam = 0
     if (bmad_com%radiation_damping_on) dgam = dgam - c_loss * gam**2 * intg2
     if (bmad_com%radiation_fluctuations_on) dgam = dgam + sig * rad_kick((ipr-1)/nb + 1, isl)
     e_rad_slice(isl) = e_rad_slice(isl) - fbeam%slice(isl)%weight(ipr) * dgam * m_electron
-    gam = gam + dgam
-    fbeam%slice(isl)%pz(ipr) = (sqrt(gam**2 - 1) - fel_p0_mc(fbeam)) / fel_p0_mc(fbeam)
+    gam_new = gam + dgam
+    fbeam%slice(isl)%pz(ipr) = fbeam%slice(isl)%pz(ipr) + &
+                               dgam * (gam_new + gam) / ((sqrt(gam_new**2 - 1) + p_mc_r) * p0_mc_r)
   enddo
 enddo
 !$OMP end parallel do

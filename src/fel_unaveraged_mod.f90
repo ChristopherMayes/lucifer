@@ -410,12 +410,12 @@ logical spectral_on, keep_l
 real(rp) slippage_l, u_before
 
 real(rp), allocatable :: ux(:), uy(:), xx(:), yy(:), tau(:), gam(:), dE_slice(:), dU_sp_slice(:)
-real(rp), allocatable :: dEturn_slice(:), dev_s0(:,:,:)
+real(rp), allocatable :: dEturn_slice(:), dev_s0(:,:,:), gam_in(:), dgam_sum(:)
 real(rp), allocatable :: kst(:,:,:)
 real(rp), allocatable :: cx(:), cy(:), cpx(:), cpy(:), cz(:), cpz(:)
 complex(rp), allocatable :: crsource(:,:), crsource_y(:,:)
 real(rp) p0_mc, gamma0b, slip0, ks, dsub, s_sub, phi0_rate_avg, scl_u, dgrid
-real(rp) u_s, wx, wy, psi_mid, dgam, p_mc, beta
+real(rp) u_s, wx, wy, psi_mid, dgam, p_mc, p_in, beta
 real(rp) fq(4,4)     ! The stage field factors, rebuilt per push. Private per thread.
 complex(rp), pointer :: exp_k2_p(:,:)
 complex(rp) ehat, jhat, wphasor, cdep, ehat_y, cph
@@ -579,8 +579,8 @@ endif
 ! fixed-order serial reduction. The schedule is the one fel_slice_schedule chose.
 
 !$OMP parallel do private(sl, ifld, ux, uy, xx, yy, tau, gam, crsource, crsource_y, s_sub, isub, ip, &
-!$OMP&   cx, cy, cpx, cpy, cz, cpz, &
-!$OMP&   p_mc, beta, psi_mid, u_s, jhat, wx, wy, ix, iy, on_grid, ehat, ehat_y, wphasor, dgam, cdep, cph, err, fq, kst) &
+!$OMP&   cx, cy, cpx, cpy, cz, cpz, gam_in, dgam_sum, &
+!$OMP&   p_mc, p_in, beta, psi_mid, u_s, jhat, wx, wy, ix, iy, on_grid, ehat, ehat_y, wphasor, dgam, cdep, cph, err, fq, kst) &
 !$OMP&   reduction(.or.: any_err) schedule(runtime)
 do is = 1, nslice
   sl => beam%slice(is)
@@ -588,7 +588,7 @@ do is = 1, nslice
 
   allocate (crsource(ngrid, ngrid))
   if (two_pol) allocate (crsource_y(ngrid, ngrid))
-  allocate (ux(sl%n), uy(sl%n), xx(sl%n), yy(sl%n), tau(sl%n), gam(sl%n))
+  allocate (ux(sl%n), uy(sl%n), xx(sl%n), yy(sl%n), tau(sl%n), gam(sl%n), gam_in(sl%n), dgam_sum(sl%n))
   allocate (kst(5, sl%n, 4))     ! The push's RK stage arrays, one allocation per slice.
 
   ! The instrument's copy of the state this step received, taken before the FP64 advance
@@ -600,9 +600,17 @@ do is = 1, nslice
     cx = sl%x(1:sl%n);    cy = sl%y(1:sl%n);    cpx = sl%px(1:sl%n)
     cpy = sl%py(1:sl%n);  cz = sl%z(1:sl%n);    cpz = sl%pz(1:sl%n)
   endif
+
+  ! The sum of the record step's kicks is held beside gamma. A kick is small against
+  ! gamma, and gamma rounds each one at an ulp of itself, which the push does not see
+  ! and the stored pz would. pz takes the sum at the exit below, and gam_in is the
+  ! energy the sum is counted from.
+
+  dgam_sum = 0
   do ip = 1, sl%n
     p_mc = p0_mc * (1 + sl%pz(ip))
-    gam(ip) = sqrt(p_mc**2 + 1)
+    gam_in(ip) = sqrt(p_mc**2 + 1)
+    gam(ip) = gam_in(ip)
     beta = p_mc / gam(ip)
     ux(ip) = sl%px(ip) * p0_mc
     uy(ip) = sl%py(ip) * p0_mc
@@ -658,6 +666,7 @@ do is = 1, nslice
                      / (u_s * m_electron)
         dE_slice(is) = dE_slice(is) + sl%weight(ip) * dgam * m_electron
         if (fp32%on) dEturn_slice(is) = dEturn_slice(is) + sl%weight(ip) * abs(dgam) * m_electron
+        dgam_sum(ip) = dgam_sum(ip) + dgam
         gam(ip) = gam(ip) + dgam
 
         cdep = cmplx(0.0_rp, 1.0_rp, rp) * conjg(cph) * scl_u * sl%weight(ip) / u_s
@@ -680,6 +689,7 @@ do is = 1, nslice
         dgam = -dsub * real(wphasor * conjg(jhat), rp) / (u_s * m_electron)
         dE_slice(is) = dE_slice(is) + sl%weight(ip) * dgam * m_electron
         if (fp32%on) dEturn_slice(is) = dEturn_slice(is) + sl%weight(ip) * abs(dgam) * m_electron
+        dgam_sum(ip) = dgam_sum(ip) + dgam
         gam(ip) = gam(ip) + dgam
 
         ! /u_s, not Genesis's averaged /gamma. The source and the E.v force are exact
@@ -742,10 +752,17 @@ do is = 1, nslice
 
   ! Back to the stored chart. px carries the quiver mid-segment (the flag says so).
   ! z = -beta*tau with the full-momentum beta, the chart's own convention.
+  !
+  ! pz takes the step's change of energy and not the energy. With P = sqrt(gamma^2 - 1),
+  !   P - P_in = (gamma^2 - gamma_in^2) / (P + P_in) = dgam_sum * (gamma + gamma_in) / (P + P_in),
+  ! which has no difference of nearly equal numbers. The rounding of gamma enters the
+  ! ratio alone. pz = (P - p0)/p0 formed from gamma would round the step's change at an
+  ! ulp of gamma, where pz holds it to an ulp of pz.
 
   do ip = 1, sl%n
     p_mc = sqrt(gam(ip)**2 - 1)
-    sl%pz(ip) = (p_mc - p0_mc) / p0_mc
+    p_in = p0_mc * (1 + sl%pz(ip))
+    sl%pz(ip) = sl%pz(ip) + dgam_sum(ip) * (gam(ip) + gam_in(ip)) / ((p_mc + p_in) * p0_mc)
     sl%px(ip) = ux(ip) / p0_mc
     sl%py(ip) = uy(ip) / p0_mc
     sl%x(ip) = xx(ip)
@@ -754,7 +771,7 @@ do is = 1, nslice
     sl%z(ip) = -beta * tau(ip)
   enddo
 
-  deallocate (ux, uy, xx, yy, tau, gam, crsource, kst)
+  deallocate (ux, uy, xx, yy, tau, gam, gam_in, dgam_sum, crsource, kst)
   if (two_pol) deallocate (crsource_y)
   if (fp32%on .and. .not. dev_twin) then
     call unavg_twin_slice (is, sl%n, ifld, cx, cy, cpx, cpy, cz, cpz)

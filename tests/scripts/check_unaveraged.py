@@ -8,9 +8,13 @@ point is measuring the inputs of the averaged mode (the coupling factor fc).
 1. Energy ledger (check zero). A strong-seed helical probe: at every record,
    E_beam + U_field must be conserved. The radiation kick and the source deposit are
    independent transcriptions of one wave equation, and only their consistency makes
-   this hold. Check: max |d(E+U)| over the cumulative field-energy turnover. A 100 um
-   seed, which diffracts within a substep, must close the same ledger at 20 and 40
-   substeps a period, and the split must be second order on a fixed grid.
+   this hold. Check: max |d(E+U)| over the cumulative field-energy turnover. E + U
+   alone is conserved to the deposit's own energy, the ledger's column U_spont, which
+   is first order in the substep. With that column and the other two the sum is
+   conserved to rounding, which is checked at a seed of 100 MW and of 10 kW, and at
+   10 kW with radiation damping on. A 100 um seed, which diffracts within a substep,
+   must close the same ledger at 20 and 40 substeps a period, and the split must be
+   second order on a fixed grid.
 
 2. Ballistic. A dark run's magnetic push does no work, exactly, since gamma changes only
    in the radiation kick. The emittance survives the RK4 push through the ramps. This
@@ -331,6 +335,20 @@ def fc_closed(h):
 
 
 
+def ledger_closure(led):
+    """The three rows of one ledger file, each over the field's turnover sum|dU|: the
+    closure of E_beam + U_field, the closure of the sum with every column,
+    E_beam + U_field + U_escaped - U_spont + E_radiated, and the kick side against the
+    realized change of the beam's energy, over the largest change of a record."""
+    turnover = max(np.abs(np.diff(led[:, 2])).sum(), 1e-300)
+    two = led[:, 1] + led[:, 2]
+    every = two + led[:, 4] - led[:, 5] + led[:, 6]
+    dE_beam = np.diff(led[:, 1])
+    kick = led[1:, 3] - np.diff(led[:, 6])
+    return (np.abs(two - two[0]).max() / turnover, np.abs(every - every[0]).max() / turnover,
+            np.abs(kick - dE_beam).max() / max(np.abs(dE_beam).max(), 1e-300))
+
+
 def emit(p):
     x, px = p["x"], p["px"]
     vx = x - x.mean(); vp = px - px.mean()
@@ -356,37 +374,56 @@ def main():
     # 1. Energy ledger: strong-seed helical long probe (real turnover per record).
     run(exe, wd, "uv_ledger", probe_nml(wd, lat="unavg_probe_helical_b.bmad", root="uv_ledger",
         spp=20, ramp=N_RAMP, lam=LAMBDA1, power=1e8, w0=SEED_W0))
-    led = np.loadtxt(wd / "uv_ledger.ledger.txt")
-    etot = led[:, 1] + led[:, 2]
-    turnover = np.abs(np.diff(led[:, 2])).sum()  # cumulative field-energy turnover |dU|
-    ledger_dev = np.abs(etot - etot[0]).max() / max(turnover, 1e-300)
-    # The /u_s deposit makes kick and source exact energy duals, so this closes at the
-    # gamma<->pz round-trip floor, 1.0e-5. Genesis's averaged /gamma convention in the
-    # deposit gives 6.7e-4 (validation.md, val-the-unaveraged-mode-fc).
-    check("energy ledger: max|d(E_beam+U_field)| / sum|dU|", ledger_dev, 1e-4)
+    two, every, internal = ledger_closure(np.loadtxt(wd / "uv_ledger.ledger.txt"))
+    # The /u_s deposit makes kick and source exact energy duals, so E_beam + U_field is
+    # conserved to the deposit's own energy, the column U_spont: 1.28e-5 of the turnover
+    # at 20 substeps a period, and half that at 40. Genesis's averaged /gamma convention
+    # in the deposit gives 6.7e-4 (validation.md, val-the-unaveraged-mode-fc).
+    check("energy ledger: max|d(E_beam+U_field)| / sum|dU|", two, 1e-4)
+    # With every column the sum is conserved to rounding. The level is 3.7e-14 of the
+    # field's energy, which is 1.5e6 times this probe's turnover.
+    check("energy ledger, every term: max|d(E_beam+U_field+U_escaped-U_spont+E_rad)| / sum|dU|",
+          every, 1e-6)
     # Internal consistency: the kick-side column must equal the realized beam change.
-    # The floor is the per-record gamma <-> pz round trip (~1 ulp of gamma per particle
-    # per record, summed). A missing or double-counted kick would sit at O(1).
-    dE_beam = np.diff(led[:, 1])
-    kick_col = led[1:, 3]
-    check("ledger internal: |dE_kick - dE_beam| / max|dE|",
-          np.abs(kick_col - dE_beam).max() / max(np.abs(dE_beam).max(), 1e-300), 1e-4)
+    # The step adds its kicks to the stored pz without passing them through gamma, and
+    # the ledger forms gamma - gamma0 without a difference, so the level is the rounding
+    # of pz. Either one formed through gamma rounds at an ulp of gamma, a level of
+    # 1.5e-5 here. A missing or double-counted kick would sit at O(1).
+    check("ledger internal: |dE_kick - dE_beam| / max|dE|", internal, 1e-8)
+
+    # 1a. The same at a seed of 10 kW, where the turnover is 1e-4 of the one above and a
+    #     kick is 1e-2 of it. A kick rounded at an ulp of gamma leaves 3.6e-2 of the
+    #     turnover here, and 9.2e-2 in the internal row. With radiation damping on, the
+    #     radiated energy is 1.9e9 times the turnover and the sum must close all the same,
+    #     which holds apply_radiation to the form of the step: 5.5e-2 without it.
+    run(exe, wd, "uv_ledgw", probe_nml(wd, lat="unavg_probe_helical_b.bmad", root="uv_ledgw",
+        spp=20, ramp=N_RAMP, lam=LAMBDA1, power=1e4, w0=SEED_W0))
+    two, every, internal = ledger_closure(np.loadtxt(wd / "uv_ledgw.ledger.txt"))
+    check("energy ledger at a 10 kW seed, every term over sum|dU|", every, 1e-5)
+    check("ledger internal at a 10 kW seed: |dE_kick - dE_beam| / max|dE|", internal, 1e-4)
+    run(exe, wd, "uv_ledgr", probe_nml(wd, lat="unavg_probe_helical_b.bmad", root="uv_ledgr",
+        spp=20, ramp=N_RAMP, lam=LAMBDA1, power=1e4, w0=SEED_W0)
+        .replace("&end", "  bmad.radiation_damping_on = T\n&end"))
+    two, every, internal = ledger_closure(np.loadtxt(wd / "uv_ledgr.ledger.txt"))
+    check("energy ledger at a 10 kW seed with radiation damping on, every term over sum|dU|",
+          every, 1e-4)
 
     # 1b. The ledger on a field that diffracts. The broad seed above diffracts little in a
     #     substep. A source added after the diffraction carries a cross term the kick has
     #     not charged, first order in the substep's diffraction phase: 1.2 percent of the
     #     turnover at 20 substeps a period on a 100 um waist, halving with the substep.
-    #     The source lands on the record the kick read, so this closes at the same floor
-    #     as the broad seed at both resolutions, with no trend in the substep.
+    #     The source lands on the record the kick read, so E_beam + U_field closes at the
+    #     deposit's own energy as on the broad seed, 1.28e-5 at 20 substeps a period and
+    #     half that at 40, and the sum with every column closes to rounding at both.
     for spp in (20, 40):
         root = f"uv_ledgd{spp}"
         run(exe, wd, root, probe_nml(wd, lat="unavg_probe_helical_b.bmad", root=root,
             spp=spp, ramp=N_RAMP, lam=LAMBDA1, power=1e8, w0=1e-4))
-        led = np.loadtxt(wd / f"{root}.ledger.txt")
-        etot = led[:, 1] + led[:, 2]
-        turnover = np.abs(np.diff(led[:, 2])).sum()
+        two, every, internal = ledger_closure(np.loadtxt(wd / f"{root}.ledger.txt"))
         check(f"energy ledger, 100 um seed, {spp} substeps a period: max|d(E_beam+U_field)| / sum|dU|",
-              np.abs(etot - etot[0]).max() / max(turnover, 1e-300), 1e-4)
+              two, 1e-4)
+        check(f"energy ledger, 100 um seed, {spp} substeps a period, every term over sum|dU|",
+              every, 1e-7)
 
     # 1c. The order of the split. The lattice, the beam and the transverse grid are held
     #     and the substep is refined. The error of each resolution against the finest is
