@@ -104,7 +104,7 @@ A run is one input file, a TOML file that names the lattice:
 lucifer lucifer.toml
 ```
 
-The name is an argument and any name works. `lucifer.toml` is the convention the examples follow, so that a directory reads the same way twice, and it is not a default the program looks for. `lucifer --help` prints the arguments, the options and the files a run writes, and `lucifer --version` prints the Lucifer version, the Bmad version it was built against and the device backend this build carries. An option the program does not know is refused.
+The name is an argument and any name works. `lucifer.toml` is the convention the examples follow, so that a directory reads the same way twice, and it is not a default the program looks for. The program reads no input file that it is not given. `lucifer` with no argument prints a summary of its use, with its version, the usage line, the common forms and the address of this manual, and exits with status 2. `lucifer --help` (or `-h`) prints the arguments, the options and the files a run writes, and `lucifer --version` (or `-V`) prints the Lucifer version, the Bmad version it was built against and the device backend this build carries. An option the program does not know is refused.
 
 A key of the input file can be set on the command line, after the input file, as `table.key=value`:
 

@@ -1343,6 +1343,10 @@ where the two builds agree to every printed digit.
 | a value outside its bounds on the command line is refused (beam.n_particle=-5) |  | same | holds |
 | an argument without = on the command line is refused (beam.n_particle) |  | same | holds |
 | a key without its table on the command line is refused (n_particle=512) |  | same | holds |
+| -V prints what --version prints |  | same | holds |
+| -h prints what --help prints |  | same | holds |
+| no argument, in an empty directory, prints the summary of use, runs nothing and exits with 2 |  | same | holds |
+| no argument, in a directory holding lucifer.toml, prints the summary of use, runs nothing and exits with 2 |  | same | holds |
 | an Input from the models runs through lucifer.run and echoes every set key |  | same | holds |
 | an override through lucifer.run lands in params/ and names the new root |  | same | holds |
 | a refusal through lucifer.run raises LuciferError with the program's message |  | same | holds |

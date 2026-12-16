@@ -11062,8 +11062,10 @@ Usage:
   lucifer [--ascii | --unicode] [--verbose] [--progress <mode>] <input.toml> [<table>.<key>=<value> ...]
   lucifer --schema <file>
   lucifer --fft-wisdom [<points> ...]
-  lucifer --version
-  lucifer --help
+  lucifer -V | --version
+  lucifer -h | --help
+
+With no argument the program prints a summary of its use and exits with status 2.
 ```
 
 ## `lucifer_advance_bench.f90`

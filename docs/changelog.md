@@ -10,6 +10,14 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-16 Changed: `lucifer` with no argument prints a summary of its use, and `-V` prints
+  what `--version` prints. The summary gives the version, the usage line, three common forms of a
+  run, where the full help is and the address of the manual, and the exit status is 2 as before. It
+  had printed the usage line and the pointer to `--help` alone. The program reads no input file that
+  it is not given, so a directory holding `lucifer.toml` gets the same summary. `-V` was refused as
+  an unknown option. `--help` and `-h` have printed the help since 2026-11-13, and `--help` now also
+  gives the address of the manual. Issue 55.
+
 - 2026-12-16 Changed: the unaveraged step adds the change of a particle's energy to its stored $p_z$
   without passing it through $\gamma$, and the energy ledger closes at a weak seed. The step formed
   $\gamma$ from $p_z$ at the entry of a record step, added each kick to it and formed $p_z$ from
