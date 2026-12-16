@@ -8822,7 +8822,11 @@ Routine to write one energy-ledger row (unaveraged mode). The columns:
   E_beam      Beam energy relative to the reference, sum(w*(gamma-gamma0))*me
                 [C*eV = J]. Relative, so the per-record change is not differenced off a
                 large baseline at its summation-rounding floor (manual
-                sec-numerics).
+                sec-numerics). With P = p0*(1+pz) in units of m*c,
+                  gamma - gamma0 = (P^2 - p0^2) / (gamma + gamma0)
+                                 = p0^2 * pz * (2 + pz) / (gamma + gamma0),
+                which has no difference of nearly equal numbers. sqrt(P^2+1) - gamma0
+                would round each particle's term at an ulp of gamma.
   U_field     Total window field energy, sum(P_is)*slice_spacing/c [J].
   dE_kick     Kick-side change dE_step returned by fel_unavg_step.
   U_escaped   Cumulative energy slippage carried out of the window, banked at the zero

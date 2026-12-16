@@ -69,7 +69,7 @@ TOL_XMODE = 5e-3         # Absolute gap scan against relative knob scan: 1.2e-3.
 TOL_PARITY = 1e-6        # Knob curve against PHASESHIFTER, from shared dumps: 2.4e-8.
 TOL_CHIC_SLOPE = 2e-3    # Absolute chicane ramp against the geometric slope: 6.8e-4,
                          #   with 583 wavelengths of delay at the base angle.
-TOL_LEDGER = 1e-4        # Unaveraged ledger closure across the chicane: 4.0e-6.
+TOL_LEDGER = 1e-4        # Unaveraged ledger closure across the chicane: 1.5e-13.
 TOL_CF = 1e-6            # The 2D trace against the small-angle closed form: 6.4e-8.
 TOL_POWER = 1e-6         # Exit power against phi, the knob against Genesis's shifter, from
                          #   shared dumps: 1.3e-8. Independently loaded beams read 1.4e-4,
