@@ -10,6 +10,16 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-17 Changed: the examples and the manual write an FEL segment as a Bmad `undulator`
+  element, where they wrote `wiggler`. Bmad's `undulator` is a key of its own with the wiggler's
+  attributes, `fel_method` among them, and the same tracking, and the program accepts either. The
+  steady-state example run with its segments written either way gives the same files in every
+  dataset but `lattice/key`, which names the key. A class statement selects by key, so
+  `undulator::*[FEL_METHOD] = unaveraged` replaces `wiggler::*[...]` in the examples, and Bmad gives
+  no message when a class statement matches no element. A lattice that calls an example lattice and
+  sets its segments through `wiggler::*` sets nothing until it names `undulator::*`. The lattices
+  of the validation suite keep `wiggler`.
+
 - 2026-12-16 Changed: the program and its pages describe Lucifer in one phrase, a Bmad-based
   program for simulating free-electron lasers. The summary that `lucifer` prints with no argument,
   `--help` and the title of the manual's first page carry it. `README.md`, that first page and the

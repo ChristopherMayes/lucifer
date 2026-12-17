@@ -99,7 +99,7 @@ n = 0
 ! The lattice.
 
 call add ('', 'lattice', key_path$, '', 'lattice', &
-      'The Bmad lattice file. The FEL segments are its wigglers with fel_method set.', required = .true.)
+      'The Bmad lattice file. The FEL segments are its undulators with fel_method set.', required = .true.)
 
 ! [run]: fel_global_struct.
 

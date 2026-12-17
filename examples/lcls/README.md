@@ -16,7 +16,7 @@ The first source is P. Emma, *First lasing of the LCLS X-ray FEL at 1.5 Å*, PAC
 | undulator period | 3.0 cm | Table 4 | 0.03 m | |
 | peak field | 1.25 T | Table 4 | `b_max = 1.25` | |
 | undulator parameter | K = 3.5 | Table 4 | K = 3.50148, aw = 2.475918 | derived from the field, 0.04 percent over |
-| pole gap | 6.8 mm fixed | Table 4 | not modelled | a Bmad wiggler is described by its field |
+| pole gap | 6.8 mm fixed | Table 4 | not modelled | a Bmad undulator is described by its field |
 | segments | 33, 3.4 m each | Table 4 | 33, 3.42 m | 114 whole periods, since 3.4 m is 113.3 of them |
 | active length | 112 m | Table 4 | 112.86 m | |
 | line length | 132 m | text | 132.20 m | |

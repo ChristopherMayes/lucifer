@@ -1314,6 +1314,7 @@ where the two builds agree to every printed digit.
 |---|---|---|---|
 | library run with no input file == input-file run (diag byte, dumps dataset) |  | same | holds |
 | re-entrant: twice in one process bit-identical (pass 2 == pass 1) |  | same | holds |
+| an FEL segment written as an undulator runs as the wiggler, lattice/key apart |  | same | holds |
 | a library error RETURNS (no beginning Twiss -> err to the program, exit 2) |  | same | holds |
 | a key in the wrong table is refused, naming the table it belongs in |  | same | holds |
 | a key no table has is refused, naming the table's keys |  | same | holds |

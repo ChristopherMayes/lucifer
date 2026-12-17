@@ -583,8 +583,12 @@ use, CHIRP
 """
 
 CHIRP_LATTICE_FINE = """! The chirped cases' line with the undulator step halved to one period, for the
-! convergence of the spectral run (spectral_field.py).
+! convergence of the spectral run (spectral_field.py). A class statement selects by key and
+! is silent when it matches nothing, so both keys are named. aramis.bmad here is linked
+! from the validation pass, whose segments are wigglers, until the examples' copy, whose
+! segments are undulators, is written over it.
 call, file = aramis.bmad
+undulator::*[ds_step] = 0.015
 wiggler::*[ds_step] = 0.015
 MARK: marker
 CHIRP: line = (MARK, ARAMIS)

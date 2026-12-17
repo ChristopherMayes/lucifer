@@ -4,4 +4,4 @@
 
 call, file = ../aramis.bmad
 
-wiggler::*[SPACE_CHARGE_METHOD] = slice
+undulator::*[SPACE_CHARGE_METHOD] = slice

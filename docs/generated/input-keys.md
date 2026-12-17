@@ -7,7 +7,7 @@
 <!-- begin keys-top -->
 | key | type | default | unit | bounds or names | meaning |
 |---|---|---|---|---|---|
-| `lattice` | string | `""` |  |  | The Bmad lattice file. The FEL segments are its wigglers with fel_method set. |
+| `lattice` | string | `""` |  |  | The Bmad lattice file. The FEL segments are its undulators with fel_method set. |
 <!-- end keys-top -->
 
 (keys-run)=
