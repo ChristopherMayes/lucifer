@@ -1,4 +1,4 @@
-# Lucifer, an FEL tracker inside Bmad, built against an installed Bmad.
+# Lucifer, a Bmad-based program for simulating free-electron lasers, built against an installed Bmad.
 #
 #   cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DLUCIFER_BMAD_ROOT=<bmad>/production
 #   cmake --build build-release --parallel

@@ -410,7 +410,7 @@ use, CROSSED
 The printout of `lucifer.toml`, the header with its settings and its derived quantities and the result, as the program writes it to the terminal. The version, the day, the machine, the estimate of the time and the progress of the run are left out, since they change from one run to the next. The runner writes it from the log of the run, and the keystone regenerates this page from it.
 
 ```text
-  ╷     ╷  ╷  ╭───  ╷  ╭───  ╭───  ╭──╮   FEL tracking in Bmad
+  ╷     ╷  ╷  ╭───  ╷  ╭───  ╭───  ╭──╮   Simulation of free-electron lasers
   │     │  │  │     │  ├──   ├──   ├─┬╯
   ╰───  ╰──╯  ╰───  ╵  ╵     ╰───  ╵ ╰─
 

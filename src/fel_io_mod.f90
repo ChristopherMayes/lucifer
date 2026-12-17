@@ -1022,7 +1022,7 @@ call date_and_time (date, time)
 stamp = date(1:4) // '-' // date(5:6) // '-' // date(7:8) // ' ' // time(1:2) // ':' // time(3:4) // ':' // time(5:6)
 host = fel_print_host()
 if (host /= '') stamp = stamp // ' ' // fel_dot$ // ' ' // trim(host)
-call fel_print_logo ('FEL tracking in Bmad', &
+call fel_print_logo ('Simulation of free-electron lasers', &
       trim(lucifer_version$) // ' ' // fel_dot$ // ' Bmad ' // trim(bmad_version_date), stamp)
 call out_io (s_blank$, r_name, '')
 

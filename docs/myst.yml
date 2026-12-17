@@ -2,7 +2,7 @@ version: 1
 project:
   id: lucifer-doc
   title: Lucifer
-  description: The Bmad FEL tracker, transcribed from Genesis 1.3 Version 4 and validated against it.
+  description: A Bmad-based program for the time-dependent, three-dimensional simulation of free-electron lasers.
   toc:
     - file: index.md
     - file: user-guide.md

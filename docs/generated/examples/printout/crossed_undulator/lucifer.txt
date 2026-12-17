@@ -1,4 +1,4 @@
-  ╷     ╷  ╷  ╭───  ╷  ╭───  ╭───  ╭──╮   FEL tracking in Bmad
+  ╷     ╷  ╷  ╭───  ╷  ╭───  ╭───  ╭──╮   Simulation of free-electron lasers
   │     │  │  │     │  ├──   ├──   ├─┬╯
   ╰───  ╰──╯  ╰───  ╵  ╵     ╰───  ╵ ╰─
 

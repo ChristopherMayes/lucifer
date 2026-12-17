@@ -687,7 +687,7 @@ def main():
         d.mkdir(exist_ok=True)
         r = run([str(exe)], d)
         ok = (r.returncode == 2 and version is not None
-              and r.stdout.startswith(f"Lucifer {version}: ")
+              and r.stdout.startswith(f"Lucifer {version}\nA Bmad-based program for simulating ")
               and "\nUsage: lucifer [options] <input.toml>" in r.stdout and '"lucifer --help"' in r.stdout
               and not any(d.glob("*.h5")))
         check(f"no argument, in {where}, prints the summary of use, runs nothing and exits with 2", ok,
