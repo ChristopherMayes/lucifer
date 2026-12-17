@@ -15,7 +15,7 @@
 ! b_max = 0.47 T and l_period = 0.0273 give K = 1.19807 by eq. awmap of the physics
 ! manual, and aw = K/sqrt(2) = 0.847162 for a planar device. The papers' K = 1.23 needs
 ! 0.4825 T at this period, so the two published numbers are 2.7 percent apart. The field
-! is the one taken, since Bmad's wiggler is described by its field.
+! is the one taken, since Bmad's undulator is described by its field.
 !
 ! e_tot follows from the resonance at 13.7 nm: lambda = l_period (1 + aw^2)/(2 gamma^2)
 ! gives gamma = 1308.21 and 668.494 MeV. The papers state 700 MeV for the machine, with
@@ -41,7 +41,7 @@ beginning[beta_b]  = 9.8031
 beginning[alpha_b] = -0.23996
 
 ! ds_step = 3 periods, 55 steps per segment, the step this line's checks were run at.
-UND: wiggler, l = 4.5045, l_period = 0.0273, field_calc = planar_model, &
+UND: undulator, l = 4.5045, l_period = 0.0273, field_calc = planar_model, &
      b_max = 0.47, fel_method = averaged, ds_step = 0.0819
 
 D1: drift, l = 0.25

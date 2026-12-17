@@ -26,7 +26,7 @@ The first source is Ackermann et al., *Operation of a free-electron laser from t
 | undulator period | 2.73 cm | Ackermann, results | 0.0273 m | |
 | peak field | 0.47 T | Ackermann, results | `b_max = 0.47` | |
 | undulator parameter | K = 1.23, K_rms = 0.9 | Schreiber 3.4 | K = 1.19807, aw = 0.847162 | derived from the field, 2.7 percent under the published K |
-| gap | 12 mm fixed | both | not modelled | a Bmad wiggler is described by its field |
+| gap | 12 mm fixed | both | not modelled | a Bmad undulator is described by its field |
 | segments | six, 4.5 m each | Ackermann, results | six, 4.5045 m | 165 whole periods, since 4.5 m is 164.84 of them |
 | intersection | doublet, monitors, wire scanners | Schreiber 3.4 | 0.8 m, `QF` and `QD` at k1 = 1.3 and -0.8 | length and strengths chosen here |
 | beta function | about 10 m | Schreiber 3.4 | 10.0 m mean, 9.3 to 10.6 m | what the chosen doublet gives |
@@ -467,7 +467,7 @@ seed_power = 0
 ! b_max = 0.47 T and l_period = 0.0273 give K = 1.19807 by eq. awmap of the physics
 ! manual, and aw = K/sqrt(2) = 0.847162 for a planar device. The papers' K = 1.23 needs
 ! 0.4825 T at this period, so the two published numbers are 2.7 percent apart. The field
-! is the one taken, since Bmad's wiggler is described by its field.
+! is the one taken, since Bmad's undulator is described by its field.
 !
 ! e_tot follows from the resonance at 13.7 nm: lambda = l_period (1 + aw^2)/(2 gamma^2)
 ! gives gamma = 1308.21 and 668.494 MeV. The papers state 700 MeV for the machine, with
@@ -493,7 +493,7 @@ beginning[beta_b]  = 9.8031
 beginning[alpha_b] = -0.23996
 
 ! ds_step = 3 periods, 55 steps per segment, the step this line's checks were run at.
-UND: wiggler, l = 4.5045, l_period = 0.0273, field_calc = planar_model, &
+UND: undulator, l = 4.5045, l_period = 0.0273, field_calc = planar_model, &
      b_max = 0.47, fel_method = averaged, ds_step = 0.0819
 
 D1: drift, l = 0.25

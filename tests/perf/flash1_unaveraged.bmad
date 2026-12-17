@@ -9,5 +9,5 @@
 
 call, file = ../../examples/flash1/flash1.bmad
 
-wiggler::*[fel_method] = unaveraged
-wiggler::*[ds_step] = 0.00546
+undulator::*[fel_method] = unaveraged
+undulator::*[ds_step] = 0.00546

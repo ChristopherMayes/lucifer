@@ -22,7 +22,7 @@ Space charge enters the pendulum equation as a per-particle `ez`, from per-slice
 
 The line is the Aramis line of [`../aramis.bmad`](examples.md#ex-the-aramis-line), the lattice of the Benchmark1-SASE case of Genesis4: twelve helical undulator segments of 3.99 m with a period of 15 mm in a FODO channel of 57 m, resonant at 0.1 nm. The beam has an energy of 5.80 GeV and normalized emittances of 0.4 µm. In the three time-dependent runs the bunch is Gaussian with an rms length of 4 nm and a charge of 100 fC, which is 3.0 kA at its peak, with no energy spread, in a window of 80 slices of 3 wavelengths. The fourth run is steady state, one slice with a current of 3.0 kA and an rms relative energy spread of 8.8e-5.
 
-The elements say where it acts. `sc_line.bmad` calls the shared lattice and sets Bmad's own attribute on the undulators, `wiggler::*[SPACE_CHARGE_METHOD] = slice`, and the input files turn on Bmad's master switch, `bmad.csr_and_space_charge_on`. The FEL slices are the bins the solve uses, so Bmad's `space_charge_com` `n_bin`, set in the lattice file plays no part in it. `space_charge.` in the input file holds the solver's numbers and nothing about whether it runs.
+The elements say where it acts. `sc_line.bmad` calls the shared lattice and sets Bmad's own attribute on the undulators, `undulator::*[SPACE_CHARGE_METHOD] = slice`, and the input files turn on Bmad's master switch, `bmad.csr_and_space_charge_on`. The FEL slices are the bins the solve uses, so Bmad's `space_charge_com` `n_bin`, set in the lattice file plays no part in it. `space_charge.` in the input file holds the solver's numbers and nothing about whether it runs.
 
 `lucifer.toml` and `lucifer_off.toml` isolate the long-range term on a cold dark beam: a 4 nm Gaussian bunch at 3 kA peak, no seed and no shot noise, so space charge is the only channel that can change any particle's energy. The control run is the proof of that. With space charge off, every slice's mean energy is unchanged to the last bit over 57 m.
 
@@ -799,7 +799,7 @@ csr_and_space_charge_on = true
 
 call, file = ../aramis.bmad
 
-wiggler::*[SPACE_CHARGE_METHOD] = slice
+undulator::*[SPACE_CHARGE_METHOD] = slice
 ```
 
 (file-space-charge-aramis-bmad)=
@@ -811,7 +811,7 @@ wiggler::*[SPACE_CHARGE_METHOD] = slice
 ! Bmad translation of Genesis4's benchmark/Benchmark1-SASE/Aramis.lat, shared by the
 ! examples in this directory.
 !
-! The undulator segments are Bmad wiggler elements tracked by the FEL_Averaged method, so
+! The undulator segments are Bmad undulator elements tracked by the FEL_Averaged method, so
 ! their FEL parameters derive from the element attributes: aw from b_max and l_period,
 ! helicity from field_calc. Everything else is tracked by Bmad.
 !
@@ -838,7 +838,7 @@ beginning[alpha_b] = 1.40348
 
 ! aw = c*b_max/(k_u*m_e c^2) for a helical device in the rms convention, so b_max
 ! encodes aw = 0.84853 as an expression in Bmad's own constants.
-UND: wiggler, l = 3.99, l_period = 0.015, field_calc = helical_model, &
+UND: undulator, l = 3.99, l_period = 0.015, field_calc = helical_model, &
      b_max = 0.84853 * (twopi / 0.015) * m_electron / c_light, &
      fel_method = averaged, ds_step = 0.045
 D1: drift, l = 0.44

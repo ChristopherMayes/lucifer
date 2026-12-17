@@ -7,7 +7,7 @@
   "additionalProperties": false,
   "required": ["lattice"],
   "properties": {
-    "lattice": {"type": "string", "default": "", "description": "The Bmad lattice file. The FEL segments are its wigglers with fel_method set."},
+    "lattice": {"type": "string", "default": "", "description": "The Bmad lattice file. The FEL segments are its undulators with fel_method set."},
     "run": {
       "type": "object",
       "additionalProperties": false,

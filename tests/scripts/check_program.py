@@ -68,6 +68,9 @@ and the tracking window.
  12. The command line. -V and -h print what --version and --help print. With no argument
      the program prints a summary of use that names its version and exits with 2, and in
      a directory holding lucifer.toml it runs nothing.
+ 13. The undulator key. Bmad's undulator has the wiggler's attributes and tracking, so
+     the library-contract twin with its segment written as an undulator is the twin's
+     run in every file and dataset but lattice/key, which names the key.
 
 Run by the validation suite. Exits nonzero on failure. No Genesis run is involved.
 """
@@ -207,13 +210,15 @@ def run_nml(exe, wd, root, nml_text):
     return r
 
 
-def h5_identical(fa, fb):
+def h5_identical(fa, fb, exclude=()):
     # meta/ is excluded. Provenance is held in datasets, since HDF5 caps an attribute at
     # 64 kB (manual sec-meta), and meta/timestamp differs between any two runs.
-    # Nothing in meta/ is physics, and timing/ is the wall clock.
+    # Nothing in meta/ is physics, and timing/ is the wall clock. exclude names further
+    # datasets a comparison expects to differ.
     with h5py.File(fa) as a, h5py.File(fb) as b:
         na, nb = [], []
-        keep = lambda n, o: isinstance(o, h5py.Dataset) and not n.startswith(("meta/", "timing/"))
+        keep = lambda n, o: (isinstance(o, h5py.Dataset) and not n.startswith(("meta/", "timing/"))
+                             and n not in exclude)
         a.visititems(lambda n, o: na.append(n) if keep(n, o) else None)
         b.visititems(lambda n, o: nb.append(n) if keep(n, o) else None)
         if sorted(na) != sorted(nb):
@@ -540,6 +545,21 @@ def main():
     for s in ("-final.beam.h5", "-final.wf.h5", ".stats.h5"):
         same = same and h5_identical(wd / f"sp1{s}", wd / f"sp2{s}")
     check("re-entrant: twice in one process bit-identical (pass 2 == pass 1)", same)
+
+    # Bmad's undulator is a key of its own with the wiggler's attributes and the same
+    # tracking. The twin with its segment written as an undulator is the twin's run in
+    # every dataset but lattice/key, which names the key of each element.
+    (wd / "smoke_und.bmad").write_text(LAT1.replace("UND: wiggler,", "UND: undulator,"))
+    run_nml(exe, wd, "snmu", NML_TWIN.format(root="snmu", extra="", bextra="").replace(
+        'lattice = "smoke.bmad"', 'lattice = "smoke_und.bmad"'))
+    same = (wd / "snml.diag.txt").read_bytes() == (wd / "snmu.diag.txt").read_bytes()
+    for s in ("-final.beam.h5", "-final.wf.h5", ".stats.h5"):
+        same = same and h5_identical(wd / f"snml{s}", wd / f"snmu{s}", exclude=("lattice/key",))
+    with h5py.File(wd / "snml.stats.h5") as a, h5py.File(wd / "snmu.stats.h5") as b:
+        keys = [k.decode() for k in a["lattice/key"][()]], [k.decode() for k in b["lattice/key"][()]]
+    same = same and "Wiggler" in keys[0] and keys[1] == [k.replace("Wiggler", "Undulator") for k in keys[0]]
+    check("an FEL segment written as an undulator runs as the wiggler, lattice/key apart", same,
+          note=f"[{', '.join(keys[1])}]")
 
     (wd / "bad.bmad").write_text(LAT1.replace(
         "beginning[beta_a] = 15\nbeginning[beta_b] = 15\n", ""))

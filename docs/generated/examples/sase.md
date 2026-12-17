@@ -395,7 +395,7 @@ seed_power = 0
 ! Bmad translation of Genesis4's benchmark/Benchmark1-SASE/Aramis.lat, shared by the
 ! examples in this directory.
 !
-! The undulator segments are Bmad wiggler elements tracked by the FEL_Averaged method, so
+! The undulator segments are Bmad undulator elements tracked by the FEL_Averaged method, so
 ! their FEL parameters derive from the element attributes: aw from b_max and l_period,
 ! helicity from field_calc. Everything else is tracked by Bmad.
 !
@@ -422,7 +422,7 @@ beginning[alpha_b] = 1.40348
 
 ! aw = c*b_max/(k_u*m_e c^2) for a helical device in the rms convention, so b_max
 ! encodes aw = 0.84853 as an expression in Bmad's own constants.
-UND: wiggler, l = 3.99, l_period = 0.015, field_calc = helical_model, &
+UND: undulator, l = 3.99, l_period = 0.015, field_calc = helical_model, &
      b_max = 0.84853 * (twopi / 0.015) * m_electron / c_light, &
      fel_method = averaged, ds_step = 0.045
 D1: drift, l = 0.44

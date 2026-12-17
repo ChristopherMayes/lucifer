@@ -32,7 +32,7 @@ The plot shows it in the beam-energy panel, where the mean falls in a straight l
 
 The classical rate `(2/3) r_e gamma^2 k_u^2 a_w^2` is 0.030616 m_e c^2 per metre of undulator at these parameters, and the damping run reproduces it to 0.4%. The last row is the control. With both switches off the same fit finds a fifth of a percent of that rate, which is the FEL's own start-up extraction and not radiation. Over the whole line the analytic loss is 1.47 m_e c^2 across 47.88 m of undulator. By then the FEL is extracting far more than radiation is, so the pre-gain slope is where the two can be told apart.
 
-The validation suite makes the same comparison without any FEL model, tracking the wiggler with Bmad's own `runge_kutta`, and reproduces the analytic rate to 1.0e-4 ([validation](../../validation.md), the spontaneous-emission section). That check also measures what the averaged FEL mode does not do. Its field gains `2S` while the particles are kicked by `E`, so the `|S|^2` part of the field energy is created rather than taken from the beam. Genesis 1.3 Version 4 (Genesis4) carries an optional `&sponrad` module for the same reason, off by default.
+The validation suite makes the same comparison without any FEL model, tracking the undulator with Bmad's own `runge_kutta`, and reproduces the analytic rate to 1.0e-4 ([validation](../../validation.md), the spontaneous-emission section). That check also measures what the averaged FEL mode does not do. Its field gains `2S` while the particles are kicked by `E`, so the `|S|^2` part of the field energy is created rather than taken from the beam. Genesis 1.3 Version 4 (Genesis4) carries an optional `&sponrad` module for the same reason, off by default.
 
 Fluctuations barely move the exit numbers here, because at 1 Angstrom the quantum kick is small against the slice energy spread the beam starts with and the several times larger spread the FEL itself drives by saturation. Fluctuations are refused together with slice migration, since one draw per beamlet and a pass that regroups beamlets cannot both be right.
 
@@ -480,7 +480,7 @@ radiation_damping_on = true
 ! Bmad translation of Genesis4's benchmark/Benchmark1-SASE/Aramis.lat, shared by the
 ! examples in this directory.
 !
-! The undulator segments are Bmad wiggler elements tracked by the FEL_Averaged method, so
+! The undulator segments are Bmad undulator elements tracked by the FEL_Averaged method, so
 ! their FEL parameters derive from the element attributes: aw from b_max and l_period,
 ! helicity from field_calc. Everything else is tracked by Bmad.
 !
@@ -507,7 +507,7 @@ beginning[alpha_b] = 1.40348
 
 ! aw = c*b_max/(k_u*m_e c^2) for a helical device in the rms convention, so b_max
 ! encodes aw = 0.84853 as an expression in Bmad's own constants.
-UND: wiggler, l = 3.99, l_period = 0.015, field_calc = helical_model, &
+UND: undulator, l = 3.99, l_period = 0.015, field_calc = helical_model, &
      b_max = 0.84853 * (twopi / 0.015) * m_electron / c_light, &
      fel_method = averaged, ds_step = 0.045
 D1: drift, l = 0.44

@@ -486,7 +486,7 @@ beginning[alpha_a] = -0.703306
 beginning[beta_b] = 17.3899
 beginning[alpha_b] = 1.40348
 
-UND: wiggler, l = 3.99, l_period = 0.015, field_calc = helical_model, &
+UND: undulator, l = 3.99, l_period = 0.015, field_calc = helical_model, &
      b_max = 0.84853 * (twopi / 0.015) * m_electron / c_light, &
      fel_method = unaveraged, ds_step = 0.045
 

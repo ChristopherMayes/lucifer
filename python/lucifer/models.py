@@ -300,7 +300,7 @@ class Bmad:
 class Input(InputOps):
     """One input file: the lattice and the tables."""
     lattice: str = ''
-    """The Bmad lattice file. The FEL segments are its wigglers with fel_method set."""
+    """The Bmad lattice file. The FEL segments are its undulators with fel_method set."""
     run: Run = _field(default_factory=Run)
     """The [run] table."""
     window: Window = _field(default_factory=Window)

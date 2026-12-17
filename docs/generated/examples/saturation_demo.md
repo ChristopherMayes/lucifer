@@ -13,7 +13,7 @@ This is the Benchmark1-SASE configuration of Genesis 1.3 Version 4 (Genesis4), r
 | file | what it is |
 |---|---|
 | `Aramis.lat` | the Genesis4 lattice (6 FODO cells, 12 undulator segments) |
-| `aramis.bmad` | the Bmad translation (real wigglers, the manual's FEL-element section) |
+| `aramis.bmad` | the Bmad translation (real undulator elements, the manual's FEL-element section) |
 | `sat_unavg.bmad` | two-line wrapper selecting `fel_method = unaveraged` |
 | `sat-prep.in` | Genesis4 input file that writes the shared initial dumps (no tracking) |
 | `sat-genesis.in` | the timed Genesis4 input file (same seed and ranks as the prep) |
@@ -232,7 +232,7 @@ ARAMIS: LINE={6*FODO};
 ! demo's own copy of ../aramis.bmad, because run.sh copies its inputs into a work
 ! directory and a relative call would not follow.
 !
-! The undulator segments are Bmad wiggler elements with fel_method = averaged, so
+! The undulator segments are Bmad undulator elements with fel_method = averaged, so
 ! their FEL parameters derive from the element attributes: aw from b_max and l_period,
 ! helicity from field_calc. Everything else is tracked by Bmad.
 !
@@ -259,7 +259,7 @@ beginning[alpha_b] = 1.40348
 
 ! aw = c*b_max/(k_u*m_e c^2) for a helical device in the rms convention, so b_max
 ! encodes aw = 0.84853 as an expression in Bmad's own constants.
-UND: wiggler, l = 3.99, l_period = 0.015, field_calc = helical_model, &
+UND: undulator, l = 3.99, l_period = 0.015, field_calc = helical_model, &
      b_max = 0.84853 * (twopi / 0.015) * m_electron / c_light, &
      fel_method = averaged, ds_step = 0.045
 D1: drift, l = 0.44
@@ -279,12 +279,12 @@ use, ARAMIS
 {download}`sat_unavg.bmad <../../../examples/saturation_demo/sat_unavg.bmad>`
 
 ```fortran
-! Every wiggler in the line tracked unaveraged, selected on the elements themselves.
+! Every undulator in the line tracked unaveraged, selected on the elements themselves.
 ! The default 2-period ramps carry two priced end effects (the manual's unaveraged-mode
 ! section): their slippage deficit is compensated exactly by the mode's built-in phase
 ! jump, and their reduced coupling length costs about 2% in ln power per segment. Both
 ! are field physics of adiabatic ends rather than something hidden.
 
 call, file = aramis.bmad
-wiggler::*[FEL_METHOD] = unaveraged
+undulator::*[FEL_METHOD] = unaveraged
 ```

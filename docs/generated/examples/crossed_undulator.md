@@ -380,7 +380,7 @@ beginning[alpha_a] = 0
 beginning[beta_b] = 12.0
 beginning[alpha_b] = 0
 
-UNDX: wiggler, l = 0.60, l_period = 0.015, field_calc = planar_model, &
+UNDX: undulator, l = 0.60, l_period = 0.015, field_calc = planar_model, &
       b_max = 0.84853 * sqrt(2) * (twopi / 0.015) * m_electron / c_light, &
       fel_method = averaged, ds_step = 0.015
 
