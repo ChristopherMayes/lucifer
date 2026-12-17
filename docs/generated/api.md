@@ -11023,7 +11023,8 @@ This runs inside the caller's parallel slice loop. Everything written is indexed
 *Program*
 
 ```
-FEL tracker validated against Genesis 1.3 Version 4.
+A Bmad-based program for the time-dependent, three-dimensional simulation of
+free-electron lasers, validated against Genesis 1.3 Version 4.
 
 The documentation is in docs/:
   fel-physics.md       The physics: every equation the code integrates, its Genesis

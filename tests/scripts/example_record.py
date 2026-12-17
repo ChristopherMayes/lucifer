@@ -148,7 +148,7 @@ M_ELECTRON = 0.51099895069e6
 # What opens a rule of a box of the printout, in Unicode and in ASCII, and the tag line
 # beside the logo, at whose column the logo's other lines carry the version, the date
 # and the host.
-RULE_STARTS, TAG_LINE = (" \u256d", " \u251c", " \u2570", " +"), "FEL tracking in Bmad"
+RULE_STARTS, TAG_LINE = (" \u256d", " \u251c", " \u2570", " +"), "Simulation of free-electron lasers"
 
 
 def out_root(input_file: pathlib.Path) -> str:

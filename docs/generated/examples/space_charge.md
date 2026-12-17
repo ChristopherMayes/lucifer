@@ -859,7 +859,7 @@ The printout of each input file, the header with its settings and its derived qu
 ### The printout of `lucifer.toml`
 
 ```text
-  ╷     ╷  ╷  ╭───  ╷  ╭───  ╭───  ╭──╮   FEL tracking in Bmad
+  ╷     ╷  ╷  ╭───  ╷  ╭───  ╭───  ╭──╮   Simulation of free-electron lasers
   │     │  │  │     │  ├──   ├──   ├─┬╯
   ╰───  ╰──╯  ╰───  ╵  ╵     ╰───  ╵ ╰─
 
@@ -925,7 +925,7 @@ The printout of each input file, the header with its settings and its derived qu
 ### The printout of `lucifer_gate_off.toml`
 
 ```text
-  ╷     ╷  ╷  ╭───  ╷  ╭───  ╭───  ╭──╮   FEL tracking in Bmad
+  ╷     ╷  ╷  ╭───  ╷  ╭───  ╭───  ╭──╮   Simulation of free-electron lasers
   │     │  │  │     │  ├──   ├──   ├─┬╯
   ╰───  ╰──╯  ╰───  ╵  ╵     ╰───  ╵ ╰─
 
@@ -991,7 +991,7 @@ The printout of each input file, the header with its settings and its derived qu
 ### The printout of `lucifer_off.toml`
 
 ```text
-  ╷     ╷  ╷  ╭───  ╷  ╭───  ╭───  ╭──╮   FEL tracking in Bmad
+  ╷     ╷  ╷  ╭───  ╷  ╭───  ╭───  ╭──╮   Simulation of free-electron lasers
   │     │  │  │     │  ├──   ├──   ├─┬╯
   ╰───  ╰──╯  ╰───  ╵  ╵     ╰───  ╵ ╰─
 
@@ -1052,7 +1052,7 @@ The printout of each input file, the header with its settings and its derived qu
 ### The printout of `lucifer_short_range.toml`
 
 ```text
-  ╷     ╷  ╷  ╭───  ╷  ╭───  ╭───  ╭──╮   FEL tracking in Bmad
+  ╷     ╷  ╷  ╭───  ╷  ╭───  ╭───  ╭──╮   Simulation of free-electron lasers
   │     │  │  │     │  ├──   ├──   ├─┬╯
   ╰───  ╰──╯  ╰───  ╵  ╵     ╰───  ╵ ╰─
 

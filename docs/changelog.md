@@ -10,6 +10,16 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-16 Changed: the program and its pages describe Lucifer in one phrase, a Bmad-based
+  program for simulating free-electron lasers. The summary that `lucifer` prints with no argument,
+  `--help` and the title of the manual's first page carry it. `README.md`, that first page and the
+  description of the site open with the sentence "Lucifer is a Bmad-based program for the
+  time-dependent, three-dimensional simulation of free-electron lasers". They had four wordings,
+  among them "FEL tracking in Bmad" and "an FEL tracker inside Bmad". The summary gives the version
+  on its first line and the phrase on its second. The logo line of a run's header reads `Simulation
+  of free-electron lasers` where it read `FEL tracking in Bmad`, so a script that finds the header
+  by that text needs the new text. No number of a run changes.
+
 - 2026-12-16 Changed: `lucifer` with no argument prints a summary of its use, and `-V` prints
   what `--version` prints. The summary gives the version, the usage line, three common forms of a
   run, where the full help is and the address of the manual, and the exit status is 2 as before. It

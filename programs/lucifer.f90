@@ -1,7 +1,8 @@
 !+
 ! Program lucifer
 !
-! FEL tracker validated against Genesis 1.3 Version 4.
+! A Bmad-based program for the time-dependent, three-dimensional simulation of
+! free-electron lasers, validated against Genesis 1.3 Version 4.
 !
 ! The documentation is in docs/:
 !   fel-physics.md       The physics: every equation the code integrates, its Genesis
@@ -102,12 +103,14 @@ param_file = ''
 if (n_arg >= 1) call get_command_argument (1, param_file)
 
 ! No argument is an error of use. The program reads no input file it is not given, so the
-! answer is a summary of use: the version, the usage line, the common forms and where the
-! help and the documentation are. The exit status is 2, so a script sees the error.
+! answer is a summary of use: the version, what the program is, the usage line, the common
+! forms and where the help and the documentation are. The exit status is 2, so a script
+! sees the error.
 
 if (n_arg == 0) then
   call out_io (s_blank$, r_name, [character(80) :: &
-        'Lucifer ' // trim(lucifer_version$) // ': FEL tracking in Bmad.', &
+        'Lucifer ' // trim(lucifer_version$), &
+        'A Bmad-based program for simulating free-electron lasers.', &
         '', &
         'Usage: lucifer [options] <input.toml> [<table>.<key>=<value> ...]', &
         '', &
@@ -123,7 +126,7 @@ endif
 
 if (param_file == '--help' .or. param_file == '-h') then
   call out_io (s_blank$, r_name, [ &
-        'Lucifer: FEL tracking in Bmad.                                                ', &
+        'Lucifer: a Bmad-based program for simulating free-electron lasers.            ', &
         '                                                                              ', &
         'Usage:                                                                        ', &
         '  lucifer [options] <input.toml> [<table>.<key>=<value> ...]                  ', &
