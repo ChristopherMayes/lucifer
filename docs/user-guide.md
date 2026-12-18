@@ -2,11 +2,27 @@
 tags: [how-to]
 ---
 
-# User guide: building, describing a run, and running it
+# User guide
 
-This page is a guide to three tasks: building Lucifer, describing a run in a lattice and an input file, and running it. A first run is the subject of the [quickstart notebook](notebooks/quickstart.ipynb). The keys of the input file are listed in [](input-reference.md), the files that a run writes are described in [](reading-output.md), the measured [levels](glossary.md#gl-level) and the commands that reproduce them are in [](validation.md), and the physics is explained in [](fel-physics.md). The tasks of a reader who changes the program are the subject of [](developing.md).
+Each guide of this section gives the steps of one task. A reader who has not yet run Lucifer installs it and then follows the quickstart notebook, which makes one run and shows its output.
+
+| Task | Guide |
+|---|---|
+| To install the program | [](install.md) |
+| To make a first run | [The quickstart notebook](notebooks/quickstart.ipynb) |
+| To write an undulator as an [FEL segment](glossary.md#gl-fel-segment) of the lattice, and to choose the FEL method | [](fel-segment.md) |
+| To choose how the beam is loaded, and to run with [slice migration](glossary.md#gl-migration) | [](beam-load.md) |
+| To set up a run that starts from noise | [](unseeded-run.md) |
+| To run an example, to change a key on the command line, to set the threads, and to track a part of the line | [](run.md) |
+| To write an input file in Python | [The notebook of the input file](notebooks/input.ipynb), and [](python.md) |
+| To read the files of a run | [The notebook of the output](notebooks/output.ipynb), and [](reading-output.md) |
 
 (ug-related)=
 ## The other pages
 
-The physics of the program is the subject of the pages that [](fel-physics.md) outlines, among them the equations of the averaged model ([](#sec-core)), the coordinates ([](#sec-chart)), the field ([](#sec-field)) and the slippage ([](#sec-slippage)). Each key of the input file is defined in [](input-reference.md), and the files of a run are described for a reader in [](reading-output.md). The levels to which the program is held are recorded in [](validation.md), and its run times in [](performance.md). A reader who changes the program is served by [](developing.md), which describes the structure of the source, the files of the repository, the version of a build and the merging of a change.
+The guides state no more than a task requires, and they link to the pages that hold the rest.
+
+- What the program accepts and what it writes: [](command-line.md) for the command, its options and the files of a run, [](input-reference.md) for every key of the input file, [](printout.md) for the printout, and [](glossary.md) for the terms.
+- The physics and the numerical method: the pages that [](fel-physics.md) outlines.
+- The evidence: [](validation.md) for the levels to which the program is held, and [](performance.md) for its run times.
+- A change to the program: [](developing.md) for the structure of the source, the build in detail and the merging of a change.

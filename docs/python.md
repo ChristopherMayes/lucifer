@@ -118,7 +118,7 @@ with result.stats as st:
     echo = Input.loads(st.meta["input_echo"])  # the input file the run read
 ```
 
-The overrides of the command line pass through, each `table.key=value` as [](user-guide.md) describes them under Running, so a scan over one key is a loop over one input file:
+The overrides of the command line pass through, each `table.key=value` as [](#ug-override) describes them, so a scan over one key is a loop over one input file:
 
 % example: scan
 ```python
