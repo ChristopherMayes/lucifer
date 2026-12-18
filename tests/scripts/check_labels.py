@@ -18,7 +18,7 @@ include. A notebook is read by its Markdown cells. A label is one of
   :name: name          the same, in its older spelling
   $$ (name)            the label of an equation, at the closing of its block
 
-Five things fail the check, each printed as file:line: the reason.
+Six things fail the check, each printed as file:line: the reason.
 
   A label defined twice in the manual. A reference to it would be ambiguous, and a
   section could not move to a page that holds its namesake.
@@ -35,6 +35,12 @@ Five things fail the check, each printed as file:line: the reason.
   the manual does not define. The files are the Fortran, C and Objective-C of src/ and
   programs/, and the Python, shell, TOML and Bmad files of tests/, python/, examples/ and
   docs/figures/.
+
+  A link with no text, [](#name) or [](page.md#name), to a label that stands on a
+  paragraph. The site writes the text of such a link from its target: the title of a
+  heading, the number of an equation, a figure or a table. A paragraph has neither, and
+  the site writes the word Paragraph. A label stands on a paragraph when the first line
+  after it that is not blank opens neither a heading nor a directive.
 
 References are read outside fenced code blocks and inline code. docs/changelog.md is
 history: its labels count, and its references are not checked, since an entry cites the
@@ -58,8 +64,9 @@ LABEL_LINE = re.compile(r"^\(([A-Za-z0-9_:.-]+)\)=\s*$")
 LABEL_OPTION = re.compile(r"^\s*:(?:label|name):\s*([A-Za-z0-9_:.-]+)\s*$")
 LABEL_EQUATION = re.compile(r"\$\$\s*\(([A-Za-z0-9_:.-]+)\)\s*$")
 FENCE = re.compile(r"^\s*(```|~~~)(.*)$")
+DIRECTIVE = re.compile(r"^\s*(?:`{3,}|:{3,})\{")
 CODE_SPAN = re.compile(r"`[^`]*`")
-LINK = re.compile(r"\]\((?:<([^>]*)>|([^)\s]+))(?:\s+\"[^\"]*\")?\)")
+LINK = re.compile(r"(\[)?\]\((?:<([^>]*)>|([^)\s]+))(?:\s+\"[^\"]*\")?\)")
 SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
 SECTION = re.compile(r"(?<![A-Za-z0-9_-])sec-[a-z][a-z0-9-]*[a-z0-9]")
 SOURCE_GLOBS = ("src/*.f90", "src/*.c", "src/*.in", "src/device/*", "programs/*.f90",
@@ -97,13 +104,19 @@ def lines_of(path):
 
 
 def scan(path):
-    """(labels, references, includes) of one file.
+    """(labels, references, includes, labels on a paragraph) of one file.
 
-    A label is (line, name). A reference is (line, file part, name), the file part
-    empty for a reference by label alone. An include is the path as written."""
-    labels, refs, includes = [], [], []
-    fence = None
+    A label is (line, name). A reference is (line, file part, name, whether the link has
+    no text), the file part empty for a reference by label alone. An include is the path
+    as written. The last is the set of the labels (name)= that stand on a paragraph."""
+    labels, refs, includes, on_paragraph = [], [], [], set()
+    fence, pending = None, []
     for n, line in lines_of(path):
+        # A label (name)= stands on what the next line that is not blank opens.
+        if pending and line.strip() and not LABEL_LINE.match(line):
+            if not (line.startswith("#") or DIRECTIVE.match(line)):
+                on_paragraph.update(pending)
+            pending = []
         m = FENCE.match(line)
         if m:
             if fence is None:
@@ -121,17 +134,20 @@ def scan(path):
             lm = rx.search(line)
             if lm:
                 labels.append((n, lm.group(1)))
+                if rx is LABEL_LINE:
+                    pending.append(lm.group(1))
                 break
         inc = INCLUDE.match(line)
         if inc:
             includes.append(inc.group(1))
-        for bracketed, bare in LINK.findall(CODE_SPAN.sub("", line)):
+        # A code span leaves one backquote, so that a link whose text is code keeps a text.
+        for no_text, bracketed, bare in LINK.findall(CODE_SPAN.sub("`", line)):
             target = bracketed or bare
             if SCHEME.match(target) or "#" not in target:
                 continue
             file_part, name = target.split("#", 1)
-            refs.append((n, file_part.split("?", 1)[0], name))
-    return labels, refs, includes
+            refs.append((n, file_part.split("?", 1)[0], name, bool(no_text)))
+    return labels, refs, includes, on_paragraph
 
 
 def main():
@@ -159,7 +175,7 @@ def main():
 
     problems = []
     defined = {}                                  # name -> (file, line) of its first definition
-    for f, (labels, _, _) in scanned.items():
+    for f, (labels, _, _, _) in scanned.items():
         for n, name in labels:
             if name in defined and defined[name] != (f, n):
                 problems.append(f"{f}:{n}: the label {name} is also defined at "
@@ -172,12 +188,16 @@ def main():
             print(f"{name:44s} {f}:{n}")
         return 0
 
+    on_paragraph = set().union(*(s[3] for s in scanned.values()))
     n_refs = 0
-    for f, (_, refs, _) in scanned.items():
+    for f, (_, refs, _, _) in scanned.items():
         if f in HISTORY:
             continue
-        for n, file_part, name in refs:
+        for n, file_part, name, no_text in refs:
             n_refs += 1
+            if no_text and name in on_paragraph:
+                problems.append(f"{f}:{n}: a link with no text to {name}, which stands on a "
+                                f"paragraph, is rendered as the word Paragraph")
             if not file_part:
                 if name not in defined:
                     problems.append(f"{f}:{n}: #{name} names no label of the manual")
@@ -193,7 +213,7 @@ def main():
     tracked = subprocess.run(["git", "ls-files", "--", "README.md", "examples/*/README.md"], cwd=root,
                              check=True, capture_output=True, text=True).stdout.split()
     for f in tracked:
-        for n, file_part, name in scan(root / f)[1]:
+        for n, file_part, name, _ in scan(root / f)[1]:
             if not file_part:
                 continue
             target = (root / f).parent / file_part
