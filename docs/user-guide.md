@@ -277,6 +277,13 @@ OMP_NUM_THREADS=8 lucifer lucifer.toml
 
 Where the variable is not set, the runtime chooses the number, which is ordinarily that of the cores of the computer. The result of a run does not depend on the number of threads, bit for bit, which the validation suite verifies ([](validation.md#val-parallelism-openmp-over-slices)). The `work` part of the header states the number of threads, and the scaling of the run time with it is recorded in [](performance.md#perf-thread-scaling).
 
+(ug-part)=
+### A part of the line, and a continued run
+
+`run.track_start` and `run.track_end` limit the tracking to a part of the lattice, each by the name of an element ([](input-reference.md#param-global-track-start)). A run of the first part of a line followed by a run of the second, which starts from the final files of the first, repeats the run of the whole line.
+
+With `run.continuation = true` the files named in `beam.file` and `field.file` are read as the two files of one [checkpoint](glossary.md#gl-checkpoint), and the run continues from it. `run.track_start` then names the element after the one that the checkpoint completed. With the key off, the same files begin a new run ([](input-reference.md#param-global-continuation), [](reading-output.md)).
+
 (ug-load-only)=
 ### The header without the tracking
 
@@ -310,6 +317,8 @@ Every file that a run writes is named from `run.out_root`. The files ending in `
 | `<out_root>.migration.txt` | Under `run.migrate` | One row for each event of [slice migration](glossary.md#gl-migration): the position, the particles moved, the charge dropped, the residual of the continuity of the phase and the smallest distance in phase of any particle examined from a slice boundary. A summary of the run follows the rows |
 | `<out_root>.wake.txt` | Under `wake.on` | The rate of energy loss of each slice from the chamber wake, one block at each position where the wake is evaluated |
 | `<out_root>.fp32.txt` | Under `run.fp32_check` | The differences between the single-precision copy of the FEL step and the step itself, quantity by quantity ([](input-reference.md#param-global-fp32-check)) |
+
+The rows of the statistics file along the line are those of the comb `run.comb_ds_save`, and an element end is a row at every setting ([](input-reference.md#param-global-comb-ds-save)). Its group `meta/` holds the input, the name of the lattice file, the time and the versions. The name of the user and the working directory are added under `run.record_environment` alone ([](input-reference.md#param-global-record-environment)).
 
 A field file of a harmonic $h$ above the fundamental carries `-h<h>` before `.wf.h5`, as in `<out_root>-final-h3.wf.h5`. At a position from which a run can be continued, the files of the beam and of the field hold in addition the group `lucifer/checkpoint`, which a continuation reads ([](input-reference.md#param-global-continuation), [](reading-output.md)). `tests/scripts/convert_genesis.py` converts a beam file or a field file to the conventions of Genesis4 and back.
 
@@ -433,28 +442,7 @@ Of the three files, a program that is run by hand uses the wisdom file alone. Ne
 
 `device.lock` is an empty file that the two passes of the suite lock in turn, so that one device section runs at a time ([](validation.md#val-the-keystone-rule)).
 
-## Architecture
+(ug-related)=
+## The other pages
 
-The physics is in the manual: [](#sec-core), [](#sec-chart), [](#sec-field) and [](#sec-slippage).
-
-Inside FEL elements (undulators tracked by an FEL method, described in the FEL element section), `fel_track_und_step` advances the coupled system in steps of the element's `ds_step`. That is Bmad's standard step attribute, on the lattice like every other parameter, and the bookkeeper's `num_steps = round(l/ds_step)` gives the step count. Within a step the order is: transverse half step, RK4 advance of (theta, gamma) with the field gathered once per step, transverse half step, then source deposition and the `exp(K2 dz)` field solve. Bmad tracking is never used inside, since `symp_lie_bmad` resolves the wiggle motion the period-averaged map assumes away.
-
-Everywhere else (the [seam](glossary.md#gl-seam)) the packed slice converts to `coord_struct`s by plain copies, `track1_bunch` tracks them, and the field goes through `wavefront_drift`.
-
-**Coordinates.** The packed arrays store Bmad's `(x, px/p0, y, py/p0, z, pz)` plus a per-particle weight ([macroparticle](glossary.md#gl-macroparticle) charge in Coulombs, mapping to `coord_struct%charge`). The ponderomotive phase is derived and not stored. Genesis4's per-particle theta splits into a common reference advance (one scalar per beam, `phi0`, advanced once per step) and the particle-specific lag carried by Bmad's z:
-
-```
-theta_j = phi0 - ks*tau_j,    tau_j = -z_j/beta_j = c*(t_j - t_ref)
-```
-
-This reference-offset formulation is the FP32-safe one, and it removes the wrap hazard outright: z does not wrap, so [slice migration](glossary.md#gl-migration) has no theta-wrap-plus-index update to get wrong. The longitudinal RK4 still runs in the (theta, gamma) chart as per-step working variables. theta <-> z is an affine map, under which RK4 is exactly invariant. The per-step gamma <-> pz round trip loses about 1 ulp of gamma per step. With Genesis4's constants transcribed, that loss puts tier1 at 2.8e-11 where the Genesis4-coordinate representation sat at 2.5e-12. The particles live in the packed arrays at all times except inside `track1_bunch`. `coord_struct` never enters the FEL step loop.
-
-**Weights.** Every reduction is weighted: the source deposition scales per particle as `c*w_j/slice_spacing` (Genesis4's `current/N` for uniform weights), bunching is `|sum w e^(i theta)|/sum w`, and `N_eff = (sum w)^2/sum w^2` is a per-slice diagnostic. The Genesis4 dump format carries no weights, so imports are uniform and a Genesis4 comparison can only exercise the uniform case. The split-weight check below covers the rest.
-
-**Units and constants.** The field is in V/m throughout (the `wavefront_struct` convention) and all constants are Bmad's (`m_electron`, `mu_0_vac*c_light`). In those units power is `sum|E|^2*dA/(2*Z0)` and the coupling is `fc*conj(E)/(sqrt(2)*m_electron)`. Genesis4's impedance constant is truncated, 376.73 against the exact 376.7303..., so the two codes differ by 8.3e-7 relative before any physics runs. That difference is the floor of every Genesis4 comparison, and the checks are sized to it rather than to round-off.
-
-**Time dependence and slippage.** A multi-slice starting dump makes a time-dependent run, a single-slice dump the steady state. There is no separate switch. Beam slice `is` couples to field slice `1 + mod(is-1+first, nslice)`. The field record is a circular buffer over the [wavefront](glossary.md#gl-wavefront)'s slice index, rotated by slippage rather than moved. Slippage accumulates at `dz*(1+aw^2)/(2*gamma0^2*lambda)` wavelengths per undulator step and rotates the record one slice whenever the accumulation exceeds `0.8*sample`. The slice rotating out at the head of the time window is discarded and re-enters zeroed at the tail. Drifts autophase `floor(Lz/(2*gamma0^2*lambda)) + 1` wavelengths onto the last interlude element before each undulator. The end of the lattice takes the same `+1`, even with no trailing drift at all. Genesis4 does this, and a schedule without it loses one final rotation against Genesis4, a difference of 0.84 in the final field ([](genesis4.md)). Everything reading the record in time order (the per-slice diagnostics, the final field dump) unrotates through `fel_field_index`. Beam slices never rotate.
-
-## Program structure
-
-Lucifer is laid out the way Tao is laid out. The input structs are in `fel_struct`, with defaults in the declarations. The input reader is quarantined in `fel_input_mod` and reads through the schema in `fel_schema_mod`, one table of every key with its type, default, bounds and the component it fills: `[run]`, `[window]`, `[beam]` with `[beam.resample]`, `[field]`, `[wake]`, `[space_charge]` and `[bmad]`, and the lattice at the top. The work is in library modules (`fel_setup_mod` / `fel_init_mod` / `fel_track_line_mod` / `fel_io_mod`) over one explicit `fel_run_struct`. Nothing in the library stops. Errors return and the program `lucifer` decides, and `track_fel_line` is re-entrant: twice in one process is bit-identical to two processes, and `tests/lucifer_smoke_test.f90` drives the library with no input file anywhere. A key the schema does not name is refused with the keys of its table, and a key in the wrong table with the table it belongs in. `run.comb_ds_save` is the stats [comb](glossary.md#gl-comb), with Bmad's `ds_save` semantics and one deliberate difference. An element end is always a record, whatever the comb, which is what lets the file carry one record axis and a mask instead of a second axis. The default, 0, is a row at every record. `run.track_start`/`track_end` bound the [walk](glossary.md#gl-walk) over a schedule always built on the full lattice, so windowed runs compose exactly. `run.continuation = true` declares that `beam.file` and `field.file` are the two frames of one [checkpoint](glossary.md#gl-checkpoint) and the run continues from it, `track_start` opening at the element after the one the checkpoint completed. Off, the same files initialize a fresh run from their standard records ([reading-output](reading-output.md)). `stats.h5` carries `meta/` provenance (the resolved input echo, which lattice, a timestamp and the Bmad version) as datasets. `run.record_environment` adds the user name and working directory for a lab notebook, off by default because a stats file travels.
+The physics of the program is the subject of the pages that [](fel-physics.md) outlines, among them the equations of the averaged model ([](#sec-core)), the coordinates ([](#sec-chart)), the field ([](#sec-field)) and the slippage ([](#sec-slippage)). Each key of the input file is defined in [](input-reference.md), and the files of a run are described for a reader in [](reading-output.md). The levels to which the program is held are recorded in [](validation.md), and its run times in [](performance.md). A reader who changes the program is served by [](developing.md), which describes the structure of the source, the files of the repository, the version of a build and the merging of a change.
