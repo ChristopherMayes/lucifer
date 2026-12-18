@@ -13,6 +13,7 @@
 !   reading-output.md    What the output files hold and how to read them.
 !   validation.md        What is checked against Genesis, how, and the recorded results.
 !   performance.md       Where a run spends its time, on a named machine.
+!   developing.md        The structure of the source, for a reader who changes the program.
 !
 ! The program reads one TOML input file through the schema (fel_schema_mod). Each table sets
 ! structs directly, as Tao's &tao_params does. Defaults are in the struct declarations.
@@ -64,7 +65,7 @@ use, intrinsic :: iso_fortran_env, only: output_unit
 
 implicit none
 
-! The driver is read-parse-call (docs/user-guide.md). The input reader fills the input
+! The driver is read-parse-call (docs/developing.md). The input reader fills the input
 ! structs, and the library builds and walks the run. Every library error returns here.
 ! This is the one place that stops. The check instruments (split_weights, swap_beam_xy,
 ! gen_test_weights, resample_split_weights, wake.write_kernels) are carried in

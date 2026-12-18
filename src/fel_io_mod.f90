@@ -6,7 +6,7 @@
 ! full-pulse reconstruction, the stats-file finalize, and the wake-eloss block writer.
 !
 ! Every routine takes the run state (fel_run_struct) explicitly. Nothing here stops.
-! Errors return through err_flag and the caller decides (docs/user-guide.md). All
+! Errors return through err_flag and the caller decides (docs/developing.md). All
 ! terminal output goes through out_io. The file-name echo lines are s_blank$, so
 ! scripts see bare names.
 !-

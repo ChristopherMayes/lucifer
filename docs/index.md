@@ -58,6 +58,7 @@ The averaged method's transverse maps have a third option behind them, the trans
 | choose the grid, the window and the particle count for a SASE run | [](user-guide.md#ug-convergence), with the explanation in [](#sec-convergence) and the measurements in [](startup-noise.md) |
 | run something and see a figure | [](generated/examples/examples.md) |
 | write or read the statistics format | [](BMAD-STATS-SPEC.md) |
+| change the program: the structure of the source, the version of a build and the merging of a change | [](developing.md) |
 | see what changed | [](changelog.md) |
 | find a paper this code implements | [](references.md) |
 
