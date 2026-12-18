@@ -574,9 +574,11 @@ The levels at which the statements of this section are checked are recorded in [
 (sec-seam)=
 ## The seam
 
-Outside FEL elements, each slice converts to a Bmad bunch by plain copies, since the packed chart is Bmad's, and the element's $p_0c$ is asserted against the beam's. `track1_bunch` tracks it, and the field propagates by `wavefront_drift`. The only phase bookkeeping is one $\varphi_0$ advance per element (Eq. [](#eq-phi0rate) with the drift surrogate $k_s/(2\gamma_0^2)$). The reference energy is the lattice's ($\gamma_0 = E_{\mathrm{tot}}/m_ec^2$ from the beginning element, and there is no namelist duplicate). Every FEL parameter lives on the lattice ([](#sec-element)), one specification of one truth.
+Outside the FEL elements the beam is tracked by Bmad, which is the default of `run.interlude_model` ([](input-reference.md#param-global-interlude-model)). Each slice is copied into a bunch of Bmad without a transformation, because the stored coordinates are those of Bmad, and the $p_0c$ of the element is compared with that of the beam. `track1_bunch` tracks the bunch. The field is propagated over the same length by `wavefront_drift`, or by `fel_spectral_drift` under the spectral propagator. The reference phase advances by Eq. [](#eq-phi0rate) with the reference wavenumber $k_s/(2\gamma_0^2)$ of a drift, once for each element, or once for each piece of an element that `run.interlude_ds_step` divides. Under absolute time tracking the phase between the beam and the light is in addition retained across the element ([](#sec-phasing)).
 
-The measured levels and how they are checked are in [](validation.md#val-validation-from-one-command).
+The reference energy is that of the lattice, $\gamma_0 = E_{\mathrm{tot}}/m_ec^2$ at the beginning element, and the input file has no key for it. The parameters of each FEL element are likewise attributes of the lattice ([](#sec-element)). The input file states the quantities that belong to a run and not to an element, among them the wavelength `field.lambda0` and the harmonics of the field set.
+
+The levels at which the statements of this section are checked are recorded in [](validation.md#val-validation-from-one-command).
 
 (sec-unaveraged)=
 ## The unaveraged mode
