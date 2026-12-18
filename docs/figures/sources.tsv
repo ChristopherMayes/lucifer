@@ -49,3 +49,7 @@ docs/figures/ledger-terms.svg	hand	docs/figures/unaveraged_mode_figures.py	pytho
 docs/figures/break-paths.svg	hand	docs/figures/between_segments_figures.py	python/lucifer/plot.py	b658cd4a0d05bba76b989e7c07670e4dce53efe46a95b8edea9a0200bff8360b
 docs/figures/pulse-assembly.svg	hand	docs/figures/diagnostics_figures.py	python/lucifer/plot.py	291607031fbf1bb6a4ee847c3e3850c367125c827d88e04741df75e7090843d5
 docs/figures/pooled-covariance.svg	hand	docs/figures/diagnostics_figures.py	python/lucifer/plot.py	291607031fbf1bb6a4ee847c3e3850c367125c827d88e04741df75e7090843d5
+docs/figures/walk-of-a-line.svg	hand	docs/figures/fel_physics_figures.py	python/lucifer/plot.py	3b593461cc96a60fdb37c1a8d766c403dc6df0b988470c6cdf8ab76fcfea2309
+docs/figures/fel-growth.svg	hand	docs/figures/fel_physics_figures.py	python/lucifer/plot.py	3b593461cc96a60fdb37c1a8d766c403dc6df0b988470c6cdf8ab76fcfea2309
+docs/figures/fel-pulse.svg	hand	docs/figures/fel_physics_figures.py	python/lucifer/plot.py	3b593461cc96a60fdb37c1a8d766c403dc6df0b988470c6cdf8ab76fcfea2309
+docs/figures/fel-phase-space.svg	hand	docs/figures/fel_physics_figures.py	python/lucifer/plot.py	3b593461cc96a60fdb37c1a8d766c403dc6df0b988470c6cdf8ab76fcfea2309
