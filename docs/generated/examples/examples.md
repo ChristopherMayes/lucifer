@@ -18,7 +18,7 @@ The validation suite, which compares against Genesis4, is in `tests/`. The physi
     lucifer lucifer.toml
     python -m lucifer.plot <out_root>.stats.h5            # needs pip install -e "python[plot]"
 
-An example runs in its own directory, with the two commands above. `lucifer` is the program, which a build writes as `build-release/bin/lucifer` ([the user guide](../../user-guide.md)), and every README names it as these lines do. In a clone of the repository the directory of an example is `examples/<example>`.
+An example runs in its own directory, with the two commands above. `lucifer` is the program, which a build writes as `build-release/bin/lucifer` ([the installation guide](../../install.md)), and every README names it as these lines do. In a clone of the repository the directory of an example is `examples/<example>`.
 
 Every input file is named `lucifer.toml`, and variants carry a descriptive suffix: `lucifer_detuned.toml`, `lucifer_transcribed.toml`. That is a convention for reading a directory. The program looks for no default name: the file name is an argument, and any name works.
 

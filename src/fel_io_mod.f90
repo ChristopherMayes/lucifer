@@ -1016,7 +1016,7 @@ n_omp = 1
 call fel_schema_table (keys)
 
 ! The logo, with the versions, the time and the machine. The line with the versions
-! moves with every commit, and the sample output on the user guide's page leaves it out.
+! moves with every commit, and the sample output of docs/printout.md leaves it out.
 
 call date_and_time (date, time)
 stamp = date(1:4) // '-' // date(5:6) // '-' // date(7:8) // ' ' // time(1:2) // ':' // time(3:4) // ':' // time(5:6)

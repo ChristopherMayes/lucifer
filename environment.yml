@@ -1,5 +1,5 @@
-# The environment Lucifer builds in against the conda-forge bmad package, the first route
-# of docs/user-guide.md:
+# The environment Lucifer builds in against the conda-forge bmad package, by the steps
+# of docs/install.md:
 #
 #   conda env create -n lucifer-build -f environment.yml
 #   conda activate lucifer-build

@@ -950,7 +950,7 @@ def main():
                  f"{{download}}`{ARCHIVE_ALL} <{DOWNLOADS}/{ARCHIVE_ALL}>`. Either unpacks to the directory "
                  f"`{ARCHIVE_ROOT}`, and the commands of this page run in `{ARCHIVE_ROOT}/{d.name}`, which in a clone "
                  f"of the repository is `examples/{d.name}`. `lucifer` is the program "
-                 "([the user guide](../../user-guide.md)).", ""]
+                 "([the installation guide](../../install.md)).", ""]
         page += [rewrite_links(body, names, readme).rstrip("\n"), ""]
         # Every lattice file the page shows, by the path the case names it with, from the
         # directory above examples/.

@@ -912,7 +912,7 @@ if (migrate_check .and. (nm > 0 .or. chd > 0)) then
   endif
 endif
 
-! One row per event, at full precision, to the migration file (docs/user-guide.md): the
+! One row per event, at full precision, to the migration file (docs/command-line.md): the
 ! charge that left the window ends and where, and the phase-continuity residual.
 !
 ! The margin is the smallest phase distance any examined particle had to a slice
@@ -1201,11 +1201,12 @@ end subroutine apply_radiation
 ! Subroutine progress_line (at_element_end, i_step, n_step)
 !
 ! Routine to print one row of the progress table: where the walk is and what the light
-! and beam are doing. The slow modes (the unaveraged mode costs about 30x the averaged,
-! docs/user-guide.md) then show progress. Element boundaries always print. Inside an
-! element a 2 s wall clock throttle keeps fast runs quiet.
+! and beam are doing. The slow modes (a step of the unaveraged mode takes about 30 times
+! the run time of an averaged step, docs/validation.md) then show progress. Element
+! boundaries always print. Inside an element a 2 s wall clock throttle keeps fast runs
+! quiet.
 !
-! The row is for a human (docs/user-guide.md). Values are SI-prefixed so a column of
+! The row is for a human (docs/printout.md). Values are SI-prefixed so a column of
 ! them lines up. The element name is last so every numeric column stays fixed. The
 ! one-step elements get no step field. The files carry full precision, and nothing
 ! parses this row.

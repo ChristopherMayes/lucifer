@@ -23,7 +23,7 @@
 #
 # Bmad comes from conda-forge's bmad package, installed from environment.yml at the
 # repository root, and Lucifer builds against it with the two cmake lines of
-# docs/user-guide.md, the first route there. Bmad ships on conda-forge, so this is the
+# docs/install.md. Bmad ships on conda-forge, so this is the
 # configuration most people will run, and a check is worth more against what is delivered
 # than against a configuration only the off-site distribution assembles. Nothing is
 # cloned and no distribution is built: until 2026-10-23 the job cloned bmad-sim/bmad-ecosystem
@@ -217,7 +217,7 @@ jobs:
           conda list bmad | grep '^bmad '
           util/bmad_release_check "$CONDA_PREFIX"
 
-      # The two cmake lines of the user guide, in this job's configuration. The Fortran and
+      # The two cmake lines of docs/install.md, in this job's configuration. The Fortran and
       # C compilers are named by path, since the compiler packages export nothing on
       # activation and CMake would otherwise take the first gfortran on PATH. HDF5_ROOT pins
       # the library to this environment, since CMake's FindHDF5 otherwise prefers whichever

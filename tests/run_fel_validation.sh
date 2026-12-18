@@ -474,7 +474,7 @@ WINEOF
 
 # make_input <nml> <lattice> <out_root> <interlude_model> <dump_root> [params_extra] [beam_extra]
 # Every input file reads the converted openPMD dumps and writes openPMD, the only format the
-# tracker speaks. Of the three input groups (docs/user-guide.md), argument 6 adds
+# tracker speaks. Of the tables of the input file (docs/input-reference.md), argument 6 adds
 # [wake], [space_charge] or [bmad] content and argument 7 adds [beam] content
 # (check knobs). Every tier this builds sets transport_model = genesis, since a
 # transcription comparison needs Genesis4's own transverse maps, so what is left over is

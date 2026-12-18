@@ -8,7 +8,7 @@ tags: [how-to, record]
 
 ![space_charge](space_charge.svg)
 
-The files of this example, with every lattice that they name, are in {download}`space_charge.zip <../../downloads/space_charge.zip>`, and all the examples are in {download}`lucifer-examples.zip <../../downloads/lucifer-examples.zip>`. Either unpacks to the directory `lucifer-examples`, and the commands of this page run in `lucifer-examples/space_charge`, which in a clone of the repository is `examples/space_charge`. `lucifer` is the program ([the user guide](../../user-guide.md)).
+The files of this example, with every lattice that they name, are in {download}`space_charge.zip <../../downloads/space_charge.zip>`, and all the examples are in {download}`lucifer-examples.zip <../../downloads/lucifer-examples.zip>`. Either unpacks to the directory `lucifer-examples`, and the commands of this page run in `lucifer-examples/space_charge`, which in a clone of the repository is `examples/space_charge`. `lucifer` is the program ([the installation guide](../../install.md)).
 
 The example runs in four commands, with Bmad only:
 
