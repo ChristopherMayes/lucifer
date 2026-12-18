@@ -1,7 +1,7 @@
 !+
 ! Program lucifer_smoke_test
 !
-! The library-contract check (docs/user-guide.md): drive the FEL tracker without the
+! The library-contract check (docs/developing.md): drive the FEL tracker without the
 ! input reader. Fill the input structs in code, call the library, write the dumps.
 ! The validation suite compares its outputs dataset-identically against an input-driven run
 ! of the same configuration, and runs it twice in one process (both passes here) to

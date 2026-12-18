@@ -4499,7 +4499,7 @@ formats), the openPMD field imports, the escaped-slice bank and its drain, the
 full-pulse reconstruction, the stats-file finalize, and the wake-eloss block writer.
 
 Every routine takes the run state (fel_run_struct) explicitly. Nothing here stops.
-Errors return through err_flag and the caller decides (docs/user-guide.md). All
+Errors return through err_flag and the caller decides (docs/developing.md). All
 terminal output goes through out_io. The file-name echo lines are s_blank$, so
 scripts see bare names.
 ```
@@ -11035,6 +11035,7 @@ The documentation is in docs/:
   reading-output.md    What the output files hold and how to read them.
   validation.md        What is checked against Genesis, how, and the recorded results.
   performance.md       Where a run spends its time, on a named machine.
+  developing.md        The structure of the source, for a reader who changes the program.
 
 The program reads one TOML input file through the schema (fel_schema_mod). Each table sets
 structs directly, as Tao's &tao_params does. Defaults are in the struct declarations.
@@ -11099,7 +11100,7 @@ a clang-built twin of the same loop is compiler/libm, not physics.
 *Program*
 
 ```
-The library-contract check (docs/user-guide.md): drive the FEL tracker without the
+The library-contract check (docs/developing.md): drive the FEL tracker without the
 input reader. Fill the input structs in code, call the library, write the dumps.
 The validation suite compares its outputs dataset-identically against an input-driven run
 of the same configuration, and runs it twice in one process (both passes here) to

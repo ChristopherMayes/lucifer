@@ -46,6 +46,7 @@ The binaries land in `build-release/bin`. `LUCIFER_BMAD_ROOT` can as well name a
 | [`docs/BMAD-STATS-SPEC.md`](docs/BMAD-STATS-SPEC.md) | The statistics file format, normatively, with [`docs/BMAD-STATS-EXT-FEL.md`](docs/BMAD-STATS-EXT-FEL.md) |
 | [`docs/shot-noise.md`](docs/shot-noise.md) | What the shot-noise [load](docs/glossary.md#gl-load) imposes on a [beamlet](docs/glossary.md#gl-beamlet) of N electrons, derived in closed form |
 | [`docs/startup-noise.md`](docs/startup-noise.md) | How much of an unseeded run's power is the FEL, measured on four machines |
+| [`docs/developing.md`](docs/developing.md) | How is the source laid out, and how is a change merged? |
 | [`docs/changelog.md`](docs/changelog.md) | What changed, newest first |
 
 The documents render as one site. With `mystmd` available, `myst build --html` in `docs/` produces it and `myst start` serves it locally.
@@ -77,7 +78,7 @@ A first run is the subject of the quickstart notebook, [`docs/notebooks/quicksta
 cd examples/steady_state && ../../build-release/bin/lucifer lucifer.toml
 ```
 
-See [`docs/user-guide.md`](docs/user-guide.md) for the input file's tables, the lattice attributes, and what each output file is.
+See [`docs/user-guide.md`](docs/user-guide.md) for the lattice attributes and what each output file is, and [`docs/input-reference.md`](docs/input-reference.md) for the input file's tables.
 
 ## Where it stands
 

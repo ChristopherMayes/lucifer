@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Checks of the program's structure (docs/user-guide.md): the library contract, the comb,
+Checks of the program's structure (docs/developing.md): the library contract, the comb,
 and the tracking window.
 
   1. Library. lucifer_smoke_test drives the tracker with *no* input file anywhere, its
