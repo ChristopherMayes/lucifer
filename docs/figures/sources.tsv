@@ -35,3 +35,5 @@ docs/figures/step-slip.svg	hand	docs/figures/window_step_figures.py	python/lucif
 docs/figures/step-composition.svg	hand	docs/figures/averaged_model_figures.py	python/lucifer/plot.py	0ed2ce215f45ef481e1f28bab6ad79ebaeea7b0b397df70189b46eb12ac8fa6a
 docs/figures/coupling-factor.svg	hand	docs/figures/averaged_model_figures.py	python/lucifer/plot.py	0ed2ce215f45ef481e1f28bab6ad79ebaeea7b0b397df70189b46eb12ac8fa6a
 docs/figures/transverse-maps.svg	hand	docs/figures/averaged_model_figures.py	python/lucifer/plot.py	0ed2ce215f45ef481e1f28bab6ad79ebaeea7b0b397df70189b46eb12ac8fa6a
+docs/figures/field-grid.svg	hand	docs/figures/radiation_field_figures.py	python/lucifer/plot.py	2860b2faba59c9706d12b47b08c9b4478d1a3bc855428afd24c810fbad1853ae
+docs/figures/field-rotation.svg	hand	docs/figures/radiation_field_figures.py	python/lucifer/plot.py	2860b2faba59c9706d12b47b08c9b4478d1a3bc855428afd24c810fbad1853ae
