@@ -4,7 +4,14 @@ short_title: Radiation field
 tags: [explanation]
 ---
 
-This page explains how the radiation field is represented and advanced. The field is a set of transverse planes on a grid, and a run follows one such field for each harmonic of its [field set](glossary.md#gl-field-set), with one polarization or two. Each plane is advanced over a step by diffraction and receives the source of the beam, and the slippage moves the field forward along the slices of the [window](glossary.md#gl-window). The page ends with the format in which a field is written.
+This page explains how the radiation field is represented and advanced. The field is a set of transverse planes on a grid, and a run follows one such field for each harmonic of its [field set](glossary.md#gl-field-set), with one polarization or two. [](#fig-rf-grid) shows the grid of a plane. Each plane is advanced over a step by diffraction and receives the source of the beam, and the slippage moves the field forward along the slices of the [window](glossary.md#gl-window). The page ends with the format in which a field is written.
+
+:::{figure} figures/field-grid.svg
+:label: fig-rf-grid
+:width: 90%
+:alt: Two square grids of points between minus the half width and the half width in x and in y, with the axes drawn as dashed lines through the origin. The grid of seven points on a side has a point at the origin, which is circled. The grid of eight points on a side has no point at the origin, and the circled point is half a cell from the origin toward positive x and positive y.
+The transverse grid of one plane of the field, for an odd and for an even number of points $N$ on a side. The points are spaced by the cell $\Delta x$ from $-x_g$ to $x_g$ in each direction, where $x_g$ is the half width of the grid. The circle marks the point of index $\lfloor N/2\rfloor + 1$ in each direction, at which the on-axis intensity is reported ([](#sec-field)). The point is on the axis for the odd $N$, and it is half a cell from the axis in each direction for the even $N$. The numbers of points drawn are for the picture, and `docs/figures/radiation_field_figures.py` draws it.
+:::
 
 (sec-field)=
 ## The field solver
@@ -25,7 +32,7 @@ $$ (eq-source)
 
 and $\Delta s$ is the [slice spacing](glossary.md#gl-slice-spacing). For the fundamental $h = 1$, and a harmonic is deposited with its own coupling factor and with the phase $h\theta$ ([](#sec-field-set)). Equation [](#eq-source) is the form of the source for weighted [macroparticles](glossary.md#gl-macroparticle) and a field in V/m, and neither the rest energy nor $k_s$ appears in it. The quantity $\mathit{current}/n_{\mathrm{part}}$ of Genesis4 is the special case of $c\,w_j/\Delta s$ for equal weights.
 
-The power of a plane is $P = \sum_{\mathrm{cells}}|E|^2\, \Delta x^2/(2Z_0)$. The on-axis intensity is $|E|^2/(2Z_0)$ at the point of index $\lfloor N/2\rfloor + 1$ in each direction. That point is on the axis for an odd $N$, and for an even $N$ it is displaced from the axis by half a cell in each direction. The energy of the field in the window is $U = \sum_i P_i\,\Delta s/c$.
+The power of a plane is $P = \sum_{\mathrm{cells}}|E|^2\, \Delta x^2/(2Z_0)$. The on-axis intensity is $|E|^2/(2Z_0)$ at the point of index $\lfloor N/2\rfloor + 1$ in each direction. That point is on the axis for an odd $N$, and for an even $N$ it is displaced from the axis by half a cell in each direction ([](#fig-rf-grid)). The energy of the field in the window is $U = \sum_i P_i\,\Delta s/c$.
 
 Where the input file states neither `field.grid_n_pts` nor `field.grid_half_width`, the grid is derived from the beam ([](input-reference.md#param-wavefront-grid)). The rms size $\sigma$ of the beam is evaluated from the emittances that the input file states and from the matched Twiss parameters that the lattice states. It is the quadratic mean of the two planes, averaged over the FEL elements with their lengths as weights. The half width of the grid is $x_g = 9\sigma$ and the cell is $\sigma/7$:
 
@@ -56,7 +63,14 @@ $$
   \delta_{\mathrm{slip}} = \frac{\delta z\,(1 + a_w^2)}{2\gamma_0^2\,\lambda_s},
 $$ (eq-slipstep)
 
-and whenever $|S| > 0.8\cdot\texttt{n\_wavelength}$ the record is rotated by one slice and $S$ decreases by `n_wavelength`. The plane that was coupled to the head of the window is set to zero and becomes the plane of the tail. Radiation thus leaves the window at its head, and a field of zero enters behind the bunch, so that the window is not periodic. For slippage in the backward direction the operations are reversed.
+and whenever $|S| > 0.8\cdot\texttt{n\_wavelength}$ the record is rotated by one slice and $S$ decreases by `n_wavelength`. The plane that was coupled to the head of the window is set to zero and becomes the plane of the tail. Radiation thus leaves the window at its head, and a field of zero enters behind the bunch, so that the window is not periodic. For slippage in the backward direction the operations are reversed. [](#fig-rf-rotation) shows one rotation.
+
+:::{figure} figures/field-rotation.svg
+:label: fig-rf-rotation
+:width: 90%
+:alt: Two rows of eight boxes over the slices, from the tail at slice 1 to the head at slice 8, each box holding the index of a plane of the record. Before the rotation the indices are 3, 4, 5, 6, 7, 8, 1 and 2, and an arrow leads from the box of the head to the word bank. After the rotation the indices are 2, 3, 4, 5, 6, 7, 8 and 1, and the box of the tail, with the index 2, is empty and is labeled with a field of zero.
+One rotation of the field record by the slippage. Each box is a slice of the window, and its number is the index of the plane of the record that Eq. [](#eq-fieldindex) couples to the slice. The rotation decreases `first` from 2 to 1, so that every plane is coupled to the next slice toward the head. The plane of index 2, which was coupled to the head, is kept in the escaped-field [bank](glossary.md#gl-bank) ([](#sec-stats)), is set to zero and is then coupled to the tail. The number of slices drawn is for the picture, and `docs/figures/radiation_field_figures.py` draws it.
+:::
 
 An [interlude](glossary.md#gl-interlude) adds nothing to $S$ at its own steps, but the particles are tracked through it. The interlude model of Genesis4 evaluates the term of the path length of Eq. [](#eq-interludetheta) of [](#sec-interlude) once in each element, and the [seam](glossary.md#gl-seam) of Bmad tracks each slice through the map of the element. In the seam the dependence of the path length on the momentum, which is $R_{56}$ and the corresponding transverse terms, therefore enters the $z$ of each particle and, by Eq. [](#eq-theta) of [](#sec-chart), its $\theta$, while the reference phase advances by `fel_phi0_rate`. The contribution of the interludes to the slippage is their length $L_z$, which is accumulated until an undulator follows. The last element of the run of interludes then receives $\lfloor L_z/(2\gamma_0^2\lambda_s)\rfloor + 1$ wavelengths of slippage. The last element of the lattice receives the same expression in every case, so that it receives one wavelength where no interlude follows the last undulator. Genesis4 does the same, and the schedule retains the addition, because a schedule without it has one rotation fewer than that of Genesis4 ([](validation.md#val-mutations)).
 
