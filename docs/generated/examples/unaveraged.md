@@ -16,7 +16,7 @@ The example runs in two commands, with Bmad only:
     lucifer lucifer_averaged.toml
     python -m lucifer.plot unaveraged.stats.h5
 
-This is one seeded steady-state segment tracked with no period averaging and no resonance approximation (the manual's [unaveraged-mode section](../../fel-physics.md)). The particles ride the real helical field, quiver and all, at 20 integration substeps per period with sin^2 entry and exit ramps, and the radiation is a co-evolving kick. Nothing in this path knows the coupling factor `fc`: the energy exchange is what the Lorentz force does.
+This is one seeded steady-state segment tracked with no period averaging and no resonance approximation (the manual's [unaveraged-mode section](../../unaveraged-mode.md#sec-unaveraged)). The particles ride the real helical field, quiver and all, at 20 integration substeps per period with sin^2 entry and exit ramps, and the radiation is a co-evolving kick. Nothing in this path knows the coupling factor `fc`: the energy exchange is what the Lorentz force does.
 
 The line is one undulator segment of the Aramis line ([`../aramis.bmad`](examples.md#ex-the-aramis-line)): a helical undulator of 3.99 m with a period of 15 mm and an rms undulator parameter of 0.849, resonant at 0.1 nm. The beam has an energy of 5.80 GeV, normalized emittances of 0.4 µm and an rms relative energy spread of 8.8e-5, and each run is steady state: one slice with a current of 3.0 kA.
 
