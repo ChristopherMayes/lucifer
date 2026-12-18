@@ -8,6 +8,7 @@ project:
     - file: user-guide.md
       children:
         - file: fel-segment.md
+        - file: unseeded-run.md
         - file: run.md
     - file: input-reference.md
     - file: command-line.md
