@@ -12,7 +12,14 @@ This page explains the averaged model, which advances the particles through an u
 (sec-step)=
 ### The composition of a step
 
-One integration step of length $\delta z$ inside an undulator consists of the following operations, in this order (`fel_track_und_step`): (i) the transverse map over the first half of the step, (ii) the longitudinal equations of motion, which are integrated with the field obtained once at the start of the step and held constant through it, (iii) the loss of energy to the wakes ([](#sec-wakes)), (iv) the transverse map over the second half of the step, and (v) the deposition of the source and the propagation of the field ([](#sec-field)). The [walk](glossary.md#gl-walk) then applies (vi) the slippage ([](#sec-slippage)). Under the [spectral propagator](glossary.md#gl-propagator) the walk also carries out the deposition and the propagation of (v), for all the slices together ([](spectral-field.md#spectral-what-changes)). The reference phase $\varphi_0$ advances once in each step by Eq. [](#eq-phi0rate) of [](#sec-chart), with $k_u^{\mathrm{like}} = k_u$.
+One integration step of length $\delta z$ inside an undulator consists of the following operations, in this order (`fel_track_und_step`): (i) the transverse map over the first half of the step, (ii) the longitudinal equations of motion, which are integrated with the field obtained once at the start of the step and held constant through it, (iii) the loss of energy to the wakes ([](#sec-wakes)), (iv) the transverse map over the second half of the step, and (v) the deposition of the source and the propagation of the field ([](#sec-field)). The [walk](glossary.md#gl-walk) then applies (vi) the slippage ([](#sec-slippage)). [](#fig-am-step) shows the six operations in their order. Under the [spectral propagator](glossary.md#gl-propagator) the walk also carries out the deposition and the propagation of (v), for all the slices together ([](spectral-field.md#spectral-what-changes)). The reference phase $\varphi_0$ advances once in each step by Eq. [](#eq-phi0rate) of [](#sec-chart), with $k_u^{\mathrm{like}} = k_u$.
+
+:::{figure} figures/step-composition.svg
+:label: fig-am-step
+:width: 90%
+:alt: Two rows of boxes joined by arrows. The upper row, for the beam, holds four boxes in order: the transverse map over the first half of the step, the integration of the phase and the energy over the step, the loss to the wakes, and the transverse map over the second half. The lower row, for the field, holds a dashed box for the field at the start of the step, from which an arrow labeled E rises to the second box of the beam, and two boxes for the source and the propagation and for the slippage, the first of which receives an arrow labeled S from the last box of the beam.
+The operations of one integration step inside an undulator, in their order from left to right. The upper row acts on the particles and the lower row on the field. The field $E$ that drives the particles in (ii) is the field at the start of the step, and the source $S$ of (v) is deposited by the particles after the second transverse map. The figure holds no data, and `docs/figures/averaged_model_figures.py` draws it.
+:::
 
 [Slice](glossary.md#gl-slice) $i$ of the beam is coupled to the plane $1 + \mathrm{mod}(i-1+\texttt{first},\, n_{\mathrm{slice}})$ of the field record, where `first` is the index that the slippage advances ([](#sec-slippage)). Where the planes of the field are coarser than the slices, a slice obtains its field from two neighboring planes with linear weights ([](spectral-field.md#spectral-coarse)).
 
@@ -30,7 +37,14 @@ $$
   \end{cases}
 $$ (eq-fc)
 
-where $\xi = (h/2)\,a_w^2/(1+a_w^2)$. It is evaluated for each member of the [field set](glossary.md#gl-field-set) ([](#sec-field-set)). The set is the list of harmonics that the input file states. The factor vanishes for an even harmonic of a planar undulator and for every harmonic of a helical undulator above the fundamental, so that the beam does not drive such a member of the set.
+where $\xi = (h/2)\,a_w^2/(1+a_w^2)$. It is evaluated for each member of the [field set](glossary.md#gl-field-set) ([](#sec-field-set)). The set is the list of harmonics that the input file states. The factor vanishes for an even harmonic of a planar undulator and for every harmonic of a helical undulator above the fundamental, so that the beam does not drive such a member of the set. [](#fig-am-coupling) shows the factor as a function of $a_w$.
+
+:::{figure} figures/coupling-factor.svg
+:label: fig-am-coupling
+:width: 80%
+:alt: Four curves of the coupling factor divided by the undulator parameter, against the undulator parameter from zero to three. The curve of the helical fundamental is constant at one. The curve of the planar fundamental starts at one and decreases to 0.73. The curve of the third harmonic of a planar undulator starts at zero and decreases to minus 0.34, and that of the fifth harmonic starts at zero and increases to 0.23.
+The coupling factor of Eq. [](#eq-fc) divided by $a_w$, as a function of $a_w$, for the first three odd harmonics of a planar undulator and for the fundamental of a helical undulator. The factor of the planar fundamental is $a_w$ where $a_w$ is small and decreases to $0.73\,a_w$ at $a_w = 3$. The ratios of the third and the fifth harmonic vanish with $a_w$, and their signs are opposite. `docs/figures/averaged_model_figures.py` evaluates the equation and draws the curves.
+:::
 
 The undulator field increases with the distance from the axis of the undulator, which is at the offset $(a_x, a_y)$. The factor by which $a_w$ increases is written in two forms,
 
@@ -146,7 +160,14 @@ $$
   k_1 = -\tfrac12\, g_{\max}^2/(1+p_z)^2, \qquad g_{\max} = K k_u\,m_ec/p_0 ,
 $$
 
-where $K$ is given by Eq. [](#eq-awmap) of [](#sec-element). The horizontal plane of a planar element is a drift, unless the element has a `kx` ([](#sec-element)). A plane with focusing is transformed over each half of a step by the matrix of a quadrupole of strength $k_1$ and length $\ell = \delta z/2$. This is the matrix of `quad_mat2_calc` of Bmad, which `fel_transverse_track_bmad` contains as a transcription. The octupole term of `track_a_wiggler` is the kick $\delta p_y = k_3 L\,(1{+}p_z)\, k_u^2\, y^3/3$ with $k_3 L = 2\ell\, k_1 = \delta z\, k_1$, and the same kick in $x$ for a helical element. One kick precedes the matrix of the first half of a step, and one follows the matrix of the second half, so that a step of the walk is the map of `track_a_wiggler` for an element of one step.
+where $K$ is given by Eq. [](#eq-awmap) of [](#sec-element). The horizontal plane of a planar element is a drift, unless the element has a `kx` ([](#sec-element)). A plane with focusing is transformed over each half of a step by the matrix of a quadrupole of strength $k_1$ and length $\ell = \delta z/2$. This is the matrix of `quad_mat2_calc` of Bmad, which `fel_transverse_track_bmad` contains as a transcription. The octupole term of `track_a_wiggler` is the kick $\delta p_y = k_3 L\,(1{+}p_z)\, k_u^2\, y^3/3$ with $k_3 L = 2\ell\, k_1 = \delta z\, k_1$, and the same kick in $x$ for a helical element. One kick precedes the matrix of the first half of a step, and one follows the matrix of the second half, so that a step of the walk is the map of `track_a_wiggler` for an element of one step. [](#fig-am-maps) shows the operations of the two maps over a step.
+
+:::{figure} figures/transverse-maps.svg
+:label: fig-am-maps
+:width: 90%
+:alt: Two rows over an axis from s to s plus the step, with a dashed line at the middle of the step. The row labeled bmad holds a narrow bar for an octupole kick at the start, a box for the matrix of a quadrupole over each half of the step, and a second narrow bar for an octupole kick at the end. The row labeled genesis holds a box for a drift with the natural focusing over each half of the step and no kicks.
+The operations of the two transverse maps of an averaged segment over one integration step, named by the values of `run.transport_model`. Each map is applied over the two halves of the step, and operations (ii) and (iii) of [](#fig-am-step) are carried out between the halves. The map of Bmad has an octupole kick before the matrix of the first half and after the matrix of the second half, and the map of Genesis4 ([](#sec-natfocus)) has none. The figure holds no data, and `docs/figures/averaged_model_figures.py` draws it.
+:::
 
 The longitudinal part of `track_a_wiggler`, which advances $z$, is omitted. The longitudinal equations of motion contain the whole evolution of the phase ([](#sec-eom)), and the phase would otherwise advance twice. The map differs from that of [](#sec-natfocus) in the dependence of the focusing on the energy, which is $1/(1+p_z)^2$ in place of $1/\hat\gamma_z$, and in the octupole kicks, which Genesis4 does not have. The effect of the two differences on a run was measured: the power along a time-dependent line differs by less than one part in $10^4$ ([](validation.md#val-transport-maps)).
 

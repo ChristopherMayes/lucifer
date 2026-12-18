@@ -32,3 +32,6 @@ docs/figures/electrons-forms.svg	hand	docs/figures/electrons_forms_figure.py	doc
 docs/figures/thread-balance.svg	hand	docs/figures/thread_balance_figure.py	docs/figures/thread-balance.tsv,python/lucifer/plot.py	11d085989006f03827716a959fed6c9fe376d812dd016791d34b2f5ea968fede
 docs/figures/chart-phase.svg	hand	docs/figures/window_step_figures.py	python/lucifer/plot.py	3f81bff0d3c9d654d7ff71767ea8215c9721f153bc440b182b603bd7cb08114b
 docs/figures/step-slip.svg	hand	docs/figures/window_step_figures.py	python/lucifer/plot.py	3f81bff0d3c9d654d7ff71767ea8215c9721f153bc440b182b603bd7cb08114b
+docs/figures/step-composition.svg	hand	docs/figures/averaged_model_figures.py	python/lucifer/plot.py	0ed2ce215f45ef481e1f28bab6ad79ebaeea7b0b397df70189b46eb12ac8fa6a
+docs/figures/coupling-factor.svg	hand	docs/figures/averaged_model_figures.py	python/lucifer/plot.py	0ed2ce215f45ef481e1f28bab6ad79ebaeea7b0b397df70189b46eb12ac8fa6a
+docs/figures/transverse-maps.svg	hand	docs/figures/averaged_model_figures.py	python/lucifer/plot.py	0ed2ce215f45ef481e1f28bab6ad79ebaeea7b0b397df70189b46eb12ac8fa6a
