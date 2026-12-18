@@ -21,159 +21,18 @@ The coordinates of a particle, the time [window](glossary.md#gl-window) and the 
 
 The [FEL segment](glossary.md#gl-fel-segment) of a Bmad lattice and its integration step are described in [](#sec-element), on the page [](window-and-step.md).
 
-(sec-core)=
 ## The FEL core
 
-(sec-step)=
-### The composition of a step
+The integration step of the averaged model, the coupling factor and the longitudinal equations of motion are described in [](#sec-core), on the page [](averaged-model.md).
 
-One integration step of length $\delta z$ inside an undulator consists of the following operations, in this order (`fel_track_und_step`): (i) the transverse map over the first half of the step, (ii) the longitudinal equations of motion, which are integrated with the field obtained once at the start of the step and held constant through it, (iii) the loss of energy to the wakes ([](#sec-wakes)), (iv) the transverse map over the second half of the step, and (v) the deposition of the source and the propagation of the field ([](#sec-field)). The [walk](glossary.md#gl-walk) then applies (vi) the slippage ([](#sec-slippage)). Under the [spectral propagator](glossary.md#gl-propagator) the walk also carries out the deposition and the propagation of (v), for all the slices together ([](spectral-field.md#spectral-what-changes)). The reference phase $\varphi_0$ advances once in each step by Eq. [](#eq-phi0rate) of [](#sec-chart), with $k_u^{\mathrm{like}} = k_u$.
-
-[Slice](glossary.md#gl-slice) $i$ of the beam is coupled to the plane $1 + \mathrm{mod}(i-1+\texttt{first},\, n_{\mathrm{slice}})$ of the field record, where `first` is the index that the slippage advances ([](#sec-slippage)). Where the planes of the field are coarser than the slices, a slice obtains its field from two neighboring planes with linear weights ([](spectral-field.md#spectral-coarse)).
-
-(sec-coupling)=
-### The coupling factor and the transverse dependence of the undulator field
-
-The coupling factor of harmonic $h$ (`fel_und_coupling`) is
-
-$$
-  f_c(h) = \begin{cases}
-    a_w
-      & \text{helical, } h = 1; \quad 0 \text{ otherwise},\\[4pt]
-    a_w\,(-1)^{(h-1)/2}\Bigl[J_{\frac{h-1}{2}}(\xi) - J_{\frac{h+1}{2}}(\xi)\Bigr]
-      & \text{planar, odd } h; \quad 0 \text{ even},
-  \end{cases}
-$$ (eq-fc)
-
-where $\xi = (h/2)\,a_w^2/(1+a_w^2)$. It is evaluated for each member of the [field set](glossary.md#gl-field-set) ([](#sec-field-set)). The set is the list of harmonics that the input file states. The factor vanishes for an even harmonic of a planar undulator and for every harmonic of a helical undulator above the fundamental, so that the beam does not drive such a member of the set.
-
-The undulator field increases with the distance from the axis of the undulator, which is at the offset $(a_x, a_y)$. The factor by which $a_w$ increases is written in two forms,
-
-$$
-  \begin{aligned}
-    f_{aw}(x,y)   &= 1 + \tfrac12\!\left[k_x (x-a_x)^2 + k_y (y-a_y)^2\right],\\[2pt]
-    f_{aw,2}(x,y) &= 1 + k_x (x-a_x)^2 + k_y (y-a_y)^2 ,
-  \end{aligned}
-$$ (eq-faw)
-
-of which the second is the square of the first to first order in the squares of the displacements. The equations of motion use the first form, and its square where the square is required. The deposition of the source uses the square root of the second form ([](#sec-field)).
-
-(sec-eom)=
-### The longitudinal equations of motion
-
-The transverse momenta of a particle in units of $m_e c$ are $\hat p_{x,y} = \gamma\beta_{x,y}$, which the source forms as the stored $p_{x,y}/p_0$ multiplied by $p_0/m_ec$. With them and with the square of the first form of Eq. [](#eq-faw),
-
-$$
-  b_\perp = 1 + \hat p_x^2 + \hat p_y^2 + a_w^2 f_{aw}^2(x,y).
-$$ (eq-btpar)
-
-The local field $E$ is obtained by bilinear interpolation from the four points of the cell that contains the particle, and it is zero for a particle outside the grid. The complex driving term is
-
-$$
-  r = \frac{f_c(1)}{\sqrt2\, m_e c^2}\, f_{aw}(x,y)\, E^{*} \quad [\mathrm{m}^{-1}],
-  \qquad \hat c = r\, e^{-i\theta}.
-$$ (eq-rpart)
-
-The equations of motion (`fel_ode`) are
-
-$$
-\begin{aligned}
-  \beta_\parallel &= \sqrt{1 - \frac{b_\perp - (2/k_s)\,\mathrm{Re}\,\hat c}{\gamma^2}},\\
-  \frac{d\theta}{dz} &= k_s\Bigl(1 - \frac{1}{\beta_\parallel}\Bigr) + k_u,\\
-  \frac{d\gamma}{dz} &= \frac{\mathrm{Im}\,\hat c}{\beta_\parallel\,\gamma} - e_z,
-\end{aligned}
-$$ (eq-dgamma)
-
-where $e_z$ is the space-charge field ([](#sec-spacecharge)) in units of $m_e c^2$ per meter. The quantities $e_z$, $r$, $\hat p_{x,y}$ and $f_{aw}$ are held constant through the stages of the integration. The integrator (`fel_runge_kutta`) is the classical fourth-order Runge-Kutta method in its incremental form.
-
-The number $1/\beta_\parallel$ exceeds one by a quantity of order $1/\gamma^2$. Where the difference $1 - 1/\beta_\parallel$ is formed as it is written, its rounding error is $2^{-53}$ of one, and the rounding error of the rate of $\theta$ is $2^{-53}\,k_s$. With $x = 1 - \beta_\parallel^2$, which is the quantity that is subtracted under the root, `fel_ode` evaluates
-
-$$
-  1 - \frac{1}{\beta_\parallel} = \frac{-x}{\beta_\parallel\,(1 + \beta_\parallel)},
-$$ (eq-thetarate)
-
-as Eq. [](#eq-phi0rate) of [](#sec-chart) does for the reference phase, and the rounding error of the rate of $\theta$ is then $2^{-53}\,k_u$. Genesis4 forms the difference as it is written, and `run.transport_model = "genesis"` retains that form for the comparisons with Genesis4 ([](#sec-undbmad)).
-
-The pair $(\theta,\gamma)$ is derived from the stored coordinates at the entry of the step by Eqs. [](#eq-kinematics)--[](#eq-theta) of [](#sec-chart), and the stored coordinates are obtained from it at the exit: $\hat P = \sqrt{\gamma^2-1}$, $p_z = (\hat P m_e c - p_0)/p_0$ and $z = -\beta\,(\varphi_0^{\mathrm{new}} - \theta)/k_s$, with the new $\beta$. The transformation between $\theta$ and $z$ is affine, with a displacement that does not depend on the state of the particle, and the Runge-Kutta method is invariant under such a transformation. The transformation from $\gamma$ to $p_z$ and back has a rounding error of about one unit in the last place of $\gamma$ in each step ([](#sec-numerics)).
-
-:::{dropdown} Genesis4 source
-`fel_advance` is transcribed from [`BeamSolver::advance`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/BeamSolver.cpp#L13), with its gather of the field, its $r$ and its order of the stages. `fel_runge_kutta` is transcribed from [`BeamSolver::RungeKutta`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/BeamSolver.cpp#L89), with its incremental form unchanged, and `fel_ode` from [`BeamSolver::ODE`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/BeamSolver.cpp#L144). The coupling factor `fel_und_coupling` and the two forms `faw` and `faw2` of Eq. [](#eq-faw) are from [`Undulator::fc`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/Undulator.cpp#L141), [`faw`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/Undulator.cpp#L178) and [`faw2`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/Undulator.cpp#L170). The weights of `fel_grid_weights` are from [`Field::getLLGridpoint`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/Field.cpp#L160).
-
-Five things differ. The field is in V/m, and the forms follow from the identity of [](#sec-units), under which $k_s$ cancels from $r$. `faw` and `faw2` have no terms for a transverse gradient of the undulator field, and they include the rotation of a `tilt`. Lucifer has no counterpart of the phase that Genesis4 adds to $\theta$ in the gather. With two polarizations the field that drives a particle is the component of the field along the polarization of the undulator ([](#sec-vector)). `fel_ode` forms the rate of $\theta$ by Eq. [](#eq-thetarate).
-:::
-The levels at which the statements of this section are checked are recorded in [](validation.md#val-validation-from-one-command).
-
-(sec-transverse)=
 ## Transverse motion
 
-Inside an undulator the averaged model has two transverse maps. The default is the map of Bmad ([](#sec-undbmad)). The map that was transcribed from Genesis4 ([](#sec-natfocus)) is selected for a run by `run.transport_model = "genesis"` ([](input-reference.md#param-global-transport-model)). The elements between the undulators are tracked by Bmad, which is the default ([](#sec-seam)), or by the model of Genesis4 ([](#sec-interlude)), which `run.interlude_model = "genesis"` selects ([](input-reference.md#param-global-interlude-model)). The comparisons with Genesis4 require the transcribed maps.
-
-(sec-natfocus)=
-### The natural focusing of Genesis4
-
-The transcribed map (`fel_transverse_track`) combines a drift with the natural focusing of the undulator. It is applied over each half of a step, so that its length is $\ell = \delta z/2$. With the longitudinal factor of a particle in the stored normalization,
-
-$$
-  \hat\gamma_z = \gamma_z\frac{m_ec}{p_0} = \sqrt{(1+p_z)^2 - (p_x/p_0)^2 - (p_y/p_0)^2
-   - (a_w m_ec/p_0)^2},
-$$ (eq-gzhat)
-
-the focusing strengths are
-
-$$
-  \hat q_{x,y} = \frac{k_{x,y}\, a_w^2}{\gamma_0\,\beta_{\parallel 0}}\frac{m_ec}{p_0},
-  \qquad
-  \beta_{\parallel 0} = \sqrt{1 - \frac{1 + a_w^2}{\gamma_0^2}},
-$$ (eq-qnat)
-
-and each plane is transformed by (`fel_apply_focus`, with $\Omega = \sqrt{\hat q/\hat\gamma_z}\, \ell$)
-
-$$
-  \begin{pmatrix} x \\ p_x/p_0 \end{pmatrix} \mapsto
-  \begin{pmatrix} \cos\Omega & \dfrac{\sin\Omega}{\sqrt{\hat q \hat\gamma_z}} \\[6pt]
-    -\sqrt{\hat q\hat\gamma_z}\,\sin\Omega & \cos\Omega \end{pmatrix}
-  \begin{pmatrix} x \\ p_x/p_0 \end{pmatrix}.
-$$ (eq-focusmap)
-
-For $\hat q<0$ the circular functions are replaced by the hyperbolic functions, and for $\hat q = 0$ the map is the drift $x \to x + p_x\,\ell/(p_0\hat\gamma_z)$. The dependence of the focusing on the energy of the particle enters through $\hat\gamma_z$, as in Genesis4.
-
-(sec-interlude)=
-### The interlude model of Genesis4
-
-Under `run.interlude_model = "genesis"` a field-free element, which is a drift or a quadrupole, is tracked as Genesis4 tracks it, in one integration step of the length $L$ of the element. The transverse map over the first half of the element is applied first, with the quadrupole strength $\hat q = k_1\gamma_0\, m_ec/p_0$. The dependence of the strength on the energy is $k_1\gamma_0/\gamma_z$ in Genesis4, where it is $k_1 p_0/P$ in Bmad. The phase then advances, with the term of the path length evaluated once, at the middle of the element:
-
-$$
-  \Delta\theta = L\left[k_s\Bigl(1-\frac{1}{\beta_{\parallel}}\Bigr)
-   + \frac{k_s}{2\gamma_0^2}\right],\qquad
-  \beta_\parallel = \sqrt{1 - \frac{1 + \hat p_x^2 + \hat p_y^2}{\gamma^2}}.
-$$ (eq-interludetheta)
-
-The loss of energy to the wakes and the transverse map over the second half follow. Without space charge the slope does not depend on $\theta$ and $\gamma$ is constant, so that the Runge-Kutta method reduces to one evaluation of the slope. The difference $1 - 1/\beta_\parallel$ of that slope is formed by Eq. [](#eq-thetarate), or as it is written under `run.transport_model = "genesis"`. With space charge the Runge-Kutta method is applied in full, with $r=0$ and the $e_z$ of each particle.
-
-The model serves to measure the effect of the [seam](glossary.md#gl-seam) of Bmad. Bmad integrates the term of the path length through the map of a quadrupole, where this model evaluates it once. The transverse momentum of a particle changes across a quadrupole, so that the two evaluations differ. The difference is a step of the bunching phase at each quadrupole, of order $10^{-3}$ rad, which accumulates along a line and is amplified by the gain ([](validation.md#val-tier2-bmad)).
-
-(sec-undbmad)=
-### The transverse map of Bmad
-
-The default transverse map of an averaged segment (`run.transport_model = "bmad"`, `fel_transverse_track_bmad`) is that of `track_a_wiggler`, the `bmad_standard` tracking of a periodic undulator in Bmad. In the vertical plane of a planar element, and in both planes of a helical element, the focusing strength for a particle of momentum $p_0(1+p_z)$ is
-
-$$
-  k_1 = -\tfrac12\, g_{\max}^2/(1+p_z)^2, \qquad g_{\max} = K k_u\,m_ec/p_0 ,
-$$
-
-where $K$ is given by Eq. [](#eq-awmap) of [](#sec-element). The horizontal plane of a planar element is a drift, unless the element has a `kx` ([](#sec-element)). A plane with focusing is transformed over each half of a step by the matrix of a quadrupole of strength $k_1$ and length $\ell = \delta z/2$. This is the matrix of `quad_mat2_calc` of Bmad, which `fel_transverse_track_bmad` contains as a transcription. The octupole term of `track_a_wiggler` is the kick $\delta p_y = k_3 L\,(1{+}p_z)\, k_u^2\, y^3/3$ with $k_3 L = 2\ell\, k_1 = \delta z\, k_1$, and the same kick in $x$ for a helical element. One kick precedes the matrix of the first half of a step, and one follows the matrix of the second half, so that a step of the walk is the map of `track_a_wiggler` for an element of one step.
-
-The longitudinal part of `track_a_wiggler`, which advances $z$, is omitted. The longitudinal equations of motion contain the whole evolution of the phase ([](#sec-eom)), and the phase would otherwise advance twice. The map differs from that of [](#sec-natfocus) in the dependence of the focusing on the energy, which is $1/(1+p_z)^2$ in place of $1/\hat\gamma_z$, and in the octupole kicks, which Genesis4 does not have. The effect of the two differences on a run was measured: the power along a time-dependent line differs by less than one part in $10^4$ ([](validation.md#val-transport-maps)).
-
-:::{dropdown} Genesis4 source
-The maps of [](#sec-natfocus) and [](#sec-interlude), `fel_transverse_track` and `fel_apply_focus`, are transcribed from [`TrackBeam::track`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/TrackBeam.cpp#L8), [`applyDrift`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/TrackBeam.cpp#L84), [`applyFQuad`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/TrackBeam.cpp#L91) and [`applyDQuad`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/TrackBeam.cpp#L105). The longitudinal step of the [interlude](glossary.md#gl-interlude), `fel_track_interlude_genesis`, is the drift case of [`BeamSolver::advance`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/BeamSolver.cpp#L13), with its order of division unchanged. These maps are applied only under `run.transport_model = "genesis"` and `run.interlude_model = "genesis"`. The map of [](#sec-undbmad) is that of Bmad. Its strengths are the local variables of `track_a_wiggler.f90` and not the stored attributes `k1x` and `k1y`, whose sign for a helical element is the opposite.
-:::
-The levels at which the statements of this section are checked are recorded in [](validation.md#val-validation-from-one-command).
+The transverse maps inside an undulator and between undulators are described in [](#sec-transverse), on the page [](averaged-model.md).
 
 (sec-field)=
 ## The field solver
 
-Under the slice propagator each plane of the field is advanced over a step by the split-step Fourier method, and the source of the beam is added to it (`fel_field_step`). The transverse grid has $N$ points on a side and cells of size $\Delta x$. The paraxial kernel is formed once for each grid and each step (`fel_field_kernel_init`), on the wavenumbers that a discrete transform of $N$ points contains, which are the whole multiples of $\Delta k = 2\pi/(N\,\Delta x)$:
+Under the [slice propagator](glossary.md#gl-propagator) each plane of the field is advanced over a step by the split-step Fourier method, and the source of the beam is added to it (`fel_field_step`). The transverse grid has $N$ points on a side and cells of size $\Delta x$. The paraxial kernel is formed once for each grid and each step (`fel_field_kernel_init`), on the wavenumbers that a discrete transform of $N$ points contains, which are the whole multiples of $\Delta k = 2\pi/(N\,\Delta x)$:
 
 $$
   K_2(k_x,k_y) = -\,i\,\frac{k_x^2 + k_y^2}{2 k_s}, \qquad
@@ -208,7 +67,7 @@ The levels at which the statements of this section are checked are recorded in [
 (sec-convergence)=
 ## Convergence of an unseeded run
 
-An unseeded run begins with a field of zero, and the [shot noise](glossary.md#gl-shot-noise) of the beam starts the radiation. The power that such a run reports depends on two numerical parameters that have no physical counterpart: the size of the transverse cell and the number of [macroparticles](glossary.md#gl-macroparticle) in a slice. This section explains that dependence and the remedy that the program applies by default. The measurements are recorded in [](startup-noise.md), the equations of the remedy are given in [](#sec-source-filter), and the choices that follow for an input file are described in [](user-guide.md#ug-convergence).
+An unseeded run begins with a field of zero, and the [shot noise](glossary.md#gl-shot-noise) of the beam starts the radiation. The power that such a run reports depends on two numerical parameters that have no physical counterpart: the size of the transverse cell and the number of [macroparticles](glossary.md#gl-macroparticle) in a [slice](glossary.md#gl-slice). This section explains that dependence and the remedy that the program applies by default. The measurements are recorded in [](startup-noise.md), the equations of the remedy are given in [](#sec-source-filter), and the choices that follow for an input file are described in [](user-guide.md#ug-convergence).
 
 Each [beamlet](glossary.md#gl-beamlet) occupies one point of the transverse plane, and the source of Eq. [](#eq-source) does not depend on the angle of emission. A beamlet therefore radiates into every angle that the grid represents. An electron in an undulator radiates the resonant wavelength only within the central cone. The difference is the coherent emission of each beamlet with itself. Its power is inversely proportional to the number of beamlets, and it increases as the cell decreases. At grids and loads in common use it exceeds the power of the mode. The power inside the mode has neither dependence.
 
@@ -233,7 +92,7 @@ With the filter on, the dependence on the load that remains is that of the power
 
 A beam that is read from a file may have very different numbers of particles from slice to slice, and the artifact is largest where the number is smallest. The filter is nevertheless applied to every slice and not to the thin slices alone, for three reasons. The filter represents physics that holds for every slice, and its effect on a slice of many particles has no measured consequence. The slippage transports the field from slice to slice, so that unfiltered light from the core of the bunch would pass through every filtered slice of the tail. An irregular load is the task of the [resampler](glossary.md#gl-resampler): the sample mode loads each slice anew from the distribution of the file ([](#sec-import)), with a number of beamlets that the charge of the slice determines ([](shot-noise.md#shot-fewer)).
 
-A generated load whose beamlet size does not exceed twice the highest harmonic of the field set is refused ([](shot-noise.md#shot-size)). The report that a run prints on its load, and the warnings that name its thin slices, are described in [](user-guide.md#ug-output).
+A generated load whose beamlet size does not exceed twice the highest harmonic of the [field set](glossary.md#gl-field-set) is refused ([](shot-noise.md#shot-size)). The report that a run prints on its load, and the warnings that name its thin slices, are described in [](user-guide.md#ug-output).
 
 (sec-source-filter)=
 ## The source filter
@@ -306,7 +165,7 @@ $$ (eq-slipstep)
 
 and whenever $|S| > 0.8\cdot\texttt{n\_wavelength}$ the record is rotated by one slice and $S$ decreases by `n_wavelength`. The plane that was coupled to the head of the window is set to zero and becomes the plane of the tail. Radiation thus leaves the window at its head, and a field of zero enters behind the bunch, so that the window is not periodic. For slippage in the backward direction the operations are reversed.
 
-An interlude adds nothing to $S$ at its own steps, but the particles are tracked through it. The interlude model of Genesis4 evaluates the term of the path length of Eq. [](#eq-interludetheta) once in each element, and the seam of Bmad tracks each slice through the map of the element. In the seam the dependence of the path length on the momentum, which is $R_{56}$ and the corresponding transverse terms, therefore enters the $z$ of each particle and, by Eq. [](#eq-theta) of [](#sec-chart), its $\theta$, while the reference phase advances by `fel_phi0_rate`. The contribution of the interludes to the slippage is their length $L_z$, which is accumulated until an undulator follows. The last element of the run of interludes then receives $\lfloor L_z/(2\gamma_0^2\lambda_s)\rfloor + 1$ wavelengths of slippage. The last element of the lattice receives the same expression in every case, so that it receives one wavelength where no interlude follows the last undulator. Genesis4 does the same, and the schedule retains the addition, because a schedule without it has one rotation fewer than that of Genesis4 ([](validation.md#val-mutations)).
+An [interlude](glossary.md#gl-interlude) adds nothing to $S$ at its own steps, but the particles are tracked through it. The interlude model of Genesis4 evaluates the term of the path length of Eq. [](#eq-interludetheta) of [](#sec-interlude) once in each element, and the [seam](glossary.md#gl-seam) of Bmad tracks each slice through the map of the element. In the seam the dependence of the path length on the momentum, which is $R_{56}$ and the corresponding transverse terms, therefore enters the $z$ of each particle and, by Eq. [](#eq-theta) of [](#sec-chart), its $\theta$, while the reference phase advances by `fel_phi0_rate`. The contribution of the interludes to the slippage is their length $L_z$, which is accumulated until an undulator follows. The last element of the run of interludes then receives $\lfloor L_z/(2\gamma_0^2\lambda_s)\rfloor + 1$ wavelengths of slippage. The last element of the lattice receives the same expression in every case, so that it receives one wavelength where no interlude follows the last undulator. Genesis4 does the same, and the schedule retains the addition, because a schedule without it has one rotation fewer than that of Genesis4 ([](validation.md#val-mutations)).
 
 The total $S$ is part of the state of the field. A field dump is written in the order of time, so that the index `first` does not appear in the file. The dump contains $S$ as the attribute `slippageResidual` of its group `lucifer/field`, in wavelengths of the fundamental and with its sign, because $S$ is negative after a rotation as often as it is positive. A continuation of a run (`run.continuation`) restores $S$, and its rotations then occur at the steps at which those of the uninterrupted run occur. If $S$ began at zero, every later crossing of the threshold would be displaced by the value that was lost. The two schedules might later have the same number of rotations, but the field would in the meantime have been coupled to other slices. A continuation from a file without the attribute is refused. A run that is *not* a continuation does not use the attribute, prints a message, and begins its record at the boundary of a slice. A value whose magnitude is `n_wavelength` or more is refused in both cases ([](input-reference.md#param-global-continuation)).
 
@@ -419,7 +278,7 @@ $$
   e^{-im\phi_j}\, e^{-il\theta_j},
 $$ (eq-scsource)
 
-and the scale of the operator is $-\gamma_z^2/k_s^2$, where $\gamma_z^2 = \gamma_0^2/(1+a_w^2)$ inside an undulator and $\gamma_z^2 = \gamma_0^2$ in a drift. Each particle receives $e_z \mathrel{+}= 2\,\mathrm{Re}\bigl[e^{im\phi}e^{il\theta} u_m^l(r)\bigr]$, in units of $m_ec^2$ per meter, which enters Eq. [](#eq-dgamma).
+and the scale of the operator is $-\gamma_z^2/k_s^2$, where $\gamma_z^2 = \gamma_0^2/(1+a_w^2)$ inside an undulator and $\gamma_z^2 = \gamma_0^2$ in a drift. Each particle receives $e_z \mathrel{+}= 2\,\mathrm{Re}\bigl[e^{im\phi}e^{il\theta} u_m^l(r)\bigr]$, in units of $m_ec^2$ per meter, which enters Eq. [](#eq-dgamma) of [](#sec-eom).
 
 The long-range field (`fel_longrange_esc`) is a sum over the slices of the window:
 
@@ -436,7 +295,7 @@ $$
 
 The transverse scale of slice $j$ is the product $A = \sigma_{x,j}\sigma_{y,j}$, which is an effective area and *not* a sum of variances ([](validation.md#val-wakes-and-space-charge)). The bracket of Eq. [](#eq-longrange) divided by the area, $(1 - |d|/\sqrt{d^2+A})/A$, is evaluated as $1/[\sqrt{d^2+A}\,(\sqrt{d^2+A}+|d|)]$, which contains no difference of nearly equal numbers. For a slice whose charge is at one transverse point, which the migration can produce, $A = 0$ and the expression has the value $1/(2d^2)$. The field of that slice is then that of a point charge, $q/(4\pi\varepsilon_0 d^2)$. The term of a particle $j$ of slice $i$ in the equations of motion is $e_z^{\mathrm{short}}(j) - E_i/(m_ec^2)$.
 
-The `space_charge_method` of each element determines whether space charge acts in it, and the switch `csr_and_space_charge_on` of Bmad enables it for the lattice as a whole, as in every Bmad program ([](input-reference.md#input-space-charge)). An FEL element with the method `slice` receives the two fields above. The slices are then the bins, and the `n_bin` of the `space_charge_com` of Bmad is not used. An interlude with the method `slice` receives them under the interlude model of Genesis4, within the transcribed step. An interlude in the seam of Bmad receives neither. The seam tracks the bunch of one slice at a time through `track1_bunch`, whose calculations of space charge and of coherent synchrotron radiation require the centroid orbit of the whole beam, which the walk does not hold. An interlude that states a `space_charge_method` or a `csr_method` while the switch is on is therefore refused at setup. The collective effects in the seam are the wake of the chamber and the wakes of the elements.
+The `space_charge_method` of each element determines whether space charge acts in it, and the switch `csr_and_space_charge_on` of Bmad enables it for the lattice as a whole, as in every Bmad program ([](input-reference.md#input-space-charge)). An FEL element with the method `slice` receives the two fields above. The slices are then the bins, and the `n_bin` of the `space_charge_com` of Bmad is not used. An interlude with the method `slice` receives them under the interlude model of Genesis4, within the transcribed step. An interlude in the seam of Bmad receives neither. The seam tracks the bunch of one slice at a time through `track1_bunch`, whose calculations of space charge and of coherent synchrotron radiation require the centroid orbit of the whole beam, which the [walk](glossary.md#gl-walk) does not hold. An interlude that states a `space_charge_method` or a `csr_method` while the switch is on is therefore refused at setup. The collective effects in the seam are the wake of the chamber and the wakes of the elements.
 
 The transcribed solver is the one model of space charge ([](input-reference.md#param-space-charge-model)). It contains the longitudinal harmonics $l \ge 1$ of the microbunching and the factor $\gamma_z^2$ in the scale of the operator, neither of which has a counterpart in the slice model of Bmad.
 
@@ -468,7 +327,7 @@ The levels at which the statements of this section are checked are recorded in [
 
 The unaveraged model (`fel_unaveraged_mod`), which `fel_method = unaveraged` selects for an element ([](#sec-element)), integrates the particles through the field of the undulator itself, and the radiation acts on them as a kick at each [substep](glossary.md#gl-substep). The model contains no average over a period and no resonance approximation. It retains the field on a grid and the Lorentz force, where the MINERVA code of Freund and van der Slot expands the field in modes. A step of the model requires more than an order of magnitude more run time than a step of the averaged model ([](validation.md#val-unaveraged-kept)). In return the model contains what the averaged map does not: the oscillation of the electron within a period, an account of the energy that the beam loses, a coupling that assumes no polarization, and a current with arbitrary harmonic content.
 
-The model is also an independent test of the averaged model. Each quantity that the averaged map takes as an input, namely the coupling factor $f_c(h)$, the transverse factor $f_{aw}$ and the behavior at the ends of a segment, results from the unaveraged dynamics, so that in this model it is measured. The two models share no approximation. No routine of the averaged coupling is called from the unaveraged model, and the validation suite searches the source for such a call. The model measures its agreement with Eq. [](#eq-fc) and does *not* use that equation.
+The model is also an independent test of the averaged model. Each quantity that the averaged map takes as an input, namely the coupling factor $f_c(h)$, the transverse factor $f_{aw}$ and the behavior at the ends of a segment, results from the unaveraged dynamics, so that in this model it is measured. The two models share no approximation. No routine of the averaged coupling is called from the unaveraged model, and the validation suite searches the source for such a call. The model measures its agreement with Eq. [](#eq-fc) of [](#sec-coupling) and does *not* use that equation.
 
 The kick and the deposit of the model resolve the whole current of the oscillation of each particle. A beam that has physical shot noise therefore radiates continuously into the band of the slowly varying envelope and loses the corresponding energy. The averaged model does not contain this spontaneous emission as a loss of the beam, because it imposes the shot noise once, when the beam is loaded. A load of beamlets without imposed noise does not show the effect, since the beamlets cancel the shot noise. The radiation of one undulator in this model is compared with the closed forms of undulator radiation in [](undulator-spectrum.md#und-unaveraged).
 
