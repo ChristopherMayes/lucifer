@@ -152,7 +152,7 @@ Each of these is a feature with no example yet, and the reason it has none.
 (ex-what-a-run-writes)=
 ## What a run writes
 
-`<out_root>.stats.h5` is the statistics file, and [reading an output file](../../reading-output.md) covers it and the plot panels. `<out_root>.diag.txt` is the Genesis4-comparison text file, written on `run.write_diag = true` and large. Several examples write one more file named for what it carries: `.migration.txt`, `.wake.txt`, `.ledger.txt`, `.import.txt`. A run from which light slips out of the window writes `<out_root>-escaped.wf.h5`, that light, and `<out_root>-pulse.wf.h5`, the whole pulse at the exit, both openPMD wavefront files, unless `run.keep_escaped_field = false`.
+`<out_root>.stats.h5` is the statistics file, and [reading an output file](../../reading-output.md) covers it and the plot panels. `<out_root>.diag.txt` is the Genesis4-comparison text file, written on `run.write_diag = true` and large. Several examples write one more file named for what it carries: `.migration.txt`, `.wake.txt`, `.ledger.txt`, `.import.txt`. A run from which light slips out of the window writes `<out_root>-pulse.wf.h5`, the whole pulse at the exit, an openPMD wavefront file, unless `run.keep_escaped_field = false`. With `run.write_escaped = true` it also writes `<out_root>-escaped.wf.h5`, each slice of that light as it left the window.
 
 Run outputs are not committed. `.gitignore` in this directory covers them by extension.
 
