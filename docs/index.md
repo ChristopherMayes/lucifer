@@ -55,7 +55,7 @@ The averaged method's transverse maps have a third option behind them, the trans
 | know what noise the load imposes when a [beamlet](glossary.md#gl-beamlet) holds few electrons | [](shot-noise.md) |
 | track every electron of a bunch as a particle of its own | [](electrons-mode.md) |
 | see the radiation of one undulator beside the formulas of undulator radiation | [](undulator-spectrum.md) |
-| choose the grid, the window and the particle count for a SASE run | [](user-guide.md#ug-convergence), with the explanation in [](#sec-convergence) and the measurements in [](startup-noise.md) |
+| choose the grid, the window and the particle count for a SASE run | [](#ug-convergence), with the explanation in [](#sec-convergence) and the measurements in [](startup-noise.md) |
 | run something and see a figure | [](generated/examples/examples.md) |
 | write or read the statistics format | [](BMAD-STATS-SPEC.md) |
 | change the program: the structure of the source, the version of a build and the merging of a change | [](developing.md) |

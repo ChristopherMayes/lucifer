@@ -63,7 +63,7 @@ The following files are described on no other page.
 (dev-refusals)=
 ## The printed texts that the checks read
 
-No program should read the printout of a run ([](user-guide.md#ug-output)), with one exception. A check must recognize a refusal, and the checks of the validation suite therefore match the text of a refusal together with a nonzero exit status, in `run_assert_refusal` of `tests/run_fel_validation.sh` and in `tests/scripts/check_program.py`. The words of a refusal are printed in capitals, and the name of a key within it is printed as the input file writes it.
+No program should read the printout of a run ([](#ug-output)), with one exception. A check must recognize a refusal, and the checks of the validation suite therefore match the text of a refusal together with a nonzero exit status, in `run_assert_refusal` of `tests/run_fel_validation.sh` and in `tests/scripts/check_program.py`. The words of a refusal are printed in capitals, and the name of a key within it is printed as the input file writes it.
 
 Four other printed texts are matched by a check: the warning of the header on a transform for which the wisdom file holds no plan, in `tests/scripts/check_fft_plan.py`, the warning of the loader, in `tests/scripts/check_shot_noise.py`, the line `Device backend:` of `lucifer --version`, in `tests/run_fel_validation.sh`, and the output of `lucifer --help` and of `lucifer` without an argument, in `tests/scripts/check_program.py`.
 
