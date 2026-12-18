@@ -57,7 +57,7 @@ $$
   \mathrm{ifld}(i) = 1 + \mathrm{mod}(i - 1 + \texttt{first},\, n_{\mathrm{slice}})
 $$ (eq-fieldindex)
 
-of the record, and every operation that reads the record in the order of time, such as a diagnostic or a dump, uses the same map. The slippage accumulates in a running total $S$, in units of $\lambda_s$. Each step in an undulator adds
+of the record, and every operation that reads the record in the order of time, such as a diagnostic or a dump, uses the same map. The slices of the beam are not rotated, and keep their order in the window. The slippage accumulates in a running total $S$, in units of $\lambda_s$. Each step in an undulator adds
 
 $$
   \delta_{\mathrm{slip}} = \frac{\delta z\,(1 + a_w^2)}{2\gamma_0^2\,\lambda_s},

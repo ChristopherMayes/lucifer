@@ -23,6 +23,15 @@ The refusals of an [FEL segment](glossary.md#gl-fel-segment) guard silent failur
 
 Outside the [walk](glossary.md#gl-walk) a segment is tracked by Bmad's standard kernel, because its `tracking_method` is `bmad_standard`. Lucifer supplies `track1_custom_ptr` and `make_mat6_custom_ptr`, both delegating to `track_a_wiggler`, for an element whose `tracking_method` is `custom` and so names some other program's tracking. Both are needed when that happens. `mat6_calc_method` resolves to custom alongside the tracking method, and Bmad calls through a null `make_mat6_custom_ptr`, a jump to address zero, if a program sets only the tracking hook.
 
+(dev-structure)=
+## The structure of the program
+
+Lucifer is laid out as Tao is. The structures of the input are in `fel_struct`, with the defaults in their declarations. The reader of the input is confined to `fel_input_mod`, and it reads through the schema of `fel_schema_mod`, one table of every key with its type, its unit, its bounds and the component that it fills: `[run]`, `[window]`, `[beam]` with `[beam.resample]`, `[field]`, `[wake]`, `[space_charge]` and `[bmad]`, and the lattice at the top. The work is in the modules of the library, `fel_setup_mod`, `fel_init_mod`, `fel_track_line_mod` and `fel_io_mod`, over one explicit `fel_run_struct`.
+
+An error of the library returns to its caller, and the program `lucifer` decides. Two sets of refusals stop within the library: those of `fel_assert_wiggler_sane` in `fel_track_mod` ([](#dev-segment)) and those of `fel_fp32_mod`. `track_fel_line` is re-entrant: two calls in one process are bit-identical to two processes, and `programs/lucifer_smoke_test.f90` drives the library with no input file ([](validation.md#val-the-programs-own-identities)).
+
+The averaged step of a segment is `fel_track_und_step` of `fel_track_mod`, and the unaveraged step is `fel_unavg_step` of `fel_unaveraged_mod`. The packed arrays of a [slice](glossary.md#gl-slice) hold the coordinates of Bmad, `(x, px/p0, y, py/p0, z, pz)`, and a weight for each particle, which is the charge of the [macroparticle](glossary.md#gl-macroparticle) in coulombs and corresponds to `coord_struct%charge` ([](#sec-chart)). The particles are in the packed arrays at all times except inside `track1_bunch` and in the writing of a beam file, for each of which `fel_slice_to_bunch` copies a slice to a bunch. `coord_struct` does not enter the loop of the FEL step. Between the segments, in the [seam](glossary.md#gl-seam), the slice is converted by plain copies, `track1_bunch` tracks it, and the field passes through `wavefront_drift`. Every routine that reads the field record in the order of time takes the index of a plane from `fel_field_index` ([](#sec-slippage)).
+
 (dev-files)=
 ## The files of the repository
 
