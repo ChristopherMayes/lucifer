@@ -440,11 +440,11 @@ The load of the beam is the subject of [](particle-load.md), which was a part of
 
 ### The sample mode
 
-The mode in which every slice contains the same number of macroparticles is described in [](#sec-loading).
+The mode in which the macroparticles of each slice are generated from the distribution of the bunch is described in [](#sec-loading).
 
 ### The keep mode
 
-The mode in which every particle of a bunch is retained is described in [](#sec-loading).
+The mode in which every particle of a bunch is retained is described in [](#sec-keep).
 
 ### The electrons mode
 
