@@ -18,7 +18,7 @@ The example runs in four commands, with Bmad only:
     lucifer lucifer_gate_off.toml
     python -m lucifer.plot space_charge.stats.h5
 
-Space charge enters the pendulum equation as a per-particle `ez`, from per-slice radial-harmonic solves plus a whole-window long-range term (the manual's [space-charge section](../../fel-physics.md)). The two terms answer different questions, so this example measures them separately.
+Space charge enters the pendulum equation as a per-particle `ez`, from per-slice radial-harmonic solves plus a whole-window long-range term (the manual's [space-charge section](../../collective-effects.md#sec-spacecharge)). The two terms answer different questions, so this example measures them separately.
 
 The line is the Aramis line of [`../aramis.bmad`](examples.md#ex-the-aramis-line), the lattice of the Benchmark1-SASE case of Genesis4: twelve helical undulator segments of 3.99 m with a period of 15 mm in a FODO channel of 57 m, resonant at 0.1 nm. The beam has an energy of 5.80 GeV and normalized emittances of 0.4 µm. In the three time-dependent runs the bunch is Gaussian with an rms length of 4 nm and a charge of 100 fC, which is 3.0 kA at its peak, with no energy spread, in a window of 80 slices of 3 wavelengths. The fourth run is steady state, one slice with a current of 3.0 kA and an rms relative energy spread of 8.8e-5.
 

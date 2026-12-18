@@ -1,0 +1,97 @@
+---
+title: "Wakes and space charge"
+short_title: Wakes and space charge
+tags: [explanation]
+---
+
+This page explains the collective effects, which are the forces that the charge of the beam exerts on its own particles through the wall of the vacuum chamber, through the elements of the lattice and through its own field. They act in the averaged model alone.
+
+(sec-collective)=
+## Collective effects
+
+Three collective effects act on the beam of an averaged run: the wakes of the vacuum chamber, the space charge, and the short-range wakes of Bmad elements. None of them is applied within an unaveraged segment, and a run that combines an unaveraged segment with a wake or with space charge is refused ([](input-reference.md#element-wakes)). On the [device](glossary.md#gl-device) the wake of the chamber is applied, and space charge and the wake of a Bmad element are refused.
+
+(sec-wakes)=
+### The wakes of the vacuum chamber
+
+The wakes of the chamber act as a rate of energy loss that is uniform within a [slice](glossary.md#gl-slice). The rate is formed from three wake functions of a single particle, which are tabulated over the [window](glossary.md#gl-window) at the resolution of one wavelength, $w(s_i)$ with $s_i = (i-1)\lambda_s$, in eV per meter and per electron. A negative value is a loss.
+
+The resistive-wall wake (`fel_resistive_wall_wake`) is obtained by numerical integration of the impedance of Bane and Stupakov (SLAC-PUB-10707), with the frequency-dependent conductivity of the Drude model and the surface impedance of Leontovich:
+
+$$
+\begin{gathered}
+  \sigma(k) = \frac{\sigma_0}{1 - i k c\tau}, \qquad
+  \zeta(k) = (1-i)\sqrt{\frac{k}{2\sigma(k) Z_0}}, \notag\\[2pt]
+  Z_{\mathrm{round}}(k) = \frac{Z_0/(2\pi a)}{1/\zeta - i k a/2},\\[2pt]
+  Z_{\mathrm{flat}}(k) = \int_0^{X}\!
+     \frac{Z_0/(2\pi a)\; dx}{\cosh x\,[\cosh x/\zeta - i k a\,\mathrm{sinhc}\,x]},\\[2pt]
+  w(s) = -e\,\frac{2c}{\pi}\int_0^{k_{\max}} \mathrm{Re}\,Z(k)\cos(k s)\, dk .
+\end{gathered}
+$$ (eq-bszk)
+
+The integral over $k$ extends to $k_{\max} = 100/s_0$ in 1000 trapezoidal intervals, where $s_0 = (2a^2/(Z_0\sigma_0))^{1/3}$, and the integral of the flat chamber extends to $X = 15$ with 20000 points.
+
+The geometric wake of the undulator gap is $w(s) = -\frac{Z_0 c\, e}{\pi^2 a\, L_{\mathrm{gap}}}\,2\sqrt{g/2}\,\sqrt{s}$, multiplied by 0.956 for a flat chamber, and it is convolved with the derivative of the current. The wake of the surface roughness is $w(s) = \frac{r_r}{\pi}\frac{4}{a^2} \frac{e}{4\pi\varepsilon_0}\,\mathrm{Re}\!\int e^{-iq\tau} K(q)\,dq$, where the integral is taken along a contour of four segments in the complex plane of $q$, $r_r = \pi^3 h^2 a/L_r^3$ and $\tau = 2\pi s/L_r$. The value of each wake function at $s = 0$ has half weight, in accordance with the fundamental theorem of beam loading. The key `wake.write_kernels` writes the three wake functions to a file, from which a table for the wake of a Bmad element can be prepared ([](input-reference.md#param-write-wake-kernels)).
+
+The convolution with the current and the application of the loss are `fel_wake_update` and `fel_wake_apply`. The currents of the slices are interpolated to the resolution of one wavelength, with zeros beyond the head of the window, and are converted to electrons in each interval. For each slice the wake is summed over the charge ahead of it, and the sum is averaged over the `n_wavelength` intervals of the slice. The zeros beyond the head correspond to a density that is trapezoidal within the first slice. The resulting deficit of half a slice at the head is the bound of the comparison with the wake of a Bmad element ([](validation.md#val-bmad-element-wakes-across)). The rate of energy loss of slice $i$ is
+
+$$
+  \begin{aligned}
+    \mathcal{E}_i = \frac{1}{\texttt{n\_wavelength}}
+      \sum_{j=0}^{\texttt{n\_wavelength}-1} \sum_{k\ge0} \Bigl[
+        &N_{i,j+k}\,\bigl(w_{\mathrm{res}}+w_{\mathrm{rou}}\bigr)_k \\
+        &+ N'_{i,j+k}\, w_{\mathrm{geo},k} \Bigr]
+      + \mathcal{E}_{\mathrm{ext}} ,
+  \end{aligned}
+$$ (eq-eloss)
+
+where $N$ is the number of electrons in an interval of one wavelength, counted from the start of slice $i$ toward the head, $N'$ is its difference between successive intervals, and $\mathcal{E}_{\mathrm{ext}}$ is the loss rate `wake.loss` that the input file states.
+
+Each particle of slice $i$ loses $\Delta\gamma = \mathcal{E}_i\,\delta z/(m_e c^2)$ in a step. The loss is applied in every element, because the chamber continues between the undulators, and the $z$ of the particle is multiplied by $\beta_{\mathrm{new}}/\beta_{\mathrm{old}}$, so that $\theta$ is not changed by the loss. The convolution is evaluated once for as long as the currents cannot change, and again after each pass of the [slice migration](glossary.md#gl-migration). With `run.device = "metal"` the kernel of the push applies the same $\Delta\gamma$ inside an undulator, as an addition to the energy offset that leaves the fixed-point phase unchanged, and the host applies it between the undulators ([](validation.md#val-device-wake)).
+
+(sec-spacecharge)=
+### Space charge
+
+The space-charge field on a particle is the sum of a short-range field, which is resolved within a wavelength, and of a long-range field between the slices.
+
+The short-range field (`fel_shortrange_ez`) is solved for each slice separately. The particles are assigned to radial cells about the charge-weighted centroid of the slice. The radius of the grid is `space_charge.rmax`, or 1.5 times the largest distance of a particle from the centroid where that product exceeds `space_charge.rmax`. A slice whose charge is at one transverse point has no extent. Where `space_charge.rmax` is not positive either, the run is refused. The volumes of the cells are proportional to the square of the width of a cell, so that the field of such a slice has no limit, and the force is physical, because particles at one transverse point and at different phases act on each other. A slice without charge has no field. For the azimuthal modes $m = -n_\phi, \ldots, n_\phi$ and the longitudinal harmonics $l = 1, \ldots, n_z$, the tridiagonal radial system of the potential of the harmonic is solved. The volumes of the cells are $V_1 = \pi\,dr^2$ and $V_i = \pi\, dr^2(2i-1)$, the off-diagonal elements are $2\pi(i-1)$, the logarithmic terms of the rings are $-2\pi m^2\ln\frac{i}{i-1}$, and the outer boundary contributes $-2\pi N$. The source of particle $j$, with its weight, is
+
+$$
+  \frac{Z_0}{m_ec^2}\,\frac{c\, w_j}{\Delta s}\,\frac{1}{k_s}\;
+  e^{-im\phi_j}\, e^{-il\theta_j},
+$$ (eq-scsource)
+
+and the scale of the operator is $-\gamma_z^2/k_s^2$, where $\gamma_z^2 = \gamma_0^2/(1+a_w^2)$ inside an undulator and $\gamma_z^2 = \gamma_0^2$ in a drift. Each particle receives $e_z \mathrel{+}= 2\,\mathrm{Re}\bigl[e^{im\phi}e^{il\theta} u_m^l(r)\bigr]$, in units of $m_ec^2$ per meter, which enters Eq. [](#eq-dgamma) of [](#sec-eom).
+
+The long-range field (`fel_longrange_esc`) is a sum over the slices of the window:
+
+$$
+  E_i = \frac{\Delta s}{2\pi c\,\varepsilon_0}\sum_{j\ne i}
+    \mathrm{sgn}(i-j)\,
+    \Bigl[1 - \frac{|d_{ij}|}{\sqrt{d_{ij}^2 + \sigma_{x,j}\sigma_{y,j}}}\Bigr]
+    \frac{I_j}{\sigma_{x,j}\sigma_{y,j}},
+$$ (eq-longrange)
+
+$$
+  d_{ij} = (j-i)\,\Delta s\,\gamma_z .
+$$
+
+The transverse scale of slice $j$ is the product $A = \sigma_{x,j}\sigma_{y,j}$, which is an effective area and *not* a sum of variances ([](validation.md#val-wakes-and-space-charge)). The bracket of Eq. [](#eq-longrange) divided by the area, $(1 - |d|/\sqrt{d^2+A})/A$, is evaluated as $1/[\sqrt{d^2+A}\,(\sqrt{d^2+A}+|d|)]$, which contains no difference of nearly equal numbers. For a slice whose charge is at one transverse point, which the migration can produce, $A = 0$ and the expression has the value $1/(2d^2)$. The field of that slice is then that of a point charge, $q/(4\pi\varepsilon_0 d^2)$. The term of a particle $j$ of slice $i$ in the equations of motion is $e_z^{\mathrm{short}}(j) - E_i/(m_ec^2)$.
+
+The `space_charge_method` of each element determines whether space charge acts in it, and the switch `csr_and_space_charge_on` of Bmad enables it for the lattice as a whole, as in every Bmad program ([](input-reference.md#input-space-charge)). An FEL element with the method `slice` receives the two fields above. The slices are then the bins, and the `n_bin` of the `space_charge_com` of Bmad is not used. An [interlude](glossary.md#gl-interlude) with the method `slice` receives them under the interlude model of Genesis4, within the transcribed step. An interlude in the [seam](glossary.md#gl-seam) of Bmad receives neither. The seam tracks the bunch of one slice at a time through `track1_bunch`, whose calculations of space charge and of coherent synchrotron radiation require the centroid orbit of the whole beam, which the [walk](glossary.md#gl-walk) does not hold. An interlude that states a `space_charge_method` or a `csr_method` while the switch is on is therefore refused at setup. The collective effects in the seam are the wake of the chamber and the wakes of the elements.
+
+The transcribed solver is the one model of space charge ([](input-reference.md#param-space-charge-model)). It contains the longitudinal harmonics $l \ge 1$ of the microbunching and the factor $\gamma_z^2$ in the scale of the operator, neither of which has a counterpart in the slice model of Bmad.
+
+(sec-seamwake)=
+### The wakes of Bmad elements across the window
+
+An element that has a short-range wake of Bmad (`sr_wake`), either as pseudomodes or as a table `z_long`, acts across the whole window. For such an element alone the slices are concatenated into one bunch in the coordinate of Eq. [](#eq-zglobal) of [](#sec-window), and the wake routines of Bmad are applied to that bunch without change. In an interlude of the seam the wake is applied by `track1_bunch`, once in each passage and at the step `ds_wake`. In an interlude under the model of Genesis4 it is applied as one kick of `track1_sr_wake` after the transcribed step. In an FEL undulator it is applied as one kick of `track1_sr_wake` to the whole window, at the step nearest the middle of the element, and $z$ is rescaled so that $\theta$ is not changed, as in [](#sec-wakes).
+
+The conventions of Bmad are the following. The index `ix_z(1)` is the head of the bunch, at the largest $z$. The wake of a pseudomode is $W(\delta z) = A\,e^{\Gamma\delta z} \sin(2\pi\phi + k\,\delta z)$, and a particle receives $W(0)/2$ from itself. A table `z_long` is positive for a deceleration, and its causal side is $\delta z<0$. The wake functions of [](#sec-wakes) are stored as a loss with its sign, so that their sign is the opposite of that of a table. The wake of an element that is superimposed or divided belongs to its lord and is found through `pointer_to_wake_ele`. The run is refused where `sr%z_max` or the extent of the table does not cover the window, and for a long-range wake ([](input-reference.md#element-wakes)).
+
+:::{dropdown} Genesis4 source
+The wake functions of [](#sec-wakes) are transcribed from [`Wake::singleWakeResistive`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Main/Wake.cpp#L293) (`fel_resistive_wall_wake`, with its grids of integration unchanged), [`singleWakeGeometric`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Main/Wake.cpp#L231), and [`singleWakeRoughness`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Main/Wake.cpp#L176) with [`KernelRoughness`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Main/Wake.cpp#L140) and [`TrapIntegrateRoughness`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Main/Wake.cpp#L157). `fel_wake_update` is [`Collective::update`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/Collective.cpp#L133), with its convolution and its half weight at $s = 0$, and `fel_wake_apply` is [`Collective::apply`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/Collective.cpp#L109). In [](#sec-spacecharge), `fel_shortrange_ez` is from [`EFieldSolver::shortRange`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/EFieldSolver.cpp#L197), [`analyseBeam`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/EFieldSolver.cpp#L122), [`constructLaplaceOperator`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/EFieldSolver.cpp#L176) and [`tridiag`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/EFieldSolver.cpp#L260), and `fel_longrange_esc` from [`longRange`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/EFieldSolver.cpp#L56). The entry into the equations of motion is that of [`BeamSolver::advance`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/BeamSolver.cpp#L50-L61), `ez = getEField + eloss`.
+
+Five things differ. The currents of the slices and the centroid are weighted by the charge. The kernel of the long-range field is evaluated in the form without a difference, and a slice of zero area has the limit of the kernel, where Genesis4 sets the area to 1. The short-range solve is refused for a slice without extent where no radius is stated. The radius of the short-range grid is enlarged for one slice at a time, where Genesis4 retains the enlarged radius. The constants are those of Bmad. [](#sec-seamwake) uses the `wake_mod.f90` of Bmad unchanged, and the concatenation has no Genesis4 original.
+:::
+The levels at which the statements of this section are checked are recorded in [](validation.md#val-wakes-and-space-charge) and [](validation.md#val-bmad-element-wakes-across).
