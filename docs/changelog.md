@@ -10,6 +10,32 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-18 Changed: the physics page of the manual, `docs/fel-physics.md`, is an explanation
+  throughout. Every section was read against the routines that its source block names and is
+  written in full sentences, and each ends with a link to the record of its subject. The measured
+  numbers of the page are in the records, and the page states the conclusion in words. The table
+  `tab-convergence` is in `docs/startup-noise.md` under `sn-four-configurations`. Numbers that
+  stood on the page or in this changelog alone are kept in `docs/validation.md` as they were
+  recorded, under `val-derived-numerics`, `val-transport-maps`, `val-unaveraged-kept` and
+  `val-rounding-kept`. The advice on the load and the grid of an unseeded run is in
+  `docs/user-guide.md` under `ug-convergence`, and descriptions of keys and of datasets are replaced
+  by links to `docs/input-reference.md` and `docs/reading-output.md`. Every label of the page is
+  kept. The unaveraged section has six new subsections, `sec-unavg-step` to `sec-fcmeas`, and two
+  calculations on the Benchmark1-SASE line are worked examples.
+
+  The reading corrected statements that the program had moved past, among them four equations.
+  Eq. `eq-sigmoid` of the source filter has the factor 2 of `fel_field_kernel_init`. The octupole
+  kick of the transverse map has $k_3 L = \delta z\,k_1$, half of the value the page gave, since
+  the map acts over half a step. The transverse quantity of Eq. `eq-btpar` contains the square of
+  the first-order factor $f_{aw}$, and the source of a harmonic has the coupling factor of that
+  harmonic. The kernel of the field solver is formed on the wavenumbers of the transform, where
+  the page described the shifted table of Genesis4 before 4.6.16. The default map inside an
+  undulator is that of Bmad's `track_a_wiggler`. The wakes and the space charge are refused with an
+  unaveraged segment. The coherent source is refused in seven cases, where the page listed four,
+  and it turns the source filter off. The Twiss parameters of the stats file are evaluated from
+  the stored moments for a slice of six particles or more. No file outside `docs/` changes, and no
+  number of a run changes.
+
 - 2026-12-17 Changed: the examples and the manual write an FEL segment as a Bmad `undulator`
   element, where they wrote `wiggler`. Bmad's `undulator` is a key of its own with the wiggler's
   attributes, `fel_method` among them, and the same tracking, and the program accepts either. The
