@@ -9,6 +9,7 @@ Each guide of this section gives the steps of one task. A reader who has not yet
 | Task | Guide |
 |---|---|
 | To install the program | [](install.md) |
+| To install the program on a Cray system | [](install-cray.md) |
 | To make a first run | [The quickstart notebook](notebooks/quickstart.ipynb) |
 | To write an undulator as an [FEL segment](glossary.md#gl-fel-segment) of the lattice, and to choose the FEL method | [](fel-segment.md) |
 | To choose how the beam is loaded, and to run with [slice migration](glossary.md#gl-migration) | [](beam-load.md) |

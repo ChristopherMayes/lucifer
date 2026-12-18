@@ -8,6 +8,7 @@ project:
     - file: user-guide.md
       children:
         - file: install.md
+        - file: install-cray.md
         - file: fel-segment.md
         - file: beam-load.md
         - file: unseeded-run.md
