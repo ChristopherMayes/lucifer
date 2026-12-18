@@ -8,7 +8,7 @@ tags: [how-to, record]
 
 ![coherent_source](coherent_source.svg)
 
-The files of this example, with every lattice that they name, are in {download}`coherent_source.zip <../../downloads/coherent_source.zip>`, and all the examples are in {download}`lucifer-examples.zip <../../downloads/lucifer-examples.zip>`. Either unpacks to the directory `lucifer-examples`, and the commands of this page run in `lucifer-examples/coherent_source`, which in a clone of the repository is `examples/coherent_source`. `lucifer` is the program ([the user guide](../../user-guide.md)).
+The files of this example, with every lattice that they name, are in {download}`coherent_source.zip <../../downloads/coherent_source.zip>`, and all the examples are in {download}`lucifer-examples.zip <../../downloads/lucifer-examples.zip>`. Either unpacks to the directory `lucifer-examples`, and the commands of this page run in `lucifer-examples/coherent_source`, which in a clone of the repository is `examples/coherent_source`. `lucifer` is the program ([the installation guide](../../install.md)).
 
 The example runs in three commands, with Bmad only:
 

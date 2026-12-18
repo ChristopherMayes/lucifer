@@ -1631,7 +1631,7 @@ call out_io (s_info$, r_name, 'Imported into \i0\ slices of \i0\ particles.', &
 
 ! The RNG-free outputs the exactness checks read (the analysis moments and the
 ! per-slice current profile) go to a file and not stdout. stdout is for humans, and
-! nslice current lines are not (docs/user-guide.md). Full precision, one row per slice.
+! nslice current lines are not (docs/printout.md). Full precision, one row per slice.
 ! The file is written at import time because load_only stops before tracking.
 
 open (newunit = iu_i, file = trim(out_root) // '.import.txt', action = 'write')

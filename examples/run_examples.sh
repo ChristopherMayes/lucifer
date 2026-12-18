@@ -363,14 +363,14 @@ done
 
 # The record of every run is assembled in one order, whatever order the workers finished
 # in, so two runs of the same binary write the same bytes. The keystone regenerates
-# this file and diffs it with the generated pages. The sample output the user guide
+# this file and diffs it with the generated pages. The sample output docs/printout.md
 # includes comes from the steady-state example's log the same way.
 if [[ $FAILED -eq 0 ]]; then
   {
     printf 'directory\tinput\tquantity\tvalue\tunit\n'
     cat "$STATE"/rec.* 2>/dev/null | LC_ALL=C sort
   } > measured.tsv
-  # The sample output the user guide shows: the steady-state example's log, and the
+  # The sample output docs/printout.md shows: the steady-state example's log, and the
   # header the same input file prints under --ascii, from a run that loads and stops.
   ( cd steady_state && "$EXE" --ascii lucifer.toml run.load_only=true run.out_root=steady_state_ascii \
         > "$STATE/ascii.log" 2>&1 < /dev/null )
@@ -474,7 +474,7 @@ if ! "$PYTHON" "$SCRIPT_DIR/../tests/scripts/check_genesis_names.py" --root "$LU
   exit 1
 fi
 
-# And the user guide's table of the cache directory lists the files the code places there.
+# And the table of the cache directory of docs/command-line.md lists the files the code places there.
 if ! "$PYTHON" "$SCRIPT_DIR/../tests/scripts/check_cache_page.py" --root "$LUCIFER_DIR"; then
   echo " FAIL: the table of the cache directory and the code disagree."
   exit 1

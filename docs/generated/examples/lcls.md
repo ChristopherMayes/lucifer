@@ -8,7 +8,7 @@ tags: [how-to, record]
 
 ![lcls](lcls.svg)
 
-The files of this example, with every lattice that they name, are in {download}`lcls.zip <../../downloads/lcls.zip>`, and all the examples are in {download}`lucifer-examples.zip <../../downloads/lucifer-examples.zip>`. Either unpacks to the directory `lucifer-examples`, and the commands of this page run in `lucifer-examples/lcls`, which in a clone of the repository is `examples/lcls`. `lucifer` is the program ([the user guide](../../user-guide.md)).
+The files of this example, with every lattice that they name, are in {download}`lcls.zip <../../downloads/lcls.zip>`, and all the examples are in {download}`lucifer-examples.zip <../../downloads/lucifer-examples.zip>`. Either unpacks to the directory `lucifer-examples`, and the commands of this page run in `lucifer-examples/lcls`, which in a clone of the repository is `examples/lcls`. `lucifer` is the program ([the installation guide](../../install.md)).
 
 The example runs in one command, with Bmad only:
 

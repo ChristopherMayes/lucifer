@@ -8,7 +8,7 @@ tags: [how-to, record]
 
 ![crossed_undulator](crossed_undulator.svg)
 
-The files of this example, with every lattice that they name, are in {download}`crossed_undulator.zip <../../downloads/crossed_undulator.zip>`, and all the examples are in {download}`lucifer-examples.zip <../../downloads/lucifer-examples.zip>`. Either unpacks to the directory `lucifer-examples`, and the commands of this page run in `lucifer-examples/crossed_undulator`, which in a clone of the repository is `examples/crossed_undulator`. `lucifer` is the program ([the user guide](../../user-guide.md)).
+The files of this example, with every lattice that they name, are in {download}`crossed_undulator.zip <../../downloads/crossed_undulator.zip>`, and all the examples are in {download}`lucifer-examples.zip <../../downloads/lucifer-examples.zip>`. Either unpacks to the directory `lucifer-examples`, and the commands of this page run in `lucifer-examples/crossed_undulator`, which in a clone of the repository is `examples/crossed_undulator`. `lucifer` is the program ([the installation guide](../../install.md)).
 
 An x-planar undulator (0.6 m) seeds and microbunches the beam. The same undulator rotated a quarter turn, `UNDY: UNDX, tilt = pi/2`, follows after a short gap. The tilt is standard Bmad, and it is what states the polarization. Microbunching is longitudinal and blind to polarization, so the y set radiates orthogonally polarized light seeded by the bunching the x set built. The x field passes through the y set gaining nothing, and the validation suite holds that isolation at the level in [](../../validation.md#val-levels-two-polarization) (the manual's field-solver vector convention).
 

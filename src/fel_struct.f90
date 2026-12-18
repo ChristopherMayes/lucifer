@@ -553,7 +553,7 @@ contains
 ! Routine to format a value for display. The SI prefix is chosen so the mantissa lies in
 ! [1, 1000), with three decimals. The result is right-justified to a fixed width, so a
 ! column of values lines up (4.230 kW above 105.000 GW). This is display only. Stdout is
-! for humans, and the files carry full precision (docs/user-guide.md).
+! for humans, and the files carry full precision (docs/printout.md).
 !
 ! Values outside the prefix range print in es11.3 with the bare unit. Exact zero prints
 ! as 0.000 with the bare unit.

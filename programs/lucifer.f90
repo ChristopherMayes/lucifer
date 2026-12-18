@@ -9,7 +9,10 @@
 !                         provenance, and the check that pins it.
 !   input-reference.md   Every input key: default, meaning, and what refuses it.
 !                         This is the normative reference. This header is a summary.
-!   user-guide.md        Building, describing a run, running it, and the output files.
+!   install.md           Building the program.
+!   user-guide.md        The guides by task: describing a run and running it.
+!   command-line.md      The command, its options and the files a run writes.
+!   printout.md          What a run prints.
 !   reading-output.md    What the output files hold and how to read them.
 !   validation.md        What is checked against Genesis, how, and the recorded results.
 !   performance.md       Where a run spends its time, on a named machine.
@@ -402,7 +405,7 @@ endif
 
 ! The pre-run. The header above has printed everything the run derives and everything
 ! it will cost. So the cost and the load of an input file can be read before any tracking is
-! done (docs/user-guide.md).
+! done (docs/run.md).
 
 if (run%global%load_only) then
   call out_io (s_info$, r_name, 'load_only is set. The header above is the pre-run: what the input file ' // &

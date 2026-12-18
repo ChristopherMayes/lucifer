@@ -1430,7 +1430,7 @@ def main():
     check("refusal: write_escaped with keep_escaped_field = F refused (0 = yes)",
           0.0 if refused else 1.0, 0.5)
 
-    # 7. The pre-run (docs/user-guide.md). The input file loads 512 macroparticles per slice in
+    # 7. The pre-run (docs/run.md). The input file loads 512 macroparticles per slice in
     # beamlets of 8, which is 64 beamlets and half the measured floor, so the load
     # standing and the thin-slice list both have something to report. The count is
     # arithmetic and is checked as arithmetic. The estimate is one machine's, and is

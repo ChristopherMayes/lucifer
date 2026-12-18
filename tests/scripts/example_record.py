@@ -3,7 +3,7 @@
 Record what an example's run measured, from its stats file.
 
   example_record.py <input.toml> <log>              # rows of the record, to stdout
-  example_record.py --sample <log> [--sample-ascii <log>] --out <md>   # the sample output the user guide shows
+  example_record.py --sample <log> [--sample-ascii <log>] --out <md>   # the sample output docs/printout.md shows
   example_record.py --exit <input.toml> [--since <s>]   # the out_root, and the light at the exit
   example_record.py --printout <log> --out <txt>          # the printout of one run, for its example's page
 
@@ -121,7 +121,7 @@ no exponential regime, is left out rather than written as zero.
 
 The second form copies the lines of a log that describe the run and its result, the
 banner, the beam, the radiation, the work, the load, the exit and the split, into a
-fenced block for the user guide to include. Progress rows carry wall times and are left
+fenced block for docs/printout.md to include. Progress rows carry wall times and are left
 out, since a wall time belongs to a machine.
 
 run_examples.sh runs both forms and writes the rows to examples/measured.tsv, which the
@@ -393,7 +393,7 @@ def rows_for(input_file: pathlib.Path, log: pathlib.Path):
 
 
 def sample_lines(log: pathlib.Path) -> list[str]:
-    """The printout of a log as the user guide shows it: the logo, the boxes of the header
+    """The printout of a log as docs/printout.md shows it: the logo, the boxes of the header
     with their legend and warnings, and the result. Left out are what changes from run to
     run or names the machine: the version, date and host beside the logo, the estimate,
     the progress rows, the timing and the sizes of the files."""
