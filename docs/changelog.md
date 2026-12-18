@@ -74,7 +74,7 @@ of that history. The entries before that date describe that branch.
   probe of the validation suite the sum of every column was conserved to 1.2e-5 of the field's
   turnover at a seed of 100 MW and to 3.6e-2 at 10 kW, and at 1 W it was 280 times the turnover. The
   step now holds the sum of its kicks beside $\gamma$ and adds it to $p_z$ in a form that has no
-  difference of nearly equal numbers ([](fel-physics.md#eq-unavgenergy)), and the ledger forms
+  difference of nearly equal numbers ([](#eq-unavgenergy)), and the ledger forms
   $\gamma - \gamma_0$ from $p_z$. The loss to radiation under `bmad.radiation_damping_on` and
   `bmad.radiation_fluctuations_on` is added to $p_z$ in the same form, in both FEL modes. The sum is
   then conserved to 5.4e-8, 8.9e-7 and 6.1e-3 of the turnover at the three powers, and at 10 kW with
@@ -103,11 +103,11 @@ of that history. The entries before that date describe that branch.
   as $\gamma/u_s - 1/\beta_0$. At the energy of Aramis each term is within 1.3e-8 of one, so that
   the rate was rounded at 1.1e-16 of one and a stage of the push at 0.1 nm carried an error of phase
   of 1.7e-9 rad that changed with the last bit of any input. The routine now evaluates each term
-  less one in closed form ([](fel-physics.md#eq-unavgrate)). The averaged push, `fel_ode` and
+  less one in closed form ([](#eq-unavgrate)). The averaged push, `fel_ode` and
   `fel_ode_multi` of `fel_track_mod.f90`, and the step of the Genesis4 interlude model wrote
   Genesis4's expression $k_s(1 - 1/\beta_\parallel) + k_u$, whose rounding is about 2e-7 rad a step
   at 0.1 nm. They now form $1 - 1/\beta_\parallel$ by the identity of
-  [](fel-physics.md#eq-thetarate), and the rate is rounded at 1.1e-16 of $k_u$.
+  [](#eq-thetarate), and the rate is rounded at 1.1e-16 of $k_u$.
 
   On one Aramis segment at 3000 A the exit power now follows a change of the current in proportion
   down to a step of one part in 1e-12, with a response of 0.315 in the unaveraged mode and 0.351 in
