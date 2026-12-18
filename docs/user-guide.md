@@ -203,52 +203,122 @@ Two of the examples show a line whose segments differ. In [`taper`](generated/ex
 
 Three choices are made for a run and not for a segment, and each is a key of the input file. `run.transport_model` selects the transverse maps of the averaged method ([](input-reference.md#param-global-transport-model)): the maps of Bmad, which are explained in [](#sec-undbmad), or those of Genesis4 ([](#sec-natfocus)). The two were compared over a time-dependent line, and the differences are recorded in [](validation.md#val-transport-maps). `run.unaveraged_steps_per_period` and `run.unaveraged_ramp_periods` set the [substeps](glossary.md#gl-substep) and the entrance ramp of the unaveraged method ([](input-reference.md#param-global-unaveraged-steps-per-period), [](input-reference.md#param-global-unaveraged-ramp-periods)).
 
+(ug-running)=
 ## Running
 
-A run is one input file, a TOML file that names the lattice:
+A run is described by one input file, a TOML file that names the lattice ([](input-reference.md)), and the program is given that file as its argument:
 
 ```
 lucifer lucifer.toml
 ```
 
-The name is an argument and any name works. `lucifer.toml` is the convention the examples follow, so that a directory reads the same way twice, and it is not a default the program looks for. The program reads no input file that it is not given. `lucifer` with no argument prints a summary of its use, with its version, the usage line, the common forms and the address of this manual, and exits with status 2. `lucifer --help` (or `-h`) prints the arguments, the options and the files a run writes, and `lucifer --version` (or `-V`) prints the Lucifer version, the Bmad version it was built against and the device backend this build carries. An option the program does not know is refused.
+The file may have any name. The examples name it `lucifer.toml`, and the program reads no input file that it is not given. The first run of a new reader is the subject of the [quickstart notebook](notebooks/quickstart.ipynb), which loads an input file, runs it and shows its output step by step.
 
-A key of the input file can be set on the command line, after the input file, as `table.key=value`:
+### The examples
 
-```
-lucifer lucifer.toml beam.n_particle=4096 run.out_root=s7
-```
-
-The value is TOML: a number, `true` or `false`, a quoted string or a bracketed list, and a bare value for a string key is quoted for you, since the shell strips the quotes. The overrides are read after the input file through the same schema, so an unknown key, a key in the wrong table, a wrong type and a value outside its bounds are refused as they are in the input file, and each override applied is printed before the run's header. The echo in `meta/input_echo` and the record under `params/` carry the resolved values, so a scan over one key is a shell loop over one input file.
-
-The file vocabulary of a run has four extensions:
-
-| Extension | Written by | What it is |
-|---|---|---|
-| `.toml` | you | The input file: the lattice at the top and the tables `[run]`, `[window]`, `[beam]`, `[field]`, `[wake]`, `[space_charge]` and `[bmad]` |
-| `.bmad` | you | A Bmad lattice, named by the input file's `lattice`. Variants call a shared one and override it |
-| `.h5` | the run | HDF5: the statistics file, a `bmad-stats` file, and the beam and field dumps, which are openPMD |
-| `.txt` | the run | The named streams, one per subject: diag, [ledger](glossary.md#gl-ledger), import, fp32, migration, wake |
-
-What each written file holds is the output section below, and what to do with it is [`reading-output.md`](reading-output.md).
-
-The examples are the fastest way in. Each is a directory of real input files with a README, and nothing else to fetch. They are the directory `examples` of the repository. For a reader without a clone, {download}`lucifer-examples.zip <downloads/lucifer-examples.zip>` holds them as the directory `lucifer-examples`, and [the page of each example](generated/examples/examples.md) offers its own files:
+Each example is a directory that holds an input file, a lattice and a README, and it needs no other file. The examples are the directory `examples` of the repository. For a reader without a clone, {download}`lucifer-examples.zip <downloads/lucifer-examples.zip>` holds them as the directory `lucifer-examples`, and [the page of each example](generated/examples/examples.md) offers its own files. An example is run in its own directory:
 
 ```
 cd lucifer-examples/steady_state && lucifer lucifer.toml
 ```
 
-The one that needs Genesis4, and the only one with a runner, is the three-way saturation comparison:
+One example has a script of its own, since it also runs Genesis4, which must be installed. It is the comparison of three computations of one saturated line:
 
 ```
 cd examples/saturation_demo && ./run.sh
 ```
 
-The validation suite is a separate thing, described with its commands in [`validation.md`](validation.md).
+`examples/run_examples.sh` runs every example in turn. The [validation suite](glossary.md#gl-validation-suite) is a separate set of runs, and [](validation.md) gives its commands.
 
-## From Python
+### The command line
 
-The package under `python/` is the input file as typed Python, a runner for the program and the readers of its output, described with tested examples in [](python.md).
+The command line has six forms.
+
+| Form | What the program does |
+|---|---|
+| `lucifer [options] <input.toml> [<table>.<key>=<value> ...]` | Runs the input file, with the keys named after it set to the values given |
+| `lucifer` | Prints a summary of its use: the version, the form of the command, three examples and the address of this manual |
+| `lucifer -h`, `lucifer --help` | Prints every argument and option, and the files that every run writes |
+| `lucifer -V`, `lucifer --version` | Prints the version of Lucifer, the version of Bmad it was built against and the device backend of the build |
+| `lucifer --schema <file>` | Writes the schema of the input file to the file named, as JSON Schema ([](input-reference.md)) |
+| `lucifer --fft-wisdom [<points> ...]` | Measures the plans of the transverse transform for the grids named and adds them to the wisdom file ([](#ug-cache)) |
+
+A run takes four options.
+
+| Option | Effect |
+|---|---|
+| `--progress <mode>`, `--progress=<mode>` | The report of the tracking: `bar`, one line that is rewritten in place, `table`, one row at each element end, or `none`. The default is `bar` on a terminal and `table` elsewhere |
+| `--ascii`, `--unicode` | The characters in which the boxes of the printout are drawn. The default is Unicode where the locale is UTF-8 and ASCII elsewhere |
+| `--verbose` | The messages of the setup and of the lattice parser of Bmad are printed as well, and after the run the time of every phase |
+
+The input file is the first argument that is not an option, and each later argument that is not an option sets a key. An option of a run may stand anywhere among them. `--help`, `--version`, `--schema` and `--fft-wisdom` are recognized as the first argument alone.
+
+The exit status is 0 for a run that finished, and for a run that `run.load_only` stopped after the header. It is 1 where the run is refused, by the reader of the input file, by the parser of the lattice, by the setup or during the tracking, and where no input file is named among the arguments. It is 2 for an error of use: no argument at all, an option that the program does not know, a mode that `--progress` does not take, or a grid of `--fft-wisdom` that is not a number of points.
+
+### A key set on the command line
+
+A key of the input file is set on the command line, after the input file, as `table.key=value`:
+
+```
+lucifer lucifer.toml beam.n_particle=4096 run.out_root=s7
+```
+
+The value is written as in TOML: a number, `true` or `false`, a quoted string or a list in brackets. A value of a key that holds a string may be written without quotes, since the shell removes them, and the program restores them. The lattice, the one key outside a table, is set as `lattice=<file>`.
+
+The keys of the command line are read after the input file and through the same schema. An unknown key, a key in the wrong table, a value of the wrong type and a value outside its bounds are therefore refused as they are in the input file ([](input-reference.md)). In the header of the printout a row whose value was set on the command line carries the mark `~`, and the file `<out_root>.resolved.toml` states the same in a comment ([](#ug-output)). The echo of the input in `meta/input_echo` of the statistics file and the record under `params/` hold the values as the run used them. A scan over one key is therefore a loop of the shell over one input file.
+
+### The threads
+
+The program is parallel over the slices by OpenMP, and the number of threads is that of the OpenMP runtime, which the environment variable `OMP_NUM_THREADS` sets:
+
+```
+OMP_NUM_THREADS=8 lucifer lucifer.toml
+```
+
+Where the variable is not set, the runtime chooses the number, which is ordinarily that of the cores of the computer. The result of a run does not depend on the number of threads, bit for bit, which the validation suite verifies ([](validation.md#val-parallelism-openmp-over-slices)). The `work` part of the header states the number of threads, and the scaling of the run time with it is recorded in [](performance.md#perf-thread-scaling).
+
+(ug-load-only)=
+### The header without the tracking
+
+With `run.load_only = true` the run stops after the header. The header states every setting, every quantity derived from the settings, the storage that the run would write and an estimate of its time, and each warning of a ratio outside the range of the defaults ([](#ug-output)). The run writes the initial beam and field and a statistics file that holds the settings and the derived quantities and no record ([](input-reference.md#param-global-load-only)). The key may be set on the command line, so that an input file is examined before it is run:
+
+```
+lucifer lucifer.toml run.load_only=true
+```
+
+(ug-files)=
+### The files of a run
+
+A run reads two files that the user writes: the input file, and the Bmad lattice that the key `lattice` of the input file names. A lattice may call another and change it, as the variants of the examples do. A beam or a field may also be read from a file ([](input-reference.md#param-beam-beam-file)).
+
+Every file that a run writes is named from `run.out_root`. The files ending in `.h5` are HDF5: the statistics file is a `bmad-stats` file, and the files of the beam and of the field are openPMD. The files ending in `.txt` are tables of text, one for each subject. The `output` part of the closing block of the printout lists the files that the run wrote, with their sizes.
+
+| File | Written | Contents |
+|---|---|---|
+| `<out_root>.stats.h5` | By every run | The [statistics file](glossary.md#gl-statistics-file): the record of the run along the line, with the settings, the derived quantities and the result ([](reading-output.md)) |
+| `<out_root>.resolved.toml` | By every run, before the header is printed | The input file with every key filled ([](#ug-output)) |
+| `<out_root>-final.wf.h5` | By every run that tracks | The field at the exit |
+| `<out_root>-final.beam.h5` | Under `run.write_final_beam`, which is on unless `beam.load_mode = "electrons"` | The beam at the exit, with the weight of each particle |
+| `<out_root>-initial.beam.h5`, `-initial.wf.h5` | Under `run.write_initial` or `run.load_only` | The beam and the field before the tracking |
+| `<out_root>-at<n>-<element>.beam.h5`, `.wf.h5` | For each element that `run.dump_beam_at` or `run.dump_field_at` names, `n` being its index in the lattice | The beam or the field at that element ([](input-reference.md#param-global-dump-beam-at)) |
+| `<out_root>-<record>.beam.h5`, `.wf.h5` | Under `run.dump_at_comb`, the record written in six digits | The [frames](glossary.md#gl-frame): the beam and the field at each record of the [comb](glossary.md#gl-comb) ([](input-reference.md#param-global-dump-at-comb)) |
+| `<out_root>-pulse.wf.h5` | Under `run.keep_escaped_field`, which is on by default, where light has left the [window](glossary.md#gl-window) | The whole pulse at the exit ([](input-reference.md#param-global-keep-escaped-field)) |
+| `<out_root>-escaped.wf.h5` | Under `run.write_escaped`, where light has left the window | Each slice of the field as it left the window ([](input-reference.md#param-global-write-escaped)) |
+| `<out_root>.diag.txt` | Under `run.write_diag` | One row for each slice at each record, in the quantities that Genesis4 writes, for the comparison of the two programs |
+| `<out_root>.ledger.txt` | Where a segment has the unaveraged method | The balance of energy of the unaveraged method, one row at each record ([](#sec-ledger)) |
+| `<out_root>.import.txt` | By the [resampler](glossary.md#gl-resampler), by the keep mode and by the load of electrons from a bunch file | The record of the load: the current of each slice, with the moments of the bunch from the resampler, or the count and the first moments of each slice from the keep mode. It is written when the beam is loaded, and therefore also under `run.load_only` |
+| `<out_root>.migration.txt` | Under `run.migrate` | One row for each event of [slice migration](glossary.md#gl-migration): the position, the particles moved, the charge dropped, the residual of the continuity of the phase and the smallest distance in phase of any particle examined from a slice boundary. A summary of the run follows the rows |
+| `<out_root>.wake.txt` | Under `wake.on` | The rate of energy loss of each slice from the chamber wake, one block at each position where the wake is evaluated |
+| `<out_root>.fp32.txt` | Under `run.fp32_check` | The differences between the single-precision copy of the FEL step and the step itself, quantity by quantity ([](input-reference.md#param-global-fp32-check)) |
+
+A field file of a harmonic $h$ above the fundamental carries `-h<h>` before `.wf.h5`, as in `<out_root>-final-h3.wf.h5`. At a position from which a run can be continued, the files of the beam and of the field hold in addition the group `lucifer/checkpoint`, which a continuation reads ([](input-reference.md#param-global-continuation), [](reading-output.md)). `tests/scripts/convert_genesis.py` converts a beam file or a field file to the conventions of Genesis4 and back.
+
+Four files are written where the input file or the environment names them, and not beside `run.out_root`: the bunch as a distribution file of Genesis4 under `beam.write_genesis_dist`, the bunch as an openPMD file under `beam.write_openpmd_file`, the kernels of the chamber wake under `wake.write_kernels`, and the times of the threads where the environment variable `LUCIFER_THREAD_TIMES` names a file ([](performance.md#perf-reproducing)). The files that are shared among runs are the subject of [](#ug-cache).
+
+(ug-python)=
+## Running from Python
+
+The package in the directory `python` holds the input file as a typed object of Python, a function that runs the program, and the readers of the files of a run. [](python.md) describes it, and every example on that page is a part of a test.
 
 (ug-cache)=
 ## The cache directory
@@ -330,16 +400,7 @@ Lucifer is laid out the way Tao is laid out. The input structs are in `fel_struc
 (ug-output)=
 ## Output: stdout is for humans, files are for programs
 
-The program's terminal output is formatted for reading and carries no contract beyond that: units chosen for the eye, columns aligned, wording free to improve. Parsing it is discouraged. Everything a program should read is written to a file, at full precision:
-
-| File | What |
-|---|---|
-| `<out_root>.stats.h5` | The run: per-record beam, field and Twiss data, the lattice table, and the axes and parameters to read them by. Self-describing (see [`reading-output.md`](reading-output.md)) |
-| `<out_root>-final.beam.h5`, `-final.wf.h5` | Final beam and field, openPMD, the only dump format this code writes. The beam file is written under `run.write_final_beam`, which is on unless `beam.load_mode = "electrons"`. The beam file carries the per-particle weight, which no Genesis4 dump can. At an eligible boundary both carry the `lucifer` checkpoint group a continuation reads (`run.continuation = true`). `tests/scripts/convert_genesis.py` converts either kind to Genesis4 conventions, for feeding Genesis4 |
-| `<out_root>.diag.txt` | The per-record Genesis4-comparison instrument, one row per slice per record |
-| `<out_root>.ledger.txt` | The unaveraged energy ledger, one row per record step |
-| `<out_root>.import.txt` | The load record: the per-slice current profile, with the bunch's analysis moments from the resampler or the per-slice counts and first moments from the keep mode. Written at load time, so it exists under `load_only = true` |
-| `<out_root>.migration.txt` | Slice migration: one row per event (s, particles moved, charge dropped, phase-continuity residual, the smallest phase distance any examined particle had to a slice boundary) plus the run summary |
+The program's terminal output is formatted for reading and carries no contract beyond that: units chosen for the eye, columns aligned, wording free to improve. Parsing it is discouraged. Everything a program should read is written to a file, at full precision ([](#ug-files)).
 
 This is Tao's division of labour. `show ele` is for people, and `show value` and pytao are for precision. It is why the validation suite reads files rather than scraping the screen.
 
@@ -359,8 +420,6 @@ The complete list of settings is the file `<out_root>.resolved.toml`, which the 
 **Storage and work.** The `storage` part states, before any tracking, what the run will write beyond its final dumps: the pulse file with the slices that leave the window, the frames of `run.dump_at_comb`, the field reductions, and the memory resident on a device. A comb of zero is a frame at every integration step, so the bytes are worth reading before the run ([](input-reference.md#param-global-dump-at-comb), [](reading-output.md)). The `work` part counts the threads, the integration steps and the product of macroparticles and steps, and estimates the time of the [walk](glossary.md#gl-walk) at rates measured on the machine the row names ([](performance.md)).
 
 **Warnings.** A line that begins with `!` follows the header where a ratio is outside the range the defaults are derived for, and follows the result where the run measured one. `grep '^ !'` finds them in a log. Before tracking, the conditions are: slippage over half the window, a cooperation length under two slices, a beam size under 3.5 grid cells, a grid half width under 4.5 beam sizes, a gain length under five integration steps, a step whose slippage exceeds `run.step_slip_max` planes of the field in a [quiet load](glossary.md#gl-quiet-start), fewer than 128 beamlets in a slice, less than one electron in a beamlet, and a harmonic carried with `beam.shot_noise` off. After tracking, they are a power outside the split angle above a tenth of the power inside it, and the slices that are thin at the mode's peak, at most eight of them by index and position.
-
-Setting `run.load_only` stops the run after the header. The run then writes the initial state and a stats file that holds the settings and the derived quantities and no record ([](input-reference.md#param-global-load-only)).
 
 **The progress.** In a log the progress is a table with one row per element end and a row every two seconds inside a long element: the percent of the line, `s`, the element, the step within it, the power, the energy, the bunching and the elapsed time. Values carry an SI prefix chosen per value, so one column holds a kilowatt start-up and a gigawatt saturation without losing digits. The distance is `s`, Bmad's arc length along the reference orbit. Through a bending break the arc exceeds the chord the light takes, which is what the light-path correction accounts for. On a terminal the table is replaced by one line that is rewritten in place, a bar with the percent, `s`, the element, the power, the energy, the bunching and the time. `--progress table` prints the table on a terminal as well, `--progress bar` the line in a log, and `--progress none` neither.
 
