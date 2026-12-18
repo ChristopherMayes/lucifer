@@ -560,6 +560,17 @@ The ramps also shorten the length over which the field of the undulator is coupl
 
 Under the spectral propagator ([](spectral-field.md#spectral-unaveraged)) the record step's substeps diffract each slice at $k_0$ as they do, and after them the kernel's remainder at $k_0 + \kappa$ and the ramp run once over the window and its [pad](glossary.md#gl-pad), where the walk rotates the record under the slice propagator. The form with the kernel and the ramp at every substep was measured on the mixed line and not taken, at 1.3e-1 of the peak field from the slice propagator's run and 3.5 times the walk, where this form sits at 5.4e-2, the level the all-averaged twin's own two runs set, 4.5e-2. The ledger under the ramp counts the pad's planes in its field column and the energy the sponge removes in its escaped column. Light between the window's head and its next crossing sits in the pad and in neither of the other columns, up to a plane's energy at a time and 12 percent of the eight-slice window's field at a record, so a ledger on the bank's count read 1e-2 while a seeded window without charge conserved its energy to 2e-8. Read on the pad, the ledger closes at the level in [](#val-levels-unaveraged). The section runs the line of the mixed-line check on the time-dependent window under the propagator: the ledger's closure with its rows confined to the unaveraged segment, the exit power against the slice propagator's unaveraged run, and the refusals of the device with the mode, since the device's unaveraged kernels step the slice propagator, and of a field coarser than the slice, whose message names the slice. The FP32 twin without the device is refused under the propagator as it is for the averaged mode.
 
+(val-unaveraged-kept)=
+### Statements kept from the physics manual
+
+Three measurements of the unaveraged model stood in the physics manual and in no record. They were made before the manual separated its measurements from its explanations, and they are kept here as they were stated. Their days, their builds, their computers and the numbers of their runs were not recorded.
+
+- A step of the unaveraged model took about 30 times the run time of a step of the averaged model.
+- On the saturation demo ([](#val-the-saturation-demo)) the power of the unaveraged run grew about 2% per meter faster in $\ln P$ than that of the averaged runs. The difference did not depend on the number of particles or on the number of substeps in a period.
+- A symplectic integrator of second order required about 100 steps in a period for the accuracy of the coupling factor that the fourth-order Runge-Kutta method reaches with 20.
+
+The two planar probes of the measurement of the coupling factor have 12 and 20 periods, each with ramps of two periods (`tests/bmad/unavg_probe_planar_a.bmad` and `tests/bmad/unavg_probe_planar_b.bmad`).
+
 (val-energy-change)=
 ### The energy of a record step, and the ledger at a weak seed
 
