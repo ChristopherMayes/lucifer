@@ -5,7 +5,7 @@ tags: [how-to]
 (ug-loads)=
 # Choose the load of the beam
 
-This page gives the choice among the three loads of the beam and the steps of a run with [slice migration](glossary.md#gl-migration). The key `beam.load_mode` selects how the bunch is represented by the particles of the [slices](glossary.md#gl-slice). The three modes are explained in [](particle-load.md), and the key is described in [](input-reference.md#param-beam-load-mode).
+This page gives the choice among the three loads of the beam and the steps of a run with [slice migration](glossary.md#gl-migration). The key `beam.load_mode` selects how the bunch is represented by the particles of the [slices](glossary.md#gl-slice). The three modes are explained in [](particle-load.md), and the key is described in [the input reference](input-reference.md#param-beam-load-mode).
 
 | `load_mode` | the particles of a slice | what determines their number |
 |---|---|---|
