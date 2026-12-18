@@ -142,14 +142,16 @@ The levels at which the statements of this section are checked are recorded in [
 ## The FEL core
 
 (sec-step)=
-### Step composition
+### The composition of a step
 
-One integration step of length $\delta z$ inside an undulator advances in order (`fel_track_und_step`). The order is: (i) transverse half step, (ii) longitudinal RK4 with the field gathered once and held, (iii) the wake's energy decrement ([](#sec-wakes)), (iv) transverse half step, (v) source deposition and field propagation ([](#sec-field)). Slippage (vi) is applied by the caller ([](#sec-slippage)). $\varphi_0$ advances once per step by Eq. [](#eq-phi0rate) with $k_u^{\mathrm{like}} = k_u$. Beam slice $i$ couples to field record slice $1 + \mathrm{mod}(i-1+\texttt{first},\, n_{\mathrm{slice}})$ ([](#sec-slippage)).
+One integration step of length $\delta z$ inside an undulator consists of the following operations, in this order (`fel_track_und_step`): (i) the transverse map over the first half of the step, (ii) the longitudinal equations of motion, which are integrated with the field obtained once at the start of the step and held constant through it, (iii) the loss of energy to the wakes ([](#sec-wakes)), (iv) the transverse map over the second half of the step, and (v) the deposition of the source and the propagation of the field ([](#sec-field)). The walk then applies (vi) the slippage ([](#sec-slippage)). Under the spectral propagator the walk also carries out the deposition and the propagation of (v), for all the slices together ([](spectral-field.md#spectral-what-changes)). The reference phase $\varphi_0$ advances once in each step by Eq. [](#eq-phi0rate), with $k_u^{\mathrm{like}} = k_u$.
+
+Slice $i$ of the beam is coupled to the plane $1 + \mathrm{mod}(i-1+\texttt{first},\, n_{\mathrm{slice}})$ of the field record, where `first` is the index that the slippage advances ([](#sec-slippage)). Where the planes of the field are coarser than the slices, a slice obtains its field from two neighboring planes with linear weights ([](spectral-field.md#spectral-coarse)).
 
 (sec-coupling)=
-### Coupling and field roll-off
+### The coupling factor and the transverse dependence of the undulator field
 
-The coupling factor at harmonic $h$ (`fel_und_coupling`) is
+The coupling factor of harmonic $h$ (`fel_und_coupling`) is
 
 $$
   f_c(h) = \begin{cases}
@@ -160,34 +162,36 @@ $$
   \end{cases}
 $$ (eq-fc)
 
-with $\xi = (h/2)\,a_w^2/(1+a_w^2)$. It is evaluated at each member of the [field set](glossary.md#gl-field-set), the odd harmonics of a planar undulator and the fundamental alone of a helical one ([](#sec-field-set)). The transverse roll-off of the undulator field about its offset $(a_x, a_y)$ is
+where $\xi = (h/2)\,a_w^2/(1+a_w^2)$. It is evaluated for each member of the [field set](glossary.md#gl-field-set) ([](#sec-field-set)). The set is the list of harmonics that the input file states. The factor vanishes for an even harmonic of a planar undulator and for every harmonic of a helical undulator above the fundamental, so that the beam does not drive such a member of the set.
+
+The undulator field increases with the distance from the axis of the undulator, which is at the offset $(a_x, a_y)$. The factor by which $a_w$ increases is written in two forms,
 
 $$
   \begin{aligned}
     f_{aw}(x,y)   &= 1 + \tfrac12\!\left[k_x (x-a_x)^2 + k_y (y-a_y)^2\right],\\[2pt]
-    f_{aw}^2(x,y) &= 1 + k_x (x-a_x)^2 + k_y (y-a_y)^2 ,
+    f_{aw,2}(x,y) &= 1 + k_x (x-a_x)^2 + k_y (y-a_y)^2 ,
   \end{aligned}
 $$ (eq-faw)
 
-where the first-order form is used in the particle gather and the squared form in the deposition.
+of which the second is the square of the first to first order in the squares of the displacements. The equations of motion use the first form, and its square where the square is required. The deposition of the source uses the square root of the second form ([](#sec-field)).
 
 (sec-eom)=
-### Longitudinal equations of motion
+### The longitudinal equations of motion
 
-Per particle, with $\hat p_{x,y} = \gamma\beta_{x,y}$ (in code $p_{x}\cdot p_0/m_ec$),
+The transverse momenta of a particle in units of $m_e c$ are $\hat p_{x,y} = \gamma\beta_{x,y}$, which the source forms as the stored $p_{x,y}/p_0$ multiplied by $p_0/m_ec$. With them and with the square of the first form of Eq. [](#eq-faw),
 
 $$
-  b_\perp = 1 + \hat p_x^2 + \hat p_y^2 + a_w^2 f_{aw}^2(x,y),
+  b_\perp = 1 + \hat p_x^2 + \hat p_y^2 + a_w^2 f_{aw}^2(x,y).
 $$ (eq-btpar)
 
-and the complex drive from the local field $E$ (bilinear interpolation from the particle's cell, zero off-grid),
+The local field $E$ is obtained by bilinear interpolation from the four points of the cell that contains the particle, and it is zero for a particle outside the grid. The complex driving term is
 
 $$
   r = \frac{f_c(1)}{\sqrt2\, m_e c^2}\, f_{aw}(x,y)\, E^{*} \quad [\mathrm{m}^{-1}],
-  \qquad \hat c = r\, e^{-i\theta},
+  \qquad \hat c = r\, e^{-i\theta}.
 $$ (eq-rpart)
 
-the equations of motion integrated by RK4 (`fel_ode`) are
+The equations of motion (`fel_ode`) are
 
 $$
 \begin{aligned}
@@ -197,20 +201,24 @@ $$
 \end{aligned}
 $$ (eq-dgamma)
 
-with $e_z$ the space-charge term ([](#sec-spacecharge)) in units of $m_e c^2$ per meter. It is held fixed through the stages, along with $r$, $\hat p_{x,y}$ and $f_{aw}$. The number $1/\beta_\parallel$ exceeds one by a quantity of order $1/\gamma^2$, so that the difference $1 - 1/\beta_\parallel$, formed as written, is rounded at $2^{-53}$ of one and the rate of $\theta$ at $2^{-53}\,k_s$. With $x = 1 - \beta_\parallel^2$, the quantity subtracted under the root, `fel_ode` evaluates
+where $e_z$ is the space-charge field ([](#sec-spacecharge)) in units of $m_e c^2$ per meter. The quantities $e_z$, $r$, $\hat p_{x,y}$ and $f_{aw}$ are held constant through the stages of the integration. The integrator (`fel_runge_kutta`) is the classical fourth-order Runge-Kutta method in its incremental form.
+
+The number $1/\beta_\parallel$ exceeds one by a quantity of order $1/\gamma^2$. Where the difference $1 - 1/\beta_\parallel$ is formed as it is written, its rounding error is $2^{-53}$ of one, and the rounding error of the rate of $\theta$ is $2^{-53}\,k_s$. With $x = 1 - \beta_\parallel^2$, which is the quantity that is subtracted under the root, `fel_ode` evaluates
 
 $$
   1 - \frac{1}{\beta_\parallel} = \frac{-x}{\beta_\parallel\,(1 + \beta_\parallel)},
 $$ (eq-thetarate)
 
-as Eq. [](#eq-phi0rate) does for the reference, and the rate of $\theta$ is rounded at $2^{-53}\,k_u$. Genesis4 forms the difference as written, and `run.transport_model = "genesis"` keeps that form for the comparisons with Genesis4 ([](#sec-undbmad)). The integrator (`fel_runge_kutta`) is the classical fourth-order Runge-Kutta in its incremental form.
+as Eq. [](#eq-phi0rate) does for the reference phase, and the rounding error of the rate of $\theta$ is then $2^{-53}\,k_u$. Genesis4 forms the difference as it is written, and `run.transport_model = "genesis"` retains that form for the comparisons with Genesis4 ([](#sec-undbmad)).
 
-*Chart round trip.* $(\theta,\gamma)$ are derived at step entry from Eqs. [](#eq-kinematics)--[](#eq-theta) and written back at exit: $\hat P = \sqrt{\gamma^2-1}$, $p_z = (\hat P m_e c - p_0)/p_0$ (exact once $\hat P$ is formed), $z = -\beta\,(\varphi_0^{\mathrm{new}} - \theta)/k_s$ with the updated $\beta$. The $\theta \leftrightarrow z$ map is affine with a state-independent shift, under which RK4 is exactly invariant. The $\gamma \leftrightarrow p_z$ round trip costs $\sim$1 ulp of $\gamma$ per step ([](#sec-numerics)).
+The pair $(\theta,\gamma)$ is derived from the stored coordinates at the entry of the step by Eqs. [](#eq-kinematics)--[](#eq-theta), and the stored coordinates are obtained from it at the exit: $\hat P = \sqrt{\gamma^2-1}$, $p_z = (\hat P m_e c - p_0)/p_0$ and $z = -\beta\,(\varphi_0^{\mathrm{new}} - \theta)/k_s$, with the new $\beta$. The transformation between $\theta$ and $z$ is affine, with a displacement that does not depend on the state of the particle, and the Runge-Kutta method is invariant under such a transformation. The transformation from $\gamma$ to $p_z$ and back has a rounding error of about one unit in the last place of $\gamma$ in each step ([](#sec-numerics)).
 
 :::{dropdown} Genesis4 source
-`fel_advance` is transcribed from [`BeamSolver::advance`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/BeamSolver.cpp#L13) (gather, $r$, stage order), `fel_runge_kutta` from [`BeamSolver::RungeKutta`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/BeamSolver.cpp#L89) (the incremental bookkeeping kept verbatim) and `fel_ode` from [`BeamSolver::ODE`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/BeamSolver.cpp#L144). The coupling `fel_und_coupling` and the roll-offs `faw` and `faw2` are from [`Undulator::fc`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/Undulator.cpp#L141), [`faw`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/Undulator.cpp#L178) and [`faw2`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/Undulator.cpp#L170). The grid weights of `fel_grid_weights` are from [`Field::getLLGridpoint`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/Field.cpp#L160). What differs is the units: the field is in V/m, and the forms follow from the unit identity of [](#sec-units), under which the rest energy and $k_s$ cancel out of $r$.
+`fel_advance` is transcribed from [`BeamSolver::advance`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/BeamSolver.cpp#L13), with its gather of the field, its $r$ and its order of the stages. `fel_runge_kutta` is transcribed from [`BeamSolver::RungeKutta`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/BeamSolver.cpp#L89), with its incremental form unchanged, and `fel_ode` from [`BeamSolver::ODE`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/BeamSolver.cpp#L144). The coupling factor `fel_und_coupling` and the two forms `faw` and `faw2` of Eq. [](#eq-faw) are from [`Undulator::fc`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/Undulator.cpp#L141), [`faw`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/Undulator.cpp#L178) and [`faw2`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/Undulator.cpp#L170). The weights of `fel_grid_weights` are from [`Field::getLLGridpoint`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/Field.cpp#L160).
+
+Five things differ. The field is in V/m, and the forms follow from the identity of [](#sec-units), under which $k_s$ cancels from $r$. `faw` and `faw2` have no terms for a transverse gradient of the undulator field, and they include the rotation of a `tilt`. Lucifer has no counterpart of the phase that Genesis4 adds to $\theta$ in the gather. With two polarizations the field that drives a particle is the component of the field along the polarization of the undulator ([](#sec-vector)). `fel_ode` forms the rate of $\theta$ by Eq. [](#eq-thetarate).
 :::
-The measured levels and how they are checked are in [](validation.md#val-validation-from-one-command).
+The levels at which the statements of this section are checked are recorded in [](validation.md#val-validation-from-one-command).
 
 (sec-transverse)=
 ## Transverse motion
@@ -281,7 +289,7 @@ and is followed by the inverse transform and the source added in real space with
 2. The source deposits per particle with bilinear weights at $(\sin\theta + i\cos\theta)\cdot p_j$, where
 
 $$
-  p_j = \sqrt{f_{aw}^2(x_j,y_j)}\;\frac{s_w\, w_j}{\gamma_j}, \qquad
+  p_j = \sqrt{f_{aw,2}(x_j,y_j)}\;\frac{s_w\, w_j}{\gamma_j}, \qquad
   s_w = \frac{f_c(1)\, Z_0\, \sqrt2\, c\;\delta z}{4\,\mathit{dgrid}^2\,\Delta s} ,
 $$ (eq-source)
 
