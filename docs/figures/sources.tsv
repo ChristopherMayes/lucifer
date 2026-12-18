@@ -43,3 +43,6 @@ docs/figures/coherent-deposit.svg	hand	docs/figures/source_filter_figures.py	pyt
 docs/figures/wake-sum.svg	hand	docs/figures/collective_effects_figures.py	python/lucifer/plot.py	68a9afdb3b160ed8105ffae6cbcbeae8887b91c79e0c26c02f7085a1599d7224
 docs/figures/resistive-wake.svg	hand	docs/figures/collective_effects_figures.py	python/lucifer/plot.py	68a9afdb3b160ed8105ffae6cbcbeae8887b91c79e0c26c02f7085a1599d7224
 docs/figures/longrange-field.svg	hand	docs/figures/collective_effects_figures.py	python/lucifer/plot.py	68a9afdb3b160ed8105ffae6cbcbeae8887b91c79e0c26c02f7085a1599d7224
+docs/figures/substep-splitting.svg	hand	docs/figures/unaveraged_mode_figures.py	python/lucifer/plot.py	26f04a3fed50674d9cadd106a9d137af4ec938eff6cb7fbbc6eefb856707be22
+docs/figures/entrance-ramp.svg	hand	docs/figures/unaveraged_mode_figures.py	python/lucifer/plot.py	26f04a3fed50674d9cadd106a9d137af4ec938eff6cb7fbbc6eefb856707be22
+docs/figures/ledger-terms.svg	hand	docs/figures/unaveraged_mode_figures.py	python/lucifer/plot.py	26f04a3fed50674d9cadd106a9d137af4ec938eff6cb7fbbc6eefb856707be22
