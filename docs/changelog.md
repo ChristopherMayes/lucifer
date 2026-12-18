@@ -10,6 +10,49 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-18 Changed: the user guide is divided into pages, each of one kind. `docs/user-guide.md`
+  is a list of guides by task, and each task has a short page of its own: `install.md` for the
+  build against the `bmad` package of conda-forge (label `building`), `install-cray.md` for the
+  configure line on a Cray system (`ug-cray`), `fel-segment.md` for the undulator element and the
+  choice of the method (`ug-segment`, `ug-methods`), `beam-load.md` for the three loads and a run
+  with slice migration (`ug-loads`, `ug-migration`), `unseeded-run.md` for a run that starts from
+  noise (`ug-convergence`), and `run.md` for an example, a key set on the command line, the
+  threads, a run that stops after the header, a part of the line and a continued run
+  (`ug-running`, `ug-load-only`, `ug-part`, `ug-python`). Two reference pages are new.
+  `command-line.md` states the command whole, with every option, the positions of the arguments
+  and the exit statuses, one table of the files that a run names from `run.out_root`, each with the
+  key that writes it, and the cache directory (`ug-command-line`, `ug-override`, `ug-files`,
+  `ug-cache`). `printout.md` describes what a run prints (`ug-output`). The passages for a reader
+  who changes the program are on a new page, `developing.md`: the structure of the program
+  (`dev-structure`), the FEL segment in the source (`dev-segment`), the files of the repository
+  (`dev-files`), the printed texts that the checks read (`dev-refusals`), the build in detail
+  (`dev-build`, with `ug-bmad-release`, `dev-distribution` and `dev-validation-env`), the version
+  of a build (`dev-version`) and the merging of a change (`dev-merge`). The six labels of the
+  guide are kept, each on the page that holds its passage, and a link from another page names a
+  section by its label. The explanation that stood in the sections `Architecture` and `The FEL
+  element` is held by the pages of the physics. Two statements that no page held are in
+  `sec-stats` of `docs/diagnostics.md`, the weighted bunching and the effective number of
+  particles of a slice, and in `sec-slippage` of `docs/radiation-field.md`, the fixed order of the
+  slices of the beam. The measured numbers of the guide are in their records, and five that had
+  none are kept in `docs/validation.md` under `val-guide-kept` with their day. The passages were
+  read against the build files, the setup and a printout of the program, and the statements that
+  the program had moved past are corrected. The Debug flags, the two files that are compiled at
+  `-O3` and the origin of the OpenMP flag are those of `CMakeLists.txt`. The table of the two
+  methods is headed `fel_method`, and a segment is recognized by that attribute alone. The setup
+  refuses eight cases of a segment, and Bmad itself refuses a lattice with no `l_period`. An unset
+  `beam.beamlet_size` is four for the fundamental, so that 128 beamlets are 512 macroparticles. A
+  key set on the command line is printed under `--verbose` alone, and the header marks its row
+  otherwise. The exit bunching of the `result` part is the plain mean over the slices. The lines
+  of the thin slices follow the closing block and name no remedy. The noise part of the header
+  holds four keys. Four kinds of printed number are not in the statistics file. The `output` part
+  does not list the wake file. Three files besides that of `LUCIFER_THREAD_TIMES` are written away
+  from `run.out_root`. The schema table holds no default, and the library stops in
+  `fel_assert_wiggler_sane` and in `fel_fp32_mod`. The example `taper` has two values of `b_max`
+  and one method. `tests/scripts/check_cache_page.py` reads the table of the cache directory from
+  `docs/command-line.md`, with its criterion unchanged. The comments of the source, of the scripts
+  and of the two workflows that cited the guide cite the page that holds their subject, and the
+  example pages link `docs/install.md` for the build. No Fortran statement and no input key
+  changes.
 - 2026-12-18 Added: the nine pages of the explanation of the physics show 25 figures, of which 23
   are new, and one script for each page under `docs/figures` draws them. `docs/fel-physics.md` has a
   new section, `sec-outline`, which states in three paragraphs how the radiation grows along a line
