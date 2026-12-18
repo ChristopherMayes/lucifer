@@ -64,14 +64,14 @@ With `run.load_only = true` the run stops after the header:
 lucifer lucifer.toml run.load_only=true
 ```
 
-The header states every setting, every quantity derived from the settings, the storage that the run would write and an estimate of its time, and each warning of a ratio outside the range of the defaults ([](#ug-output)). The run writes the initial beam and field and a [statistics file](glossary.md#gl-statistics-file) that holds the settings and the derived quantities and no record ([](input-reference.md#param-global-load-only)).
+The header states every setting, every quantity derived from the settings, the storage that the run would write and an estimate of its time, and each warning of a ratio outside the range of the defaults ([](#ug-output)). The run writes the initial beam and field and a [statistics file](glossary.md#gl-statistics-file) that holds the settings and the derived quantities and no record ([the input reference](input-reference.md#param-global-load-only)).
 
 (ug-part)=
 ## Track a part of the line, or continue a run
 
-`run.track_start` and `run.track_end` limit the tracking to a part of the lattice, each by a locator of an element in the syntax of Bmad ([](input-reference.md#param-global-track-start)). A run of the first part of a line followed by a run of the second, which starts from the final files of the first, repeats the run of the whole line to rounding ([](validation.md#val-the-programs-own-identities)).
+`run.track_start` and `run.track_end` limit the tracking to a part of the lattice, each by a locator of an element in the syntax of Bmad ([the input reference](input-reference.md#param-global-track-start)). A run of the first part of a line followed by a run of the second, which starts from the final files of the first, repeats the run of the whole line to rounding ([](validation.md#val-the-programs-own-identities)).
 
-With `run.continuation = true` the files named in `beam.file` and `field.file` are read as the two files of one [checkpoint](glossary.md#gl-checkpoint), and the run continues from it. `run.track_start` then names the element after the one that the checkpoint completed. With the key off, the same files begin a new run ([](input-reference.md#param-global-continuation), [](reading-output.md)).
+With `run.continuation = true` the files named in `beam.file` and `field.file` are read as the two files of one [checkpoint](glossary.md#gl-checkpoint), and the run continues from it. `run.track_start` then names the element after the one that the checkpoint completed. With the key off, the same files begin a new run ([the input reference](input-reference.md#param-global-continuation), [](reading-output.md)).
 
 (ug-python)=
 ## Run from Python

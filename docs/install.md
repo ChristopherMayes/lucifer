@@ -5,7 +5,7 @@ tags: [how-to]
 (building)=
 # Install Lucifer
 
-Lucifer is built from its source against a Bmad that is already installed. The `bmad` package of conda-forge supplies the Bmad, and the file `environment.yml` of the repository names it with the compilers and cmake. The steps require git and conda, and on a laptop the build takes less than a minute ([](#val-guide-kept)).
+Lucifer is built from its source against a Bmad that is already installed. The `bmad` package of conda-forge supplies the Bmad, and the file `environment.yml` of the repository names it with the compilers and cmake. The steps require git and conda, and on a laptop the build takes less than a minute ([the record](#val-guide-kept)).
 
 1. Obtain the source.
 
@@ -24,7 +24,8 @@ Lucifer is built from its source against a Bmad that is already installed. The `
 3. Configure and build.
 
    ```
-   cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DLUCIFER_BMAD_ROOT=$CONDA_PREFIX
+   cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release \
+         -DLUCIFER_BMAD_ROOT=$CONDA_PREFIX
    cmake --build build-release --parallel
    ```
 
@@ -42,7 +43,7 @@ Lucifer is built from its source against a Bmad that is already installed. The `
    build-release/bin/lucifer --fft-wisdom
    ```
 
-   The command takes of the order of a minute ([](#val-guide-kept)) and writes the plans to a file that every later run reads. A run that finds no plan for its grid is correct and slower, and it says so in a warning ([](#ug-cache)).
+   The command takes of the order of a minute ([the record](#val-guide-kept)) and writes the plans to a file that every later run reads. A run that finds no plan for its grid is correct and slower, and it says so in a warning ([](#ug-cache)).
 
 The examples and the other pages write the program as `lucifer`. Either the directory `build-release/bin` is added to `PATH`, or the program is installed under a prefix with `cmake --install build-release --prefix <dir>`, which places it in `<dir>/bin`.
 

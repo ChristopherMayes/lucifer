@@ -34,7 +34,7 @@ The `derived` part holds what follows from the settings. On the left are lengths
 
 ## The storage and the work
 
-The `storage` part states, before any tracking, the size of what the run will write beyond its final files: the pulse file, with the number of slices that leave the window, the frames of `run.dump_at_comb`, the reductions of the field, and the memory that is resident on a [device](glossary.md#gl-device). Under `run.write_escaped` the first row is that of the pulse and escaped files together. A [comb](glossary.md#gl-comb) of zero is a frame at every integration step, so that the size of the frames is to be read before the run is made ([](input-reference.md#param-global-dump-at-comb), [](reading-output.md)). The part is omitted where the run writes none of these.
+The `storage` part states, before any tracking, the size of what the run will write beyond its final files: the pulse file, with the number of slices that leave the window, the frames of `run.dump_at_comb`, the reductions of the field, and the memory that is resident on a [device](glossary.md#gl-device). Under `run.write_escaped` the first row is that of the pulse and escaped files together. A [comb](glossary.md#gl-comb) of zero is a frame at every integration step, so that the size of the frames is to be read before the run is made ([the input reference](input-reference.md#param-global-dump-at-comb), [](reading-output.md)). The part is omitted where the run writes none of these.
 
 The `work` part states the number of threads, the integration steps, and the product of the macroparticles and the steps. It also states an estimate of the time of the [walk](glossary.md#gl-walk), at rates that were measured on the computer that the row names ([](performance.md#perf-estimate)).
 
@@ -47,7 +47,7 @@ Before the tracking, the conditions are the following.
 - The slippage exceeds half the window, or the cooperation length is less than two slices. Both are tested in a run of more than one slice.
 - The beam size is less than 3.5 grid cells, or the half width of the grid is less than 4.5 beam sizes.
 - The gain length is less than five integration steps.
-- The slippage of a step exceeds `run.step_slip_max` planes of the field ([](input-reference.md#param-global-step-slip-max)).
+- The slippage of a step exceeds `run.step_slip_max` planes of the field ([the input reference](input-reference.md#param-global-step-slip-max)).
 - The slice of the most charge has fewer than 128 beamlets, or, with `beam.shot_noise` on, less than one electron in a beamlet. Both are tested for a [quiet load](glossary.md#gl-quiet-start) that the program generates, and not in the electrons mode.
 - A harmonic is carried with `beam.shot_noise` off, in a quiet load.
 - The wisdom file holds no plan for the transform of the grid, and the plan that FFTW estimates is used. The line gives the command that measures the plan ([](#ug-cache)).
@@ -74,7 +74,7 @@ The following rows separate the power of the field at the split angle. The split
 
 Three groups of rows are printed where they apply: the energy of each harmonic that the slippage carried out of the window, with the number of slices that left, the particles that migrated, with the charge that was dropped, under `run.migrate`, and the largest differences of the single-precision copy under `run.fp32_check`.
 
-The `timing` part gives the wall-clock time of the walk by phase, each with its share. A phase of less than 0.5% of the walk is counted in the row `other`. The part then gives the time of the walk with its ratio to the estimate of the header, and the time of the run, with the time of the completion of the pulse file where that is 0.5% of the run or more. A part `threads at work` follows where a key, the environment or the trial of the program set the threads of the loops over the planes of the field ([](input-reference.md#param-global-loop-threads)).
+The `timing` part gives the wall-clock time of the walk by phase, each with its share. A phase of less than 0.5% of the walk is counted in the row `other`. The part then gives the time of the walk with its ratio to the estimate of the header, and the time of the run, with the time of the completion of the pulse file where that is 0.5% of the run or more. A part `threads at work` follows where a key, the environment or the trial of the program set the threads of the loops over the planes of the field ([the input reference](input-reference.md#param-global-loop-threads)).
 
 The `output` part lists the files that the run wrote, each with its size, and a series of frames as one row. The wake file, the file of `wake.write_kernels` and the file of the times of the threads are not in the list ([](#ug-files)).
 
