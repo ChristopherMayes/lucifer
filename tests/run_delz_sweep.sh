@@ -109,7 +109,7 @@ done
 
 # The step in undulator periods (lambdau = 0.015 m). 1 period is the reference. The
 # step lives on the element (ds_step), so each point of the sweep is a two-line wrapper
-# lattice overriding it -- there is no namelist step size.
+# lattice overriding it -- the input file has no key for the step size.
 
 for np in 1 2 3 6 12; do
   delz=$(echo "$np * 0.015" | bc -l)

@@ -8,16 +8,21 @@
 ! Units are fixed Bmad units (m, rad, eV, s, C, J, W) and the attributes are
 ! documentation: a reader must not scale by them.
 !
-! Five groups, and each answers one question.
+! Nine groups, and each answers one question.
 !
-!   coords/  Every axis, once. z (the one record axis), with ix_ele and ele_name beside
+!   coords/  Every axis, once. record (the one record axis), with s and ix_ele beside
 !            it, and at_element_end marking which records are element ends. The slice
 !            axis carries ct_slice, t_slice and z_slice. All three carry @head_direction:
 !            a higher slice index is toward the window head (the migration invariant).
 !            A per-slice plot cannot be drawn without it.
-!   params/  Every scalar as data: the window (lambda0, n_wavelength, slice_spacing,
-!            beamlet_size), p0c, the charge, the species, the seed, the grid, the counts.
+!   params/  The input tree: a subgroup for each table of the input file, with every
+!            key of the schema as it was resolved after the defaults (fel_write_params).
 !            Nothing a reader needs is left in the echoed input file.
+!   setup/   What the program derived from the input before the tracking, as scalars:
+!            the reference energy, the Pierce parameter, the lengths, the grid, the step.
+!   run/     What the run produced, as scalars: p0c, the slice spacing, the counts of
+!            the axes and the values at the exit.
+!   timing/  The time of each phase of the walk, and the estimate made before it.
 !   beam/    slice/ holds the per-record sufficient statistics, named as the
 !            bunch_params_struct components. They are enough to construct one from any
 !            (record, slice): centroid (nrec, nslice, 6), sigma (nrec, nslice, 6, 6) at
@@ -30,8 +35,9 @@
 !            when a second polarization is live. harm<h>/ per harmonic. All carry the
 !            same dataset names and their own total. No dataset's meaning depends on
 !            what else the file holds.
-!   meta/    Provenance, in attributes (fel_write_meta), and lattice/ beside it for
-!            layout plots (fel_write_lattice).
+!   lattice/ One row for each tracked element, for layout plots (fel_write_lattice).
+!   meta/    Provenance: the input as it was given, the lattice file, the time and the
+!            versions (fel_write_meta).
 !
 ! Theta moments cost FFTs, so they fill at element ends only. angle_moments_valid says
 ! where (the twiss_valid pattern). Pulse-level values are pooled downstream by scripts
