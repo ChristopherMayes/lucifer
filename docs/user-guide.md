@@ -108,20 +108,6 @@ The [validation suite](glossary.md#gl-validation-suite) requires, beyond the pro
 
 The suite takes four locations, each of which has a default in the layout of the second route: the source of Lucifer, which is the tree of the scripts, the source of Bmad with its regression suite (`BMAD_DIR`), and the two directories of the programs (`LUCIFER_DEBUG_BIN` and `LUCIFER_PRODUCTION_BIN`), which default to `build-debug/bin` and `build-release/bin`. A relative value is taken from the directory in which a script was started. The suite records the build that its option `--build` states, debug or production, and does not infer the build from the name of a directory. The commands of the suite are given in [](validation.md).
 
-(ug-methods)=
-## The two FEL methods
-
-The FEL method of an undulator is the element attribute `fel_method` of Bmad. A lattice states it on an element as it states any attribute, and elements of the two methods may stand in one line. An element whose `fel_method` is `off`, which is the default, is not tracked as an FEL.
-
-| `fel_method` | the model | when it is chosen |
-|---|---|---|
-| `averaged` | The equations of motion averaged over an undulator period, with the transverse maps of the `bmad_standard` tracking of Bmad ([](averaged-model.md)). | It is the method of a production run. |
-| `unaveraged` | The integration of each particle through the field of the undulator by the fourth-order Runge-Kutta method, with no average over a period and no resonance approximation ([](unaveraged-mode.md)). The coupling factor is not among its inputs. | It is chosen where the motion within a period matters: for a current with harmonic content, for a coupling that assumes no polarization, and for the [ledger](glossary.md#gl-ledger) of the energy that the beam and the field exchange. It is also an independent test of the averaged method, since the two methods share no approximation. A step takes more than an order of magnitude more run time than a step of the averaged method ([](#val-unaveraged-kept)). |
-
-The attribute is written on one element, `fel_method = unaveraged`, or on a class of elements, `undulator::*[FEL_METHOD] = unaveraged`. A class statement selects elements by their key, so that `undulator::*` does not select a segment that is written as a `wiggler`. Bmad gives no message when a class statement selects no element. The attribute is described with the other attributes of a segment in [](input-reference.md#lattice-attributes).
-
-The transverse maps of the averaged method have one further choice, the key `run.transport_model` ([](input-reference.md#param-global-transport-model)). Its value `"genesis"` selects the maps of Genesis4, which the comparisons with Genesis4 require, and a production run does not set it.
-
 (ug-loads)=
 ## The three loads
 
@@ -164,44 +150,6 @@ The power that an unseeded run reports depends on the cell of the transverse gri
 5. A beam that is read from a file with very different numbers of particles from slice to slice is loaded with `beam.load_mode = "sample"`, which loads every slice anew ([](#ug-loads)). The filter is applied to every slice, for the reasons given in [](#sec-convergence).
 
 With `run.load_only = true` the run ends after the header, so that the load and the estimated run time of an input file are known before any tracking ([](input-reference.md#param-global-load-only)).
-
-(ug-segment)=
-## An FEL segment in the lattice
-
-An [FEL segment](glossary.md#gl-fel-segment) is an `undulator` or a `wiggler` element of the Bmad lattice whose attribute `fel_method` is `averaged` or `unaveraged`. The input file has no key for an undulator. Every parameter of a segment is an attribute of its element, and the program derives the FEL parameters from the attributes ([](#sec-element)). A segment is recognized by its key and its `fel_method`, and its name is free. The element of the lattice of the examples is
-
-```
-UND: undulator, l = 3.99, l_period = 0.015, field_calc = helical_model, &
-     b_max = 0.84853 * (twopi / 0.015) * m_electron / c_light, &
-     fel_method = averaged, ds_step = 0.045
-```
-
-The attributes that a segment states are the following.
-
-- `l` and `l_period` are the length of the segment and the period of the undulator.
-- `field_calc` is `helical_model` or `planar_model`, and it states whether the undulator is helical or planar.
-- `b_max` is the peak field, in tesla. The undulator parameter $K$ follows from it and from the period by Eq. [](#eq-awmap), and it does not depend on the reference energy. The rms undulator parameter $a_w$ is $K$ for a helical element and $K/\sqrt2$ for a planar one. A lattice that is to have a stated $a_w$ writes `b_max` as an expression in the constants of Bmad, as the element above does for $a_w = 0.84853$. The expression for a planar element has the additional factor `sqrt(2)`. The value of $a_w$ that the program evaluates from the attribute differs from the stated one by one unit in the last place ([](validation.md#val-rounding-kept)).
-- `ds_step` or `num_steps` states the integration step. Where a segment states neither, the step is derived from the gain ([](#sec-element)).
-- `fel_method` selects the method ([](#ug-methods)).
-
-Four further attributes are read, and each acts as it does in the tracking of Bmad ([](#sec-element)): the `tilt` of a planar element, which rotates its polarization, the offsets `x_offset` and `y_offset`, the transverse wavenumber `kx` of a planar element, and the kicks `hkick` and `vkick`. The header of a run has a part `segments` with a row for each element that has an offset, a `kx` or a kick.
-
-The attributes of every segment are examined once, when the run is set up, and the run is refused with a message that names the element in each of the following cases.
-
-- The segment has no `b_max`. Bmad tracks such an element as one without a field and gives no message, so that without the refusal the run would proceed with no FEL interaction.
-- The segment has no `l_period`. Bmad refuses that lattice itself when it reads it.
-- Its `field_calc` is neither `planar_model` nor `helical_model`.
-- A helical segment has a `kx` or a `tilt`. The helical model has no transverse wavenumber, and the rotation of a field of circular symmetry changes nothing.
-- A segment has a `tilt` in a run with `run.transport_model = "genesis"`, because Genesis4 has no tilt.
-- A segment has an `x_pitch` or a `y_pitch` that is not zero. An element is displaced with `x_offset` and `y_offset`.
-- A superimposed element divides the segment, so that its field is referred to a lord. The superimposed element is placed between segments.
-- Its `ds_step` is equal to `bmad.default_ds_step`, the value that Bmad assigns to an element for which it has no other step. A segment that is to have that step states it through `num_steps`.
-
-An `undulator` or a `wiggler` whose `fel_method` is `off`, which is the default, is not an FEL segment, and Bmad tracks it with the elements between the segments ([](#sec-seam)). The attribute `fel_method` belongs to Bmad, and the `tracking_method` of a segment remains `bmad_standard`. Every other program of Bmad therefore reads the lattice, and tracks a segment as a periodic undulator ([](#sec-element)).
-
-Two of the examples show a line whose segments differ. In [`taper`](generated/examples/taper.md) the undulators of the last two cells have a second definition with a `b_max` that is lower by 0.4%, and the page of the example records the power at the exit beside that of the line without the taper. In [`mixed_line`](generated/examples/mixed_line.md) segments of the two methods stand in one line.
-
-Three choices are made for a run and not for a segment, and each is a key of the input file. `run.transport_model` selects the transverse maps of the averaged method ([](input-reference.md#param-global-transport-model)): the maps of Bmad, which are explained in [](#sec-undbmad), or those of Genesis4 ([](#sec-natfocus)). The two were compared over a time-dependent line, and the differences are recorded in [](validation.md#val-transport-maps). `run.unaveraged_steps_per_period` and `run.unaveraged_ramp_periods` set the [substeps](glossary.md#gl-substep) and the entrance ramp of the unaveraged method ([](input-reference.md#param-global-unaveraged-steps-per-period), [](input-reference.md#param-global-unaveraged-ramp-periods)).
 
 (ug-related)=
 ## The other pages
