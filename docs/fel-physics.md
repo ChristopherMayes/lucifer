@@ -290,36 +290,37 @@ The levels at which the statements of this section are checked are recorded in [
 (sec-field)=
 ## The field solver
 
-Each field slice advances by split-step Fourier propagation with source addition (`fel_field_step`). The paraxial kernel is built once per grid (`fel_field_kernel_init`) with $\Delta k = 2\pi/(N\,\mathit{dgrid})$ and fftshift index mapping,
+Under the slice propagator each plane of the field is advanced over a step by the split-step Fourier method, and the source of the beam is added to it (`fel_field_step`). The transverse grid has $N$ points on a side and cells of size $\Delta x$. The paraxial kernel is formed once for each grid and each step (`fel_field_kernel_init`), on the wavenumbers that a discrete transform of $N$ points contains, which are the whole multiples of $\Delta k = 2\pi/(N\,\Delta x)$:
 
 $$
   K_2(k_x,k_y) = -\,i\,\frac{k_x^2 + k_y^2}{2 k_s}, \qquad
-  \tilde E \mapsto \tilde E\, e^{K_2\,\delta z},
+  \tilde E \mapsto \tilde E\, e^{K_2\,\delta z}.
 $$ (eq-k2)
 
-and is followed by the inverse transform and the source added in real space with the factor
-2. The source deposits per particle with bilinear weights at $(\sin\theta + i\cos\theta)\cdot p_j$, where
+The inverse transform follows, and the source is added to the plane in real space with the factor 2. Particle $j$ deposits $(\sin\theta_j + i\cos\theta_j)\, p_j$ on the four points of its cell with bilinear weights, where
 
 $$
   p_j = \sqrt{f_{aw,2}(x_j,y_j)}\;\frac{s_w\, w_j}{\gamma_j}, \qquad
-  s_w = \frac{f_c(1)\, Z_0\, \sqrt2\, c\;\delta z}{4\,\mathit{dgrid}^2\,\Delta s} ,
+  s_w = \frac{f_c(h)\, Z_0\, \sqrt2\, c\;\delta z}{4\,\Delta x^2\,\Delta s} ,
 $$ (eq-source)
 
-the weighted V/m form in which the rest energy and $k_s$ have cancelled. Genesis4's $\mathit{current}/n_{\mathrm{part}}$ is the uniform-weight special case of $c\,w_j/\Delta s$. The field diagnostics are power $= \sum_{\mathrm{cells}}|E|^2\, \mathit{dgrid}^2/(2Z_0)$ and on-axis intensity, which is $|E(0,0)|^2/(2Z_0)$. The window field energy plotted by the tools is $U = \sum_i P_i\,\Delta s/c$.
+and $\Delta s$ is the slice spacing. For the fundamental $h = 1$, and a harmonic is deposited with its own coupling factor and with the phase $h\theta$ ([](#sec-field-set)). Equation [](#eq-source) is the form of the source for weighted macroparticles and a field in V/m, and neither the rest energy nor $k_s$ appears in it. The quantity $\mathit{current}/n_{\mathrm{part}}$ of Genesis4 is the special case of $c\,w_j/\Delta s$ for equal weights.
 
-The grid itself is derived from the beam when the input file states neither `grid_n_pts` nor `grid_half_width`, and both are then shown in the header's `field` part with the mark `*`. The rms beam size $\sigma$ is taken from the emittances the input file states and the matched Twiss the lattice states. It is averaged over the FEL elements by length, as the quadratic mean of the two planes. The half width is then $9\sigma$ and the cell size $\sigma/7$:
+The power of a plane is $P = \sum_{\mathrm{cells}}|E|^2\, \Delta x^2/(2Z_0)$. The on-axis intensity is $|E|^2/(2Z_0)$ at the point of index $\lfloor N/2\rfloor + 1$ in each direction. That point is on the axis for an odd $N$, and for an even $N$ it is displaced from the axis by half a cell in each direction. The energy of the field in the window is $U = \sum_i P_i\,\Delta s/c$.
+
+Where the input file states neither `field.grid_n_pts` nor `field.grid_half_width`, the grid is derived from the beam ([](input-reference.md#param-wavefront-grid)). The rms size $\sigma$ of the beam is evaluated from the emittances that the input file states and from the matched Twiss parameters that the lattice states. It is the quadratic mean of the two planes, averaged over the FEL elements with their lengths as weights. The half width of the grid is $x_g = 9\sigma$ and the cell is $\sigma/7$:
 
 $$
-  \mathit{dgrid} = 9\sigma, \qquad dx = \sigma/7, \qquad
-  N = 2\lceil \mathit{dgrid}/dx \rceil + 1 = 127 .
+  x_g = 9\sigma, \qquad \Delta x = \sigma/7, \qquad
+  N = 2\lceil x_g/\Delta x \rceil + 1 = 127 .
 $$ (eq-gridrule)
 
-The point count is 127 whatever the beam is, since $\sigma$ cancels between the two rules, and it is rounded up from there to 128. Cells of a seventh of the beam resolve the beam and the mode. Finer cells raise the wide-angle emission of [](#sec-source-filter) without moving the mode power. Nine beam sizes contain the mode, and above that the half width does not enter. Both constants were measured on three machines a hundred times apart in wavelength ([](startup-noise.md#sn-recommendations)). The rounding to a power of two is what lets one derived input file run on the CPU and on the device at one grid. It only ever refines, since more points across one half width are smaller cells. One of the two may be set and the other is then derived against it. A stated half width keeps the cell rule, and a stated point count keeps the containment rule. Nothing is derived without an emittance to derive from, so a run that starts from a dump states its own grid or takes the field's.
+The number of points is 127 for every beam, because $\sigma$ cancels between the two rules, and it is rounded up to 128. A cell of a seventh of the beam size resolves the beam and the mode. A smaller cell increases the emission at wide angles ([](#sec-source-filter)) and leaves the power of the mode unchanged. Nine beam sizes contain the mode, and a larger half width has no effect. The two constants were chosen by measurement ([](startup-noise.md#sn-recommendations)). The rounding to a power of two allows one derived grid to be used on the CPU and on the device. It can only decrease the cell, because the half width is held. Where the input file states one of the two quantities, the other is derived from it: a stated half width retains the rule of the cell, and a stated number of points retains the rule of the half width. The derivation requires an emittance. A run that begins from a dump therefore states its grid, or takes the grid of the field that it reads.
 
 :::{dropdown} Genesis4 source
-`fel_field_step` is transcribed from [`FieldSolverFFT::advance`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/FieldSolverFFT.cpp#L9) and [`FFT`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/FieldSolverFFT.cpp#L64), and the kernel table of `fel_field_kernel_init` from [`FieldSolverFFT::init`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/FieldSolverFFT.cpp#L117) (unfiltered path). The diagnostics of `fel_field_diag` follow [`DiagField::getValues`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/Diagnostic.cpp#L718) in physical units. The internal-unit source scale $f_c\,\mathit{vacimp}\,I\,k_s\,\delta z/(4\,\mathit{eev}\,n\,\mathit{dgrid}^2)$ converts to Eq. [](#eq-source) by [](#sec-units). The spectral propagator of [](spectral-field.md) has no Genesis4 original.
+`fel_field_step` is transcribed from [`FieldSolverFFT::advance`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/FieldSolverFFT.cpp#L9) and [`FFT`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/FieldSolverFFT.cpp#L64). The kernel of `fel_field_kernel_init` is that of [`FieldSolverFFT::init`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/FieldSolverFFT.cpp#L117) without the filter. `fel_field_kernel_init` forms the wavenumbers directly in the order of the transform. Before release 4.6.16 Genesis4 formed them from an index that is displaced by half a unit on a grid of an even number of points ([](validation.md#val-the-transverse-grid)). The diagnostics of `fel_field_diag` follow [`DiagField::getValues`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/Diagnostic.cpp#L718), in physical units. The scale of the source in the internal units, $f_c\,\mathit{vacimp}\,I\,k_s\,\delta z/(4\,\mathit{eev}\,n\,\mathit{dgrid}^2)$, becomes that of Eq. [](#eq-source) by the identity of [](#sec-units). The spectral propagator of [](spectral-field.md) has no Genesis4 original.
 :::
-The measured levels and how they are checked are in [](validation.md#val-validation-from-one-command).
+The levels at which the statements of this section are checked are recorded in [](validation.md#val-validation-from-one-command) and [](validation.md#val-the-transverse-grid).
 
 (sec-convergence)=
 ## Convergence of an unseeded run
@@ -374,9 +375,9 @@ $$
                   \Big(\frac{k_y}{k_{\mathrm{Ny}}\, c_y}\Big)^2} ,
 $$ (eq-sigmoid)
 
-in which $k_{\mathrm{Ny}} = \pi/\mathit{dgrid}$ is the grid's Nyquist wavenumber. $c_x$ and $c_y$ place the sigmoid's half-height per plane in units of half that frequency. $w$ is its width as a fraction of the edge, so the sigmoid on axis is $1/(1 + e^{-1/w})$.
+in which $k_{\mathrm{Ny}} = \pi/\Delta x$ is the grid's Nyquist wavenumber. $c_x$ and $c_y$ place the sigmoid's half-height per plane in units of half that frequency. $w$ is its width as a fraction of the edge, so the sigmoid on axis is $1/(1 + e^{-1/w})$.
 
-The edge is set as an angle, since it is a property of the beam and the gain and not of the mesh. Genesis normalizes the shifted grid index by the grid size. So $c_x = c_y = 1$ is twice the Nyquist index, the angle $\lambda/\mathit{dgrid}$, off the grid, and `source_filter_angle` divided by that is what the kernel builds from. When it is left unset, the angle is
+The edge is set as an angle, since it is a property of the beam and the gain and not of the mesh. Genesis normalizes the shifted grid index by the grid size. So $c_x = c_y = 1$ is twice the Nyquist index, the angle $\lambda/\Delta x$, off the grid, and `source_filter_angle` divided by that is what the kernel builds from. When it is left unset, the angle is
 
 $$
   \theta_{edge} = \max\!\left(\frac{4\lambda}{2\pi\sigma},\;
