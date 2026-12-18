@@ -23,11 +23,49 @@ The refusals of an [FEL segment](glossary.md#gl-fel-segment) guard silent failur
 
 Outside the [walk](glossary.md#gl-walk) a segment is tracked by Bmad's standard kernel, because its `tracking_method` is `bmad_standard`. Lucifer supplies `track1_custom_ptr` and `make_mat6_custom_ptr`, both delegating to `track_a_wiggler`, for an element whose `tracking_method` is `custom` and so names some other program's tracking. Both are needed when that happens. `mat6_calc_method` resolves to custom alongside the tracking method, and Bmad calls through a null `make_mat6_custom_ptr`, a jump to address zero, if a program sets only the tracking hook.
 
+(dev-files)=
+## The files of the repository
+
+Each module of `src` and each program of `programs` has a section in [](generated/api.md), which is generated from the headers of the source. Each check script of `tests/scripts` is described in the section of [](validation.md) that records its levels, and [](validation.md#val-what-is-tested) tabulates the tests. The physics is in the pages that [](fel-physics.md) outlines, and the examples are in [](generated/examples/examples.md).
+
+| Path | Described in |
+|---|---|
+| `src/fel_beam_mod.f90` | [](generated/api.md#api-fel-beam-mod) |
+| `src/fel_track_mod.f90` | [](generated/api.md#api-fel-track-mod) |
+| `src/fel_import_mod.f90` | [](generated/api.md#api-fel-import-mod), with the checks of the [resampler](glossary.md#gl-resampler) in [](validation.md#val-distribution-import-a-bunchstruct) |
+| `src/fel_collective_mod.f90` | [](generated/api.md#api-fel-collective-mod) |
+| `src/fel_unaveraged_mod.f90` | [](generated/api.md#api-fel-unaveraged-mod) |
+| `programs/lucifer.f90` | [](generated/api.md#api-lucifer) |
+| `tests/run_fel_validation.sh` | [](validation.md#val-validation-from-one-command) |
+| `tests/scripts/compare_fel.py`, `tests/scripts/plot_fel_compare.py` | [](validation.md#val-validation-from-one-command), [](validation.md#val-tiers-drawn) |
+| `tests/scripts/check_shot_noise.py`, `tests/scripts/check_sase_startup.py` | [](validation.md#val-shot-noise-under-weights) |
+| `tests/scripts/check_load.py` | [](validation.md#val-the-load-path) |
+| `tests/scripts/check_import.py` | [](validation.md#val-distribution-import-a-bunchstruct) |
+| `tests/scripts/check_migration.py` | [](validation.md#val-slice-migration-under-weights) |
+| `tests/scripts/check_collective.py` | [](validation.md#val-wakes-and-space-charge) |
+| `tests/scripts/check_seam_wake.py` | [](validation.md#val-bmad-element-wakes-across) |
+| `tests/scripts/check_unaveraged.py` | [](validation.md#val-the-unaveraged-mode-fc) |
+| `tests/run_perf_benchmark.sh` | [](performance.md), [](validation.md#val-parallelism-openmp-over-slices) |
+
+The following files are described on no other page.
+
+| Path | Contents |
+|---|---|
+| `tests/scripts/bunchfile.py` | Reads and writes the openPMD-beamphysics bunch files `beam.position_file` reads, for the checks that build a bunch outside the [loader](glossary.md#gl-load) |
+| `tests/genesis4/steady_state/Aramis-ss.in`, `tests/genesis4/Aramis.lat` | Genesis4 input file: Benchmark1-SASE steady state, modified as documented in the input file header |
+| `tests/genesis4/steady_state/Aramis-1seg.in`, `tests/genesis4/Aramis-1seg.lat` | Genesis4 input file: one undulator segment, importing the same dumps |
+| `tests/genesis4/time_dependent/Aramis-td.in`, `Aramis-td-1seg.in` | Genesis4 input files: the time-dependent pair, 32 slices with shot noise |
+| `tests/genesis4/time_dependent/Aramis-td-sase.in` | Genesis4 input file: pure SASE, the time-dependent [window](glossary.md#gl-window) with the seed removed (`power = 0`), writing its own shared dumps |
+| `tests/genesis4/collective/` | Genesis4 input files: the collective tiers, importing the shared time-dependent dumps |
+| `tests/genesis4/sweep/Aramis-td-s12.in`, `tests/run_delz_sweep.sh` | The coarse-step measurement: one shared dump at `sample = 12`, Lucifer runs at several `ds_step` values (wrapper lattices overriding that attribute). Its record is [](validation.md#val-the-coarsestep-measurement) |
+| `tests/bmad/aramis.bmad`, `aramis_1seg.bmad` | The Bmad lattices: real wiggler elements, `b_max` encoding aw = 0.84853 exactly in Bmad's constants |
+| `tests/bmad/unavg_probe_*.bmad` | The paired coupling probes (12/20 periods, planar and helical) |
+
 (dev-refusals)=
 ## The printed texts that the checks read
 
 No program should read the printout of a run ([](user-guide.md#ug-output)), with one exception. A check must recognize a refusal, and the checks of the validation suite therefore match the text of a refusal together with a nonzero exit status, in `run_assert_refusal` of `tests/run_fel_validation.sh` and in `tests/scripts/check_program.py`. The words of a refusal are printed in capitals, and the name of a key within it is printed as the input file writes it.
 
-Four other printed texts are matched by a check: the warning of the header on a transform for which the wisdom file holds no plan, in `tests/scripts/check_fft_plan.py`, the warning of the [loader](glossary.md#gl-load), in `tests/scripts/check_shot_noise.py`, the line `Device backend:` of `lucifer --version`, in `tests/run_fel_validation.sh`, and the output of `lucifer --help` and of `lucifer` without an argument, in `tests/scripts/check_program.py`.
+Four other printed texts are matched by a check: the warning of the header on a transform for which the wisdom file holds no plan, in `tests/scripts/check_fft_plan.py`, the warning of the loader, in `tests/scripts/check_shot_noise.py`, the line `Device backend:` of `lucifer --version`, in `tests/run_fel_validation.sh`, and the output of `lucifer --help` and of `lucifer` without an argument, in `tests/scripts/check_program.py`.
 
 A change to one of these texts is made in one commit with the check that reads it. No other printed text is held by a check.
