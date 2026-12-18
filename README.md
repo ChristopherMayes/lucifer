@@ -31,7 +31,7 @@ cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DLUCIFER_BMAD_ROOT=$COND
 cmake --build build-release --parallel
 ```
 
-The binaries land in `build-release/bin`. `LUCIFER_BMAD_ROOT` can as well name a distribution build's `production/` or `debug/` root, and `util/conda_compile` builds that distribution from a checkout `BMAD_DIR` names and then Lucifer against it, the route the [recorded digits](docs/glossary.md#gl-level) come from. The Bmad is a release at or after the one in [`BMAD_RELEASE`](BMAD_RELEASE), and the configure refuses an older one. The whole of it is in [`docs/user-guide.md`](docs/user-guide.md#building).
+The binaries land in `build-release/bin`. `LUCIFER_BMAD_ROOT` can as well name a distribution build's `production/` or `debug/` root, and `util/conda_compile` builds that distribution from a checkout `BMAD_DIR` names and then Lucifer against it, the route the [recorded digits](docs/glossary.md#gl-level) come from. The Bmad is a release at or after the one in [`BMAD_RELEASE`](BMAD_RELEASE), and the configure refuses an older one. The steps are in [`docs/install.md`](docs/install.md), and the build in detail is in [`docs/developing.md`](docs/developing.md#dev-build).
 
 ## Documentation
 

@@ -7,6 +7,7 @@ project:
     - file: index.md
     - file: user-guide.md
       children:
+        - file: install.md
         - file: fel-segment.md
         - file: beam-load.md
         - file: unseeded-run.md
