@@ -5,28 +5,35 @@
 ! Every user-visible input struct is in this file, with its defaults in the declarations.
 ! One assembled-state struct, fel_run_struct, is passed explicitly by the library.
 !
-! The input structs have no allocatable or pointer components. So an input file sets
-! them directly through the input file, as in Tao:
+! The input structs have no allocatable or pointer components. So the tables of the
+! TOML input file set their components directly:
+!
+!   lattice = "line.bmad"
 !
 !   [run]
-!     lattice = "line.bmad"
-!     run.out_root = "run1"
-!     bmad.radiation_damping_on = true
-!     wake.radius = 2.5e-3
-!     space_charge.nz = 2
-!   /
+!   out_root = "run1"
+!
 !   [beam]
-!     beam.n_particle = 8192
-!     shot_noise = true
-!   /
+!   n_particle = 8192
+!   shot_noise = true
+!
 !   [field]
-!     field.lambda0 = 1e-10
-!     field.grid_n_pts = 255
-!   /
+!   lambda0 = 1e-10
+!   grid_n_pts = 256
+!
+!   [wake]
+!   radius = 2.5e-3
+!
+!   [space_charge]
+!   nz = 2
+!
+!   [bmad]
+!   radiation_damping_on = true
 !
 ! bmad_com and space_charge_com are Bmad's own globals, exposed directly as Tao's
-! &tao_params exposes them. The parsing is in fel_input_mod. An embedding program may
-! use it or fill the structs itself.
+! &tao_params exposes them, here as the table [bmad]. The parsing is in fel_input_mod,
+! through the schema of fel_schema_mod. An embedding program may use it or fill the
+! structs itself.
 !
 ! Unlike Tao, there is no module-level singleton. Tao's super-universe s serves its
 ! command loop. A library wants explicit state, and an oscillator or scan driver wants

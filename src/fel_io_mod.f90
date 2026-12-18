@@ -3621,7 +3621,7 @@ end subroutine fel_write_meta
 ! field files) are string or integer array attributes on their subgroup. A dataset
 ! needs an axis, and a list of inputs has none worth defining. A blank file-name input
 ! is omitted: absence means unset. bmad_com and space_charge_com are written whole,
-! since the namelist exposes them whole and all of Bmad's tracking reads them.
+! since the input file exposes them whole and all of Bmad's tracking reads them.
 !
 ! Note: This is best effort, like fel_write_meta. A failure warns, and never fails the run.
 !

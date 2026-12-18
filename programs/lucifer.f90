@@ -5,8 +5,8 @@
 ! free-electron lasers, validated against Genesis 1.3 Version 4.
 !
 ! The documentation is in docs/:
-!   fel-physics.md       The physics: every equation the code integrates, its Genesis
-!                         provenance, and the check that pins it.
+!   fel-physics.md       The physics, as an outline of the pages that hold it: every
+!                         equation the code integrates and its Genesis provenance.
 !   input-reference.md   Every input key: default, meaning, and what refuses it.
 !                         This is the normative reference. This header is a summary.
 !   install.md           Building the program.

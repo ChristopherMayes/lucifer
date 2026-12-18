@@ -542,10 +542,10 @@ do je = 1, branch%n_ele_track
   fel_ramp(je) = run%global%unaveraged_ramp_periods
   if (fel_ramp(je) == -1) fel_ramp(je) = 0
 
-  ! The wiggler sanity assertions are in fel_assert_wiggler_sane, the one place they are
-  ! made. It is called from the track1 and mat6 hooks, where it fires first during the
-  ! parse, and again here. There is no second copy inline. A redundant copy would hide
-  ! the removal of the other from the tests of the refusals.
+  ! The wiggler sanity assertions are in fel_assert_wiggler_sane, and this is its one
+  ! call. One refusal has a second copy below, that of a tilt on a helical element. A
+  ! second copy of any other would hide the removal of the first from the tests of the
+  ! refusals.
 
   call fel_assert_wiggler_sane (w)
 

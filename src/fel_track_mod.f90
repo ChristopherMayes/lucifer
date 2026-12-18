@@ -7,8 +7,9 @@
 ! slippage).
 !
 ! The physics is transcribed from Genesis 1.3 Version 4, which GPL permits.
-! docs/fel-physics.md gives the physics, the Genesis source of each routine and
-! the validation (sec-core, sec-transverse, sec-field, sec-slippage).
+! The pages that docs/fel-physics.md outlines give the physics and the Genesis source
+! of each routine (sec-core, sec-transverse, sec-field, sec-slippage), and
+! docs/validation.md gives the checks.
 !
 ! The step composition (transverse half step, longitudinal advance, transverse half
 ! step, field step, slippage) is Beam::track plus Gencore's steps 4 and 5.
@@ -266,11 +267,11 @@ contains
 !+
 ! Subroutine fel_ele_as_wiggler (orbit, ele, param, err_flag, finished, track)
 !
-! Routine for the track1_custom hook. Outside a driver's own FEL walk, an FEL element (a
-! wiggler tracked by an FEL method) is a periodic wiggler, and Bmad's standard kernel
-! tracks it. The reference time and energy pass inside bmad_parser and any seam-side
-! track1 come through here. So the element carries the resonant undulation delay from
-! Bmad's own code.
+! Routine for the track1_custom hook. Bmad calls it for a wiggler or an undulator whose
+! tracking_method is custom, and the element is tracked as the periodic wiggler it is,
+! by Bmad's standard kernel. An FEL element does not come through here. Its
+! tracking_method is bmad_standard, so that outside a driver's own FEL walk Bmad's
+! kernel gives it its reference time and its transport without the hook.
 !
 ! Note: This routine must stay at module scope. gfortran implements pointers to
 ! internal procedures with stack trampolines. The non-executable stack of Apple Silicon
@@ -402,9 +403,10 @@ end subroutine fel_assert_wiggler_sane
 ! fel_ele_as_wiggler. The standard periodic-wiggler kernel tracks with matrix
 ! propagation and fills ele%mat6, ele%vec0 and end_orb as make_mat6_bmad does.
 !
-! Note: An FEL element's mat6_calc_method resolves to custom (auto follows an FEL
-! tracking method), and Bmad's bookkeeping calls make_mat6_custom_ptr unconditionally.
-! A program that leaves the pointer null segfaults at a jump to address zero.
+! Note: The mat6_calc_method of an element whose tracking_method is custom resolves to
+! custom as well, since auto follows the tracking method, and Bmad's bookkeeping then
+! calls make_mat6_custom_ptr unconditionally. A program that leaves the pointer null
+! segfaults at a jump to address zero.
 !
 ! Input:
 !   ele        -- ele_struct: The FEL wiggler/undulator element.

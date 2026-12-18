@@ -5559,7 +5559,7 @@ docs/input-reference.md. List-valued inputs (the dump locators, the harmonic set
 field files) are string or integer array attributes on their subgroup. A dataset
 needs an axis, and a list of inputs has none worth defining. A blank file-name input
 is omitted: absence means unset. bmad_com and space_charge_com are written whole,
-since the namelist exposes them whole and all of Bmad's tracking reads them.
+since the input file exposes them whole and all of Bmad's tracking reads them.
 
 Note: This is best effort, like fel_write_meta. A failure warns, and never fails the run.
 ```
@@ -7491,16 +7491,21 @@ The file describes itself. Every dataset goes through fel_h5_mod and carries @un
 Units are fixed Bmad units (m, rad, eV, s, C, J, W) and the attributes are
 documentation: a reader must not scale by them.
 
-Five groups, and each answers one question.
+Nine groups, and each answers one question.
 
-  coords/  Every axis, once. z (the one record axis), with ix_ele and ele_name beside
+  coords/  Every axis, once. record (the one record axis), with s and ix_ele beside
            it, and at_element_end marking which records are element ends. The slice
            axis carries ct_slice, t_slice and z_slice. All three carry @head_direction:
            a higher slice index is toward the window head (the migration invariant).
            A per-slice plot cannot be drawn without it.
-  params/  Every scalar as data: the window (lambda0, n_wavelength, slice_spacing,
-           beamlet_size), p0c, the charge, the species, the seed, the grid, the counts.
+  params/  The input tree: a subgroup for each table of the input file, with every
+           key of the schema as it was resolved after the defaults (fel_write_params).
            Nothing a reader needs is left in the echoed input file.
+  setup/   What the program derived from the input before the tracking, as scalars:
+           the reference energy, the Pierce parameter, the lengths, the grid, the step.
+  run/     What the run produced, as scalars: p0c, the slice spacing, the counts of
+           the axes and the values at the exit.
+  timing/  The time of each phase of the walk, and the estimate made before it.
   beam/    slice/ holds the per-record sufficient statistics, named as the
            bunch_params_struct components. They are enough to construct one from any
            (record, slice): centroid (nrec, nslice, 6), sigma (nrec, nslice, 6, 6) at
@@ -7513,8 +7518,9 @@ Five groups, and each answers one question.
            when a second polarization is live. harm<h>/ per harmonic. All carry the
            same dataset names and their own total. No dataset's meaning depends on
            what else the file holds.
-  meta/    Provenance, in attributes (fel_write_meta), and lattice/ beside it for
-           layout plots (fel_write_lattice).
+  lattice/ One row for each tracked element, for layout plots (fel_write_lattice).
+  meta/    Provenance: the input as it was given, the lattice file, the time and the
+           versions (fel_write_meta).
 
 Theta moments cost FFTs, so they fill at element ends only. angle_moments_valid says
 where (the twiss_valid pattern). Pulse-level values are pooled downstream by scripts
@@ -7993,28 +7999,35 @@ Input and run-state structures of the FEL tracker, laid out as Tao lays out tao_
 Every user-visible input struct is in this file, with its defaults in the declarations.
 One assembled-state struct, fel_run_struct, is passed explicitly by the library.
 
-The input structs have no allocatable or pointer components. So an input file sets
-them directly through the input file, as in Tao:
+The input structs have no allocatable or pointer components. So the tables of the
+TOML input file set their components directly:
+
+  lattice = "line.bmad"
 
   [run]
-    lattice = "line.bmad"
-    run.out_root = "run1"
-    bmad.radiation_damping_on = true
-    wake.radius = 2.5e-3
-    space_charge.nz = 2
-  /
+  out_root = "run1"
+
   [beam]
-    beam.n_particle = 8192
-    shot_noise = true
-  /
+  n_particle = 8192
+  shot_noise = true
+
   [field]
-    field.lambda0 = 1e-10
-    field.grid_n_pts = 255
-  /
+  lambda0 = 1e-10
+  grid_n_pts = 256
+
+  [wake]
+  radius = 2.5e-3
+
+  [space_charge]
+  nz = 2
+
+  [bmad]
+  radiation_damping_on = true
 
 bmad_com and space_charge_com are Bmad's own globals, exposed directly as Tao's
-&tao_params exposes them. The parsing is in fel_input_mod. An embedding program may
-use it or fill the structs itself.
+&tao_params exposes them, here as the table [bmad]. The parsing is in fel_input_mod,
+through the schema of fel_schema_mod. An embedding program may use it or fill the
+structs itself.
 
 Unlike Tao, there is no module-level singleton. Tao's super-universe s serves its
 command loop. A library wants explicit state, and an oscillator or scan driver wants
@@ -8987,8 +9000,9 @@ fel_beam_mod. It runs steady state (one slice) or time dependent (many slices wi
 slippage).
 
 The physics is transcribed from Genesis 1.3 Version 4, which GPL permits.
-docs/fel-physics.md gives the physics, the Genesis source of each routine and
-the validation (sec-core, sec-transverse, sec-field, sec-slippage).
+The pages that docs/fel-physics.md outlines give the physics and the Genesis source
+of each routine (sec-core, sec-transverse, sec-field, sec-slippage), and
+docs/validation.md gives the checks.
 
 The step composition (transverse half step, longitudinal advance, transverse half
 step, field step, slippage) is Beam::track plus Gencore's steps 4 and 5.
@@ -9104,11 +9118,11 @@ differ by one ulp on about 2e-6 of arguments of the theta domain (docs/validatio
 *Subroutine* `(orbit, ele, param, err_flag, finished, track)`
 
 ```
-Routine for the track1_custom hook. Outside a driver's own FEL walk, an FEL element (a
-wiggler tracked by an FEL method) is a periodic wiggler, and Bmad's standard kernel
-tracks it. The reference time and energy pass inside bmad_parser and any seam-side
-track1 come through here. So the element carries the resonant undulation delay from
-Bmad's own code.
+Routine for the track1_custom hook. Bmad calls it for a wiggler or an undulator whose
+tracking_method is custom, and the element is tracked as the periodic wiggler it is,
+by Bmad's standard kernel. An FEL element does not come through here. Its
+tracking_method is bmad_standard, so that outside a driver's own FEL walk Bmad's
+kernel gives it its reference time and its transport without the hook.
 
 Note: This routine must stay at module scope. gfortran implements pointers to
 internal procedures with stack trampolines. The non-executable stack of Apple Silicon
@@ -9160,9 +9174,10 @@ Routine for the make_mat6_custom hook, the transfer-matrix companion of
 fel_ele_as_wiggler. The standard periodic-wiggler kernel tracks with matrix
 propagation and fills ele%mat6, ele%vec0 and end_orb as make_mat6_bmad does.
 
-Note: An FEL element's mat6_calc_method resolves to custom (auto follows an FEL
-tracking method), and Bmad's bookkeeping calls make_mat6_custom_ptr unconditionally.
-A program that leaves the pointer null segfaults at a jump to address zero.
+Note: The mat6_calc_method of an element whose tracking_method is custom resolves to
+custom as well, since auto follows the tracking method, and Bmad's bookkeeping then
+calls make_mat6_custom_ptr unconditionally. A program that leaves the pointer null
+segfaults at a jump to address zero.
 ```
 
 ```
@@ -11028,8 +11043,8 @@ A Bmad-based program for the time-dependent, three-dimensional simulation of
 free-electron lasers, validated against Genesis 1.3 Version 4.
 
 The documentation is in docs/:
-  fel-physics.md       The physics: every equation the code integrates, its Genesis
-                        provenance, and the check that pins it.
+  fel-physics.md       The physics, as an outline of the pages that hold it: every
+                        equation the code integrates and its Genesis provenance.
   input-reference.md   Every input key: default, meaning, and what refuses it.
                         This is the normative reference. This header is a summary.
   install.md           Building the program.
