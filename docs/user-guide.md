@@ -110,14 +110,16 @@ The suite takes four locations, each of which has a default in the layout of the
 
 ## The two FEL methods
 
-The FEL method is Bmad's own `fel_method` attribute, set on the element as any attribute is, and averaged and unaveraged elements mix freely in one line.
+The FEL method of an undulator is the element attribute `fel_method` of Bmad. A lattice states it on an element as it states any attribute, and elements of the two methods may stand in one line. An element whose `fel_method` is `off`, which is the default, is not tracked as an FEL.
 
-| `tracking_method` | what it is for |
-|---|---|
-| `averaged` | The wiggle-averaged (KMR) model on Bmad's own `bmad_standard` kernel maps. The production method. |
-| `unaveraged` | Direct RK4 integration through the analytic undulator field: no averaging, no resonance approximation, fc and JJ nowhere in its inputs. A production method that takes about 30 times the run time of the averaged method per step. It follows the quiver motion in full, keeps a [ledger](glossary.md#gl-ledger) of the energy exchanged between the beam and the field, assumes no polarization in the coupling, and admits arbitrary harmonic content in the current. It is also an independent check on the averaged method, since the two share no approximation. |
+| `fel_method` | the model | when it is chosen |
+|---|---|---|
+| `averaged` | The equations of motion averaged over an undulator period, with the transverse maps of the `bmad_standard` tracking of Bmad ([](averaged-model.md)). | It is the method of a production run. |
+| `unaveraged` | The integration of each particle through the field of the undulator by the fourth-order Runge-Kutta method, with no average over a period and no resonance approximation ([](unaveraged-mode.md)). The coupling factor is not among its inputs. | It is chosen where the motion within a period matters: for a current with harmonic content, for a coupling that assumes no polarization, and for the [ledger](glossary.md#gl-ledger) of the energy that the beam and the field exchange. It is also an independent test of the averaged method, since the two methods share no approximation. A step takes more than an order of magnitude more run time than a step of the averaged method ([](#val-unaveraged-kept)). |
 
-A lattice writes them as it writes any attribute, `fel_method = unaveraged`, and a class statement sets them too, `undulator::*[FEL_METHOD] = unaveraged`. A class statement selects elements by their key, so `undulator::*` does not reach a segment written as a `wiggler`. Bmad gives no message when a class statement matches no element. The averaged method's maps have one more option behind them, `run.transport_model`, described in [`input-reference.md`](input-reference.md).
+The attribute is written on one element, `fel_method = unaveraged`, or on a class of elements, `undulator::*[FEL_METHOD] = unaveraged`. A class statement selects elements by their key, so that `undulator::*` does not select a segment that is written as a `wiggler`. Bmad gives no message when a class statement selects no element. The attribute is described with the other attributes of a segment in [](input-reference.md#lattice-attributes).
+
+The transverse maps of the averaged method have one further choice, the key `run.transport_model` ([](input-reference.md#param-global-transport-model)). Its value `"genesis"` selects the maps of Genesis4, which the comparisons with Genesis4 require, and a production run does not set it.
 
 (ug-loads)=
 ## The three loads
