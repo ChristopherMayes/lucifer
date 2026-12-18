@@ -333,6 +333,7 @@ The planar steady-state tier of [](#val-harmonic-fields-and-the) shows what that
 
 `check_unaveraged.py` holds the identity in both modes by the response of the exit power to the current ([](#val-the-unaveraged-mode-fc)). With Genesis4's expression the averaged run failed the first of its two rows at 4.0 against 3e-2: the central differences of the power at steps of 1e-8 and 1e-7 of the current had the wrong sign. With the identity the two rows are in [](#val-levels-unaveraged). The measured numbers of the examples, none of which sets the key, changed by 1e-5 to 1.5e-3 with the identity, and those of the three inputs of `examples/space_charge` that radiate from rounding alone, at 1e-15 W, by up to a factor of two.
 
+(val-mutations)=
 ### The validation suite bites
 
 Mutations verify these checks. Dropping the factor 2 on the source term fails tier1 at 3.5e-1. Dropping the conjugation in the field gather fails at 2.8e-2. Using one particle's weight for every deposition, invisible to every Genesis4-based tier, fails the split-weight check at 2.4e-1. One sensitivity was knowingly traded away with the move to Bmad constants. The near-degenerate replacement of `sqrt(faw2)` by `faw` in the deposition is a 1.5e-10-level effect that the transcription-era 1e-10 check caught. It now sits below the 2e-6 constants floor and is not detectable by the Genesis4 comparison. Recovering that class of sensitivity is a job for Fortran-against-Fortran regression baselines (the weight_split pattern) and not for tighter Genesis4 checks.
