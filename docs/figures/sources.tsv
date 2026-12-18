@@ -40,3 +40,6 @@ docs/figures/field-rotation.svg	hand	docs/figures/radiation_field_figures.py	pyt
 docs/figures/source-angles.svg	hand	docs/figures/source_filter_figures.py	python/lucifer/plot.py	728f7d847ebce94b755624f83905ffb690aa0e82b2be075ef95694f19bbf2ba8
 docs/figures/filter-sigmoid.svg	hand	docs/figures/source_filter_figures.py	python/lucifer/plot.py	728f7d847ebce94b755624f83905ffb690aa0e82b2be075ef95694f19bbf2ba8
 docs/figures/coherent-deposit.svg	hand	docs/figures/source_filter_figures.py	python/lucifer/plot.py	728f7d847ebce94b755624f83905ffb690aa0e82b2be075ef95694f19bbf2ba8
+docs/figures/wake-sum.svg	hand	docs/figures/collective_effects_figures.py	python/lucifer/plot.py	68a9afdb3b160ed8105ffae6cbcbeae8887b91c79e0c26c02f7085a1599d7224
+docs/figures/resistive-wake.svg	hand	docs/figures/collective_effects_figures.py	python/lucifer/plot.py	68a9afdb3b160ed8105ffae6cbcbeae8887b91c79e0c26c02f7085a1599d7224
+docs/figures/longrange-field.svg	hand	docs/figures/collective_effects_figures.py	python/lucifer/plot.py	68a9afdb3b160ed8105ffae6cbcbeae8887b91c79e0c26c02f7085a1599d7224

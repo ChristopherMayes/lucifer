@@ -14,7 +14,14 @@ Three collective effects act on the beam of an averaged run: the wakes of the va
 (sec-wakes)=
 ### The wakes of the vacuum chamber
 
-The wakes of the chamber act as a rate of energy loss that is uniform within a [slice](glossary.md#gl-slice). The rate is formed from three wake functions of a single particle, which are tabulated over the [window](glossary.md#gl-window) at the resolution of one wavelength, $w(s_i)$ with $s_i = (i-1)\lambda_s$, in eV per meter and per electron. A negative value is a loss.
+The wakes of the chamber act as a rate of energy loss that is uniform within a [slice](glossary.md#gl-slice). The rate is formed from three wake functions of a single particle, which are tabulated over the [window](glossary.md#gl-window) at the resolution of one wavelength, $w(s_i)$ with $s_i = (i-1)\lambda_s$, in eV per meter and per electron. A negative value is a loss. [](#fig-ce-sum) shows the intervals of one wavelength and one term of the sum that forms the rate.
+
+:::{figure} figures/wake-sum.svg
+:label: fig-ce-sum
+:width: 95%
+:alt: A row of boxes, each an interval of one wavelength, grouped by threes into four slices from slice i to slice i plus 3, with two dashed boxes beyond the head that hold zero. The second interval of slice i is labeled j, and an interval of slice i plus 2 is labeled j plus k. A curved arrow leads from the second to the first with the label of the number of electrons times the wake, and the distance between them is marked as k wavelengths.
+One term of the sum of Eq. [](#eq-eloss), which forms the rate of energy loss of slice $i$. Each slice is divided into `n_wavelength` intervals of one wavelength. The $N_{i,j+k}$ electrons of the interval that is $k$ intervals ahead of interval $j$ of the slice act on that interval through the wake function at the distance $s_k = k\lambda_s$. The sum over $k$ is averaged over the intervals $j$ of the slice, and the intervals beyond the head of the window hold no charge. The numbers of slices and of intervals drawn are for the picture, and `docs/figures/collective_effects_figures.py` draws it.
+:::
 
 The resistive-wall wake (`fel_resistive_wall_wake`) is obtained by numerical integration of the impedance of Bane and Stupakov (SLAC-PUB-10707), with the frequency-dependent conductivity of the Drude model and the surface impedance of Leontovich:
 
@@ -29,11 +36,18 @@ $$
 \end{gathered}
 $$ (eq-bszk)
 
-The integral over $k$ extends to $k_{\max} = 100/s_0$ in 1000 trapezoidal intervals, where $s_0 = (2a^2/(Z_0\sigma_0))^{1/3}$, and the integral of the flat chamber extends to $X = 15$ with 20000 points.
+The integral over $k$ extends to $k_{\max} = 100/s_0$ in 1000 trapezoidal intervals, where $s_0 = (2a^2/(Z_0\sigma_0))^{1/3}$, and the integral of the flat chamber extends to $X = 15$ with 20000 points. [](#fig-ce-resistive) shows the wake function of the two chambers.
+
+:::{figure} figures/resistive-wake.svg
+:label: fig-ce-resistive
+:width: 80%
+:alt: Four curves of the wake function against the distance behind the source, from zero to eight in units of s zero. The two curves of the round chamber start at minus one, and the two of the flat chamber start at minus 0.62. Each curve rises through zero near one unit and then oscillates about zero. The two curves without a relaxation time are damped within about four units, and the two with a relaxation time oscillate with a larger amplitude and a longer period.
+The resistive-wall wake function of Eq. [](#eq-bszk) as a function of the distance $s$ behind the source, for a round and for a flat chamber. The distance is in units of $s_0$ and the wake in units of $e Z_0 c/\pi a^2$, in which the function depends on the chamber through the ratio $c\tau/s_0$ alone. At $s = 0$ the wake of the round chamber is $-1$ and that of the flat chamber is $-0.62$. The relaxation time increases the amplitude and the period of the oscillation that follows. `docs/figures/collective_effects_figures.py` evaluates the integrals on the grids that the text states and draws the curves.
+:::
 
 The geometric wake of the undulator gap is $w(s) = -\frac{Z_0 c\, e}{\pi^2 a\, L_{\mathrm{gap}}}\,2\sqrt{g/2}\,\sqrt{s}$, multiplied by 0.956 for a flat chamber, and it is convolved with the derivative of the current. The wake of the surface roughness is $w(s) = \frac{r_r}{\pi}\frac{4}{a^2} \frac{e}{4\pi\varepsilon_0}\,\mathrm{Re}\!\int e^{-iq\tau} K(q)\,dq$, where the integral is taken along a contour of four segments in the complex plane of $q$, $r_r = \pi^3 h^2 a/L_r^3$ and $\tau = 2\pi s/L_r$. The value of each wake function at $s = 0$ has half weight, in accordance with the fundamental theorem of beam loading. The key `wake.write_kernels` writes the three wake functions to a file, from which a table for the wake of a Bmad element can be prepared ([](input-reference.md#param-write-wake-kernels)).
 
-The convolution with the current and the application of the loss are `fel_wake_update` and `fel_wake_apply`. The currents of the slices are interpolated to the resolution of one wavelength, with zeros beyond the head of the window, and are converted to electrons in each interval. For each slice the wake is summed over the charge ahead of it, and the sum is averaged over the `n_wavelength` intervals of the slice. The zeros beyond the head correspond to a density that is trapezoidal within the first slice. The resulting deficit of half a slice at the head is the bound of the comparison with the wake of a Bmad element ([](validation.md#val-bmad-element-wakes-across)). The rate of energy loss of slice $i$ is
+The convolution with the current and the application of the loss are `fel_wake_update` and `fel_wake_apply`. The currents of the slices are interpolated to the resolution of one wavelength, with zeros beyond the head of the window, and are converted to electrons in each interval. For each slice the wake is summed over the charge ahead of it, and the sum is averaged over the `n_wavelength` intervals of the slice ([](#fig-ce-sum)). The zeros beyond the head correspond to a density that is trapezoidal within the first slice. The resulting deficit of half a slice at the head is the bound of the comparison with the wake of a Bmad element ([](validation.md#val-bmad-element-wakes-across)). The rate of energy loss of slice $i$ is
 
 $$
   \begin{aligned}
@@ -76,7 +90,14 @@ $$
   d_{ij} = (j-i)\,\Delta s\,\gamma_z .
 $$
 
-The transverse scale of slice $j$ is the product $A = \sigma_{x,j}\sigma_{y,j}$, which is an effective area and *not* a sum of variances ([](validation.md#val-wakes-and-space-charge)). The bracket of Eq. [](#eq-longrange) divided by the area, $(1 - |d|/\sqrt{d^2+A})/A$, is evaluated as $1/[\sqrt{d^2+A}\,(\sqrt{d^2+A}+|d|)]$, which contains no difference of nearly equal numbers. For a slice whose charge is at one transverse point, which the migration can produce, $A = 0$ and the expression has the value $1/(2d^2)$. The field of that slice is then that of a point charge, $q/(4\pi\varepsilon_0 d^2)$. The term of a particle $j$ of slice $i$ in the equations of motion is $e_z^{\mathrm{short}}(j) - E_i/(m_ec^2)$.
+The transverse scale of slice $j$ is the product $A = \sigma_{x,j}\sigma_{y,j}$, which is an effective area and *not* a sum of variances ([](validation.md#val-wakes-and-space-charge)). The bracket of Eq. [](#eq-longrange) divided by the area, $(1 - |d|/\sqrt{d^2+A})/A$, is evaluated as $1/[\sqrt{d^2+A}\,(\sqrt{d^2+A}+|d|)]$, which contains no difference of nearly equal numbers. For a slice whose charge is at one transverse point, which the migration can produce, $A = 0$ and the expression has the value $1/(2d^2)$. The field of that slice is then that of a point charge, $q/(4\pi\varepsilon_0 d^2)$. The term of a particle $j$ of slice $i$ in the equations of motion is $e_z^{\mathrm{short}}(j) - E_i/(m_ec^2)$. [](#fig-ce-longrange) shows the field of Eq. [](#eq-longrange) along a bunch.
+
+:::{figure} figures/longrange-field.svg
+:label: fig-ce-longrange
+:width: 80%
+:alt: Three antisymmetric curves of the long-range field against the position along the bunch, from minus five to five rms lengths. Each curve is negative behind the center of the bunch, zero at the center and positive ahead of it, with its extremes between 1.1 and 1.3 rms lengths from the center. The extremes are 0.45 for the ratio 1, 0.33 for the ratio 3 and 0.17 for the ratio 10.
+The long-range field of Eq. [](#eq-longrange) along a bunch whose current is Gaussian, with the peak $I_0$ and the rms length $\sigma_s$, and whose slices have one area $A$. The position $s$ of a slice increases toward the head, and the field is in units of $I_0/(2\pi c\,\varepsilon_0\gamma_z\sqrt{A})$. The field vanishes at the center of the bunch and has opposite signs in its two halves, with its extremes between 1.1 and 1.3 rms lengths from the center. In these units the field decreases as the ratio of the length $\gamma_z\sigma_s$ to the transverse size $\sqrt{A}$ increases. `docs/figures/collective_effects_figures.py` evaluates the sum over 801 slices and draws the curves.
+:::
 
 The `space_charge_method` of each element determines whether space charge acts in it, and the switch `csr_and_space_charge_on` of Bmad enables it for the lattice as a whole, as in every Bmad program ([](input-reference.md#input-space-charge)). An FEL element with the method `slice` receives the two fields above. The slices are then the bins, and the `n_bin` of the `space_charge_com` of Bmad is not used. An [interlude](glossary.md#gl-interlude) with the method `slice` receives them under the interlude model of Genesis4, within the transcribed step. An interlude in the [seam](glossary.md#gl-seam) of Bmad receives neither. The seam tracks the bunch of one slice at a time through `track1_bunch`, whose calculations of space charge and of coherent synchrotron radiation require the centroid orbit of the whole beam, which the [walk](glossary.md#gl-walk) does not hold. An interlude that states a `space_charge_method` or a `csr_method` while the switch is on is therefore refused at setup. The collective effects in the seam are the wake of the chamber and the wakes of the elements.
 
