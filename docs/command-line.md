@@ -18,7 +18,7 @@ The command line has six forms.
 | `lucifer -h`, `lucifer --help` | Prints every argument and option, and the files that every run writes |
 | `lucifer -V`, `lucifer --version` | Prints the version of Lucifer, the version of Bmad it was built against and the [device](glossary.md#gl-device) backend of the build |
 | `lucifer --schema <file>` | Writes the schema of the input file to the file named, as JSON Schema ([](input-reference.md)) |
-| `lucifer --fft-wisdom [<points> ...]` | Measures the plans of the transverse transform for the grids named and adds them to the wisdom file ([](#ug-cache)) |
+| `lucifer --fft-wisdom [<points> ...]` | Measures the plans of the transverse transform for the square grids named, each by its number of points on a side, and adds them to the wisdom file ([](#ug-cache)). With no grid named, the grids are the seven powers of two from 32 to 2048 |
 
 A run takes four options.
 
