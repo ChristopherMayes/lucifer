@@ -22,3 +22,12 @@ A change is merged into `main` as one pull request, from a branch, with the [key
 The refusals of an [FEL segment](glossary.md#gl-fel-segment) guard silent failures where Lucifer claims the element, in the setup pass that reads `fel_method` ([](#ug-segment)). Any later is too late, since the missing-`b_max` lattice otherwise dies downstream on an unrelated generation message. The refusals live in one routine, `fel_assert_wiggler_sane`, since a second copy would mask the removal of either under mutation testing. The refusal of a tilt on a helical element is the exception, and it stands in `setup_fel_elements` as well. The refusals are permanent checks of the [validation suite](glossary.md#gl-validation-suite).
 
 Outside the [walk](glossary.md#gl-walk) a segment is tracked by Bmad's standard kernel, because its `tracking_method` is `bmad_standard`. Lucifer supplies `track1_custom_ptr` and `make_mat6_custom_ptr`, both delegating to `track_a_wiggler`, for an element whose `tracking_method` is `custom` and so names some other program's tracking. Both are needed when that happens. `mat6_calc_method` resolves to custom alongside the tracking method, and Bmad calls through a null `make_mat6_custom_ptr`, a jump to address zero, if a program sets only the tracking hook.
+
+(dev-refusals)=
+## The printed texts that the checks read
+
+No program should read the printout of a run ([](user-guide.md#ug-output)), with one exception. A check must recognize a refusal, and the checks of the validation suite therefore match the text of a refusal together with a nonzero exit status, in `run_assert_refusal` of `tests/run_fel_validation.sh` and in `tests/scripts/check_program.py`. The words of a refusal are printed in capitals, and the name of a key within it is printed as the input file writes it.
+
+Four other printed texts are matched by a check: the warning of the header on a transform for which the wisdom file holds no plan, in `tests/scripts/check_fft_plan.py`, the warning of the [loader](glossary.md#gl-load), in `tests/scripts/check_shot_noise.py`, the line `Device backend:` of `lucifer --version`, in `tests/run_fel_validation.sh`, and the output of `lucifer --help` and of `lucifer` without an argument, in `tests/scripts/check_program.py`.
+
+A change to one of these texts is made in one commit with the check that reads it. No other printed text is held by a check.
