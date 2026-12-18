@@ -409,7 +409,7 @@ A few texts of the printout are read by checks, above all the texts of the refus
 (ug-cache)=
 ## The cache directory
 
-A run writes its files beside `run.out_root` and nowhere else ([](reading-output.md)), except a file of the times of its threads where the environment variable `LUCIFER_THREAD_TIMES` names one ([](performance.md#perf-reproducing)). Three files are kept outside any run, since more than one run uses each of them. They sit in one directory, `lucifer`, of the user's cache directory. The cache directory is `XDG_CACHE_HOME` where that environment variable is set and `.cache` of the home directory otherwise, on Linux and on macOS alike, so by default the directory is `~/.cache/lucifer`. Each file has a variable or a key that places it elsewhere.
+Three files are kept outside any run, since more than one run uses each of them. The files of one run are listed in [](#ug-files). The three are in one directory, `lucifer`, of the cache directory of the user. The cache directory is `XDG_CACHE_HOME` where that environment variable is set, and `.cache` of the home directory otherwise, on Linux and on macOS alike. By default the directory is therefore `~/.cache/lucifer`. Each file has a variable or a key that places it elsewhere.
 
 | File in `~/.cache/lucifer` | Written by | Read by | Placed elsewhere by |
 |---|---|---|---|
@@ -417,11 +417,21 @@ A run writes its files beside `run.out_root` and nowhere else ([](reading-output
 | `genesis-refs/` | the validation suite, `tests/run_fel_validation.sh` | the validation suite | the environment variable `LUCIFER_GENESIS_CACHE` |
 | `device.lock` | the validation suite | the validation suite | the environment variable `LUCIFER_DEVICE_LOCK` |
 
-The wisdom file holds the plans of the transverse transform that `lucifer --fft-wisdom` measured on this machine, as FFTW's own text ([](input-reference.md#param-global-fft-wisdom-file)). Its name carries the FFTW version and the system and processor of the build, `fft-wisdom-fftw-3.3.11-Linux-x86_64.txt` for one, and the command prints the full path when it has written it. It is the one file here that the program itself reads, and it is a few kilobytes. Removing it is safe: a run then takes FFTW's estimated plan for the transforms the file served and says so on a warning line, and the command makes the file again. The plans it measures the second time need not be the ones it measured the first, and two plans of one transform differ in the last bit of every output. A user who needs the last bits of old runs to repeat therefore keeps the file, in the cache directory or under a path named in `run.fft_wisdom_file`, and does not clear it with the rest of a cache.
+`tests/scripts/check_cache_page.py` holds this table to the code: each file that a script or the program places in the directory has a row, and the file and the variable of each row are in the code.
 
-`genesis-refs/` holds the Genesis4 runs the validation suite compares against, one directory for each set, keyed by the reference binary, its input files and its version. A set is about 0.3 GB, and the sets of earlier reference versions and input files stay until they are removed. Removing the directory is always safe and takes one run of the suite to fill again. `device.lock` is an empty file the suite's two passes lock in turn so that one device section runs at a time ([](validation.md#val-the-keystone-rule)).
+### The wisdom file
 
-A program run by hand uses the wisdom file alone. Neither the validation suite nor `examples/run_examples.sh` reads a wisdom file unless `LUCIFER_FFT_WISDOM_FILE` names one, so the recorded levels never belong to a file of the machine that recorded them. `tests/scripts/check_cache_page.py` holds the table above to the code: each file a script or the program places in that directory has a row, and each row's file and variable are in the code.
+The wisdom file holds the plans of the transverse transform that `lucifer --fft-wisdom` measured on the computer, in the text format of FFTW ([](input-reference.md#param-global-fft-wisdom-file)). Its name carries the version of FFTW and the system and the processor of the build, as in `fft-wisdom-fftw-3.3.11-Linux-x86_64.txt`, and the command prints the complete path when it has written the file. It is the one file of the directory that the program itself reads, and its size is a few kilobytes ([](validation.md#val-guide-kept)).
+
+The file can be removed without harm to a later run. A run then takes the plan that FFTW estimates for each transform that the file served, and states so in a warning ([](#ug-output)), and the command writes the file again. The plans measured the second time are not necessarily those measured the first, and two plans of one transform differ in the last bit of every output. A user who requires old runs to repeat to the last bit therefore keeps the file, in the cache directory or under a path that `run.fft_wisdom_file` names, and does not remove it with the rest of a cache.
+
+Of the three files, a program that is run by hand uses the wisdom file alone. Neither the validation suite nor `examples/run_examples.sh` reads a wisdom file unless `LUCIFER_FFT_WISDOM_FILE` names one, so that the recorded levels do not depend on a file of the computer that recorded them.
+
+### The files of the validation suite
+
+`genesis-refs/` holds the runs of Genesis4 with which the validation suite compares, one directory for each set. The name of a set is a key of the reference program, of its version and of its input files. A set is a few tenths of a gigabyte ([](validation.md#val-guide-kept)), and the sets of earlier versions and input files remain until they are removed. The directory can always be removed, and one run of the suite fills it again.
+
+`device.lock` is an empty file that the two passes of the suite lock in turn, so that one device section runs at a time ([](validation.md#val-the-keystone-rule)).
 
 ## Files
 
