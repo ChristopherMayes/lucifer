@@ -203,64 +203,6 @@ Two of the examples show a line whose segments differ. In [`taper`](generated/ex
 
 Three choices are made for a run and not for a segment, and each is a key of the input file. `run.transport_model` selects the transverse maps of the averaged method ([](input-reference.md#param-global-transport-model)): the maps of Bmad, which are explained in [](#sec-undbmad), or those of Genesis4 ([](#sec-natfocus)). The two were compared over a time-dependent line, and the differences are recorded in [](validation.md#val-transport-maps). `run.unaveraged_steps_per_period` and `run.unaveraged_ramp_periods` set the [substeps](glossary.md#gl-substep) and the entrance ramp of the unaveraged method ([](input-reference.md#param-global-unaveraged-steps-per-period), [](input-reference.md#param-global-unaveraged-ramp-periods)).
 
-(ug-running)=
-## Running
-
-A run is described by one input file, a TOML file that names the lattice ([](input-reference.md)), and the program is given that file as its argument:
-
-```
-lucifer lucifer.toml
-```
-
-The file may have any name. The examples name it `lucifer.toml`, and the program reads no input file that it is not given. The first run of a new reader is the subject of the [quickstart notebook](notebooks/quickstart.ipynb), which loads an input file, runs it and shows its output step by step.
-
-### The examples
-
-Each example is a directory that holds an input file, a lattice and a README, and it needs no other file. The examples are the directory `examples` of the repository. For a reader without a clone, {download}`lucifer-examples.zip <downloads/lucifer-examples.zip>` holds them as the directory `lucifer-examples`, and [the page of each example](generated/examples/examples.md) offers its own files. An example is run in its own directory:
-
-```
-cd lucifer-examples/steady_state && lucifer lucifer.toml
-```
-
-One example has a script of its own, since it also runs Genesis4, which must be installed. It is the comparison of three computations of one saturated line:
-
-```
-cd examples/saturation_demo && ./run.sh
-```
-
-`examples/run_examples.sh` runs every example in turn. The [validation suite](glossary.md#gl-validation-suite) is a separate set of runs, and [](validation.md) gives its commands.
-
-### The threads
-
-The program is parallel over the slices by OpenMP, and the number of threads is that of the OpenMP runtime, which the environment variable `OMP_NUM_THREADS` sets:
-
-```
-OMP_NUM_THREADS=8 lucifer lucifer.toml
-```
-
-Where the variable is not set, the runtime chooses the number, which is ordinarily that of the cores of the computer. The result of a run does not depend on the number of threads, bit for bit, which the validation suite verifies ([](validation.md#val-parallelism-openmp-over-slices)). The `work` part of the header states the number of threads, and the scaling of the run time with it is recorded in [](performance.md#perf-thread-scaling).
-
-(ug-part)=
-### A part of the line, and a continued run
-
-`run.track_start` and `run.track_end` limit the tracking to a part of the lattice, each by the name of an element ([](input-reference.md#param-global-track-start)). A run of the first part of a line followed by a run of the second, which starts from the final files of the first, repeats the run of the whole line.
-
-With `run.continuation = true` the files named in `beam.file` and `field.file` are read as the two files of one [checkpoint](glossary.md#gl-checkpoint), and the run continues from it. `run.track_start` then names the element after the one that the checkpoint completed. With the key off, the same files begin a new run ([](input-reference.md#param-global-continuation), [](reading-output.md)).
-
-(ug-load-only)=
-### The header without the tracking
-
-With `run.load_only = true` the run stops after the header. The header states every setting, every quantity derived from the settings, the storage that the run would write and an estimate of its time, and each warning of a ratio outside the range of the defaults ([](#ug-output)). The run writes the initial beam and field and a statistics file that holds the settings and the derived quantities and no record ([](input-reference.md#param-global-load-only)). The key may be set on the command line, so that an input file is examined before it is run:
-
-```
-lucifer lucifer.toml run.load_only=true
-```
-
-(ug-python)=
-## Running from Python
-
-The package in the directory `python` holds the input file as a typed object of Python, a function that runs the program, and the readers of the files of a run. [](python.md) describes it, and every example on that page is a part of a test.
-
 (ug-related)=
 ## The other pages
 
