@@ -833,6 +833,15 @@ Between its transforms the averaged field solve multiplies a plane by the step's
 
 Before that day the same statements were complex array expressions in `fel_track_mod.f90`, which is compiled at `-O3` with contraction on. There the compiler multiplies two complex arrays with separate instructions or with fused ones, and which it chooses changed with the statements around the expression, so an edit to the routine that left its arithmetic alone could move the last bit of a run. Seven forms of one edit each moved a different case, by parts in $10^{16}$ of the window energy. With the rounding written in the source, the digits of the averaged solve belong to the source and no longer to the compiler's choice. They moved once with that change, at rounding level, and the levels of [](#val-levels-fft-plan) and of every other section were recorded after it.
 
+(val-rounding-kept)=
+### Statements of rounding kept from the physics manual
+
+Three magnitudes of amplified rounding stood in the physics manual. They were measured before the manual separated its measurements from its explanations, and they are kept here as they were stated. Their days, their builds and their computers were not recorded.
+
+- The transformation of the stored momentum to $\gamma$ and back at each step changes $\gamma$ by about one unit in the last place a step. With the constants of Genesis4 transcribed, the difference of `tier1` from Genesis4 was 2.5e-12 before the transformation was introduced and 2.8e-11 after it. The second number is the level of the table of [](#val-validation-from-one-command).
+- The evaluation of $a_w$ from the lattice attribute `b_max` and back changes $a_w$ by one unit in the last place, which grows to 3.4e-12 over the line ([](#val-the-programs-own-identities)).
+- The Fawley noise kick was moved from one source file to another, with its statements and the order of its random draws unchanged. The phases of the kicked particles changed by one to two units in the last place. Through 57 m of gain on the SASE example the difference grew to 1.2e-4 in the phase of the bunching and to 1.1e-9 in the power, and every recorded number held at the precision at which it was stated.
+
 (val-particle-path)=
 ## The particle-path cost: measured, two levers adopted
 
