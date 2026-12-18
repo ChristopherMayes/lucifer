@@ -10,6 +10,36 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-18 Added: the nine pages of the explanation of the physics show 25 figures, of which 23
+  are new, and one script for each page under `docs/figures` draws them. `docs/fel-physics.md` has a
+  new section, `sec-outline`, which states in three paragraphs how the radiation grows along a line
+  and what the slippage does, and which shows the walk of a line and three figures of one solution
+  of the one-dimensional equations of the FEL for a bunch that starts from noise: the energy of the
+  pulse and the bunching along a line of four undulators, the power along the window at three
+  positions, and the electrons of one slice in the plane of the phase and the energy at the same
+  positions. `docs/figures/fel_physics_figures.py` integrates those equations in the variables
+  scaled by the Pierce parameter. The solution has no transverse dimension and is not a run of
+  Lucifer. The section closes with a worked example, the growth figure of the example `lcls`, which
+  is shown from the file of the example's page. `window-and-step.md` shows the window of the
+  glossary, the two parts of the phase of a particle and the planes of the field over the slices at
+  a slippage of one and of two planes in a step. `averaged-model.md` shows the operations of a step,
+  the coupling factor of Eq. `eq-fc` against $a_w$ and the two transverse maps over the halves of a
+  step. `radiation-field.md` shows the transverse grid with the point of the on-axis intensity and
+  one rotation of the field record. `source-filter.md` shows the angles that a grid represents, the
+  sigmoid of Eq. `eq-sigmoid` at three tolerances and the deposit of one slice under the two values
+  of `run.source_model`. `collective-effects.md` shows one term of the sum of Eq. `eq-eloss`, the
+  resistive-wall wake of Eq. `eq-bszk` for a round and a flat chamber and the long-range field of
+  Eq. `eq-longrange` along a bunch. `unaveraged-mode.md` shows the substeps of a segment, the field
+  and the motion of a particle through an entrance ramp and the terms of the energy ledger.
+  `between-segments.md` shows the path of the beam and of the light through a straight break and
+  through a chicane. `diagnostics.md` shows the pulse as the window followed by the banked planes
+  and the pooled covariance of Eq. `eq-pool`. Fifteen of the new figures are schematics, whose
+  counts are for the picture, five are curves that their script evaluates from the equations of the
+  page, and three are those of the one-dimensional solution. No new figure holds a measurement, and
+  no run of Lucifer was made. Beside the new section, each page gains a sentence that refers to each
+  of its figures, and no other statement changes. `docs/figures/sources.tsv` names every image with
+  its script.
+
 - 2026-12-18 Changed: the explanation of the physics is nine pages where it was one, of 847 lines
   and about 20,400 words. `docs/fel-physics.md` keeps its introduction, its symbols and, for each
   section, its heading and a link to the page that holds it. The sections stand unchanged on eight
