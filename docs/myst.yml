@@ -23,6 +23,7 @@ project:
     - file: collective-effects.md
     - file: unaveraged-mode.md
     - file: between-segments.md
+    - file: diagnostics.md
     - file: particle-load.md
     - file: migration.md
     - file: shot-noise.md
