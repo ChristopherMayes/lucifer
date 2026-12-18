@@ -10,6 +10,26 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-18 Fixed: 82 links of the manual were shown as the word `Paragraph`. A link with no text
+  takes its text from its target, and a label on a paragraph has neither a title nor a number, so
+  that a link to a key of `docs/input-reference.md`, to an entry of `docs/references.md` or to a
+  term of the glossary read `(Paragraph)`. Each has a text: the name of the key, the author and the
+  year, or the term. `tests/scripts/check_labels.py` fails on a link with no text to a label that
+  stands on a paragraph. Statements that the program had moved past are corrected.
+  `docs/validation.md` said that the library never stops: the refusals of an FEL segment in
+  `fel_assert_wiggler_sane` and those of `fel_fp32_mod` stop within the library.
+  `docs/reading-output.md` names `calc_emittances_and_twiss_from_sigma_matrix` as the routine of the
+  stored twiss, where it named `calc_bunch_params`, and links `ug-files` for the files that its
+  table does not hold. `docs/input-reference.md` names the group of a checkpoint as
+  `lucifer/checkpoint`, names the resampler as the second place where `n_wavelength` is recovered
+  from a spacing, and links the record `sn-range` of `docs/startup-noise.md` for the measured ratio
+  of the two angles of the source filter. `docs/window-and-step.md` says that a lattice with neither
+  `l_period` nor `n_period` is refused by Bmad before the setup. `examples/README.md` says that the
+  escaped file is written under `run.write_escaped` alone. Comments of `src/fel_setup_mod.f90`,
+  `src/fel_track_mod.f90`, `src/fel_struct.f90`, `src/fel_stats_mod.f90`, `src/fel_io_mod.f90`,
+  `programs/lucifer.f90`, `tests/run_delz_sweep.sh` and `util/conda_compile` that described the
+  source as it stood are corrected. `tests/number_classes.tsv`, which no script has read since
+  2026-11-13, is removed. No Fortran statement and no input key changes.
 - 2026-12-18 Changed: the user guide is divided into pages, each of one kind. `docs/user-guide.md`
   is a list of guides by task, and each task has a short page of its own: `install.md` for the
   build against the `bmad` package of conda-forge (label `building`), `install-cray.md` for the
