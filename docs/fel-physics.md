@@ -223,17 +223,19 @@ The levels at which the statements of this section are checked are recorded in [
 (sec-transverse)=
 ## Transverse motion
 
-(sec-natfocus)=
-### Natural focusing inside undulators
+Inside an undulator the averaged model has two transverse maps. The default is the map of Bmad ([](#sec-undbmad)). The map that was transcribed from Genesis4 ([](#sec-natfocus)) is selected for a run by `run.transport_model = "genesis"` ([](input-reference.md#param-global-transport-model)). The elements between the undulators are tracked by Bmad, which is the default ([](#sec-seam)), or by the model of Genesis4 ([](#sec-interlude)), which `run.interlude_model = "genesis"` selects ([](input-reference.md#param-global-interlude-model)). The comparisons with Genesis4 require the transcribed maps.
 
-The default in-undulator transverse transport (`fel_transverse_track`) is a drift-plus-natural-focusing map over each half step. With the per-particle longitudinal factor in stored normalization,
+(sec-natfocus)=
+### The natural focusing of Genesis4
+
+The transcribed map (`fel_transverse_track`) combines a drift with the natural focusing of the undulator. It is applied over each half of a step, so that its length is $\ell = \delta z/2$. With the longitudinal factor of a particle in the stored normalization,
 
 $$
   \hat\gamma_z = \gamma_z\frac{m_ec}{p_0} = \sqrt{(1+p_z)^2 - (p_x/p_0)^2 - (p_y/p_0)^2
    - (a_w m_ec/p_0)^2},
 $$ (eq-gzhat)
 
-the effective focusing strengths are
+the focusing strengths are
 
 $$
   \hat q_{x,y} = \frac{k_{x,y}\, a_w^2}{\gamma_0\,\beta_{\parallel 0}}\frac{m_ec}{p_0},
@@ -241,39 +243,49 @@ $$
   \beta_{\parallel 0} = \sqrt{1 - \frac{1 + a_w^2}{\gamma_0^2}},
 $$ (eq-qnat)
 
-and each plane maps by (`fel_apply_focus`, $\Omega = \sqrt{\hat q/\hat\gamma_z}\, \delta z$)
+and each plane is transformed by (`fel_apply_focus`, with $\Omega = \sqrt{\hat q/\hat\gamma_z}\, \ell$)
 
 $$
   \begin{pmatrix} x \\ p_x/p_0 \end{pmatrix} \mapsto
   \begin{pmatrix} \cos\Omega & \dfrac{\sin\Omega}{\sqrt{\hat q \hat\gamma_z}} \\[6pt]
     -\sqrt{\hat q\hat\gamma_z}\,\sin\Omega & \cos\Omega \end{pmatrix}
-  \begin{pmatrix} x \\ p_x/p_0 \end{pmatrix},
+  \begin{pmatrix} x \\ p_x/p_0 \end{pmatrix}.
 $$ (eq-focusmap)
 
-with $\cosh/\sinh$ for $\hat q<0$ and the plain drift $x \mathrel{+}= p_x\,\delta z/ (p_0\hat\gamma_z)$ for $\hat q = 0$. Chromaticity is through $\hat\gamma_z$ (Genesis4's $\gamma_z$ scaling).
+For $\hat q<0$ the circular functions are replaced by the hyperbolic functions, and for $\hat q = 0$ the map is the drift $x \to x + p_x\,\ell/(p_0\hat\gamma_z)$. The dependence of the focusing on the energy of the particle enters through $\hat\gamma_z$, as in Genesis4.
 
 (sec-interlude)=
-### The Genesis4 interlude model
+### The interlude model of Genesis4
 
-Field-free elements (drifts, quadrupoles) tracked Genesis4's way are one integration step of the full element length. The transverse half comes first, with quad strength $\hat q = k_1\gamma_0\, m_ec/p_0$ (Genesis4's chromatic convention $k_1\gamma_0/ \gamma_z$ against Bmad's $k_1 p_0/P$). Then comes the $\theta$ advance with the path-length term sampled once at mid element,
+Under `run.interlude_model = "genesis"` a field-free element, which is a drift or a quadrupole, is tracked as Genesis4 tracks it, in one integration step of the length $L$ of the element. The transverse map over the first half of the element is applied first, with the quadrupole strength $\hat q = k_1\gamma_0\, m_ec/p_0$. The dependence of the strength on the energy is $k_1\gamma_0/\gamma_z$ in Genesis4, where it is $k_1 p_0/P$ in Bmad. The phase then advances, with the term of the path length evaluated once, at the middle of the element:
 
 $$
   \Delta\theta = L\left[k_s\Bigl(1-\frac{1}{\beta_{\parallel}}\Bigr)
    + \frac{k_s}{2\gamma_0^2}\right],\qquad
-  \beta_\parallel = \sqrt{1 - \frac{1 + \hat p_x^2 + \hat p_y^2}{\gamma^2}},
+  \beta_\parallel = \sqrt{1 - \frac{1 + \hat p_x^2 + \hat p_y^2}{\gamma^2}}.
 $$ (eq-interludetheta)
 
-then the wake decrement and the second transverse half. With space charge off the RK4 collapses exactly (the slope is $\theta$-independent and $\gamma$ constant), and the step is one evaluation of the slope, with $1 - 1/\beta_\parallel$ formed by Eq. [](#eq-thetarate). With space charge on the full RK4 runs with $r=0$ and the per-particle $e_z$. This model exists to measure what the Bmad [seam](glossary.md#gl-seam) changes. The seam integrates the path-length term exactly through the quad map, where this model samples it once. The difference is a measured $\sim\!2\times10^{-3}$ rad of bunching phase per quadrupole, compounding to the documented tier2_bmad difference.
+The loss of energy to the wakes and the transverse map over the second half follow. Without space charge the slope does not depend on $\theta$ and $\gamma$ is constant, so that the Runge-Kutta method reduces to one evaluation of the slope. The difference $1 - 1/\beta_\parallel$ of that slope is formed by Eq. [](#eq-thetarate), or as it is written under `run.transport_model = "genesis"`. With space charge the Runge-Kutta method is applied in full, with $r=0$ and the $e_z$ of each particle.
+
+The model serves to measure the effect of the [seam](glossary.md#gl-seam) of Bmad. Bmad integrates the term of the path length through the map of a quadrupole, where this model evaluates it once. The transverse momentum of a particle changes across a quadrupole, so that the two evaluations differ. The difference is a step of the bunching phase at each quadrupole, of order $10^{-3}$ rad, which accumulates along a line and is amplified by the gain ([](validation.md#val-tier2-bmad)).
 
 (sec-undbmad)=
-### The Bmad-kernel default
+### The transverse map of Bmad
 
-The default transverse maps (`transport_model = "bmad"`, [](#sec-element)) are Bmad's own: the `bmad_standard` periodic-wiggler kernel, flattened to per-step granularity. The transcribed maps of [](#sec-natfocus) remain selectable as `transport_model = "genesis"`, validation-internal. The Genesis4 comparisons require transcription-level transport. No production lattice writes it. The kernel, per particle, is $k_1 = -\tfrac12 g_{\max}^2/ (1+p_z)^2$ with $g_{\max} = K k_u\,m_ec/p_0$ ($K$ from Eq. [](#eq-awmap)), quadrupole bodies with the matrix of Bmad's `quad_mat2_calc`, which `fel_transverse_track_bmad` carries as a transcription, and half-octupole edge kicks $\delta p_y = k_3 L\,(1{+}p_z)\, k_u^2\, y^3/3$ (and $x$ for helical) with $k_3 L = 2\,\delta z\, k_1$. The kernel's own $z$ bookkeeping is left out on purpose. The phase evolution lives entirely in [](#sec-eom), and applying it here too would double count. The model differences from [](#sec-natfocus) are the chromaticity ($1/(1+p_z)^2$ vs $1/\hat\gamma_z$) and the octupole edges. Their cost is measured: power $5\times10^{-5}$, intensity $7.3\times10^{-4}$, $+3.8\%$ runtime over the full time-dependent line.
+The default transverse map of an averaged segment (`run.transport_model = "bmad"`, `fel_transverse_track_bmad`) is that of `track_a_wiggler`, the `bmad_standard` tracking of a periodic undulator in Bmad. In the vertical plane of a planar element, and in both planes of a helical element, the focusing strength for a particle of momentum $p_0(1+p_z)$ is
+
+$$
+  k_1 = -\tfrac12\, g_{\max}^2/(1+p_z)^2, \qquad g_{\max} = K k_u\,m_ec/p_0 ,
+$$
+
+where $K$ is given by Eq. [](#eq-awmap). The horizontal plane of a planar element is a drift, unless the element has a `kx` ([](#sec-element)). A plane with focusing is transformed over each half of a step by the matrix of a quadrupole of strength $k_1$ and length $\ell = \delta z/2$. This is the matrix of `quad_mat2_calc` of Bmad, which `fel_transverse_track_bmad` contains as a transcription. The octupole term of `track_a_wiggler` is the kick $\delta p_y = k_3 L\,(1{+}p_z)\, k_u^2\, y^3/3$ with $k_3 L = 2\ell\, k_1 = \delta z\, k_1$, and the same kick in $x$ for a helical element. One kick precedes the matrix of the first half of a step, and one follows the matrix of the second half, so that a step of the walk is the map of `track_a_wiggler` for an element of one step.
+
+The longitudinal part of `track_a_wiggler`, which advances $z$, is omitted. The longitudinal equations of motion contain the whole evolution of the phase ([](#sec-eom)), and the phase would otherwise advance twice. The map differs from that of [](#sec-natfocus) in the dependence of the focusing on the energy, which is $1/(1+p_z)^2$ in place of $1/\hat\gamma_z$, and in the octupole kicks, which Genesis4 does not have. The effect of the two differences on a run was measured: the power along a time-dependent line differs by less than one part in $10^4$ ([](validation.md#val-transport-maps)).
 
 :::{dropdown} Genesis4 source
-The maps of [](#sec-natfocus) and [](#sec-interlude), `fel_transverse_track` and `fel_apply_focus`, are transcribed from [`TrackBeam::track`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/TrackBeam.cpp#L8), [`applyDrift`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/TrackBeam.cpp#L84), [`applyFQuad`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/TrackBeam.cpp#L91) and [`applyDQuad`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/TrackBeam.cpp#L105). The interlude's longitudinal step, `fel_track_interlude_genesis`, is the drift path of [`BeamSolver::advance`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/BeamSolver.cpp#L13) with the division order kept. These maps run only under `transport_model = "genesis"` and `interlude_model = "genesis"`. The default transport of [](#sec-undbmad) is Bmad's, from the `track_a_wiggler.f90` tracking locals (never the stored `k1x`/`k1y` attributes, whose helical sign disagrees).
+The maps of [](#sec-natfocus) and [](#sec-interlude), `fel_transverse_track` and `fel_apply_focus`, are transcribed from [`TrackBeam::track`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/TrackBeam.cpp#L8), [`applyDrift`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/TrackBeam.cpp#L84), [`applyFQuad`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/TrackBeam.cpp#L91) and [`applyDQuad`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/TrackBeam.cpp#L105). The longitudinal step of the interlude, `fel_track_interlude_genesis`, is the drift case of [`BeamSolver::advance`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/BeamSolver.cpp#L13), with its order of division unchanged. These maps are applied only under `run.transport_model = "genesis"` and `run.interlude_model = "genesis"`. The map of [](#sec-undbmad) is that of Bmad. Its strengths are the local variables of `track_a_wiggler.f90` and not the stored attributes `k1x` and `k1y`, whose sign for a helical element is the opposite.
 :::
-The measured levels and how they are checked are in [](validation.md#val-validation-from-one-command).
+The levels at which the statements of this section are checked are recorded in [](validation.md#val-validation-from-one-command).
 
 (sec-field)=
 ## The field solver

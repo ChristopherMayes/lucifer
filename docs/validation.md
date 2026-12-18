@@ -290,6 +290,7 @@ All outputs land in the validation suite's work directory (`--work-dir <path>`, 
 
 The `weight_split` check is Fortran against itself. It exists because Genesis4 cannot test the weighted paths: its dump format has no weights, so every cross-code comparison sees the uniform case, where a bug like using one particle's weight for all is invisible. Collective observables are linear in the weights, so the split run must reproduce the unsplit one to round-off. The weight-dropping mutation fails this check at 2.4e-1.
 
+(val-tier2-bmad)=
 ### The tier2_bmad difference is a transport model difference, located and measured
 
 The divergence localizes to the quadrupoles: after the first quad the bunching phase steps by 2.1e-3 rad while the transverse beam sizes still agree to 2.5e-11. The mechanism is the path-length term. Genesis4 advances theta through an interlude element as a single step whose path-length term `(px^2+py^2)/(2 gamma^2)` is sampled once, at mid element (transverse half step, then the theta step, then the second half, in [`TrackBeam::track`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/TrackBeam.cpp#L8) and the drift case of [`BeamSolver::advance`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/BeamSolver.cpp#L13)). Bmad's z advance integrates the same term exactly through the quad map. In a quad px changes substantially across the element, so midpoint sampling differs from the integral at the ~10 percent level of the ~0.01 rad px^2 contribution: the observed 2e-3 rad per quad. Through exponential gain and twelve quads this compounds to the 1.3e-2 power difference at saturation.
@@ -297,6 +298,11 @@ The divergence localizes to the quadrupoles: after the first quad the bunching p
 The proof is `tier2_genesis`: the identical build with only the interlude model swapped to the transcribed Genesis4 step collapses the difference by six orders of magnitude. Nothing else changes between those runs, so nothing else contributes at that level. Where the two transport models differ, Bmad's is the better one (the exact integral). The validation suite measures the difference against Genesis4. It does not prefer Genesis4's answer.
 
 The residual budget for `tier2_genesis`'s own 1e-8 is rounding differences in the interlude theta advance. Genesis4 evaluates `ks*(1 - 1/beta_z)` per particle (a ~4e-9 cancellation carrying ~1e-16 absolute rounding) inside its RK4 bookkeeping. The transcription evaluates the same expression but sums the step differently. The RK4 collapses exactly when the slope is theta independent, and is collapsed. Multiplied by `ks*L` this is microradians of per-particle phase noise per interlude, amplified through gain. The per-particle theta medians say the same: 6.4e-14 rad for the typical particle, with a chaotic separatrix tail (see below).
+
+(val-transport-maps)=
+### The two transverse maps of the averaged model
+
+Recorded on 2026-08-12, before the manual separated its measurements from its explanations, and kept as it was recorded. The averaged model was run with the transverse map of Bmad and with the map that was transcribed from Genesis4 ([](#sec-undbmad)), over the full time-dependent line with 32 slices and 90 records. The largest relative difference of the power along the line was $5.0\times10^{-5}$, and the total power at the exit differed by $3.0\times10^{-7}$. The on-axis intensity differed by $7.3\times10^{-4}$, the spot sizes by $6.7\times10^{-6}$ and the wrapped bunching phase by at most $1.3\times10^{-2}$ rad. The run with the map of Bmad took 3.8% longer. The routine of that map was rewritten on 2026-11-16 ([](performance.md#perf-flash1-cell)), so that this time is that of a routine that has been replaced. The computer, the compiler and the number of threads were not recorded.
 
 ### theta is reported, not checked
 
