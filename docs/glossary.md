@@ -165,7 +165,7 @@ The window, in window order. Slice 1 is the tail and the highest index the head,
 **walk.** One pass down the line, from `run.track_start` to `run.track_end`, element by element and step by step. The `timing` part of the closing block partitions the walk into its phases, and the header's estimate is an estimate of the walk ([](#gl-estimate), [](performance.md)).
 
 (gl-comb)=
-**comb.** The positions along the line where the run takes a statistics row, every `run.comb_ds_save` metres, with an element end always one of them. The frame series rides the comb ([](user-guide.md)).
+**comb.** The positions along the line where the run takes a statistics row, every `run.comb_ds_save` metres, with an element end always one of them. The frame series rides the comb ([](#ug-files)).
 
 (gl-record-stats)=
 **record, statistics meaning.** One row of the statistics file: one position on the comb, with every per-slice and whole-window quantity at that position. The record number is the file's axis, and `s` rides along as a variable ([](reading-output.md), [](BMAD-STATS-SPEC.md)).
@@ -191,7 +191,7 @@ The window, in window order. Slice 1 is the tail and the highest index the head,
 **ledger.** The unaveraged mode's energy accounting, one row per record, `<out_root>.ledger.txt`: the beam's energy change, the field's, the escaped and spontaneous terms, and the closure ([](#sec-unaveraged)).
 
 (gl-header)=
-**header, footer.** What a run prints before and after the walk. The header states the settings under their key names with their origins, the derived quantities, the storage, the work and the estimate. The footer is the closing block, which states the result at the exit, the timing by phase and every file the run wrote ([](user-guide.md)).
+**header, footer.** What a run prints before and after the walk. The header states the settings under their key names with their origins, the derived quantities, the storage, the work and the estimate. The footer is the closing block, which states the result at the exit, the timing by phase and every file the run wrote ([](#ug-output)).
 
 ## The device and single precision
 

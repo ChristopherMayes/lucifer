@@ -37,7 +37,9 @@ The binaries land in `build-release/bin`. `LUCIFER_BMAD_ROOT` can as well name a
 
 | document | what it answers |
 |---|---|
-| [`docs/user-guide.md`](docs/user-guide.md) | How do I build it, describe a run, and run it? |
+| [`docs/install.md`](docs/install.md) | How do I install it? |
+| [`docs/user-guide.md`](docs/user-guide.md) | How do I describe a run and run it? The guides, task by task |
+| [`docs/command-line.md`](docs/command-line.md) | What are the options of the command, and which files does a run write? |
 | [`docs/input-reference.md`](docs/input-reference.md) | What does this input key do, and what refuses it? |
 | [`docs/reading-output.md`](docs/reading-output.md) | I have an output file. What is in it and how do I read it? |
 | [`docs/validation.md`](docs/validation.md) | What is checked, how, and at what measured level? |
@@ -78,7 +80,7 @@ A first run is the subject of the quickstart notebook, [`docs/notebooks/quicksta
 cd examples/steady_state && ../../build-release/bin/lucifer lucifer.toml
 ```
 
-See [`docs/user-guide.md`](docs/user-guide.md) for the lattice attributes and what each output file is, and [`docs/input-reference.md`](docs/input-reference.md) for the input file's tables.
+See [`docs/fel-segment.md`](docs/fel-segment.md) for the lattice attributes of an undulator, [`docs/command-line.md`](docs/command-line.md) for what each output file is, and [`docs/input-reference.md`](docs/input-reference.md) for the input file's tables.
 
 ## Where it stands
 

@@ -43,8 +43,12 @@ The averaged method's transverse maps have a third option behind them, the trans
 
 | If you want to | Read |
 |---|---|
-| build it, describe a run, and run it | [](user-guide.md) |
+| install it | [](install.md) |
+| run it for the first time | [The quickstart notebook](notebooks/quickstart.ipynb) |
+| describe a run and run it, task by task | [](user-guide.md) |
 | know what an input key does | [](input-reference.md) |
+| know the options of the command and the files a run writes | [](command-line.md) |
+| read a printout or a log | [](printout.md) |
 | read an output file you were handed | [](reading-output.md) |
 | know what a slice, a record, a frame or a [slab](glossary.md#gl-slab) is | [](glossary.md) |
 | know the physics and the conventions | [](fel-physics.md) |
