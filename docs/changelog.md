@@ -10,6 +10,24 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-18 Changed: the explanation of the physics is nine pages where it was one, of 847 lines
+  and about 20,400 words. `docs/fel-physics.md` keeps its introduction, its symbols and, for each
+  section, its heading and a link to the page that holds it. The sections stand unchanged on eight
+  pages, each with one opening paragraph on its subject. `window-and-step.md` holds `sec-coords`
+  with `sec-chart`, `sec-window` and `sec-units`, and `sec-element`. `averaged-model.md` holds
+  `sec-core` with `sec-step`, `sec-coupling` and `sec-eom`, and `sec-transverse` with `sec-natfocus`,
+  `sec-interlude` and `sec-undbmad`. `radiation-field.md` holds `sec-field`, `sec-slippage`,
+  `sec-vector`, `sec-field-set` and `sec-openpmd`. `source-filter.md` holds `sec-convergence`,
+  `sec-source-filter` and `sec-coherent-source`. `collective-effects.md` holds `sec-collective` with
+  `sec-wakes`, `sec-spacecharge` and `sec-seamwake`. `unaveraged-mode.md` holds `sec-unaveraged`
+  with `sec-unavg-step` to `sec-fcmeas`. `between-segments.md` holds `sec-seam` and `sec-phasing`.
+  `diagnostics.md` holds `sec-pardump`, `sec-stats` with `sec-pool` and `sec-meta`, and
+  `sec-numerics`. Every equation and example label moved with its section, so a reference by label
+  resolves as before, while a saved address with a fragment reaches the top of
+  `docs/fel-physics.md`. A reference to an equation on another page names the section that holds it.
+  The contents of the site place the fifteen explanations of the physics under `docs/fel-physics.md`,
+  and `validation.md` and `performance.md` under one heading. The example READMEs link the new pages.
+
 - 2026-12-18 Changed: the physics page of the manual, `docs/fel-physics.md`, is an explanation
   throughout. Every section was read against the routines that its source block names and is
   written in full sentences, and each ends with a link to the record of its subject. The measured
