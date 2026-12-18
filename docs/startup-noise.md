@@ -209,7 +209,7 @@ Genesis4 discretizes the transverse plane and the particle distribution in the s
 $$\frac{P_{wide}}{P_{mode}} \approx \frac{90}{N_b}\,F(dx),\qquad F = 0.078,\ 0.37,\ 1,\ 2.1 \text{ at } dx = 6.35,\ 3.15,\ 1.57,\ 0.78\ \mu\mathrm{m},$$
 where $N_b$ is the number of beamlets per slice and $F$ is the floor's own dependence on the cell size, [](#tab-sn-floor) relative to its 1.57 µm row. The derived sum above reproduces that dependence to 12 percent. The fit is over cells of 0.78 to 6.35 µm and 128 to 2048 beamlets at the eighth undulator's end, and its residual is 0.77 to 1.56. The run at 0.78 µm and 128 beamlets is set aside, since the artifact drains that beam. The earlier form $(1.57\,\mu\mathrm{m}/dx)^2$ fits to 0.44 to 1.38, high where the knee has passed. The prefactor is for the beam of [](#tab-sn-beam) and scales with the bunching factor squared. At saturation the wide-angle power's exponent also depends on the beamlet count: 2.5, 2.0 and 1.5 over the three halvings at 128 beamlets against 1.6, 1.2 and 1.0 at 8192. Beyond 2048 beamlets the factor therefore overstates the ratio by up to three, which is the direction a criterion may err in. It does not carry to another machine. On FLASH1 at 13.7 nm the same expression is 40 times low over cell sizes of 3.9 to 31 µm. The form is the guide for choosing a load before a run. The number that decides the question is the one the run reports. Keeping the ratio below a tenth requires $N_b > 1000\,F(dx)$, which puts the measured ratio at 0.04 to 0.09 at every cell. That is 373 beamlets at 3.15 µm and 1000 at 1.57, or 2984 and 8000 macroparticles per slice at a beamlet size of 8.
 
-**Filter the source, which is the default.** `run.source_filter` is true by default, on the measurements of this page: four machines, two of them real, over the angle ratios of [](#tab-sn-filter-four). At a converged load it removes about a hundred times the wide-angle power while moving the mode power a few percent and the saturation point not at all. It makes 1024 macroparticles per slice reach the answer of the unfiltered 4096 at 60 percent of the wall clock. Turn it off to compare against a code that carries no such filter, which is what the comparison [tiers](glossary.md#gl-tier) do. What it costs, and the four configurations measured side by side, is [](#sec-convergence).
+**Filter the source, which is the default.** `run.source_filter` is true by default, on the measurements of this page: four machines, two of them real, over the angle ratios of [](#tab-sn-filter-four). At a converged load it removes about a hundred times the wide-angle power while moving the mode power a few percent and the saturation point not at all. It makes 1024 macroparticles per slice reach the answer of the unfiltered 8192 at 60 percent of the wall clock. Turn it off to compare against a code that carries no such filter, which is what the comparison [tiers](glossary.md#gl-tier) do. The four configurations measured side by side, with their run times, are in [](#sn-four-configurations), and the explanation is [](#sec-convergence).
 
 **Choose the cell size from the beam rather than from the field.** Cells of about $\sigma_x/7$, 3 µm here, resolve the beam and the mode. Finer cells increase the wide-angle emission, as $1/dx^2$ up to the knee at $\sqrt{\lambda/(s\lambda_u)}$ and more slowly beyond it, and leave the mode power unchanged. A half width of about nine beam sizes contains the mode, and above that the half width does not enter. Lucifer derives both from the beam when the input file states neither. That fixes the point count at 127 before it is rounded up to 128, since the beam size cancels between the two rules ([](#sec-field)). On the [Benchmark1-SASE line](glossary.md#gl-aramis) that is 128 points over 192 µm against the 256 over 200 µm these examples state. With the filter off it lowers the ratio of wide-angle to mode power at the exit of the `sase` example from 24 to 5.0.
 
@@ -245,6 +245,28 @@ At a sharp edge on the 3 µrad cut, the derived default, the in-cone startup pow
 With the default filter on, the outside part is 0.2 percent of the inside part at the exit, and the total power is a converged quantity by the criterion of [](#sn-recommendations). The filter costs 14 percent of the wall clock at 4096 macroparticles, 31 s against 27 s, since the source gains a transform pair.
 
 Two cautions follow. The width matters. Genesis4's default leaves the sigmoid at 0.73 on axis, and a filter meant to remove only the wide angles wants a width well below the edge it cuts at. Where the edge is set as an angle, the code therefore refuses a width that puts the sigmoid on axis below 0.99, and the message names the width that would pass. An edge near the mode trims the physical seed by a measured 14 percent that saturation hides. A filter removes what it removes and restores nothing. The seed a soft filter takes out is what Tanaka's remedy adds back analytically ([](references.md#ref-tanaka)). This measurement supports that add-back.
+
+(sn-four-configurations)=
+### Four configurations at the derived grid
+
+Recorded on 2026-09-07, with the program at commit `c288c06`, before the manual separated its measurements from its explanations. The table is kept as it was recorded. Each row is one run with one random seed. The computer, the build and the number of threads of the run times were not recorded, and no committed script reproduces the table.
+
+```{table} Four configurations on the Benchmark1-SASE line at the derived grid of 3.15 um cells, a 300-slice window, one seed. The wide-angle columns are the power outside the mode over the power inside it, at the mode's saturation and at the exit.
+:name: tab-convergence
+
+| macroparticles | beamlet size | beamlets | filter | wall clock | mode power at exit | wide/mode at saturation | wide/mode at exit | saturation |
+|---|---|---|---|---|---|---|---|---|
+| 1024 | 8 | 128 | on | 7 s | 1.64 GW | 0.000 | 0.001 | 32.9 m |
+| 4096 | 8 | 512 | off | 9 s | 0.52 GW | 0.062 | 0.641 | 32.9 m |
+| 8192 | 4 | 2048 | off | 12 s | 1.67 GW | 0.020 | 0.069 | 32.9 m |
+| 8192 | 4 | 2048 | on | 13 s | 1.73 GW | 0.000 | 0.000 | 32.9 m |
+```
+
+The first and the third rows are converged, and the run time of the first is 60 percent of that of the third. The third row is the default load of Genesis4, which is converged without a filter. In the fourth row the filter changes the mode power of the third by 4 percent, which is within the fluctuation of SASE. In the second row, 512 beamlets without the filter, two thirds of the power at the exit is outside the mode.
+
+At 1024 macroparticles in beamlets of eight, which is 128 beamlets, the power outside the mode is under a hundredth of the power inside it with the filter on. The warning of the program for a slice of fewer than 128 beamlets states that load.
+
+Two further numbers were recorded with the default on that day. The filter increased the run time by 8 to 14 percent: one second in twelve at the derived grid of the table, and 31 s against 27 s at the finer grid of [](#tab-sn-filter). The filter removes the outermost part of the physical cone with the artifact. The loss is 14 percent of the in-cone start-up power where the derived edge is well inside the cone ([](#tab-sn-filter)), and 28 to 30 percent where the edge and the cone nearly coincide ([](#tab-sn-filter-flash), [](#tab-sn-filter-flash1)).
 
 ## The default on a second machine
 
