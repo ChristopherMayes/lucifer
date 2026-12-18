@@ -1201,6 +1201,15 @@ Recorded on 2026-10-26, with the program at commit `0c706c8`. Before that commit
 
 On the Aramis line the periods are 10.1% less than the schedule. A run from noise through one segment of that line, in a window derived from the periods alone, lost $4.2\times10^{-15}$ J of radiation at the head of its window. Since that commit `fel_setup_slippage` is the one sum from which both the schedule and the headroom are taken.
 
+(val-guide-kept)=
+## Statements kept from the user guide
+
+Three magnitudes stood in the user guide and in no section of a record. They are kept here as they were stated, with the day of the changelog entry that holds each.
+
+- The Release build of Lucifer against the `bmad` package of conda-forge, version 20261023.0 in its nompi variant, with hdf5 2.2.0 and gfortran 15.3, took 29 s on an Apple M3 Max. The changelog entry is that of 2026-10-23. The number of build jobs was not recorded.
+- Before release 20261023-0 of Bmad, a `z_long` wake table that sets `smoothing_sigma` took 13 to 16 percent too much energy from the beam. The changelog entry is that of 2026-10-23, on the correction of `parser_read_sr_wake` in pull request 2225 of `bmad-sim/bmad-ecosystem`. The lattices and the computer of the measurement were not recorded.
+- `lucifer --fft-wisdom` with no grid named, which measures the plans of the seven grids of 32 to 2048 points on a side, took of the order of a minute. The statement entered the manual with the option on 2026-11-15. Its computer was not recorded.
+
 (val-the-saturation-demo)=
 ## The saturation demo
 

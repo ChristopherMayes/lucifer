@@ -65,6 +65,7 @@ project:
         - file: generated/examples/coherent_source.md
         - file: generated/examples/saturation_demo.md
         - file: generated/examples/lcls_electrons.md
+    - file: developing.md
     - file: generated/api.md
     - file: generated/python-api.md
     - file: generated/layouts.md
