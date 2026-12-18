@@ -433,47 +433,13 @@ Of the three files, a program that is run by hand uses the wisdom file alone. Ne
 
 `device.lock` is an empty file that the two passes of the suite lock in turn, so that one device section runs at a time ([](validation.md#val-the-keystone-rule)).
 
-## Files
-
-| Path | Contents |
-|---|---|
-| `docs/fel-physics.md` | **The physics manual**: equations, conventions, Genesis4 provenance and validation pointers, one section per subsystem |
-| `src/fel_beam_mod.f90` | Packed particle slices in Bmad coordinates plus per-particle weight, openPMD `.beam.h5` dump read/write through Bmad's own beam I/O, copy-only `coord_struct` conversion, weighted beam diagnostics with `N_eff` |
-| `src/fel_track_mod.f90` | The FEL step: transverse push with natural focusing, RK4 ponderomotive advance, source deposition, FFT field solve; the rotating-record slippage machinery (`fel_slip_struct`, `fel_apply_slippage`, `fel_field_index`); plus the transcribed Genesis4 interlude model |
-| `programs/lucifer.f90` | The program: walks a Bmad lattice, FEL steps inside undulator or wiggler elements tracked by an FEL method (parameters from the lattice attributes, described in the FEL element section), [seam](glossary.md#gl-seam) everywhere else, with the slippage schedule; loads the beam from a `beam_init` bunch and generates the seed field when no dumps are named |
-| `examples/` | Self-contained single-command examples, one directory per feature, each with its own README and measured numbers. Its index says which example shows which feature |
-| `tests/scripts/check_shot_noise.py` | Statistical check: `<\|b(h)\|^2> N_lambda` against the closed form of the [kick](glossary.md#gl-kick-noise) ([](shot-noise.md)) over many seeds and five electron counts a [beamlet](glossary.md#gl-beamlet), uniform and nonuniform weights, in keep mode, and on copies and deposit cells grouped by the [loader](glossary.md#gl-load), plus the stats file's mode split against a field dump |
-| `tests/scripts/check_load.py` | Load-path checks: keep mode exact against the bunch, split-weight invariance, the in-cone startup power of a Gaussian bunch, the refusals of noise on unquiet loads |
-| `tests/scripts/bunchfile.py` | Reads and writes the openPMD-beamphysics bunch files `beam.position_file` reads, for the checks that build a bunch outside the loader |
-| `tests/scripts/check_sase_startup.py` | Cross-code check: SASE startup power, Lucifer's shot-noise load against Genesis4's, independent RNGs |
-| `tests/scripts/check_migration.py` | Migration checks: charge conservation under heavy migration, exact phase continuity, [window](glossary.md#gl-window) residency, no-op bit identity, and migration under a full carrier turn of `z_offset` |
-| `src/fel_import_mod.f90` | The [resampler](glossary.md#gl-resampler): a bunch_struct resampled into FEL slices, the sample mode from a file, plus the Genesis4-distribution-file writer. Also see the resampler in [`validation.md`](validation.md) |
-| `tests/scripts/check_seam_wake.py` | Seam-wake checks: closed-form pseudomode, lord resolution on a split pipe, exact causality cross-checked against the transcribed wake model, the z_long kernel against a numpy convolution, split-weight invariance, thread determinism |
-| `tests/scripts/check_import.py` | Resampler checks, exact: the current profile against Genesis4 on the same file, the generated moments, split-weight invariance, the openPMD round trip, the zero-charge refusal, thread determinism and the quiet-loaded current. Statistical: Twiss recovery, startup power and the imported current against the analytic Gaussian |
-| `src/fel_collective_mod.f90` | Wakes and space charge, per [slice](glossary.md#gl-slice): the numerical resistive-wall impedance (Bane-Stupakov, a separable future Bmad port), geometric and roughness kernels, the causal convolution, the per-slice eloss application, and the short/long-range space-charge solvers behind a swappable interface |
-| `tests/genesis4/collective/` | Genesis4 input files: the collective tiers, importing the shared time-dependent dumps |
-| `tests/scripts/check_collective.py` | Collective checks: exact wake energy bookkeeping with sigma_energy invariance, stale-wake structure under migration, a stride that only drops, the charge representation under splitting, the long-range kernel at zero width, the short-range solve on a collapsed slice |
-| `src/fel_unaveraged_mod.f90` | The unaveraged mode: full Newton-Lorentz quiver through the analytic undulator field with sin² end ramps, radiation kick + coupling-free source, energy ledger; fc and faw appear nowhere in it |
-| `tests/scripts/check_unaveraged.py` | Unaveraged checks: energy ledger, ballistic/handoff, fc measured vs closed form (planar, helical, h=3), step-size convergence, measured gain-curve comparison, the mixed line, thread determinism, the time-dependent ledger and the single-precision [twin](glossary.md#gl-twin) |
-| `tests/bmad/unavg_probe_*.bmad` | The paired coupling probes (12/20 periods, planar and helical) |
-| `tests/run_fel_validation.sh` | The whole validation, one command |
-| `tests/run_perf_benchmark.sh` | Performance head-to-head vs Genesis4, serial and at the machine's performance-core count. Also see the parallelism record in [`validation.md`](validation.md) |
-| `tests/scripts/compare_fel.py` | Comparison: four steady-state tiers and six time-dependent tiers against Genesis4, plus the split-weight invariance check |
-| `tests/scripts/plot_fel_compare.py` | Visual companion to `compare_fel.py`: overlays one tier's Bmad and Genesis4 curves (power, checked relative difference, per-slice exit power, bunching) from the diag file and the `.out.h5` |
-| `tests/genesis4/time_dependent/Aramis-td-sase.in` | Genesis4 input file: pure SASE, the time-dependent window with the seed removed (`power = 0`), writing its own shared dumps |
-| `tests/genesis4/steady_state/Aramis-ss.in`, `genesis4/Aramis.lat` | Genesis4 input file: Benchmark1-SASE steady state, modified as documented in the input file header |
-| `tests/genesis4/steady_state/Aramis-1seg.in`, `genesis4/Aramis-1seg.lat` | Genesis4 input file: one undulator segment, importing the same dumps |
-| `tests/genesis4/time_dependent/Aramis-td.in`, `Aramis-td-1seg.in` | Genesis4 input files: the time-dependent pair, 32 slices with shot noise |
-| `tests/bmad/aramis.bmad`, `aramis_1seg.bmad` | The Bmad lattices: real wiggler elements, `b_max` encoding aw = 0.84853 exactly in Bmad's constants |
-| `tests/genesis4/sweep/Aramis-td-s12.in`, `run_delz_sweep.sh` | The coarse-step measurement: one shared dump at `sample = 12`, Lucifer runs at several `ds_step` values (wrapper lattices overriding that attribute) |
-
 ## Architecture
 
 The physics is in the manual: [](#sec-core), [](#sec-chart), [](#sec-field) and [](#sec-slippage).
 
 Inside FEL elements (undulators tracked by an FEL method, described in the FEL element section), `fel_track_und_step` advances the coupled system in steps of the element's `ds_step`. That is Bmad's standard step attribute, on the lattice like every other parameter, and the bookkeeper's `num_steps = round(l/ds_step)` gives the step count. Within a step the order is: transverse half step, RK4 advance of (theta, gamma) with the field gathered once per step, transverse half step, then source deposition and the `exp(K2 dz)` field solve. Bmad tracking is never used inside, since `symp_lie_bmad` resolves the wiggle motion the period-averaged map assumes away.
 
-Everywhere else (the seam) the packed slice converts to `coord_struct`s by plain copies, `track1_bunch` tracks them, and the field goes through `wavefront_drift`.
+Everywhere else (the [seam](glossary.md#gl-seam)) the packed slice converts to `coord_struct`s by plain copies, `track1_bunch` tracks them, and the field goes through `wavefront_drift`.
 
 **Coordinates.** The packed arrays store Bmad's `(x, px/p0, y, py/p0, z, pz)` plus a per-particle weight ([macroparticle](glossary.md#gl-macroparticle) charge in Coulombs, mapping to `coord_struct%charge`). The ponderomotive phase is derived and not stored. Genesis4's per-particle theta splits into a common reference advance (one scalar per beam, `phi0`, advanced once per step) and the particle-specific lag carried by Bmad's z:
 
