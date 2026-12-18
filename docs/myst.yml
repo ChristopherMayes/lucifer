@@ -16,23 +16,26 @@ project:
         - file: notebooks/input.ipynb
         - file: notebooks/output.ipynb
     - file: fel-physics.md
-    - file: window-and-step.md
-    - file: averaged-model.md
-    - file: radiation-field.md
-    - file: source-filter.md
-    - file: collective-effects.md
-    - file: unaveraged-mode.md
-    - file: between-segments.md
-    - file: diagnostics.md
-    - file: particle-load.md
-    - file: migration.md
-    - file: shot-noise.md
-    - file: electrons-mode.md
-    - file: undulator-spectrum.md
-    - file: validation.md
-    - file: performance.md
-    - file: startup-noise.md
-    - file: spectral-field.md
+      children:
+        - file: window-and-step.md
+        - file: particle-load.md
+        - file: migration.md
+        - file: shot-noise.md
+        - file: electrons-mode.md
+        - file: averaged-model.md
+        - file: unaveraged-mode.md
+        - file: collective-effects.md
+        - file: between-segments.md
+        - file: radiation-field.md
+        - file: spectral-field.md
+        - file: undulator-spectrum.md
+        - file: source-filter.md
+        - file: startup-noise.md
+        - file: diagnostics.md
+    - title: Validation and performance
+      children:
+        - file: validation.md
+        - file: performance.md
     - title: The statistics file format
       children:
         - file: BMAD-STATS-SPEC.md
