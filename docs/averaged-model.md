@@ -105,7 +105,7 @@ The levels at which the statements of this section are checked are recorded in [
 (sec-transverse)=
 ## Transverse motion
 
-Inside an undulator the averaged model has two transverse maps. The default is the map of Bmad ([](#sec-undbmad)). The map that was transcribed from Genesis4 ([](#sec-natfocus)) is selected for a run by `run.transport_model = "genesis"` ([](input-reference.md#param-global-transport-model)). The elements between the undulators are tracked by Bmad, which is the default ([](#sec-seam)), or by the model of Genesis4 ([](#sec-interlude)), which `run.interlude_model = "genesis"` selects ([](input-reference.md#param-global-interlude-model)). The comparisons with Genesis4 require the transcribed maps.
+Inside an undulator the averaged model has two transverse maps. The default is the map of Bmad ([](#sec-undbmad)). The map that was transcribed from Genesis4 ([](#sec-natfocus)) is selected for a run by [`run.transport_model = "genesis"`](input-reference.md#param-global-transport-model). The elements between the undulators are tracked by Bmad, which is the default ([](#sec-seam)), or by the model of Genesis4 ([](#sec-interlude)), which [`run.interlude_model = "genesis"`](input-reference.md#param-global-interlude-model) selects. The comparisons with Genesis4 require the transcribed maps.
 
 (sec-natfocus)=
 ### The natural focusing of Genesis4

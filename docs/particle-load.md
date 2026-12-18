@@ -180,7 +180,7 @@ A load with `quiet_start = false` has no beamlets of this loader, in the sample 
 
 ### The first-order kick
 
-The other value, `"first_order"`, displaces the phases by the algorithm of Fawley ([](references.md#ref-fawley)), generalized to weights, and applies to any load. Each group of macroparticles that share their transverse coordinates is assigned one phasor for each harmonic, whose amplitude is determined by the number of electrons of the group, which is its charge divided by $e$:
+The other value, `"first_order"`, displaces the phases by the algorithm of [Fawley (2002)](references.md#ref-fawley), generalized to weights, and applies to any load. Each group of macroparticles that share their transverse coordinates is assigned one phasor for each harmonic, whose amplitude is determined by the number of electrons of the group, which is its charge divided by $e$:
 
 $$
   \begin{aligned}

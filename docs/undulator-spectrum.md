@@ -32,7 +32,7 @@ $$
   \gamma_z^2 = \frac{\gamma^2}{1 + a_w^2} .
 $$ (eq-und-gammaz)
 
-Far from the undulator the energy radiated per unit angular frequency and per unit solid angle in the direction $\mathbf n$ is ([](references.md#ref-jackson), Eq. 14.67)
+Far from the undulator the energy radiated per unit angular frequency and per unit solid angle in the direction $\mathbf n$ is ([Jackson 1999](references.md#ref-jackson), Eq. 14.67)
 
 $$
   \frac{d^2W}{d\omega\,d\Omega} = \frac{e^2\omega^2}{16\pi^3\epsilon_0 c}
@@ -53,7 +53,7 @@ $$
   \omega_1(0) = \frac{4\pi c\,\gamma_z^2}{\lambda_u} ,
 $$ (eq-und-resonance)
 
-where $\theta$ is the angle between $\mathbf n$ and the axis. The radiation at a larger angle has a lower frequency. The quantity $W_1(\theta)$ is Eq. [](#eq-und-jackson) evaluated over one period at $\omega_1(\theta)$. On the axis it has the closed forms ([](references.md#ref-kim))
+where $\theta$ is the angle between $\mathbf n$ and the axis. The radiation at a larger angle has a lower frequency. The quantity $W_1(\theta)$ is Eq. [](#eq-und-jackson) evaluated over one period at $\omega_1(\theta)$. On the axis it has the closed forms ([Kim 1989](references.md#ref-kim))
 
 $$
   W_1(0) = \frac{e^2\gamma^2}{4\pi\epsilon_0 c}\,\frac{K^2\,[JJ]^2}{(1 + K^2/2)^2}, \qquad
@@ -85,7 +85,7 @@ so that $\nu = -x - x^2$ to second order in $x$. This form of the resonance is u
 (und-undulators)=
 ## The two undulators
 
-:::{table} The undulators of the comparison. The FLASH1 undulator is that of `examples/flash1`, of which one segment is used and no quadrupole. The Delta undulator is taken in its circular mode, with the beam energy and the photon energy of [](references.md#ref-delta), and its field is the one for which the fundamental is at that photon energy.
+:::{table} The undulators of the comparison. The FLASH1 undulator is that of `examples/flash1`, of which one segment is used and no quadrupole. The Delta undulator is taken in its circular mode, with the beam energy and the photon energy of [Nuhn et al. 2013 and Lutman et al. 2016](references.md#ref-delta), and its field is the one for which the fundamental is at that photon energy.
 :name: tab-und-undulators
 
 | | FLASH1 | Delta |
@@ -197,7 +197,7 @@ The source of Eq. [](#eq-source) is deposited at the transverse position of each
 
 To separate the model from the grid, the spectral intensity of each run, taken at each transverse wavenumber at the frequency of its maximum, is divided by the spectrum of the source that the slice deposits in one step, which is taken from the planes of the same pulse. The quotient is 1 at every wavenumber, to $3 \times 10^{-7}$ for the FLASH1 undulator and to $10^{-7}$ for the Delta undulator ([](#fig-und-angular)). The averaged model applies no factor that depends on the angle.
 
-Undulator radiation has such a factor. Expressed per unit area of transverse wavenumber, as the runs are, it is $W_1(\theta)/k^2$ at $\theta = k_\perp/k$. For the planar undulator at $x = 0.14$ it is 0.34 of its value on the axis in the plane of the oscillation and 1.05 in the perpendicular plane. For the helical undulator at $x = 0.2$ it is 0.38. A run consequently contains more radiation at wide angles in the plane of the oscillation than an undulator emits, by these factors. This is in accord with the observation of Fawley ([](references.md#ref-fawley-2003)) that a code of this kind reproduces the intensity on the axis and the power within the central cone of the spontaneous emission, and that its total spontaneous power depends on the grid. The radiation at wide angles and its effect on a run that starts from noise are the subject of [](startup-noise.md), and the source filter is the remedy that Lucifer applies.
+Undulator radiation has such a factor. Expressed per unit area of transverse wavenumber, as the runs are, it is $W_1(\theta)/k^2$ at $\theta = k_\perp/k$. For the planar undulator at $x = 0.14$ it is 0.34 of its value on the axis in the plane of the oscillation and 1.05 in the perpendicular plane. For the helical undulator at $x = 0.2$ it is 0.38. A run consequently contains more radiation at wide angles in the plane of the oscillation than an undulator emits, by these factors. This is in accord with the observation of [Fawley (2003)](references.md#ref-fawley-2003) that a code of this kind reproduces the intensity on the axis and the power within the central cone of the spontaneous emission, and that its total spontaneous power depends on the grid. The radiation at wide angles and its effect on a run that starts from noise are the subject of [](startup-noise.md), and the source filter is the remedy that Lucifer applies.
 
 The unaveraged model was run on 55 periods of the FLASH1 undulator. Its spectral intensity at the maximum of each transverse wavenumber is within 0.01 of the spectrum of its own source, so that it applies no angular factor either. The frequency of that maximum lies on Eq. [](#eq-und-envelope) to 0.02 of the width of the peak, since the unaveraged model uses the same propagator.
 
