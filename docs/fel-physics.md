@@ -33,89 +33,13 @@ The transverse maps inside an undulator and between undulators are described in 
 
 The advance of a plane of the field by diffraction and its source are described in [](#sec-field), on the page [](radiation-field.md).
 
-(sec-convergence)=
 ## Convergence of an unseeded run
 
-An unseeded run begins with a field of zero, and the [shot noise](glossary.md#gl-shot-noise) of the beam starts the radiation. The power that such a run reports depends on two numerical parameters that have no physical counterpart: the size of the transverse cell and the number of [macroparticles](glossary.md#gl-macroparticle) in a [slice](glossary.md#gl-slice). This section explains that dependence and the remedy that the program applies by default. The measurements are recorded in [](startup-noise.md), the equations of the remedy are given in [](#sec-source-filter), and the choices that follow for an input file are described in [](user-guide.md#ug-convergence).
+The dependence of an unseeded run on the cell and on the load is described in [](#sec-convergence), on the page [](source-filter.md).
 
-Each [beamlet](glossary.md#gl-beamlet) occupies one point of the transverse plane, and the source of Eq. [](#eq-source) of [](#sec-field) does not depend on the angle of emission. A beamlet therefore radiates into every angle that the grid represents. An electron in an undulator radiates the resonant wavelength only within the central cone. The difference is the coherent emission of each beamlet with itself. Its power is inversely proportional to the number of beamlets, and it increases as the cell decreases. At grids and loads in common use it exceeds the power of the mode. The power inside the mode has neither dependence.
-
-The deposit alone radiates a power that is inversely proportional to the square of the cell size, because the number of transverse modes of the grid is inversely proportional to that square and a point source drives every mode equally. The power that a run reports increases more slowly than this once the largest angle of the grid exceeds an angle $\theta_t$, which two lengths of the input file determine. Between two deposits the field is propagated, and a mode at the angle $\theta$ falls behind the axial wave in phase by $k_s\theta^2\,\delta z/2$ in a step, which is the paraxial form of the red shift with angle. The field record moves by one slice relative to the beam in each length $s\lambda_u$ of undulator, where $s$ is `window.n_wavelength`. A plane of the field therefore receives the deposits of one slice of the beam over that length, and those of an independent slice afterwards. The deposits into a mode at a wide angle add coherently over one such length and incoherently from one length to the next, and a mode beyond
-
-$$\theta_t = \sqrt{\lambda / (s\,\lambda_u)}$$
-
-contributes the fraction $\delta z/(s\lambda_u)$ of the contribution of a mode within that angle. The exponent of the dependence of the reported power on the cell size accordingly decreases from 2 as the cell decreases, and the sum over the modes reproduces the measured exponents without a fitted parameter ([](startup-noise.md#fig-sn-cause)). The half width of the grid does not enter. The angle $\theta_t$ is proportional to $s^{-1/2}$, and for a step whose slippage is one slice the exponent is 2 at every cell.
-
-:::{prf:example} The angle of one line
-:label: ex-convergence-angle
-The [Benchmark1-SASE line](glossary.md#gl-aramis) has $\lambda = 0.1$ nm and $\lambda_u = 15$ mm. At a spacing of $s = 12$ wavelengths, $\theta_t = \sqrt{10^{-10}/(12\times 0.015)} = 23.6$ µrad.
-:::
-
-The mechanism is physical, and the model lacks only the limit on the angle. A real electron loses phase at the same rate, but the red shift leaves it no power at such an angle within the bandwidth of the undulator. The model therefore represents the coherence length of the light at wide angles correctly and its spectrum incorrectly. For this reason the remedy is a limit on the source and *not* a change of the propagation.
-
-The [source filter](glossary.md#gl-source-filter) multiplies the transform of the source by a sigmoid beyond an edge that is derived from the beam and the gain ([](#sec-source-filter)). The beam then adds nothing at the angles into which an undulator does not radiate, and the field that is already present is propagated without change. At a converged load the filter reduces the power at wide angles by about two orders of magnitude, changes the power of the mode by a few percent and does not move the point of saturation ([](startup-noise.md#sn-recommendations)). With the artifact it removes the outermost part of the physical cone, which is between a tenth and a third of the start-up power inside the cone, according to the distance of the derived edge from the cone. The saturated power does not show that loss. The filter requires one further transform in each step, and it increases the run time by about a tenth ([](startup-noise.md#sn-four-configurations)).
-
-The filter is on by default for two reasons. No physical beam produces the emission that it removes, and a converged result requires less run time with the filter than with a larger load and no filter ([](startup-noise.md#sn-four-configurations)). A run with the filter off performs the arithmetic of Eq. [](#eq-k2) of [](#sec-field) unchanged. A comparison with a program that has no such filter, or with a level that was recorded without it, is therefore made with the filter off, and the default does not affect it.
-
-With the filter on, the dependence on the load that remains is that of the power inside the mode. At about a hundred beamlets in a slice that power rises in the exponential regime by a factor of about two ([](startup-noise.md#emission-inside-the-mode)). The rise is the action of the field of each beamlet on that beamlet, and the filter was not measured to remove it. The program prints a warning for a load of fewer than 128 beamlets in a slice, a number that was chosen by measurement ([](startup-noise.md#sn-four-configurations)). With the filter off, an estimate of the artifact that was fitted on one line was in error by more than an order of magnitude on another ([](startup-noise.md#sn-recommendations)), so that the load is then tested for each configuration ([](user-guide.md#ug-convergence)).
-
-A beam that is read from a file may have very different numbers of particles from slice to slice, and the artifact is largest where the number is smallest. The filter is nevertheless applied to every slice and not to the thin slices alone, for three reasons. The filter represents physics that holds for every slice, and its effect on a slice of many particles has no measured consequence. The slippage transports the field from slice to slice, so that unfiltered light from the core of the bunch would pass through every filtered slice of the tail. An irregular load is the task of the [resampler](glossary.md#gl-resampler): the sample mode loads each slice anew from the distribution of the file ([](#sec-import)), with a number of beamlets that the charge of the slice determines ([](shot-noise.md#shot-fewer)).
-
-A generated load whose beamlet size does not exceed twice the highest harmonic of the [field set](glossary.md#gl-field-set) is refused ([](shot-noise.md#shot-size)). The report that a run prints on its load, and the warnings that name its thin slices, are described in [](user-guide.md#ug-output).
-
-(sec-source-filter)=
 ## The source filter
 
-Each beamlet occupies one point of the transverse plane, and Eq. [](#eq-source) of [](#sec-field) does not depend on the angle of emission. A beamlet therefore radiates into every transverse wavenumber of the grid, up to the Nyquist wavenumber. An undulator of $N_w$ periods radiates the resonant wavelength only within the central cone of half angle $\theta_{con} = \sqrt{1+K^2}/(\gamma\sqrt{N_w})$, and the emission at larger angles is red-shifted out of the bandwidth. The difference is an artifact of the representation of the beam, and [](#sec-convergence) describes its effect on the power that a run reports. The source filter suppresses it, and this section gives the equations of the filter.
-
-With `run.source_filter` on, the source of Eq. [](#eq-source) of [](#sec-field) is transformed, and its transform is multiplied by a sigmoid in the normalized transverse wavenumber,
-
-$$
-  \sigma(k_x, k_y) = \frac{1}{1 + \exp\!\big[(\rho_k - 1)/w\big]}, \qquad
-  \rho_k = \sqrt{\Big(\frac{k_x}{2 k_{\mathrm{Ny}}\, c_x}\Big)^2 +
-                  \Big(\frac{k_y}{2 k_{\mathrm{Ny}}\, c_y}\Big)^2} ,
-$$ (eq-sigmoid)
-
-where $k_{\mathrm{Ny}} = \pi/\Delta x$ is the Nyquist wavenumber of the grid. The cuts $c_x$ and $c_y$ are the wavenumbers at which the sigmoid has half its height in the two planes, in units of twice the Nyquist wavenumber. The width $w$ is a fraction of the edge, so that the sigmoid on the axis is $1/(1 + e^{-1/w})$.
-
-The edge of the filter is stated as an angle, because it is a property of the beam and of the gain and not of the grid. A cut of $c_x = c_y = 1$ corresponds to the angle $\lambda/\Delta x$, which is twice the largest angle of the grid, and the cut of the kernel is the angle of the edge divided by $\lambda/\Delta x$. Where the input file states no angle, the filter protects the angle
-
-$$
-  \theta_p = \max\!\left(\frac{4\lambda}{2\pi\sigma},\;
-                              \sqrt{\frac{2\rho\lambda}{\lambda_u}}\right) ,
-$$ (eq-filter-edge)
-
-which is the larger of two angles. The first is four diffraction angles of the fundamental mode, where $\sigma$ is the rms transverse size of the loaded beam. The radiation that can couple to the mode is inside it, and the factor of four was chosen by measurement ([](startup-noise.md#sn-recommendations)). The second is the angle at which the resonant wavelength is red-shifted by the fraction $\rho$, and the emission outside it is beyond the bandwidth of the interaction. Here $\rho$ is the one-dimensional Pierce parameter in the form of Genesis4, which is evaluated from the coupling factor of the undulator and from the peak current of the loaded beam. The ratio of the first angle to the second is proportional to $1/\sqrt{z_R/L_g}$, where $z_R$ is the Rayleigh length of the mode and $L_g$ the gain length. The coefficient of the proportionality was fitted, and on the lines on which it was fitted the two angles are within a factor of two of each other ([](startup-noise.md#eq-anglerule)). Neither angle can therefore be used alone. The larger is protected, because a filter that removes part of the mode removes physical radiation, whereas a filter that leaves part of the artifact is only less effective. The program prints a warning where the ratio of the two angles is outside the interval from 0.3 to 3.
-
-The position of the edge relative to the protected angle is a separate choice. If the edge is at $\theta_p$, the sigmoid has half its amplitude there, and the source retains a quarter of its intensity at the angle that was derived as physical. The key `run.source_filter_tolerance` is the largest fraction $\epsilon$ of the intensity of the source that the filter may remove at any angle within $\theta_p$, and the edge is placed accordingly:
-
-$$
-  \theta_{edge} = \frac{\theta_p}{1 - w \ln\!\big[t/(1-t)\big]}, \qquad
-  t = \sqrt{1 - \epsilon} .
-$$ (eq-filter-tolerance)
-
-The sigmoid passes the amplitude $t$ and the intensity $t^2$ at $\theta_p$, so that the tolerance determines $t$. At $\epsilon = 3/4$ the logarithm vanishes and the edge is at $\theta_p$. This is the default: the value 0.75 is the loss that an edge at the protected angle implies, and it was not chosen independently. A smaller tolerance moves the edge outward, by the factor 1.12 at $\epsilon = 0.2$ and 1.36 at $\epsilon = 0.01$ for the default width of 0.05. The transmission at $\theta_p$ is then maintained, and more of the source at wide angles remains.
-
-The logarithm is evaluated as $\ln t + \ln(1+t) - \ln\epsilon$, which is the same number because $\epsilon = (1-t)(1+t)$, and in which the difference $1 - t$ is not formed. If it were formed, it would be zero for every tolerance below about $2.2\times10^{-16}$, for which $1 - \epsilon$ is rounded to one, although an edge exists for such a tolerance: at a width of 0.01 and a tolerance of $10^{-17}$ the denominator of Eq. [](#eq-filter-tolerance) is 0.60. The three logarithms also cancel without rounding error at $\epsilon = 3/4$, so that the default edge is identical in every bit to the edge that is derived without a tolerance. A tolerance outside the open interval from 0 to 1 is refused before a logarithm is evaluated, because both ends are singular. At $\epsilon = 1$ the denominator is infinite and the edge is on the axis, which a test of the sign of the denominator would accept. A width that is too large for the tolerance makes the denominator zero or negative, and the run is refused with the width that would satisfy the tolerance. An angle or a pair of cuts that the input file states places the edge directly, and the tolerance is then not used ([](input-reference.md#param-global-source-filter)).
-
-The filtered source is added to the field in the transformed plane, before the inverse transform of the plane:
-
-$$
-  \tilde E \mapsto \tilde E\, e^{K_2\,\delta z} + 2\,\sigma\,\tilde s .
-$$ (eq-filtered-add)
-
-The filter requires one forward transform of the source in each step. The field is not multiplied by $\sigma$. Only the contribution of the beam is filtered, so that a seed, a field that is read from a file and the radiation that already exists are propagated as they are without the filter. The filter is on by default ([](#sec-convergence)). A run with the filter off performs the arithmetic of Eq. [](#eq-k2) of [](#sec-field) unchanged, and a level that was recorded without the filter is therefore reproduced by an input file that turns it off.
-
-The filter acts on the averaged segments alone. The unaveraged model ([](#sec-unaveraged)) deposits from the resolved motion and forms no transformed source. The coherent source ([](#sec-coherent-source)) has already replaced the deposit of the particles by an analytic Gaussian, which has no content at wide angles. Neither case is refused, because the filter is the default and an input file that does not mention it must run. A line of both models is filtered in its averaged segments, and the coherent source turns the filter off for the whole run. Setup states each case in a message under `--verbose`, and the validation suite measures the extent of the filter from the power at the exit ([](validation.md#val-source-filter)).
-
-Two settings of the width are refused. A width that is not positive is refused, where Genesis4 turns its filter off without a message. A width for which the sigmoid on the axis is below 0.99 is refused as well, because such a filter attenuates the coherent source together with the wide angles. The default width of Genesis4, which is 1, gives 0.73 on the axis. At that width the filter was measured to remove half of the physical start-up power inside the cone and to delay the saturation ([](startup-noise.md#tab-sn-filter)). The second refusal does not apply where the input file states the cuts, because an edge at the position of Genesis4 is used with the width of Genesis4.
-
-The statistics of the field use the protected angle whether the filter is on or off. Each record that contains the angular moments of the field contains `power_inside_angle`, the power within $\theta_p$ of the axis, or within the angle that the input file states. It is evaluated from the transform that the moments require. This angle does not follow the edge as the tolerance decreases, so that the runs of a scan of the tolerance are measured with one acceptance. The difference between the total power and `power_inside_angle` is the emission of the point beamlets at wide angles, which an unseeded run must separate from the mode before its power is stated.
-
-:::{dropdown} Genesis4 source
-The filter is transcribed from [`FieldSolverFFT::init`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/FieldSolverFFT.cpp#L131-L153), which forms the table of the sigmoid, from the filtered branch of [`FieldSolverFFT::FFT`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/FieldSolverFFT.cpp#L74-L90) and from [`FieldSolverFFT::initSourceFilter`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/FieldSolverFFT.cpp#L165-L175). The table is formed on the shifted index of Genesis4. On a grid of an even number of points that index is displaced by half a wavenumber from the modes of Eq. [](#eq-k2) of [](#sec-field). The edge and the width that are derived from the beam have no Genesis4 original. Genesis4 added the filter in release 4.6.12 with its FFT solver, and its changelog describes the filter as the suppression of strongly diffracting components of the field that arise from a rough distribution of the source. At the defaults of Genesis4 the edge is outside the grid, so that its default filter is the gradual decrease of the sigmoid alone. The exponent of Eq. [](#eq-sigmoid) is limited to 700 in Lucifer and is not limited in Genesis4. The limit is not reached at the cuts of Genesis4. It is reached for a cut so small that the corner of the grid is far outside the edge, where the exponential overflows and $\sigma$ is zero in double precision.
-:::
-The levels at which the statements of this section are checked are recorded in [](validation.md#val-source-filter).
+The filter of the source at wide angles is described in [](#sec-source-filter), on the page [](source-filter.md).
 
 ## Time dependence and slippage
 
@@ -127,7 +51,7 @@ The load of the beam is the subject of [](particle-load.md), which was a part of
 
 ### The sample mode
 
-The mode in which the macroparticles of each slice are generated from the distribution of the bunch is described in [](#sec-loading).
+The mode in which the [macroparticles](glossary.md#gl-macroparticle) of each [slice](glossary.md#gl-slice) are generated from the distribution of the bunch is described in [](#sec-loading).
 
 ### The keep mode
 
@@ -139,7 +63,7 @@ The mode in which every electron is a particle is summarized in [](#sec-electron
 
 ### Quiet start
 
-The beamlets of the [quiet start](glossary.md#gl-quiet-start), the number of beamlets in a slice and the size of a beamlet are described in [](#sec-quiet).
+The [beamlets](glossary.md#gl-beamlet) of the [quiet start](glossary.md#gl-quiet-start), the number of beamlets in a slice and the size of a beamlet are described in [](#sec-quiet).
 
 ### Weighted shot noise
 
@@ -263,7 +187,7 @@ The levels at which the statements of this section are checked are recorded in [
 
 Outside the FEL elements the beam is tracked by Bmad, which is the default of `run.interlude_model` ([](input-reference.md#param-global-interlude-model)). Each slice is copied into a bunch of Bmad without a transformation, because the stored coordinates are those of Bmad, and the $p_0c$ of the element is compared with that of the beam. `track1_bunch` tracks the bunch. The field is propagated over the same length by `wavefront_drift`, or by `fel_spectral_drift` under the [spectral propagator](glossary.md#gl-propagator). The reference phase advances by Eq. [](#eq-phi0rate) of [](#sec-chart) with the reference wavenumber $k_s/(2\gamma_0^2)$ of a drift, once for each element, or once for each piece of an element that `run.interlude_ds_step` divides. Under absolute time tracking the phase between the beam and the light is in addition retained across the element ([](#sec-phasing)).
 
-The reference energy is that of the lattice, $\gamma_0 = E_{\mathrm{tot}}/m_ec^2$ at the beginning element, and the input file has no key for it. The parameters of each FEL element are likewise attributes of the lattice ([](#sec-element)). The input file states the quantities that belong to a run and not to an element, among them the wavelength `field.lambda0` and the harmonics of the field set.
+The reference energy is that of the lattice, $\gamma_0 = E_{\mathrm{tot}}/m_ec^2$ at the beginning element, and the input file has no key for it. The parameters of each FEL element are likewise attributes of the lattice ([](#sec-element)). The input file states the quantities that belong to a run and not to an element, among them the wavelength `field.lambda0` and the harmonics of the [field set](glossary.md#gl-field-set).
 
 The levels at which the statements of this section are checked are recorded in [](validation.md#val-validation-from-one-command).
 
@@ -491,13 +415,6 @@ State that is shared between the slices changes only at serial points of the wal
 
 The levels at which the statements of this section are checked are recorded in [](validation.md#val-validation-from-one-command) and [](validation.md#val-the-programs-own-identities).
 
-(sec-coherent-source)=
 ## The coherent source (SIMPLEX hybrid)
 
-With `run.source_model = "coherent"` ([](input-reference.md#param-global-source-model)) the deposit of the source by the particles is replaced by the coherent retrieval of Tanaka ([](references.md#ref-tanaka)). The method was implemented from the publication, because the source of SIMPLEX has no license. The bunching factor of a slice is written as $b = b_C + b_S$, the sum of a part that is spatially coherent and of a part that is spatially incoherent. The part $b_S$ is omitted. Its radiation diffracts out of the mode, and its sampling noise in each cell of the grid is the artifact by which a run of few particles overestimates the gain. The part $b_C$ is deposited as one analytic Gaussian whose sum over the grid is the source phasor $S$ of the slice, which is the normalization of the deposit of the particles. The width of the Gaussian is $\kappa\,\sigma$, where $\kappa$ is obtained from the sums of the Laguerre-Gauss modes of orders 0 and 1 (Eq. 26 of the publication). The sums are weighted by the charge over the window, so that the slices of little charge at the edges do not determine the width.
-
-The position of the Gaussian at the centroid of the charge of the slice, and its full $2\times2$ matrix of second moments, which includes a tilt, are an extension of the method in Lucifer. They admit a beam that is displaced or mismatched, provided that its transverse profile is Gaussian. The grid, the diffraction, the slippage, the bank, the stats file and the gather of the field by the particles are those of the default model. Two things differ beside the deposit. The source filter is off for the run, because the Gaussian has no content at wide angles ([](#sec-source-filter)). A slice of fewer than 8 particles, or one whose matrix of second moments is singular, deposits no source.
-
-The model has a bias of its own, which is the consequence of the omission of $b_S$, and in a seeded run of few particles its error is that bias, where the deposit of the particles has the larger error of the artifact ([](validation.md#val-the-coherent-source-simplex)). The model is restricted to the cases for which it was tested. The transverse profile of each slice is tested for its excess kurtosis: the run is refused where the magnitude of the excess kurtosis of a slice exceeds $\max(0.5,\ 5\sqrt{24/m_{\mathrm{ind}}})$, where $\sqrt{24/m_{\mathrm{ind}}}$ is the standard deviation of the sample kurtosis of $m_{\mathrm{ind}}$ independent transverse samples. The test is one of significance: with the factor 5 a Gaussian beam of few particles is not refused for its sampling noise, and a structured profile, such as one of two horns, whose excess kurtosis is about $-1.5$, is refused wherever it is resolved. A slice whose charge is below 0.05 of the largest charge of a slice is not tested, because a slice in the tail of the bunch has few particles and a negligible source. The validation suite holds both cases: a displaced and tilted Gaussian beam is admitted, and a beam of two horns is refused ([](validation.md#val-levels-coherent-source)). The model is refused together with an unaveraged element, with harmonics, with two polarizations, with the spectral propagator, on the device and with the single-precision comparison, and it is refused for a start from noise. The spontaneous emission that starts a SASE process is spatially incoherent, and it is the part that the model omits, so that a start from noise has a large deficit of power ([](validation.md#val-the-coherent-source-simplex)).
-
-The levels at which the statements of this section are checked are recorded in [](validation.md#val-the-coherent-source-simplex).
+The coherent source is described in [](#sec-coherent-source), on the page [](source-filter.md).

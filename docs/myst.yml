@@ -19,6 +19,7 @@ project:
     - file: window-and-step.md
     - file: averaged-model.md
     - file: radiation-field.md
+    - file: source-filter.md
     - file: particle-load.md
     - file: migration.md
     - file: shot-noise.md
