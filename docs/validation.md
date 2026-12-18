@@ -1138,6 +1138,31 @@ Four further cases, each as the run at one wavelength per slice and 2.989 period
 
 The quiet load with a seed field is not affected, so that it is accepted. Under the spectral propagator the plane of the field is 15 wavelengths in these runs, the step slips it by 0.2 of a plane, and the energy is not affected. The case of a plane of one wavelength under that propagator was not run. The unaveraged mode is affected as the averaged mode is. In the last row the step derived from the gain alone was 0.0596 m, 3.97 periods, which the bound now reduces to one period. The unaveraged runs set `window.window_length=9.6e-9`, `beam.z_min=-4.8e-9`, `beam.z_max=4.8e-9` and `beam.bunch_charge=9.606645941707e-14`.
 
+(val-derived-numerics)=
+## The spacing, the step and the window that are derived from the gain
+
+A run whose input file states no spacing of the slices, no integration step or no length of the window receives each from the beam and the gain ([](#sec-window), [](#sec-element)). The measurements of this section were made before the manual separated its measurements from its explanations. They are kept as they were recorded, each with its day and with the commit of the program at which it was recorded. A field that a record does not state, such as the build, the computer or the values of the [random seeds](glossary.md#gl-seed-random), was not recorded with it.
+
+(val-derived-spacing)=
+### The spacing
+
+Recorded on 2026-09-06, with the program at commit `607a1df`. The derived spacing is the whole number of wavelengths in a quarter of the cooperation length. For the beam of the example `flash1` the rule gives 10 wavelengths, where the input file of the example states 12. Over four random seeds the two spacings gave pulse energies of $50.0 \pm 4.2$ µJ and $50.8 \pm 6.8$ µJ. The two differ by 1.4 percent, and the spread over the random seeds is 8 to 14 percent. The record does not state which of the two energies was obtained at which spacing.
+
+The README of the example `flash1` records the measurement on which the quarter was chosen ([](generated/examples/flash1.md)). The spacing of 12 wavelengths is 3.4 slices in a cooperation length of 40 wavelengths, and a spacing of 6 wavelengths gave a pulse energy within the spread over the random seeds.
+
+(val-derived-window)=
+### The headroom of the window
+
+Recorded on 2026-10-26, with the program at commit `0c706c8`. Before that commit the headroom of a derived window was one wavelength for each undulator period of the line. The schedule of the walk slips the field also over each run of interludes, at the end of the lattice and over each chicane, and it slips the field over an undulator by $L\,(1 + a_w^2)/(2\gamma_0^2\lambda_s)$ wavelengths, which is the number of periods only at resonance ([](#sec-window)). The table gives the slippage of the periods alone and the slippage of the schedule, in wavelengths, on three lines. The record names the lines, whose configurations in the program are the examples `sase`, `flash1` and `lcls`.
+
+| line | periods alone | schedule |
+|---|---|---|
+| [Aramis line](glossary.md#gl-aramis) | 3192 | 3552 |
+| FLASH1 | 990 | 1098 |
+| LCLS | 3762 | 3879 |
+
+On the Aramis line the periods are 10.1% less than the schedule. A run from noise through one segment of that line, in a window derived from the periods alone, lost $4.2\times10^{-15}$ J of radiation at the head of its window. Since that commit `fel_setup_slippage` is the one sum from which both the schedule and the headroom are taken.
+
 (val-the-saturation-demo)=
 ## The saturation demo
 
