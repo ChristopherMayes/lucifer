@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Check that the user guide's table of the cache directory agrees with the code.
+Check that the manual's table of the cache directory agrees with the code.
 
   check_cache_page.py [--root <repository root>]
 
 The program and the validation suite keep a few files outside any run, in the directory
-lucifer of the user's cache directory, and docs/user-guide.md lists them under the label
+lucifer of the user's cache directory, and docs/command-line.md lists them under the label
 ug-cache: each file, what writes and reads it, and the key or environment variable that
 places it elsewhere. A file added to that directory in the code and not on the page is a
 file a user finds and cannot account for. This check reads both.
@@ -72,9 +72,11 @@ def code_text(root):
 
 def page_table(root):
     """The files of the page's table, and the LUCIFER_ variables its rows name."""
-    text = (root / "docs" / "user-guide.md").read_text()
+    text = (root / "docs" / "command-line.md").read_text()
     start = text.index("(ug-cache)=")
-    end = text.index("\n## ", text.index("\n## ", start) + 1)
+    end = text.find("\n## ", text.index("\n## ", start) + 1)
+    if end < 0:
+        end = len(text)
     files, variables = [], set()
     for line in text[start:end].splitlines():
         if not line.startswith("| `"):
@@ -98,15 +100,15 @@ def main():
     for name, where in sorted(names.items()):
         if not any(f.startswith(name.rstrip("/")) for f in files):
             print(f"{where}: the code places '{name}' in the cache directory, and the table of "
-                  "docs/user-guide.md (ug-cache) has no such file")
+                  "docs/command-line.md (ug-cache) has no such file")
             bad += 1
     for f in files:
         if not any(f.startswith(name.rstrip("/")) for name in names):
-            print(f"docs/user-guide.md: the table lists '{f}', and no code places it in the cache directory")
+            print(f"docs/command-line.md: the table lists '{f}', and no code places it in the cache directory")
             bad += 1
     for v in sorted(variables):
         if v not in text:
-            print(f"docs/user-guide.md: the table names {v}, and the code does not read it")
+            print(f"docs/command-line.md: the table names {v}, and the code does not read it")
             bad += 1
     print(f"check_cache_page: {len(names)} names in the code, {len(files)} files and "
           f"{len(variables)} variables in the table, {bad} failures")
