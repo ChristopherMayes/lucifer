@@ -6,6 +6,8 @@ project:
   toc:
     - file: index.md
     - file: user-guide.md
+      children:
+        - file: run.md
     - file: input-reference.md
     - file: command-line.md
     - file: printout.md
