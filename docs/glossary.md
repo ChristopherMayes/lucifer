@@ -33,13 +33,13 @@ The window, in window order. Slice 1 is the tail and the highest index the head,
 **window order, time order.** Slices in the order of their index, 1 to `n_slice`. Every file is written in this order, and so is every statistics array over slices.
 
 (gl-bunch)=
-**bunch, beam.** The particles of every slice together. Bmad's `beam_init` generates the bunch or reads it from a file, and it is binned by arrival time into the slices ([](#gl-load), [](#sec-loading)).
+**bunch, beam.** The particles of every slice together. Bmad's `beam_init` generates the bunch or reads it from a file, and it is binned by arrival time into the slices ([load](#gl-load), [](#sec-loading)).
 
 (gl-macroparticle)=
 **macroparticle, weight.** A tracked particle standing for `weight` electrons. The weights are kept per particle, so a slice with little charge has light particles rather than few.
 
 (gl-beamlet)=
-**beamlet.** A group of `beamlet_size` macroparticles with one transverse sample and one energy, their phases spaced evenly over $2\pi$ so that every bunching harmonic below the group's size cancels. That is the quiet start ([](#gl-quiet-start)), and the shot noise is imposed per beamlet ([](#sec-quiet), [](#sec-noise)). The size is derived from the highest harmonic carried, twice it plus 2, where `beam.beamlet_size` is not set ([](shot-noise.md#shot-size)). A slice has `beam.n_particle / beamlet_size` beamlets in the sample mode, 512 where `beam.n_particle` is not set ([](shot-noise.md#shot-count)). Under `shot_noise` a slice of little charge has fewer, so that none stands for less than `beam.beamlet_min_electrons` electrons ([](shot-noise.md#shot-fewer)).
+**beamlet.** A group of `beamlet_size` macroparticles with one transverse sample and one energy, their phases spaced evenly over $2\pi$ so that every bunching harmonic below the group's size cancels. That is the [quiet start](#gl-quiet-start), and the shot noise is imposed per beamlet ([](#sec-quiet), [](#sec-noise)). The size is derived from the highest harmonic carried, twice it plus 2, where `beam.beamlet_size` is not set ([](shot-noise.md#shot-size)). A slice has `beam.n_particle / beamlet_size` beamlets in the sample mode, 512 where `beam.n_particle` is not set ([](shot-noise.md#shot-count)). Under `shot_noise` a slice of little charge has fewer, so that none stands for less than `beam.beamlet_min_electrons` electrons ([](shot-noise.md#shot-fewer)).
 
 ## The load
 
@@ -147,7 +147,7 @@ The window, in window order. Slice 1 is the tail and the highest index the head,
 **averaged, unaveraged.** The two FEL methods, set per element. The averaged method integrates the wiggle-averaged equations on Bmad's own transverse maps. The unaveraged method integrates through the analytic undulator field with no period averaging ([](index.md#intro-two-methods), [](#sec-unaveraged)).
 
 (gl-interlude)=
-**interlude.** An element between FEL segments: a drift, a quadrupole, a phase shifter, a chicane. Each slice's bunch is tracked through it by Bmad's `track1_bunch`, and the field drifts across it in free space ([](#sec-seam)). `run.interlude_model = "genesis"` takes Genesis4's transcribed maps instead, for the comparison tiers ([](#gl-tier), [](#sec-interlude)).
+**interlude.** An element between FEL segments: a drift, a quadrupole, a phase shifter, a chicane. Each slice's bunch is tracked through it by Bmad's `track1_bunch`, and the field drifts across it in free space ([](#sec-seam)). `run.interlude_model = "genesis"` takes Genesis4's transcribed maps instead, for the comparison [tiers](#gl-tier) ([](#sec-interlude)).
 
 (gl-seam)=
 **seam.** Where the FEL walk hands each slice to Bmad and takes it back, outside the FEL elements. A slice becomes a Bmad bunch by plain copies, `track1_bunch` tracks it, the field drifts by `wavefront_drift`, and the reference phase advances once per element ([](#sec-seam)).
@@ -162,7 +162,7 @@ The window, in window order. Slice 1 is the tail and the highest index the head,
 **ramp, second meaning.** The periods at each end of an unaveraged segment over which the undulator field rises from zero and falls back, `run.unaveraged_ramp_periods`, 2 by default. A segment with none is a hard edge ([](#sec-unaveraged)).
 
 (gl-walk)=
-**walk.** One pass down the line, from `run.track_start` to `run.track_end`, element by element and step by step. The `timing` part of the closing block partitions the walk into its phases, and the header's estimate is an estimate of the walk ([](#gl-estimate), [](performance.md)).
+**walk.** One pass down the line, from `run.track_start` to `run.track_end`, element by element and step by step. The `timing` part of the closing block partitions the walk into its phases, and the header's [estimate](#gl-estimate) is an estimate of the walk ([](performance.md)).
 
 (gl-comb)=
 **comb.** The positions along the line where the run takes a statistics row, every `run.comb_ds_save` metres, with an element end always one of them. The frame series rides the comb ([](#ug-files)).
@@ -196,13 +196,13 @@ The window, in window order. Slice 1 is the tail and the highest index the head,
 ## The device and single precision
 
 (gl-device)=
-**device, backend, host.** The device is the GPU a run puts the FEL step on, `run.device`. The backend is the code that drives it, and the one backend is `"metal"`, for an Apple Silicon GPU. The host is the CPU side of the same run. With no device the whole run is on the CPU ([](input-reference.md#param-global-device)).
+**device, backend, host.** The device is the GPU a run puts the FEL step on, `run.device`. The backend is the code that drives it, and the one backend is `"metal"`, for an Apple Silicon GPU. The host is the CPU side of the same run. With no device the whole run is on the CPU ([`run.device`](input-reference.md#param-global-device)).
 
 (gl-fp32)=
 **FP32, FP64.** Single and double precision, 32-bit and 64-bit floating point. The CPU path is FP64. The Metal device has FP32 alone, so the FEL step on it is written in forms that hold in FP32 ([](validation.md#val-fp32-lockstep)).
 
 (gl-twin)=
-**twin, lockstep, freerun.** The twin is an FP32 copy of the FEL step that `run.fp32_check` runs beside the FP64 step on the CPU, in `src/fel_fp32_mod.f90`. It changes nothing in the run and records how far the two differ, quantity by quantity, in `<out_root>.fp32.txt`. In `"lockstep"` the twin starts every step from the FP64 state, so the difference is that of one step. In `"freerun"` it keeps its own state, so the difference accumulates. The pages also call this check the instrument ([](input-reference.md#param-global-fp32-check)).
+**twin, lockstep, freerun.** The twin is an FP32 copy of the FEL step that `run.fp32_check` runs beside the FP64 step on the CPU, in `src/fel_fp32_mod.f90`. It changes nothing in the run and records how far the two differ, quantity by quantity, in `<out_root>.fp32.txt`. In `"lockstep"` the twin starts every step from the FP64 state, so the difference is that of one step. In `"freerun"` it keeps its own state, so the difference accumulates. The pages also call this check the instrument ([`run.fp32_check`](input-reference.md#param-global-fp32-check)).
 
 ## The checks
 
