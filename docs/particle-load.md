@@ -159,9 +159,9 @@ With `quiet_start = false` no beamlets are loaded. The analytic generator assign
 
 ### The number of beamlets and the size of a beamlet
 
-When `beam.n_particle` is not set in the sample mode, the load has 512 beamlets per slice, each of the beamlet size. The default is a number of beamlets since the result depends on the number of beamlets in a slice and not on the number of macroparticles. The value 512 was chosen by measurement, which [](shot-noise.md#shot-count) records.
+When `beam.n_particle` is not set in the sample mode, the load has 512 beamlets per slice, each of the beamlet size. The default is a number of beamlets since the result depends on the number of beamlets in a slice and not on the number of macroparticles. The value 512 was chosen by measurement, which [](shot-noise.md#shot-count-measured) records.
 
-The key `beamlet_size` is a quantity of the load. When it is not set, it is derived from the harmonics that the [field set](glossary.md#gl-field-set) contains, as twice the highest harmonic plus 2: 4 for the fundamental alone, 8 with the third harmonic and 12 with the fifth. In the sample mode it is the smallest divisor of `beam.n_particle` that is not less than this value. The unaveraged mode uses the same size. For evenly spaced phases the harmonic $b - h$ is not distinguished from the harmonic $h$, so that a smaller beamlet gives a harmonic of the field set the bunching of a lower one. The measurements of this effect are in [](shot-noise.md#shot-size).
+The key `beamlet_size` is a quantity of the load. When it is not set, it is derived from the harmonics that the [field set](glossary.md#gl-field-set) contains, as twice the highest harmonic plus 2: 4 for the fundamental alone, 8 with the third harmonic and 12 with the fifth. In the sample mode it is the smallest divisor of `beam.n_particle` that is not less than this value. The unaveraged mode uses the same size. For evenly spaced phases the harmonic $b - h$ is not distinguished from the harmonic $h$, so that a smaller beamlet gives a harmonic of the field set the bunching of a lower one. The measurements of this effect are in [](shot-noise.md#shot-size-measured).
 
 During a run the size is used once, in the number of independent transverse samples of the coherent source ([](#sec-coherent-source)). That number is the number of distinct transverse positions in the slice, which is exact for copies, and a dump is therefore loaded without the key.
 
@@ -211,7 +211,7 @@ Before the noise is imposed, the loader evaluates the quiet floor of each slice,
 (pl-fewer)=
 ### Fewer beamlets in a slice of little charge
 
-Under the first-order kick a beamlet that represents few electrons receives less than the shot noise of those electrons, and [](shot-noise.md) derives the level as a function of the number of electrons per beamlet. For this reason, under the first-order kick and the quiet start, the sample mode does not load the same number of beamlets in every slice. A slice of $N_\lambda$ electrons is loaded with at most $N_\lambda/N_{\min}$ beamlets, where $N_{\min}$ is `beam.beamlet_min_electrons`, which is one electron by default, and with one beamlet when it contains fewer than $N_{\min}$ electrons. The charge of the slice is unchanged. The generator produces that number of base samples, and the resampler reduces its candidates to that number of base samples. [](shot-noise.md#shot-fewer) states the rule and the measurements on which the default was chosen.
+Under the first-order kick a beamlet that represents few electrons receives less than the shot noise of those electrons, and [](shot-noise.md) derives the level as a function of the number of electrons per beamlet. For this reason, under the first-order kick and the quiet start, the sample mode does not load the same number of beamlets in every slice. A slice of $N_\lambda$ electrons is loaded with at most $N_\lambda/N_{\min}$ beamlets, where $N_{\min}$ is `beam.beamlet_min_electrons`, which is one electron by default, and with one beamlet when it contains fewer than $N_{\min}$ electrons. The charge of the slice is unchanged. The generator produces that number of base samples, and the resampler reduces its candidates to that number of base samples. [](shot-noise.md#shot-fewer) states the rule, and [](shot-noise.md#shot-min-measured) records the measurements that concern its default.
 
 The weight method does not use the key. Under it a beamlet in which no macroparticle is assigned an electron is omitted from the load, so that a slice of few electrons contains approximately one beamlet for each electron ([](shot-noise.md#shot-weight)). In a bunch of many electrons the number of electrons that the draw assigns to one beamlet of a slice of $N_\lambda$ electrons and $n_b$ beamlets is a Poisson variable of mean $N_\lambda/n_b$. The mean number of beamlets of the slice is therefore $n_b\,(1 - e^{-N_\lambda/n_b})$, which is the curve of the sample mode in [](#fig-pl-count). Under either method, and without the noise, a slice with no charge contains no particles in the sample mode. With the key at 0 and the first-order kick every slice contains `beam.n_particle` macroparticles, which a comparison with Genesis4 requires. The case of a beamlet of less than one electron, which [](shot-noise.md#shot-clamp) treats, remains only in a slice of less than one electron, in the keep mode, and with the key at 0.
 
@@ -251,9 +251,9 @@ This page contains no result of a run. The measurements that concern the load ar
 
 | subject | record |
 |---|---|
-| the number of beamlets in a slice and the size of a beamlet | [](shot-noise.md#shot-count), [](shot-noise.md#shot-size) |
-| the rule of fewer beamlets in a slice of little charge | [](shot-noise.md#shot-fewer) |
-| the imposed noise compared with the closed forms | [](shot-noise.md#shot-measured) |
+| the number of beamlets in a slice and the size of a beamlet | [](shot-noise.md#shot-count-measured), [](shot-noise.md#shot-size-measured) |
+| the rule of fewer beamlets in a slice of little charge | [](shot-noise.md#shot-min-measured) |
+| the imposed noise compared with the closed forms, and the spectrum of a loaded bunch | [](shot-noise.md#shot-measured), [](shot-noise.md#shot-spectrum) |
 | the electrons mode: its memory, its run time and its comparison with the weight load | [](electrons-mode.md#el-measured) |
 | the electrons drawn from a file: the kernel, the sampling window and the comparison with Genesis4 | [](electrons-mode.md#el-file-measured) |
 | the checks of the keep mode, of the resampler and of the imposed noise | [](validation.md#val-the-load-path), [](validation.md#val-distribution-import-a-bunchstruct), [](validation.md#val-shot-noise-under-weights) |
