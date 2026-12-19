@@ -15,7 +15,7 @@ This page gives the choice among the three loads of the beam and the steps of a 
 
 Three considerations decide the choice.
 
-- The sample mode is the default. It loads every slice anew from the distribution, so that the number of macroparticles in a slice does not follow the number of particles that a file has there. It is therefore also the load for a bunch from a file whose particles are divided unevenly among the slices ([](#ug-convergence)).
+- The sample mode is the default. It loads every slice anew from the distribution, so that the number of macroparticles in a slice does not follow the number of particles that a file has there. It is therefore also the load for a bunch from a file whose particles are divided unevenly among the slices ([](#ug-convergence)). In a seeded run that carries a harmonic, `beam.n_particle` is raised above the default of 512 beamlets until the power of the harmonic before saturation no longer changes, because the granularity of the load exceeds that power ([](#shot-count)).
 - The keep mode is chosen where the particles of a tracked bunch must enter the FEL as they are, with every correlation among their coordinates.
 - The electrons mode is chosen where the electrons of the window can be held in memory. The memory of the particles is 68 bytes per electron ([](#el-size)), and the run time of the particle push is proportional to the number of electrons. The example [`lcls_electrons`](generated/examples/lcls_electrons.md) tracks the $1.9\times10^{8}$ electrons of a window of 30.8 pC, which occupy 13 GB, and compares the result with that of the sample mode. Its run time on twelve cores and on 128 is recorded in [](performance.md#perf-electrons).
 
