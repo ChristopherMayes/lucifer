@@ -610,23 +610,24 @@ run_assert_refusal zmax     "Z_MAX CAN HANDLE"
 run_assert_refusal scnone   "NEITHER SPACE-CHARGE TERM IS CONFIGURED" \
                             "bmad.csr_and_space_charge_on = T"
 
-# tracking_method = custom on a wiggler means some other program's tracking, so this
-# program must not claim the element. Nor must it claim a wiggler carrying no fel_method
-# at all. With the only wiggler left without one there is no FEL segment, which is
-# refused: the alternative, silently tracking it as an FEL element, is what the attribute
-# exists to prevent.
+# A wiggler that carries no fel_method is not an FEL segment, whatever its tracking
+# method, and this program must not claim it. With the only wiggler of the line left
+# without the attribute there is no FEL segment, and the run is refused: the alternative,
+# tracking the element as an FEL element unasked, is what the attribute exists to
+# prevent. The message must name the attribute, since setting it is the usual remedy.
 
-sed 's/fel_method = averaged, //' aramis_1seg.bmad > custom_seam.bmad
-make_input custom_seam.toml custom_seam.bmad custom_seam bmad Aramis
-if "$EXE" custom_seam.toml > fel-custom_seam.log 2>&1; then
-  echo "FAIL: a custom-tracked wiggler was claimed as an FEL segment" >&2
+sed 's/fel_method = averaged, //' aramis_1seg.bmad > no_fel_method.bmad
+make_input no_fel_method.toml no_fel_method.bmad no_fel_method bmad Aramis
+if "$EXE" no_fel_method.toml > fel-no_fel_method.log 2>&1; then
+  echo "FAIL: a wiggler with no fel_method was claimed as an FEL segment" >&2
   CHECKS_OK=0
-elif ! grep -q "NO FEL ELEMENT" fel-custom_seam.log; then
-  echo "FAIL: custom-tracked wiggler refused, but not with the expected message; log tail:" >&2
-  tail -5 fel-custom_seam.log >&2
+elif ! grep -q "NO FEL ELEMENT" fel-no_fel_method.log \
+     || ! grep -q "fel_method = averaged OR fel_method = unaveraged" fel-no_fel_method.log; then
+  echo "FAIL: a line with no fel_method refused, but not with the expected message; log tail:" >&2
+  tail -5 fel-no_fel_method.log >&2
   CHECKS_OK=0
 else
-  echo "  custom_seam: a custom-tracked wiggler is not an FEL segment, refused"
+  echo "  no_fel_method: a wiggler with no fel_method is not an FEL segment, refused"
 fi
 
 if [ "$CHECKS_OK" -ne 1 ]; then

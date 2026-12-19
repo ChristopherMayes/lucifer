@@ -638,9 +638,9 @@ enddo
 if (.not. any(is_fel) .and. .not. reference_run) then
   call out_io (s_error$, r_name, &
                'THE LATTICE HAS NO FEL ELEMENT: NO WIGGLER OR UNDULATOR CARRIES', &
-               'TRACKING_METHOD = FEL_AVERAGED OR FEL_UNAVERAGED. NOTE THAT CUSTOM IS NOT', &
-               'ONE OF THEM: IT MEANS ANOTHER PROGRAM''S TRACKING AND IS LEFT TO THE SEAM.', &
-               'POSSIBLE SOLUTION: SET REFERENCE_RUN = T FOR A DELIBERATE NO-FEL RUN (BMAD TRACKS EVERYTHING).')
+               'fel_method = averaged OR fel_method = unaveraged.', &
+               'POSSIBLE SOLUTION: SET fel_method ON EACH UNDULATOR OF THE FEL IN THE LATTICE FILE.', &
+               'FOR A RUN WITHOUT FEL, IN WHICH BMAD TRACKS EVERY ELEMENT, SET run.reference_run = true.')
   err_flag = .true.;  return
 endif
 
