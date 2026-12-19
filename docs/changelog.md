@@ -10,6 +10,36 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-18 Fixed: two tables of `docs/shot-noise.md` were shown on the site as the text of their
+  directive. `tests/scripts/report_shot_noise.py` wrote each table of `docs/generated/shot-noise.md`
+  in a fence of backticks, and the captions of `tab-shot-methods` and `tab-shot-bands` name a key
+  and a script in backticks, which MyST does not read in the argument of such a fence. The page
+  showed a paragraph that began with the opening of the directive and ended with `:name:
+  tab-shot-methods`, followed by a table with no caption and no number, and a reference to either
+  label did not resolve. The script now writes a fence of colons, as the tables written by hand
+  have, and the four tables of the file are captioned and numbered.
+- 2026-12-18 Changed: `docs/shot-noise.md` is an explanation followed by its record. The derivation
+  of the noise of each load stands first, and every measurement stands under the heading
+  `Measurements` (`shot-measurements`): the comparison of the load with the closed forms
+  (`shot-measured`), the slices and the spectrum of the Gaussian bunch (`shot-spectrum`), the draws
+  made without the program (`shot-monte-carlo`), and the measurements behind four defaults of the
+  loader, under the new labels `shot-methods-measured`, `shot-size-measured`, `shot-count-measured`
+  and `shot-min-measured`. The sections `shot-size`, `shot-count`, `shot-weight` and `shot-fewer`
+  keep their labels. Each states its default with the rule that applies it, gives the result of the
+  measurement in words and links to the record. Each measurement states its day and the fields that
+  were recorded. `fig-shot-ratio` and `fig-shot-weight`, which draw measured points, stand in the
+  record, and the derivation shows two new figures of the closed forms alone, `ratio-formula.svg`
+  and `methods.svg` of `docs/generated/shot-noise/`, which `tests/scripts/shot_noise_figures.py`
+  draws. The results of a formula on the examples `flash1` and `sase` and on a slice at 1 Å and 3 kA
+  are worked examples. The choice between the two methods is the fourth item of
+  `docs/unseeded-run.md`, and `docs/beam-load.md` states that a seeded run with a harmonic takes
+  more beamlets than the default. `docs/printout.md` states the rows `beamlets / slice` and
+  `electrons / beamlet`, and `docs/reading-output.md` names `setup/n_slice_fewer_beamlets` and
+  `setup/shot_noise_ratio`. Three statements are corrected. `fel_ran_binomial` takes the rejection
+  method where the expected successes and the expected failures are both ten or more, where the page
+  said ten or more successes. The refusal of `"weight"` without the quiet start names two remedies,
+  where the page named one. A beamlet of 2 is refused under `"first_order"` with shot noise, which
+  the page did not state. No measured number changed.
 - 2026-12-18 Changed: `docs/spectral-field.md` is an explanation followed by its record. The method
   of the spectral propagator, the form of the unaveraged mode, the operations that a step gains and
   the limits stand first, and the eight measurements stand under the heading `Measurements`
