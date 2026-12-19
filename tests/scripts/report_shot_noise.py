@@ -38,12 +38,14 @@ DEFICITS = (0.10, 0.05, 0.02, 0.01)
 
 
 def block(label, caption, header, rows):
-    L = [f"<!-- begin {label} -->", f"```{{table}} {caption}", f":name: {label}", ""]
+    """One table between its markers. The fence is of colons, since a caption holds code strings in
+    backticks, and MyST does not read a directive whose fence of backticks has a backtick in its argument."""
+    L = [f"<!-- begin {label} -->", f":::{{table}} {caption}", f":name: {label}", ""]
     L.append("| " + " | ".join(header) + " |")
     L.append("|" + "---|" * len(header))
     for r in rows:
         L.append("| " + " | ".join(r) + " |")
-    L += ["```", f"<!-- end {label} -->", ""]
+    L += [":::", f"<!-- end {label} -->", ""]
     return L
 
 
