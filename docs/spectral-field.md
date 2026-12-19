@@ -9,14 +9,9 @@ The spectral field propagator, `field.propagator = "spectral"`, transforms the w
 Every number on this page comes from one record, `docs/generated/spectral/measured.json`, which `tests/scripts/spectral_field.py all` writes, and `tests/scripts/report_spectral.py` draws the figures and writes the tables from it ([](#spectral-measurements)). The keystone regenerates them and requires no diff. The mode's own check in the keystone is the `spectral` section of the [validation suite](glossary.md#gl-validation-suite) ([](validation.md#val-spectral)). The steps by which a user selects the propagator for a run are given in [](#spectral-when).
 
 (spectral-keys)=
-## The keys
+## The keys and what a run reports
 
-| Key | Default | What it does |
-|---|---|---|
-| `field.propagator` | `slices` | `spectral` selects the spectral propagator. |
-| `field.n_wavelength` | 0 | The field's plane along $\tau$ in wavelengths, a whole multiple of `window.n_wavelength`. 0 takes the window's [slice](glossary.md#gl-slice) under `slices` and derives a coarser plane under `spectral` ([](#spectral-coarse)). |
-
-The header shows `field.propagator` among the settings, with `field.n_wavelength` marked where the program derived it, and the row `field planes` when the planes are coarser than the slices. The [stats file](glossary.md#gl-statistics-file) holds the planes, the wavelengths of one plane and the slices it spans as `setup/n_field_plane`, `setup/field_n_wavelength` and `setup/slices_per_plane`. A stated `field.n_wavelength` that is not a whole multiple of the slice is refused. So is one coarser than the slice and above a quarter of the cooperation length, with the cooperation length and the cliff in the message. A stated value equal to the window's slice runs on any line, as the derived one does. On a line whose slice is itself above the cliff, the `flash1` and `lcls` examples among them, the header's row `cooperation length / slice` states where the slice sits.
+The propagator is selected by `field.propagator`, and the spacing of the planes is stated by `field.n_wavelength`. Both keys are described in [the input reference](input-reference.md#group-fel-wavefront-init). The [header](glossary.md#gl-header) of a run shows `field.propagator` among the settings, marks a derived `field.n_wavelength` with `*`, and states the number of planes of the field and the ratio of the cooperation length to the [slice](glossary.md#gl-slice) ([](#ug-output)). The [statistics file](glossary.md#gl-statistics-file) holds the number of planes, the wavelengths in a plane and the slices in a plane in its group `setup/` ([](reading-output.md)).
 
 (spectral-what-changes)=
 ## How it works
