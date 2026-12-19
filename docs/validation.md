@@ -728,6 +728,8 @@ Three invariances of the program follow, none of them physics, each one a way a 
 
 An error of the library returns through `err_flag` and the program decides, with two exceptions that stop within the library: the refusals of an [FEL segment](glossary.md#gl-fel-segment) in `fel_assert_wiggler_sane` of `fel_track_mod`, and those of `fel_fp32_mod`. `programs/lucifer_smoke_test.f90` drives the whole library with no input file anywhere and reproduces an input file run dataset-identically. `track_fel_line` is re-entrant, and twice in one process is bit-identical to two processes.
 
+A lattice in which no wiggler and no undulator carries `fel_method` is refused at setup, unless `run.reference_run` is set. The suite removes the attribute from the one segment of an Aramis line and matches two parts of the message, its first line and the two values of the attribute that the message names.
+
 A windowed run composes with the full one. `run.track_start`/`track_end` bound the walk, but the schedule (slippage, autophasing, break geometry, including the end-of-lattice fixup) is always built on the full lattice. So `[start, D]` followed by `[after D, end]` from its dumps reproduces the one-shot run to the dump format's own round-trip floor, measured 3e-13 and held at 1e-10. The walk itself is bit-for-bit, and a windowed run's finals equal the full run's mid-line dumps exactly.
 
 That composition check runs steady state, where slippage is a no-op, so a time-dependent restart follows it, across a boundary chosen so the field record has slipped half a slice past its last rotation. A restart has three kinds of state to work from:
