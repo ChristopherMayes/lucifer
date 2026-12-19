@@ -407,7 +407,7 @@ The weight load of one `ran_seed` was also compared between the two builds. The 
 (shot-spectrum)=
 ### Dependence on position in the bunch and on wavelength
 
-The script `tests/scripts/shot_noise_spectrum.py` loads a Gaussian bunch with 48 seeds in each of four ways. It writes the noise power of every slice and the spectrum of the bunch to `docs/generated/shot-noise/spectrum.json`, from which the figures and the table of this section are drawn. The script does not write a record in which the spectrum of the weight load differs from 1 by more than 0.05 in any band. The loads take a few minutes on twelve cores, and the record is measured again by
+The script `tests/scripts/shot_noise_spectrum.py` loads a Gaussian bunch with 48 seeds in each of four ways. It writes the noise power of every slice and the spectrum of the bunch to `docs/generated/shot-noise/spectrum.json`, from which the figures of this section and [](#tab-shot-bands) are drawn. The script does not write a record in which the spectrum of the weight load differs from 1 by more than 0.05 in any band. The loads take a few minutes on twelve cores, and the record is measured again by
 
 ```
 python3 tests/scripts/shot_noise_spectrum.py --exe <lucifer> --workdir <dir> \
@@ -449,7 +449,7 @@ The lower plot of [](#fig-shot-bunch), at the frequencies of the window and with
 The spectrum below 2.2 resonant wavenumbers on a linear scale. The curves with markers are means over bins of width 0.05, superimposed on the unbinned curves.
 :::
 
-The spectrum of the weight load is white, and the table that follows [](#fig-shot-bunch) gives its mean in six bands. The spectrum of the first-order kick is not white. Below the fundamental it decreases toward zero, because the charge of a slice does not fluctuate, and its mean is 0.004 of the shot noise below $0.3\,k_r$. It is 0.87 in the band centered on the fundamental, 0.04 at $1.33\,k_r$ and 2 at $1.7\,k_r$. Above the fourth harmonic it lies between 3 and 4.4, as a result of the higher orders of the kick.
+The spectrum of the weight load is white, and [](#tab-shot-bands) gives its mean in six bands. The spectrum of the first-order kick is not white. Below the fundamental it decreases toward zero, because the charge of a slice does not fluctuate, and its mean is 0.004 of the shot noise below $0.3\,k_r$. It is 0.87 in the band centered on the fundamental, 0.04 at $1.33\,k_r$ and 2 at $1.7\,k_r$. Above the fourth harmonic it lies between 3 and 4.4, as a result of the higher orders of the kick.
 
 With the quiet start and without shot noise, the spectrum is below $10^{-14}$ between the multiples of $k_r/3$ and vanishes at the multiples themselves, because the macroparticles of a slice lie on a uniform grid that spans the slice ([](#sec-quiet)). On either side of each multiple $m\,k_r/3$ there is a narrow line. The two lines are separated by $0.003\,k_r$, and their height is 1.2 for $m = 1$ and decreases as $1/m^2$, to 0.13 at the fundamental. These lines arise from the representation of the current, which is constant over each slice of three wavelengths and changes discontinuously from one slice to the next. They are present in the two loads with shot noise as well. The load without the quiet start is discussed in [](#shot-quiet), and its measured values are given above.
 

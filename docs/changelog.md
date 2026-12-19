@@ -10,6 +10,14 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-18 Fixed: two tables of `docs/shot-noise.md` were shown on the site as the text of their
+  directive. `tests/scripts/report_shot_noise.py` wrote each table of `docs/generated/shot-noise.md`
+  in a fence of backticks, and the captions of `tab-shot-methods` and `tab-shot-bands` name a key
+  and a script in backticks, which MyST does not read in the argument of such a fence. The page
+  showed a paragraph that began with the opening of the directive and ended with `:name:
+  tab-shot-methods`, followed by a table with no caption and no number, and a reference to either
+  label did not resolve. The script now writes a fence of colons, as the tables written by hand
+  have, and the four tables of the file are captioned and numbered.
 - 2026-12-18 Changed: `docs/shot-noise.md` is an explanation followed by its record. The derivation
   of the noise of each load stands first, and every measurement stands under the heading
   `Measurements` (`shot-measurements`): the comparison of the load with the closed forms
