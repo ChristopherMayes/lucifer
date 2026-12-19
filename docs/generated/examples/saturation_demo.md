@@ -17,7 +17,7 @@ This is the Benchmark1-SASE configuration of Genesis 1.3 Version 4 (Genesis4), r
 | `sat_unavg.bmad` | two-line wrapper selecting `fel_method = unaveraged` |
 | `sat-prep.in` | Genesis4 input file that writes the shared initial dumps (no tracking) |
 | `sat-genesis.in` | the timed Genesis4 input file (same seed and ranks as the prep) |
-| `lucifer-avg.toml` | Bmad averaged mode (the `bmad_standard` default) |
+| `lucifer-avg.toml` | Bmad averaged mode (`fel_method = averaged`) |
 | `lucifer-unavg.toml` | Bmad unaveraged mode (~32x cost). The point is the same answer from raw dynamics |
 | `check_agreement.py` | exit powers must agree at the documented levels before timings mean anything |
 | `run.sh` | thin runner: prep, the dumps converted to openPMD, three timed runs (one external clock), check, PDF report |
@@ -37,7 +37,7 @@ On an M3 Max with 12 performance cores and production builds on both sides, Gene
 | | exit total power | vs Genesis4 |
 |---|---|---|
 | Genesis4, 12 MPI ranks | 3.484 GW (4.69 GW peak at 56.8 m) | the reference |
-| Bmad averaged (`bmad_standard` default), 12 threads | 3.485 GW | rel 3.3e-4 |
+| Bmad averaged (`fel_method = averaged`), 12 threads | 3.485 GW | rel 3.3e-4 |
 | Bmad unaveraged (`fel_method = unaveraged`), 12 threads | 6.35 GW | ln ratio +0.60 |
 
 The averaged mode tracks Genesis4 through eight decades of z and three of power to 3.3e-4 at saturation. The seam-transport difference of about 4e-2 that the Genesis4 tiers measure is invisible here, because saturation self-limits the power. On this configuration and machine Genesis4 took 22 s and the averaged mode 34 s at equal cores. Each code computes its own in-run diagnostics, and Lucifer's are the full 6x6/4x4 moment sets of the stats file where Genesis4's are scalar columns (the diagnostics record in `docs/validation.md`). Spontaneous radiation is off in the demo on both sides, matching Genesis4's `&sponrad` default. Turning `radiation_damping`/`radiation_fluctuations` on costs the beam about 1.3e-4 of its energy over the line, about 0.5 rho of accumulated detuning. That is the size that moves hard-X-ray saturation, and the reason the switches exist.

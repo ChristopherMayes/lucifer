@@ -811,7 +811,7 @@ undulator::*[SPACE_CHARGE_METHOD] = slice
 ! Bmad translation of Genesis4's benchmark/Benchmark1-SASE/Aramis.lat, shared by the
 ! examples in this directory.
 !
-! The undulator segments are Bmad undulator elements tracked by the FEL_Averaged method, so
+! The undulator segments are Bmad undulator elements with fel_method = averaged, so
 ! their FEL parameters derive from the element attributes: aw from b_max and l_period,
 ! helicity from field_calc. Everything else is tracked by Bmad.
 !

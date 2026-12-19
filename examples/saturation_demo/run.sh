@@ -5,7 +5,7 @@
 # read, edit and rerun. It tracks one practical SASE case -- Genesis's own Benchmark1-SASE
 # configuration, the full 57 m Aramis line, dark start, 96 slices x 2048 particles --
 # three ways from identical initial dumps, each on the machine's full performance-core
-# count: Genesis4 (MPI), the Bmad averaged mode (the bmad_standard default), and the Bmad
+# count: Genesis4 (MPI), the Bmad averaged mode (fel_method = averaged), and the Bmad
 # unaveraged mode, at about 32 times the averaged cost, whose progress lines show it working.
 #
 # Methodology: an untimed Genesis prep run (same ranks, same seed, no &track) writes
