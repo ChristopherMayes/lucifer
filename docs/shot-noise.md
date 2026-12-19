@@ -86,7 +86,7 @@ $$ (eq-shot-alias)
 
 and it vanishes at the harmonics between. The bunching of the fundamental therefore appears at harmonic $M-1$ of each beamlet, multiplied by $M-1$. Summed over the beamlets of a slice this term cancels on the axis, because the beamlets are offset from one another in phase ([](#fig-shot-slice-fill)). It does not cancel in the radiation, because the beamlets are at different transverse positions. A field that is carried at harmonic $M-1$ is then driven by bunching that belongs to the fundamental. In the same way the bunching at harmonic $h$ appears at harmonic $M-h$, and for $M = 2h$ the harmonic coincides with its own image, so that a beamlet represents only one quadrature of it.
 
-Hwang and Qiang divide a beamlet into $M = 2h_{\max}$ macroparticles, where $h_{\max}$ is the highest harmonic of the simulation ([Hwang and Qiang 2018](references.md#ref-hwang-qiang-weight)). The measurements of [](#tab-shot-size) show that a beamlet smaller than this gives the highest harmonic too much power, by a factor between 2 and 300, and that a beamlet of exactly $2h_{\max}$ gives between 1.1 and 1.6 times the power. A larger beamlet agrees with one of twice its size. In a FLASH1 beam tracked through three undulator segments with the fundamental alone, the rms bunching of a slice at the third harmonic is 0.23 of that at the fundamental for $M = 4$ and 0.027 for $M = 8$.
+Hwang and Qiang divide a beamlet into $M = 2h_{\max}$ macroparticles, where $h_{\max}$ is the highest harmonic of the simulation ([Hwang and Qiang 2018](references.md#ref-hwang-qiang-weight)). For that size the highest harmonic coincides with its own image.
 
 When `beam.beamlet_size` is not set, the loader takes
 
@@ -94,58 +94,18 @@ $$
   M = 2h_{\max} + 2 ,
 $$ (eq-shot-size)
 
-where $h_{\max}$ is the highest harmonic of `field.harmonics`. This is 4 for the fundamental alone, 8 with the third harmonic and 12 with the fifth. Two conditions modify it. A slice in the sample mode contains `beam.n_particle` macroparticles in whole beamlets, and $M$ is then the smallest divisor of that number that is not less than [](#eq-shot-size). With 4096 macroparticles and the fifth harmonic it is 16. The unaveraged mode carries the fundamental alone and takes the same value. In seeded runs of the [Aramis line](glossary.md#gl-aramis) in that mode, the gain lengths for $M = 4$ and $M = 8$ are 2.4219 and 2.4223 m with 512 beamlets and 2.5292 and 2.5293 m with 2048, and the maximum powers agree to 2%, within their standard errors of 4%. With 128 beamlets the maximum power for $M = 4$ is 16% above that for $M = 8$. The header of a run shows the value as `beam.beamlet_size`, with the mark `*` where it was derived. A value set in the input file is used as given, except that a generated load with $M \le 2h_{\max}$ and $h_{\max} > 1$ is refused. With `shot_noise = true` and the method `"first_order"`, a beamlet of 2 is also refused, because the kick is applied at the harmonics up to $(M-1)/2$ in integer division and a beamlet of 2 has none ([](#shot-kick)).
-
-:::{table} The power at the highest carried harmonic for beamlets of $M$ macroparticles, as a ratio to its value for the largest beamlet of each row group, at an equal number of beamlets per slice. The FLASH1 and LCLS runs are SASE with the weight load, 8 seeds for the third harmonic and 6 for the fifth, and the row for $M = 7$ is the first-order kick against $M = 8$. The seeded amplifier is the example `harmonics`, 4 seeds. Measured on 2026-11-12.
-:name: tab-shot-size
-
-| case | $h_{\max}$ | $M$ | exponential regime | exit |
-|---|---|---|---|---|
-| FLASH1 | 3 | 4 | 21 ± 2 | 1.03 ± 0.10 |
-| | | 5 | 2.2 ± 0.3 | 1.21 ± 0.11 |
-| | | 6 | 1.10 ± 0.07 | 0.97 ± 0.10 |
-| | | 7 | 1.02 ± 0.04 | 1.01 ± 0.10 |
-| | | 8 | 1 | 1 |
-| FLASH1 | 5 | 8 | 1.93 ± 0.31 | 1.43 ± 0.10 |
-| | | 10 | 1.02 ± 0.02 | 1.14 ± 0.09 |
-| | | 12 | 0.99 ± 0.02 | 1.10 ± 0.08 |
-| | | 16 | 1 | 1 |
-| LCLS | 3 | 4 | 4.3 ± 0.1 | 1.12 ± 0.05 |
-| | | 6 | 1.15 ± 0.03 | 1.02 ± 0.04 |
-| | | 8 | 1 | 1 |
-| seeded amplifier | 3 | 4 | | 309 ± 33 |
-| | | 5 | | 18 ± 2 |
-| | | 6 | | 1.62 ± 0.25 |
-| | | 8 | | 0.99 ± 0.23 |
-| | | 16 | | 1 |
-:::
+where $h_{\max}$ is the highest harmonic of `field.harmonics`. This is 4 for the fundamental alone, 8 with the third harmonic and 12 with the fifth. The value was chosen by measurement ([](#shot-size-measured)). A beamlet of fewer than $2h_{\max}$ macroparticles gives the highest harmonic too much power, by a factor that ranges from two to several hundred. A beamlet of exactly $2h_{\max}$ gives it up to about one and a half times the power, and a beamlet of $2h_{\max} + 2$ agrees with a larger one. Two conditions modify the value. A slice in the sample mode contains `beam.n_particle` macroparticles in whole beamlets, and $M$ is then the smallest divisor of that number that is not less than [](#eq-shot-size). With 4096 macroparticles and the fifth harmonic it is 16. The unaveraged mode carries the fundamental alone and takes the same value. In seeded runs of that mode, beamlets of 4 and of 8 were measured to give the same gain length at an equal number of beamlets ([](#shot-size-measured)). The header of a run shows the value as `beam.beamlet_size`, with the mark `*` where it was derived. A value set in the input file is used as given, except that a generated load with $M \le 2h_{\max}$ and $h_{\max} > 1$ is refused. With `shot_noise = true` and the method `"first_order"`, a beamlet of 2 is also refused, because the kick is applied at the harmonics up to $(M-1)/2$ in integer division and a beamlet of 2 has none ([](#shot-kick)).
 
 (shot-count)=
 ### The number of beamlets in a slice
 
-At the fundamental the result depends on the number of beamlets in a slice, $N_b$, and not on $M$. In a seeded steady-state run with 1024 beamlets the gain length is 0.989, 0.989 and 1.004 of its converged value for $M = 8$, 4 and 2, and in SASE runs of LCLS and FLASH1 the exit pulse energy for $M = 2$, 4 and 8 agrees at an equal number of beamlets, to 1% on LCLS. A smaller beamlet therefore gives the same result with fewer macroparticles. A run that carries only the fundamental, with $M = 4$ and half the macroparticles of a run with $M = 8$, has the same number of beamlets, and its run time is shorter by a factor of 1.4 for FLASH1 and LCLS at 4096 macroparticles per slice and of 1.09 for the example `sase` at 2048.
+At the fundamental the result of a run depends on the number of beamlets in a slice, $N_b$, and not on $M$: the gain length of a seeded run and the exit pulse energy of a SASE run were measured to agree among beamlets of 2, 4 and 8 at an equal number of beamlets ([](#shot-count-measured)). A smaller beamlet therefore gives the same result with fewer macroparticles. A run that carries only the fundamental, with $M = 4$ and half the macroparticles of a run with $M = 8$, has the same number of beamlets and a shorter run time.
 
-With too few beamlets the gain length is too short and the power too large. The error is inversely proportional to $N_b$: [](#tab-shot-count) gives the product of the relative error of the gain length and $N_b$ for seeded steady-state runs of nine machines, three of them real and six obtained from these by scaling the emittance and the current. The product increases with the ratio of the beam emittance to that of the radiation, $4\pi\epsilon/\lambda$, and at a given emittance it decreases as the current is raised. It does not follow the ratio of the Rayleigh length of the beam to the gain length: the last two rows of the table are one beam at two currents, and the product is larger where that ratio is smaller. This suggests that the beamlets undersample the spread in resonance that the emittance produces, in proportion to the size of that spread relative to the gain bandwidth. No expression in one parameter has been found that reproduces the nine values to better than a factor of two.
+With too few beamlets the gain length is too short and the power too large. The error is inversely proportional to $N_b$. Its coefficient, the product of the relative error of the gain length and $N_b$, was measured in seeded steady-state runs of nine configurations ([](#tab-shot-count)). The coefficient increases with the ratio of the beam emittance to that of the radiation, $4\pi\epsilon/\lambda$, and at a given emittance it decreases as the current is raised. It does not follow the ratio of the Rayleigh length of the beam to the gain length: for one beam at two currents, the coefficient is larger where that ratio is smaller. This suggests that the beamlets undersample the spread in resonance that the emittance produces, in proportion to the size of that spread relative to the gain bandwidth. No expression in one parameter has been found that reproduces the measured coefficients to better than a factor of two.
 
-:::{table} The relative error of the gain length multiplied by the number of beamlets per slice, in seeded steady-state runs with $M = 4$, from 16 seeds at 128 beamlets against 8 seeds at 8192. $Z_R = 4\pi\sigma_x^2/\lambda$ is the Rayleigh length of the beam and $L_g$ the gain length. The last column is the standard deviation of the gain length of a single run, multiplied by $\sqrt{N_b}$. Measured on 2026-11-12.
-:name: tab-shot-count
+When `beam.n_particle` is not set in the sample mode, the loader takes 512 beamlets per slice, that is, $512\,M$ macroparticles. The number was chosen by measurement ([](#shot-count-measured)). With 512 beamlets the gain length of a seeded run is short by less than two percent in the three FEL lines measured, and by a few percent in configurations of larger emittance. The exit pulse energy of a SASE run was found to be too large only with fewer than 256 beamlets per slice. The gain length of a single seeded run also varies from seed to seed, by a few percent with 512 beamlets. This variation exceeds the error and decreases only as $1/\sqrt{N_b}$. The header of a run shows the count as `beam.n_particle`, with the mark `*` where it was derived.
 
-| machine | $4\pi\epsilon/\lambda$ | $Z_R/L_g$ | error $\times N_b$ | scatter $\times \sqrt{N_b}$ |
-|---|---|---|---|---|
-| Aramis, emittance divided by 40 | 0.11 | 2.3 | 1.7 ± 0.7 | 0.2 |
-| Aramis, emittance divided by 16 | 0.28 | 4.7 | 1.9 ± 0.9 | 0.3 |
-| FLASH1 | 1.05 | 9.7 | 3.7 ± 1.8 | 0.6 |
-| LCLS | 1.25 | 10.3 | 2.6 ± 1.6 | 0.6 |
-| Aramis | 4.4 | 20.7 | 8.8 ± 3.3 | 1.1 |
-| FLASH1, emittance × 4, current × 8 | 4.2 | 50 | 6.9 ± 1.7 | 0.6 |
-| Aramis, current × 8 | 4.4 | 61 | 5.5 ± 1.7 | 0.6 |
-| FLASH1, emittance × 8, current × 32 | 8.4 | 139 | 15.3 ± 1.4 | 0.4 |
-| FLASH1, emittance × 8, current × 4 | 8.4 | 40 | 27.3 ± 2.8 | 0.7 |
-:::
-
-When `beam.n_particle` is not set in the sample mode, the loader takes 512 beamlets per slice, that is, $512\,M$ macroparticles. With 512 beamlets the gain length is short by 0.5% for LCLS, 0.7% for FLASH1 and 1.7% for Aramis, and by 3 to 5% for the last two rows of the table. For LCLS the error is 5.0 ± 1.4% with 32 beamlets, 2.0 ± 1.2% with 128 and 0.5 ± 0.7% with 512. The gain length of a single seeded run also varies from seed to seed, by 3% for LCLS and FLASH1 and by 5% for Aramis with 512 beamlets. This variation exceeds the error and decreases only as $1/\sqrt{N_b}$. In a SASE run with fewer than 256 beamlets per slice the exit pulse energy is too large: by 2 to 5% with 128 beamlets on LCLS, 9% with 64, 21% with 32 and 45% with 16. The header of a run shows the count as `beam.n_particle`, with the mark `*` where it was derived.
-
-One quantity requires more beamlets. In a seeded run the power of a harmonic before saturation is small, and the granularity of the load exceeds it: in a seeded FLASH1 run with $M = 8$ the power of the third harmonic in the exponential regime is 4.7 times its value for 8192 beamlets with 512 beamlets, and 66 times with 128, and its maximum is 19% too large with 512. In a SASE run the shot noise of the harmonic is far above this level, and no dependence was found between 256 and 512 beamlets.
+One quantity requires more beamlets. In a seeded run the power of a harmonic before saturation is small, and the granularity of the load exceeds it: with 512 beamlets the power of the third harmonic in the exponential regime was measured to be several times too large ([](#shot-count-measured)). In a SASE run the shot noise of the harmonic is far above this level.
 
 (shot-real)=
 ## The shot noise of N electrons
@@ -239,14 +199,7 @@ The ratio $R_1(N)$ at the fundamental as a function of the number of electrons p
 
 The two methods differ also in the tails of a bunch, where a beamlet represents few electrons, and at the wavelengths between the harmonics. The derivation of [](#eq-shot-multinomial) holds for any set of macroparticles and does not require $h$ to be an integer. The weight load therefore adds the shot-noise power to the spectrum of the quiet load at every wavelength, and it does so in every slice that receives an electron. The first-order kick imposes the noise at the harmonics that it kicks. In a slice of the tails its noise power is reduced by the ratio of [](#shot-clamp). At wavelengths longer than the fundamental its noise power decreases toward zero, because the charge of a slice does not fluctuate, and above the kicked harmonics the higher orders of the kick raise it above the shot-noise power. The slices and the spectrum of a loaded Gaussian bunch were measured under both methods ([](#shot-spectrum)).
 
-| load | electrons per beamlet | noise power of the load over shot-noise power, `"first_order"` | `"weight"` | start-up power, `"weight"` over `"first_order"` | ratio of the two levels | exit pulse energy, `"first_order"` | `"weight"` | run time, `"first_order"` | `"weight"` |
-|---|---|---|---|---|---|---|---|---|---|
-| import, kept bunch | 3.76 | 0.5452 | 1.0000 | 1.85 ± 0.18 | 1.83 | 8.10 ± 0.27 pJ | 14.82 ± 0.67 pJ | 53.9 s | 52.9 s |
-| sase | 73.2 | 0.9673 | 1.0000 | 1.08 ± 0.08 | 1.034 | 3.40 ± 0.91 nJ | 2.11 ± 0.70 nJ | 39.9 s | 39.8 s |
-| FLASH1 | 16700 at the peak | 0.9995 | 1.0000 | 0.990 ± 0.019 | 1.0005 | 48.4 ± 0.9 µJ | 50.5 ± 1.9 µJ | 18.9 s | 18.9 s |
-| LCLS | 1250 at the peak | 0.9981 | 1.0000 | 1.011 ± 0.011 | 1.0019 | 278.9 ± 1.2 µJ | 277.4 ± 1.7 µJ | 62.2 s | 63.3 s |
-
-The table gives four cases, each tracked with `run.ran_seed` 1 to 6 by each method on 2026-11-11. The entries are means over the six shots with their standard errors. The start-up power is the power summed over the window one gain length into the undulator line, and the run time is a median on 12 threads. With the weight load each case starts at the level given by the closed forms, to within the spread of six shots. The run time is unchanged, and the charge of the load is equal to that of the input file to rounding error. For these reasons the weight load is the default.
+The weight method is the default of `beam.shot_noise_method`. Its noise power is the shot-noise power without approximation, and the charge of its load is that of the bunch. The choice was made on a measurement of four cases tracked with both methods: with the weight load each case starts at the level that the closed forms give, and the run time is unchanged ([](#shot-methods-measured)).
 
 (shot-kick)=
 ## The first-order kick
@@ -392,17 +345,9 @@ $$ (eq-shot-fewer)
 
 beamlets, where $N_{\min}$ is `beam.beamlet_min_electrons`, which is 1 by default (`fel_beamlet_count`). The charge of the slice is unchanged: the weight of each macroparticle is the charge of the slice divided by $n_b M$. A slice of $N_{\min}$ electrons or more then has no beamlet of fewer than $N_{\min}$ electrons, and a slice of fewer than $N_{\min}$ electrons has a single beamlet. The generator draws $n_b$ base samples for the slice, and the [resampler](glossary.md#gl-resampler) reduces the candidates of the slice to $n_b$ seeds by the same random deletion that otherwise reduces them to $n_p/M$. The rule does not apply to the keep mode, which retains every particle of the bunch, or to the weight load, which does not read the key. In the sample mode a slice with no charge contains no particles under either method, unless the key is 0.
 
-With the default value, the tail slice of [](#shot-counts) has 6 beamlets of one electron each and starts with 0.161 of its shot-noise power, compared with 0.008 for 128 beamlets. A larger $N_{\min}$ raises the level in the slices that it affects, to 0.56 at 4 electrons, 0.87 at 18 and 0.95 at 50, and it affects more slices. With $N_{\min} = 18$ the number of beamlets in the core slice is reduced when the slice has 2784 macroparticles or more, and with $N_{\min} = 50$ when it has 1000 or more. The FLASH1 example, a Gaussian bunch of 351 slices with 512 beamlets per slice, was loaded and tracked with six seeds at each of five values on 2026-11-10:
+With the default value, the tail slice of [](#shot-counts) has 6 beamlets of one electron each and starts with 0.161 of its shot-noise power, compared with 0.008 for 128 beamlets. A larger $N_{\min}$ raises the level in the slices that it affects, to 0.56 at 4 electrons, 0.87 at 18 and 0.95 at 50, and it affects more slices. With $N_{\min} = 18$ the number of beamlets in the core slice is reduced when the slice has 2784 macroparticles or more, and with $N_{\min} = 50$ when it has 1000 or more.
 
-| $N_{\min}$ | slices with fewer beamlets | their share of the charge | macroparticles | noise power of the load over shot-noise power, window | exit pulse energy, six seeds |
-|---|---|---|---|---|---|
-| 0 | 0 | 0 | 1437696 | 0.9995 | 48.2 ± 2.7 µJ |
-| 1 | 146 | 1.0e-5 | 880832 | 0.9995 | 49.9 ± 1.9 µJ |
-| 4 | 162 | 4.7e-5 | 821904 | 0.9995 | 48.8 ± 2.0 µJ |
-| 18 | 180 | 2.3e-4 | 752544 | 0.9995 | 48.2 ± 1.5 µJ |
-| 50 | 192 | 6.2e-4 | 701472 | 0.9996 | 45.4 ± 1.5 µJ |
-
-The differences among the five values are smaller than the shot-to-shot spread. In a separate measurement with twelve seeds, a Gaussian bunch in one undulator starts with 0.99 ± 0.06 of the power of the flat window at $N_{\min} = 0$ and with 0.98 ± 0.04 at $N_{\min} = 1$ ([](validation.md#val-shot-noise-under-weights)). The measurements therefore do not distinguish among the values. The default, $N_{\min} = 1$, is the value at which a beamlet is removed from a slice only if the slice has no electron for the beamlet to represent.
+The default, $N_{\min} = 1$, is the value at which a beamlet is removed from a slice only if the slice has no electron for the beamlet to represent. The measurements made do not distinguish among values of $N_{\min}$ from 0 to 50, in the exit pulse energy of a SASE run or in the start-up power of a Gaussian bunch, because the slices that the rule affects contain a small fraction of the charge ([](#shot-min-measured)).
 
 A slice with fewer beamlets has correspondingly fewer samples of the transverse distribution and of the energy spread. The row `beamlets / slice` of the header gives the number of beamlets in the slice with the most charge, and `setup/n_slice_fewer_beamlets` of the [stats file](glossary.md#gl-statistics-file) gives the number of slices loaded with fewer. The [device](glossary.md#gl-device) and the [FP32](glossary.md#gl-fp32) [twin](glossary.md#gl-twin) use the number of particles in each slice, and the residual guard of the twin is evaluated on the slices of 256 particles or more ([](performance.md#perf-fp32-twin)). For a given `ran_seed`, a load in which some slice is reduced is a different shot from the load with the key set to 0, and a load in which no slice is reduced is identical to it bit for bit. Setting `beam.beamlet_min_electrons = 0` gives every slice $n_p/M$ beamlets, as in Genesis4, and the [tiers](glossary.md#gl-tier) that compare a load with that of Genesis4 use this setting.
 
@@ -420,7 +365,7 @@ This page concerns the load alone. The amplification of the noise by the FEL, an
 (shot-measurements)=
 ## Measurements
 
-The sections above derive the noise of a load and hold for any run. This section records measurements. The comparison of the load with the closed forms is made in every pass of the [validation suite](glossary.md#gl-validation-suite) ([](#shot-measured)). The slices and the spectrum of a loaded bunch are measured by a script that is run on demand and writes a committed file ([](#shot-spectrum)). The numbers of electrons of the weight load were also drawn without the program ([](#shot-monte-carlo)).
+The sections above derive the noise of a load and hold for any run. This section records measurements. The comparison of the load with the closed forms is made in every pass of the [validation suite](glossary.md#gl-validation-suite) ([](#shot-measured)). The slices and the spectrum of a loaded bunch are measured by a script that is run on demand and writes a committed file ([](#shot-spectrum)). The numbers of electrons of the weight load were also drawn without the program ([](#shot-monte-carlo)). The last four parts hold the measurements that concern four defaults of the loader: the method ([](#shot-methods-measured)), the size of a beamlet ([](#shot-size-measured)), the number of beamlets in a slice ([](#shot-count-measured)) and the fewest electrons of a beamlet ([](#shot-min-measured)).
 
 (shot-measured)=
 ### Comparison of the load with the closed forms
@@ -493,3 +438,88 @@ With the quiet start and without shot noise, the spectrum is below $10^{-14}$ be
 ### The numbers of electrons drawn without the program
 
 The script `tests/scripts/shot_noise_monte_carlo.py` draws the numbers $c_j$ directly, without running the program, in three forms: independent Poisson numbers for a single beamlet, a slice of 16 beamlets with a fixed total, and a particle in the keep mode. At 150, 18, 4, 3.76, 1 and 0.25 electrons per beamlet, with $10^8$ draws of the first and third forms and $1.25\times10^7$ of the second, the means at harmonics 1 to 7 agree with the expressions above to within 2.7 standard errors of the mean at all 126 points (2026-11-11). The standard error lies between $1.4\times10^{-4}$ and $2.8\times10^{-4}$, and the largest difference is $5\times10^{-4}$. At 3.76 electrons per beamlet, the slice of 16 beamlets contains 60.16 electrons and is represented by 60. Its mean lies between 1.0024 and 1.0031, and [](#eq-shot-weight-ratio) gives 1.0027.
+
+(shot-methods-measured)=
+### The two methods in four cases
+
+| load | electrons per beamlet | noise power of the load over shot-noise power, `"first_order"` | `"weight"` | start-up power, `"weight"` over `"first_order"` | ratio of the two levels | exit pulse energy, `"first_order"` | `"weight"` | run time, `"first_order"` | `"weight"` |
+|---|---|---|---|---|---|---|---|---|---|
+| import, kept bunch | 3.76 | 0.5452 | 1.0000 | 1.85 ± 0.18 | 1.83 | 8.10 ± 0.27 pJ | 14.82 ± 0.67 pJ | 53.9 s | 52.9 s |
+| sase | 73.2 | 0.9673 | 1.0000 | 1.08 ± 0.08 | 1.034 | 3.40 ± 0.91 nJ | 2.11 ± 0.70 nJ | 39.9 s | 39.8 s |
+| FLASH1 | 16700 at the peak | 0.9995 | 1.0000 | 0.990 ± 0.019 | 1.0005 | 48.4 ± 0.9 µJ | 50.5 ± 1.9 µJ | 18.9 s | 18.9 s |
+| LCLS | 1250 at the peak | 0.9981 | 1.0000 | 1.011 ± 0.011 | 1.0019 | 278.9 ± 1.2 µJ | 277.4 ± 1.7 µJ | 62.2 s | 63.3 s |
+
+The table gives four cases, each tracked with `run.ran_seed` 1 to 6 by each method on 2026-11-11. The entries are means over the six shots with their standard errors. The start-up power is the power summed over the window one gain length into the undulator line, and the run time is a median on 12 threads. With the weight load each case starts at the level given by the closed forms, to within the spread of six shots. The run time is unchanged, and the charge of the load is equal to that of the input file to rounding error. For these reasons the weight load is the default.
+
+(shot-size-measured)=
+### The size of a beamlet and the highest harmonic
+
+The measurements of [](#tab-shot-size) show that a beamlet smaller than $2h_{\max}$ gives the highest harmonic too much power, by a factor between 2 and 300, and that a beamlet of exactly $2h_{\max}$ gives between 1.1 and 1.6 times the power. A larger beamlet agrees with one of twice its size. In a FLASH1 beam tracked through three undulator segments with the fundamental alone, the rms bunching of a slice at the third harmonic is 0.23 of that at the fundamental for $M = 4$ and 0.027 for $M = 8$.
+
+:::{table} The power at the highest carried harmonic for beamlets of $M$ macroparticles, as a ratio to its value for the largest beamlet of each row group, at an equal number of beamlets per slice. The FLASH1 and LCLS runs are SASE with the weight load, 8 seeds for the third harmonic and 6 for the fifth, and the row for $M = 7$ is the first-order kick against $M = 8$. The seeded amplifier is the example `harmonics`, 4 seeds. Measured on 2026-11-12.
+:name: tab-shot-size
+
+| case | $h_{\max}$ | $M$ | exponential regime | exit |
+|---|---|---|---|---|
+| FLASH1 | 3 | 4 | 21 ± 2 | 1.03 ± 0.10 |
+| | | 5 | 2.2 ± 0.3 | 1.21 ± 0.11 |
+| | | 6 | 1.10 ± 0.07 | 0.97 ± 0.10 |
+| | | 7 | 1.02 ± 0.04 | 1.01 ± 0.10 |
+| | | 8 | 1 | 1 |
+| FLASH1 | 5 | 8 | 1.93 ± 0.31 | 1.43 ± 0.10 |
+| | | 10 | 1.02 ± 0.02 | 1.14 ± 0.09 |
+| | | 12 | 0.99 ± 0.02 | 1.10 ± 0.08 |
+| | | 16 | 1 | 1 |
+| LCLS | 3 | 4 | 4.3 ± 0.1 | 1.12 ± 0.05 |
+| | | 6 | 1.15 ± 0.03 | 1.02 ± 0.04 |
+| | | 8 | 1 | 1 |
+| seeded amplifier | 3 | 4 | | 309 ± 33 |
+| | | 5 | | 18 ± 2 |
+| | | 6 | | 1.62 ± 0.25 |
+| | | 8 | | 0.99 ± 0.23 |
+| | | 16 | | 1 |
+:::
+
+In seeded runs of the [Aramis line](glossary.md#gl-aramis) in the unaveraged mode, the gain lengths for $M = 4$ and $M = 8$ are 2.4219 and 2.4223 m with 512 beamlets and 2.5292 and 2.5293 m with 2048, and the maximum powers agree to 2%, within their standard errors of 4%. With 128 beamlets the maximum power for $M = 4$ is 16% above that for $M = 8$.
+
+(shot-count-measured)=
+### The number of beamlets and the error of a run
+
+In a seeded steady-state run with 1024 beamlets the gain length is 0.989, 0.989 and 1.004 of its converged value for $M = 8$, 4 and 2, and in SASE runs of LCLS and FLASH1 the exit pulse energy for $M = 2$, 4 and 8 agrees at an equal number of beamlets, to 1% on LCLS. A run that carries only the fundamental, with $M = 4$ and half the macroparticles of a run with $M = 8$, has the same number of beamlets, and its run time is shorter by a factor of 1.4 for FLASH1 and LCLS at 4096 macroparticles per slice and of 1.09 for the example `sase` at 2048.
+
+[](#tab-shot-count) gives the product of the relative error of the gain length and $N_b$ for seeded steady-state runs of nine machines, three of them real and six obtained from these by scaling the emittance and the current. The product increases with the ratio $4\pi\epsilon/\lambda$, and at a given emittance it decreases as the current is raised. The last two rows of the table are one beam at two currents, and the product is larger where the ratio $Z_R/L_g$ is smaller. No expression in one parameter has been found that reproduces the nine values to better than a factor of two.
+
+:::{table} The relative error of the gain length multiplied by the number of beamlets per slice, in seeded steady-state runs with $M = 4$, from 16 seeds at 128 beamlets against 8 seeds at 8192. $Z_R = 4\pi\sigma_x^2/\lambda$ is the Rayleigh length of the beam and $L_g$ the gain length. The last column is the standard deviation of the gain length of a single run, multiplied by $\sqrt{N_b}$. Measured on 2026-11-12.
+:name: tab-shot-count
+
+| machine | $4\pi\epsilon/\lambda$ | $Z_R/L_g$ | error $\times N_b$ | scatter $\times \sqrt{N_b}$ |
+|---|---|---|---|---|
+| Aramis, emittance divided by 40 | 0.11 | 2.3 | 1.7 ± 0.7 | 0.2 |
+| Aramis, emittance divided by 16 | 0.28 | 4.7 | 1.9 ± 0.9 | 0.3 |
+| FLASH1 | 1.05 | 9.7 | 3.7 ± 1.8 | 0.6 |
+| LCLS | 1.25 | 10.3 | 2.6 ± 1.6 | 0.6 |
+| Aramis | 4.4 | 20.7 | 8.8 ± 3.3 | 1.1 |
+| FLASH1, emittance × 4, current × 8 | 4.2 | 50 | 6.9 ± 1.7 | 0.6 |
+| Aramis, current × 8 | 4.4 | 61 | 5.5 ± 1.7 | 0.6 |
+| FLASH1, emittance × 8, current × 32 | 8.4 | 139 | 15.3 ± 1.4 | 0.4 |
+| FLASH1, emittance × 8, current × 4 | 8.4 | 40 | 27.3 ± 2.8 | 0.7 |
+:::
+
+With 512 beamlets the gain length is short by 0.5% for LCLS, 0.7% for FLASH1 and 1.7% for Aramis, and by 3 to 5% for the last two rows of the table. For LCLS the error is 5.0 ± 1.4% with 32 beamlets, 2.0 ± 1.2% with 128 and 0.5 ± 0.7% with 512. The gain length of a single seeded run also varies from seed to seed, by 3% for LCLS and FLASH1 and by 5% for Aramis with 512 beamlets. This variation exceeds the error and decreases only as $1/\sqrt{N_b}$. In a SASE run with fewer than 256 beamlets per slice the exit pulse energy is too large: by 2 to 5% with 128 beamlets on LCLS, 9% with 64, 21% with 32 and 45% with 16.
+
+In a seeded FLASH1 run with $M = 8$ the power of the third harmonic in the exponential regime is 4.7 times its value for 8192 beamlets with 512 beamlets, and 66 times with 128, and its maximum is 19% too large with 512. In a SASE run with a harmonic no dependence was found between 256 and 512 beamlets.
+
+(shot-min-measured)=
+### The fewest electrons of a beamlet
+
+The FLASH1 example, a Gaussian bunch of 351 slices with 512 beamlets per slice, was loaded and tracked with six seeds at each of five values on 2026-11-10:
+
+| $N_{\min}$ | slices with fewer beamlets | their share of the charge | macroparticles | noise power of the load over shot-noise power, window | exit pulse energy, six seeds |
+|---|---|---|---|---|---|
+| 0 | 0 | 0 | 1437696 | 0.9995 | 48.2 ± 2.7 µJ |
+| 1 | 146 | 1.0e-5 | 880832 | 0.9995 | 49.9 ± 1.9 µJ |
+| 4 | 162 | 4.7e-5 | 821904 | 0.9995 | 48.8 ± 2.0 µJ |
+| 18 | 180 | 2.3e-4 | 752544 | 0.9995 | 48.2 ± 1.5 µJ |
+| 50 | 192 | 6.2e-4 | 701472 | 0.9996 | 45.4 ± 1.5 µJ |
+
+The differences among the five values are smaller than the shot-to-shot spread. In a separate measurement with twelve seeds, a Gaussian bunch in one undulator starts with 0.99 ± 0.06 of the power of the flat window at $N_{\min} = 0$ and with 0.98 ± 0.04 at $N_{\min} = 1$ ([](validation.md#val-shot-noise-under-weights)). The measurements therefore do not distinguish among the values.
