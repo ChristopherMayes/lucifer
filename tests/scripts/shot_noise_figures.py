@@ -12,9 +12,11 @@ Draw the figures of docs/shot-noise.md.
                   the bunching phasor the kick leaves
     kick.svg      J1(z) against z/2, under the distribution of the kick z at 150, 18 and
                   1 electrons a beamlet
-    ratio.svg     what the first-order kick delivers of the shot-noise power against the
-                  electrons a beamlet holds, with the levels check_shot_noise.py measured
-                  on loaded beams
+    ratio-formula.svg  the ratio of the noise power of the first-order kick to the shot-noise
+                  power as a function of the electrons per beamlet, from the closed form alone
+    ratio.svg     the same curves with the levels check_shot_noise.py measured on loaded beams
+    methods.svg   the ratio at the fundamental for the two values of beam.shot_noise_method
+                  and for the weight load in the keep mode, from the closed forms alone
     weight.svg    the fundamental under the weight load and under the first-order kick,
                   with the weight load's measured levels at harmonics 1 to 7
     slices.svg    the noise power of each slice of a loaded Gaussian bunch against its
@@ -25,7 +27,8 @@ Draw the figures of docs/shot-noise.md.
                   mean in bins
     bunch.svg     slices.svg over spectrum.svg in one figure, which opens the page
 
-The curves are arithmetic on shot_noise_ratio.py. The measured points are read from the
+The curves are arithmetic on shot_noise_ratio.py. ratio-formula.svg and methods.svg hold
+no measurement. The measured points of ratio.svg and weight.svg are read from the
 levels page, docs/generated/validation-measured.md, which the keystone regenerates before
 this script runs. The last four are drawn from spectrum.json in the output directory,
 the record shot_noise_spectrum.py writes on demand. Every figure is written through
@@ -267,7 +270,8 @@ def draw_kick(plt, lp, path):
     plt.close(fig)
 
 
-def draw_ratio(plt, lp, path, points):
+def draw_ratio(plt, lp, path, points=None):
+    """ratio.svg with the measured points, or ratio-formula.svg, the curves alone, without them."""
     n = np.logspace(-1, 3, 801)
     fig, ax = plt.subplots(figsize=(6.8, 4.2), layout="constrained")
     ax.axvspan(0.1, 1, color=lp.GRAY, alpha=0.18, lw=0)
@@ -276,6 +280,8 @@ def draw_ratio(plt, lp, path, points):
     ax.plot(n, snr.ratio_one_harmonic(n), color=lp.INK2, ls="--", lw=1.2, label="one harmonic")
     for h, color in zip(HARMONICS, lp.COLORS):
         ax.plot(n, snr.ratio(n, h, M), color=color, lw=1.8, label=f"$h = {h}$")
+        if points is None:
+            continue
         e, v, s = np.array(points[h]).T
         ax.errorbar(e, v, yerr=s, fmt="o", color=color, ms=4, lw=1, capsize=2, zorder=4)
     ax.set_xscale("log")
@@ -303,6 +309,24 @@ def measured_weight(levels):
         raise SystemExit(f"{levels}: no shot-noise rows for the weight load. Run the validation suite and "
                          "report_validation.py first.")
     return out
+
+
+def draw_methods(plt, lp, path):
+    """methods.svg: the fundamental under each method and in the keep mode, from the closed forms."""
+    n = np.logspace(-1, 3, 801)
+    fig, ax = plt.subplots(figsize=(6.8, 4.2), layout="constrained")
+    ax.axvspan(0.1, 1, color=lp.GRAY, alpha=0.18, lw=0)
+    ax.plot(n, snr.ratio(n, 1, M), color=lp.COLORS[2], ls="--", lw=1.4, label='"first_order"')
+    ax.plot(n, snr.ratio_weight_kept(n), color=lp.COLORS[0], ls=":", lw=1.8, label='"weight", load_mode = "keep"')
+    ax.plot(n, np.ones_like(n), color=lp.COLORS[1], lw=1.8, label='"weight", load_mode = "sample"')
+    ax.set_xscale("log")
+    ax.set_xlim(0.1, 1000)
+    ax.set_ylim(0, 1.12)
+    ax.set_xlabel("$N$")
+    ax.set_ylabel(r"$R_1(N)$")
+    ax.legend(frameon=False, loc="lower right")
+    lp.save(fig, path)
+    plt.close(fig)
 
 
 def draw_weight(plt, lp, path, points):
@@ -444,10 +468,12 @@ def main():
         b_weight = draw_phasors_weight(plt, lp, out / "phasors-weight.svg")
         b = draw_beamlet(plt, lp, out / "beamlet.svg")
         draw_kick(plt, lp, out / "kick.svg")
+        draw_ratio(plt, lp, out / "ratio-formula.svg")
         draw_ratio(plt, lp, out / "ratio.svg", points)
+        draw_methods(plt, lp, out / "methods.svg")
         draw_weight(plt, lp, out / "weight.svg", points_weight)
         draw_bunch(plt, lp, out, rec)
-    print(f"wrote {out}: 11 figures, |b| = {b_loud:.4f} at the independent phases drawn and "
+    print(f"wrote {out}: 13 figures, |b| = {b_loud:.4f} at the independent phases drawn and "
           f"{b_weight[0]:.4f}, {b_weight[1]:.4f} at the counts drawn, the drawn kick of {Z_DRAWN:g} rad leaves |b| = {b:.4f}, "
           f"J1 = {float(j1(Z_DRAWN)):.4f}")
     return 0
