@@ -375,6 +375,8 @@ This page concerns the load alone. The amplification of the noise by the FEL, an
 
 The sections above derive the noise of a load and hold for any run. This section records measurements. The comparison of the load with the closed forms is made in every pass of the [validation suite](glossary.md#gl-validation-suite) ([](#shot-measured)). The slices and the spectrum of a loaded bunch are measured by a script that is run on demand and writes a committed file ([](#shot-spectrum)). The numbers of electrons of the weight load were also drawn without the program ([](#shot-monte-carlo)). The last four parts hold the measurements that concern four defaults of the loader: the method ([](#shot-methods-measured)), the size of a beamlet ([](#shot-size-measured)), the number of beamlets in a slice ([](#shot-count-measured)) and the fewest electrons of a beamlet ([](#shot-min-measured)).
 
+The comparison with the closed forms is measured again by every [keystone](glossary.md#gl-keystone). Every other part was measured once, before 2026-11-22, with the program of its day, and is kept as measured. A line in italics under each part states the day and the fields that were recorded, and names those that were not.
+
 (shot-measured)=
 ### Comparison of the load with the closed forms
 
@@ -400,10 +402,19 @@ The values of the ratio for the weight load at harmonics 1 to 7, measured on loa
 
 The weight load of one `ran_seed` was also compared between the two builds. The debug and the release build assign the same number of electrons to every macroparticle of the Gaussian bunch of `check_load.py` at eight seeds.
 
+*The two builds were compared on 2026-11-11, on one computer. Kept as measured, without its toolchain.*
+
 (shot-spectrum)=
 ### Dependence on position in the bunch and on wavelength
 
-The script `tests/scripts/shot_noise_spectrum.py` loads a Gaussian bunch with 48 seeds in each of four ways. It writes the noise power of every slice and the spectrum of the bunch to `docs/generated/shot-noise/spectrum.json`, from which the figures and the table of this section are drawn. The script does not write a record in which the spectrum of the weight load differs from 1 by more than 0.05 in any band.
+The script `tests/scripts/shot_noise_spectrum.py` loads a Gaussian bunch with 48 seeds in each of four ways. It writes the noise power of every slice and the spectrum of the bunch to `docs/generated/shot-noise/spectrum.json`, from which the figures and the table of this section are drawn. The script does not write a record in which the spectrum of the weight load differs from 1 by more than 0.05 in any band. The loads take a few minutes on twelve cores, and the record is measured again by
+
+```
+python3 tests/scripts/shot_noise_spectrum.py --exe <lucifer> --workdir <dir> \
+        --out docs/generated/shot-noise/spectrum.json
+```
+
+*The committed file was measured on 2026-11-11. Kept as measured, without its build and its toolchain.*
 
 :::{figure} generated/shot-noise/bunch.svg
 :name: fig-shot-bunch
@@ -445,10 +456,15 @@ With the quiet start and without shot noise, the spectrum is below $10^{-14}$ be
 (shot-monte-carlo)=
 ### The numbers of electrons drawn without the program
 
-The script `tests/scripts/shot_noise_monte_carlo.py` draws the numbers $c_j$ directly, without running the program, in three forms: independent Poisson numbers for a single beamlet, a slice of 16 beamlets with a fixed total, and a particle in the keep mode. At 150, 18, 4, 3.76, 1 and 0.25 electrons per beamlet, with $10^8$ draws of the first and third forms and $1.25\times10^7$ of the second, the means at harmonics 1 to 7 agree with the expressions above to within 2.7 standard errors of the mean at all 126 points (2026-11-11). The standard error lies between $1.4\times10^{-4}$ and $2.8\times10^{-4}$, and the largest difference is $5\times10^{-4}$. At 3.76 electrons per beamlet, the slice of 16 beamlets contains 60.16 electrons and is represented by 60. Its mean lies between 1.0024 and 1.0031, and [](#eq-shot-weight-ratio) gives 1.0027.
+The script `tests/scripts/shot_noise_monte_carlo.py` draws the numbers $c_j$ directly, without running the program, in three forms: independent Poisson numbers for a single beamlet, a slice of 16 beamlets with a fixed total, and a particle in the keep mode. At 150, 18, 4, 3.76, 1 and 0.25 electrons per beamlet, with $10^8$ draws of the first and third forms and $1.25\times10^7$ of the second, the means at harmonics 1 to 7 agree with [](#eq-shot-weight), [](#eq-shot-weight-ratio) and the ratio of the keep mode ([](#shot-weight)) to within 2.7 standard errors of the mean at all 126 points. The standard error lies between $1.4\times10^{-4}$ and $2.8\times10^{-4}$, and the largest difference is $5\times10^{-4}$. At 3.76 electrons per beamlet, the slice of 16 beamlets contains 60.16 electrons and is represented by 60. Its mean lies between 1.0024 and 1.0031, and [](#eq-shot-weight-ratio) gives 1.0027.
+
+*Computed on 2026-11-11 by `shot_noise_monte_carlo.py --electrons 150 18 4 3.76 1 0.25`, which draws with the generator of NumPy and takes no run of the program. Kept as computed.*
 
 (shot-methods-measured)=
 ### The two methods in four cases
+
+:::{table} The start of four cases under each value of `beam.shot_noise_method`. Each entry is the mean over the shots of `run.ran_seed` 1 to 6, with its standard error.
+:name: tab-shot-cases
 
 | load | electrons per beamlet | noise power of the load over shot-noise power, `"first_order"` | `"weight"` | start-up power, `"weight"` over `"first_order"` | ratio of the two levels | exit pulse energy, `"first_order"` | `"weight"` | run time, `"first_order"` | `"weight"` |
 |---|---|---|---|---|---|---|---|---|---|
@@ -456,15 +472,18 @@ The script `tests/scripts/shot_noise_monte_carlo.py` draws the numbers $c_j$ dir
 | sase | 73.2 | 0.9673 | 1.0000 | 1.08 ± 0.08 | 1.034 | 3.40 ± 0.91 nJ | 2.11 ± 0.70 nJ | 39.9 s | 39.8 s |
 | FLASH1 | 16700 at the peak | 0.9995 | 1.0000 | 0.990 ± 0.019 | 1.0005 | 48.4 ± 0.9 µJ | 50.5 ± 1.9 µJ | 18.9 s | 18.9 s |
 | LCLS | 1250 at the peak | 0.9981 | 1.0000 | 1.011 ± 0.011 | 1.0019 | 278.9 ± 1.2 µJ | 277.4 ± 1.7 µJ | 62.2 s | 63.3 s |
+:::
 
-The table gives four cases, each tracked with `run.ran_seed` 1 to 6 by each method on 2026-11-11. The entries are means over the six shots with their standard errors. The start-up power is the power summed over the window one gain length into the undulator line, and the run time is a median on 12 threads. With the weight load each case starts at the level given by the closed forms, to within the spread of six shots. The run time is unchanged, and the charge of the load is equal to that of the input file to rounding error. For these reasons the weight load is the default.
+[](#tab-shot-cases) gives four cases, each tracked with `run.ran_seed` 1 to 6 by each method on 2026-11-11. The cases are the first input file of the example `import`, which keeps the particles of a bunch, and the examples `sase`, `flash1` and `lcls`. The entries are means over the six shots with their standard errors. The start-up power is the power summed over the window one gain length into the undulator line, and the run time is a median on 12 threads. With the weight load each case starts at the level given by the closed forms, to within the spread of six shots. The run time is unchanged, and the charge of the load is equal to that of the input file to rounding error. For these reasons the weight load is the default.
+
+*Measured 2026-11-11: six seeds for each method, run times on 12 threads. Kept as measured, without its build, its toolchain and its computer.*
 
 (shot-size-measured)=
 ### The size of a beamlet and the highest harmonic
 
 The measurements of [](#tab-shot-size) show that a beamlet smaller than $2h_{\max}$ gives the highest harmonic too much power, by a factor between 2 and 300, and that a beamlet of exactly $2h_{\max}$ gives between 1.1 and 1.6 times the power. A larger beamlet agrees with one of twice its size. In a FLASH1 beam tracked through three undulator segments with the fundamental alone, the rms bunching of a slice at the third harmonic is 0.23 of that at the fundamental for $M = 4$ and 0.027 for $M = 8$.
 
-:::{table} The power at the highest carried harmonic for beamlets of $M$ macroparticles, as a ratio to its value for the largest beamlet of each row group, at an equal number of beamlets per slice. The FLASH1 and LCLS runs are SASE with the weight load, 8 seeds for the third harmonic and 6 for the fifth, and the row for $M = 7$ is the first-order kick against $M = 8$. The seeded amplifier is the example `harmonics`, 4 seeds. Measured on 2026-11-12.
+:::{table} The power at the highest carried harmonic for beamlets of $M$ macroparticles, as a ratio to its value for the largest beamlet of each row group, at an equal number of beamlets per slice. The FLASH1 and LCLS runs are SASE with the weight load, 8 seeds for the third harmonic and 6 for the fifth, and the row for $M = 7$ is the first-order kick against $M = 8$. The seeded amplifier is the example `harmonics`, 4 seeds.
 :name: tab-shot-size
 
 | case | $h_{\max}$ | $M$ | exponential regime | exit |
@@ -488,19 +507,25 @@ The measurements of [](#tab-shot-size) show that a beamlet smaller than $2h_{\ma
 | | | 16 | | 1 |
 :::
 
+*Measured 2026-11-12: the release build, the weight load, and for the scans of FLASH1 the program at commit `3a0d5c7`. Kept as measured, without its toolchain.*
+
 In seeded runs of the [Aramis line](glossary.md#gl-aramis) in the unaveraged mode, the gain lengths for $M = 4$ and $M = 8$ are 2.4219 and 2.4223 m with 512 beamlets and 2.5292 and 2.5293 m with 2048, and the maximum powers agree to 2%, within their standard errors of 4%. With 128 beamlets the maximum power for $M = 4$ is 16% above that for $M = 8$.
+
+*Measured 2026-11-13: seeded steady-state runs of the whole line with every undulator in the unaveraged mode, 16 seeds at 128 and at 512 beamlets and 8 seeds at 2048. Kept as measured, without its build and its toolchain.*
 
 (shot-count-measured)=
 ### The number of beamlets and the error of a run
 
 In a seeded steady-state run with 1024 beamlets the gain length is 0.989, 0.989 and 1.004 of its converged value for $M = 8$, 4 and 2, and in SASE runs of LCLS and FLASH1 the exit pulse energy for $M = 2$, 4 and 8 agrees at an equal number of beamlets, to 1% on LCLS. A run that carries only the fundamental, with $M = 4$ and half the macroparticles of a run with $M = 8$, has the same number of beamlets, and its run time is shorter by a factor of 1.4 for FLASH1 and LCLS at 4096 macroparticles per slice and of 1.09 for the example `sase` at 2048.
 
-[](#tab-shot-count) gives the product of the relative error of the gain length and $N_b$ for seeded steady-state runs of nine machines, three of them real and six obtained from these by scaling the emittance and the current. The product increases with the ratio $4\pi\epsilon/\lambda$, and at a given emittance it decreases as the current is raised. The last two rows of the table are one beam at two currents, and the product is larger where the ratio $Z_R/L_g$ is smaller. No expression in one parameter has been found that reproduces the nine values to better than a factor of two.
+*Measured 2026-11-12: the release build of the program at commit `3a0d5c7`, the weight load. The seeded run is the example `steady_state` with 4 seeds, and its converged value is that of 4096 beamlets of 8. The SASE runs have 8 seeds. The run times are those of an Apple M3 Max that was otherwise idle. Kept as measured, without its toolchain and the number of threads.*
 
-:::{table} The relative error of the gain length multiplied by the number of beamlets per slice, in seeded steady-state runs with $M = 4$, from 16 seeds at 128 beamlets against 8 seeds at 8192. $Z_R = 4\pi\sigma_x^2/\lambda$ is the Rayleigh length of the beam and $L_g$ the gain length. The last column is the standard deviation of the gain length of a single run, multiplied by $\sqrt{N_b}$. Measured on 2026-11-12.
+[](#tab-shot-count) gives the product of the relative error of the gain length and $N_b$ for seeded steady-state runs of nine configurations, three of them FEL lines and six obtained from these by scaling the emittance and the current. The product increases with the ratio $4\pi\epsilon/\lambda$, and at a given emittance it decreases as the current is raised. The last two rows of the table are one beam at two currents, and the product is larger where the ratio $Z_R/L_g$ is smaller. No expression in one parameter has been found that reproduces the nine values to better than a factor of two.
+
+:::{table} The relative error of the gain length multiplied by the number of beamlets per slice, in seeded steady-state runs with $M = 4$, from 16 seeds at 128 beamlets against 8 seeds at 8192. $Z_R = 4\pi\sigma_x^2/\lambda$ is the Rayleigh length of the beam and $L_g$ the gain length. The last column is the standard deviation of the gain length of a single run, multiplied by $\sqrt{N_b}$.
 :name: tab-shot-count
 
-| machine | $4\pi\epsilon/\lambda$ | $Z_R/L_g$ | error $\times N_b$ | scatter $\times \sqrt{N_b}$ |
+| configuration | $4\pi\epsilon/\lambda$ | $Z_R/L_g$ | error $\times N_b$ | scatter $\times \sqrt{N_b}$ |
 |---|---|---|---|---|
 | Aramis, emittance divided by 40 | 0.11 | 2.3 | 1.7 ± 0.7 | 0.2 |
 | Aramis, emittance divided by 16 | 0.28 | 4.7 | 1.9 ± 0.9 | 0.3 |
@@ -517,10 +542,15 @@ With 512 beamlets the gain length is short by 0.5% for LCLS, 0.7% for FLASH1 and
 
 In a seeded FLASH1 run with $M = 8$ the power of the third harmonic in the exponential regime is 4.7 times its value for 8192 beamlets with 512 beamlets, and 66 times with 128, and its maximum is 19% too large with 512. In a SASE run with a harmonic no dependence was found between 256 and 512 beamlets.
 
+*Measured 2026-11-12: 16 seeds for the errors of the gain length. Kept as measured, without its build and its toolchain.*
+
 (shot-min-measured)=
 ### The fewest electrons of a beamlet
 
-The FLASH1 example, a Gaussian bunch of 351 slices with 512 beamlets per slice, was loaded and tracked with six seeds at each of five values on 2026-11-10:
+The FLASH1 example, a Gaussian bunch of 351 slices with 512 beamlets per slice, was loaded and tracked with six seeds at each of five values on 2026-11-10, under the first-order kick:
+
+:::{table} The load of the example `flash1` and its exit pulse energy for five values of `beam.beamlet_min_electrons`.
+:name: tab-shot-min
 
 | $N_{\min}$ | slices with fewer beamlets | their share of the charge | macroparticles | noise power of the load over shot-noise power, window | exit pulse energy, six seeds |
 |---|---|---|---|---|---|
@@ -529,5 +559,8 @@ The FLASH1 example, a Gaussian bunch of 351 slices with 512 beamlets per slice, 
 | 4 | 162 | 4.7e-5 | 821904 | 0.9995 | 48.8 ± 2.0 µJ |
 | 18 | 180 | 2.3e-4 | 752544 | 0.9995 | 48.2 ± 1.5 µJ |
 | 50 | 192 | 6.2e-4 | 701472 | 0.9996 | 45.4 ± 1.5 µJ |
+:::
 
 The differences among the five values are smaller than the shot-to-shot spread. In a separate measurement with twelve seeds, a Gaussian bunch in one undulator starts with 0.99 ± 0.06 of the power of the flat window at $N_{\min} = 0$ and with 0.98 ± 0.04 at $N_{\min} = 1$ ([](validation.md#val-shot-noise-under-weights)). The measurements therefore do not distinguish among the values.
+
+*The table was measured 2026-11-10. Kept as measured, without its build and its toolchain.*
