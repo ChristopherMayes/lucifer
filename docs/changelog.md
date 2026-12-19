@@ -10,6 +10,23 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-18 Changed: `docs/spectral-field.md` is an explanation followed by its record. The method
+  of the spectral propagator, the form of the unaveraged mode, the operations that a step gains and
+  the limits stand first, and the eight measurements stand under the heading `Measurements`
+  (`spectral-measurements`). The section on when to select the propagator is a task of `docs/run.md`
+  (`spectral-when`), and the table of the two keys gave way to a link to the input reference.
+  `docs/reading-output.md` names `setup/n_field_plane`, `setup/field_n_wavelength` and
+  `setup/slices_per_plane`. The sections on the unaveraged mode and on the run time are each divided
+  into a method and a measurement, with the new labels `spectral-operations` and
+  `spectral-unaveraged-measured`. Four statements are corrected. One pass of the ramp slips the
+  field by at most one plane, where the page said one slice, which is the same at one plane for each
+  slice. The amplitude that remains in the sponge is the product of its weights, 2.9e-6 after eleven
+  planes, where the page gave the bound 1e-5. The pad adds 1.6 percent to the transverse transforms
+  of a window of 1000 planes, where the page said 2 percent. The link to the glossary in the first
+  paragraph was malformed. No measured number changed. The captions and the table heads that
+  `tests/scripts/report_spectral.py` writes are full sentences. The table of the unaveraged mode and
+  the legend of its figure name the two lines as the line of both methods and the averaged line,
+  and `docs/generated/spectral/unavg.svg` is redrawn.
 - 2026-12-18 Fixed: the refusal of a lattice with no FEL segment named a tracking method that Bmad
   does not have. A lattice in which no undulator carried `fel_method` was refused with `THE LATTICE
   HAS NO FEL ELEMENT: NO WIGGLER OR UNDULATOR CARRIES TRACKING_METHOD = FEL_AVERAGED OR
