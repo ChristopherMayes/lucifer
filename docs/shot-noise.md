@@ -1,7 +1,7 @@
 ---
 title: "The shot-noise load: the noise power of a beamlet"
 short_title: Shot-noise load
-tags: [explanation]
+tags: [explanation, record]
 ---
 
 Self-amplified spontaneous emission (SASE) starts from the [shot noise](glossary.md#gl-shot-noise) of the electron beam: $N$ electrons at independent random phases have a mean square bunching of $1/N$. Before tracking begins, Lucifer generates the [macroparticles](glossary.md#gl-macroparticle) of every [slice](glossary.md#gl-slice). This set of macroparticles is called the [load](glossary.md#gl-load), and the routines that generate it are called the loader.
@@ -15,16 +15,7 @@ The default method is recommended. The method `"first_order"` is intended for co
 
 Both methods impose on a load of macroparticles the noise that the electrons themselves would have. The loader has a third mode, `beam.load_mode = "electrons"`, in which every electron of the bunch is one particle with coordinates and a phase of its own ([](electrons-mode.md)). Such a load contains no beamlets, and its bunching has the mean square $1/N$ of [](#shot-real) at every harmonic without any noise being imposed. Neither method is applied in that mode, and the remainder of this page does not concern it. Its memory is proportional to the charge, 68 bytes per electron, where the number of macroparticles of the other two modes does not depend on the charge.
 
-:::{figure} generated/shot-noise/bunch.svg
-:name: fig-shot-bunch
-:alt: Two plots. Top: the noise power of each slice of a Gaussian bunch as a function of position along the bunch, on a logarithmic axis of twelve decades. The points for the weight load lie on the line for the real beam down to a tenth of an electron. The points for the first-order kick fall below the line in the tails, by three decades at five rms bunch lengths. The points for the load without the quiet start lie above the line in the core, by a factor of six at the peak, and below it in the tails. Bottom: the bunching spectrum of the whole bunch as a function of the wavenumber in units of the resonant wavenumber, from zero to 8.6, on a logarithmic axis. The spectrum of the weight load is constant at one. The spectrum of the first-order kick decreases to zero below the fundamental and is between three and four above the fourth harmonic. The spectrum of the load without the quiet start is constant near 4.4 above a third of the resonant wavenumber. The spectrum of the quiet load without shot noise consists of narrow lines at every third of the resonant wavenumber, the first of height one and the others lower, with nothing between them.
-A Gaussian bunch of 384 slices, each three wavelengths long, with 256 macroparticles per slice and 50 electrons per beamlet in the peak slice, loaded with 48 seeds in each of four ways: with the quiet start and each of the two shot-noise methods, with the quiet start and no shot noise (`shot_noise = false`), and with neither (`quiet_start = false`). Top: the mean of $|S_1|^2$ in each slice as a function of the position of the slice, where $S_1$ is the sum of $e^{-i\theta}$ over the electrons of the slice ([](#eq-shot-s)). The solid line is the value for the real beam, which is the number of electrons $N_\lambda$ in the slice. The quiet load without shot noise is zero to rounding error and is not shown. Bottom: the mean of $|S(k)|^2$ divided by the number of electrons $N$ in the bunch, computed from the positions of the particles along the bunch, as a function of the wavenumber in units of the resonant wavenumber, at the frequencies of the [window](glossary.md#gl-window). The value for the real beam is 1 at every wavenumber (black line). The quiet load without shot noise (gray) vanishes except for narrow lines that arise from the steps in the current between adjacent slices ([](#shot-spectrum)).
-:::
-
-```{include} generated/shot-noise.md
-:start-after: <!-- begin tab-shot-bands -->
-:end-before: <!-- end tab-shot-bands -->
-```
+The page has two parts. The first derives the noise of each load: the numbers of macroparticles and of electrons ([](#shot-counts)), the quiet start with the size and the number of the beamlets ([](#shot-quiet)), the shot noise of the real beam ([](#shot-real)), the weight method ([](#shot-weight)), the first-order kick ([](#shot-kick)) and the loads to which each method applies ([](#shot-scope)). It follows from the method and from the source of the program. Where it depends on a measurement, it states the conclusion in words and refers to the second part. The second part, [](#shot-measurements), records what was measured: the loads compared with the closed forms, the slices and the spectrum of a loaded bunch, and the measurements on which the defaults of the loader were chosen.
 
 The load, its switches and its grouping rules are described in [](#sec-noise).
 
@@ -52,7 +43,7 @@ $$ (eq-shot-loud)
 
 where the second equality holds for uniform weights. It is shown in [](#shot-real) that the corresponding quantity for the real beam is $N_\lambda$. The noise power of the macroparticles therefore differs from the shot-noise power by the factor $N_\lambda/n_p$, the number of electrons per macroparticle. This factor has no physical significance, since it changes with `beam.n_particle`. It exceeds 1 wherever a slice contains more electrons than macroparticles, and it is less than 1 in the tails of a bunch.
 
-Both regimes appear in [](#fig-shot-bunch), where the slices have 256 macroparticles. In the peak slice, which contains 1600 electrons, the noise power of the load with `quiet_start = false` is about 6 times the shot-noise power. It is equal to the shot-noise power two rms bunch lengths from the peak, where a slice contains about 256 electrons, and it is $2\times10^{-3}$ of the shot-noise power at four rms bunch lengths. The spectrum of this load is nearly constant above $k_r/3$, between 4.3 and 4.4. This value is the charge-weighted mean of the number of electrons per macroparticle, for which [](#eq-shot-loud) gives 4.42. Below $k_r/3$ the spectrum decreases toward zero, because the charge of each slice of three wavelengths is fixed. Shot noise cannot be added to such a load: with `quiet_start = false` and `shot_noise = true` the loader measures the bunching of the load and refuses a load that already has noise ([](#sec-noise)).
+Both regimes were measured in a loaded Gaussian bunch: the noise power of a load with `quiet_start = false` exceeds the shot-noise power by several times in the core of the bunch and is below it by orders of magnitude in the tails ([](#shot-spectrum)). Shot noise cannot be added to such a load: with `quiet_start = false` and `shot_noise = true` the loader measures the bunching of the load and refuses a load that already has noise ([](#sec-noise)).
 
 The quiet start removes this noise. With `quiet_start = true` the macroparticles are generated in beamlets. A beamlet consists of $M$ macroparticles (`beam.beamlet_size`, the choice of which is the subject of [](#shot-size)) that have the same transverse coordinates and the same energy. Their phases are evenly spaced over one radiation period,
 
@@ -217,11 +208,11 @@ $$
   R = \frac{Q/e}{n}
 $$ (eq-shot-weight-ratio)
 
-at every harmonic and in every slice. The ratio $R$ differs from 1 by at most $1/(2n)$, which is $10^{-9}$ for the $5\times10^8$ electrons in the window of the FLASH1 example. A bunch of less than half an electron is represented by one electron.
+at every harmonic and in every slice. The ratio $R$ differs from 1 by at most $1/(2n)$, which is $10^{-9}$ for the $5\times10^8$ electrons in the [window](glossary.md#gl-window) of the FLASH1 example. A bunch of less than half an electron is represented by one electron.
 
 The number of electrons in a slice is a binomial variable with mean $N_\lambda$ and variance $N_\lambda (1 - N_\lambda/n)$. The charge of a slice therefore fluctuates from shot to shot with a relative standard deviation of $1/\sqrt{N_\lambda}$, as it does in a real beam. This fluctuation is 0.7% for the 18740 electrons in a slice of `examples/sase`, and it constitutes the noise of the load at wavelengths longer than the fundamental. On average, the current profile of the load is that of the bunch.
 
-The routine `fel_weight_noise` performs the multinomial draw sequentially. Each slice in turn receives a binomially distributed share of the electrons that remain, and each macroparticle receives a binomially distributed share of the electrons that remain in its slice. The binomial generator `fel_ran_binomial` is exact in distribution. It uses the transformed rejection method of [Hörmann (1993)](references.md#ref-hormann) when the expected number of successes and that of failures are both ten or more, and otherwise sums the probabilities upward from zero. The generator chooses between the two algorithms by comparing the smaller of these two expected numbers with ten. It also compares the probability with one half, above which it draws the number of failures. In a load these quantities are often ratios of whole numbers, and they then lie within rounding error of ten or of one half. Both comparisons are therefore made with a small margin, so that the same algorithm is chosen in every build and a given `ran_seed` gives the same shot. The debug and the release build assign the same number of electrons to every macroparticle of the Gaussian bunch of `check_load.py` at eight seeds.
+The routine `fel_weight_noise` performs the multinomial draw sequentially. Each slice in turn receives a binomially distributed share of the electrons that remain, and each macroparticle receives a binomially distributed share of the electrons that remain in its slice. The binomial generator `fel_ran_binomial` is exact in distribution. It uses the transformed rejection method of [Hörmann (1993)](references.md#ref-hormann) when the expected number of successes and that of failures are both ten or more, and otherwise sums the probabilities upward from zero. The generator chooses between the two algorithms by comparing the smaller of these two expected numbers with ten. It also compares the probability with one half, above which it draws the number of failures. In a load these quantities are often ratios of whole numbers, and they then lie within rounding error of ten or of one half. Both comparisons are therefore made with a small margin, so that the same algorithm is chosen in every build and a given `ran_seed` gives the same shot. The two builds of the program were compared in this respect ([](#shot-measured)).
 
 A beamlet in which no macroparticle receives an electron is omitted from the load, so that a slice with few electrons contains approximately one beamlet for each electron. A macroparticle that receives no electron, in a beamlet that is retained, is kept with zero weight, so that the slice still consists of complete beamlets. A slice that receives no electron contains no particles.
 
@@ -240,40 +231,13 @@ for which the mean of the reciprocal of the number of electrons is $1/N$. The ra
 :end-before: <!-- end tab-shot-methods -->
 ```
 
-:::{figure} generated/shot-noise/weight.svg
-:name: fig-shot-weight
-:alt: The ratio of imposed to physical noise power at the fundamental as a function of the number of electrons per beamlet, from 0.1 to 1000 on a logarithmic axis. The curve for the first-order kick rises from near zero below one electron to 1 above one hundred. The curve for the weight load is constant at 1, and measured points at five numbers of electrons lie on it.
-The ratio $R_1(N)$ at the fundamental as a function of the number of electrons per beamlet, for the two methods. The points are the values for the weight load at harmonics 1 to 7, measured on loaded beams by `check_shot_noise.py` and shown with one standard deviation. At each number of electrons the points for the seven harmonics are displaced horizontally for clarity.
+:::{figure} generated/shot-noise/methods.svg
+:name: fig-shot-methods
+:alt: The ratio of imposed to physical noise power at the fundamental as a function of the number of electrons per beamlet, from 0.1 to 1000 on a logarithmic axis. The line for the weight load in the sample mode is constant at 1. The curve for the weight load in the keep mode rises in proportion to the number of electrons below one electron and is 1 above it. The curve for the first-order kick rises from 0.02 at a tenth of an electron through 0.16 at one electron and 0.79 at ten electrons to 1 above one hundred.
+The ratio $R_1(N)$ at the fundamental as a function of the number of electrons per beamlet, for the two values of `beam.shot_noise_method`, as [](#tab-shot-methods) gives it. The weight load has the shot-noise power at every number of electrons in the sample mode, and in the keep mode for a particle of one electron or more. The ratio of the first-order kick, [](#eq-shot-rh) for a beamlet of 8, approaches 1 only above about one hundred electrons per beamlet. In the shaded band a beamlet represents less than one electron.
 :::
 
-(shot-spectrum)=
-### Dependence on position in the bunch and on wavelength
-
-:::{figure} generated/shot-noise/slices.svg
-:name: fig-shot-slices
-:alt: The noise power of each slice of a Gaussian bunch as a function of position along the bunch in nanometers, on a logarithmic axis from 1e-7 to 1e5. The points for the weight load lie on the line for the real beam. The points for the first-order kick fall below it in the tails. The points for the load without the quiet start lie above it in the core and below it in the tails.
-The upper plot of [](#fig-shot-bunch): 384 slices of three wavelengths, 48 seeds. For the weight load, the value in each slice is equal to the number of electrons in the slice, down to the slices in which a single electron was drawn in 48 shots. For the first-order kick, the value in a slice of the tails is the number of electrons multiplied by the ratio of [](#shot-clamp).
-:::
-
-The weight load reproduces the noise of the real beam in every slice that receives an electron. The noise of the first-order kick is lower by a factor of 10 at four rms bunch lengths from the peak, and by a factor of $10^3$ at five.
-
-:::{figure} generated/shot-noise/spectrum.svg
-:name: fig-shot-spectrum
-:alt: The bunching spectrum of the whole bunch from zero to 8.6 resonant wavenumbers on a logarithmic axis. The spectrum of the weight load fluctuates about 1 at every wavenumber. The spectrum of the first-order kick rises from zero to 1 at the fundamental, falls to 0.04 below the second harmonic and is near 4 above the fifth. The spectrum of the load without the quiet start is constant near 4.4. The spectrum of the quiet load without shot noise consists of narrow lines at the thirds of the resonant wavenumber.
-The lower plot of [](#fig-shot-bunch), at the frequencies of the window and without binning. The fluctuation about the mean is the statistical fluctuation of 48 shots.
-:::
-
-:::{figure} generated/shot-noise/spectrum-low.svg
-:name: fig-shot-spectrum-low
-:alt: The same spectrum from zero to 2.2 resonant wavenumbers on a linear axis, with the mean in bins of 0.05 drawn over the unbinned curve. The mean for the weight load remains at 1. The mean for the first-order kick rises from zero to 1 at the fundamental, falls to 0.04 at 1.33 and reaches a maximum near 2 at 1.7.
-The spectrum below 2.2 resonant wavenumbers on a linear scale. The curves with markers are means over bins of width 0.05, superimposed on the unbinned curves.
-:::
-
-The spectrum of the weight load is white, and the table that follows [](#fig-shot-bunch) gives its mean in six bands. The spectrum of the first-order kick is not white. Below the fundamental it decreases toward zero, because the charge of a slice does not fluctuate, and its mean is 0.004 of the shot noise below $0.3\,k_r$. It is 0.87 in the band centered on the fundamental, 0.04 at $1.33\,k_r$ and 2 at $1.7\,k_r$. Above the fourth harmonic it lies between 3 and 4.4, as a result of the higher orders of the kick.
-
-With the quiet start and without shot noise, the spectrum is below $10^{-14}$ between the multiples of $k_r/3$ and vanishes at the multiples themselves, because the macroparticles of a slice lie on a uniform grid that spans the slice ([](#sec-quiet)). On either side of each multiple $m\,k_r/3$ there is a narrow line. The two lines are separated by $0.003\,k_r$, and their height is 1.2 for $m = 1$ and decreases as $1/m^2$, to 0.13 at the fundamental. These lines arise from the representation of the current, which is constant over each slice of three wavelengths and changes discontinuously from one slice to the next. They are present in the two loads with shot noise as well. The load without the quiet start is discussed in [](#shot-quiet).
-
-The script `tests/scripts/shot_noise_monte_carlo.py` draws the numbers $c_j$ directly, without running the program, in three forms: independent Poisson numbers for a single beamlet, a slice of 16 beamlets with a fixed total, and a particle in the keep mode. At 150, 18, 4, 3.76, 1 and 0.25 electrons per beamlet, with $10^8$ draws of the first and third forms and $1.25\times10^7$ of the second, the means at harmonics 1 to 7 agree with the expressions above to within 2.7 standard errors of the mean at all 126 points (2026-11-11). The standard error lies between $1.4\times10^{-4}$ and $2.8\times10^{-4}$, and the largest difference is $5\times10^{-4}$. At 3.76 electrons per beamlet, the slice of 16 beamlets contains 60.16 electrons and is represented by 60. Its mean lies between 1.0024 and 1.0031, and [](#eq-shot-weight-ratio) gives 1.0027.
+The two methods differ also in the tails of a bunch, where a beamlet represents few electrons, and at the wavelengths between the harmonics. The derivation of [](#eq-shot-multinomial) holds for any set of macroparticles and does not require $h$ to be an integer. The weight load therefore adds the shot-noise power to the spectrum of the quiet load at every wavelength, and it does so in every slice that receives an electron. The first-order kick imposes the noise at the harmonics that it kicks. In a slice of the tails its noise power is reduced by the ratio of [](#shot-clamp). At wavelengths longer than the fundamental its noise power decreases toward zero, because the charge of a slice does not fluctuate, and above the kicked harmonics the higher orders of the kick raise it above the shot-noise power. The slices and the spectrum of a loaded Gaussian bunch were measured under both methods ([](#shot-spectrum)).
 
 | load | electrons per beamlet | noise power of the load over shot-noise power, `"first_order"` | `"weight"` | start-up power, `"weight"` over `"first_order"` | ratio of the two levels | exit pulse energy, `"first_order"` | `"weight"` | run time, `"first_order"` | `"weight"` |
 |---|---|---|---|---|---|---|---|---|---|
@@ -371,10 +335,10 @@ The deficit at the fundamental exceeds the $2/N$ of [](#eq-shot-r1), because the
 :end-before: <!-- end tab-shot-ratio -->
 ```
 
-:::{figure} generated/shot-noise/ratio.svg
-:name: fig-shot-ratio
-:alt: The ratio of imposed to physical noise power as a function of the number of electrons per beamlet, from 0.1 to 1000 on a logarithmic axis. The curves rise from near zero below one electron through about 0.5 at four electrons to 1 above one hundred. Measured points with error bars lie on the curves.
-The ratio $R_h(N)$ of [](#eq-shot-rh) for a beamlet of 8, at the fundamental and at the second and third harmonics. The dashed curve is the result for a kick at a single harmonic, [](#eq-shot-r1), and the dotted curve is $1 - 2/N$. The points are the values measured on loaded beams by `check_shot_noise.py`, shown with one standard deviation. In the shaded band a beamlet represents less than one electron ([](#shot-clamp)).
+:::{figure} generated/shot-noise/ratio-formula.svg
+:name: fig-shot-ratio-formula
+:alt: The ratio of imposed to physical noise power as a function of the number of electrons per beamlet, from 0.1 to 1000 on a logarithmic axis, for the fundamental and the second and third harmonics. The three curves rise from near zero below one electron through about 0.5 at four electrons to 1 above one hundred, without a step. A dashed curve for a kick at a single harmonic lies above them below ten electrons, and a dotted curve of 1 minus 2 over N meets them above twenty electrons.
+The ratio $R_h(N)$ of [](#eq-shot-rh) for a beamlet of 8, at the fundamental and at the second and third harmonics, as [](#tab-shot-ratio) gives it. The ratio approaches 1 gradually, and no number of electrons is a threshold. The dashed curve is the result for a kick at a single harmonic, [](#eq-shot-r1), and the dotted curve is $1 - 2/N$. In the shaded band a beamlet represents less than one electron ([](#shot-clamp)).
 :::
 
 The ratio approaches 1 gradually and has no threshold. Above 20 electrons per beamlet, the deficit at the fundamental is close to $2.4/N$. The core slice of [](#shot-counts), with 48.8 electrons per beamlet, starts with 0.951 of the shot-noise power.
@@ -442,17 +406,6 @@ The differences among the five values are smaller than the shot-to-shot spread. 
 
 A slice with fewer beamlets has correspondingly fewer samples of the transverse distribution and of the energy spread. The row `beamlets / slice` of the header gives the number of beamlets in the slice with the most charge, and `setup/n_slice_fewer_beamlets` of the [stats file](glossary.md#gl-statistics-file) gives the number of slices loaded with fewer. The [device](glossary.md#gl-device) and the [FP32](glossary.md#gl-fp32) [twin](glossary.md#gl-twin) use the number of particles in each slice, and the residual guard of the twin is evaluated on the slices of 256 particles or more ([](performance.md#perf-fp32-twin)). For a given `ran_seed`, a load in which some slice is reduced is a different shot from the load with the key set to 0, and a load in which no slice is reduced is identical to it bit for bit. Setting `beam.beamlet_min_electrons = 0` gives every slice $n_p/M$ beamlets, as in Genesis4, and the [tiers](glossary.md#gl-tier) that compare a load with that of Genesis4 use this setting.
 
-(shot-measured)=
-## Comparison of the load with the closed forms
-
-The script `check_shot_noise.py` loads a uniform bunch of 256 slices with 15 seeds and computes the bunching of every slice from the particle dump. It is run in every pass of the [validation suite](glossary.md#gl-validation-suite), and its results are tabulated in [](validation.md#val-levels-shot-noise). It makes three groups of comparisons.
-
-- The weight load is tested at 146, 18, 4, 1 and 0.25 electrons per beamlet. At each of harmonics 1 to 7 the measured ratio must agree with [](#eq-shot-weight-ratio) to within five standard deviations of the mean. The charge of the load must equal that of the input file to $10^{-12}$, every weight must be an integral multiple of the charge of one electron of the load, and the variance of the number of electrons in a slice must agree with the binomial variance. A slice that receives no electron must contain no particles, and in the keep mode every particle of the bunch must be present with its own charge.
-- The first-order kick is tested at 146, 50, 18, 4 and 0.25 electrons per beamlet, with uniform weights and with beamlet weights that alternate between 0.25 and 1.75 of the mean. At harmonics 1 to 3 the measured ratio must agree with [](#eq-shot-slice), and the level recorded by the loader, `setup/shot_noise_ratio` of the stats file, must agree with it to four decimal places. A Gaussian bunch must have the charge and the number of beamlets given by [](#eq-shot-fewer). The keep mode, and two loads whose beamlets were generated outside the loader, are compared with the same expression.
-- The distribution of the macroparticles over a slice is tested for slices of 3 and of 12 wavelengths ([](#sec-quiet)). Without noise, the sum of $w\,e^{-i(m/n)\theta}$ over a slice, for every $m$ that is not a multiple of the number $n$ of wavelengths in the slice, must be less than $10^{-12}$ of the charge of the slice. With the weight load, the square of this sum must agree with the shot noise. With the first-order kick the value is recorded and is not tested: it is 0.36 of the shot noise at 3 wavelengths and 0.46 at 12.
-
-The points in [](#fig-shot-ratio) and [](#fig-shot-weight) are these measured values. The data for [](#fig-shot-bunch) are written by `tests/scripts/shot_noise_spectrum.py`, which does not write a record in which the spectrum of the weight load differs from 1 by more than 0.05 in any band.
-
 (shot-scope)=
 ## Scope
 
@@ -463,3 +416,80 @@ The closed form [](#eq-shot-rh) applies to a beamlet of evenly spaced phases tha
 A load of one particle per electron, `beam.load_mode = "electrons"`, has the shot noise of the beam by construction. The key `shot_noise` is not read in that mode, and a value of `beam.shot_noise_method` other than the default is refused. The comparison of that load with the weight load, in start-up level and in gain, is given in [](electrons-mode.md#el-compare).
 
 This page concerns the load alone. The amplification of the noise by the FEL, and the dependence of the start-up power on the transverse grid, are treated in [](startup-noise.md).
+
+(shot-measurements)=
+## Measurements
+
+The sections above derive the noise of a load and hold for any run. This section records measurements. The comparison of the load with the closed forms is made in every pass of the [validation suite](glossary.md#gl-validation-suite) ([](#shot-measured)). The slices and the spectrum of a loaded bunch are measured by a script that is run on demand and writes a committed file ([](#shot-spectrum)). The numbers of electrons of the weight load were also drawn without the program ([](#shot-monte-carlo)).
+
+(shot-measured)=
+### Comparison of the load with the closed forms
+
+The script `check_shot_noise.py` loads a uniform bunch of 256 slices with 15 seeds and computes the bunching of every slice from the particle dump. It is run in every pass of the [validation suite](glossary.md#gl-validation-suite), and its results are tabulated in [](validation.md#val-levels-shot-noise). It makes three groups of comparisons.
+
+- The weight load is tested at 146, 18, 4, 1 and 0.25 electrons per beamlet. At each of harmonics 1 to 7 the measured ratio must agree with [](#eq-shot-weight-ratio) to within five standard deviations of the mean. The charge of the load must equal that of the input file to $10^{-12}$, every weight must be an integral multiple of the charge of one electron of the load, and the variance of the number of electrons in a slice must agree with the binomial variance. A slice that receives no electron must contain no particles, and in the keep mode every particle of the bunch must be present with its own charge.
+- The first-order kick is tested at 146, 50, 18, 4 and 0.25 electrons per beamlet, with uniform weights and with beamlet weights that alternate between 0.25 and 1.75 of the mean. At harmonics 1 to 3 the measured ratio must agree with [](#eq-shot-slice), and the level recorded by the loader, `setup/shot_noise_ratio` of the stats file, must agree with it to four decimal places. A Gaussian bunch must have the charge and the number of beamlets given by [](#eq-shot-fewer). The keep mode, and two loads whose beamlets were generated outside the loader, are compared with the same expression.
+- The distribution of the macroparticles over a slice is tested for slices of 3 and of 12 wavelengths ([](#sec-quiet)). Without noise, the sum of $w\,e^{-i(m/n)\theta}$ over a slice, for every $m$ that is not a multiple of the number $n$ of wavelengths in the slice, must be less than $10^{-12}$ of the charge of the slice. With the weight load, the square of this sum must agree with the shot noise. With the first-order kick the value is recorded and is not tested: it is 0.36 of the shot noise at 3 wavelengths and 0.46 at 12.
+
+The points in [](#fig-shot-ratio) and [](#fig-shot-weight) are these measured values.
+
+:::{figure} generated/shot-noise/ratio.svg
+:name: fig-shot-ratio
+:alt: The ratio of imposed to physical noise power as a function of the number of electrons per beamlet, from 0.1 to 1000 on a logarithmic axis. The curves rise from near zero below one electron through about 0.5 at four electrons to 1 above one hundred. Measured points with error bars lie on the curves.
+The values of $R_h(N)$ measured on loaded beams by `check_shot_noise.py` (points, shown with one standard deviation), and the closed form [](#eq-shot-rh) for a beamlet of 8 (solid curves), at the fundamental and at the second and third harmonics. The dashed curve is the result for a kick at a single harmonic, [](#eq-shot-r1), and the dotted curve is $1 - 2/N$. In the shaded band a beamlet represents less than one electron ([](#shot-clamp)).
+:::
+
+:::{figure} generated/shot-noise/weight.svg
+:name: fig-shot-weight
+:alt: The ratio of imposed to physical noise power at the fundamental as a function of the number of electrons per beamlet, from 0.1 to 1000 on a logarithmic axis. The curve for the first-order kick rises from near zero below one electron to 1 above one hundred. The curve for the weight load is constant at 1, and measured points at five numbers of electrons lie on it.
+The values of the ratio for the weight load at harmonics 1 to 7, measured on loaded beams by `check_shot_noise.py` (points, shown with one standard deviation), and the closed forms of $R_1(N)$ for the two methods (lines), as a function of the number of electrons per beamlet. At each number of electrons the points for the seven harmonics are displaced horizontally for clarity.
+:::
+
+The weight load of one `ran_seed` was also compared between the two builds. The debug and the release build assign the same number of electrons to every macroparticle of the Gaussian bunch of `check_load.py` at eight seeds.
+
+(shot-spectrum)=
+### Dependence on position in the bunch and on wavelength
+
+The script `tests/scripts/shot_noise_spectrum.py` loads a Gaussian bunch with 48 seeds in each of four ways. It writes the noise power of every slice and the spectrum of the bunch to `docs/generated/shot-noise/spectrum.json`, from which the figures and the table of this section are drawn. The script does not write a record in which the spectrum of the weight load differs from 1 by more than 0.05 in any band.
+
+:::{figure} generated/shot-noise/bunch.svg
+:name: fig-shot-bunch
+:alt: Two plots. Top: the noise power of each slice of a Gaussian bunch as a function of position along the bunch, on a logarithmic axis of twelve decades. The points for the weight load lie on the line for the real beam down to a tenth of an electron. The points for the first-order kick fall below the line in the tails, by three decades at five rms bunch lengths. The points for the load without the quiet start lie above the line in the core, by a factor of six at the peak, and below it in the tails. Bottom: the bunching spectrum of the whole bunch as a function of the wavenumber in units of the resonant wavenumber, from zero to 8.6, on a logarithmic axis. The spectrum of the weight load is constant at one. The spectrum of the first-order kick decreases to zero below the fundamental and is between three and four above the fourth harmonic. The spectrum of the load without the quiet start is constant near 4.4 above a third of the resonant wavenumber. The spectrum of the quiet load without shot noise consists of narrow lines at every third of the resonant wavenumber, the first of height one and the others lower, with nothing between them.
+A Gaussian bunch of 384 slices, each three wavelengths long, with 256 macroparticles per slice and 50 electrons per beamlet in the peak slice, loaded with 48 seeds in each of four ways: with the quiet start and each of the two shot-noise methods, with the quiet start and no shot noise (`shot_noise = false`), and with neither (`quiet_start = false`). Top: the mean of $|S_1|^2$ in each slice as a function of the position of the slice, where $S_1$ is the sum of $e^{-i\theta}$ over the electrons of the slice ([](#eq-shot-s)). The solid line is the value for the real beam, which is the number of electrons $N_\lambda$ in the slice. The quiet load without shot noise is zero to rounding error and is not shown. Bottom: the mean of $|S(k)|^2$ divided by the number of electrons $N$ in the bunch, computed from the positions of the particles along the bunch, as a function of the wavenumber in units of the resonant wavenumber, at the frequencies of the [window](glossary.md#gl-window). The value for the real beam is 1 at every wavenumber (black line). The quiet load without shot noise (gray) vanishes except for narrow lines that arise from the steps in the current between adjacent slices ([](#shot-spectrum)).
+:::
+
+```{include} generated/shot-noise.md
+:start-after: <!-- begin tab-shot-bands -->
+:end-before: <!-- end tab-shot-bands -->
+```
+
+Both regimes of [](#eq-shot-loud) appear in [](#fig-shot-bunch), where the slices have 256 macroparticles. In the peak slice, which contains 1600 electrons, the noise power of the load with `quiet_start = false` is about 6 times the shot-noise power. It is equal to the shot-noise power two rms bunch lengths from the peak, where a slice contains about 256 electrons, and it is $2\times10^{-3}$ of the shot-noise power at four rms bunch lengths. The spectrum of this load is nearly constant above $k_r/3$, between 4.3 and 4.4. This value is the charge-weighted mean of the number of electrons per macroparticle, for which [](#eq-shot-loud) gives 4.42. Below $k_r/3$ the spectrum decreases toward zero, because the charge of each slice of three wavelengths is fixed.
+
+:::{figure} generated/shot-noise/slices.svg
+:name: fig-shot-slices
+:alt: The noise power of each slice of a Gaussian bunch as a function of position along the bunch in nanometers, on a logarithmic axis from 1e-7 to 1e5. The points for the weight load lie on the line for the real beam. The points for the first-order kick fall below it in the tails. The points for the load without the quiet start lie above it in the core and below it in the tails.
+The upper plot of [](#fig-shot-bunch): 384 slices of three wavelengths, 48 seeds. For the weight load, the value in each slice is equal to the number of electrons in the slice, down to the slices in which a single electron was drawn in 48 shots. For the first-order kick, the value in a slice of the tails is the number of electrons multiplied by the ratio of [](#shot-clamp).
+:::
+
+The weight load reproduces the noise of the real beam in every slice that receives an electron. The noise of the first-order kick is lower by a factor of 10 at four rms bunch lengths from the peak, and by a factor of $10^3$ at five.
+
+:::{figure} generated/shot-noise/spectrum.svg
+:name: fig-shot-spectrum
+:alt: The bunching spectrum of the whole bunch from zero to 8.6 resonant wavenumbers on a logarithmic axis. The spectrum of the weight load fluctuates about 1 at every wavenumber. The spectrum of the first-order kick rises from zero to 1 at the fundamental, falls to 0.04 below the second harmonic and is near 4 above the fifth. The spectrum of the load without the quiet start is constant near 4.4. The spectrum of the quiet load without shot noise consists of narrow lines at the thirds of the resonant wavenumber.
+The lower plot of [](#fig-shot-bunch), at the frequencies of the window and without binning. The fluctuation about the mean is the statistical fluctuation of 48 shots.
+:::
+
+:::{figure} generated/shot-noise/spectrum-low.svg
+:name: fig-shot-spectrum-low
+:alt: The same spectrum from zero to 2.2 resonant wavenumbers on a linear axis, with the mean in bins of 0.05 drawn over the unbinned curve. The mean for the weight load remains at 1. The mean for the first-order kick rises from zero to 1 at the fundamental, falls to 0.04 at 1.33 and reaches a maximum near 2 at 1.7.
+The spectrum below 2.2 resonant wavenumbers on a linear scale. The curves with markers are means over bins of width 0.05, superimposed on the unbinned curves.
+:::
+
+The spectrum of the weight load is white, and the table that follows [](#fig-shot-bunch) gives its mean in six bands. The spectrum of the first-order kick is not white. Below the fundamental it decreases toward zero, because the charge of a slice does not fluctuate, and its mean is 0.004 of the shot noise below $0.3\,k_r$. It is 0.87 in the band centered on the fundamental, 0.04 at $1.33\,k_r$ and 2 at $1.7\,k_r$. Above the fourth harmonic it lies between 3 and 4.4, as a result of the higher orders of the kick.
+
+With the quiet start and without shot noise, the spectrum is below $10^{-14}$ between the multiples of $k_r/3$ and vanishes at the multiples themselves, because the macroparticles of a slice lie on a uniform grid that spans the slice ([](#sec-quiet)). On either side of each multiple $m\,k_r/3$ there is a narrow line. The two lines are separated by $0.003\,k_r$, and their height is 1.2 for $m = 1$ and decreases as $1/m^2$, to 0.13 at the fundamental. These lines arise from the representation of the current, which is constant over each slice of three wavelengths and changes discontinuously from one slice to the next. They are present in the two loads with shot noise as well. The load without the quiet start is discussed in [](#shot-quiet), and its measured values are given above.
+
+(shot-monte-carlo)=
+### The numbers of electrons drawn without the program
+
+The script `tests/scripts/shot_noise_monte_carlo.py` draws the numbers $c_j$ directly, without running the program, in three forms: independent Poisson numbers for a single beamlet, a slice of 16 beamlets with a fixed total, and a particle in the keep mode. At 150, 18, 4, 3.76, 1 and 0.25 electrons per beamlet, with $10^8$ draws of the first and third forms and $1.25\times10^7$ of the second, the means at harmonics 1 to 7 agree with the expressions above to within 2.7 standard errors of the mean at all 126 points (2026-11-11). The standard error lies between $1.4\times10^{-4}$ and $2.8\times10^{-4}$, and the largest difference is $5\times10^{-4}$. At 3.76 electrons per beamlet, the slice of 16 beamlets contains 60.16 electrons and is represented by 60. Its mean lies between 1.0024 and 1.0031, and [](#eq-shot-weight-ratio) gives 1.0027.
