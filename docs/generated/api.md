@@ -8867,8 +8867,8 @@ exit channel, and this ledger exists only where they are refused.
 Routine to apply spontaneous radiation inside FEL elements.
 The routine follows Bmad's global switches bmad.radiation_damping_on and
 %radiation_fluctuations_on, as every Bmad tracking path does. Interludes get theirs
-through track1. This covers the custom-tracked FEL step, whose Newton-Lorentz
-equations of motion carry no radiation reaction. Per record:
+through track1. This covers the FEL step, which Bmad's tracking does not make and
+whose equations of motion carry no radiation reaction. Per record:
 
   damping:      dgamma_j = -(2/3) r_e gamma_j^2 ku^2 aw^2 * INT g^2 ds
                 Each particle uses its own gamma. The envelope integral runs over the

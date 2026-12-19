@@ -479,7 +479,7 @@ seed_waist_size = 30e-6
 
 ```fortran
 ! The Benchmark1-SASE line with one segment tracked unaveraged and the other eleven averaged.
-! The tracking method is an element attribute, so a mixed line is a line of elements
+! The FEL method is an element attribute, so a mixed line is a line of elements
 ! that differ, exactly as the tapered line is (manual sec-element).
 
 call, file = ../aramis.bmad
@@ -516,7 +516,7 @@ UNDU[FEL_METHOD] = averaged
 ! Bmad translation of Genesis4's benchmark/Benchmark1-SASE/Aramis.lat, shared by the
 ! examples in this directory.
 !
-! The undulator segments are Bmad undulator elements tracked by the FEL_Averaged method, so
+! The undulator segments are Bmad undulator elements with fel_method = averaged, so
 ! their FEL parameters derive from the element attributes: aw from b_max and l_period,
 ! helicity from field_calc. Everything else is tracked by Bmad.
 !
