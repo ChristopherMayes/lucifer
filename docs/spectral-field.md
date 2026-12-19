@@ -6,16 +6,7 @@ tags: [explanation, record]
 
 The spectral field propagator, `field.propagator = "spectral"`, transforms the whole [window](glossary.md#gl-window) in $(x, y, \tau)$. Each frequency of the field then diffracts at its own wavenumber, and the slippage is a continuous [phase ramp](glossary.md#gl-ramp-phase). The [slice propagator](glossary.md#gl-propagator).md#gl-slice) propagator stays the default, and every [tier](glossary.md#gl-tier) of the [keystone](glossary.md#gl-keystone) takes it. What the spectral propagator is for is a field sampled coarser than the beam's slices, `field.n_wavelength`, which only a continuous slippage can carry.
 
-Every number on this page comes from one record, `docs/generated/spectral/measured.json`, which `tests/scripts/spectral_field.py all` writes, and `tests/scripts/report_spectral.py` draws the figures and writes the tables from it ([](#spectral-measurements)). The keystone regenerates them and requires no diff. The mode's own check in the keystone is the `spectral` section of the [validation suite](glossary.md#gl-validation-suite) ([](validation.md#val-spectral)).
-
-(spectral-when)=
-## When to select it
-
-Select the spectral propagator for a long window. Under it the field is sampled at a tenth of the cooperation length instead of at every beam [slice](glossary.md#gl-slice). The transforms along the window then run over the field's planes alone. On the SASE tier's beam over 1280 slices through the [Aramis line](glossary.md#gl-aramis) that sampling holds the pulse energy to 1.3 percent of the run at one plane a slice. The [walk](glossary.md#gl-walk) at 12 threads falls from 690 s to 198 s ([](#spectral-sweep)). The derived sampling needs no key.
-
-Select it also for a seeded pulse whose bandwidth matters. The slice propagator diffracts every frequency at one wavenumber, which is wrong at first order in the relative bandwidth ([](#spectral-vacuum)). Through an FEL's gain that error does not reach the output of a chirped Aramis run at any bandwidth measured ([](#spectral-seeded)), so this reason is the smaller one.
-
-Keep the slice propagator for a short window, where the cooperation length spans the whole window and the field keeps one plane a slice either way, and for every configuration in [](#spectral-limits). On a window of one slice the two propagators agree to rounding.
+Every number on this page comes from one record, `docs/generated/spectral/measured.json`, which `tests/scripts/spectral_field.py all` writes, and `tests/scripts/report_spectral.py` draws the figures and writes the tables from it ([](#spectral-measurements)). The keystone regenerates them and requires no diff. The mode's own check in the keystone is the `spectral` section of the [validation suite](glossary.md#gl-validation-suite) ([](validation.md#val-spectral)). The steps by which a user selects the propagator for a run are given in [](#spectral-when).
 
 (spectral-keys)=
 ## The keys
@@ -23,7 +14,7 @@ Keep the slice propagator for a short window, where the cooperation length spans
 | Key | Default | What it does |
 |---|---|---|
 | `field.propagator` | `slices` | `spectral` selects the spectral propagator. |
-| `field.n_wavelength` | 0 | The field's plane along $\tau$ in wavelengths, a whole multiple of `window.n_wavelength`. 0 takes the window's slice under `slices` and derives a coarser plane under `spectral` ([](#spectral-coarse)). |
+| `field.n_wavelength` | 0 | The field's plane along $\tau$ in wavelengths, a whole multiple of `window.n_wavelength`. 0 takes the window's [slice](glossary.md#gl-slice) under `slices` and derives a coarser plane under `spectral` ([](#spectral-coarse)). |
 
 The header shows `field.propagator` among the settings, with `field.n_wavelength` marked where the program derived it, and the row `field planes` when the planes are coarser than the slices. The [stats file](glossary.md#gl-statistics-file) holds the planes, the wavelengths of one plane and the slices it spans as `setup/n_field_plane`, `setup/field_n_wavelength` and `setup/slices_per_plane`. A stated `field.n_wavelength` that is not a whole multiple of the slice is refused. So is one coarser than the slice and above a quarter of the cooperation length, with the cooperation length and the cliff in the message. A stated value equal to the window's slice runs on any line, as the derived one does. On a line whose slice is itself above the cliff, the `flash1` and `lcls` examples among them, the header's row `cooperation length / slice` states where the slice sits.
 
@@ -139,7 +130,7 @@ The SASE tier's window is a flat bunch of 32 slices under a line that slips 1184
 :end-before: <!-- end fig-sp-bank -->
 ```
 
-The pulse check of the validation suite closes the same [ledger](glossary.md#gl-ledger) on a Gaussian pulse through a pipe ([](validation.md#val-spectral)). The ramp's ledger closes less tightly than the rotation's there, since the frequency-dependent kernel moves light along $\tau$ across the head on its own, by the group delay of the wide angles, and the bank samples the ramp's crossings alone. The beam's energy change over the walk, each slice's live charge times its mean energy change, is far below the field's energy under either propagator. The averaged equations charge the beam for the field at the particles and not for the incoherent emission the deposit adds, so on a run from noise the field's energy is not the beam's loss and no closure can be read off an averaged SASE run. The unaveraged mode's ledger is the closure statement ([](#sec-unaveraged)).
+The pulse check of the validation suite closes the same [ledger](glossary.md#gl-ledger) on a Gaussian pulse through a pipe ([](validation.md#val-spectral)). The ramp's ledger closes less tightly than the rotation's there, since the frequency-dependent kernel moves light along $\tau$ across the head on its own, by the group delay of the wide angles, and the bank samples the ramp's crossings alone. The beam's energy change over the [walk](glossary.md#gl-walk), each slice's live charge times its mean energy change, is far below the field's energy under either propagator. The averaged equations charge the beam for the field at the particles and not for the incoherent emission the deposit adds, so on a run from noise the field's energy is not the beam's loss and no closure can be read off an averaged SASE run. The unaveraged mode's ledger is the closure statement ([](#sec-unaveraged)).
 
 (spectral-seeded)=
 ### A chirped seed through Aramis
@@ -225,7 +216,7 @@ The ledger needs one thing under the ramp. Light between the window's head and i
 (spectral-cost)=
 ## What it costs
 
-Three things are added to a step. The transverse transform pair runs on the pad's 16 planes beside the window's, half again the count on the tier's 32 and 2 percent on a window of a thousand. Each step takes two passes along $\tau$, the kernel's and the slip's, each a gather of every line of the window and pad across the stack's stride, a transform pair and a scatter, with the sponge and a plane's direct sum in the slip pass. And an interlude's slippage of up to 17 slices takes a pass a slice, 400 passes over the Aramis line's 24 interludes beside the steps' 2136.
+Three things are added to a step. The transverse transform pair runs on the pad's 16 planes beside the window's, half again the count on the tier's 32 and 2 percent on a window of a thousand. Each step takes two passes along $\tau$, the kernel's and the slip's, each a gather of every line of the window and pad across the stack's stride, a transform pair and a scatter, with the sponge and a plane's direct sum in the slip pass. And an interlude's slippage of up to 17 slices takes a pass a slice, 400 passes over the [Aramis line](glossary.md#gl-aramis)'s 24 interludes beside the steps' 2136.
 
 ```{include} generated/spectral-measured.md
 :start-after: <!-- begin tab-sp-cost -->

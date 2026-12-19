@@ -11,7 +11,7 @@ A run is described by one input file, a TOML file that names the lattice, and th
 lucifer lucifer.toml
 ```
 
-`lucifer` is the program of the build, `build-release/bin/lucifer` ([](#building)). The file may have any name, and the program reads no input file that it is not given. The run prints a header, its progress and a closing block ([](#ug-output)), and it writes its files under the name that `run.out_root` gives ([](#ug-files)). A reader who has not yet run the program begins with the [quickstart notebook](notebooks/quickstart.ipynb), which loads an input file, runs it and shows its output step by step. This page gives the steps of six further tasks.
+`lucifer` is the program of the build, `build-release/bin/lucifer` ([](#building)). The file may have any name, and the program reads no input file that it is not given. The run prints a header, its progress and a closing block ([](#ug-output)), and it writes its files under the name that `run.out_root` gives ([](#ug-files)). A reader who has not yet run the program begins with the [quickstart notebook](notebooks/quickstart.ipynb), which loads an input file, runs it and shows its output step by step. This page gives the steps of seven further tasks.
 
 ## Run an example
 
@@ -54,6 +54,25 @@ OMP_NUM_THREADS=8 lucifer lucifer.toml
 ```
 
 Where the variable is not set, the OpenMP runtime chooses the number, which is ordinarily that of the cores of the computer. The result of a run does not depend on the number of threads, bit for bit, which the [validation suite](glossary.md#gl-validation-suite) verifies ([](validation.md#val-parallelism-openmp-over-slices)). The `work` part of the header states the number of threads, and the scaling of the run time with it is recorded in [](performance.md#perf-thread-scaling).
+
+(spectral-when)=
+## Reduce the run time of a long window
+
+In a run of many [slices](glossary.md#gl-slice) the transforms of the field are a large part of the run time. The [spectral propagator](glossary.md#gl-propagator) permits a field that is sampled along the [window](glossary.md#gl-window) more coarsely than the beam, so that those transforms are taken over fewer planes ([](#spectral-coarse)). It is selected by one key:
+
+```
+lucifer lucifer.toml field.propagator=spectral
+```
+
+With `field.n_wavelength` left unset, the program derives the spacing of the planes as a tenth of the cooperation length, in whole slices. The `field` part of the header then shows `field.n_wavelength` with the mark `*`, and the `window` part shows the row `field planes` where a plane spans more than one slice ([](#ug-output)). `run.load_only = true` shows both, and the estimate of the run time, before any tracking ([](#ug-load-only)).
+
+Three considerations decide the choice.
+
+1. The ratio of the cooperation length to the slice, which the `derived` part of the header states. The derived plane spans more than one slice only where that ratio is at least 15. Below it the field keeps one plane for each slice, and the propagator then adds its passes along the window to every step and removes no transform ([](#spectral-cost)). A window whose slice the program derived is in that case, since the derived slice is a quarter of the cooperation length.
+2. The length of the window. In the measurement of a window of 1280 slices the derived sampling changed the pulse energy by about one percent and shortened the [walk](glossary.md#gl-walk) by a factor of about three ([](#spectral-sweep)). A window of a few cooperation lengths contains too few spikes for such a comparison, and the propagator adds 16 planes to the transforms of any window.
+3. The bandwidth of a seed. The slice propagator diffracts every frequency of the field at one wavenumber, which is in error at first order in the relative bandwidth for a pulse in vacuum ([](#spectral-vacuum)). In the measurements of a chirped seed with gain that error did not reach the output at any bandwidth ([](#spectral-seeded)), so that this consideration is the least of the three.
+
+The configurations that the propagator refuses are listed in [](#spectral-limits). The slice propagator remains the default.
 
 (ug-load-only)=
 ## Examine a run before it is made
