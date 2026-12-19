@@ -3,17 +3,17 @@
      the same run, and the captions' numbers come from the record the figures draw. -->
 
 <!-- begin tab-sp-provenance -->
-```{table} The run that measured every table and figure below, as the all subcommand of spectral_field.py recorded it. The thread count is every run's but the cost's, which runs at each count of its own column. The sweep's rows above the cliff run on a second tracker built with the cliff raised when one was given.
+```{table} The conditions of the measurements of this page, as the subcommand all of spectral_field.py recorded them. Every run used the number of threads of the sixth column, except the timing rows, which were measured at each number of the seventh. The last column states whether a second build of the program, in which the limit on the sampling is raised, was given for the rows of the sampling beyond that limit.
 :name: tab-sp-provenance
 
-| Lucifer | Bmad | toolchain | machine | day | threads | cost threads | cliff-open tracker |
+| Lucifer | Bmad | toolchain | computer | day | threads | threads of the timing rows | second build |
 |---|---|---|---|---|---|---|---|
 | v0.2.0-6-g1d97dec | 20261023-0 | gfortran 15.3 from conda-forge | Apple M3 Max | 2026-11-04 | 12 | 1, 8 | yes |
 ```
 <!-- end tab-sp-provenance -->
 
 <!-- begin tab-sp-vacuum -->
-```{table} The vacuum test: a chirped Gaussian pulse of rms length 50 slices and waist 20.0 µm at 1.00 nm, on 1024 slices of one wavelength and a grid of 128 points of 3.15 µm, drifted 2.513 m, two Rayleigh ranges, under each propagator. The error is the largest difference from the exact paraxial solution over the window, over the solution's largest amplitude.
+```{table} The error of each propagator for a chirped Gaussian pulse in vacuum. The pulse has an rms length of 50 slices and a waist of 20.0 µm at a wavelength of 1.00 nm, on 1024 slices of one wavelength and a transverse grid of 128 points with a cell of 3.15 µm. It is propagated over 2.513 m, which is two Rayleigh lengths. The error is the largest difference from the exact paraxial solution over the window, divided by the largest amplitude of that solution.
 :name: tab-sp-vacuum
 
 | Relative rms bandwidth | Chirp $b$ [1/m²] | Slice propagator | Spectral propagator |
@@ -27,10 +27,10 @@
 <!-- end tab-sp-vacuum -->
 
 <!-- begin tab-sp-null -->
-```{table} The null test at 12 threads: the two tiers of the validation suite under the spectral propagator, against Genesis4 at the tier tolerances as the validation suite compares them, and against the validation pass's own slice run through lucifer.compare, each difference the largest over the records as a fraction of the reference. The last row is the SASE tier again under both propagators with the source filter on, the production default, Lucifer against Lucifer.
+```{table} The two tiers of the validation suite under the spectral propagator, on 12 threads. Each tier is compared with Genesis4 at the tolerance of the tier, as the validation suite compares it, and with the run of the same tier under the slice propagator through lucifer.compare. Each difference is the largest over the records, as a fraction of the reference. The last row is the SASE tier under both propagators with the source filter on, which is the default, as a comparison of two runs of Lucifer.
 :name: tab-sp-null
 
-| Tier | Propagator | Against Genesis4 | Tolerance | Against the slice run |
+| Tier | Propagator | Difference from Genesis4 | Tolerance | Difference from the slice propagator |
 |---|---|---|---|---|
 | `tier1` | slices, the recorded level | 1.8259e-6 | 1e-4 |  |
 | `tier1` | spectral | 1.8259e-6 | 1e-4 | power 4.8e-15, bunching 2.3e-14, energy 0 |
@@ -41,7 +41,7 @@
 <!-- end tab-sp-null -->
 
 <!-- begin tab-sp-bank -->
-```{table} The bank at 12 threads: the SASE tier's 32-slice window under a line that slips 1184 slices, with the escaped field kept and the source filter off, under both propagators. The window's energy at the exit, the escaped energy, their sum, what the pulse file holds, the beam's energy change over the walk, and the head and tail slices' shares of the exit power.
+```{table} The bank on the SASE tier, on 12 threads. The window of 32 slices is run through a line that slips the field by 1184 slices, with the escaped field kept and the source filter off, under both propagators. The columns are the energy of the window at the exit, the escaped energy, their sum, the planes and the energy of the pulse file, the change of the energy of the beam over the walk, and the fractions of the exit power in the slice at the head and in the slice at the tail.
 :name: tab-sp-bank
 
 | Propagator | Window energy | Escaped energy | Sum | Pulse file | Beam energy change [J] | Head slice | Tail slice |
@@ -52,10 +52,10 @@
 <!-- end tab-sp-bank -->
 
 <!-- begin tab-sp-cost -->
-```{table} The cost: the field solve row of the footer's timing table on the SASE tier, 32 planes and a pad of 16 on a 255 by 255 grid over 1068 steps, one run each on an otherwise idle machine. Under the spectral propagator the row holds the deposit, the kernel pass over the window and its pad, and the slip passes. Under the slice propagator it holds the deposit and its transform pair. From the 1-thread rows, the excess of 66.6 s less the pad's transverse share of 41.6 s gives the rate of the passes along $\tau$, 6.72e-10 s per point per log2 of the transform's length per pass.
+```{table} The time of the field solve on the SASE tier under both propagators. The run has 32 planes and a pad of 16 on a grid of 255 by 255 points over 1068 steps, and each row is one run on a computer that was otherwise idle. The column of the field solve is the row of that name in the timing table that a run prints. Under the spectral propagator it contains the deposit, the pass of the kernel over the window and its pad, and the passes of the ramp. Under the slice propagator it contains the deposit and its pair of transforms. The rate of the passes along $\tau$ follows from the rows at a thread count of 1: the excess of 66.6 s, less the 41.6 s of the transverse transforms of the pad, gives 6.72e-10 s per point, per log2 of the length of the transform and per pass.
 :name: tab-sp-cost
 
-| Threads | Propagator | Field solve | A step | Walk |
+| Threads | Propagator | Field solve | One step | Walk |
 |---|---|---|---|---|
 | 1 | slices | 54.8 s | 51.3 ms | 77.6 s |
 | 1 | spectral | 121.4 s | 113.7 ms | 148.4 s |
@@ -65,7 +65,7 @@
 <!-- end tab-sp-cost -->
 
 <!-- begin tab-sp-seeded -->
-```{table} A chirped seed through Aramis at 12 threads: the vacuum test's pulse at the tier's wavelength, rms length 15 wavelengths, waist 30.0 µm, 1.00 MW at its peak, 30 slices from the tail of a window of 1280 slices, with the tier's beam, through the first segment and through the line, with the source filter on, and the segment again on the bunch loaded without its shot noise. The offset is the slippage residual the slice run's field carries, in slices, which the aligned column removes before differencing over the lit slices. The field difference is over the spectral run's peak, the wavelength difference the largest over the seed's core, and the peak powers are the slice run's and the spectral run's.
+```{table} A chirped seed through Aramis under both propagators, on 12 threads. The seed is the pulse of the test in vacuum at the wavelength of the tier, with an rms length of 15 wavelengths, a waist of 30.0 µm and a peak power of 1.00 MW, placed 30 slices from the tail of a window of 1280 slices that contains the beam of the tier. It is run through the first segment and through the line with the source filter on, and through the segment again with the bunch loaded without its shot noise. The offset is the part of the slippage that the slice propagator has not yet applied to its field, in slices, which the aligned column removes before the difference is taken over the lit slices. The difference of the fields is divided by the peak of the run under the spectral propagator, the difference of the wavelengths is the largest over the core of the seed, and the two peak powers are those of the slice propagator and of the spectral propagator.
 :name: tab-sp-seeded
 
 | Bandwidth | Light | Offset [slices] | Field, raw | Field, aligned | Wavelength | Peak power, slices / spectral |
@@ -86,10 +86,10 @@
 <!-- end tab-sp-seeded -->
 
 <!-- begin tab-sp-convergence -->
-```{table} The reference's convergence: the 2 percent seed under the spectral propagator with the undulator step cut from three periods to one, against the three-period run, through the segment and through the line. The last column is the slice run against the fine spectral run, aligned.
+```{table} The dependence of the seeded run on the integration step. The 2 percent seed under the spectral propagator is run with the step in the undulator reduced from three periods to one and is compared with the run at three periods, through the segment and through the line. The last column is the difference of the run under the slice propagator from the run at one period, after alignment.
 :name: tab-sp-convergence
 
-| Extent | Field | Wavelength | Peak power, fine / three periods | Slice run against the fine run |
+| Extent | Field | Wavelength | Peak power, one period / three periods | Slice propagator, difference from the run at one period |
 |---|---|---|---|---|
 | segment | 3.4e-2 | 4.8e-4 | 987 kW / 1.01 MW | 9.3e-2 |
 | line | 5.8e-2 | 2.0e-4 | 9.44 GW / 9.26 GW | 6.6e-2 |
@@ -97,7 +97,7 @@
 <!-- end tab-sp-convergence -->
 
 <!-- begin tab-sp-chirped -->
-```{table} An energy-chirped beam from noise at 12 threads: the same beam with a linear energy chirp along the window, head to tail, the head above the tail, through the full line under both propagators with the source filter on. The slope is that of a line fitted to the exit wavelengths over the lit slices, as a fraction of the mean over the window, against the $-2\epsilon$ a chirp $\epsilon$ in energy puts on the resonant wavelength.
+```{table} A beam with a chirp of the energy, from noise, on 12 threads. The beam of the seeded case has a linear chirp of its energy between the tail and the head of the window, with the higher energy at the head, and is run through the whole line under both propagators with the source filter on. The slope is that of a straight line fitted to the wavelengths at the exit over the lit slices, as a fraction of the mean over the window. The last column is the slope $-2\epsilon$ that a chirp $\epsilon$ of the energy gives the resonant wavelength.
 :name: tab-sp-chirped
 
 | Chirp | Field | Wavelength | Lit slices | Peak power, slices / spectral | Pulse energy, slices / spectral | Slope, slices / spectral | $-2\epsilon$ |
@@ -110,10 +110,10 @@
 <!-- end tab-sp-chirped -->
 
 <!-- begin tab-sp-sweep -->
-```{table} The sweep at 12 threads: four lines from noise under the spectral propagator, each at 1, 2, 5, 10, 20, 40 slices a plane, against its own run at one plane a slice. The window's and the pulse's energy at the exit, the peak slice power, the exit power per beam slice against the finest run over its peak, and the walk. The plane's length is also given as the fraction of the cooperation length $\lambda_s / 4\pi\rho$ at the beam's $\rho$, which is Aramis, 1280 slices: 155 wavelengths at $\rho$ = 5.1e-4; sase example: 158 wavelengths at $\rho$ = 5.0e-4; flash1 example: 40.5 wavelengths at $\rho$ = 2.0e-3; lcls example: 135 wavelengths at $\rho$ = 5.9e-4. A row marked cliff open ran on the tracker built with the cliff raised.
+```{table} The sampling of the field, on 12 threads. Four lines are run from noise under the spectral propagator, each with 1, 2, 5, 10, 20, 40 slices in a plane, and each is compared with its own run at one slice in a plane. The columns are the energy of the window and of the pulse at the exit, the peak power of a slice, the largest difference of the exit power of a slice from the run at one slice in a plane, divided by the peak of that run, and the time of the walk. The length of a plane is also given as a fraction of the cooperation length $L_c = \lambda_s / 4\pi\rho$ at the $\rho$ of the beam. The cooperation length is 155 wavelengths at $\rho$ = 5.1e-4 for the window of 1280 slices through Aramis, 158 wavelengths at $\rho$ = 5.0e-4 for the example sase, 40.5 wavelengths at $\rho$ = 2.0e-3 for the example flash1 and 135 wavelengths at $\rho$ = 5.9e-4 for the example lcls. A row marked cliff open was run with the build in which the limit on the sampling is raised.
 :name: tab-sp-sweep
 
-| Line | Slices a plane | Plane [wavelengths] | Of $L_c$ | Planes | Window energy | Pulse energy | Peak power | Exit power against the finest | Walk |
+| Line | Slices in a plane | Plane [wavelengths] | Plane / $L_c$ | Planes | Window energy | Pulse energy | Peak power | Exit power, difference from the first row | Walk |
 |---|---|---|---|---|---|---|---|---|---|
 | Aramis, 1280 slices | 1 | 3 | 0.019 | 1280 | 2.78 µJ | 4.15 µJ | 8.14 GW | 0 | 690 s |
 |  | 2 | 6 | 0.039 | 641 | 2.76 µJ | 4.13 µJ | 8.09 GW | 1.5e-2 | 501 s |
@@ -143,15 +143,15 @@
 <!-- end tab-sp-sweep -->
 
 <!-- begin tab-sp-unavg -->
-```{table} The unaveraged mode under the spectral propagator at 12 threads: the sandwich probe, an averaged segment, a pipe, an unaveraged segment, a pipe and an averaged segment, over 200 slices of one wavelength from shot noise with a 10 kW seed, under both propagators, and its all-averaged twin under both. The closure is the unaveraged ledger's largest excursion over its turnover, the exit power the window's, and the walk the run's. Measured on 2026-11-05 with the tracker v0.2.0-9-g3e39764-dirty, after the record's other measurements.
+```{table} The unaveraged mode under the spectral propagator, on 12 threads. The line of both methods is an averaged segment, a pipe, an unaveraged segment, a pipe and an averaged segment, over 200 slices of one wavelength from shot noise with a seed of 10 kW. It is run under both propagators, as is the line of the same layout with every segment averaged. The closure is the largest excursion of the ledger of the unaveraged mode, as a fraction of the energy that the mode exchanges. The exit power is that of the window, and the walk is that of the run. These rows were measured on 2026-11-05 with the program at v0.2.0-9-g3e39764-dirty, after the other measurements of the record.
 :name: tab-sp-unavg
 
 | Run | Ledger closure | Exit power | Window energy | Pulse energy | Walk |
 |---|---|---|---|---|---|
-| unaveraged sandwich, slice propagator | 5.9e-10 | 16.2 MW | 5.41 pJ | 8.63 pJ | 2.0 s |
-| unaveraged sandwich, spectral | 5.0e-10 | 16.2 MW | 5.42 pJ | 8.64 pJ | 2.8 s |
-| all-averaged twin, slice propagator |  | 9.31 MW | 3.11 pJ | 4.89 pJ | 0.8 s |
-| all-averaged twin, spectral |  | 9.32 MW | 3.11 pJ | 4.89 pJ | 1.5 s |
+| line of both methods, slice propagator | 5.9e-10 | 16.2 MW | 5.41 pJ | 8.63 pJ | 2.0 s |
+| line of both methods, spectral propagator | 5.0e-10 | 16.2 MW | 5.42 pJ | 8.64 pJ | 2.8 s |
+| averaged line, slice propagator |  | 9.31 MW | 3.11 pJ | 4.89 pJ | 0.8 s |
+| averaged line, spectral propagator |  | 9.32 MW | 3.11 pJ | 4.89 pJ | 1.5 s |
 ```
 <!-- end tab-sp-unavg -->
 
@@ -160,7 +160,7 @@
 :label: fig-sp-diagram-pad
 :class: col-body-outset-right
 
-The window and the pad along $\tau$. Every transform runs over the window's $n$ slices, 4 free slots and 12 sponge slots together. The ramp carries light toward the head and into the free slots, the plane at the first of them is read into the bank each time the accumulated slippage crosses a whole slice, and the $\cos^2$ sponge falls to zero at the transform's periodic seam, so nothing comes round to the tail.
+The window and the pad along $\tau$. Every transform is taken over the $n$ planes of the window, the 4 free planes and the 12 planes of the sponge together. The ramp displaces the light toward the head and into the free planes. The first of them is stored in the bank each time the accumulated slippage reaches the length of one plane, which in the drawing is one slice. The weight of the sponge decreases to zero where the period of the transform closes, so that no light returns to the tail.
 :::
 <!-- end fig-sp-diagram-pad -->
 
@@ -169,7 +169,7 @@ The window and the pad along $\tau$. Every transform runs over the window's $n$ 
 :label: fig-sp-diagram-slippage
 :class: col-body-outset-right
 
-The slippage's two forms on a field of 4 slices a plane, under a step that slips one slice, a quarter of a plane. The ramp moves the field by the step's own slippage. The slice propagator's rotation moves the record by whole planes once 0.8 of a plane has accumulated, so its field would sit up to 0.8 of a plane behind the ramp's (shaded), which is why a field coarser than the beam's slices needs the ramp.
+The two forms of the slippage for a field of 4 slices in a plane, in steps that each slip the field by one slice, which is a quarter of a plane. The ramp displaces the field by the slippage of each step. The rotation of the slice propagator would displace the record by a whole plane each time 0.8 of a plane has accumulated, so that its field would lag that of the ramp by as much as 0.8 of a plane (shaded). A field coarser than the slices of the beam therefore requires the ramp.
 :::
 <!-- end fig-sp-diagram-slippage -->
 
@@ -178,7 +178,7 @@ The slippage's two forms on a field of 4 slices a plane, under a step that slips
 :label: fig-sp-diagram-planes
 :class: col-body-outset-right
 
-A field coarser than the beam's slices, here $m$ = 4 slices a plane. A beam slice sits between two planes and reads them by the linear weights $1 - w$ and $w$ along $\tau$ (left), so a slice on a plane reads that plane alone. The deposit splits the slice's source between the same two planes by the same weights divided by the $m$ slices a plane spans (right), so a uniform source over the slices gives every plane one slice's source, and the source filter runs once on each plane's sum.
+A field coarser than the slices of the beam, drawn with $m$ = 4 slices in a plane. A slice that lies between two planes takes its field from them with the linear weights $1 - w$ and $w$ along $\tau$ (left), so that a slice which coincides with a plane takes the field of that plane alone. The deposit distributes the source of the slice between the same two planes with the same weights, divided by the $m$ slices that a plane spans (right). A source that is uniform over the slices therefore gives every plane the source of one slice. The source filter is applied once to the sum on each plane.
 :::
 <!-- end fig-sp-diagram-planes -->
 
@@ -187,7 +187,7 @@ A field coarser than the beam's slices, here $m$ = 4 slices a plane. A beam slic
 :label: fig-sp-vacuum
 :class: col-body-outset-right
 
-The vacuum test: the error of each propagator against the exact paraxial solution, from [](#tab-sp-vacuum). The slice propagator's error is 0.77 of the relative bandwidth at every row, the spatio-temporal coupling one $k_0$ cannot carry over two Rayleigh ranges, and the spectral propagator's is 1.1e-9 to 1.3e-8, the rounding of its transform pairs.
+The error of each propagator for a chirped pulse in vacuum as a function of the relative bandwidth of the pulse, from [](#tab-sp-vacuum). The error of the slice propagator is 0.77 of the relative bandwidth in every row. It is the coupling of the transverse profile to the frequency over two Rayleigh lengths, which one wavenumber $k_0$ does not represent. The error of the spectral propagator is 1.1e-9 to 1.3e-8, which is the rounding of its transforms.
 :::
 <!-- end fig-sp-vacuum -->
 
@@ -196,7 +196,7 @@ The vacuum test: the error of each propagator against the exact paraxial solutio
 :label: fig-sp-null
 :class: col-body-outset-right
 
-The null test: the SASE tier's power across the window at the exit under both propagators, with the source filter off (left) and on (right), from the runs of [](#tab-sp-null). With the filter off the two differ by 1.2e-1 of the exit power, 2.1e-1 of the bunching and 5.2e-1 of the energy, the wide-angle start-up light the frequency-dependent kernel delays. With it on they differ by 8.7e-3, 2.1e-3 and 6.0e-3.
+The power of the SASE tier across the window at the exit under both propagators, with the source filter off (left) and on (right), from the runs of [](#tab-sp-null). With the filter off the two runs differ by 1.2e-1 of the exit power, 2.1e-1 of the bunching and 5.2e-1 of the energy. The cause is the start-up light at wide angles, which the kernel that depends on the frequency delays. With the filter on the runs differ by 8.7e-3, 2.1e-3 and 6.0e-3.
 :::
 <!-- end fig-sp-null -->
 
@@ -205,7 +205,7 @@ The null test: the SASE tier's power across the window at the exit under both pr
 :label: fig-sp-bank
 :class: col-body-outset-right
 
-The bank: the power in each plane of the pulse file the SASE tier's run leaves under both propagators, from [](#tab-sp-bank). Both bank 1216 planes. The pulse holds the window's energy plus the escaped energy to 1e-5 under the rotation and 6e-6 under the ramp, and the spectral run's pulse carries 8.5 percent more energy than the slice run's. The tail slice's share of the exit power is 2e-33 under the ramp.
+The power in each plane of the pulse file that the run of the SASE tier writes under each propagator, from [](#tab-sp-bank). Each run stores 1216 planes in the bank. The energy of the pulse file equals the energy of the window plus the escaped energy to 1e-5 under the rotation and to 6e-6 under the ramp. The pulse of the run under the spectral propagator contains 8.5 percent more energy than that of the run under the slice propagator. Under the ramp the slice at the tail contains 2e-33 of the exit power.
 :::
 <!-- end fig-sp-bank -->
 
@@ -214,7 +214,7 @@ The bank: the power in each plane of the pulse file the SASE tier's run leaves u
 :label: fig-sp-cost
 :class: col-body-outset-right
 
-The cost: the field phase of a step of the SASE tier under both propagators, from [](#tab-sp-cost). The spectral propagator's field phase is 2.2 at 1 and 2.4 at 8 threads times the slice propagator's on this window of 32 planes with a pad of 16.
+The time of the field solve in one step of the SASE tier under each propagator, from [](#tab-sp-cost). The ratio of the time under the spectral propagator to the time under the slice propagator is 2.2 at 1 and 2.4 at 8 threads, on this window of 32 planes with a pad of 16.
 :::
 <!-- end fig-sp-cost -->
 
@@ -223,7 +223,7 @@ The cost: the field phase of a step of the SASE tier under both propagators, fro
 :label: fig-sp-seeded
 :class: col-body-outset-right
 
-A chirped seed through the Aramis line under both propagators, with the source filter on, at each bandwidth of [](#tab-sp-seeded): the power across the window at the exit (top) and the exit spectrum about the carrier (bottom). Through the line the propagators differ by 1.6e-2 to 2.0e-2 of the peak field, 3.9e-4 to 4.7e-4 in wavelength and 0.4 percent to 0.7 percent in peak power. With the seed alone over the first segment they differ by 2.3e-3 to 6.5e-3 of the peak field after alignment, and with the beam's shot noise on by 6.5e-2 to 8.3e-2.
+A chirped seed through the Aramis line under both propagators with the source filter on, at each bandwidth of [](#tab-sp-seeded): the power across the window at the exit (top) and the spectrum at the exit about the carrier (bottom). Through the line the propagators differ by 1.6e-2 to 2.0e-2 of the peak field, by 3.9e-4 to 4.7e-4 in the wavelength and by 0.4 percent to 0.7 percent in the peak power. With the seed alone over the first segment they differ by 2.3e-3 to 6.5e-3 of the peak field after alignment, and with the shot noise of the beam present by 6.5e-2 to 8.3e-2.
 :::
 <!-- end fig-sp-seeded -->
 
@@ -232,7 +232,7 @@ A chirped seed through the Aramis line under both propagators, with the source f
 :label: fig-sp-chirped
 :class: col-body-outset-right
 
-An energy-chirped beam from noise through the Aramis line under both propagators, at each chirp of [](#tab-sp-chirped): the power across the window at the exit (top) and the exit spectrum about the carrier (bottom). The chirp decides the output: against the unchirped run's 4.15 µJ the pulse energy is 11.2 µJ, 995 nJ, 41.2 nJ at 0.25, 0.5, 1 percent. The two propagators agree on the fitted slope of the exit wavelengths to 3e-5, on the peak power to 2 percent and on the slice wavelengths to 1.6e-3, and their exit fields differ by 2.1e-2 to 6.7e-2 of the peak.
+A beam with a chirp of the energy, from noise through the Aramis line under both propagators, at each chirp of [](#tab-sp-chirped): the power across the window at the exit (top) and the spectrum at the exit about the carrier (bottom). The output depends on the chirp. The pulse energy is 4.15 µJ without chirp and 11.2 µJ, 995 nJ, 41.2 nJ at 0.25, 0.5, 1 percent. The two propagators agree in the fitted slope of the wavelengths at the exit to 3e-5, in the peak power to 2 percent and in the wavelengths of the slices to 1.6e-3, and their fields at the exit differ by 2.1e-2 to 6.7e-2 of the peak.
 :::
 <!-- end fig-sp-chirped -->
 
@@ -241,7 +241,7 @@ An energy-chirped beam from noise through the Aramis line under both propagators
 :label: fig-sp-sweep
 :class: col-body-outset-right
 
-The sweep: the pulse energy at the exit (left) and the walk (right) against the field's plane as a fraction of the cooperation length, each over the same line's run at one plane a slice, from [](#tab-sp-sweep). The dotted line is the derived sampling, 0.1 of the cooperation length, and the dashed line the cliff at 0.25, above which a stated sampling is refused. A hollow point ran with the cliff raised. On the Aramis line of 1280 slices the pulse energy moves by 0.55 percent at 0.039, 1.3 percent at 0.097, 3.2 percent at 0.19, 11 percent at 0.39, 30 percent at 0.77 of the cooperation length, and the walk is 690, 501, 198, 148, 114, 96 s over the samplings.
+The pulse energy at the exit (left) and the time of the walk (right) as a function of the length of a plane of the field in units of the cooperation length, each divided by its value in the run of the same line at one slice in a plane, from [](#tab-sp-sweep). The dotted line is the derived sampling, 0.1 of the cooperation length, and the dashed line is the limit at 0.25, beyond which a stated sampling is refused. A hollow point was run with that limit raised. On the window of 1280 slices through Aramis the pulse energy changes by 0.55 percent at 0.039, 1.3 percent at 0.097, 3.2 percent at 0.19, 11 percent at 0.39, 30 percent at 0.77 of the cooperation length, and the walk takes 690, 501, 198, 148, 114, 96 s at the successive samplings.
 :::
 <!-- end fig-sp-sweep -->
 
@@ -250,6 +250,6 @@ The sweep: the pulse energy at the exit (left) and the walk (right) against the 
 :label: fig-sp-unavg
 :class: col-body-outset-right
 
-The unaveraged mode under the spectral propagator on the sandwich probe, from [](#tab-sp-unavg): the power across the window at the exit (left) and the exit spectrum about the carrier (right). The mode's two runs differ by 5.4e-2 of the peak field over the lit slices, 0.2 percent in exit power and 7.8e-4 in the slice wavelengths, where the all-averaged twin's two runs differ by 4.5e-2, 0.02 percent and 1.2e-3. The mode itself moves the exit field by 1.1 times the peak against the all-averaged twin. The ledger closes at 5e-10 under the ramp and 6e-10 under the rotation.
+The unaveraged mode under the spectral propagator on the line of both methods, from [](#tab-sp-unavg): the power across the window at the exit (left) and the spectrum at the exit about the carrier (right). The two runs of the line of both methods differ by 5.4e-2 of the peak field over the lit slices, by 0.2 percent in the exit power and by 7.8e-4 in the wavelengths of the slices. The two runs of the averaged line differ by 4.5e-2, 0.02 percent and 1.2e-3. The field at the exit of the line of both methods differs from that of the averaged line by 1.1 times the peak. The ledger closes to 5e-10 under the ramp and to 6e-10 under the rotation.
 :::
 <!-- end fig-sp-unavg -->

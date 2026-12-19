@@ -54,6 +54,9 @@ COOP_FRACTION, COOP_CLIFF = 0.1, 0.25
 PROPAGATOR = {"slices": "slice propagator", "spectral": "spectral propagator"}
 MACHINE_LABELS = {"aramis": "Aramis, 1280 slices", "sase": "`sase` example", "flash1": "`flash1` example",
                   "lcls": "`lcls` example"}
+# The same four lines as a caption names them, where a code string cannot be written.
+MACHINE_NAMES = {"aramis": "the window of 1280 slices through Aramis", "sase": "the example sase",
+                 "flash1": "the example flash1", "lcls": "the example lcls"}
 
 
 # --------------------------------------------------------------------------------------
@@ -129,11 +132,13 @@ def table_provenance(rec):
              str(p["threads"]), ", ".join(str(t) for t in p["cost_threads"]),
              "yes" if p.get("exe_open") else "no"]]
     return table("tab-sp-provenance",
-                 "The run that measured every table and figure below, as the all subcommand of "
-                 "spectral_field.py recorded it. The thread count is every run's but the cost's, which runs at each count of its own "
-                 "column. The sweep's rows above the cliff run on a second tracker built with the cliff "
-                 "raised when one was given.",
-                 ["Lucifer", "Bmad", "toolchain", "machine", "day", "threads", "cost threads", "cliff-open tracker"],
+                 "The conditions of the measurements of this page, as the subcommand all of spectral_field.py "
+                 "recorded them. Every run used the number of threads of the sixth column, except the timing rows, "
+                 "which were measured at each number of the seventh. The last column states whether a second build "
+                 "of the program, in which the limit on the sampling is raised, was given for the rows of the "
+                 "sampling beyond that limit.",
+                 ["Lucifer", "Bmad", "toolchain", "computer", "day", "threads", "threads of the timing rows",
+                  "second build"],
                  rows)
 
 
@@ -142,11 +147,12 @@ def table_vacuum(rec):
     rows = [[sci(r["bandwidth"], 2) + (" (no chirp)" if r["chirp"] == 0 else ""), sci(r["chirp"], 3),
              sci(r["slices"], 3), sci(r["spectral"], 3)] for r in v["rows"]]
     return table("tab-sp-vacuum",
-                 f"The vacuum test: a chirped Gaussian pulse of rms length {sig(v['sigma_slices'], 2)} slices and waist "
-                 f"{si(v['waist'], 'm')} at {si(v['wavelength'], 'm')}, on {v['n_slice']} slices of one wavelength "
-                 f"and a grid of {v['ngrid']} points of {si(v['dx'], 'm')}, drifted {sig(v['length'], 4)} m, two "
-                 f"Rayleigh ranges, under each propagator. The error is the largest difference from the exact "
-                 f"paraxial solution over the window, over the solution's largest amplitude.",
+                 f"The error of each propagator for a chirped Gaussian pulse in vacuum. The pulse has an rms length of "
+                 f"{sig(v['sigma_slices'], 2)} slices and a waist of {si(v['waist'], 'm')} at a wavelength of "
+                 f"{si(v['wavelength'], 'm')}, on {v['n_slice']} slices of one wavelength and a transverse grid of "
+                 f"{v['ngrid']} points with a cell of {si(v['dx'], 'm')}. It is propagated over "
+                 f"{sig(v['length'], 4)} m, which is two Rayleigh lengths. The error is the largest difference from "
+                 f"the exact paraxial solution over the window, divided by the largest amplitude of that solution.",
                  ["Relative rms bandwidth", "Chirp $b$ [1/m²]", "Slice propagator", "Spectral propagator"], rows)
 
 
@@ -172,13 +178,14 @@ def table_null(rec):
     f = n["filter_on"]["against_slices"]
     rows.append(["`tdsase`, source filter on", "spectral against slices", "", "", own_text(f, True)])
     return table("tab-sp-null",
-                 f"The null test at {n['threads']} threads: the two tiers of the validation suite under the "
-                 f"spectral propagator, against Genesis4 at the tier tolerances as the validation suite compares "
-                 f"them, and against the validation pass's own slice run through lucifer.compare, each "
-                 f"difference the largest over the records as a fraction of the reference. The last row is "
-                 f"the SASE tier again under both propagators with the source filter on, the production "
-                 f"default, Lucifer against Lucifer.",
-                 ["Tier", "Propagator", "Against Genesis4", "Tolerance", "Against the slice run"], rows)
+                 f"The two tiers of the validation suite under the spectral propagator, on {n['threads']} threads. "
+                 f"Each tier is compared with Genesis4 at the tolerance of the tier, as the validation suite "
+                 f"compares it, and with the run of the same tier under the slice propagator through "
+                 f"lucifer.compare. Each difference is the largest over the records, as a fraction of the "
+                 f"reference. The last row is the SASE tier under both propagators with the source filter on, "
+                 f"which is the default, as a comparison of two runs of Lucifer.",
+                 ["Tier", "Propagator", "Difference from Genesis4", "Tolerance",
+                  "Difference from the slice propagator"], rows)
 
 
 def table_bank(rec):
@@ -191,11 +198,12 @@ def table_bank(rec):
                      f"{r['pulse_planes']} planes, {si(r['pulse_energy'], 'J', 4)}", sci(r["beam_loss"], 2),
                      sci(r["head_share"], 2), sci(r["tail_share"], 2)])
     return table("tab-sp-bank",
-                 f"The bank at {b['threads']} threads: the SASE tier's 32-slice window under a line that slips "
-                 f"1184 slices, with the escaped field kept and the source filter off, under both propagators. "
-                 f"The window's energy at the exit, the escaped energy, their sum, what the pulse file holds, "
-                 f"the beam's energy change over the walk, and the head and tail slices' shares of the exit "
-                 f"power.",
+                 f"The bank on the SASE tier, on {b['threads']} threads. The window of 32 slices is run through a "
+                 f"line that slips the field by 1184 slices, with the escaped field kept and the source filter off, "
+                 f"under both propagators. The columns are the energy of the window at the exit, the escaped energy, "
+                 f"their sum, the planes and the energy of the pulse file, the change of the energy of the beam "
+                 f"over the walk, and the fractions of the exit power in the slice at the head and in the slice at "
+                 f"the tail.",
                  ["Propagator", "Window energy", "Escaped energy", "Sum", "Pulse file", "Beam energy change [J]",
                   "Head slice", "Tail slice"], rows)
 
@@ -209,15 +217,18 @@ def table_cost(rec):
     f = c["fit"]
     r0 = c["rows"][0]
     return table("tab-sp-cost",
-                 f"The cost: the field solve row of the footer's timing table on the SASE tier, {r0['n_field']} "
-                 f"planes and a pad of {r0['n_pad'] if r0['propagator'] == 'spectral' else f['n_pad']} on a "
-                 f"{r0['ngrid']} by {r0['ngrid']} grid over {r0['n_step']} steps, one run each on an otherwise "
-                 f"idle machine. Under the spectral propagator the row holds the deposit, the kernel pass over "
-                 f"the window and its pad, and the slip passes. Under the slice propagator it holds the deposit "
-                 f"and its transform pair. From the {f['threads']}-thread rows, the excess of {f['excess_seconds']:.1f} s "
-                 f"less the pad's transverse share of {f['pad_seconds']:.1f} s gives the rate of the passes along $\\tau$, "
-                 f"{sci(f['tau'], 3)} s per point per log2 of the transform's length per pass.",
-                 ["Threads", "Propagator", "Field solve", "A step", "Walk"], rows)
+                 f"The time of the field solve on the SASE tier under both propagators. The run has {r0['n_field']} "
+                 f"planes and a pad of {r0['n_pad'] if r0['propagator'] == 'spectral' else f['n_pad']} on a grid of "
+                 f"{r0['ngrid']} by {r0['ngrid']} points over {r0['n_step']} steps, and each row is one run on a "
+                 f"computer that was otherwise idle. The column of the field solve is the row of that name in the "
+                 f"timing table that a run prints. Under the spectral propagator it contains the deposit, the pass "
+                 f"of the kernel over the window and its pad, and the passes of the ramp. Under the slice "
+                 f"propagator it contains the deposit and its pair of transforms. The rate of the passes along "
+                 f"$\\tau$ follows from the rows at a thread count of {f['threads']}: the excess of "
+                 f"{f['excess_seconds']:.1f} s, less the {f['pad_seconds']:.1f} s of the transverse transforms of "
+                 f"the pad, gives {sci(f['tau'], 3)} s per point, per log2 of the length of the transform and per "
+                 f"pass.",
+                 ["Threads", "Propagator", "Field solve", "One step", "Walk"], rows)
 
 
 def table_seeded(rec):
@@ -228,15 +239,18 @@ def table_seeded(rec):
         rows.append([f"{100 * r['bandwidth']:.2g} %", names[r["extent"]], f"{r['offset']:.3f}", sci(r["field_raw"], 2),
                      sci(r["field"], 2), sci(r["wavelength"], 2), f"{si(r['power_a'], 'W')} / {si(r['power_b'], 'W')}"])
     return table("tab-sp-seeded",
-                 f"A chirped seed through Aramis at {s['threads']} threads: the vacuum test's pulse at the tier's "
-                 f"wavelength, rms length {s['sigma_wavelengths']} wavelengths, waist {si(s['waist'], 'm')}, "
-                 f"{si(s['peak_power'], 'W')} at its peak, {s['seed_slice']} slices from the tail of a window of "
-                 f"{s['n_slice']} slices, with the tier's beam, through the first segment and through the line, "
-                 f"with the source filter on, and the segment again on the bunch loaded without its shot noise. "
-                 f"The offset is the slippage residual the slice run's field carries, in slices, which the "
-                 f"aligned column removes before differencing over the lit slices. The field difference is "
-                 f"over the spectral run's peak, the wavelength difference the largest over the seed's core, "
-                 f"and the peak powers are the slice run's and the spectral run's.",
+                 f"A chirped seed through Aramis under both propagators, on {s['threads']} threads. The seed is the "
+                 f"pulse of the test in vacuum at the wavelength of the tier, with an rms length of "
+                 f"{s['sigma_wavelengths']} wavelengths, a waist of {si(s['waist'], 'm')} and a peak power of "
+                 f"{si(s['peak_power'], 'W')}, placed {s['seed_slice']} slices from the tail of a window of "
+                 f"{s['n_slice']} slices that contains the beam of the tier. It is run through the first segment "
+                 f"and through the line with the source filter on, and through the segment again with the bunch "
+                 f"loaded without its shot noise. The offset is the part of the slippage that the slice "
+                 f"propagator has not yet applied to its field, in slices, which the aligned column removes "
+                 f"before the difference is taken over the lit slices. The difference of the fields is divided "
+                 f"by the peak of the run under the spectral propagator, the difference of the wavelengths is "
+                 f"the largest over the core of the seed, and the two peak powers are those of the slice "
+                 f"propagator and of the spectral propagator.",
                  ["Bandwidth", "Light", "Offset [slices]", "Field, raw", "Field, aligned", "Wavelength",
                   "Peak power, slices / spectral"], rows)
 
@@ -249,11 +263,13 @@ def table_convergence(rec):
         rows.append([c["extent"], sci(a["field"], 2), sci(a["wavelength"], 2),
                      f"{si(a['power_a'], 'W')} / {si(a['power_b'], 'W')}", sci(b["field"], 2)])
     return table("tab-sp-convergence",
-                 "The reference's convergence: the 2 percent seed under the spectral propagator with the "
-                 "undulator step cut from three periods to one, against the three-period run, through the "
-                 "segment and through the line. The last column is the slice run against the fine spectral "
-                 "run, aligned.",
-                 ["Extent", "Field", "Wavelength", "Peak power, fine / three periods", "Slice run against the fine run"],
+                 "The dependence of the seeded run on the integration step. The 2 percent seed under the spectral "
+                 "propagator is run with the step in the undulator reduced from three periods to one and is "
+                 "compared with the run at three periods, through the segment and through the line. The last "
+                 "column is the difference of the run under the slice propagator from the run at one period, "
+                 "after alignment.",
+                 ["Extent", "Field", "Wavelength", "Peak power, one period / three periods",
+                  "Slice propagator, difference from the run at one period"],
                  rows)
 
 
@@ -267,17 +283,19 @@ def table_chirped(rec):
                      f"{r['slope_slices']:+.4f} / {r['slope_spectral']:+.4f}",
                      f"{r['expected_slope']:+.4f}" if r["chirp"] else "0"])
     return table("tab-sp-chirped",
-                 f"An energy-chirped beam from noise at {c['threads']} threads: the same beam with a linear energy "
-                 f"chirp along the window, head to tail, the head above the tail, through the full line under "
-                 f"both propagators with the source filter on. The slope is that of a line fitted to the exit "
-                 f"wavelengths over the lit slices, as a fraction of the mean over the window, against the "
-                 f"$-2\\epsilon$ a chirp $\\epsilon$ in energy puts on the resonant wavelength.",
+                 f"A beam with a chirp of the energy, from noise, on {c['threads']} threads. The beam of the seeded "
+                 f"case has a linear chirp of its energy between the tail and the head of the window, with the "
+                 f"higher energy at the head, and is run through the whole line under both propagators with the "
+                 f"source filter on. The slope is that of a straight line fitted to the wavelengths at the exit "
+                 f"over the lit slices, as a fraction of the mean over the window. The last column is the slope "
+                 f"$-2\\epsilon$ that a chirp $\\epsilon$ of the energy gives the resonant wavelength.",
                  ["Chirp", "Field", "Wavelength", "Lit slices", "Peak power, slices / spectral",
                   "Pulse energy, slices / spectral", "Slope, slices / spectral", "$-2\\epsilon$"], rows)
 
 
-UNAVG_LABELS = {"unavg_slices": "unaveraged sandwich, slice propagator", "unavg_spectral": "unaveraged sandwich, spectral",
-                "avg_slices": "all-averaged twin, slice propagator", "avg_spectral": "all-averaged twin, spectral"}
+UNAVG_LABELS = {"unavg_slices": "line of both methods, slice propagator",
+                "unavg_spectral": "line of both methods, spectral propagator",
+                "avg_slices": "averaged line, slice propagator", "avg_spectral": "averaged line, spectral propagator"}
 
 
 def table_unavg(rec):
@@ -288,13 +306,14 @@ def table_unavg(rec):
                      si(r["exit_power"], "W"), si(r["window_energy"], "J"), si(r["pulse_energy"], "J"),
                      f"{r['walk_seconds']:.1f} s"])
     return table("tab-sp-unavg",
-                 f"The unaveraged mode under the spectral propagator at {u['threads']} threads: the sandwich probe, an "
-                 f"averaged segment, a pipe, an unaveraged segment, a pipe and an averaged segment, over "
-                 f"{u['n_slice']} slices of one wavelength from shot noise with a 10 kW seed, under both propagators, "
-                 f"and its all-averaged twin under both. The closure is the unaveraged ledger's largest excursion over "
-                 f"its turnover, the exit power the window's, and the walk the run's. Measured on "
-                 f"{u['measured']['day']} with the tracker {u['measured']['lucifer_version']}, after the record's "
-                 f"other measurements.",
+                 f"The unaveraged mode under the spectral propagator, on {u['threads']} threads. The line of both "
+                 f"methods is an averaged segment, a pipe, an unaveraged segment, a pipe and an averaged segment, "
+                 f"over {u['n_slice']} slices of one wavelength from shot noise with a seed of 10 kW. It is run "
+                 f"under both propagators, as is the line of the same layout with every segment averaged. The "
+                 f"closure is the largest excursion of the ledger of the unaveraged mode, as a fraction of the "
+                 f"energy that the mode exchanges. The exit power is that of the window, and the walk is that of "
+                 f"the run. These rows were measured on {u['measured']['day']} with the program at "
+                 f"{u['measured']['lucifer_version']}, after the other measurements of the record.",
                  ["Run", "Ledger closure", "Exit power", "Window energy", "Pulse energy", "Walk"], rows)
 
 
@@ -322,18 +341,20 @@ def table_sweep(rec):
     for key in ("aramis", "sase", "flash1", "lcls"):
         m = sw["machines"].get(key)
         if m:
-            lines.append(f"{MACHINE_LABELS[key].replace('`', '')}: {sig(m['l_coop'] / m['wavelength'], 3)} wavelengths at "
-                         f"$\\rho$ = {sci(m['rho'], 2)}")
+            lines.append(f"{sig(m['l_coop'] / m['wavelength'], 3)} wavelengths at $\\rho$ = {sci(m['rho'], 2)} "
+                         f"for {MACHINE_NAMES[key]}")
     return table("tab-sp-sweep",
-                 f"The sweep at {sw['threads']} threads: four lines from noise under the spectral propagator, "
-                 f"each at {', '.join(str(f) for f in sw['factors'])} slices a plane, against its own run at "
-                 f"one plane a slice. The window's and the pulse's energy at the exit, the peak slice power, "
-                 f"the exit power per beam slice against the finest run over its peak, and the walk. The "
-                 f"plane's length is also given as the fraction of the cooperation length "
-                 f"$\\lambda_s / 4\\pi\\rho$ at the beam's $\\rho$, which is {'; '.join(lines)}. A row marked cliff open "
-                 f"ran on the tracker built with the cliff raised.",
-                 ["Line", "Slices a plane", "Plane [wavelengths]", "Of $L_c$", "Planes", "Window energy",
-                  "Pulse energy", "Peak power", "Exit power against the finest", "Walk"], rows)
+                 f"The sampling of the field, on {sw['threads']} threads. Four lines are run from noise under the "
+                 f"spectral propagator, each with {', '.join(str(f) for f in sw['factors'])} slices in a plane, "
+                 f"and each is compared with its own run at one slice in a plane. The columns are the energy of "
+                 f"the window and of the pulse at the exit, the peak power of a slice, the largest difference of "
+                 f"the exit power of a slice from the run at one slice in a plane, divided by the peak of that "
+                 f"run, and the time of the walk. The length of a plane is also given as a fraction of the "
+                 f"cooperation length $L_c = \\lambda_s / 4\\pi\\rho$ at the $\\rho$ of the beam. The "
+                 f"cooperation length is {', '.join(lines[:-1])} and {lines[-1]}. A row marked cliff open was run "
+                 f"with the build in which the limit on the sampling is raised.",
+                 ["Line", "Slices in a plane", "Plane [wavelengths]", "Plane / $L_c$", "Planes", "Window energy",
+                  "Pulse energy", "Peak power", "Exit power, difference from the first row", "Walk"], rows)
 
 
 # --------------------------------------------------------------------------------------
@@ -368,12 +389,13 @@ def fig_vacuum(rec, plt):
     ax.set_ylabel("largest error over the exact solution's peak")
     ax.legend(frameon=False)
     ratio = sl / bw
-    span = (f"{sig(ratio.min(), 2)} of the relative bandwidth at every row" if sig(ratio.min(), 2) == sig(ratio.max(), 2)
+    span = (f"{sig(ratio.min(), 2)} of the relative bandwidth in every row" if sig(ratio.min(), 2) == sig(ratio.max(), 2)
             else f"{sig(ratio.min(), 2)} to {sig(ratio.max(), 2)} of the relative bandwidth")
-    cap = (f"The vacuum test: the error of each propagator against the exact paraxial solution, from "
-           f"[](#tab-sp-vacuum). The slice propagator's error is {span}, the spatio-temporal coupling one "
-           f"$k_0$ cannot carry over two Rayleigh ranges, and the spectral propagator's is {sci(sp.min(), 2)} "
-           f"to {sci(sp.max(), 2)}, the rounding of its transform pairs.")
+    cap = (f"The error of each propagator for a chirped pulse in vacuum as a function of the relative bandwidth "
+           f"of the pulse, from [](#tab-sp-vacuum). The error of the slice propagator is {span}. It is the "
+           f"coupling of the transverse profile to the frequency over two Rayleigh lengths, which one wavenumber "
+           f"$k_0$ does not represent. The error of the spectral propagator is {sci(sp.min(), 2)} to "
+           f"{sci(sp.max(), 2)}, which is the rounding of its transforms.")
     return fig, cap
 
 
@@ -396,12 +418,12 @@ def fig_null(rec, plt):
     sase = next(t for t in n["tiers"] if t["tier"] == "tdsase")
     off = sase["against_slices"]
     on = n["filter_on"]["against_slices"]
-    cap = (f"The null test: the SASE tier's power across the window at the exit under both propagators, with "
-           f"the source filter off (left) and on (right), from the runs of [](#tab-sp-null). With the filter "
-           f"off the two differ by {sci(off['exit_power'], 2)} of the exit power, {sci(off['bunching'], 2)} of "
-           f"the bunching and {sci(off['energy'], 2)} of the energy, the wide-angle start-up light the "
-           f"frequency-dependent kernel delays. With it on they differ by {sci(on['exit_power'], 2)}, "
-           f"{sci(on['bunching'], 2)} and {sci(on['energy'], 2)}.")
+    cap = (f"The power of the SASE tier across the window at the exit under both propagators, with the source "
+           f"filter off (left) and on (right), from the runs of [](#tab-sp-null). With the filter off the two "
+           f"runs differ by {sci(off['exit_power'], 2)} of the exit power, {sci(off['bunching'], 2)} of the "
+           f"bunching and {sci(off['energy'], 2)} of the energy. The cause is the start-up light at wide "
+           f"angles, which the kernel that depends on the frequency delays. With the filter on the runs differ "
+           f"by {sci(on['exit_power'], 2)}, {sci(on['bunching'], 2)} and {sci(on['energy'], 2)}.")
     return fig, cap
 
 
@@ -417,14 +439,15 @@ def fig_bank(rec, plt):
     ax.set_ylabel("power [W]")
     ax.legend(frameon=False)
     rs, rp = b["rows"]["slices"], b["rows"]["spectral"]
-    cap = (f"The bank: the power in each plane of the pulse file the SASE tier's run leaves under both "
-           f"propagators, from [](#tab-sp-bank). Both bank {rs['pulse_planes']} planes. The pulse holds the "
-           f"window's energy plus the escaped energy to "
+    cap = (f"The power in each plane of the pulse file that the run of the SASE tier writes under each "
+           f"propagator, from [](#tab-sp-bank). Each run stores {rs['pulse_planes']} planes in the bank. The "
+           f"energy of the pulse file equals the energy of the window plus the escaped energy to "
            f"{sci(abs(rs['pulse_energy'] / (rs['window_energy'] + rs.get('escaped_energy', 0)) - 1), 1)} under "
-           f"the rotation and {sci(abs(rp['pulse_energy'] / (rp['window_energy'] + rp.get('escaped_energy', 0)) - 1), 1)} "
-           f"under the ramp, and the spectral run's pulse carries "
-           f"{pct(rp['pulse_energy'] / rs['pulse_energy'] - 1)} more energy than the slice run's. The tail "
-           f"slice's share of the exit power is {sci(rp['tail_share'], 1)} under the ramp.")
+           f"the rotation and to {sci(abs(rp['pulse_energy'] / (rp['window_energy'] + rp.get('escaped_energy', 0)) - 1), 1)} "
+           f"under the ramp. The pulse of the run under the spectral propagator contains "
+           f"{pct(rp['pulse_energy'] / rs['pulse_energy'] - 1)} more energy than that of the run under the "
+           f"slice propagator. Under the ramp the slice at the tail contains {sci(rp['tail_share'], 1)} of the "
+           f"exit power.")
     return fig, cap
 
 
@@ -450,10 +473,10 @@ def fig_cost(rec, plt):
         a = next(r["solve_seconds"] for r in cst["rows"] if r["threads"] == t and r["propagator"] == "slices")
         b = next(r["solve_seconds"] for r in cst["rows"] if r["threads"] == t and r["propagator"] == "spectral")
         ratios.append(f"{sig(b / a, 2)} at {t}")
-    cap = (f"The cost: the field phase of a step of the SASE tier under both propagators, from "
-           f"[](#tab-sp-cost). The spectral propagator's field phase is {' and '.join(ratios)} "
-           f"threads times the slice propagator's on this window of {cst['fit']['n_field']} planes with a pad "
-           f"of {cst['fit']['n_pad']}.")
+    cap = (f"The time of the field solve in one step of the SASE tier under each propagator, from "
+           f"[](#tab-sp-cost). The ratio of the time under the spectral propagator to the time under the slice "
+           f"propagator is {' and '.join(ratios)} threads, on this window of {cst['fit']['n_field']} planes with "
+           f"a pad of {cst['fit']['n_pad']}.")
     return fig, cap
 
 
@@ -491,16 +514,16 @@ def fig_seeded(rec, plt):
     line = [r for r in s["rows"] if r["extent"] == "line"]
     quiet = [r for r in s["rows"] if r["extent"] == "quiet"]
     seg = [r for r in s["rows"] if r["extent"] == "segment"]
-    cap = (f"A chirped seed through the Aramis line under both propagators, with the source filter on, at "
-           f"each bandwidth of [](#tab-sp-seeded): the power across the window at the exit (top) and the "
-           f"exit spectrum about the carrier (bottom). Through the line the propagators differ by "
+    cap = (f"A chirped seed through the Aramis line under both propagators with the source filter on, at each "
+           f"bandwidth of [](#tab-sp-seeded): the power across the window at the exit (top) and the spectrum "
+           f"at the exit about the carrier (bottom). Through the line the propagators differ by "
            f"{sci(min(r['field'] for r in line), 2)} to {sci(max(r['field'] for r in line), 2)} of the peak "
-           f"field, {sci(min(r['wavelength'] for r in line), 2)} to {sci(max(r['wavelength'] for r in line), 2)} "
-           f"in wavelength and {pct(min(abs(r['power_a'] / r['power_b'] - 1) for r in line), 1)} to "
-           f"{pct(max(abs(r['power_a'] / r['power_b'] - 1) for r in line), 1)} in peak power. With the seed "
+           f"field, by {sci(min(r['wavelength'] for r in line), 2)} to {sci(max(r['wavelength'] for r in line), 2)} "
+           f"in the wavelength and by {pct(min(abs(r['power_a'] / r['power_b'] - 1) for r in line), 1)} to "
+           f"{pct(max(abs(r['power_a'] / r['power_b'] - 1) for r in line), 1)} in the peak power. With the seed "
            f"alone over the first segment they differ by {sci(min(r['field'] for r in quiet), 2)} to "
-           f"{sci(max(r['field'] for r in quiet), 2)} of the peak field after alignment, and with the beam's "
-           f"shot noise on by {sci(min(r['field'] for r in seg), 2)} to {sci(max(r['field'] for r in seg), 2)}.")
+           f"{sci(max(r['field'] for r in quiet), 2)} of the peak field after alignment, and with the shot noise "
+           f"of the beam present by {sci(min(r['field'] for r in seg), 2)} to {sci(max(r['field'] for r in seg), 2)}.")
     return fig, cap
 
 
@@ -511,16 +534,16 @@ def fig_chirped(rec, plt):
     fig = _two_rows(c["curves"], keys, c["kappa_over_k0"], plt, titles)
     rows = c["rows"]
     unchirped = rows[0]
-    cap = (f"An energy-chirped beam from noise through the Aramis line under both propagators, at each chirp "
-           f"of [](#tab-sp-chirped): the power across the window at the exit (top) and the exit spectrum "
-           f"about the carrier (bottom). The chirp decides the output: against the unchirped run's "
-           f"{si(unchirped['pulse_energy_spectral'], 'J')} the pulse energy is "
+    cap = (f"A beam with a chirp of the energy, from noise through the Aramis line under both propagators, at "
+           f"each chirp of [](#tab-sp-chirped): the power across the window at the exit (top) and the spectrum "
+           f"at the exit about the carrier (bottom). The output depends on the chirp. The pulse energy is "
+           f"{si(unchirped['pulse_energy_spectral'], 'J')} without chirp and "
            f"{', '.join(si(r['pulse_energy_spectral'], 'J') for r in rows[1:])} at "
            f"{', '.join(f'{100 * r[chr(99) + chr(104) + chr(105) + chr(114) + chr(112)]:.2g}' for r in rows[1:])} "
-           f"percent. The two propagators agree on the fitted slope of the exit wavelengths to "
-           f"{sci(max(abs(r['slope_slices'] - r['slope_spectral']) for r in rows), 1)}, on the peak power to "
-           f"{pct(max(abs(r['power_a'] / r['power_b'] - 1) for r in rows), 1)} and on the slice wavelengths to "
-           f"{sci(max(r['wavelength'] for r in rows), 2)}, and their exit fields differ by "
+           f"percent. The two propagators agree in the fitted slope of the wavelengths at the exit to "
+           f"{sci(max(abs(r['slope_slices'] - r['slope_spectral']) for r in rows), 1)}, in the peak power to "
+           f"{pct(max(abs(r['power_a'] / r['power_b'] - 1) for r in rows), 1)} and in the wavelengths of the "
+           f"slices to {sci(max(r['wavelength'] for r in rows), 2)}, and their fields at the exit differ by "
            f"{sci(min(r['field'] for r in rows), 2)} to {sci(max(r['field'] for r in rows), 2)} of the peak.")
     return fig, cap
 
@@ -549,15 +572,18 @@ def fig_unavg(rec, plt):
     av = cmp[("avg_spectral", "avg_slices")]
     ua = cmp[("unavg_slices", "avg_slices")]
     rows = {r["run"]: r for r in u["rows"]}
-    cap = (f"The unaveraged mode under the spectral propagator on the sandwich probe, from [](#tab-sp-unavg): the "
-           f"power across the window at the exit (left) and the exit spectrum about the carrier (right). The "
-           f"mode's two runs differ by {sci(us['field'], 2)} of the peak field over the lit slices, "
-           f"{pct(abs(rows['unavg_spectral']['exit_power'] / rows['unavg_slices']['exit_power'] - 1), 1)} in exit "
-           f"power and {sci(us['wavelength'], 2)} in the slice wavelengths, where the all-averaged twin's two "
-           f"runs differ by {sci(av['field'], 2)}, {pct(abs(rows['avg_spectral']['exit_power'] / rows['avg_slices']['exit_power'] - 1), 1)} "
-           f"and {sci(av['wavelength'], 2)}. The mode itself moves the exit field by {sig(ua['field'], 2)} times the "
-           f"peak against the all-averaged twin. The ledger closes at {sci(rows['unavg_spectral']['closure'], 1)} "
-           f"under the ramp and {sci(rows['unavg_slices']['closure'], 1)} under the rotation.")
+    cap = (f"The unaveraged mode under the spectral propagator on the line of both methods, from "
+           f"[](#tab-sp-unavg): the power across the window at the exit (left) and the spectrum at the exit "
+           f"about the carrier (right). The two runs of the line of both methods differ by {sci(us['field'], 2)} "
+           f"of the peak field over the lit slices, by "
+           f"{pct(abs(rows['unavg_spectral']['exit_power'] / rows['unavg_slices']['exit_power'] - 1), 1)} in the "
+           f"exit power and by {sci(us['wavelength'], 2)} in the wavelengths of the slices. The two runs of the "
+           f"averaged line differ by {sci(av['field'], 2)}, "
+           f"{pct(abs(rows['avg_spectral']['exit_power'] / rows['avg_slices']['exit_power'] - 1), 1)} "
+           f"and {sci(av['wavelength'], 2)}. The field at the exit of the line of both methods differs from that "
+           f"of the averaged line by {sig(ua['field'], 2)} times the peak. The ledger closes to "
+           f"{sci(rows['unavg_spectral']['closure'], 1)} under the ramp and to "
+           f"{sci(rows['unavg_slices']['closure'], 1)} under the rotation.")
     return fig, cap
 
 
@@ -594,13 +620,14 @@ def fig_sweep(rec, plt):
     ref = rows[0]
     parts = [f"{pct(abs(r['pulse_energy'] / ref['pulse_energy'] - 1), 2)} at {sig(r['fraction'], 2)}" for r in rows[1:]]
     walks = [f"{r['walk']:.0f}" for r in rows]
-    cap = (f"The sweep: the pulse energy at the exit (left) and the walk (right) against the field's plane "
-           f"as a fraction of the cooperation length, each over the same line's run at one plane a slice, "
-           f"from [](#tab-sp-sweep). The dotted line is the derived sampling, {COOP_FRACTION} of the "
-           f"cooperation length, and the dashed line the cliff at {COOP_CLIFF}, above which a stated "
-           f"sampling is refused. A hollow point ran with the cliff raised. On the Aramis line of "
-           f"{ref['planes']} slices the pulse energy moves by {', '.join(parts)} of the cooperation length, "
-           f"and the walk is {', '.join(walks)} s over the samplings.")
+    cap = (f"The pulse energy at the exit (left) and the time of the walk (right) as a function of the length of "
+           f"a plane of the field in units of the cooperation length, each divided by its value in the run of "
+           f"the same line at one slice in a plane, from [](#tab-sp-sweep). The dotted line is the derived "
+           f"sampling, {COOP_FRACTION} of the cooperation length, and the dashed line is the limit at "
+           f"{COOP_CLIFF}, beyond which a stated sampling is refused. A hollow point was run with that limit "
+           f"raised. On the window of {ref['planes']} slices through Aramis the pulse energy changes by "
+           f"{', '.join(parts)} of the cooperation length, and the walk takes {', '.join(walks)} s at the "
+           f"successive samplings.")
     return fig, cap
 
 
@@ -652,11 +679,12 @@ def diagram_pad(plt):
     ax.set_xlim(-0.8, xs + 4.5)
     ax.set_ylim(-2.7, 2.9)
     ax.set_axis_off()
-    cap = (f"The window and the pad along $\\tau$. Every transform runs over the window's $n$ slices, "
-           f"{N_FREE} free slots and {N_SPONGE} sponge slots together. The ramp carries light toward the "
-           f"head and into the free slots, the plane at the first of them is read into the bank each time "
-           f"the accumulated slippage crosses a whole slice, and the $\\cos^2$ sponge falls to zero at the "
-           f"transform's periodic seam, so nothing comes round to the tail.")
+    cap = (f"The window and the pad along $\\tau$. Every transform is taken over the $n$ planes of the window, "
+           f"the {N_FREE} free planes and the {N_SPONGE} planes of the sponge together. The ramp displaces the "
+           f"light toward the head and into the free planes. The first of them is stored in the bank each time "
+           f"the accumulated slippage reaches the length of one plane, which in the drawing is one slice. The "
+           f"weight of the sponge decreases to zero where the period of the transform closes, so that no light "
+           f"returns to the tail.")
     return fig, cap
 
 
@@ -690,11 +718,12 @@ def diagram_slippage(plt):
     ax.set_xlabel("undulator step, each slipping one slice")
     ax.set_ylabel("field position against the beam [planes]")
     ax.legend(frameon=False, fontsize=9, loc="upper left")
-    cap = (f"The slippage's two forms on a field of {n_per} slices a plane, under a step that slips one "
-           f"slice, a quarter of a plane. The ramp moves the field by the step's own slippage. The slice "
-           f"propagator's rotation moves the record by whole planes once {ROTATE_AT} of a plane has "
-           f"accumulated, so its field would sit up to {ROTATE_AT} of a plane behind the ramp's (shaded), "
-           f"which is why a field coarser than the beam's slices needs the ramp.")
+    cap = (f"The two forms of the slippage for a field of {n_per} slices in a plane, in steps that each slip "
+           f"the field by one slice, which is a quarter of a plane. The ramp displaces the field by the "
+           f"slippage of each step. The rotation of the slice propagator would displace the record by a whole "
+           f"plane each time {ROTATE_AT} of a plane has accumulated, so that its field would lag that of the "
+           f"ramp by as much as {ROTATE_AT} of a plane (shaded). A field coarser than the slices of the beam "
+           f"therefore requires the ramp.")
     return fig, cap
 
 
@@ -734,12 +763,13 @@ def diagram_planes(plt):
         ax.set_xlim(-3.2, n_slice + 1.2)
         ax.set_ylim(-0.7, 2.9)
         ax.set_axis_off()
-    cap = (f"A field coarser than the beam's slices, here $m$ = {n_per} slices a plane. A beam slice sits "
-           f"between two planes and reads them by the linear weights $1 - w$ and $w$ along $\\tau$ (left), so "
-           f"a slice on a plane reads that plane alone. The deposit splits the slice's source between the "
-           f"same two planes by the same weights divided by the $m$ slices a plane spans (right), so a "
-           f"uniform source over the slices gives every plane one slice's source, and the source filter "
-           f"runs once on each plane's sum.")
+    cap = (f"A field coarser than the slices of the beam, drawn with $m$ = {n_per} slices in a plane. A slice "
+           f"that lies between two planes takes its field from them with the linear weights $1 - w$ and $w$ "
+           f"along $\\tau$ (left), so that a slice which coincides with a plane takes the field of that plane "
+           f"alone. The deposit distributes the source of the slice between the same two planes with the same "
+           f"weights, divided by the $m$ slices that a plane spans (right). A source that is uniform over the "
+           f"slices therefore gives every plane the source of one slice. The source filter is applied once to "
+           f"the sum on each plane.")
     return fig, cap
 
 
