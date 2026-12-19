@@ -1255,7 +1255,7 @@ write (writer_str, '(a, i0)') 'lucifer bmad-', bmad_inc_version$
 call hdf5_write_attribute_string (f_id, 'writer', trim(writer_str), err)
 call hdf5_write_attribute_string_rank1 (f_id, 'extensions', [character(3):: 'fel'], merr)
 err = err .or. merr
-call hdf5_write_attribute_string (f_id, 'fel_version', '1.1', err)
+call hdf5_write_attribute_string (f_id, 'fel_version', '1.2', err)
 call hdf5_write_attribute_string (f_id, 'phase_space', 'bmad', err)
 call hdf5_write_attribute_string_rank1 (f_id, 'kinds', fel_stats_kinds$, merr)
 err = err .or. merr

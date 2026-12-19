@@ -3794,7 +3794,7 @@ type (fel_run_struct), target :: run
 type (branch_struct), pointer :: branch
 type (ele_struct), pointer :: ele
 character(*) stats_file
-character(fel_h5_str_len$), allocatable :: names(:), keys(:), tmethod(:), scmethod(:)   ! 0:n_ele_track
+character(fel_h5_str_len$), allocatable :: names(:), keys(:), tmethod(:), fmethod(:), scmethod(:)   ! 0:n_ele_track
 real(rp), allocatable :: s1(:), s2(:), len_(:), dstep(:), b_max(:), aw(:), l_per(:)
 real(rp), allocatable :: ku(:), k1(:), tilt(:), z_off(:), angle(:)
 integer, allocatable :: is_fel(:), helical(:)
@@ -3812,7 +3812,8 @@ character(*), parameter :: r_name = 'fel_write_lattice'
 branch => run%lat%branch(0)
 ne = branch%n_ele_track
 
-allocate (names(0:ne), keys(0:ne), tmethod(0:ne), scmethod(0:ne), s1(0:ne), s2(0:ne), len_(0:ne), dstep(0:ne))
+allocate (names(0:ne), keys(0:ne), tmethod(0:ne), fmethod(0:ne), scmethod(0:ne))
+allocate (s1(0:ne), s2(0:ne), len_(0:ne), dstep(0:ne))
 allocate (b_max(0:ne), aw(0:ne), l_per(0:ne), ku(0:ne), k1(0:ne), tilt(0:ne), z_off(0:ne), angle(0:ne))
 allocate (is_fel(0:ne), helical(0:ne))
 
@@ -3838,6 +3839,11 @@ do ie = 0, ne
   is_fel(ie) = 0
   if (ie > 0) is_fel(ie) = merge(1, 0, run%is_fel(ie))
   aw(ie) = 0;  ku(ie) = 0;  helical(ie) = 0
+  ! The slot of fel_method$ holds other attributes on other elements, so the name is
+  ! taken from the run's mode of the element, which setup_fel_elements read from a
+  ! wiggler or an undulator alone and left at zero on every other element.
+  fmethod(ie) = fel_method_name(1)
+  if (ie > 0) fmethod(ie) = fel_method_name(max(1, min(3, run%fel_mode(ie))))
   if (is_fel(ie) == 1) then
     aw(ie) = run%und_of(ie)%aw
     ku(ie) = run%und_of(ie)%ku
@@ -3874,9 +3880,15 @@ call fel_h5_real (g_id, 'ds_step', 'm', 'ds_step', &
       'ele', dstep, merr)
 call fel_h5_flag (g_id, 'is_fel', 'is FEL', &
       'One where the element is an FEL segment the FEL step tracked.', 'ele', is_fel, merr)
+call fel_h5_str (g_id, 'fel_method', 'FEL method', &
+      'The element''s fel_method, as Bmad names it. Averaged or Unaveraged on an FEL ' // &
+      'segment, which is the model the FEL step tracked it by, and Off on every other ' // &
+      'element.', 'ele', fmethod, merr)
 call fel_h5_str (g_id, 'tracking_method', 'tracking method', &
-      'How the element was tracked, as Bmad names it. FEL_Averaged and FEL_Unaveraged ' // &
-      'are the FEL segments, and every other element carries the method Bmad used.', &
+      'The element''s tracking_method, as Bmad names it. Bmad tracked every element ' // &
+      'that is not an FEL segment by it. On an FEL segment it is the method of a ' // &
+      'program that has no FEL step, and the model the segment was tracked by is in ' // &
+      'fel_method.', &
       'ele', tmethod, merr)
 call fel_h5_str (g_id, 'space_charge_method', 'space charge method', &
       'The element''s own space_charge_method, as Bmad names it, which is what decided ' // &
