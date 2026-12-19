@@ -4,7 +4,7 @@ tags: [reference]
 
 # BMAD-STATS-EXT-FEL: the FEL extension
 
-This is version 1.1, in force for this writer, with open questions pending. It extends BMAD-STATS-SPEC.md for time-dependent FEL tracking output. It is declared by `'fel'` in the root `@extensions` and by `@fel_version` on the root. Everything here satisfies the core contract (spec R41): a generic core reader loads an FEL file without knowing this document exists. Rules are numbered F1, F2, ... and cite the core rules they instantiate.
+This is version 1.2, in force for this writer, with open questions pending. It extends BMAD-STATS-SPEC.md for time-dependent FEL tracking output. It is declared by `'fel'` in the root `@extensions` and by `@fel_version` on the root. Everything here satisfies the core contract (spec R41): a generic core reader loads an FEL file without knowing this document exists. Rules are numbered F1, F2, ... and cite the core rules they instantiate.
 
 Lucifer is the reference writer. The escaped-field and pulse field files are companion files and not part of this extension. They are openPMD EXT_Wavefront files, as every field dump is, and nothing in a bmad-stats file points into them normatively.
 
@@ -32,6 +32,7 @@ Lucifer is the reference writer. The escaped-field and pulse field files are com
 - **F12b.** Each `total/` group, the fundamental's and each harmonic's, holds `escaped_energy` and `pulse_energy` over the record axis alone, in J. The window is fixed and slippage zeroes the slice at its head, so light that slips ahead of the window leaves `energy`. `escaped_energy` is the field energy slippage has carried out of the window by that record. It only grows, since the light travels in free space, which conserves its energy. `pulse_energy` is the whole pulse, `energy` summed over the slices plus `escaped_energy`. A window that holds all the slippage a run applies keeps `escaped_energy` zero, and its `pulse_energy` is its window energy.
 - **F13.** Each harmonic has a group of kind `harmonic` (`field/harm<h>`), carrying `@harmonic`, a true scalar integer (core R24), and its own components and `total/` under the same dataset names. Nothing is ever summed across harmonics: a detector separates colors.
 - **F16.** `field/<component>/reduced/`, kind `projected`, is OPTIONAL and holds intensity projections of that component, each summed over the axis it drops, and the field on axis. Its datasets are `xy_intensity` over `(record, grid_y, grid_x)`, `slice_x_intensity` over `(record, slice, grid_x)`, `slice_y_intensity` over `(record, slice, grid_y)`, and `on_axis_field_re` and `on_axis_field_im` over `(record, slice)` for the field on axis. Intensity is `|E|^2 / (2 mu_0 c)`, the same quantity as `on_axis_intensity` beside it, so the projections integrate to `power`. A conforming writer's `xy_intensity` summed over the transverse grid times the cell area equals that record's total `power`, and `slice_x_intensity` does the same per slice. The group exists so that a reader can draw a run without opening a field dump, and it is optional because the transverse projection is the grid's own size at every record. `coords/grid_x` and `coords/grid_y`, the transverse positions in metres measured from the axis, are present with it.
+- **F18.** The core `lattice/` table (core R36) gains two columns on the `ele` axis. `is_fel` is one on an element that the FEL step tracked and zero on every other. `fel_method` is the FEL method of the element as Bmad names it (core R26): `Averaged` or `Unaveraged` on an element that the FEL step tracked, and `Off` on every other. A column `tracking_method`, where a writer has one, holds the `tracking_method` of the element, which is the method by which Bmad tracks one particle through it. A reader takes the FEL method from `fel_method` and never from `tracking_method`.
 
 ## 4. Parameters
 
@@ -48,7 +49,7 @@ These identities are not checkable by the generic validator and are required of 
 
 ## 7. Versions
 
-- **F17.** `@fel_version` is `'MAJOR.MINOR'`. A minor version adds datasets, groups or attributes that a reader of an earlier minor version of the same major can pass over without misreading anything it knows. A major version changes the meaning, the axes or the units of something an earlier version defined. A reader SHOULD accept every minor version of the majors it knows and refuse another major, saying which it found (core R2). Version 1.1 adds F12b.
+- **F17.** `@fel_version` is `'MAJOR.MINOR'`. A minor version adds datasets, groups or attributes that a reader of an earlier minor version of the same major can pass over without misreading anything it knows. A major version changes the meaning, the axes or the units of something an earlier version defined. A reader SHOULD accept every minor version of the majors it knows and refuse another major, saying which it found (core R2). Version 1.1 adds F12b. Version 1.2 adds the column `lattice/fel_method` of F18.
 
 ## 8. Open questions
 

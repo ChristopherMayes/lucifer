@@ -71,6 +71,11 @@ and the tracking window.
  13. The undulator key. Bmad's undulator has the wiggler's attributes and tracking, so
      the library-contract twin with its segment written as an undulator is the twin's
      run in every file and dataset but lattice/key, which names the key.
+ 14. The method column. On the line of check 9, which holds an averaged segment, an
+     unaveraged segment and two pipes, lattice/fel_method names each element's
+     fel_method as the lattice file sets it, Off on an element that carries none,
+     lattice/is_fel is one where the column is not Off, and lattice/tracking_method
+     is Bmad_Standard on every element, the segments included.
 
 Run by the validation suite. Exits nonzero on failure. No Genesis run is involved.
 """
@@ -1709,6 +1714,33 @@ use, SEG
                   "UNDB", "CHECKPOINT VERSION NOT KNOWN"))
     check("a continuation point one element past the checkpoint's is refused",
           refused("uvr_start", "uvfull-at2-P1.beam.h5", "uvfull-at2-P1.wf.h5", "P1##2", "CONTINUATION POINT DOES NOT FOLLOW"))
+
+    # ------------------------------------------------------------------
+    print("== the method column of the lattice table ==")
+
+    # The model of an FEL segment is the element's fel_method, and its tracking_method
+    # stays Bmad's own. The table holds both, so that a reader takes the model from
+    # fel_method. The expectation is read from the lattice text above: UNDA sets
+    # averaged, UNDB sets unaveraged, and the pipe and the two ends of the line carry
+    # no fel_method.
+    want_of = {"UNDA": "Averaged", "UNDB": "Unaveraged"}
+    # The file is read through the package's reader, which reads every minor version of
+    # the extension's major, so that the same lines hold the reader on a file of the
+    # version that added the column.
+    with read_stats(wd / "uvfull.stats.h5") as st:
+        col = lambda k: [v.decode().strip() for v in st[f"lattice/{k}"]]
+        names, got, tm = col("name"), col("fel_method"), col("tracking_method")
+        is_fel = [int(v) for v in st["lattice/is_fel"]]
+        version = st.fel_version
+    want = [want_of.get(n, "Off") for n in names]
+    ok = (got == want and names[1:6] == ["UNDA", "P1", "UNDB", "P1", "UNDA"]
+          and is_fel == [int(g != "Off") for g in got]
+          and all(t == "Bmad_Standard" for t in tm)
+          and tuple(int(x) for x in version.split(".")) >= (1, 2))
+    check("lattice/fel_method names each element's fel_method on a line of both methods, "
+          "and tracking_method is Bmad's", ok,
+          note=f"[{', '.join(f'{n} {g}' for n, g in zip(names, got))}; tracking_method "
+               f"{', '.join(sorted(set(tm)))}; fel_version {version}]")
 
     # ------------------------------------------------------------------
     print("== committed prose cites committed artifacts ==")

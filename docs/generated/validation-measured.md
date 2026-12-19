@@ -718,8 +718,8 @@ where the two builds agree to every printed digit.
 | migration no-op on the device: moves | 0 | same | <= 0 |
 | two migrate = F device runs, final beam z |  | same | holds |
 | migration no-op on the device: migrate T vs F final beam z |  | same | holds |
-| two runs bit for bit, the filter on: 190 arrays compared | 0 | same | <= 0 |
-| two runs bit for bit, the filter off: 186 arrays compared | 0 | same | <= 0 |
+| two runs bit for bit, the filter on: 191 arrays compared | 0 | same | <= 0 |
+| two runs bit for bit, the filter off: 187 arrays compared | 0 | same | <= 0 |
 | deposit accuracy, cancelling phases | 1.4695e-05 | same | <= 1.5372e-05 |
 | deposit quantum below the FP32 spacing of its bound, cancelling phases | 37 | same | >= 24 |
 | deposit accuracy, unequal weights | 1.4694e-05 | same | <= 1.5383e-05 |
@@ -890,7 +890,7 @@ where the two builds agree to every printed digit.
 | wake production TD window power vs CPU | 2.1991e-06 | same | <= 1.6000e-03 |
 | energy the wake removes, device vs CPU, fraction of itself | 2.8041e-05 | same | <= 9.0000e-05 |
 | the enlarged decrement moves the energy removed | 6.2520e-02 | same | >= 3.1250e-02 |
-| two wake runs bit for bit: 186 arrays compared | 0 | same | <= 0 |
+| two wake runs bit for bit: 187 arrays compared | 0 | same | <= 0 |
 | wake spectral production TD window power vs CPU | 3.2915e-07 | same | <= 1.6000e-03 |
 | migrating wake record: refreshes at the CPU's positions | 49 | same | >= 2 |
 | migrating wake record: refreshed loss rates vs CPU | 3.6770e-04 | same | <= 1.2000e-03 |
@@ -1425,6 +1425,7 @@ where the two builds agree to every printed digit.
 | a checkpoint whose coordinates are permuted against its records is refused |  | same | holds |
 | a checkpoint of a version this tracker does not know is refused |  | same | holds |
 | a continuation point one element past the checkpoint's is refused |  | same | holds |
+| lattice/fel_method names each element's fel_method on a line of both methods, and tracking_method is Bmad's |  | same | holds |
 | no committed file cites the design repository's findings |  | same | holds |
 
 (val-levels-tao-lattices)=
