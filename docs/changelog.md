@@ -10,6 +10,31 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-18 Fixed: the refusal of a lattice with no FEL segment named a tracking method that Bmad
+  does not have. A lattice in which no undulator carried `fel_method` was refused with `THE LATTICE
+  HAS NO FEL ELEMENT: NO WIGGLER OR UNDULATOR CARRIES TRACKING_METHOD = FEL_AVERAGED OR
+  FEL_UNAVERAGED. NOTE THAT CUSTOM IS NOT ONE OF THEM: IT MEANS ANOTHER PROGRAM'S TRACKING AND IS
+  LEFT TO THE SEAM. POSSIBLE SOLUTION: SET REFERENCE_RUN = T FOR A DELIBERATE NO-FEL RUN (BMAD
+  TRACKS EVERYTHING).` The model of a segment is the attribute `fel_method`, and its
+  `tracking_method` stays `bmad_standard`, so that the message named a setting that the parser of
+  Bmad refuses. The message of `setup_fel_elements` now reads `THE LATTICE HAS NO FEL ELEMENT: NO
+  WIGGLER OR UNDULATOR CARRIES fel_method = averaged OR fel_method = unaveraged. POSSIBLE SOLUTION:
+  SET fel_method ON EACH UNDULATOR OF THE FEL IN THE LATTICE FILE. FOR A RUN WITHOUT FEL, IN WHICH
+  BMAD TRACKS EVERY ELEMENT, SET run.reference_run = true.` The check of
+  `tests/run_fel_validation.sh` matches the first line and the two values of the attribute. The
+  stats file recorded the same error. The description of `lattice/tracking_method` said that
+  `FEL_Averaged` and `FEL_Unaveraged` mark the FEL segments, and the column reads `Bmad_Standard`
+  on them. The description now says what the column holds, and the table gains the column
+  `lattice/fel_method`, which reads `Averaged` or `Unaveraged` on an FEL segment and `Off` on every
+  other element. `@fel_version` is 1.2 (`docs/BMAD-STATS-EXT-FEL.md`, rules F17 and F18), and a
+  reader of version 1.1 passes over the new column. `tests/scripts/check_program.py` holds the
+  column against the lattice file on a line of both methods. The other texts that named the model
+  by a tracking method are corrected: the cover of the report of `examples/saturation_demo`
+  (`tests/scripts/report_fel_saturation.py`), which labeled the two runs `bmad_standard default`
+  and `tracking_method`, the README and the runner of that example, the comments at the head of
+  `examples/aramis.bmad` and `examples/mixed_line/mixed.bmad`, the header of `apply_radiation`,
+  and the sentence of `docs/reading-output.md` on the coordinates of a frame. No tracked quantity
+  changes.
 - 2026-12-18 Fixed: 82 links of the manual were shown as the word `Paragraph`. A link with no text
   takes its text from its target, and a label on a paragraph has neither a title nor a number, so
   that a link to a key of `docs/input-reference.md`, to an entry of `docs/references.md` or to a
