@@ -4,7 +4,9 @@ short_title: Undulator spectrum
 tags: [explanation, record]
 ---
 
-The radiation of an electron that crosses an undulator of $N$ periods has a spectrum that consists of a narrow peak at each harmonic of a fundamental frequency. The shape of each peak, the energy radiated at its maximum and the dependence of both on the angle of observation are known in closed form. A beam whose current is far below that required for gain radiates the incoherent sum of the radiation of its electrons. Lucifer computes the same radiation from the source and field equations of [](fel-physics.md), which were written for the amplified field and not for the spontaneous one. This page compares the two for the fundamental of two undulators: that of FLASH1, which is planar, and the Delta afterburner of the LCLS, which is helical. The reference in every comparison is a formula. No other code is involved. On this page the energy radiated per unit angular frequency and per unit solid angle, $d^2W/d\omega\,d\Omega$, is called the spectral intensity, and the peak of the spectrum at the fundamental frequency is called the fundamental peak.
+The radiation of an electron that crosses an undulator of $N$ periods has a spectrum that consists of a narrow peak at each harmonic of a fundamental frequency. The shape of each peak, the energy radiated at its maximum and the dependence of both on the angle of observation are known in closed form. A beam whose current is far below that required for gain radiates the incoherent sum of the radiation of its electrons. Lucifer computes the same radiation from the source and field equations of [](fel-physics.md), which were written for the amplified field and not for the spontaneous one. This page compares the two for the fundamental of one undulator. The reference in every comparison is a formula. No other code is involved. On this page the energy radiated per unit angular frequency and per unit solid angle, $d^2W/d\omega\,d\Omega$, is called the spectral intensity, and the peak of the spectrum at the fundamental frequency is called the fundamental peak.
+
+The page has two parts. The first states the formulas of undulator radiation and derives, from the equations of the two models, what a run gives for each of them: the shape of the fundamental peak, the spectral intensity at its maximum, and the dependence of both on the angle of observation. Everything above the heading [Measurements](#und-measurements) follows from those formulas and equations and holds for any undulator. The second part is the record of the comparison for two undulators, one planar and one helical ([](#tab-und-undulators)).
 
 The comparison is made with the default [propagator](glossary.md#gl-propagator) and the averaged model unless stated otherwise, and gives four results.
 
@@ -81,24 +83,6 @@ $$
 $$ (eq-und-nux)
 
 so that $\nu = -x - x^2$ to second order in $x$. This form of the resonance is used in [](#und-angle). The fundamental has no component with $x > 1/4$.
-
-(und-undulators)=
-## The two undulators
-
-:::{table} The undulators of the comparison. The FLASH1 undulator is that of `examples/flash1`, of which one segment is used and no quadrupole. The Delta undulator is taken in its circular mode, with the beam energy and the photon energy of [Nuhn et al. 2013 and Lutman et al. 2016](references.md#ref-delta), and its field is the one for which the fundamental is at that photon energy.
-:name: tab-und-undulators
-
-| | FLASH1 | Delta |
-|---|---|---|
-| type | planar | helical |
-| period $\lambda_u$ | 27.3 mm | 32 mm |
-| periods $N$ | 165, and 55 | 100 |
-| field $B$ | 0.47 T | 0.800 T |
-| $K$ | 1.198 | 2.391 |
-| beam energy | 668.5 MeV | 4 GeV |
-| fundamental | 13.70 nm | 1.7537 nm (707 eV) |
-| lattice | `tests/bmad/und_flash1.bmad` | `tests/bmad/und_delta.bmad` |
-:::
 
 (und-emitter)=
 ## A single slice as the source of the radiation
@@ -206,22 +190,10 @@ The unaveraged model was run on 55 periods of the FLASH1 undulator. Its spectral
 :end-before: <!-- end fig-und-angular -->
 ```
 
-(und-filter)=
-## The source filter
-
-The [source filter](glossary.md#gl-source-filter), `run.source_filter`, removes the source above a transverse wavenumber that the run derives from the size of the beam ([](#sec-source-filter)). It has no effect on a beam of no transverse size, for which the derived edge lies beyond the grid. The filter is therefore examined on one slice with the normalized emittance of FLASH1, 1.5 µm, for which the rms beam size is 107 µm and the edge is 83.5 µrad. The shot noise of such a beam radiates into every wavenumber of the grid, since each [beamlet](glossary.md#gl-beamlet) has a phase of its own.
-
-[](#fig-und-filter) shows the energy at each wavenumber with the filter on, divided by that of the same beam with the filter off. The ratio is 1 below the edge and vanishes above it. The filter does not change the spectrum on the axis. At the edge the angular factor of undulator radiation is 0.95 in the plane of the oscillation, so that the radiation which the filter retains is that for which the absence of the factor from the model is a correction of at most 5 percent.
-
-```{include} generated/undulator-spectrum.md
-:start-after: <!-- begin fig-und-filter -->
-:end-before: <!-- end fig-und-filter -->
-```
-
 (und-beam)=
 ## Emittance and energy spread
 
-An electron whose energy differs from the reference by the relative amount $\delta$ radiates a fundamental peak that is displaced by $2\delta$ in relative frequency, and an electron with a transverse angle or a betatron oscillation radiates a peak that is displaced to lower frequency. In a run each beamlet has an energy and transverse coordinates of its own. Its phase with respect to the field then advances at a rate of its own, and the sum $S$ of the slice changes along the undulator. Equation [](#eq-und-plane) continues to hold: with the emittance of FLASH1 the planes differ from $\kappa S_j^*$ by at most $2 \times 10^{-4}$ of the largest, and with its relative energy spread, $6 \times 10^{-4}$, by at most $7 \times 10^{-4}$. These differences are of the order of the variation over the particles of the coupling of Eq. [](#eq-source), which depends on the energy and on the transverse position of a particle, and which the bunching recorded in the statistics file does not contain. The spectral intensity at the maximum remains equal to $W_1(0)$ multiplied by the squared Fourier sum of $S_j$, to 0.2 percent.
+An electron whose energy differs from the reference by the relative amount $\delta$ radiates a fundamental peak that is displaced by $2\delta$ in relative frequency, and an electron with a transverse angle or a betatron oscillation radiates a peak that is displaced to lower frequency. In a run each [beamlet](glossary.md#gl-beamlet) has an energy and transverse coordinates of its own. Its phase with respect to the field then advances at a rate of its own, and the sum $S$ of the slice changes along the undulator. Equation [](#eq-und-plane) continues to hold: with the emittance of FLASH1 the planes differ from $\kappa S_j^*$ by at most $2 \times 10^{-4}$ of the largest, and with its relative energy spread, $6 \times 10^{-4}$, by at most $7 \times 10^{-4}$. These differences are of the order of the variation over the particles of the coupling of Eq. [](#eq-source), which depends on the energy and on the transverse position of a particle, and which the bunching recorded in the statistics file does not contain. The spectral intensity at the maximum remains equal to $W_1(0)$ multiplied by the squared Fourier sum of $S_j$, to 0.2 percent.
 
 The amplitude that one slice radiates is then the sum of the amplitudes of its beamlets, each displaced in frequency by its own amount and multiplied by the complex factor that the shot noise assigned to the beamlet. The resulting spectrum is one realization of a random function. Its maximum is displaced by a fraction of the width of the peak, in a direction and by an amount that differ from one seed to the next, and its zeros are filled ([](#fig-und-beam)). The spectrum of a bunch is the average over many such slices, which is the function of Eq. [](#eq-und-line) convolved with the distribution of the displacements.
 
@@ -229,13 +201,6 @@ The amplitude that one slice radiates is then the sum of the amplitudes of its b
 :start-after: <!-- begin fig-und-beam -->
 :end-before: <!-- end fig-und-beam -->
 ```
-
-(und-window)=
-## The window and the slices
-
-The radiation of a slice leaves the window at its head when the window is shorter than the [slippage](glossary.md#gl-slippage), and the planes that leave are kept in the [bank](glossary.md#gl-bank), from which the pulse file is assembled. In a window of 65 wavelengths, against a slippage of 165, the spectrum of the FLASH1 undulator is equal to that of the window of 257 wavelengths in every digit that the check records.
-
-With slices of three wavelengths the field advances by one plane in three periods, each plane of the pulse receives the source of three periods, and the pulse is sampled every three wavelengths. The width of the peak is then 1.0001 of $0.8859/N$, and the spectral intensity at its maximum is 1.0000 of the closed form.
 
 (und-unaveraged)=
 ## The unaveraged model
@@ -246,13 +211,69 @@ The spectrum of the unaveraged run is the continuous colored curve of [](#fig-un
 
 The asymmetry is also an effect of the ramps. An electron in a period of lower field is resonant at a higher frequency, and the planes that the two periods of a ramp radiate have phases of 1.07 and 0.10 rad with respect to the other planes, of opposite sign at the two ends of the pulse. A pulse with the magnitudes of these planes and no phases has a symmetric spectrum, whose first side lobe is 0.047 of the maximum on both sides. Runs with `run.unaveraged_ramp_periods` set to 1 and to 3, which are not part of the check, gave first side lobes of 0.047 and 0.047 for the ramp of one period, in which the single lower plane has no phase, and of 0.040 and 0.054 for the ramp of three periods.
 
+(und-scope)=
+## What is not reproduced
+
+- The dependence of the spectral intensity on the angle of observation, $W_1(\theta)$, is absent from both models ([](#und-factor)).
+- With the default propagator the red shift is correct to first order in $x$. The term of second order requires `field.propagator = "spectral"` ([](#und-angle)).
+- The harmonics above the fundamental were not examined.
+- The polarization away from the axis was not examined. A planar run has one transverse component of the field, and undulator radiation has a second component away from the planes of symmetry.
+- On the [device](glossary.md#gl-device) the on-axis spectrum of the averaged model alone was examined ([](#und-device)).
+
+(und-measurements)=
+## Measurements
+
+This part records the runs of the two undulators, what each run measured and the figures drawn from the runs.
+
+(und-undulators)=
+### The two undulators
+
+:::{table} The undulators of the comparison. The FLASH1 undulator is that of `examples/flash1`, of which one segment is used and no quadrupole. The Delta undulator is taken in its circular mode, with the beam energy and the photon energy of [Nuhn et al. 2013 and Lutman et al. 2016](references.md#ref-delta), and its field is the one for which the fundamental is at that photon energy.
+:name: tab-und-undulators
+
+| | FLASH1 | Delta |
+|---|---|---|
+| type | planar | helical |
+| period $\lambda_u$ | 27.3 mm | 32 mm |
+| periods $N$ | 165, and 55 | 100 |
+| field $B$ | 0.47 T | 0.800 T |
+| $K$ | 1.198 | 2.391 |
+| beam energy | 668.5 MeV | 4 GeV |
+| fundamental | 13.70 nm | 1.7537 nm (707 eV) |
+| lattice | `tests/bmad/und_flash1.bmad` | `tests/bmad/und_delta.bmad` |
+:::
+
+(und-measured)=
+### How the comparison is checked
+
+Every number of this page is measured by `tests/scripts/check_undulator_spectrum.py`, which is the `undulator-spectrum` section of the [validation suite](glossary.md#gl-validation-suite) and runs on both builds. Each value is held to a bound, and the values and bounds are listed in [](validation.md#val-levels-undulator-spectrum). The figures and their captions are drawn by `tests/scripts/report_undulator_spectrum.py` from the curves of the release build's run, at every [keystone](glossary.md#gl-keystone), and a caption whose numbers change fails the keystone.
+
+(und-filter)=
+### The source filter
+
+The [source filter](glossary.md#gl-source-filter), `run.source_filter`, removes the source above a transverse wavenumber that the run derives from the size of the beam ([](#sec-source-filter)). It has no effect on a beam of no transverse size, for which the derived edge lies beyond the grid. The filter is therefore examined on one slice with the normalized emittance of FLASH1, 1.5 µm, for which the rms beam size is 107 µm and the edge is 83.5 µrad. The shot noise of such a beam radiates into every wavenumber of the grid, since each [beamlet](glossary.md#gl-beamlet) has a phase of its own.
+
+[](#fig-und-filter) shows the energy at each wavenumber with the filter on, divided by that of the same beam with the filter off. The ratio is 1 below the edge and vanishes above it. The filter does not change the spectrum on the axis. At the edge the angular factor of undulator radiation is 0.95 in the plane of the oscillation, so that the radiation which the filter retains is that for which the absence of the factor from the model is a correction of at most 5 percent.
+
+```{include} generated/undulator-spectrum.md
+:start-after: <!-- begin fig-und-filter -->
+:end-before: <!-- end fig-und-filter -->
+```
+
+(und-window)=
+### The window and the slices
+
+The radiation of a slice leaves the window at its head when the window is shorter than the [slippage](glossary.md#gl-slippage), and the planes that leave are kept in the [bank](glossary.md#gl-bank), from which the pulse file is assembled. In a window of 65 wavelengths, against a slippage of 165, the spectrum of the FLASH1 undulator is equal to that of the window of 257 wavelengths in every digit that the check records.
+
+With slices of three wavelengths the field advances by one plane in three periods, each plane of the pulse receives the source of three periods, and the pulse is sampled every three wavelengths. The width of the peak is then 1.0001 of $0.8859/N$, and the spectral intensity at its maximum is 1.0000 of the closed form.
+
 (und-device)=
-## The device
+### The device
 
 With `run.device = "metal"` the averaged model is advanced on the [device](glossary.md#gl-device) in single precision. With the default propagator a run on the device keeps no [bank](glossary.md#gl-bank) and writes no pulse file. The run of 55 periods of the FLASH1 undulator is therefore given a window of 129 wavelengths, which holds the whole pulse, and the planes are read from the field at the end of the run. The width of the peak is 1.0001 of $0.8859/N$ and the spectral intensity at its maximum is 1.0000 of the closed form, which are the values of the run on the CPU. The planes follow the $S_j$ of the device's own statistics file to $1.3 \times 10^{-6}$ of the largest, and they differ from the planes of the run on the CPU by $2.6 \times 10^{-4}$ of the largest. This run belongs to the device section of the [validation suite](glossary.md#gl-validation-suite) ([](validation.md#val-device)), which a build that has no device backend skips with a stated reason.
 
 (und-bunch)=
-## A bunch
+### A bunch
 
 A bunch of 1024 loaded slices, each of about 62 electrons with shot noise, was run through 55 periods of the FLASH1 undulator with eight seeds. Every plane of the pulse then contains the radiation of up to 55 slices. Equation [](#eq-und-plane) holds for the sum: in each run the planes differ from $\kappa$ multiplied by the sum of $S_j^*$ over the slices and periods that radiated into them by at most $1.2 \times 10^{-6}$ of the largest. The spectrum of a run is therefore that of the loaded shot noise, and the comparison with the formula reduces to the statement that the mean of $|S|^2$ in a slice is equal to the number of its electrons, which is the subject of [](shot-noise.md).
 
@@ -262,17 +283,3 @@ The mean spectrum of the eight seeds is shown in [](#fig-und-bunch) with the spe
 :start-after: <!-- begin fig-und-bunch -->
 :end-before: <!-- end fig-und-bunch -->
 ```
-
-(und-measured)=
-## How the comparison is checked
-
-Every number of this page is measured by `tests/scripts/check_undulator_spectrum.py`, which is the `undulator-spectrum` section of the [validation suite](glossary.md#gl-validation-suite) and runs on both builds. Each value is held to a bound, and the values and bounds are listed in [](validation.md#val-levels-undulator-spectrum). The figures and their captions are drawn by `tests/scripts/report_undulator_spectrum.py` from the curves of the release build's run, at every [keystone](glossary.md#gl-keystone), and a caption whose numbers change fails the keystone.
-
-(und-scope)=
-## What is not reproduced
-
-- The dependence of the spectral intensity on the angle of observation, $W_1(\theta)$, is absent from both models ([](#und-factor)).
-- With the default propagator the red shift is correct to first order in $x$. The term of second order requires `field.propagator = "spectral"` ([](#und-angle)).
-- The harmonics above the fundamental were not examined.
-- The polarization away from the axis was not examined. A planar run has one transverse component of the field, and undulator radiation has a second component away from the planes of symmetry.
-- On the device the on-axis spectrum of the averaged model alone was examined ([](#und-device)).
