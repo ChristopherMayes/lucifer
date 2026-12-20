@@ -3,14 +3,14 @@
 Generate docs/generated/startup-noise-measured.md from the JSON startup_noise.py writes.
 
 The measured tables of docs/startup-noise.md are written here from the record of the
-runs that measured them, one JSON per machine under docs/generated/startup-noise/, and
+runs that measured them, one JSON file for each line under docs/generated/startup-noise/, and
 the page includes each table from this file between its markers. A table is a MyST
 table directive with its caption and its label, so every link to the page resolves as
 it did when the tables were typed by hand.
 
 The output is deterministic: the same JSON gives the same bytes, and the keystone
 regenerates this file and requires no diff. The JSON is committed and the driver runs
-on demand, so the regeneration costs no run. Each JSON carries the provenance of its
+on demand, so the regeneration requires no run. Each JSON carries the provenance of its
 run, the Lucifer commit, the build, the genesis4 version, the backend and the day, and
 the file states it in a table of its own.
 
@@ -39,8 +39,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import startup_noise as sn  # noqa: E402
 
-# The machines in the order the page presents them, with the name the page uses.
-MACHINES = (("aramis", "Aramis"), ("flash", "FLASH probe"), ("flash1", "FLASH1"), ("lcls", "LCLS"))
+# The four lines in the order the page presents them, with the name the page uses. The
+# names of this file follow startup_noise.py, which calls a line a machine.
+MACHINES = (("aramis", "Benchmark1-SASE"), ("flash", "FLASH probe"), ("flash1", "FLASH1"), ("lcls", "LCLS"))
 
 # The sigmoid's width where the input file sets none, run.source_filter_width's default
 # (docs/input-reference.md). The derived default rows of the filter experiment run at it.
@@ -103,7 +104,7 @@ def g(x, n=3):
 
 
 def load_records(directory):
-    """{machine: record} for the machines whose JSON is present."""
+    """{line: record} for the lines whose JSON is present."""
     out = {}
     for key, _ in MACHINES:
         suffix = "" if key == "aramis" else f"-{key}"
@@ -114,7 +115,7 @@ def load_records(directory):
 
 
 def machine(key):
-    """The machine's constants, with the driver's module pointed at it."""
+    """The constants of a line, with the driver's module pointed at it."""
     sn.select_machine(key)
     return sn.MACHINES[key]
 
@@ -160,10 +161,10 @@ def table_provenance(recs):
     if not rows:
         return []
     return block("tab-sn-provenance",
-                 "The runs that measured the tables below, one JSON per machine, as the driver "
+                 "The runs that measured the tables below, one JSON file for each line, as the driver "
                  "recorded them. A commit marked + was built from a tree with uncommitted changes. "
                  "The wall time is the sum over the experiments of the run that measured each one.",
-                 ["machine", "Lucifer commit", "build", "genesis4", "backend", "date", "wall time"],
+                 ["line", "Lucifer commit", "build", "genesis4", "backend", "date", "wall time"],
                  rows)
 
 
@@ -341,7 +342,7 @@ def table_filter_machine(key, name, rec, label, ordinal):
     z0 = f["n1024_off"]["dumps"][0]["z"]
     z_late = f["n1024_off"]["z"][i_late]
     return block(label,
-                 f"The derived default on the {ordinal} machine. The split is at the derived edge, "
+                 f"The derived default on the {ordinal} line. The split is at the derived edge, "
                  f"{sig(derived * 1e6, 3)} µrad, 1024 macroparticles per slice at "
                  f"{sig(f['dx'] * 1e6, 3)} µm cells, and the bunching is read at the end of "
                  f"undulator {und_late}, z = {g(z_late)} m.",
@@ -368,13 +369,13 @@ def table_four(recs):
             rows.append(first + [str(n), fac(dflt["wide_factor_exit"]), pct(dflt["mode_rel_exit"]),
                                  pct(b_rel_late(dflt)), f"{sig(off['z_sat'], 3)} to {sig(dflt['z_sat'], 3)}"])
     return block("tab-sn-filter-four",
-                 "The derived default on the four machines. The split is at each machine's derived "
-                 "edge. The wide-angle column is the factor by which the power outside that edge falls "
+                 "The derived default on the four lines. The split is at the derived edge of each "
+                 "line. The wide-angle column is the factor by which the power outside that edge falls "
                  "at the exit, the mode column the change in the power inside it at the exit, and the "
                  "bunching column the change in the mean bunching at the end of the second-to-last "
                  "dumped undulator, each against the unfiltered run at the same load. The saturation "
                  "column is the unfiltered run's to the filtered run's.",
-                 ["machine", "λ", "σₓ (µm)", "z_R/L_g", "mode angle", "ρ angle", "ratio", "load",
+                 ["line", "λ", "σₓ (µm)", "z_R/L_g", "mode angle", "ρ angle", "ratio", "load",
                   "wide-angle", "mode", "bunching", "saturation (m)"], rows)
 
 
@@ -394,8 +395,8 @@ def table_startup_four(recs):
     return block("tab-sn-startup-four",
                  "The power inside the reported cut at the end of the first segment, against eq. (1) "
                  "of Saldin, Schneidmiller and Yurkov for the same cut, at the most converged load of "
-                 "each machine.",
-                 ["machine", "first segment in power gain lengths", "measured", "analytic", "ratio"], rows)
+                 "each line.",
+                 ["line", "first segment in power gain lengths", "measured", "analytic", "ratio"], rows)
 
 
 def table_tolerance(recs):
@@ -422,12 +423,12 @@ def table_tolerance(recs):
     if not rows:
         return []
     return block("tab-sn-tolerance",
-                 "The passband tolerance on the four machines, grid " + ", ".join(grids) +
-                 ", 1024 macroparticles per slice, one seed a row, each machine's rows against its "
+                 "The passband tolerance on the four lines, grid " + ", ".join(grids) +
+                 ", 1024 macroparticles per slice, one seed a row, the rows of each line against its "
                  "own 0.75 row. The accepted power is the power inside the protected angle at the "
                  "end of the first segment, and the gain length is the fit through the exponential "
                  "regime.",
-                 ["machine", "tolerance", "accepted at the first segment", "wide/mode at the exit",
+                 ["line", "tolerance", "accepted at the first segment", "wide/mode at the exit",
                   "gain length", "saturation", "pulse energy"], rows)
 
 
@@ -474,7 +475,7 @@ def main():
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text("\n".join(L))
     n = sum(1 for x in L if x.startswith("<!-- begin"))
-    print(f"wrote {a.out}: {n} tables from {len(recs)} machines")
+    print(f"wrote {a.out}: {n} tables from {len(recs)} lines")
     return 0
 
 
