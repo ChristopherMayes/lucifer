@@ -61,17 +61,9 @@ Tanaka's coherent retrieval keeps the lowest Laguerre-Gauss orders of the bunchi
 (sn-measurements)=
 ## Measurements
 
-The script [startup_noise.py](../tests/scripts/startup_noise.py) runs the simulations, draws the figures and writes every number quoted here to [startup-noise.json](generated/startup-noise/startup-noise.json). Both files are part of this documentation:
+The sections above are general. This section is the record of the measurements, and it is kept as measured. Every run of it was made on 2026-10-23 with the production build of Lucifer at commit `631235b`, from a tree with uncommitted changes, and with Genesis4 4.6.15. One part is older and states its own day ([](#sn-four-configurations)). The runs of Lucifer were made on the GPU [backend](glossary.md#gl-device) `metal`, which computes in single precision, and those of Genesis4 on the CPU. No [keystone](glossary.md#gl-keystone) repeats a run of this record. A keystone writes the twelve generated tables again from the four committed files of the runs and requires that no table changes.
 
-```
-python3 startup_noise.py --exe <lucifer> --genesis <genesis4> \
-        --examples <examples> --latdir <tests> --workdir <dir> --out <dir>
-```
-
-(sn-method)=
-### Method
-
-The beam and the undulator line are those of the Benchmark1-SASE case distributed with Genesis4, which the examples in this documentation also use ([](#tab-sn-beam), [](#tab-sn-lattice)). The line is six FODO cells, each holding two helical undulator segments of 266 periods, two quadrupoles and four drifts, for twelve segments and 57 m in all. The simulation settings are those of [](#tab-sn-simulation), with beamlets of eight and the shot noise of the method `first_order` in every measurement on this page, and the quantities derived from them that the page uses are in [](#tab-sn-derived).
+*Measured 2026-10-23. Kept as measured, without its computer, its toolchain and its number of threads.*
 
 Every measured table below is written from the record of the runs that measured it, one JSON file for each line that `tests/scripts/startup_noise.py` writes beside its figures, and the record states what was run.
 
@@ -79,6 +71,39 @@ Every measured table below is written from the record of the runs that measured 
 :start-after: <!-- begin tab-sn-provenance -->
 :end-before: <!-- end tab-sn-provenance -->
 ```
+
+The script [startup_noise.py](../tests/scripts/startup_noise.py) runs the simulations, draws the figures and writes every number quoted here to a JSON file, which is [startup-noise.json](generated/startup-noise/startup-noise.json) for the Benchmark1-SASE line. The script and the four files are part of this documentation. The script is run on demand:
+
+```
+python3 startup_noise.py --exe <lucifer> --genesis <genesis4> \
+        --examples <examples> --latdir <tests> --workdir <dir> --out <dir> \
+        [--machine aramis|flash|flash1|lcls]
+```
+
+The option `--machine` selects one of the four lines, whose lattices are `examples/aramis.bmad`, `tests/bmad/flash.bmad`, `examples/flash1/flash1.bmad` and `examples/lcls/lcls.bmad`. Every run is kept in the work directory under the text of its input file, so that a second pass runs only the input files that have changed. The nine experiments of the script are listed in [](#tab-sn-experiments).
+
+Every input file of Lucifer states the grid in `field.grid_n_pts` and `field.grid_half_width`, the number of macroparticles in `beam.n_particle`, a beamlet size of eight, a uniform current with `beam.z_distribution = "GRID"`, a field that starts at zero with `field.seed_power = 0`, and the source filter, which is off in every row that names no filter. The script states `beam.shot_noise_method = "first_order"`, which was the one method of the program on the day of the measurements. No input file states `run.ran_seed`, so that every run has the default seed, and each row of a table is one run.
+
+:::{table} The experiments of `tests/scripts/startup_noise.py`, under the letter that the script gives each, with the part of the record that holds the result.
+:label: tab-sn-experiments
+
+| experiment | what is varied | part of the record |
+|---|---|---|
+| a | the cell size and the number of macroparticles, in a window of 300 slices | [](#sn-outside), [](#emission-inside-the-mode) |
+| b | the beamlet size at one number of macroparticles, and the number of macroparticles at one number of beamlets | [](#sn-outside) |
+| c | the cell size and the number of macroparticles, in the window of 96 slices of the examples | [](#sn-bunch-length) |
+| d | the same, in a window of 600 slices through a line of twice the length | [](#sn-bunch-length) |
+| e | no run: the gain length and the estimates of the theory | [](#sn-method) |
+| f | the grid and the field solver of Genesis4, with Lucifer started from the distributions of Genesis4 | [](#sn-genesis) |
+| g | the edge and the width of the source filter, on each of the four lines | [](#sn-filter), [](#sn-filter-second), [](#sn-filter-third), [](#sn-range) |
+| h | `run.source_filter_tolerance`, on each of the four lines | [](#sn-tolerance) |
+| i | the step, the slice spacing and the half width, on one segment | [](#sn-outside) |
+:::
+
+(sn-method)=
+### Method
+
+The beam and the undulator line are those of the Benchmark1-SASE case distributed with Genesis4, which the examples in this documentation also use ([](#tab-sn-beam), [](#tab-sn-lattice)). The line is six FODO cells, each holding two helical undulator segments of 266 periods, two quadrupoles and four drifts, for twelve segments and 57 m in all. The simulation settings are those of [](#tab-sn-simulation), with beamlets of eight and the shot noise of the method `first_order` in every measurement on this page, and the quantities derived from them that the page uses are in [](#tab-sn-derived).
 
 ```{table} Electron beam parameters. The beam is matched to the periodic focusing of the cell.
 :name: tab-sn-beam
@@ -148,7 +173,7 @@ Power per slice against the slice index, from the tail to the head of the window
 
 The field is written to file at the ends of undulators 1, 2, 4, 8 and 12, at z of 4.0, 8.7, 18.2, 37.2 and 56.2 m. The far field of each record is its two-dimensional Fourier transform, and the power within an angular radius of 3 µrad is separated from the power outside it. The cut is four diffraction angles of the mode and close to the angle at which the resonant wavelength shifts by $\rho$, so it contains the radiation that can take part in the interaction. At saturation the split is the same for cuts of 2 and 5 µrad. Early in the line the far field is flat in angle, so a cut of radius $\theta$ contains a share of the wide-angle emission proportional to $\theta^2$. The coherent part becomes identifiable once it rises above that share, from about z = 10 m.
 
-The simulations use the GPU [backend](glossary.md#gl-device), which computes in single precision. One simulation on the CPU in double precision, at 6.35 µm and 1024 particles, differs from the corresponding GPU simulation by $1.5\times10^{-3}$ in the interior power and by $1.9\times10^{-3}$ in the power within the cut. That is the level at which the two backends agree in general ([](validation.md#val-device)).
+One simulation on the CPU in double precision, at 6.35 µm and 1024 particles, differs from the corresponding GPU simulation by $1.5\times10^{-3}$ in the interior power and by $1.9\times10^{-3}$ in the power within the cut. That is the level at which the two backends agree in general ([](validation.md#val-device)).
 
 The theory used for comparison is Ming Xie's fitting formula for the gain length and the effective shot-noise power and saturation estimates of Saldin, Schneidmiller and Yurkov ([Xie 2000, and Saldin, Schneidmiller and Yurkov 2010](references.md#ref-sase-theory)). The script computes the theoretical quantities from the parameters of [](#tab-sn-beam) and [](#tab-sn-lattice). The one-dimensional gain length is 1.34 m and Ming Xie's three-dimensional power gain length is 1.79 m of undulator. The effective shot-noise power is 1.9 kW per slice and the number of electrons per coherence volume is $N_c = 1.5\times10^{6}$. The saturation length is 30.5 m. The saturated power is 0.5 GW by the estimate of Saldin, Schneidmiller and Yurkov and 8.1 GW by Ming Xie's. A seeded steady-state simulation on the same line, with a 5 kW seed and 8192 macroparticles, has a power e-folding length of 2.25 m along the line. That is 1.9 m of undulator once the drift spaces are excluded, within 6 percent of the fit.
 
