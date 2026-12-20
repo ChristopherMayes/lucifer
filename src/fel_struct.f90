@@ -294,7 +294,7 @@ type wavefront_init_struct
 end type
 
 ! The transverse grid derived from the beam when the input file sets none
-! (docs/startup-noise.md, Recommendations). Cells of a seventh of the rms beam size
+! (docs/startup-noise.md, sn-recommendations). Cells of a seventh of the rms beam size
 ! resolve the beam and the mode. Finer cells raise the wide-angle emission of the point
 ! beamlets without moving the mode power. A half width of nine beam sizes contains the
 ! mode, and above that the half width does not enter. manual sec-field gives
