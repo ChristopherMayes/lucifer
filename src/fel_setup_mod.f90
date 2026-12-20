@@ -651,7 +651,7 @@ end subroutine setup_fel_elements
 ! Subroutine derive_grid ()
 !
 ! Routine to derive the transverse grid from the beam where the input file states none
-! (docs/startup-noise.md, Recommendations). The rms beam size comes from the emittances
+! (docs/startup-noise.md, sn-recommendations). The rms beam size comes from the emittances
 ! the input file states and the matched Twiss the lattice states. It is averaged over the FEL
 ! elements by length, since that is the beta the mode sees. Cells are then a seventh of
 ! it and the half width nine of it. The point count follows from whichever half width is
