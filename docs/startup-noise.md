@@ -12,13 +12,7 @@ The measurements reported here separate the physical power from the numerical pa
 
 The sections below describe the model and the prior work, then the method. They present the two parts of the emission in turn and compare with Genesis4. They close with a criterion for choosing the grid, the time [window](glossary.md#gl-window) and the particle count, and with the known remedies.
 
-The script [startup_noise.py](../tests/scripts/startup_noise.py) runs the simulations, draws the figures and writes every number quoted here to [startup-noise.json](generated/startup-noise/startup-noise.json). Both files are part of this documentation:
-
-```
-python3 startup_noise.py --exe <lucifer> --genesis <genesis4> \
-        --examples <examples> --latdir <tests> --workdir <dir> --out <dir>
-```
-
+(sn-model)=
 ## The model
 
 The particle [loader](glossary.md#gl-load) groups the macroparticles of a slice into beamlets, of eight in every measurement on this page, that share their transverse coordinates and energy and differ only in phase, with the phases spaced uniformly over one radiation period. This is the [quiet start](glossary.md#gl-quiet-start): a beamlet has no bunching at any harmonic until the loader imposes it. The loader then perturbs the phases so that the rms bunching of each slice at each harmonic equals the shot-noise value $1/\sqrt{N_\lambda}$ for the $N_\lambda$ electrons the slice represents, following Fawley's algorithm ([Fawley 2002](references.md#ref-fawley), [](#sec-noise)). For the beam of [](#tab-sn-beam) a slice of twelve wavelengths represents $7.5\times10^{4}$ electrons and the rms bunching is $3.7\times10^{-3}$ ([](#tab-sn-derived)).
@@ -36,7 +30,18 @@ Litvinenko stated that a macroparticle radiates as a single charge many times th
 
 Remedies of three kinds exist. Genesis4 carries an angular filter on the source term since release 4.6.12, `source_filter`, a sigmoid in normalized spatial frequency applied to the transformed source term. Its changelog describes the filter as suppressing strongly diffracting field components from a rough distribution of the source term ([Genesis4](references.md#ref-genesis4)). MINERVA represents the field in 20 to 30 Gaussian modes and requires at least 8000 particles per slice, more for transverse resolution or harmonics ([Freund et al. 2017](references.md#ref-minerva)). A field of a few tens of smooth modes carries no wide-angle content. Tanaka's coherent retrieval keeps a few Laguerre-Gauss orders of the bunching and is the extreme filter. Hwang and Qiang treat the artificial noise of particle migration across the longitudinal mesh, the corresponding problem in the other direction ([Hwang and Qiang 2018](references.md#ref-hwang-qiang)). No printed guidance on the cell size was found beyond the Genesis4 manual's advice to use an odd number of grid points for a point on axis. Here 255 and 256 points agree.
 
-## Method
+(sn-measurements)=
+## Measurements
+
+The script [startup_noise.py](../tests/scripts/startup_noise.py) runs the simulations, draws the figures and writes every number quoted here to [startup-noise.json](generated/startup-noise/startup-noise.json). Both files are part of this documentation:
+
+```
+python3 startup_noise.py --exe <lucifer> --genesis <genesis4> \
+        --examples <examples> --latdir <tests> --workdir <dir> --out <dir>
+```
+
+(sn-method)=
+### Method
 
 The beam and the undulator line are those of the Benchmark1-SASE case distributed with Genesis4, which the examples in this documentation also use ([](#tab-sn-beam), [](#tab-sn-lattice)). The line is six FODO cells, each holding two helical undulator segments of 266 periods, two quadrupoles and four drifts, for twelve segments and 57 m in all. The simulation settings are those of [](#tab-sn-simulation), and the quantities derived from them that the page uses are in [](#tab-sn-derived).
 
@@ -119,7 +124,8 @@ The simulations use the GPU [backend](glossary.md#gl-device), which computes in 
 
 The script computes the theoretical quantities from the parameters of [](#tab-sn-beam) and [](#tab-sn-lattice). The one-dimensional gain length is 1.34 m and Ming Xie's three-dimensional power gain length is 1.79 m of undulator. The effective shot-noise power is 1.9 kW per slice and the number of electrons per coherence volume is $N_c = 1.5\times10^{6}$. The saturation length is 30.5 m. The saturated power is 0.5 GW by the estimate of Saldin, Schneidmiller and Yurkov and 8.1 GW by Ming Xie's. A seeded steady-state simulation on the same line, with a 5 kW seed and 8192 macroparticles, has a power e-folding length of 2.25 m along the line. That is 1.9 m of undulator once the drift spaces are excluded, within 6 percent of the fit.
 
-## Emission outside the mode
+(sn-outside)=
+### Emission outside the mode
 
 ```{figure} generated/startup-noise/power-outside-and-inside-the-mode.png
 :name: fig-sn-split
@@ -166,13 +172,14 @@ Power per slice inside (top) and outside (bottom) 3 µrad against z, at 1.57 µm
 The power outside the cut is inversely proportional to the beamlet count and independent of the particle count at a fixed beamlet count. This is the coherent emission of each beamlet with itself.
 
 (emission-inside-the-mode)=
-## Emission inside the mode
+### Emission inside the mode
 
 The power within the cut follows the same curve for every grid and every particle count ([](#fig-sn-split), right), within the statistical fluctuation of the interior mean. That fluctuation is about 25 percent for 150 slices and a coherence length of about 10 slices. At z = 37.2 m it is 1.8 to 3.9 GW per slice in fifteen of the sixteen simulations. The saturation point of the doubled line falls between 28 and 33 m in every simulation, against the estimate of 30.5 m. The saturated power lies between the two estimates of 0.5 and 8.1 GW. The interior bunching factor at 37 m is 0.20 to 0.30 in the same fifteen simulations.
 
 Two departures from convergence are measured. In the exponential regime the power within the cut rises as the beamlet count falls: 3.5, 5.4 and 9.7 MW per slice at z = 18.2 m for 1024, 512 and 256 beamlets at 4096 particles. At 1.57 µm it is 11 MW for 128 beamlets against 6.9 MW for 8192. This is consistent with the field of a beamlet acting back on the beamlet itself. The effect is a factor of about two in the exponential regime at 128 beamlets per slice, the count the examples use. The sixteenth simulation, with 0.78 µm cells and 1024 particles, is the one in which the wide-angle emission reaches 6.8 GW per slice at 37 m, above the coherent saturated power. That emission is drawn from the beam: the bunching factor there is 0.08 and the power within the cut 0.49 GW, a fifth of the other simulations.
 
-## Short and long bunches
+(sn-bunch-length)=
+### Short and long bunches
 
 ```{figure} generated/startup-noise/line-and-doubled.png
 :name: fig-sn-lines
@@ -191,7 +198,8 @@ The two simulations with 65536 particles still differ by a factor of 3.6, which 
 
 A window of 600 slices through a line of twice the length gives the long-bunch result ([](#fig-sn-lines), right). With 65536 particles the interior power at 3.15 and 1.57 µm agrees. It peaks at 2.22 and 2.26 GW per slice at z = 37 m and falls to 0.23 and 0.30 GW at 114 m as the saturated field loses coherence. With 1024 particles the same simulations saturate at the same position but hold 1.2 and 2.8 GW at 114 m, which is the accumulated wide-angle emission. The saturated power and the saturation position are insensitive to the startup level. Saturation does not remove the particle-count dependence of the total power reported after it.
 
-## Comparison with Genesis4
+(sn-genesis)=
+### Comparison with Genesis4
 
 Genesis4 discretizes the transverse plane and the particle distribution in the same way as Lucifer, and the FEL physics of Lucifer's averaged tracking is transcribed from it ([](validation.md)). The two codes therefore share the dependence described here, and their agreement cannot detect it. The comparison uses an unseeded simulation of the same line with a window of 32 slices spanning 9.6 nm and 2048 macroparticles per slice, at 151, 255 and 511 grid points, with both of Genesis4's field solvers ([](#tab-sn-genesis)). Genesis4 4.6.15 generates the noisy beam and writes its initial particle and field distributions, and Lucifer is started from those same distributions. The two codes agree on the exit power at all three grids to the level in [](#tab-sn-genesis), with a worst relative difference over all records of $2.1\times10^{-6}$. The power itself changes by a factor of 36 across the three grids. That bunch is 0.6 cooperation lengths long, so its power is wide-angle emission by the analysis above. Genesis4's alternating-direction implicit solver gives less wide-angle power than its FFT solver at the finest grid. Its finite-difference form of the transverse Laplacian damps the wavenumbers nearest the Nyquist wavenumber, which the FFT solver propagates exactly.
 
@@ -201,7 +209,7 @@ Genesis4 discretizes the transverse plane and the particle distribution in the s
 ```
 
 (sn-recommendations)=
-## Recommendations
+### Recommendations
 
 **Distinguish the mode power from the total.** Compare the power within an angular radius of about four diffraction angles of the mode, $4\lambda/(2\pi\sigma_x)$, with the power outside it. A converged simulation has the outside part below about a tenth of the inside part at saturation. Lucifer measures this and reports it. Every element end that takes the field angle moments stores the power inside that radius beside the total. The run closes by printing the two at the record where the mode peaked and at the last record, with a warning above a tenth and a confirmation below a hundredth. The same numbers are in the [statistics file](glossary.md#gl-statistics-file), in `run/` for those two records and per record and per slice in `field/total/power_inside_angle`. Without that, repeat the simulation with twice the macroparticles at the same beamlet size. The mode power agrees within the SASE fluctuation, about 25 percent for a window of 150 interior slices, while wide-angle emission halves.
 
@@ -217,7 +225,8 @@ where $N_b$ is the number of beamlets per slice and $F$ is the floor's own depen
 
 **Check the bunching factor.** In the converged simulations the interior bunching factor at saturation is 0.20 to 0.30. A markedly lower value with a high total power indicates that wide-angle emission is draining the beam.
 
-## The source filter, measured
+(sn-filter)=
+### The source filter, measured
 
 Of the four remedies, one is in this code and measured against the split this page defines. `run.source_filter` multiplies the transformed source by a sigmoid in normalized transverse spatial frequency, transcribed from Genesis4's own filter and agreeing with it at 2.2e-6 ([](#sec-source-filter), [](validation.md#val-source-filter)). Two things set it: where the sigmoid's edge sits, and how sharply it falls. Both matter, and the second decides whether the filter helps or harms.
 
@@ -247,7 +256,7 @@ With the default filter on, the outside part is 0.2 percent of the inside part a
 Two cautions follow. The width matters. Genesis4's default leaves the sigmoid at 0.73 on axis, and a filter meant to remove only the wide angles wants a width well below the edge it cuts at. Where the edge is set as an angle, the code therefore refuses a width that puts the sigmoid on axis below 0.99, and the message names the width that would pass. An edge near the mode trims the physical seed by a measured 14 percent that saturation hides. A filter removes what it removes and restores nothing. The seed a soft filter takes out is what Tanaka's remedy adds back analytically ([Tanaka 2024](references.md#ref-tanaka)). This measurement supports that add-back.
 
 (sn-four-configurations)=
-### Four configurations at the derived grid
+#### Four configurations at the derived grid
 
 Recorded on 2026-09-07, with the program at commit `c288c06`, before the manual separated its measurements from its explanations. The table is kept as it was recorded. Each row is one run with one random seed. The computer, the build and the number of threads of the run times were not recorded, and no committed script reproduces the table.
 
@@ -268,7 +277,8 @@ At 1024 macroparticles in beamlets of eight, which is 128 beamlets, the power ou
 
 Two further numbers were recorded with the default on that day. The filter increased the run time by 8 to 14 percent: one second in twelve at the derived grid of the table, and 31 s against 27 s at the finer grid of [](#tab-sn-filter). The filter removes the outermost part of the physical cone with the artifact. The loss is 14 percent of the in-cone start-up power where the derived edge is well inside the cone ([](#tab-sn-filter)), and 28 to 30 percent where the edge and the cone nearly coincide ([](#tab-sn-filter-flash), [](#tab-sn-filter-flash1)).
 
-## The default on a second machine
+(sn-filter-second)=
+### The default on a second machine
 
 A default verified on one machine has been verified against that machine's coincidences. On Aramis the two angles the default is built from, four mode diffraction angles and the ρ angle, are 2.96 and 2.61 µrad. Both sit in the wide band between the mode and the grid's Nyquist angle of 32 µrad, so an edge four times too wide would look as good as the right one. A second machine, with a different grid and wavelength, is what tests the conversion from the angle to Genesis4's `xcut`.
 
@@ -287,7 +297,8 @@ Power per slice inside 64.5 µrad (circles) and outside it (crosses) against z o
 
 The default holds. The power inside the mode at the exit rises by a sixth, saturation does not move, and the power outside the edge falls by two orders of magnitude, the outside column of [](#tab-sn-filter-flash). The default removes physical emission along with the artifact, as it does on Aramis, and more of it. The in-cone startup power falls by just over a quarter, because the edge sits on the physical cone and the sigmoid's fall, 3.2 µrad wide, takes the cone's rim with it. Saturation absorbs it, as it did the smaller loss on Aramis, and the bunching at 43 m is a few percent higher with the filter than without. On both machines the mode angle won. The ρ angle's case, where four mode angles fall inside the bandwidth of the interaction, is not measured. It needs $z_R/L_g$ above about 50, a hard X-ray line with a small beam. The default is measured over the angle ratios of [](#tab-sn-filter-four), and the code warns outside 0.3 to 3.
 
-## The default on a third machine, a real one
+(sn-filter-third)=
+### The default on a third machine, a real one
 
 The third machine is FLASH1 at DESY, the line that lased at 13.7 nm in 2006, at its published parameters. It has six planar segments of 165 periods at 27.3 mm and 0.47 T, and a 668 MeV beam of 2.5 kA and 1.5 µm normalized emittance through a doublet lattice holding the beta function at 10 m. The lattice, the beam and the sources are [`examples/flash1`](../examples/flash1/README.md). It is planar where the other two machines are helical, so its undulator couples to the resonance through the Bessel factor 0.885 rather than through unity. That factor enters the Pierce parameter and the spontaneous power alike.
 
@@ -309,7 +320,7 @@ The default holds a third time. The power outside the edge at the exit falls by 
 The startup power is the one measurement that does not transfer. On the first machine the power within the cut at the end of the first segment equals the spontaneous emission of the beam within that cut, which says the loading is right. On FLASH1 the measured power is over two and a half times what the same formula gives ([](#tab-sn-startup-four)). The excess is not the discretization. It is 1.9 to 3.9 times at every cell size from 3.9 to 32 µm and at every load from 1024 to 65536 macroparticles per slice. The one exception is the finest cell with the lightest load, where the wide-angle emission leaking into the cut dominates. The reason is the gain length. FLASH1's first segment is 4.50 m against a power gain length of 0.78 m, nearly six gain lengths, where the Benchmark1-SASE line's first segment is about two and the fourth machine's just over one ([](#tab-sn-startup-four)). The in-cone power grows by a factor of about 80 between the first and second dumps on FLASH1 and by about 3 on Aramis over the same ratio in z. By the end of the first FLASH1 segment the radiation has been amplified and is no longer the spontaneous emission alone. A startup measurement needs a dump within the first gain length rather than at the first segment's end.
 
 (sn-range)=
-## The default on a fourth machine, and the range it is measured over
+### The default on a fourth machine, and the range it is measured over
 
 The fourth machine is LCLS at SLAC, the line that lased at 1.5 Angstrom in April 2009, at its published parameters. It has thirty-three planar segments of 114 periods at 3.0 cm and 1.25 T, and a 13.6 GeV beam of 3.0 kA and 0.4 mm mrad through a doublet lattice holding the beta function at 30 m over 132 m. The lattice, the beam and the sources are [`examples/lcls`](../examples/lcls/README.md). Its rms beam size is 21.3 µm, within a tenth of the Benchmark1-SASE line's. It therefore tests the default at the first machine's transverse scale and at a gain length two and a half times longer.
 
@@ -337,7 +348,8 @@ so the mode angle stops winning only above $z_R/L_g \approx 46$. None of the fou
 
 Below about two gain lengths the first dump is still spontaneous emission and the comparison measures the loading. Above about five it measures amplified light, and the excess is the gain and not a defect in the loading. A startup measurement on a machine whose gain length is short relative to its first segment needs a dump inside the first gain length rather than at the segment's end.
 
-## Where the edge sits inside the protected angle
+(sn-tolerance)=
+### Where the edge sits inside the protected angle
 
 The four sections above put the edge on the larger of the two derived angles. That places the sigmoid's half-amplitude point on it and passes a quarter of the source intensity there. `run.source_filter_tolerance` names the largest source-intensity loss allowed anywhere inside that angle and moves the edge out until the transmission holds. Its default of 0.75 is the loss that placement implies ([](#sec-source-filter)). The reported split stays on the protected angle whatever the tolerance, so every row below is measured against one acceptance. The sweep is experiment `h` of `tests/scripts/startup_noise.py`.
 
@@ -350,6 +362,7 @@ The four sections above put the edge on the larger of the two derived angles. Th
 
 **What it does not settle.** Each row is one seed. The interior mean of a 300-slice window fluctuates by about 25 percent on this page's own measurement. A 2 percent move in pulse energy is therefore inside the noise of one realization, and only the trends that hold across all four machines carry. The fitted gain length comes from the records a decade above the starting power and below saturation, which on the six-segment lines is a handful of element ends. Choosing a default needs paired ensembles over seeds, weighed against the seed saturating while the retained wide-angle power does not. The default stays at 0.75.
 
-## The other remedies
+(sn-other-remedies)=
+### The other remedies
 
 Three remain, and none has been measured against the power inside the mode. Tanaka's coherent retrieval keeps the lowest Laguerre-Gauss orders of the bunching and adds the physical spontaneous emission back analytically ([Tanaka 2024](references.md#ref-tanaka)). This code carries it as `run.source_model = "coherent"`, which refuses a dark start for the reason the measurement above illustrates. Litvinenko's clones separate the induced from the spontaneous radiation by pairing each macroparticle with one of opposite charge ([Litvinenko 2015](references.md#ref-litvinenko)). A deposition kernel of fixed physical width, wider than one cell, is the real-space form of the form factor of Pausch and co-workers ([Pausch et al. 2018](references.md#ref-pausch)). Any of the three changes the field the two codes compute from the same distributions. Each would therefore be a switch, off by default, and measured against the power inside the mode rather than against Genesis4.
