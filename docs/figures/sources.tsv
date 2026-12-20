@@ -53,3 +53,6 @@ docs/figures/walk-of-a-line.svg	hand	docs/figures/fel_physics_figures.py	python/
 docs/figures/fel-growth.svg	hand	docs/figures/fel_physics_figures.py	python/lucifer/plot.py	3b593461cc96a60fdb37c1a8d766c403dc6df0b988470c6cdf8ab76fcfea2309
 docs/figures/fel-pulse.svg	hand	docs/figures/fel_physics_figures.py	python/lucifer/plot.py	3b593461cc96a60fdb37c1a8d766c403dc6df0b988470c6cdf8ab76fcfea2309
 docs/figures/fel-phase-space.svg	hand	docs/figures/fel_physics_figures.py	python/lucifer/plot.py	3b593461cc96a60fdb37c1a8d766c403dc6df0b988470c6cdf8ab76fcfea2309
+docs/figures/undulator-peak.svg	hand	docs/figures/undulator_spectrum_figures.py	tests/scripts/undulator_radiation.py,python/lucifer/plot.py	714304efa6b9a95e9a48ed1ba431bf7c890bc9bcb0ba5980d0283fc0f8869fd7
+docs/figures/undulator-redshift.svg	hand	docs/figures/undulator_spectrum_figures.py	tests/scripts/undulator_radiation.py,python/lucifer/plot.py	714304efa6b9a95e9a48ed1ba431bf7c890bc9bcb0ba5980d0283fc0f8869fd7
+docs/figures/undulator-angular.svg	hand	docs/figures/undulator_spectrum_figures.py	tests/scripts/undulator_radiation.py,python/lucifer/plot.py	714304efa6b9a95e9a48ed1ba431bf7c890bc9bcb0ba5980d0283fc0f8869fd7
