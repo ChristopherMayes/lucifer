@@ -168,7 +168,12 @@ The [spectral propagator](spectral-field.md), `field.propagator = "spectral"`, t
 The relative frequency $\nu$ of the peak at the transverse wavenumber $k_\perp$, as a function of $x$ of Eq. [](#eq-und-x), for the two values of `field.propagator`. The line is Eq. [](#eq-und-envelope), $\nu = -x$, which the envelope equation gives. The dashed curve is the resonance of undulator radiation, Eq. [](#eq-und-nux), which the spectral propagator gives. The two agree to first order in $x$ and differ by $x^2$ to second order, and the resonance ends at $x = 1/4$, where $\nu = -1/2$.
 :::
 
-The difference between the two propagators is small at the angles of an amplified mode. At the edge of the [source filter](glossary.md#gl-source-filter) for the beam of FLASH1, $x = 0.007$ ([](#und-filter)), the term $x^2$ is $5 \times 10^{-5}$, which is 0.009 of the width of the peak at 165 periods.
+The difference between the two propagators is of second order in $x$, and it is small at the angles of an amplified mode ([](#ex-und-shift)).
+
+:::{prf:example} The displacement of the peak in the FLASH1 undulator
+:label: ex-und-shift
+For the 165 periods of the FLASH1 undulator of [](#tab-und-undulators) the full width at half maximum of the peak is $0.8859/N = 0.0054$ in relative frequency. At the widest transverse wavenumber of the grid in the runs of the record, $x = 0.139$, Eq. [](#eq-und-envelope) gives $\nu = -0.139$ and Eq. [](#eq-und-nux) gives $\nu = -0.167$. The two differ by 0.028, which is 5.2 widths of the peak. At the edge of the [source filter](glossary.md#gl-source-filter) that the run of [](#und-filter) derives for a beam of the emittance of FLASH1, $x = 0.007$, the term $x^2$ is $5 \times 10^{-5}$, which is 0.009 of the width of the peak.
+:::
 
 (und-factor)=
 ## The off-axis spectral intensity
@@ -177,7 +182,7 @@ The source of Eq. [](#eq-source) is deposited at the transverse position of each
 
 To separate the model from the grid, the spectral intensity of a run, taken at each transverse wavenumber at the frequency of its maximum, is divided by the spectrum of the source that the slice deposits in one step, which is taken from the planes of the same pulse. In the runs of the record the quotient is 1 at every wavenumber of the grid ([](#und-factor-measured)). The averaged model applies no factor that depends on the angle.
 
-Undulator radiation has such a factor. Expressed per unit area of transverse wavenumber, as the runs are, it is $W_1(\theta)/k^2$ at $\theta = k_\perp/k$ ([](#fig-und-factor)). For the planar undulator at $x = 0.14$ it is 0.34 of its value on the axis in the plane of the oscillation and 1.05 in the perpendicular plane. For the helical undulator at $x = 0.2$ it is 0.38. A run consequently contains more radiation at wide angles in the plane of the oscillation than an undulator emits, by these factors. This is in accord with the observation of [Fawley (2003)](references.md#ref-fawley-2003) that a code of this kind reproduces the intensity on the axis and the power within the central cone of the spontaneous emission, and that its total spontaneous power depends on the grid. The radiation at wide angles and its effect on a run that starts from noise are the subject of [](startup-noise.md), and the source filter is the remedy that Lucifer applies.
+Undulator radiation has such a factor. Expressed per unit area of transverse wavenumber, as the runs are, it is $W_1(\theta)/k^2$ at $\theta = k_\perp/k$ ([](#fig-und-factor)). In the plane of the oscillation of a planar undulator, and in every plane of a helical one, it decreases with the angle ([](#ex-und-factor)). A run consequently contains more radiation at wide angles in the plane of the oscillation than an undulator emits, by the inverse of the factor. This is in accord with the observation of [Fawley (2003)](references.md#ref-fawley-2003) that a code of this kind reproduces the intensity on the axis and the power within the central cone of the spontaneous emission, and that its total spontaneous power depends on the grid. The radiation at wide angles and its effect on a run that starts from noise are the subject of [](startup-noise.md), and the source filter is the remedy that Lucifer applies.
 
 :::{figure} figures/undulator-angular.svg
 :label: fig-und-factor
@@ -185,6 +190,11 @@ Undulator radiation has such a factor. Expressed per unit area of transverse wav
 :alt: The spectral intensity of undulator radiation per unit area of transverse wavenumber, divided by its value on the axis, as a function of x from zero to 0.2. A dotted line at 1 is the model. The curve of the planar undulator in the plane of the oscillation falls from 1 to 0.12, that of the helical undulator falls to 0.37, and that of the planar undulator in the perpendicular plane rises to 1.08.
 
 The spectral intensity of undulator radiation per unit area of transverse wavenumber, $w = W_1(\theta)/k^2$ at $\theta = k_\perp/k$, divided by its value on the axis, as a function of $x$ of Eq. [](#eq-und-x). The curves are evaluated from Eq. [](#eq-und-jackson) for a planar undulator of $K = 1.198$, along $x$ in the plane of the oscillation and along $y$ in the perpendicular plane, and for a helical undulator of $K = 2.391$. The dotted line at 1 is the source of the two models, which has no such factor. In the plane of the oscillation a run therefore holds more radiation at wide angles than the undulator emits.
+:::
+
+:::{prf:example} The angular factor of the two undulators of the record
+:label: ex-und-factor
+For the planar undulator of [](#tab-und-undulators), with $K = 1.198$, the factor at $x = 0.14$ is 0.34 of its value on the axis in the plane of the oscillation and 1.05 in the perpendicular plane. For the helical undulator, with $K = 2.391$, it is 0.38 at $x = 0.2$. At the angle of the edge of the source filter of [](#ex-und-shift), $W_1(\theta)$ is 0.95 of $W_1(0)$ in the plane of the oscillation. The radiation which the filter retains is therefore that for which the absence of the factor from the model is a correction of at most 5 percent.
 :::
 
 The record shows that the unaveraged model applies no angular factor either, to within about one percent, and that the frequency of its maximum lies on Eq. [](#eq-und-envelope), since the unaveraged model uses the same propagator ([](#und-factor-measured)).
@@ -305,7 +315,7 @@ The unaveraged model was run on 55 periods of the FLASH1 undulator. Its spectral
 
 The [source filter](glossary.md#gl-source-filter), `run.source_filter`, removes the source above a transverse wavenumber that the run derives from the size of the beam ([](#sec-source-filter)). It has no effect on a beam of no transverse size, for which the derived edge lies beyond the grid. The filter is therefore examined on one slice with the normalized emittance of FLASH1, 1.5 µm, for which the rms beam size is 107 µm and the edge is 83.5 µrad. The shot noise of such a beam radiates into every wavenumber of the grid, since each [beamlet](glossary.md#gl-beamlet) has a phase of its own.
 
-[](#fig-und-filter) shows the energy at each wavenumber with the filter on, divided by that of the same beam with the filter off. The ratio is 1 below the edge and vanishes above it. The filter does not change the spectrum on the axis. At the edge the angular factor of undulator radiation is 0.95 in the plane of the oscillation, so that the radiation which the filter retains is that for which the absence of the factor from the model is a correction of at most 5 percent.
+[](#fig-und-filter) shows the energy at each wavenumber with the filter on, divided by that of the same beam with the filter off. The ratio is 1 below the edge and vanishes above it. The filter does not change the spectrum on the axis. At the edge the angular factor of undulator radiation is 0.95 in the plane of the oscillation ([](#ex-und-factor)).
 
 ```{include} generated/undulator-spectrum.md
 :start-after: <!-- begin fig-und-filter -->
