@@ -10,20 +10,10 @@ The page has two parts. The first states the formulas of undulator radiation and
 
 The comparison is made with the default [propagator](glossary.md#gl-propagator) and the averaged model unless stated otherwise, and gives four results.
 
-- On the axis the fundamental peak has the form $\mathrm{sinc}^2(\pi N\nu)$ of undulator radiation, in its width, in the positions of its zeros and in its shape ([](#fig-und-line), [](#tab-und-line)).
-- The spectral intensity on the axis at the maximum of the peak, in joules per unit angular frequency and per steradian for each electron, is equal to the closed form for the planar and for the helical undulator ([](#und-level)).
-- Away from the axis the peak is displaced to lower frequency by an amount that is equal to the red shift of undulator radiation to first order in the square of the angle. With `field.propagator = "spectral"` the displacement is equal to the red shift itself ([](#und-angle)).
-- The spectral intensity away from the axis is determined by the transverse distribution of the source alone. The dependence of undulator radiation on the angle of observation is absent from the averaged model and from the unaveraged model ([](#und-factor)).
-
-```{include} generated/undulator-spectrum.md
-:start-after: <!-- begin fig-und-line -->
-:end-before: <!-- end fig-und-line -->
-```
-
-```{include} generated/undulator-spectrum.md
-:start-after: <!-- begin tab-und-line -->
-:end-before: <!-- end tab-und-line -->
-```
+- On the axis the fundamental peak has the form $\mathrm{sinc}^2(\pi N\nu)$ of undulator radiation, in its width, in the positions of its zeros and in its shape ([](#und-on-axis), [](#und-on-axis-measured)).
+- The spectral intensity on the axis at the maximum of the peak, in joules per unit angular frequency and per steradian for each electron, is equal to the closed form for the planar and for the helical undulator ([](#und-level), [](#und-level-measured)).
+- Away from the axis the peak is displaced to lower frequency by an amount that is equal to the red shift of undulator radiation to first order in the square of the angle. With `field.propagator = "spectral"` the displacement is equal to the red shift itself ([](#und-angle), [](#und-angle-measured)).
+- The spectral intensity away from the axis is determined by the transverse distribution of the source alone. The dependence of undulator radiation on the angle of observation is absent from the averaged model and from the unaveraged model ([](#und-factor), [](#und-factor-measured)).
 
 (und-formulas)=
 ## The radiation of one electron
@@ -48,7 +38,17 @@ $$
   \nu = \frac{\omega}{\omega_1(\theta)} - 1 ,
 $$ (eq-und-line)
 
-where $\mathrm{sinc}\,u = \sin u/u$. This function of $\nu$ is the fundamental peak. It has zeros at $\nu = m/N$ for every nonzero integer $m$ and a full width at half maximum of $0.8859/N$. Its maximum is at the fundamental frequency in the direction of observation,
+where $\mathrm{sinc}\,u = \sin u/u$. This function of $\nu$ is the fundamental peak ([](#fig-und-peak)). It has zeros at $\nu = m/N$ for every nonzero integer $m$ and a full width at half maximum of $0.8859/N$.
+
+:::{figure} figures/undulator-peak.svg
+:label: fig-und-peak
+:width: 80%
+:alt: The function sinc squared of pi N nu as a function of N nu from minus four to four. It is 1 at zero, falls to zero at plus and minus one, and has side lobes of decreasing height between its zeros at the integers. A horizontal arrow at half the maximum marks the full width, 0.8859.
+
+The fundamental peak of Eq. [](#eq-und-line), $\mathrm{sinc}^2(\pi N\nu)$, as a function of $N\nu$. The zeros of the peak are at the nonzero integers, and the arrow marks its full width at half maximum, 0.8859. The first side lobe is 0.047 of the maximum.
+:::
+
+Its maximum is at the fundamental frequency in the direction of observation,
 
 $$
   \omega_1(\theta) = \frac{\omega_1(0)}{1 + \gamma_z^2\theta^2}, \qquad
@@ -103,19 +103,14 @@ $$ (eq-und-plane)
 
 where $S_j$ is the sum of Eq. [](#eq-und-s) at period $j$, $p_j$ is the plane into which the slice radiated at that period, and $\kappa$ is one constant. The spectrum on the axis is consequently the squared magnitude of the Fourier sum of $S_j^*$ over the periods. For a slice in which $S$ does not change along the undulator, the pulse on the axis consists of $N$ equal planes, and its spectrum is the function of Eq. [](#eq-und-line) multiplied by $|S|^2$.
 
-A single loaded slice thus gives the spectrum of Eq. [](#eq-und-line) in one run, with no average over seeds, although its $S$ is one realization of the shot noise. The runs of this page load one slice of 62 electrons in a longer [window](glossary.md#gl-window), with a transverse size below 10 nm and a relative energy spread of $10^{-6}$, for which the change of $S$ along the undulator is negligible. In the run of the FLASH1 undulator the planes of the pulse differ from $\kappa S_j^*$ by at most $1.2 \times 10^{-9}$ of the largest. The effect of a beam of finite emittance and energy spread is the subject of [](#und-beam).
-
-```{include} generated/undulator-spectrum.md
-:start-after: <!-- begin fig-und-pulse -->
-:end-before: <!-- end fig-und-pulse -->
-```
+A single loaded slice thus gives the spectrum of Eq. [](#eq-und-line) in one run, with no average over seeds, although its $S$ is one realization of the shot noise. The condition is that $S$ does not change along the undulator, which holds for a slice of negligible transverse size and energy spread. The runs of the record load such a slice, and the planes of their pulses are equal to $\kappa S_j^*$ to about one part in a billion ([](#und-emitter-measured)). The effect of a beam of finite emittance and energy spread is the subject of [](#und-beam).
 
 (und-on-axis)=
 ## The on-axis spectrum
 
 The spectrum is computed from the field of the pulse file, which holds the complex amplitude $E(x, y, p)$ that the run propagated to the exit of the undulator. The field is summed over $x$ and $y$ in each plane, which gives $E_0(p)$, and the Fourier sum of $E_0(p)$ over the planes of the pulse is evaluated at each relative frequency $\nu$. The squared magnitude of this sum, divided by its maximum, is the quantity that [](#fig-und-line) shows. It is the transform of Eq. [](#eq-und-transform) at zero transverse wavenumber. The sums $S_j$ of the [statistics file](glossary.md#gl-statistics-file) do not enter the figure. They are used in the comparison of Eq. [](#eq-und-plane) and in the normalization of [](#und-level) only.
 
-In these runs the $S$ of the radiating slice does not change along the undulator, so that the pulse on the axis consists of $N$ equal planes ([](#fig-und-pulse)). The shape of the spectrum then follows from three properties of the run: the field advances by exactly one plane in each period, every period deposits the same source, and no part of the pulse is lost at the ends of the undulator or of the window. The agreement of [](#fig-und-line) with Eq. [](#eq-und-line) establishes these three properties. It is not an independent test of the shape of the peak, because $N$ equal planes can have no other spectrum. The spectra of pulses whose planes are not equal are those of [](#und-beam) and [](#und-unaveraged).
+Where the $S$ of the radiating slice does not change along the undulator, the pulse on the axis consists of $N$ equal planes ([](#fig-und-pulse)). The shape of the spectrum then follows from three properties of the run: the field advances by exactly one plane in each period, every period deposits the same source, and no part of the pulse is lost at the ends of the undulator or of the [window](glossary.md#gl-window). The agreement of such a run with Eq. [](#eq-und-line) establishes these three properties ([](#und-on-axis-measured)). It is not an independent test of the shape of the peak, because $N$ equal planes can have no other spectrum. The spectra of pulses whose planes are not equal are those of [](#und-beam) and [](#und-unaveraged).
 
 The pulse of a run is sampled once per slice, which is once per wavelength here. The spectrum of $N$ equal samples is
 
@@ -123,9 +118,7 @@ $$
   \left( \frac{\sin \pi N\nu}{N \sin \pi\nu} \right)^2 = \mathrm{sinc}^2(\pi N\nu)\left( 1 + \frac{(\pi\nu)^2}{3} + \ldots \right) ,
 $$ (eq-und-sampled)
 
-which has the zeros of Eq. [](#eq-und-line) and differs from it by the fraction $(\pi\nu)^2/3$. The difference is largest in the side lobes of the shortest undulator, and it accounts for the whole of the difference between the runs and Eq. [](#eq-und-line) in [](#fig-und-line), which is $1.1 \times 10^{-4}$ of the maximum at 55 periods and $1.2 \times 10^{-5}$ at 165.
-
-The full width at half maximum of the peak is equal to $0.8859/N$ to four figures for the three undulators ([](#tab-und-line)), and the ratio of the width at 55 periods to that at 165 is 3.0004. At the zeros of Eq. [](#eq-und-line) the spectrum is less than $10^{-7}$ of its maximum. The maximum is at the fundamental frequency that Eq. [](#eq-und-resonance) gives for the field and the energy stated in the lattice, to $10^{-4}$ of the full width at half maximum.
+which has the zeros of Eq. [](#eq-und-line) and differs from it by the fraction $(\pi\nu)^2/3$. The difference is largest in the side lobes of a short undulator, and it accounts for the whole of the difference between the runs of the record and Eq. [](#eq-und-line) ([](#und-on-axis-measured)).
 
 (und-level)=
 ## The on-axis spectral intensity
@@ -144,7 +137,7 @@ $$ (eq-und-level)
 
 On the axis $\tilde E(0, \nu)$ is the Fourier sum of $E_0(p)$ of [](#und-emitter) multiplied by $\Delta t$, and by Eq. [](#eq-und-plane) the spectral intensity at the maximum of the peak is to be compared with $W_1(0)$ multiplied by the squared magnitude of the sum of $S_j$ over the periods. The values of $S_j$ are taken from the [statistics file](glossary.md#gl-statistics-file), which records the bunching and the charge of every slice at every step.
 
-The ratio of the two is 1.0000 for the planar undulator at 165 and at 55 periods and for the helical undulator ([](#tab-und-line)). The source of the averaged model, Eq. [](#eq-source), thus contains the coupling factor, the wavelength and the energy in the combination of Eq. [](#eq-und-planar), although it was transcribed from a code for the amplified field. For the helical undulator the single complex field of the run represents the circularly polarized wave, and its spectral intensity is equal to Eq. [](#eq-und-helical), in which the two linear polarizations are summed.
+In the runs of the record the two are equal, for a planar and for a helical undulator ([](#und-level-measured)). The source of the averaged model, Eq. [](#eq-source), thus contains the coupling factor, the wavelength and the energy in the combination of Eq. [](#eq-und-planar), although it was transcribed from a code for the amplified field. For a helical undulator the single complex field of the run represents the circularly polarized wave, and its spectral intensity is equal to Eq. [](#eq-und-helical), in which the two linear polarizations are summed.
 
 (und-angle)=
 ## The red shift with angle
@@ -163,62 +156,63 @@ $$ (eq-und-envelope)
 
 The envelope equation of the default propagator therefore displaces the peak at each transverse wavenumber to lower frequency, by an amount that is equal to the red shift of Eq. [](#eq-und-nux) to first order in $x$. The two differ by $x^2$ because the kernel takes the wavenumber of the carrier, $k_0$, in its denominator for every frequency of the pulse. This is the approximation of the slowly varying envelope, and the kernel is that of Genesis4.
 
-[](#fig-und-ridge) shows the frequency of the maximum of the spectrum at each transverse wavenumber. The runs lie on Eq. [](#eq-und-envelope) to $3 \times 10^{-4}$ of the full width at half maximum of the peak over the whole range of the grid, in both transverse directions and for both undulators. At $x = 0.14$ the resonance of Eq. [](#eq-und-nux) is 5.2 such widths below the frequency of the run for 165 periods of the FLASH1 undulator.
+The [spectral propagator](spectral-field.md), `field.propagator = "spectral"`, transforms the field along the pulse as well and applies to each frequency the kernel of its own wavenumber, $k_0(1 + \nu)$. The phase per plane is then $2\pi x/(1 + \nu)$, the displacement satisfies $\nu(1 + \nu) = -x$, and this is Eq. [](#eq-und-nux).
 
-The [spectral propagator](spectral-field.md), `field.propagator = "spectral"`, transforms the field along the pulse as well and applies to each frequency the kernel of its own wavenumber, $k_0(1 + \nu)$. The phase per plane is then $2\pi x/(1 + \nu)$, the displacement satisfies $\nu(1 + \nu) = -x$, and this is Eq. [](#eq-und-nux). The run with the spectral propagator, of 55 periods of the FLASH1 undulator, lies on the resonance to 0.03 of the width of the peak for $x \le 0.08$, where Eq. [](#eq-und-envelope) differs from the resonance by 0.46 of that width.
+[](#fig-und-redshift) shows the two displacements. In the runs of the record the peak lies on Eq. [](#eq-und-envelope) at every transverse wavenumber of the grid with the default propagator, in both transverse directions, and on the resonance with the spectral propagator ([](#und-angle-measured)).
+
+:::{figure} figures/undulator-redshift.svg
+:label: fig-und-redshift
+:width: 80%
+:alt: The relative frequency of the peak as a function of x from zero to one quarter, for the two propagators. The line of the default propagator is straight, from zero to minus one quarter. The curve of the spectral propagator leaves the line downward, is 0.03 below it at x of 0.14, and ends at minus one half with a vertical tangent.
+
+The relative frequency $\nu$ of the peak at the transverse wavenumber $k_\perp$, as a function of $x$ of Eq. [](#eq-und-x), for the two values of `field.propagator`. The line is Eq. [](#eq-und-envelope), $\nu = -x$, which the envelope equation gives. The dashed curve is the resonance of undulator radiation, Eq. [](#eq-und-nux), which the spectral propagator gives. The two agree to first order in $x$ and differ by $x^2$ to second order, and the resonance ends at $x = 1/4$, where $\nu = -1/2$.
+:::
 
 The difference between the two propagators is small at the angles of an amplified mode. At the edge of the [source filter](glossary.md#gl-source-filter) for the beam of FLASH1, $x = 0.007$ ([](#und-filter)), the term $x^2$ is $5 \times 10^{-5}$, which is 0.009 of the width of the peak at 165 periods.
-
-```{include} generated/undulator-spectrum.md
-:start-after: <!-- begin fig-und-ridge -->
-:end-before: <!-- end fig-und-ridge -->
-```
 
 (und-factor)=
 ## The off-axis spectral intensity
 
-The source of Eq. [](#eq-source) is deposited at the transverse position of each particle and does not depend on the direction in which the radiation leaves. The spectral intensity at a transverse wavenumber is therefore that on the axis multiplied by the squared magnitude of the transverse transform of the deposited source. For the beam of these runs, whose size is far below a cell of the grid, that transform is the response of the bilinear deposit to a point, which decreases toward the Nyquist wavenumber of the grid.
+The source of Eq. [](#eq-source) is deposited at the transverse position of each particle and does not depend on the direction in which the radiation leaves. The spectral intensity at a transverse wavenumber is therefore that on the axis multiplied by the squared magnitude of the transverse transform of the deposited source. For a beam whose size is far below a cell of the grid, that transform is the response of the bilinear deposit to a point, which decreases toward the Nyquist wavenumber of the grid.
 
-To separate the model from the grid, the spectral intensity of each run, taken at each transverse wavenumber at the frequency of its maximum, is divided by the spectrum of the source that the slice deposits in one step, which is taken from the planes of the same pulse. The quotient is 1 at every wavenumber, to $3 \times 10^{-7}$ for the FLASH1 undulator and to $10^{-7}$ for the Delta undulator ([](#fig-und-angular)). The averaged model applies no factor that depends on the angle.
+To separate the model from the grid, the spectral intensity of a run, taken at each transverse wavenumber at the frequency of its maximum, is divided by the spectrum of the source that the slice deposits in one step, which is taken from the planes of the same pulse. In the runs of the record the quotient is 1 at every wavenumber of the grid ([](#und-factor-measured)). The averaged model applies no factor that depends on the angle.
 
-Undulator radiation has such a factor. Expressed per unit area of transverse wavenumber, as the runs are, it is $W_1(\theta)/k^2$ at $\theta = k_\perp/k$. For the planar undulator at $x = 0.14$ it is 0.34 of its value on the axis in the plane of the oscillation and 1.05 in the perpendicular plane. For the helical undulator at $x = 0.2$ it is 0.38. A run consequently contains more radiation at wide angles in the plane of the oscillation than an undulator emits, by these factors. This is in accord with the observation of [Fawley (2003)](references.md#ref-fawley-2003) that a code of this kind reproduces the intensity on the axis and the power within the central cone of the spontaneous emission, and that its total spontaneous power depends on the grid. The radiation at wide angles and its effect on a run that starts from noise are the subject of [](startup-noise.md), and the source filter is the remedy that Lucifer applies.
+Undulator radiation has such a factor. Expressed per unit area of transverse wavenumber, as the runs are, it is $W_1(\theta)/k^2$ at $\theta = k_\perp/k$ ([](#fig-und-factor)). For the planar undulator at $x = 0.14$ it is 0.34 of its value on the axis in the plane of the oscillation and 1.05 in the perpendicular plane. For the helical undulator at $x = 0.2$ it is 0.38. A run consequently contains more radiation at wide angles in the plane of the oscillation than an undulator emits, by these factors. This is in accord with the observation of [Fawley (2003)](references.md#ref-fawley-2003) that a code of this kind reproduces the intensity on the axis and the power within the central cone of the spontaneous emission, and that its total spontaneous power depends on the grid. The radiation at wide angles and its effect on a run that starts from noise are the subject of [](startup-noise.md), and the source filter is the remedy that Lucifer applies.
 
-The unaveraged model was run on 55 periods of the FLASH1 undulator. Its spectral intensity at the maximum of each transverse wavenumber is within 0.01 of the spectrum of its own source, so that it applies no angular factor either. The frequency of that maximum lies on Eq. [](#eq-und-envelope) to 0.02 of the width of the peak, since the unaveraged model uses the same propagator.
+:::{figure} figures/undulator-angular.svg
+:label: fig-und-factor
+:width: 80%
+:alt: The spectral intensity of undulator radiation per unit area of transverse wavenumber, divided by its value on the axis, as a function of x from zero to 0.2. A dotted line at 1 is the model. The curve of the planar undulator in the plane of the oscillation falls from 1 to 0.12, that of the helical undulator falls to 0.37, and that of the planar undulator in the perpendicular plane rises to 1.08.
 
-```{include} generated/undulator-spectrum.md
-:start-after: <!-- begin fig-und-angular -->
-:end-before: <!-- end fig-und-angular -->
-```
+The spectral intensity of undulator radiation per unit area of transverse wavenumber, $w = W_1(\theta)/k^2$ at $\theta = k_\perp/k$, divided by its value on the axis, as a function of $x$ of Eq. [](#eq-und-x). The curves are evaluated from Eq. [](#eq-und-jackson) for a planar undulator of $K = 1.198$, along $x$ in the plane of the oscillation and along $y$ in the perpendicular plane, and for a helical undulator of $K = 2.391$. The dotted line at 1 is the source of the two models, which has no such factor. In the plane of the oscillation a run therefore holds more radiation at wide angles than the undulator emits.
+:::
+
+The record shows that the unaveraged model applies no angular factor either, to within about one percent, and that the frequency of its maximum lies on Eq. [](#eq-und-envelope), since the unaveraged model uses the same propagator ([](#und-factor-measured)).
 
 (und-beam)=
 ## Emittance and energy spread
 
-An electron whose energy differs from the reference by the relative amount $\delta$ radiates a fundamental peak that is displaced by $2\delta$ in relative frequency, and an electron with a transverse angle or a betatron oscillation radiates a peak that is displaced to lower frequency. In a run each [beamlet](glossary.md#gl-beamlet) has an energy and transverse coordinates of its own. Its phase with respect to the field then advances at a rate of its own, and the sum $S$ of the slice changes along the undulator. Equation [](#eq-und-plane) continues to hold: with the emittance of FLASH1 the planes differ from $\kappa S_j^*$ by at most $2 \times 10^{-4}$ of the largest, and with its relative energy spread, $6 \times 10^{-4}$, by at most $7 \times 10^{-4}$. These differences are of the order of the variation over the particles of the coupling of Eq. [](#eq-source), which depends on the energy and on the transverse position of a particle, and which the bunching recorded in the statistics file does not contain. The spectral intensity at the maximum remains equal to $W_1(0)$ multiplied by the squared Fourier sum of $S_j$, to 0.2 percent.
+An electron whose energy differs from the reference by the relative amount $\delta$ radiates a fundamental peak that is displaced by $2\delta$ in relative frequency, and an electron with a transverse angle or a betatron oscillation radiates a peak that is displaced to lower frequency. In a run each [beamlet](glossary.md#gl-beamlet) has an energy and transverse coordinates of its own. Its phase with respect to the field then advances at a rate of its own, and the sum $S$ of the slice changes along the undulator. Equation [](#eq-und-plane) continues to hold, apart from the variation over the particles of the coupling of Eq. [](#eq-source), which depends on the energy and on the transverse position of a particle, and which the bunching recorded in the statistics file does not contain. In the runs of the record the planes differ from $\kappa S_j^*$ by less than one part in a thousand, and the spectral intensity at the maximum remains equal to $W_1(0)$ multiplied by the squared Fourier sum of $S_j$ ([](#und-beam-measured)).
 
 The amplitude that one slice radiates is then the sum of the amplitudes of its beamlets, each displaced in frequency by its own amount and multiplied by the complex factor that the shot noise assigned to the beamlet. The resulting spectrum is one realization of a random function. Its maximum is displaced by a fraction of the width of the peak, in a direction and by an amount that differ from one seed to the next, and its zeros are filled ([](#fig-und-beam)). The spectrum of a bunch is the average over many such slices, which is the function of Eq. [](#eq-und-line) convolved with the distribution of the displacements.
-
-```{include} generated/undulator-spectrum.md
-:start-after: <!-- begin fig-und-beam -->
-:end-before: <!-- end fig-und-beam -->
-```
 
 (und-unaveraged)=
 ## The unaveraged model
 
-The unaveraged model, `fel_method = unaveraged`, advances the particles through the period in [substeps](glossary.md#gl-substep) and deposits the source at each of them ([](#sec-unaveraged)). In this model the field of the undulator rises from zero over two periods at the entrance of the element and falls to zero over two periods at its exit. The periods of the ramps radiate less than the others, so that the first two and the last two planes of the pulse of one slice are lower than the others ([](#fig-und-pulse)). For 55 periods the width of the peak is 1.043 of $0.8859/N$, the spectral intensity at its maximum is 0.939 of the closed form, and the spectrum differs from $\mathrm{sinc}^2(\pi N\nu)$ by 0.038 of the maximum ([](#tab-und-line)). These differences decrease with $N$: a run at 165 periods, which is not part of the check, gave a spectral intensity of 0.973 of the closed form.
+The unaveraged model, `fel_method = unaveraged`, advances the particles through the period in [substeps](glossary.md#gl-substep) and deposits the source at each of them ([](#sec-unaveraged)). In this model the field of the undulator rises from zero over two periods at the entrance of the element and falls to zero over two periods at its exit, which is the default of `run.unaveraged_ramp_periods`. The periods of the ramps radiate less than the others, so that the first two and the last two planes of the pulse of one slice are lower than the others ([](#fig-und-pulse)). The peak is consequently wider and lower than that of Eq. [](#eq-und-line), by a few percent at 55 periods, and the differences decrease with $N$ ([](#und-unaveraged-measured)).
 
-The spectrum of the unaveraged run is the continuous colored curve of [](#fig-und-line). Its minima are at 1.04 to 1.05 of the zeros of Eq. [](#eq-und-line), as for a pulse of 52.9 equal planes, which is the sum of the magnitudes of the planes of [](#fig-und-pulse) in units of the largest. The curve is not symmetric about its maximum. Its first side lobe is 0.043 of the maximum below the fundamental frequency and 0.051 above it, where that of Eq. [](#eq-und-line) is 0.047.
+The minima of the spectrum lie outside the zeros of Eq. [](#eq-und-line), as for a pulse of fewer equal planes, and the spectrum is not symmetric about its maximum.
 
-The asymmetry is also an effect of the ramps. An electron in a period of lower field is resonant at a higher frequency, and the planes that the two periods of a ramp radiate have phases of 1.07 and 0.10 rad with respect to the other planes, of opposite sign at the two ends of the pulse. A pulse with the magnitudes of these planes and no phases has a symmetric spectrum, whose first side lobe is 0.047 of the maximum on both sides. Runs with `run.unaveraged_ramp_periods` set to 1 and to 3, which are not part of the check, gave first side lobes of 0.047 and 0.047 for the ramp of one period, in which the single lower plane has no phase, and of 0.040 and 0.054 for the ramp of three periods.
+The asymmetry is also an effect of the ramps. An electron in a period of lower field is resonant at a higher frequency, and the planes that the periods of a ramp radiate differ in phase from the other planes, with opposite sign at the two ends of the pulse. A pulse with the magnitudes of these planes and no phases has a symmetric spectrum. In the run of the record the first side lobe is lower below the fundamental frequency than above it, where that of Eq. [](#eq-und-line) is 0.047 of the maximum on both sides ([](#und-unaveraged-measured)).
 
 (und-scope)=
 ## What is not reproduced
 
 - The dependence of the spectral intensity on the angle of observation, $W_1(\theta)$, is absent from both models ([](#und-factor)).
 - With the default propagator the red shift is correct to first order in $x$. The term of second order requires `field.propagator = "spectral"` ([](#und-angle)).
-- The harmonics above the fundamental were not examined.
-- The polarization away from the axis was not examined. A planar run has one transverse component of the field, and undulator radiation has a second component away from the planes of symmetry.
-- On the [device](glossary.md#gl-device) the on-axis spectrum of the averaged model alone was examined ([](#und-device)).
+- A planar run has one transverse component of the field, and undulator radiation has a second component away from the planes of symmetry.
+
+The record states what the comparison did not examine ([](#und-not-examined)).
 
 (und-measurements)=
 ## Measurements
@@ -248,6 +242,64 @@ This part records the runs of the two undulators, what each run measured and the
 
 Every number of this page is measured by `tests/scripts/check_undulator_spectrum.py`, which is the `undulator-spectrum` section of the [validation suite](glossary.md#gl-validation-suite) and runs on both builds. Each value is held to a bound, and the values and bounds are listed in [](validation.md#val-levels-undulator-spectrum). The figures and their captions are drawn by `tests/scripts/report_undulator_spectrum.py` from the curves of the release build's run, at every [keystone](glossary.md#gl-keystone), and a caption whose numbers change fails the keystone.
 
+(und-emitter-measured)=
+### The planes of the pulse
+
+The runs load one slice of 62 electrons in a longer [window](glossary.md#gl-window), with a transverse size below 10 nm and a relative energy spread of $10^{-6}$, for which the change of $S$ along the undulator is negligible. In the run of the FLASH1 undulator the planes of the pulse differ from $\kappa S_j^*$ of Eq. [](#eq-und-plane) by at most $1.2 \times 10^{-9}$ of the largest. [](#fig-und-pulse) shows the planes of one pulse.
+
+```{include} generated/undulator-spectrum.md
+:start-after: <!-- begin fig-und-pulse -->
+:end-before: <!-- end fig-und-pulse -->
+```
+
+(und-on-axis-measured)=
+### The fundamental peak on the axis
+
+[](#fig-und-line) shows the on-axis spectrum of each run, and [](#tab-und-line) lists the quantities of its fundamental peak.
+
+```{include} generated/undulator-spectrum.md
+:start-after: <!-- begin fig-und-line -->
+:end-before: <!-- end fig-und-line -->
+```
+
+```{include} generated/undulator-spectrum.md
+:start-after: <!-- begin tab-und-line -->
+:end-before: <!-- end tab-und-line -->
+```
+
+The full width at half maximum of the peak is equal to $0.8859/N$ to four figures for the three undulators ([](#tab-und-line)), and the ratio of the width at 55 periods to that at 165 is 3.0004. At the zeros of Eq. [](#eq-und-line) the spectrum is less than $10^{-7}$ of its maximum. The maximum is at the fundamental frequency that Eq. [](#eq-und-resonance) gives for the field and the energy stated in the lattice, to $10^{-4}$ of the full width at half maximum.
+
+The largest difference between the runs and Eq. [](#eq-und-line) in [](#fig-und-line) is $1.1 \times 10^{-4}$ of the maximum at 55 periods and $1.2 \times 10^{-5}$ at 165. It is the difference of Eq. [](#eq-und-sampled), that of a pulse sampled once per wavelength.
+
+(und-level-measured)=
+### The spectral intensity on the axis
+
+The spectral intensity at the maximum of the peak is divided by $W_1(0)$ multiplied by the squared magnitude of the sum of $S_j$ over the periods ([](#und-level)). The ratio of the two is 1.0000 for the planar undulator at 165 and at 55 periods and for the helical undulator ([](#tab-und-line)).
+
+(und-angle-measured)=
+### The displacement of the peak with angle
+
+[](#fig-und-ridge) shows the frequency of the maximum of the spectrum at each transverse wavenumber. The runs lie on Eq. [](#eq-und-envelope) to $3 \times 10^{-4}$ of the full width at half maximum of the peak over the whole range of the grid, in both transverse directions and for both undulators. At $x = 0.14$ the resonance of Eq. [](#eq-und-nux) is 5.2 such widths below the frequency of the run for 165 periods of the FLASH1 undulator.
+
+The run with the spectral propagator, of 55 periods of the FLASH1 undulator, lies on the resonance to 0.03 of the width of the peak for $x \le 0.08$, where Eq. [](#eq-und-envelope) differs from the resonance by 0.46 of that width.
+
+```{include} generated/undulator-spectrum.md
+:start-after: <!-- begin fig-und-ridge -->
+:end-before: <!-- end fig-und-ridge -->
+```
+
+(und-factor-measured)=
+### The spectral intensity away from the axis
+
+The spectral intensity of each run, taken at each transverse wavenumber at the frequency of its maximum, is divided by the spectrum of the source that the slice deposits in one step ([](#und-factor)). The quotient is 1 at every wavenumber, to $3 \times 10^{-7}$ for the FLASH1 undulator and to $10^{-7}$ for the Delta undulator ([](#fig-und-angular)).
+
+The unaveraged model was run on 55 periods of the FLASH1 undulator. Its spectral intensity at the maximum of each transverse wavenumber is within 0.01 of the spectrum of its own source. The frequency of that maximum lies on Eq. [](#eq-und-envelope) to 0.02 of the width of the peak.
+
+```{include} generated/undulator-spectrum.md
+:start-after: <!-- begin fig-und-angular -->
+:end-before: <!-- end fig-und-angular -->
+```
+
 (und-filter)=
 ### The source filter
 
@@ -260,12 +312,33 @@ The [source filter](glossary.md#gl-source-filter), `run.source_filter`, removes 
 :end-before: <!-- end fig-und-filter -->
 ```
 
+(und-beam-measured)=
+### A beam of finite emittance and energy spread
+
+Two runs of 165 periods of the FLASH1 undulator load one slice, the first with the normalized emittance of FLASH1, 1.5 µm, and the second with its relative energy spread, $6 \times 10^{-4}$. With the emittance the planes differ from $\kappa S_j^*$ by at most $2 \times 10^{-4}$ of the largest, and with the energy spread by at most $7 \times 10^{-4}$. These differences are of the order of the variation over the particles of the coupling of Eq. [](#eq-source). The spectral intensity at the maximum is equal to $W_1(0)$ multiplied by the squared Fourier sum of $S_j$, to 0.2 percent. [](#fig-und-beam) shows the two spectra.
+
+```{include} generated/undulator-spectrum.md
+:start-after: <!-- begin fig-und-beam -->
+:end-before: <!-- end fig-und-beam -->
+```
+
 (und-window)=
 ### The window and the slices
 
 The radiation of a slice leaves the window at its head when the window is shorter than the [slippage](glossary.md#gl-slippage), and the planes that leave are kept in the [bank](glossary.md#gl-bank), from which the pulse file is assembled. In a window of 65 wavelengths, against a slippage of 165, the spectrum of the FLASH1 undulator is equal to that of the window of 257 wavelengths in every digit that the check records.
 
 With slices of three wavelengths the field advances by one plane in three periods, each plane of the pulse receives the source of three periods, and the pulse is sampled every three wavelengths. The width of the peak is then 1.0001 of $0.8859/N$, and the spectral intensity at its maximum is 1.0000 of the closed form.
+
+(und-unaveraged-measured)=
+### The peak of the unaveraged model
+
+The unaveraged model was run on 55 periods of the FLASH1 undulator. The width of the peak is 1.043 of $0.8859/N$, the spectral intensity at its maximum is 0.939 of the closed form, and the spectrum differs from $\mathrm{sinc}^2(\pi N\nu)$ by 0.038 of the maximum ([](#tab-und-line)).
+
+The spectrum of the unaveraged run is the continuous colored curve of [](#fig-und-line). Its minima are at 1.04 to 1.05 of the zeros of Eq. [](#eq-und-line), as for a pulse of 52.9 equal planes, which is the sum of the magnitudes of the planes of [](#fig-und-pulse) in units of the largest. The curve is not symmetric about its maximum. Its first side lobe is 0.043 of the maximum below the fundamental frequency and 0.051 above it, where that of Eq. [](#eq-und-line) is 0.047.
+
+The planes that the two periods of a ramp radiate have phases of 1.07 and 0.10 rad with respect to the other planes, of opposite sign at the two ends of the pulse. A pulse with the magnitudes of these planes and no phases has a symmetric spectrum, whose first side lobe is 0.047 of the maximum on both sides.
+
+Three runs are not part of the check. A run at 165 periods gave a spectral intensity of 0.973 of the closed form. Runs with `run.unaveraged_ramp_periods` set to 1 and to 3 gave first side lobes of 0.047 and 0.047 for the ramp of one period, in which the single lower plane has no phase, and of 0.040 and 0.054 for the ramp of three periods.
 
 (und-device)=
 ### The device
@@ -283,3 +356,10 @@ The mean spectrum of the eight seeds is shown in [](#fig-und-bunch) with the spe
 :start-after: <!-- begin fig-und-bunch -->
 :end-before: <!-- end fig-und-bunch -->
 ```
+
+(und-not-examined)=
+### What was not examined
+
+- The harmonics above the fundamental were not examined.
+- The polarization away from the axis was not examined.
+- On the [device](glossary.md#gl-device) the on-axis spectrum of the averaged model alone was examined ([](#und-device)).
