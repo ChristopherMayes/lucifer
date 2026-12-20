@@ -227,7 +227,7 @@ The record states what the comparison did not examine ([](#und-not-examined)).
 (und-measurements)=
 ## Measurements
 
-This part records the runs of the two undulators, what each run measured and the figures drawn from the runs.
+This part records the runs of the two undulators, what each run measured and the figures drawn from the runs. Every [keystone](glossary.md#gl-keystone) makes the runs again, except three runs of the unaveraged model, which are marked as kept ([](#und-unaveraged-measured)).
 
 (und-undulators)=
 ### The two undulators
@@ -250,7 +250,28 @@ This part records the runs of the two undulators, what each run measured and the
 (und-measured)=
 ### How the comparison is checked
 
-Every number of this page is measured by `tests/scripts/check_undulator_spectrum.py`, which is the `undulator-spectrum` section of the [validation suite](glossary.md#gl-validation-suite) and runs on both builds. Each value is held to a bound, and the values and bounds are listed in [](validation.md#val-levels-undulator-spectrum). The figures and their captions are drawn by `tests/scripts/report_undulator_spectrum.py` from the curves of the release build's run, at every [keystone](glossary.md#gl-keystone), and a caption whose numbers change fails the keystone.
+The runs are those of `tests/scripts/check_undulator_spectrum.py`, which is the `undulator-spectrum` section of the [validation suite](glossary.md#gl-validation-suite). Every keystone makes them on the debug build and on the release build, with the program of its commit. Each value is held to a bound, the values and the bounds are listed in [](validation.md#val-levels-undulator-spectrum), and the two builds give the same recorded digits, which are those of the toolchain stated in [](validation.md#val-second-toolchain). The sentences of this part state those values rounded. The figures, their captions and [](#tab-und-line) are written by `tests/scripts/report_undulator_spectrum.py` from the curves of the release build's run, at every keystone, and a caption whose numbers change fails the keystone. The run on the [device](glossary.md#gl-device) is made by `tests/scripts/check_device.py` ([](#und-device)).
+
+Every run takes its undulator from one of the two lattices of [](#tab-und-undulators), which state a step of one period. It loads a bunch of uniform current, `beam.z_distribution = "GRID"`, with a charge of $10^{-17}$ C in each loaded slice, which is 62 electrons. A loaded slice holds 64 [beamlets](glossary.md#gl-beamlet) of 8 [macroparticles](glossary.md#gl-macroparticle) with shot noise, `beam.shot_noise = true`, at the seed `run.ran_seed = 777`. The normalized emittance is $10^{-14}$ m and the relative energy spread is $10^{-6}$. The slices are one wavelength long, and the grid has a half width of 1 mm for the FLASH1 undulator and of 0.25 mm for the Delta undulator. The source filter is off, and a run takes four threads. [](#tab-und-runs) lists the runs with what each of them changes. Each run is one realization of the shot noise, except the bunch, which is run at eight seeds.
+
+:::{table} The runs of the comparison. $N$ is the number of periods, the window is in wavelengths, and the grid is the number of points on each side. A key that the last column does not name has the value stated in the text.
+:label: tab-und-runs
+
+| run | undulator | $N$ | window | grid | what differs |
+|---|---|---|---|---|---|
+| planar, 165 periods | FLASH1 | 165 | 257 | 128 | |
+| planar, 55 periods | FLASH1 | 55 | 97 | 128 | |
+| helical | Delta | 100 | 161 | 128 | |
+| emittance | FLASH1 | 165 | 257 | 128 | `beam.a_norm_emit` and `beam.b_norm_emit` of `1.5e-6` |
+| source filter | FLASH1 | 165 | 257 | 128 | the same emittance and `run.source_filter = true` |
+| energy spread | FLASH1 | 165 | 257 | 64 | `beam.sig_pz = 6e-4` |
+| short window | FLASH1 | 165 | 65 | 64 | |
+| slices of three wavelengths | FLASH1 | 165 | 261 | 64 | `window.n_wavelength = 3` |
+| spectral propagator | FLASH1 | 55 | 97 | 128 | `field.propagator = "spectral"` |
+| unaveraged model | FLASH1 | 55 | 97 | 128 | `fel_method = unaveraged` on the undulator |
+| device | FLASH1 | 55 | 129 | 128 | `run.device = "metal"` |
+| bunch | FLASH1 | 55 | 1088 | 32 | 1024 loaded slices of 8 beamlets, at the seeds 1000 to 1007 |
+:::
 
 (und-emitter-measured)=
 ### The planes of the pulse
@@ -346,9 +367,11 @@ The unaveraged model was run on 55 periods of the FLASH1 undulator. The width of
 
 The spectrum of the unaveraged run is the continuous colored curve of [](#fig-und-line). Its minima are at 1.04 to 1.05 of the zeros of Eq. [](#eq-und-line), as for a pulse of 52.9 equal planes, which is the sum of the magnitudes of the planes of [](#fig-und-pulse) in units of the largest. The curve is not symmetric about its maximum. Its first side lobe is 0.043 of the maximum below the fundamental frequency and 0.051 above it, where that of Eq. [](#eq-und-line) is 0.047.
 
-The planes that the two periods of a ramp radiate have phases of 1.07 and 0.10 rad with respect to the other planes, of opposite sign at the two ends of the pulse. A pulse with the magnitudes of these planes and no phases has a symmetric spectrum, whose first side lobe is 0.047 of the maximum on both sides.
+The side lobes, the minima and the phases of the planes are not rows of the check. They were read from the pulse of the run on 2026-11-17. The planes that the two periods of a ramp radiate have phases of 1.07 and 0.10 rad with respect to the other planes, of opposite sign at the two ends of the pulse. A pulse with the magnitudes of these planes and no phases has a symmetric spectrum, whose first side lobe is 0.047 of the maximum on both sides.
 
-Three runs are not part of the check. A run at 165 periods gave a spectral intensity of 0.973 of the closed form. Runs with `run.unaveraged_ramp_periods` set to 1 and to 3 gave first side lobes of 0.047 and 0.047 for the ramp of one period, in which the single lower plane has no phase, and of 0.040 and 0.054 for the ramp of three periods.
+Three runs of the unaveraged model are not part of the check and were made by hand, each with the input of the run of 55 periods and one change. A run of the 165 periods of the FLASH1 undulator gave a spectral intensity of 0.973 of the closed form. Runs of 55 periods with `run.unaveraged_ramp_periods` set to 1 and to 3 gave first side lobes of 0.047 and 0.047 for the ramp of one period, in which the single lower plane has no phase, and of 0.040 and 0.054 for the ramp of three periods.
+
+*The run at 165 periods was measured on 2026-11-16, and the pulse was analyzed and the two runs with other ramps were measured on 2026-11-17. Kept as measured, without their build and their toolchain.*
 
 (und-device)=
 ### The device
