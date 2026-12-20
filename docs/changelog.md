@@ -10,6 +10,27 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-19 Changed: `docs/undulator-spectrum.md` is an explanation followed by its record. The
+  formulas of undulator radiation and what the two models give for the fundamental peak of one
+  undulator stand first, and every run stands under the heading `Measurements` (`und-measurements`).
+  Six sections that held runs alone stand there with their labels: `und-undulators`, `und-measured`,
+  `und-filter`, `und-window`, `und-device` and `und-bunch`. Seven sections held a derivation and its
+  measurement. Each derivation keeps its label and states the result of the runs in words, and the
+  measured sentences stand in the record under the new labels `und-emitter-measured`,
+  `und-on-axis-measured`, `und-level-measured`, `und-angle-measured`, `und-factor-measured`,
+  `und-beam-measured` and `und-unaveraged-measured`. What the comparison did not examine closes the
+  record as `und-not-examined`. The seven figures of the runs and `tab-und-line` stand in the
+  record. The derivation shows three new figures of the formulas alone, `undulator-peak.svg`,
+  `undulator-redshift.svg` and `undulator-angular.svg` of `docs/figures/`, which
+  `docs/figures/undulator_spectrum_figures.py` draws from `tests/scripts/undulator_radiation.py`.
+  The results of a formula for the FLASH1 and the Delta undulator are two worked examples,
+  `ex-und-shift` and `ex-und-factor`. The record states that every keystone makes its runs on both
+  builds, and a new table, `tab-und-runs`, lists the twelve runs with the keys that each changes.
+  The run of the unaveraged model at 165 periods and the two runs with ramps of one and three
+  periods, of 2026-11-16 and 2026-11-17, are marked as kept. One statement is corrected. A run on
+  the device writes no pulse file under the default propagator and writes one under the spectral
+  propagator, where the page said that no run on the device writes one. `docs/validation.md` says
+  which of the figures the keystone draws. No measured number changed.
 - 2026-12-18 Fixed: two tables of `docs/shot-noise.md` were shown on the site as the text of their
   directive. `tests/scripts/report_shot_noise.py` wrote each table of `docs/generated/shot-noise.md`
   in a fence of backticks, and the captions of `tab-shot-methods` and `tab-shot-bands` name a key
