@@ -10,6 +10,35 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-20 Changed: `docs/startup-noise.md` is an explanation followed by its record. The model,
+  the prior work and the remedies stand first, and every run stands under the heading `Measurements`
+  (`sn-measurements`). Ten sections receive a label, among them `sn-model`, `sn-method`,
+  `sn-outside`, `sn-filter` and `sn-tolerance`. The derivation of the exponent of the cell size is
+  the section `sn-exponent`, and its measured exponents and four sweeps stay in `sn-outside`. The
+  remedies beside the filter are the section `sn-remedies`. A new section, `sn-angles`, gives the
+  ratio of the two angles of the source filter in closed form: it is
+  $\sqrt{32\sqrt{3}\,L_{1D}/z_R}$, which is $7.44/\sqrt{z_R/L_{1D}}$, for the one-dimensional gain
+  length $L_{1D}$, and the fitted coefficient 6.8 of `eq-anglerule` is the same number for the gain
+  length of Ming Xie's fit. The shot noise of one slice is the worked example `ex-sn-bunching`. The
+  section `sn-recommendations` keeps its label and its numbers as the criterion of convergence and
+  the estimate of the load, in statements, and the advice stands in `docs/unseeded-run.md`, which
+  receives the length of the window as a seventh choice and the bunching factor as an indication.
+  The page names a line or a facility where it said machine, as do the captions and the first column
+  of the tables that `tests/scripts/report_startup_noise.py` writes, and the row of
+  `examples/aramis.bmad` is named Benchmark1-SASE. The record states its fields at its head: every
+  run was made on 2026-10-23 with the production build at commit `631235b` and Genesis4 4.6.15 on
+  the Metal device, the computer and the toolchain were not recorded, and a keystone writes the
+  tables again and repeats no run. A new table, `tab-sn-experiments`, lists the nine experiments of
+  `tests/scripts/startup_noise.py`. Nine statements are corrected. The key of the radiation
+  fluctuations is `bmad.radiation_fluctuations_on`. The loader has two methods of the shot noise,
+  and the runs of the page used `first_order`. A run prints a warning where the power outside the
+  split angle exceeds a tenth of the power inside it, and it prints no confirmation.
+  `window.n_wavelength` is a whole number. The examples run with the source filter, so that their
+  total power is no longer mostly the emission at wide angles, none of them loads 128 beamlets in a
+  slice, and the two powers of the `sase` and `migration` examples are those of the day before the
+  filter became the default. The `sase` example is the one that states a grid of 256 points. The
+  knee of 23.6 µrad lies between the Nyquist angles of the second and the third grid, 15.9 and 31.9
+  µrad. No measured number changed.
 - 2026-12-19 Changed: `docs/undulator-spectrum.md` is an explanation followed by its record. The
   formulas of undulator radiation and what the two models give for the fundamental peak of one
   undulator stand first, and every run stands under the heading `Measurements` (`und-measurements`).
