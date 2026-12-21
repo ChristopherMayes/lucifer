@@ -248,7 +248,7 @@ integer, private, save :: n_buffer = -1
 !
 ! Note: The result is *not* bit-identical to gfortran's sin and cos intrinsics. The two
 ! differ by one ulp on about 2e-6 of arguments of the theta domain (docs/validation.md,
-! "The particle-path cost").
+! val-particle-path).
 !-
 
 interface
