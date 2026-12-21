@@ -35,6 +35,8 @@ The Linux CI job builds both configurations, each in a job of its own on its own
 (val-linux-ci)=
 ### The Linux CI job's time
 
+*Measured 2026-11-06 and 2026-11-08 on GitHub's hosted Linux runners of four cores, with the two builds of `.github/workflows/lucifer-linux.yml` against the conda-forge `bmad` package and gfortran 15.3 from conda-forge. Each table states its day and the threads of its runs. Kept as measured.*
+
 A runner has four cores and starts with an empty home directory. On the run of 2026-11-06 the validation suite took 3130 s on the debug build and 2120 s on the release build, about an hour end to end for the debug job. The suite's own timing lines put the debug build's time at 378 s for the Genesis4 reference set, generated cold on every run, 351 s for the eleven tiers at once, and 2370 s for the 23 check sections, run one at a time. Two changes shorten it, and neither changes what is checked: every section runs on both builds and asserts its tolerance as before.
 
 The reference set is a pure function of the reference binary, its pinned version and the input files, and the suite caches it under a key of those three. `tests/run_fel_validation.sh --reference-key` prints that key without running anything, and the job restores the set from the repository's cache under it before the suite and saves it after a run that had to generate it. The set is 196 MiB, the two builds share it, and a restored set takes the reference phase from 300 to 380 s to under a second. The step summary states the key and whether it was restored. A cache is scoped by the ref that saved it: a pull request's run reads what its own merge ref and `main` saved, and a push to `main` saves the set every later pull request reads, so a pull request opened before `main` holds a set misses on its first run and hits on the next.
@@ -47,6 +49,8 @@ The check sections ran one at a time because a check run is written for four thr
 | 2, 4 | 1642 s | 1410 s | 1174 s | 959 s |
 | 4, 4 | 1602 s | 1341 s | 1418 s | 1187 s |
 | 4, 2 | 2466 s | 2081 s | 1314 s | 1091 s |
+
+*Measured 2026-11-06 in one round of runs. The first column states the sections at once and the threads of each.*
 
 Two sections at once with four threads each, eight threads on four cores, takes 0.71 of the earlier rule's suite on the debug build and 0.68 on the release build. Four at once does no better, and four at once with two threads each does worse on the debug build. A section is mostly many short Lucifer runs, which keep four threads busy only part of the time, so a second section fills the idle cores. The spectral section is the longest whatever the rule, 697 to 1146 s at two at once, since it runs its Lucifer runs one after another, and the sections cannot finish before it. So the suite allocates eight cores on a computer with fewer than eight, and the rule of the allocation over four gives two sections at once with four threads each. A computer of eight cores or more, and the keystone, which hands each pass its share, are unchanged. The header states the allocation, the computer's own count where they differ, the sections at once and the cores each hands its pools.
 
@@ -96,6 +100,8 @@ The five run at once because they share only a source tree they read: separate w
 | total | 7.7 min | 9.2 min |
 | the same work in sequence, before this arrangement | 25 min | 25 min |
 
+*Measured 2026-09-03: Apple M3 Max, 12 performance and 4 efficiency cores, gfortran 13.3 from conda-forge, the five jobs at once. Kept as measured.*
+
 Those are the shell recipe's measurements. The pytest suite's first three runs on the same computer took 11.2 to 11.6 minutes. That is a separate observation. The cache state, the computer's load and the check sections were not matched between the two recipes, and the difference is not attributed to anything until they are.
 
 The examples job runs its directories a few at a time. A directory is the unit and never an input file, because the import example's second input file reads the openPMD file its first input file writes. Directories share only the lattice files they read. Every input file's return code, elapsed time and exit line are collected in the worker that ran it. The table is printed after every worker has finished, in the order a one-worker run prints it. An input file that left no outcome at all is printed and fails the job, which is the case a schedule that silently skipped a directory would otherwise pass.
@@ -106,6 +112,8 @@ The examples job was measured alone on an M3 Max of 12 performance cores, with n
 |---|---|---|---|---|---|
 | seconds | 390 | 293 | 262 | 255 | 248 |
 | peak resident memory (GB) | 0.5 | 0.7 | 0.9 | 1.3 | 1.6 |
+
+*Measured 2026-09-13: Apple M3 Max, 12 performance cores, gfortran 13.3 from conda-forge, twelve threads a run. Kept as measured.*
 
 The default is one worker per four performance cores, at most three, which is three on that computer. One example run is already parallel and draws 8.4 cores on average and 11.7 at its peak, so the fourth worker finds little idle capacity and shortens the job by 7 seconds. Every input file ran on the twelve threads the OpenMP runtime chose for it, which the `work` part of the run header states and the runner does not set. That count is the same at every worker count. The directory, input file, exit status and exit line columns were identical across every schedule from one worker to six, the sequential run included.
 
@@ -124,6 +132,8 @@ Three keystones before and three after were measured on the same M3 Max, at matc
 | keystone wall time (s) | 696, 690, 689 | 573, 579, 575 |
 | debug pass (s) | 696, 690, 689 | 572, 578, 575 |
 | examples job (s) | 568, 566, 562 | 461, 458, 453 |
+
+*Measured 2026-09-13: Apple M3 Max, 12 performance and 4 efficiency cores, gfortran 13.3 from conda-forge, each pass with the allocation that the text states. The run times from here to the end of the paragraph on the critical path are of the same day and computer. Kept as measured.*
 
 Ordering the tier blocks, below, took the keystone to 523 to 529 s.
 
