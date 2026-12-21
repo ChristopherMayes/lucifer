@@ -67,8 +67,9 @@ def rewrite_links(text, names, where):
         if t.startswith(("http://", "https://", "#")):
             return m.group(0)
         # A doc page, from a per-directory README (../../docs/x.md) or the index (../docs/x.md),
-        # with an optional section anchor on the end (../../docs/x.md#sec-y).
-        d = re.fullmatch(r"\.\./(?:\.\./)?docs/([A-Za-z0-9._-]+\.md)(#[A-Za-z0-9._-]+)?", t)
+        # with an optional section anchor on the end (../../docs/x.md#sec-y). The page may be
+        # a generated one that the manual lists (../../docs/generated/x.md).
+        d = re.fullmatch(r"\.\./(?:\.\./)?docs/((?:generated/)?[A-Za-z0-9._-]+\.md)(#[A-Za-z0-9._-]+)?", t)
         if d:
             return f"](../../{d.group(1)}{d.group(2) or ''})"
         # A section of the index of the examples, from a per-directory README. The index

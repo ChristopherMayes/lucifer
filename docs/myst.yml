@@ -44,6 +44,7 @@ project:
     - title: Validation and performance
       children:
         - file: validation.md
+        - file: generated/validation-measured.md
         - file: performance.md
     - title: The statistics file format
       children:

@@ -11,7 +11,7 @@ The physics itself is the manual, [`fel-physics.md`](fel-physics.md): every equa
 (val-record)=
 ## The two kinds of number in this record
 
-Every [keystone](glossary.md#gl-keystone) measures the levels of the tiers and of the checks again, on the debug build and on the release build, and writes them in the tables of [](#val-validation-from-one-command). A keystone fails when one of them differs from the committed table, so those tables hold for the commit of the page. They belong to an Apple M3 Max under macOS, to gfortran 15.3 and clang 21.1 from conda-forge, and to the Genesis4 4.6.16 release ([](#val-second-toolchain)). The captions of the figures of the tiers are written and compared in the same way.
+Every [keystone](glossary.md#gl-keystone) measures the levels of the tiers and of the checks again, on the debug build and on the release build, and writes them in the tables of [](generated/validation-measured.md). A keystone fails when one of them differs from the committed table, so those tables hold for the commit of the page. They belong to an Apple M3 Max under macOS, to gfortran 15.3 and clang 21.1 from conda-forge, and to the Genesis4 4.6.16 release ([](#val-second-toolchain)). The captions of the figures of the tiers are written and compared in the same way.
 
 The numbers in the text of the sections were measured once and are kept as measured. Some are levels that a keystone of an earlier day measured. The others come from a run that no keystone makes: a mutation of the source, a sweep, a run time, a comparison before and after a correction. A section that holds such a number states in a line under its heading whether a keystone measures its levels again, and the days on which the other numbers of its text were written. A day is that of the commit that first wrote the number in this page. The compilers and the reference of a kept number follow from its day:
 
@@ -139,7 +139,7 @@ Inside a keystone the examples job takes two workers, which the suite passes to 
 
 The validation suite's check sections run several at once after the tiers. Each section runs in its own directory under the work directory, with the lattices and reference input files it may read copied in. The source-filter section alone also takes the converted reference it compares against. Nothing a section writes is read by another. The two sections that read the tiers' outputs, thread-independence and tier-comparison, keep their places. The output is printed after every section has finished, in the order the script lists them, each with its own wall time. A results row is written for a pass or a skip and never for a failure, so a results file with a section missing names the section that did not pass. A section that left no record did not run, and that fails the pass too.
 
-Each check a section's script makes is recorded as well as judged. Beside the line it prints, the script calls `checkrec.record` with the check's name, the value it measured, the bound it held the value to, the sense of the comparison and its verdict. The validation suite names the file each section records into, and after the section passes it appends those lines to the results file beside the section's outcome, each as `check|` followed by the record as JSON. `report_validation.py` pairs the two builds' records by section and by name and writes one table per section into the generated page, so the measured levels below are written by the scripts that measured them. It refuses a name recorded twice in one build and a check recorded in one build and not the other. A script run by hand, with no record file named, writes no record and behaves as it did.
+Each check a section's script makes is recorded as well as judged. Beside the line it prints, the script calls `checkrec.record` with the check's name, the value it measured, the bound it held the value to, the sense of the comparison and its verdict. A script may add a statement of what the value is, what it is compared with and the reason for the bound, and a paragraph on what its section checks. The validation suite names the file each section records into, and after the section passes it appends those lines to the results file beside the section's outcome, each as `check|` followed by the record as JSON. `report_validation.py` pairs the two builds' records by section and by name and writes one table per section into the generated page, with the statements as numbered notes under the table, so the measured levels and the account of what each compares are written by the scripts that measured them ([](generated/validation-measured.md)). It refuses a name recorded twice in one build and a check recorded in one build and not the other. A script run by hand, with no record file named, writes no record and behaves as it did.
 
 The cores a pass may spend are one allocation, `--cpus`, and the sections of a pass spend it once between them. A check run takes four threads, so the allocation over four is the number of sections run at once. Each section hands the allocation over that count to the pools inside its check script through `LUCIFER_CPU_BUDGET` (`tests/scripts/pool.py`). A pass run by hand takes the performance cores. In a keystone the suite hands each pass the full count, the examples two workers, and the regression suite and the wavefront validation one process each. That is above the core count at its widest and is a measured choice. The [device](glossary.md#gl-device) is one resource across both passes, so their device sections take turns under one lock (`tests/scripts/with_lock.py`) while the CPU sections of either pass carry on beside them. The wait is printed. The debug pass waited 17 to 24 s for the production pass's device section on each of four concurrent keystones.
 
@@ -240,16 +240,13 @@ A power-of-two grid has an effect of parity of its own, apart from the reference
 (val-validation-from-one-command)=
 ## The measured levels of the tiers and of the checks
 
-*Every keystone writes the tables of levels of this section again, on both builds. The numbers of the table of attributions were written from 2026-08-01 to 2026-12-15 and are kept as measured.*
+*Every keystone writes the tables of levels again, on both builds, and they are a page of their own ([](generated/validation-measured.md)). The numbers of the table of attributions were written from 2026-08-01 to 2026-12-15 and are kept as measured.*
 
 The validation suite runs Genesis4 six times (full line and single segment, steady state and time dependent, plus the collective tiers). It converts each chain's initial dumps to openPMD, which is the only format Lucifer reads, runs Lucifer for every tier and check, and prints the largest relative difference of each check. It fails if the genesis4 binary is missing, and likewise without openPMD-beamphysics installed in the validation environment, which performs the conversion. There is no comparison without either, so there is nothing to skip to. Genesis4 must be built with FFTW, since the validation suite runs with `fft_fieldsolver=true`. Lucifer transcribes the FFT solver, and Genesis4's default ADI solver is out of scope.
 
-Both codes start from the same Genesis4 `&write` dumps, so the initial state is bitwise identical and no loader is reproduced. Genesis4 records diagnostics once at the start and once per integration step, with each interlude element being a single step. Lucifer records at the same z positions (per slice, in time-window order, for the time-dependent tiers). The measured levels are:
+Both codes start from the same Genesis4 `&write` dumps, so the initial state is bitwise identical and no loader is reproduced. Genesis4 records diagnostics once at the start and once per integration step, with each interlude element being a single step. Lucifer records at the same z positions (per slice, in time-window order, for the time-dependent tiers). The measured levels of the tiers and of the checks are recorded in [](generated/validation-measured.md).
 
-```{include} generated/validation-measured.md
-```
-
-The table below says what each level means, which the digits above cannot say on their own:
+The table below says what the level of each tier means, which the digits cannot say on their own:
 
 | Tier | Attribution |
 |---|---|
@@ -484,7 +481,7 @@ The short-range solve centers its radial bins and its azimuthal basis on the sli
 
 Two decisions are recorded here as well as in the code. The numerical impedance is a separable routine (`fel_resistive_wall_wake`) because that computation is a future port target into Bmad proper as a wake source. The space-charge solver sits behind an interface a Bmad-slice implementation can later fill. Bmad's slice method is suspected the better model long-term, Genesis4's is transcribed now for consistency, and the comparison between the two is a future task.
 
-Genesis4's collective code carries more truncated constants than its FEL core, and each tier's check is sized to the floor of the terms it enables. The tiers' own levels are in the tier table above:
+Genesis4's collective code carries more truncated constants than its FEL core, and each tier's check is sized to the floor of the terms it enables. The tiers' own levels are in the table of the tiers ([](#val-levels-tiers)):
 
 | Term | Genesis4 constant | Floor | Measured tier |
 |---|---|---|---|

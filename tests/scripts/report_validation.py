@@ -21,6 +21,7 @@ The results files are written by run_fel_validation.sh --results, one record per
   section|<name>|<outcome>[|<reason>]
   tier|<key>|<level>|<outcome>|<description>
   check|<json>
+  purpose|<json>
 
 A check line is one check a section's script made, written by checkrec.record() with
 the section, the check's name, the value it measured, the bound it held the value to,
@@ -28,6 +29,16 @@ how (max, min, range, equal or bool) and whether it passed. The two builds' reco
 paired by section and name. A name recorded twice in one build, or recorded in one
 build and not the other, is refused, since a table that silently dropped a check would
 say less than it claims.
+
+A check may carry a statement of what its value is, what it is compared with and the
+reason for the bound, and the key of a group of its section. A purpose line is the
+paragraph of a section or of a group, written by checkrec.purpose() and
+checkrec.group(). The page gives the paragraph under the heading of the section or of
+the group, and the statements as a numbered list of notes under the table, whose last
+column gives the number of the note of each check. The checks of a table that share a
+statement share its note. The two builds must record the same statements, groups and
+paragraphs, and a difference is refused. A section that records no statement is written
+as a table of four columns.
 
 A results file with a section recorded as anything but pass is refused. The device
 section skips on a build with no usable backend, as on a Linux CI runner. A table
@@ -46,7 +57,7 @@ from pathlib import Path
 
 def read_results(path):
     """Parse one results file into {'build':…, 'sections':[…], 'tiers':[…], 'checks':[…]}."""
-    out = {"build": None, "sections": [], "tiers": [], "checks": []}
+    out = {"build": None, "sections": [], "tiers": [], "checks": [], "purposes": []}
     for line in Path(path).read_text().splitlines():
         if not line.strip():
             continue
@@ -60,6 +71,16 @@ def read_results(path):
                 if key not in row:
                     raise SystemExit(f"{path}: a check record lacks {key!r}: {rest[:80]}")
             out["checks"].append(row)
+            continue
+        if kind == "purpose":
+            try:
+                row = json.loads(rest)
+            except json.JSONDecodeError as exc:
+                raise SystemExit(f"{path}: a purpose record is not JSON: {rest[:80]} ({exc})")
+            for key in ("section", "group", "title", "text"):
+                if key not in row:
+                    raise SystemExit(f"{path}: a purpose record lacks {key!r}: {rest[:80]}")
+            out["purposes"].append(row)
             continue
         f = rest.split("|")
         if kind == "build":
@@ -90,6 +111,18 @@ def read_results(path):
             raise SystemExit(f"{path}: the check {row['name']!r} is recorded twice in section "
                              f"{row['section']!r}, so the two builds cannot be paired by name")
         seen.add(key)
+    seen = set()
+    for row in out["purposes"]:
+        key = (row["section"], row["group"])
+        if key in seen:
+            what = f"the group {row['group']!r} of" if row["group"] else "the purpose of"
+            raise SystemExit(f"{path}: {what} section {row['section']!r} is recorded twice")
+        seen.add(key)
+    groups = {key for key in seen if key[1]}
+    for row in out["checks"]:
+        if row.get("group") and (row["section"], row["group"]) not in groups:
+            raise SystemExit(f"{path}: the check {row['name']!r} names the group {row['group']!r}, "
+                             f"which section {row['section']!r} does not record")
     return out
 
 
@@ -127,6 +160,44 @@ def fmt_bound(row):
     return fmt(bound)
 
 
+def cell(text):
+    """A text as a cell of a pipe table."""
+    return text.replace("|", "\\|")
+
+
+def table(rows, pmap, section):
+    """One table of checks, in the order in which the script recorded them. With a statement
+    on any row the table has a last column that gives the number of a note, and the
+    statements follow the table as a numbered list, in the order in which they were first
+    recorded. The rows that share a statement share its note."""
+    notes = []
+    for r in rows:
+        if r.get("why") and r["why"] not in notes:
+            notes.append(r["why"])
+    L = []
+    if notes:
+        L.append("| Check | Debug | Production | Bound | Note |")
+        L.append("|---|---|---|---|---|")
+    else:
+        L.append("| Check | Debug | Production | Bound |")
+        L.append("|---|---|---|---|")
+    for r in rows:
+        p = pmap[(section, r["name"])]
+        dval, pval = fmt(r["value"]), fmt(p["value"])
+        mark = "" if r["pass"] and p["pass"] else " (FAILING)"
+        dbound, pbound = fmt_bound(r), fmt_bound(p)
+        bound = dbound if dbound == pbound else f"{dbound} (debug), {pbound} (production)"
+        line = f"| {cell(r['name'])} | {dval}{mark} | {'same' if pval == dval else pval} | {bound} |"
+        if notes:
+            line += f" {notes.index(r['why']) + 1 if r.get('why') else ''} |"
+        L.append(line)
+    L.append("")
+    if notes:
+        L.extend(f"{k}. {why}" for k, why in enumerate(notes, 1))
+        L.append("")
+    return L
+
+
 def check_tables(dbg, prod):
     """The per-section tables of checks, debug and production side by side."""
     pmap = {(r["section"], r["name"]): r for r in prod["checks"]}
@@ -135,6 +206,15 @@ def check_tables(dbg, prod):
     if missing:
         raise SystemExit("checks recorded in one build and not the other:\n  "
                          + "\n  ".join(f"{s}: {n}" for s, n in sorted(missing)))
+    differ = [(r["section"], r["name"]) for r in dbg["checks"]
+              if (r.get("why"), r.get("group")) != (pmap[(r["section"], r["name"])].get("why"),
+                                                    pmap[(r["section"], r["name"])].get("group"))]
+    if differ:
+        raise SystemExit("checks whose statement or group differs between the builds:\n  "
+                         + "\n  ".join(f"{s}: {n}" for s, n in sorted(differ)))
+    text = {(r["section"], r["group"]): (r["title"], r["text"]) for r in dbg["purposes"]}
+    if text != {(r["section"], r["group"]): (r["title"], r["text"]) for r in prod["purposes"]}:
+        raise SystemExit("the paragraphs of the sections and of the groups differ between the builds")
     sections = [s for s, _, _ in dbg["sections"]]
     by_section = {s: [r for r in dbg["checks"] if r["section"] == s] for s in sections}
     L = []
@@ -147,18 +227,21 @@ def check_tables(dbg, prod):
         L.append(f"(val-levels-{s})=")
         L.append(f"### `{s}`")
         L.append("")
-        L.append("| Check | Debug | Production | Bound |")
-        L.append("|---|---|---|---|")
-        for r in rows:
-            p = pmap[(s, r["name"])]
-            dval, pval = fmt(r["value"]), fmt(p["value"])
-            mark = "" if r["pass"] and p["pass"] else " (FAILING)"
-            dbound, pbound = fmt_bound(r), fmt_bound(p)
-            bound = dbound if dbound == pbound else f"{dbound} (debug), {pbound} (production)"
-            name = r["name"].replace("|", "\\|")
-            L.append(f"| {name} | {dval}{mark} | {'same' if pval == dval else pval} | {bound} |")
-            n += 1
-        L.append("")
+        if (s, None) in text:
+            L.append(text[(s, None)][1])
+            L.append("")
+        own = [r for r in rows if not r.get("group")]
+        if own:
+            L.extend(table(own, pmap, s))
+        # The groups follow in the order in which the script opened them.
+        for key in [g for sec, g in text if sec == s and g]:
+            L.append(f"(val-levels-{s}-{key})=")
+            L.append(f"#### {text[(s, key)][0]}")
+            L.append("")
+            L.append(text[(s, key)][1])
+            L.append("")
+            L.extend(table([r for r in rows if r.get("group") == key], pmap, s))
+        n += len(rows)
     return L, n
 
 
@@ -187,7 +270,22 @@ def main():
     poutcome = {t["key"]: t["outcome"] for t in prod["tiers"]}
 
     L = []
+    L.append("---")
+    L.append("title: Measured levels of the tiers and of the checks")
+    L.append("short_title: Measured levels")
+    L.append("tags: [record]")
+    L.append("---")
+    L.append("")
     L.append("<!-- Generated by tests/scripts/report_validation.py. Do not edit. -->")
+    L.append("")
+    L.append("This page is the record of the levels that the validation suite measures. Every keystone")
+    L.append("measures each of them again on the debug build and on the release build, writes this page")
+    L.append("from the two runs and requires that it equal the committed page ([](#val-record)). What")
+    L.append("each test compares, and the numbers that were measured once and are kept, are recorded in")
+    L.append("[](#val-what-is-tested).")
+    L.append("")
+    L.append("(val-levels-tiers)=")
+    L.append("## The tiers")
     L.append("")
     L.append("The tiers are given as measured on the build that ran. A digit here moves only when the")
     L.append("physics moves, and the keystone regenerates this file and requires no diff. Each tier's")
@@ -200,8 +298,8 @@ def main():
         mark = "" if t["outcome"] == "pass" and poutcome[k] == "pass" else " (FAILING)"
         same = t["level"] == plevel[k]
         prod_cell = "same" if same else plevel[k]
-        # The tier's name links to its figure on docs/validation.md, which includes this
-        # table and docs/generated/validation-figures.md, where the figure's label is.
+        # The tier's name links to its figure on docs/validation.md, which includes
+        # docs/generated/validation-figures.md, where the figure's label is.
         L.append(f"| [`{k}`](#fig-{k.replace('_', '-')}) | {t['desc']} | {t['level']}{mark} | {prod_cell} |")
     L.append("")
     L.append('Production levels read "same" where the two builds agree to every printed digit.')
@@ -229,6 +327,12 @@ def main():
         L.append("measured on each build and the bound it held the value to. The scripts write these")
         L.append('records as they run, and the keystone regenerates them. Production reads "same"')
         L.append("where the two builds agree to every printed digit.")
+        L.append("")
+        L.append("Where the script of a section states it, the section opens with a paragraph on what it")
+        L.append("checks, and the last column of its table gives the number of a note under the table. A")
+        L.append("note states what the value of a check is, what it is compared with and the reason for the")
+        L.append("bound, and the checks that share a note share its number. A script that records its checks")
+        L.append("in parts has a table for each part under a heading of its own.")
         L.append("")
         L.extend(tables)
 
