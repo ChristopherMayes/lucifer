@@ -914,25 +914,6 @@ The section compares the spectral propagator, `field.propagator = "spectral"` ([
 | spectral two-plane lockstep worst_field | 8.3706e-07 | same | <= 2.2000e-04 |
 | spectral crossed production Px vs CPU | 2.2716e-05 | same | <= 1.6000e-03 |
 | spectral crossed production Py vs CPU | 1.5353e-03 | same | <= 1.3000e-02 |
-| wake lockstep TD worst_x | 2.4640e-07 | same | <= 1.0000e-06 |
-| wake lockstep TD worst_px | 2.5713e-07 | same | <= 1.0000e-06 |
-| wake lockstep TD worst_y | 2.7342e-07 | same | <= 1.0000e-06 |
-| wake lockstep TD worst_py | 2.2760e-07 | same | <= 1.0000e-06 |
-| wake lockstep TD worst_pz | 1.7989e-07 | same | <= 1.3000e-06 |
-| wake lockstep TD worst_theta | 6.7913e-06 | same | <= 1.5000e-04 |
-| wake lockstep TD worst_phasor | 9.5111e-08 | same | <= 2.2000e-05 |
-| wake lockstep TD worst_source | 6.4973e-06 | same | <= 2.2000e-04 |
-| wake lockstep TD worst_field | 6.4945e-06 | same | <= 2.2000e-04 |
-| wake FP64 diag byte-identical, device twin on vs off |  | same | holds |
-| refused: the FP32 check with a wake and no device |  | same | holds |
-| wake production TD window power vs CPU | 2.1991e-06 | same | <= 1.6000e-03 |
-| energy the wake removes, device vs CPU, fraction of itself | 2.8041e-05 | same | <= 9.0000e-05 |
-| the enlarged decrement moves the energy removed | 6.2520e-02 | same | >= 3.1250e-02 |
-| two wake runs bit for bit: 187 arrays compared | 0 | same | <= 0 |
-| wake spectral production TD window power vs CPU | 3.2915e-07 | same | <= 1.6000e-03 |
-| migrating wake record: refreshes at the CPU's positions | 49 | same | >= 2 |
-| migrating wake record: refreshed loss rates vs CPU | 3.6770e-04 | same | <= 1.2000e-03 |
-| migrating wake window power, device vs CPU | 1.7940e-04 | same | <= 3.0000e-03 |
 | undulator spectrum, FLASH1, 55 periods, run.device = metal: planes that differ from the constant times conj(S), over the largest | 1.3046e-06 | same | <= 4.0000e-06 |
 | undulator spectrum, FLASH1, 55 periods, run.device = metal: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 2.1042e-05 | same | <= 1.0000e-03 |
 | undulator spectrum, FLASH1, 55 periods, run.device = metal: FWHM of the fundamental peak over 0.8859/N | 1.0001e+00 | same | 9.9900e-01 to 1.0010e+00 |
@@ -940,6 +921,45 @@ The section compares the spectral propagator, `field.propagator = "spectral"` ([
 | undulator spectrum, FLASH1, 55 periods, run.device = metal: largest difference from sinc^2 over four lobes | 1.1109e-04 | same | <= 5.0000e-04 |
 | undulator spectrum, FLASH1, 55 periods, run.device = metal: on-axis spectral intensity at the maximum over the closed form | 1.0000e+00 | same | 9.9900e-01 to 1.0010e+00 |
 | undulator spectrum, FLASH1, 55 periods, run.device = metal: planes that differ from the CPU's, over the largest | 2.6060e-04 | same | <= 8.0000e-04 |
+
+(val-levels-device-wake)=
+#### The chamber wake on the device
+
+The chamber wake ([](#sec-wakes)) is applied on the device in the averaged mode: the host forms the decrement of $\gamma$ of each slice in double precision at the entry of an FEL element, and the kernel of the push adds it to the energy offset of each particle. The rows compare runs on the device with runs on the CPU, with the three kernels of the wake tier on, on the time-dependent window of the section and on its window of heavy migration. The function is `wake` of `tests/scripts/check_device.py`.
+
+| Check | Debug | Production | Bound | Note |
+|---|---|---|---|---|
+| wake lockstep TD worst_x | 2.4640e-07 | same | <= 1.0000e-06 | 1 |
+| wake lockstep TD worst_px | 2.5713e-07 | same | <= 1.0000e-06 | 1 |
+| wake lockstep TD worst_y | 2.7342e-07 | same | <= 1.0000e-06 | 1 |
+| wake lockstep TD worst_py | 2.2760e-07 | same | <= 1.0000e-06 | 1 |
+| wake lockstep TD worst_pz | 1.7989e-07 | same | <= 1.3000e-06 | 1 |
+| wake lockstep TD worst_theta | 6.7913e-06 | same | <= 1.5000e-04 | 1 |
+| wake lockstep TD worst_phasor | 9.5111e-08 | same | <= 2.2000e-05 | 1 |
+| wake lockstep TD worst_source | 6.4973e-06 | same | <= 2.2000e-04 | 1 |
+| wake lockstep TD worst_field | 6.4945e-06 | same | <= 2.2000e-04 | 1 |
+| wake FP64 diag byte-identical, device twin on vs off |  | same | holds | 2 |
+| refused: the FP32 check with a wake and no device |  | same | holds | 3 |
+| wake production TD window power vs CPU | 2.1991e-06 | same | <= 1.6000e-03 | 4 |
+| energy the wake removes, device vs CPU, fraction of itself | 2.8041e-05 | same | <= 9.0000e-05 | 5 |
+| the enlarged decrement moves the energy removed | 6.2520e-02 | same | >= 3.1250e-02 | 6 |
+| two wake runs bit for bit: 187 arrays compared | 0 | same | <= 0 | 7 |
+| wake spectral production TD window power vs CPU | 3.2915e-07 | same | <= 1.6000e-03 | 8 |
+| migrating wake record: refreshes at the CPU's positions | 49 | same | >= 2 | 9 |
+| migrating wake record: refreshed loss rates vs CPU | 3.6770e-04 | same | <= 1.2000e-03 | 10 |
+| migrating wake window power, device vs CPU | 1.7940e-04 | same | <= 3.0000e-03 | 11 |
+
+1. With the device as the single-precision twin, `run.fp32_check = "lockstep"`, the value is the largest difference over the run between the double-precision step and the step of the device, in the quantity that the row names ([](#val-fp32-lockstep)). The device executes the whole step with the decrement, and the bounds are those of the window without the wake: three times the levels recorded for the twin on the CPU from `pz` to `field`, and three times the first levels of the device from `x` to `py`.
+2. The diagnostic file of the double-precision run must be identical, byte for byte, with the device as twin and with no twin, since the twin reads the state of the run and does not change it.
+3. The same input file with the lockstep comparison and no device must end with an error whose message contains `FP32_CHECK DOES NOT COVER WAKES`. The twin on the CPU does not apply the decrement.
+4. The value is the relative difference of the power of the window at the exit between the device run and the CPU run. The bound is the end-to-end bound of the section, three times the difference of a single-precision run on the CPU from the double-precision run without a wake.
+5. The value is the relative difference between the device and the CPU in the energy that the wake removes, which is the mean of $p_z$ at the exit with the wake less the mean without it. The quantity measures the addition that the kernel makes, and the bound is three times the level first measured.
+6. `run.device_wake_mutate` enlarges the decrement of the device by $2^{-4}$. The value is the relative excess of the energy removed over that of the CPU run, which must reach half of $2^{-4}$, so that a wrong decrement is shown to fail the preceding row.
+7. Two device runs of one input file are compared, as bytes, in every array of the statistics file other than the resolved parameters, the copy of the input, the time of the run and the timers. The value is the number of arrays that differ, which must be zero.
+8. The value is the same difference of the window power for the pair of runs under `field.propagator = "spectral"`. The push is the same kernel under both propagators, and the bound is the end-to-end bound of the section.
+9. On the window of heavy migration the loss rates are refreshed on the host after each pass of the slice migration. The value is the number of refreshes in the wake record of the device run, which must exceed one and must stand at the positions of the CPU run.
+10. The value is the largest difference of a refreshed loss rate between the device run and the CPU run, over the largest rate of the same refresh. The migration of a device run assigns to slices a beam that was read back from single precision, and a particle near a boundary can be assigned to the neighboring slice.
+11. The value is the relative difference of the power of the window at the exit between the two runs. The bound is that of the section for this window without the wake, three times the level first measured.
 
 (val-levels-unaveraged)=
 ### `unaveraged`

@@ -126,7 +126,7 @@ import check_migration as cm
 import check_two_polarization as tp
 import convert_genesis
 import fieldio
-from checkrec import record
+from checkrec import group, record
 from lucifer.flat import to_toml
 
 
@@ -314,15 +314,16 @@ HARM_BASE = """! flat keys; routed into the input file's tables by lucifer.flat.
 """
 
 
-def ok(label, value, check, good, num=None, bound=None, kind="bool"):
+def ok(label, value, check, good, num=None, bound=None, kind="bool", why=None):
     global FAILED
     tag = "ok" if good else "FAIL"
     print(f"--- {label}: {value} (check {check})  {tag}")
 
     # The printed value and check are strings. The record takes the number the caller
     # compared and the bound it compared against, and kind "bool" where there is none.
+    # why is the statement the page of levels writes as the note of the check (checkrec.record).
 
-    record(label, num, bound, kind, good)
+    record(label, num, bound, kind, good, why)
     if not good:
         FAILED = True
 
@@ -485,7 +486,8 @@ def main():
     source_filter(args, wd, exe)
     unaveraged(args, wd, exe)
     spectral(args, wd, exe)
-    wake(args, wd, exe)
+    with group("wake", "The chamber wake on the device", WAKE_PURPOSE):
+        wake(args, wd, exe)
     undulator_spectrum(args, wd, exe)
 
     print("PASS" if not FAILED else "FAIL")
@@ -733,6 +735,16 @@ WAKE_MUTATE = 2.0**-4
 
 WAKE_REFRESH_CEIL = 1.2e-3
 
+# What the wake's rows check, for the page of levels (checkrec.group).
+
+WAKE_PURPOSE = (
+    'The chamber wake ([](#sec-wakes)) is applied on the device in the averaged mode: the host forms '
+    'the decrement of $\\gamma$ of each slice in double precision at the entry of an FEL element, and '
+    'the kernel of the push adds it to the energy offset of each particle. The rows compare runs on '
+    'the device with runs on the CPU, with the three kernels of the wake tier on, on the '
+    'time-dependent window of the section and on its window of heavy migration. The function is '
+    '`wake` of `tests/scripts/check_device.py`.')
+
 
 def wake_blocks(path):
     """The blocks of a wake record: [(z, loss rates a slice)], one a refresh."""
@@ -761,18 +773,30 @@ def wake(args, wd, exe):
     run(exe, wd, "devw_l.in", BASE.format(root="devwl",
         extra=TD_EXTRA + WAKE + DEV + '  run.fp32_check = "lockstep"\n'), threads="8")
     s = summary(wd, "devwl")
+    lockstep = ('With the device as the single-precision twin, `run.fp32_check = "lockstep"`, the value '
+                "is the largest difference over the run between the double-precision step and the step "
+                "of the device, in the quantity that the row names ([](#val-fp32-lockstep)). The device "
+                "executes the whole step with the decrement, and the bounds are those of the window "
+                "without the wake: three times the levels recorded for the twin on the CPU from `pz` to "
+                "`field`, and three times the first levels of the device from `x` to `py`.")
     for q in CEIL:
         ok(f"wake lockstep TD worst_{q}", f"{s[q]:.3e}", f"<= {CEIL[q]:.1e}", s[q] <= CEIL[q],
-           num=s[q], bound=CEIL[q], kind="max")
+           num=s[q], bound=CEIL[q], kind="max", why=lockstep)
     run(exe, wd, "devw_c.in", BASE.format(root="devwc", extra=TD_EXTRA + WAKE), threads="8")
     same = (wd / "devwl.diag.txt").read_bytes() == (wd / "devwc.diag.txt").read_bytes()
-    ok("wake FP64 diag byte-identical, device twin on vs off", same, "True", same)
+    ok("wake FP64 diag byte-identical, device twin on vs off", same, "True", same,
+       why="The diagnostic file of the double-precision run must be identical, byte for byte, with the "
+           "device as twin and with no twin, since the twin reads the state of the run and does not "
+           "change it.")
 
     # The CPU twin does not cover the wake and still refuses it.
     r = run(exe, wd, "devw_r.in", BASE.format(root="devwr",
             extra=TD_EXTRA + WAKE + '  run.fp32_check = "lockstep"\n'), expect_fail=True)
     refused = r.returncode != 0 and "FP32_CHECK DOES NOT COVER WAKES" in r.stdout
-    ok("refused: the FP32 check with a wake and no device", refused, "True", refused)
+    ok("refused: the FP32 check with a wake and no device", refused, "True", refused,
+       why="The same input file with the lockstep comparison and no device must end with an error "
+           "whose message contains `FP32_CHECK DOES NOT COVER WAKES`. The twin on the CPU does not "
+           "apply the decrement.")
 
     # 15b. The production run against the CPU's, in window power and in the energy the
     # wake removes.
@@ -781,14 +805,22 @@ def wake(args, wd, exe):
     pd = diag_power(wd, "devwd", 8)
     rel = abs(pd - pc) / pc
     ok("wake production TD window power vs CPU", f"{rel:.3e}", f"<= {E2E_CEIL:.1e}", rel <= E2E_CEIL,
-       num=rel, bound=E2E_CEIL, kind="max")
+       num=rel, bound=E2E_CEIL, kind="max",
+       why="The value is the relative difference of the power of the window at the exit between the "
+           "device run and the CPU run. The bound is the end-to-end bound of the section, three times "
+           "the difference of a single-precision run on the CPU from the double-precision run without "
+           "a wake.")
     loss_c = exit_pz(wd, "devwc") - exit_pz(wd, "devtdoff")
     loss_d = exit_pz(wd, "devwd") - exit_pz(wd, "devtdpr")
     frac = abs(loss_d / loss_c - 1)
     print(f"--- the wake's mean pz change: CPU {loss_c:.6e}, device {loss_d:.6e}")
     ok("energy the wake removes, device vs CPU, fraction of itself", f"{frac:.3e}",
        f"<= {WAKE_LOSS_CEIL:.1e}", loss_c < 0 and frac <= WAKE_LOSS_CEIL,
-       num=frac, bound=WAKE_LOSS_CEIL, kind="max")
+       num=frac, bound=WAKE_LOSS_CEIL, kind="max",
+       why="The value is the relative difference between the device and the CPU in the energy that the "
+           "wake removes, which is the mean of $p_z$ at the exit with the wake less the mean without "
+           "it. The quantity measures the addition that the kernel makes, and the bound is three times "
+           "the level first measured.")
 
     # 15c. Falsifiable: a decrement larger by 2^-4 removes that much more.
     run(exe, wd, "devw_m.in", BASE.format(root="devwm",
@@ -797,7 +829,10 @@ def wake(args, wd, exe):
     moved = loss_m / loss_c - 1
     ok("the enlarged decrement moves the energy removed", f"{moved:.3e}",
        f">= {WAKE_MUTATE / 2:.2e}", moved >= WAKE_MUTATE / 2,
-       num=moved, bound=WAKE_MUTATE / 2, kind="min")
+       num=moved, bound=WAKE_MUTATE / 2, kind="min",
+       why="`run.device_wake_mutate` enlarges the decrement of the device by $2^{-4}$. The value is "
+           "the relative excess of the energy removed over that of the CPU run, which must reach half "
+           "of $2^{-4}$, so that a wrong decrement is shown to fail the preceding row.")
 
     # 15d. Two device runs of the wake's input file, every array of the statistics file.
     run(exe, wd, "devw_d2.in", BASE.format(root="devwd2", extra=TD_EXTRA + WAKE + DEV), threads="8")
@@ -808,7 +843,10 @@ def wake(args, wd, exe):
     ok(f"two wake runs bit for bit: {len(a)} arrays compared",
        "identical" if same_keys and not differ else f"{len(differ)} differ: {differ[:3]}",
        "every array identical", same_keys and not differ,
-       num=len(differ) if same_keys else None, bound=0, kind="max")
+       num=len(differ) if same_keys else None, bound=0, kind="max",
+       why="Two device runs of one input file are compared, as bytes, in every array of the "
+           "statistics file other than the resolved parameters, the copy of the input, the time of the "
+           "run and the timers. The value is the number of arrays that differ, which must be zero.")
 
     # 15e. Under the spectral propagator the push is the same kernel.
     for root, extra in (("devwsc", ""), ("devwsd", DEV)):
@@ -818,7 +856,10 @@ def wake(args, wd, exe):
     pd = diag_power(wd, "devwsd", 8)
     rel = abs(pd - pc) / pc
     ok("wake spectral production TD window power vs CPU", f"{rel:.3e}", f"<= {E2E_CEIL:.1e}",
-       rel <= E2E_CEIL, num=rel, bound=E2E_CEIL, kind="max")
+       rel <= E2E_CEIL, num=rel, bound=E2E_CEIL, kind="max",
+       why='The value is the same difference of the window power for the pair of runs under '
+           '`field.propagator = "spectral"`. The push is the same kernel under both propagators, and '
+           'the bound is the end-to-end bound of the section.')
 
     # 15f. A migrating window. Migration with the device re-slices on the host at an
     # element's last step, where the loss rates are refreshed, and the next element's
@@ -836,16 +877,26 @@ def wake(args, wd, exe):
     same_z = len(bc) == len(bd) and all(zc == zd for (zc, _), (zd, _) in zip(bc, bd))
     ok("migrating wake record: refreshes at the CPU's positions", f"{len(bd)} blocks, CPU {len(bc)}",
        "the same positions, more than one", same_z and len(bc) > 1,
-       num=len(bd), bound=2, kind="min")
+       num=len(bd), bound=2, kind="min",
+       why="On the window of heavy migration the loss rates are refreshed on the host after each pass "
+           "of the slice migration. The value is the number of refreshes in the wake record of the "
+           "device run, which must exceed one and must stand at the positions of the CPU run.")
     worst = max(float(np.max(np.abs(vd - vc)) / np.max(np.abs(vc))) for (_, vc), (_, vd) in zip(bc, bd)) \
         if same_z else float("inf")
     ok("migrating wake record: refreshed loss rates vs CPU", f"{worst:.3e}", f"<= {WAKE_REFRESH_CEIL:.1e}",
-       worst <= WAKE_REFRESH_CEIL, num=worst, bound=WAKE_REFRESH_CEIL, kind="max")
+       worst <= WAKE_REFRESH_CEIL, num=worst, bound=WAKE_REFRESH_CEIL, kind="max",
+       why="The value is the largest difference of a refreshed loss rate between the device run and "
+           "the CPU run, over the largest rate of the same refresh. The migration of a device run "
+           "assigns to slices a beam that was read back from single precision, and a particle near a "
+           "boundary can be assigned to the neighboring slice.")
     pc = diag_power(wd, "devwmc", 16)
     pd = diag_power(wd, "devwmd", 16)
     rel = abs(pd - pc) / pc
     ok("migrating wake window power, device vs CPU", f"{rel:.3e}", f"<= {MIG_E2E_CEIL:.1e}",
-       rel <= MIG_E2E_CEIL, num=rel, bound=MIG_E2E_CEIL, kind="max")
+       rel <= MIG_E2E_CEIL, num=rel, bound=MIG_E2E_CEIL, kind="max",
+       why="The value is the relative difference of the power of the window at the exit between the "
+           "two runs. The bound is that of the section for this window without the wake, three times "
+           "the level first measured.")
 
 
 def unaveraged(args, wd, exe):
