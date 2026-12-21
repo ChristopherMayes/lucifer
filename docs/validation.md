@@ -81,27 +81,11 @@ The debug build's section block took 0.42 of the baseline's and the release buil
 (val-the-keystone-rule)=
 ## The keystone rule
 
-Every commit is validated before it is merged, and the tiers hold their recorded digits. A moved digit is a bug and not a new baseline. The generated [HDF5 file layouts](generated/layouts.md) page is held to the same diff under a different rule. A moved line there is a change to the files this program writes, to explain, review, regenerate and stage. It is neither a bug nor proof that a schema changed, since the regeneration shows only that the page agrees with the output and cannot show that the change was reviewed. The keystone runs from the root of the Lucifer repository, with `BMAD_DIR` naming a Bmad checkout and the interpreter of the `bmad-fel-validate` environment:
-
-```
-BUILD_PRODUCTION=N util/conda_compile      # debug: Bmad, then Lucifer
-util/conda_compile                         # production
-python3 -m pytest tests/test_keystone.py -v
-```
+Every commit is validated before it is merged, and the tiers hold their recorded digits. A moved digit is a bug and not a new baseline. The generated [HDF5 file layouts](generated/layouts.md) page is held to the same diff under a different rule. A moved line there is a change to the files this program writes, to explain, review, regenerate and stage. It is neither a bug nor proof that a schema changed, since the regeneration shows only that the page agrees with the output and cannot show that the change was reviewed. The keystone runs from the root of the Lucifer repository, with `BMAD_DIR` naming a Bmad checkout and the interpreter of the `bmad-fel-validate` environment. Its commands, those of one job by hand and those of the regeneration are the steps of [](#dev-keystone).
 
 The build script builds the Bmad distribution and then Lucifer against it with Lucifer's own CMake, into `build-debug/` and `build-release/` at the repository root ([](#dev-distribution)). The keystone stays on that distribution build, and not on the conda-forge `bmad` package of [](#building), because the package is a production build of Bmad: the debug pass runs Bmad bounds-checked as well as Lucifer, and the regression job reads Bmad's suite and its debug binaries from the checkout, and the package carries neither. A Lucifer built against the package runs the validation suite at its tolerances, which is what the Linux CI job does. The Bmad release is a minimum, declared in `BMAD_RELEASE`. The build script and the suite's preflight both run `util/bmad_release_check` against the checkout, and the preflight runs its self-test first. The Linux CI job installs the conda-forge `bmad` package from `environment.yml`, runs the same check on the package's prefix, and builds Lucifer against it. A green run there certifies that release and no later one. The suite takes four locations: the Lucifer source, which is its own tree, the Bmad source with its regression suite and debug binaries (`BMAD_DIR`, else `DIST_BASE_DIR`, else the Lucifer source's parent), and the two Lucifer binary directories (`LUCIFER_DEBUG_BIN`, `LUCIFER_PRODUCTION_BIN`), which default to `build-debug/bin` and `build-release/bin`. openPMD-beamphysics is a package in the validation environment, 0.16.3 or later, and *not* a location. A relative value is taken against the directory the suite was started in. Every job is handed the resolved absolute values, since the jobs run from the Lucifer source. A `BMAD_DIR` naming a directory with no `util/dist_source_me` is passed over with a note, since `dist_source_me` uses that name as a loop variable and leaves it at the checkout's `util/` once sourced. The shell scripts take the same rule from `util/locations.sh`, which they source.
 
-The suite launches the five jobs at once, each from an absolute working directory into its own log under a fresh artifact directory it names, and keeps every outcome, a launch that failed and a job that timed out included. Five tests read those outcomes, one each. A sixth regenerates the twelve page sets and requires the diff to be empty: the validation tables, the Fortran and the Python references, the schema with its models and key tables, the example pages, the startup-noise tables, the spectral propagator's tables and figure captions, the shot-noise tables, the layouts, the tier figures with their captions, the undulator-radiation figures with theirs and the table of the radiation that migration adds. It verifies for itself that all five passed before it runs a generator, so it cannot pass on a partial run and does not lean on test order. Selecting one test still runs all five jobs, xdist is refused, and a job past its hour is killed as a process group. The five jobs are the ones below, unchanged. The suite launches them from fixed directories, where a retyped recipe can launch the validation suite from a directory an earlier command moved into and report a complete keystone from a partial run.
-
-```
-./tests/run_fel_validation.sh --exe $PWD/build-debug/bin/lucifer --build debug \
-        --results <art>/fel-debug.txt --work-dir <art>/wd-dbg
-./tests/run_fel_validation.sh --exe $PWD/build-release/bin/lucifer --build production \
-        --results <art>/fel-prod.txt --work-dir <art>/wd-prd
-(cd $BMAD_DIR/regression_tests && pytest test_fortran.py --bmad-bin=$BMAD_DIR/debug/bin)
-./tests/wavefront/run_validation.sh
-./examples/run_examples.sh --no-figures
-```
+The suite launches the five jobs at once, each from an absolute working directory into its own log under a fresh artifact directory it names, and keeps every outcome, a launch that failed and a job that timed out included. Five tests read those outcomes, one each. A sixth regenerates the twelve page sets and requires the diff to be empty: the validation tables, the Fortran and the Python references, the schema with its models and key tables, the example pages, the startup-noise tables, the spectral propagator's tables and figure captions, the shot-noise tables, the layouts, the tier figures with their captions, the undulator-radiation figures with theirs and the table of the radiation that migration adds. It verifies for itself that all five passed before it runs a generator, so it cannot pass on a partial run and does not lean on test order. Selecting one test still runs all five jobs, xdist is refused, and a job past its hour is killed as a process group. The five jobs are those of [](#dev-keystone-jobs), unchanged. The suite launches them from fixed directories, where a retyped recipe can launch the validation suite from a directory an earlier command moved into and report a complete keystone from a partial run.
 
 The five run at once because they share only a source tree they read: separate work directories, separate output roots, and no shared state anywhere else. No job reads a wisdom file of the machine or writes outside its own directory, and the three files the program and the suite keep in the cache directory are listed in [](#ug-cache). On an M3 Max the whole thing takes 7.7 minutes with the Genesis references cached and 9.2 without, against 25 minutes with every step in sequence and the references regenerated twice per run. The references are cached because they are a pure function of the reference binary and the input files that make them. The cache key names both and the pinned version besides, and each run says whether it hit or missed. Deleting `~/.cache/lucifer/genesis-refs` is always safe and costs one cold run.
 
@@ -155,40 +139,11 @@ The critical path is the debug pass, at 523 to 529 s of a 523 to 529 s keystone,
 
 Every section runs in every keystone. Nothing in the keystone is behind a flag, and the keystone has no shorter mode. A cheap run that checks less is what a keystone exists to prevent. The suite's `--no-sections` option belongs to the Linux CI job's debug build on a pull request ([](#val-linux-ci)), and `tests/test_keystone.py` never passes it.
 
-Then regenerate the documentation that is generated, and require no diff. Both halves are the check. The diff alone asks only whether someone hand-edited a generated file, and a page that no longer describes the code passes it. The five commands are one step, which the suite's regeneration test runs.
+The sixth test regenerates the documentation that is generated and requires no diff. Both halves are the check. The diff alone asks only whether someone hand-edited a generated file, and a page that no longer describes the code passes it. The generators are one step, which the suite's regeneration test runs, and [](#dev-regeneration) lists them.
 
 Regenerate then diff checks that the committed generated pages agree with what the current sources generate. It does not detect a page hand-edited in the working tree: the regeneration overwrites the edit, and the diff then compares the regenerated page with the committed one, which agree. The keystone removes such an edit and leaves the tree consistent. What the step does catch is a committed page whose source has moved, or a source that changed without its page being regenerated and committed. A word moved in a routine header fails the diff, which prints the page.
 
 The Linux CI job (`.github/workflows/lucifer-linux.yml`) is a different check, and a green run of it is not a completed keystone. The CI job builds Lucifer's Debug and Release configurations against the conda-forge `bmad` package, a production build of Bmad with no regression suite, and asserts the validation suite's tolerances on each rather than the recorded digits, which belong to the machine that recorded them. The CI job establishes portability and physics agreement within tolerance under those two build configurations. The keystone establishes both builds, all five jobs, the regeneration and agreement with the recorded results, and only the suite above does that. Widening the CI job to the full suite would need a decision about platform-specific numerical expectations, and that decision has not been taken.
-
-```
-python3 tests/scripts/report_validation.py \
-        --debug /tmp/fel-debug.txt --production /tmp/fel-prod.txt \
-        --out docs/generated/validation-measured.md
-python3 tests/scripts/report_api.py \
-        --code src --code programs --out docs/generated/api.md
-python3 tests/scripts/report_python_api.py --out docs/generated/python-api.md
-python3 tests/scripts/report_examples.py \
-        --examples examples --out docs/generated/examples
-build-release/bin/lucifer --schema python/lucifer/schema.json
-python3 -m lucifer.generate
-python3 tests/scripts/report_input_keys.py \
-        --schema python/lucifer/schema.json --out docs/generated/input-keys.md
-python3 tests/scripts/report_startup_noise.py \
-        --json docs/generated/startup-noise --out docs/generated/startup-noise-measured.md
-python3 tests/scripts/report_spectral.py \
-        --json docs/generated/spectral/measured.json --out docs/generated/spectral \
-        --page docs/generated/spectral-measured.md
-python3 tests/scripts/report_shot_noise.py --out docs/generated/shot-noise.md
-python3 tests/scripts/shot_noise_figures.py \
-        --levels docs/generated/validation-measured.md --out docs/generated/shot-noise
-python3 tests/scripts/report_layouts.py \
-        --exe build-release/bin/lucifer --out docs/generated/layouts.md --log /tmp/layouts.log
-python3 tests/scripts/report_undulator_spectrum.py \
-        --work-dir /tmp/wd-prd --out docs/generated/undulator-spectrum \
-        --page docs/generated/undulator-spectrum.md
-git diff --exit-code -- 'docs/generated/*.md' 'python/lucifer/schema.json' 'python/lucifer/models.py' 'docs/generated/examples/*.md'
-```
 
 The startup-noise generator writes the measured tables of [](startup-noise.md) from the JSON that `tests/scripts/startup_noise.py` commits beside its figures, one file per machine, and the page includes each table from the generated file. `startup_noise.py` runs on demand and never in the keystone, so the regeneration renders the committed record at no run cost, and the page's provenance table says which commit, build, backend and day measured it.
 
@@ -211,11 +166,11 @@ The measured levels in this document are written by the validation suite that me
 
 The diff names the Markdown. The figures in `docs/generated/examples/` are committed beside the pages and deliberately excluded. A plotting-library upgrade rewrites every one of them byte for byte without changing any physics, and a check that fails on that is a check that gets switched off. `examples/run_examples.sh` writes them, and the examples check asserts that each page's figure exists rather than what it contains.
 
-The regression suite reports 54 passed and 3 skipped. Build in the `bmad-build` environment. The validation suite runs its Python in `bmad-fel-validate`, which also carries the `genesis4` the comparison runs against, from conda-forge and pinned in `tests/environment-validate.yml`. The validation suite takes that one rather than searching PATH, because the levels recorded here belong to the build that produced them. `--genesis <path>` or `$GENESIS4` names a different one, which the version check then has to accept. It refuses whatever does not report the recorded version, however it was named.
+The regression suite reports 54 passed and 3 skipped. The build is made in the `bmad-build` environment. The validation suite runs its Python in `bmad-fel-validate`, which also carries the `genesis4` the comparison runs against, from conda-forge and pinned in `tests/environment-validate.yml`. The validation suite takes that one rather than searching PATH, because the levels recorded here belong to the build that produced them. `--genesis <path>` or `$GENESIS4` names a different one, which the version check then has to accept. It refuses whatever does not report the recorded version, however it was named.
 
 The levels here were measured against the Genesis4 4.6.16 release. The validation suite refuses a reference reporting any other version rather than running against it, printing the one it found and the one it wants. The failure it prevents is silent: a different reference moves the recorded digits while every tolerance still passes. Three properties of 4.6.16 are load-bearing. It carries the CODATA electron rest energy, which is also Bmad's `m_electron`. Releases to v4.6.14 carried a value 2.14e-7 above it and loosened the transcription tiers by several percent of their own value ([](genesis4.md) states the constant and the size). And it seeds each stochastic stream from the global slice index, which this project contributed upstream, so noise realizations differ from every earlier release. And it propagates the transverse field on the wavenumbers the transform carries at either grid parity, the correction of [](#val-the-transverse-grid), which this project contributed as well, so the reference inputs run the power-of-two grids the rest of the tree runs. The digits below were re-recorded on each of those migrations, and which of them moved is stated in the changelog with the reason. The regeneration check refuses to absorb a reference change either way: it shows up as a non-empty diff on the generated table rather than as quietly different digits. Only environments this project created are used. An unrelated `devel` environment on PATH once caused an HDF5 mismatch, and the same class of mistake is why the reference's own variant is chosen to match the HDF5 its environment already runs.
 
-Debug and production binaries are never bit-comparable to each other. Compare like builds only.
+Debug and production binaries are never bit-comparable to each other, and only like builds are compared.
 
 (val-second-toolchain)=
 ### The same checks on a second toolchain
@@ -286,7 +241,7 @@ Each tier below is Lucifer drawn over Genesis4, with the difference beneath each
 ```{include} generated/validation-figures.md
 ```
 
-All outputs land in the validation suite's work directory (`--work-dir <path>`, and without it a temporary directory is used, removed on success and kept on failure). To look at a tier rather than check it, run from a kept work directory. `python -m lucifer.plot compare <tier>.stats.h5 <GenesisRoot>.out.h5 --fields <tier>-final.wf.h5 <GenesisRoot>-final.fld.h5` draws the figures above for any tier. `scripts/plot_fel_compare.py <tier>.diag.txt <GenesisRoot>.out.h5` overlays the two codes' power and bunching curves, plots the checked elementwise relative power difference along the line, and the per-slice exit power, e.g. `plot_fel_compare.py tdsase.diag.txt AramisTDSASE.out.h5`. Add `--fld <tier>-final.wf.h5 <GenesisRoot>-final.fld.h5` for a second figure overlaying the final field (on-axis amplitude and unwrapped-phase lineouts, plus the transverse map of the complex difference). That panel shows what a phase-dominated tier number is made of. For `tier1_unavg` it shows an amplitude overlay indistinguishable by eye, a −0.03 rad on-axis phase offset, and the 6.9e-2 difference localized at the beam center, which is the freshly radiated model-dependent part. The slice count comes from the Genesis4 file, so steady-state and time-dependent tiers both work.
+Every output of the validation suite is written in its work directory, and [](#dev-tier-figure) gives the two commands that draw a tier from a kept work directory. The second figure of `tests/scripts/plot_fel_compare.py` overlays the final field, and it shows what a phase-dominated tier number is made of. For `tier1_unavg` it shows an amplitude overlay indistinguishable by eye, a −0.03 rad on-axis phase offset, and the 6.9e-2 difference localized at the beam center, which is the freshly radiated model-dependent part.
 
 The `weight_split` check is Fortran against itself. It exists because Genesis4 cannot test the weighted paths: its dump format has no weights, so every cross-code comparison sees the uniform case, where a bug like using one particle's weight for all is invisible. Collective observables are linear in the weights, so the split run must reproduce the unsplit one to round-off. The weight-dropping mutation fails this check at 2.4e-1.
 

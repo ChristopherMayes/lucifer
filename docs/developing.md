@@ -4,7 +4,7 @@ tags: [how-to]
 
 # Changing the program
 
-This page is a guide for a reader who changes Lucifer. It describes the structure of the source, the [FEL segment](glossary.md#gl-fel-segment) in the source, the files of the repository and the printed texts that the checks read. It then describes the build in detail, with the build against a Bmad distribution and the environment of the [validation suite](glossary.md#gl-validation-suite), and it states how a build obtains its version and how a change is merged. Building and running the program are the subjects of [](user-guide.md), and the tests that every change passes are described in [](validation.md).
+This page is a guide for a reader who changes Lucifer. It describes the structure of the source, the [FEL segment](glossary.md#gl-fel-segment) in the source, the files of the repository and the printed texts that the checks read. It then describes the build in detail, with the build against a Bmad distribution and the environment of the [validation suite](glossary.md#gl-validation-suite). It gives the commands of the [keystone](glossary.md#gl-keystone), and it states how a build obtains its version and how a change is merged. Building and running the program are the subjects of [](user-guide.md), and the tests that every change passes are recorded in [](validation.md), with the commands that run them in [](#dev-keystone).
 
 (dev-structure)=
 ## The structure of the program
@@ -130,7 +130,102 @@ BMAD_DIR=../bmad BUILD_BMAD=N util/conda_compile         # Lucifer alone, Bmad a
 
 The [validation suite](glossary.md#gl-validation-suite) requires, beyond the programs, the conda environment that `tests/environment-validate.yml` describes, under the name `bmad-fel-validate`. The environment holds Python with numpy, scipy, h5py, matplotlib and pytest, openPMD-beamphysics 0.16.3 or later, the notebook packages nbformat, nbclient and ipykernel, and the reference program Genesis4. The Python package of Lucifer is installed into it with `pip install -e python --no-deps`. The scripts use the version of each Python package that the environment holds, and print it. Genesis4 is the exception: the suite compares with version 4.6.16 and refuses any other.
 
-The suite takes four locations, each of which has a default in the layout of the second route: the source of Lucifer, which is the tree of the scripts, the source of Bmad with its regression suite (`BMAD_DIR`), and the two directories of the programs (`LUCIFER_DEBUG_BIN` and `LUCIFER_PRODUCTION_BIN`), which default to `build-debug/bin` and `build-release/bin`. A relative value is taken from the directory in which a script was started. The suite records the build that its option `--build` states, debug or production, and does not infer the build from the name of a directory. The commands of the suite are given in [](validation.md).
+The suite takes four locations, each of which has a default in the layout of the second route: the source of Lucifer, which is the tree of the scripts, the source of Bmad with its regression suite (`BMAD_DIR`), and the two directories of the programs (`LUCIFER_DEBUG_BIN` and `LUCIFER_PRODUCTION_BIN`), which default to `build-debug/bin` and `build-release/bin`. A relative value is taken from the directory in which a script was started. The suite records the build that its option `--build` states, debug or production, and does not infer the build from the name of a directory. The commands of the suite are given in [](#dev-keystone).
+
+(dev-keystone)=
+## Running the keystone
+
+The keystone is the run that every commit passes before it is merged. The rule, the table of the tests and what each test compares are recorded in [](validation.md#val-the-keystone-rule). This section gives the commands. They are typed at the root of the repository, with `BMAD_DIR` naming the checkout of Bmad and with the interpreter of the environment `bmad-fel-validate`.
+
+Both trees are built first, with the script of the second route ([](#dev-distribution)):
+
+```
+BUILD_PRODUCTION=N util/conda_compile      # debug: Bmad, then Lucifer
+util/conda_compile                         # production
+```
+
+The keystone is then run as its pytest suite:
+
+```
+python3 -m pytest tests/test_keystone.py -v
+```
+
+The suite launches five jobs at once, each into a log of its own under a new artifact directory that it names. It then regenerates the generated pages and requires that none differs from the committed one. All six tests must pass. The selection of one test still runs all five jobs, and no option shortens the run.
+
+A commit that means to change a generated page regenerates the page first, and the page is reviewed and committed with the change. The next keystone must reproduce it. An edit of the README of an example, of the schema or of a header of the source requires its generator before the keystone ([](#dev-regeneration)).
+
+(dev-keystone-jobs)=
+### One job by hand
+
+The five jobs of the keystone are the commands below. One of them is run by hand to repeat a failure, and a run by hand is not a keystone. `<art>` is a directory of the reader's choice.
+
+```
+./tests/run_fel_validation.sh --exe $PWD/build-debug/bin/lucifer --build debug \
+        --results <art>/fel-debug.txt --work-dir <art>/wd-dbg
+./tests/run_fel_validation.sh --exe $PWD/build-release/bin/lucifer --build production \
+        --results <art>/fel-prod.txt --work-dir <art>/wd-prd
+(cd $BMAD_DIR/regression_tests && pytest test_fortran.py --bmad-bin=$BMAD_DIR/debug/bin)
+./tests/wavefront/run_validation.sh
+./examples/run_examples.sh --no-figures
+```
+
+The two validation passes take the executable and the name of its build, and write their results file and their work directory. Without `--work-dir` the suite uses a temporary directory, which it removes on success and keeps on failure. Inside a keystone the suite adds three things to these commands: the number of cores of each pass in `--cpus`, the two options `--tiers-marker` and `--wait-tiers` that order the tier blocks of the two passes, and two workers for the examples in `--jobs 2`. The regression suite of Bmad reports 54 passed and 3 skipped.
+
+(dev-regeneration)=
+### The regeneration by hand
+
+The sixth test of the keystone runs the generators below in this order and then the comparison. `<art>` is the artifact directory of the keystone whose two passes wrote the results files and the work directory `wd-prd`.
+
+```
+python3 tests/scripts/report_validation.py \
+        --debug <art>/fel-debug.txt --production <art>/fel-prod.txt \
+        --out docs/generated/validation-measured.md
+python3 tests/scripts/report_api.py \
+        --code src --code programs --out docs/generated/api.md
+python3 tests/scripts/report_python_api.py --out docs/generated/python-api.md
+build-release/bin/lucifer --schema python/lucifer/schema.json
+python3 -m lucifer.generate
+python3 tests/scripts/report_input_keys.py \
+        --schema python/lucifer/schema.json --out docs/generated/input-keys.md
+python3 tests/scripts/report_examples.py \
+        --examples examples --out docs/generated/examples
+python3 tests/scripts/report_startup_noise.py \
+        --json docs/generated/startup-noise --out docs/generated/startup-noise-measured.md
+python3 tests/scripts/report_spectral.py \
+        --json docs/generated/spectral/measured.json --out docs/generated/spectral \
+        --page docs/generated/spectral-measured.md
+python3 tests/scripts/report_shot_noise.py --out docs/generated/shot-noise.md
+python3 tests/scripts/shot_noise_figures.py \
+        --levels docs/generated/validation-measured.md --out docs/generated/shot-noise
+python3 tests/scripts/report_layouts.py \
+        --exe build-release/bin/lucifer --out docs/generated/layouts.md --log <art>/layouts.log
+python3 tests/scripts/report_tier_figures.py \
+        --work-dir <art>/wd-prd --results <art>/fel-prod.txt \
+        --out docs/generated/validation --page docs/generated/validation-figures.md
+python3 tests/scripts/report_undulator_spectrum.py \
+        --work-dir <art>/wd-prd --out docs/generated/undulator-spectrum \
+        --page docs/generated/undulator-spectrum.md
+python3 docs/figures/migration_radiation_figure.py --no-figure \
+        --page docs/generated/migration-radiation.md
+git diff --exit-code -- 'docs/generated/*.md' 'python/lucifer/schema.json' \
+        'python/lucifer/models.py' 'docs/generated/examples/*.md' 'examples/measured.tsv'
+```
+
+What each generator writes, and from which record, is described in [](validation.md#val-the-keystone-rule). The comparison names the Markdown, the schema, the models and the table of the examples. The figures are not compared.
+
+(dev-tier-figure)=
+### A tier drawn from a work directory
+
+A tier is drawn from a kept work directory of the validation suite. Two commands draw it, the second being `tests/scripts/plot_fel_compare.py`:
+
+```
+python -m lucifer.plot compare <tier>.stats.h5 <GenesisRoot>.out.h5 \
+        --fields <tier>-final.wf.h5 <GenesisRoot>-final.fld.h5
+plot_fel_compare.py <tier>.diag.txt <GenesisRoot>.out.h5 \
+        [--fld <tier>-final.wf.h5 <GenesisRoot>-final.fld.h5]
+```
+
+The first draws the figures of [](validation.md#val-tiers-drawn) for any tier. The second overlays the power and the bunching of the two codes, and plots the relative difference of the power that the tier checks along the line and the power of each slice at the exit. For the tier `tdsase` it is `plot_fel_compare.py tdsase.diag.txt AramisTDSASE.out.h5`. With `--fld` it draws a second figure that overlays the final field: the amplitude on the axis, the unwrapped phase, and the transverse map of the complex difference. The number of slices is read from the file of Genesis4, so that both the steady-state and the time-dependent tiers are drawn.
 
 (dev-version)=
 ## The version of a build

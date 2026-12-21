@@ -41,10 +41,11 @@ What the contract means in practice:
   KEYSTONE_ARTIFACTS is set they live there instead. They are kept, since a failure is
   read from them.
 
-The five check scripts are unchanged. This file launches them as the recipe in
-docs/validation.md does. A retyped recipe twice launched the validation suite from a
-directory an earlier command had moved into, ran four jobs of five, and reported a
-complete keystone from a one-line log. This file replaces the retyping.
+The five check scripts are unchanged. This file launches them as the commands of
+docs/developing.md do (dev-keystone-jobs). A retyped recipe twice launched the
+validation suite from a directory an earlier command had moved into, ran four jobs of
+five, and reported a complete keystone from a one-line log. This file replaces the
+retyping.
 """
 
 from __future__ import annotations
@@ -164,7 +165,7 @@ def performance_cores() -> int:
 
 
 def jobs(art: pathlib.Path) -> tuple[Job, ...]:
-    """The five jobs as the recipe in docs/validation.md launches them, with this session's artifacts.
+    """The five jobs as docs/developing.md (dev-keystone-jobs) gives them, with this session's artifacts.
 
     The static allocation. The machine's performance cores are divided once, here, and
     every job spends what it is handed and no more.
