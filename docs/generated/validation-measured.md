@@ -545,25 +545,42 @@ in parts has a table for each part under a heading of its own.
 (val-levels-spectral)=
 ### `spectral`
 
-| Check | Debug | Production | Bound |
-|---|---|---|---|
-| steady state, spectral against the slice run | 3.7671e-15 | 8.4842e-15 | <= 1.0000e-11 |
-| SASE tier with the source filter on, spectral against slices | 5.8944e-03 | same | <= 1.5000e-02 |
-| the derived coarse field against one plane a slice, SASE tier | 8.3631e-02 | same | <= 1.5000e-01 |
-| the derived coarse field's slices a plane, SASE tier | 4 | same | >= 1 |
-| the derived coarse field against the slice run, SASE tier | 8.1041e-02 | same | >= 1.5000e-02 |
-| the field at two slices a plane against one a slice, SASE tier | 4.2271e-02 | same | <= 1.5000e-01 |
-| two slices a plane over four, the ratio of the levels, SASE tier | 5.0544e-01 | same | <= 1 |
-| a stated sampling equal to a slice above the cliff runs, the slice over the cooperation length | 3.0940e-01 | same | >= 2.5000e-01 |
-| the key unset derives the same slice above the cliff | 192 | same | = 192 |
-| a stated sampling coarser than a slice above the cliff is refused |  | same | holds |
-| one slice by the ramp against one by the rotation | 1.0729e-09 | same | <= 1.0000e-08 |
-| the ledger closes, slices | 6.7968e-11 | same | <= 1.0000e-09 |
-| the tail slice stays dark, slices | 0.0000e+00 | same | <= 1.0000e-09 |
-| the pulse file holds the planes slipped, slices | 41 | same | = 41 |
-| the ledger closes, spectral | 1.1486e-06 | same | <= 1.0000e-05 |
-| the tail slice stays dark, spectral | 5.6329e-35 | 5.0437e-35 | <= 1.0000e-09 |
-| the pulse file holds the planes slipped, spectral | 41 | same | = 41 |
+The section compares the spectral propagator, `field.propagator = "spectral"` ([](#spectral-what-changes)), with the slice propagator. Genesis4 has the slice propagator alone, so that the comparisons are of Lucifer with Lucifer on the steady-state tier and on the SASE tier, and of a Gaussian pulse in a pipe with the result that the transform along $\tau$ gives exactly. The SASE runs have the source filter on. The window of the SASE tier, 32 slices, holds the start-up light alone, and the difference of the two propagators was measured to remain at one level along the line, so that the runs end at the second undulator, `run.track_end = "UND##2"`. Each difference of two SASE runs is the largest difference of the exit power across the window, as a fraction of the peak of the run named second. The pulse has a wavelength of 1 nm on a window of 1024 slices, with no beam of consequence. The script is `tests/scripts/check_spectral.py`.
+
+| Check | Debug | Production | Bound | Note |
+|---|---|---|---|---|
+| steady state, spectral against the slice run | 3.7671e-15 | 8.4842e-15 | <= 1.0000e-11 | 1 |
+| SASE tier with the source filter on, spectral against slices | 5.8944e-03 | same | <= 1.5000e-02 | 2 |
+| the derived coarse field against one plane a slice, SASE tier | 8.3631e-02 | same | <= 1.5000e-01 | 3 |
+| the derived coarse field's slices a plane, SASE tier | 4 | same | >= 1 | 4 |
+| the derived coarse field against the slice run, SASE tier | 8.1041e-02 | same | >= 1.5000e-02 | 5 |
+| the field at two slices a plane against one a slice, SASE tier | 4.2271e-02 | same | <= 1.5000e-01 | 6 |
+| two slices a plane over four, the ratio of the levels, SASE tier | 5.0544e-01 | same | <= 1 | 7 |
+| a stated sampling equal to a slice above the cliff runs, the slice over the cooperation length | 3.0940e-01 | same | >= 2.5000e-01 | 8 |
+| the key unset derives the same slice above the cliff | 192 | same | = 192 | 9 |
+| a stated sampling coarser than a slice above the cliff is refused |  | same | holds | 10 |
+| one slice by the ramp against one by the rotation | 1.0729e-09 | same | <= 1.0000e-08 | 11 |
+| the ledger closes, slices | 6.7968e-11 | same | <= 1.0000e-09 | 12 |
+| the tail slice stays dark, slices | 0.0000e+00 | same | <= 1.0000e-09 | 13 |
+| the pulse file holds the planes slipped, slices | 41 | same | = 41 | 14 |
+| the ledger closes, spectral | 1.1486e-06 | same | <= 1.0000e-05 | 12 |
+| the tail slice stays dark, spectral | 5.6329e-35 | 5.0437e-35 | <= 1.0000e-09 | 13 |
+| the pulse file holds the planes slipped, spectral | 41 | same | = 41 | 14 |
+
+1. The value is the largest relative difference along the line of the power, the bunching, the change of energy and the two beam sizes of the tier `tier1`, between the spectral run and the slice run. On a window of one slice the transform along $\tau$ is the identity and the two propagators differ by one pair of transforms, so that the bound is a floor of rounding, 10 times the level first measured.
+2. The value is the difference between the spectral run, at one plane of the field for each slice, and the slice run. With the source filter on the two runs differ by the form of the slippage alone, which is continuous in the first and by whole slices in the second ([](#spectral-null)). The bound is 2.6 times the level first measured.
+3. The value is the difference between the spectral run with `field.n_wavelength` unset, whose derived field is coarser than the slices, and the spectral run at one plane for each slice. The bound lies inside the spread of that level along the line ([](#spectral-sweep)), so that the row detects a sampling that fails and states no converged error.
+4. The value is the number of slices in one plane of the derived field, from the statistics file. The row passes where the number exceeds one, so that a derivation that returned the slice itself would fail.
+5. The value is the difference between the run with the derived field and the slice run. It must exceed the bound of the SASE row, which shows that the SASE row would fail for a field coarser than the slices.
+6. The value is the difference between a spectral run at two slices in a plane, `field.n_wavelength = 6`, and the spectral run at one plane for each slice. The window admits no sampling coarser than the derived 12 wavelengths, at which its 32 slices are the least number of planes, 8, that a window must hold. The dependence of the level on the sampling is therefore shown from the finer side, under the bound of the derived field.
+7. The value is the ratio of the level at two slices in a plane to the level at four. It must not exceed one, since the level decreases as the sampling becomes finer.
+8. The setup of the SASE tier is run alone, `run.load_only`, with the slice raised to 192 wavelengths and `field.n_wavelength` stated equal to it. The run must be accepted. The value is the slice as a fraction of the cooperation length, which must exceed the limit of one quarter so that this row and the two that follow lie beyond the limit ([](#spectral-coarse)).
+9. With the key unset on the same window, the value is the derived `field.n_wavelength`, whose origin the statistics file must state as derived. Beyond the limit the derivation returns the slice, 192 wavelengths.
+10. On the same window a stated `field.n_wavelength` of twice the slice must end with an error whose message contains `IS ABOVE` and `OF THE COOPERATION`. A sampling coarser than the slice is refused beyond a quarter of the cooperation length.
+11. The pulse is tracked through a pipe of 1 µm at 100 GeV, whose slippage is one slice, under both propagators. The value is the largest difference of the complex fields at the exit, as a fraction of the peak amplitude. A displacement by a whole slot is exact in the transform, so that the ramp by one slice equals the rotation by one slice, and the bound is 10 times the level first measured.
+12. The pulse, centered 100 slices behind the head, is tracked through a pipe of 0.4 m at 1.14 GeV, whose slippage is 41 slices, with the escaped field kept. The value is the relative difference between the energy that entered and the sum of the energy of the window at the exit and of the escaped energy, which a drift conserves. Under the slice propagator the bound is a floor of rounding. Under the spectral propagator the kernel also transports light across the head, through the group delay of the wide angles, which the bank does not sample ([](#spectral-bank-measured)), and the bound is about 10 times the level first measured.
+13. The value is the fraction of the energy of the field at the exit of the same run that the slice at the tail holds. The transform along $\tau$ is periodic, and light that was carried past the head and not removed would appear in that slice.
+14. The value is the number of planes that the pulse file of the same run holds beyond the 1024 of the window. It must equal the slippage of the pipe in slices, $\lfloor L/(2\gamma^2\lambda)\rfloor + 1 = 41$.
 
 (val-levels-fp32-lockstep)=
 ### `fp32-lockstep`

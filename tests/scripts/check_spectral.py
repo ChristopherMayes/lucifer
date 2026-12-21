@@ -79,7 +79,7 @@ import h5py
 import numpy as np
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from checkrec import record  # noqa: E402
+from checkrec import purpose, record  # noqa: E402
 from convert_genesis import write_openpmd_beam  # noqa: E402
 from lucifer.compare import differences, read_curves  # noqa: E402
 from lucifer.field import read_field  # noqa: E402
@@ -98,6 +98,21 @@ BANK_TOL = {"slices": 1e-9, "spectral": 1e-5}   # The ledger's closure, relative
                                                  #   the ramp, the kernel's own transport along tau across
                                                  #   the head, which the crossings do not sample.
 TAIL_TOL = 1e-9         # The tail slice's share of the exit energy.
+
+# What the section checks, for the page of levels (checkrec.purpose).
+
+PURPOSE = (
+    'The section compares the spectral propagator, `field.propagator = "spectral"` '
+    '([](#spectral-what-changes)), with the slice propagator. Genesis4 has the slice propagator '
+    'alone, so that the comparisons are of Lucifer with Lucifer on the steady-state tier and on the '
+    'SASE tier, and of a Gaussian pulse in a pipe with the result that the transform along $\\tau$ '
+    'gives exactly. The SASE runs have the source filter on. The window of the SASE tier, 32 slices, '
+    'holds the start-up light alone, and the difference of the two propagators was measured to '
+    'remain at one level along the line, so that the runs end at the second undulator, '
+    '`run.track_end = "UND##2"`. Each difference of two SASE runs is the largest difference of the '
+    'exit power across the window, as a fraction of the peak of the run named second. The pulse has '
+    'a wavelength of 1 nm on a window of 1024 slices, with no beam of consequence. The script is '
+    '`tests/scripts/check_spectral.py`.')
 Z0 = 376.730313668
 C_LIGHT = 299792458.0
 
@@ -224,7 +239,12 @@ def steady(exe, wd, threads):
     good = worst <= STEADY_TOL
     print(f"  steady state, spectral against the slice run: " +
           ", ".join(f"{k} {v:.2e}" for k, v in d.items()) + f", worst {worst:.2e} (tolerance {STEADY_TOL:.0e})")
-    record("steady state, spectral against the slice run", worst, STEADY_TOL, "max", good)
+    record("steady state, spectral against the slice run", worst, STEADY_TOL, "max", good,
+           why="The value is the largest relative difference along the line of the power, the bunching, "
+               "the change of energy and the two beam sizes of the tier `tier1`, between the spectral "
+               "run and the slice run. On a window of one slice the transform along $\\tau$ is the "
+               "identity and the two propagators differ by one pair of transforms, so that the bound is "
+               "a floor of rounding, 10 times the level first measured.")
     if not good:
         print(f"FAIL: the steady state differs by {worst:.2e}", file=sys.stderr)
     return good
@@ -254,7 +274,11 @@ def sase(exe, wd, threads, tol):
     good = worst <= tol
     print(f"  SASE tier to {SASE_END}, source filter on, spectral against slices: " +
           ", ".join(f"{k} {v:.2e}" for k, v in d.items()) + f", worst {worst:.2e} (tolerance {tol:.1e})")
-    record("SASE tier with the source filter on, spectral against slices", worst, tol, "max", good)
+    record("SASE tier with the source filter on, spectral against slices", worst, tol, "max", good,
+           why="The value is the difference between the spectral run, at one plane of the field for "
+               "each slice, and the slice run. With the source filter on the two runs differ by the "
+               "form of the slippage alone, which is continuous in the first and by whole slices in the "
+               "second ([](#spectral-null)). The bound is 2.6 times the level first measured.")
     if not good:
         print(f"FAIL: the SASE tier differs by {worst:.2e} between the propagators", file=sys.stderr)
     return good
@@ -280,8 +304,16 @@ def coarse(exe, wd, threads, sase_tol):
     good = worst <= COARSE_TOL and n_per > 1
     print(f"  coarse field, {planes} planes of {n_wl} wavelengths, {n_per} slices a plane, against one a slice: "
           f"exit power {worst:.2e} (tolerance {COARSE_TOL:.1e})")
-    record("the derived coarse field against one plane a slice, SASE tier", worst, COARSE_TOL, "max", good)
-    record("the derived coarse field's slices a plane, SASE tier", n_per, 1, "min", n_per > 1)
+    record("the derived coarse field against one plane a slice, SASE tier", worst, COARSE_TOL, "max", good,
+           why="The value is the difference between the spectral run with `field.n_wavelength` unset, "
+               "whose derived field is coarser than the slices, and the spectral run at one plane for "
+               "each slice. The bound lies inside the spread of that level along the line "
+               "([](#spectral-sweep)), so that the row detects a sampling that fails and states no "
+               "converged error.")
+    record("the derived coarse field's slices a plane, SASE tier", n_per, 1, "min", n_per > 1,
+           why="The value is the number of slices in one plane of the derived field, from the "
+               "statistics file. The row passes where the number exceeds one, so that a derivation "
+               "that returned the slice itself would fail.")
     if not good:
         print(f"FAIL: the coarse field differs by {worst:.2e}, or was not coarser ({n_per} slices a plane)",
               file=sys.stderr)
@@ -292,7 +324,10 @@ def coarse(exe, wd, threads, sase_tol):
     good_s = against_slices > sase_tol
     print(f"  the coarse field against the slice run: exit power {against_slices:.2e}, "
           f"{'above' if good_s else 'INSIDE'} the SASE comparison's tolerance {sase_tol:.1e}")
-    record("the derived coarse field against the slice run, SASE tier", against_slices, sase_tol, "min", good_s)
+    record("the derived coarse field against the slice run, SASE tier", against_slices, sase_tol, "min", good_s,
+           why="The value is the difference between the run with the derived field and the slice run. "
+               "It must exceed the bound of the SASE row, which shows that the SASE row would fail for "
+               "a field coarser than the slices.")
     if not good_s:
         print(f"FAIL: the coarse field sits inside the SASE comparison's tolerance, {against_slices:.2e}, "
               f"so that comparison cannot see a coarser field", file=sys.stderr)
@@ -308,8 +343,16 @@ def coarse(exe, wd, threads, sase_tol):
     print(f"  the field at two slices a plane against one a slice: exit power {fine_level:.2e}, "
           f"{ratio:.2f} of the level at four")
     record("the field at two slices a plane against one a slice, SASE tier", fine_level, COARSE_TOL, "max",
-           fine_level <= COARSE_TOL)
-    record("two slices a plane over four, the ratio of the levels, SASE tier", ratio, 1, "max", ratio <= 1)
+           fine_level <= COARSE_TOL,
+           why="The value is the difference between a spectral run at two slices in a plane, "
+               "`field.n_wavelength = 6`, and the spectral run at one plane for each slice. The window "
+               "admits no sampling coarser than the derived 12 wavelengths, at which its 32 slices are "
+               "the least number of planes, 8, that a window must hold. The dependence of the level on "
+               "the sampling is therefore shown from the finer side, under the bound of the derived "
+               "field.")
+    record("two slices a plane over four, the ratio of the levels, SASE tier", ratio, 1, "max", ratio <= 1,
+           why="The value is the ratio of the level at two slices in a plane to the level at four. It "
+               "must not exceed one, since the level decreases as the sampling becomes finer.")
     if not good_f:
         print(f"FAIL: the field at two slices a plane differs by {fine_level:.2e}, {ratio:.2f} of the level at four",
               file=sys.stderr)
@@ -341,7 +384,12 @@ def cliff(exe, wd, threads):
     print(f"  cliff, the slice stated: exit {rc}, the slice {frac:.2f} of the cooperation length "
           f"(above {COOP_CLIFF})")
     record("a stated sampling equal to a slice above the cliff runs, the slice over the cooperation length",
-           frac, COOP_CLIFF, "min", good_s)
+           frac, COOP_CLIFF, "min", good_s,
+           why="The setup of the SASE tier is run alone, `run.load_only`, with the slice raised to 192 "
+               "wavelengths and `field.n_wavelength` stated equal to it. The run must be accepted. The "
+               "value is the slice as a fraction of the cooperation length, which must exceed the limit "
+               "of one quarter so that this row and the two that follow lie beyond the limit "
+               "([](#spectral-coarse)).")
 
     rc, text = out["unset"]
     n_derived = 0
@@ -351,12 +399,18 @@ def cliff(exe, wd, threads):
                 n_derived = int(f["setup/field_n_wavelength"][()])
     good_u = rc == 0 and n_derived == CLIFF_N_WAVELENGTH
     print(f"  cliff, the key unset: exit {rc}, derived {n_derived} wavelengths")
-    record("the key unset derives the same slice above the cliff", n_derived, CLIFF_N_WAVELENGTH, "equal", good_u)
+    record("the key unset derives the same slice above the cliff", n_derived, CLIFF_N_WAVELENGTH, "equal", good_u,
+           why="With the key unset on the same window, the value is the derived `field.n_wavelength`, "
+               "whose origin the statistics file must state as derived. Beyond the limit the "
+               "derivation returns the slice, 192 wavelengths.")
 
     rc, text = out["coarser"]
     good_c = rc != 0 and "IS ABOVE" in text and "OF THE COOPERATION" in text
     print(f"  cliff, twice the slice stated: exit {rc}, refused with the cliff's message {good_c}")
-    record("a stated sampling coarser than a slice above the cliff is refused", None, None, "bool", good_c)
+    record("a stated sampling coarser than a slice above the cliff is refused", None, None, "bool", good_c,
+           why="On the same window a stated `field.n_wavelength` of twice the slice must end with an "
+               "error whose message contains `IS ABOVE` and `OF THE COOPERATION`. A sampling coarser "
+               "than the slice is refused beyond a quarter of the cooperation length.")
 
     if not (good_s and good_u and good_c):
         print("FAIL: the stated sampling at a slice above the cliff", file=sys.stderr)
@@ -374,7 +428,12 @@ def one_slice(exe, wd, threads):
     diff = float(np.abs(fields["spectral"] - fields["slices"]).max() / np.abs(fields["slices"]).max())
     good = diff <= ONE_SLICE_TOL
     print(f"  one slice by the ramp against one by the rotation: {diff:.2e} of the peak (tolerance {ONE_SLICE_TOL:.0e})")
-    record("one slice by the ramp against one by the rotation", diff, ONE_SLICE_TOL, "max", good)
+    record("one slice by the ramp against one by the rotation", diff, ONE_SLICE_TOL, "max", good,
+           why="The pulse is tracked through a pipe of 1 µm at 100 GeV, whose slippage is one slice, "
+               "under both propagators. The value is the largest difference of the complex fields at "
+               "the exit, as a fraction of the peak amplitude. A displacement by a whole slot is exact "
+               "in the transform, so that the ramp by one slice equals the rotation by one slice, and "
+               "the bound is 10 times the level first measured.")
     if not good:
         print(f"FAIL: the ramp by one slice differs from the rotation by {diff:.2e}", file=sys.stderr)
     return good
@@ -413,9 +472,24 @@ def bank(exe, wd, threads):
         print(f"  bank, {key}: window {window:.6e} J, escaped {escaped:.6e} J, closure {closure:.2e} "
               f"(tolerance {BANK_TOL[key]:.0e}), tail slice {tail:.2e} of the exit energy, pulse file {planes} planes "
               f"of {n_slip} slipped")
-        record(f"the ledger closes, {key}", closure, BANK_TOL[key], "max", good_c)
-        record(f"the tail slice stays dark, {key}", tail, TAIL_TOL, "max", good_t)
-        record(f"the pulse file holds the planes slipped, {key}", planes, n_slip, "equal", good_p)
+        record(f"the ledger closes, {key}", closure, BANK_TOL[key], "max", good_c,
+               why="The pulse, centered 100 slices behind the head, is tracked through a pipe of 0.4 m "
+                   "at 1.14 GeV, whose slippage is 41 slices, with the escaped field kept. The value is "
+                   "the relative difference between the energy that entered and the sum of the energy "
+                   "of the window at the exit and of the escaped energy, which a drift conserves. Under "
+                   "the slice propagator the bound is a floor of rounding. Under the spectral "
+                   "propagator the kernel also transports light across the head, through the group "
+                   "delay of the wide angles, which the bank does not sample "
+                   "([](#spectral-bank-measured)), and the bound is about 10 times the level first "
+                   "measured.")
+        record(f"the tail slice stays dark, {key}", tail, TAIL_TOL, "max", good_t,
+               why="The value is the fraction of the energy of the field at the exit of the same run "
+                   "that the slice at the tail holds. The transform along $\\tau$ is periodic, and "
+                   "light that was carried past the head and not removed would appear in that slice.")
+        record(f"the pulse file holds the planes slipped, {key}", planes, n_slip, "equal", good_p,
+               why="The value is the number of planes that the pulse file of the same run holds beyond "
+                   "the 1024 of the window. It must equal the slippage of the pipe in slices, "
+                   "$\\lfloor L/(2\\gamma^2\\lambda)\\rfloor + 1 = 41$.")
         if not (good_c and good_t and good_p):
             print(f"FAIL: bank under {key}: closure {closure:.2e}, tail {tail:.2e}, planes {planes} of {n_slip}",
                   file=sys.stderr)
@@ -440,6 +514,7 @@ def main():
             print(f"FAIL: the work directory lacks {f} from a validation pass", file=sys.stderr)
             return 1
 
+    purpose(PURPOSE)
     ok = steady(exe, wd, a.threads)
     ok = sase(exe, wd, a.threads, a.sase_tol) and ok
     ok = coarse(exe, wd, a.threads, a.sase_tol) and ok
