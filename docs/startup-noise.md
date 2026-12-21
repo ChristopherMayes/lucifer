@@ -42,7 +42,7 @@ $$
   \frac{4\lambda/(2\pi\sigma_x)}{\sqrt{2\rho\lambda/\lambda_u}} \;=\; \sqrt{\frac{32\sqrt{3}\,L_{1D}}{z_R}} \;\approx\; \frac{7.44}{\sqrt{z_R/L_{1D}}} .
 $$ (eq-angle-ratio)
 
-The mode angle is therefore the larger of the two wherever $z_R/L_{1D}$ is below $32\sqrt{3} \approx 55$. With the gain length $L_g$ of a three-dimensional fit in place of $L_{1D}$, the coefficient is smaller by the factor $\sqrt{L_{1D}/L_g}$, which differs from line to line. The record states the coefficient on four lines and the range of the ratio over which the default of the filter was measured ([](#sn-range)).
+The quotient $L_{1D}/z_R$ is the diffraction parameter $\eta_d$ of Ming Xie's fit ([Xie 2000](references.md#ref-sase-theory)), so that the ratio of the two angles is $\sqrt{32\sqrt{3}\,\eta_d}$ and is determined by that one known parameter. The mode angle is therefore the larger of the two wherever $z_R/L_{1D}$ is below $32\sqrt{3} \approx 55$. With the gain length $L_g$ of a three-dimensional fit in place of $L_{1D}$, the coefficient is smaller by the factor $\sqrt{L_{1D}/L_g}$, which differs from line to line. The record states the coefficient on four lines and the range of the ratio over which the default of the filter was measured ([](#sn-range)).
 
 (prior-work)=
 ## Prior work
