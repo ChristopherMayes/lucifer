@@ -1311,15 +1311,25 @@ in parts has a table for each part under a heading of its own.
 (val-levels-coherent-source)=
 ### `coherent-source`
 
-| Check | Debug | Production | Bound |
-|---|---|---|---|
-| limit identity: \|ln P\| curve, coherent vs deposit at M=8192 | 1.8020e-02 | same | <= 5.0000e-02 |
-| the artifact: plain deposit at M=128 fakes energy exchange | 3.9150e-01 | same | >= 2.0000e-01 |
-| the claim: coherent at M=128 stays at the model bias | 4.8728e-02 | same | <= 1.0000e-01 |
-| offset+tilted beam: coherent tracks its deposit twin | 5.5383e-02 | same | <= 2.0000e-01 |
-| double-horn beam refused (GAUSSIAN ENOUGH) |  | same | holds |
-| coherent + dark start refused |  | same | holds |
-| coherent run 1 vs 8 threads dataset-identical (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
+The section compares the coherent source, `run.source_model = "coherent"` ([](#sec-coherent-source)), with the deposit of the source by the particles, which is the default and the model of every other section. The runs are of one planar undulator of 3.96 m in the steady state at 3000 A, with a seed of 5 kW at 0.1 nm, and no run of Genesis4 is involved. $M$ is the number of macroparticles in the slice. The script is `tests/scripts/check_coherent.py`.
+
+| Check | Debug | Production | Bound | Note |
+|---|---|---|---|---|
+| limit identity: \|ln P\| curve, coherent vs deposit at M=8192 | 1.8020e-02 | same | <= 5.0000e-02 | 1 |
+| the artifact: plain deposit at M=128 fakes energy exchange | 3.9150e-01 | same | >= 2.0000e-01 | 2 |
+| the claim: coherent at M=128 stays at the model bias | 4.8728e-02 | same | <= 1.0000e-01 | 3 |
+| offset+tilted beam: coherent tracks its deposit twin | 5.5383e-02 | same | <= 2.0000e-01 | 4 |
+| double-horn beam refused (GAUSSIAN ENOUGH) |  | same | holds | 5 |
+| coherent + dark start refused |  | same | holds | 6 |
+| coherent run 1 vs 8 threads dataset-identical (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 | 7 |
+
+1. The value is the largest magnitude along the undulator of the logarithm of the ratio of the power of the coherent run to the power of the deposit run, both at $M = 8192$. At that number the sampling noise of the deposit is small, and the two runs differ by the bias of the Gaussian model. The bound is 2.5 times the bias first measured.
+2. The value is the magnitude of the logarithm of the ratio of the exit power of a deposit run at $M = 128$ to the exit power of the deposit run at $M = 8192$. The sampling noise in the cells of the grid raises the power of the run of few particles. The value must exceed the bound, which is half the level first measured, so that the following row is a comparison with an error that is present.
+3. The value is the quantity of the preceding row for the coherent run at $M = 128$, which has 64 times fewer particles than the reference. The coherent source omits the part of the bunching that carries the sampling noise, and the bound is twice the level first measured.
+4. A Gaussian bunch that is displaced by 20 µm in $x$ and sheared by $x \to x + 0.3\,y$ is read from a file under both models, on a window of slices of 20 wavelengths over 0.9 m. The value is the largest magnitude along the undulator of the logarithm of the ratio of the two powers. A Gaussian that was not centered on the bunch would give a value of order one, and the bound is about twice the difference first measured.
+5. The bunch of the preceding row, with its halves in $x$ displaced by 60 µm to either side, has a profile of two horns. The run must end with an error whose message contains `GAUSSIAN ENOUGH`, which is the refusal of the test of the excess kurtosis ([](#sec-coherent-source)).
+6. A coherent run without a seed must end with an error whose message contains `DARK START`. The model omits the spatially incoherent emission from which such a run starts ([](#sec-coherent-source)).
+7. The value is zero where the arrays `field/total/power` and `beam/slice/bunching` of the statistics file are equal between coherent runs at one thread and at 8 threads, and one otherwise. The identity is exact, and the bound of one half admits the value zero alone.
 
 (val-levels-examples)=
 ### `examples`

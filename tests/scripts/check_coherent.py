@@ -37,7 +37,7 @@ import sys
 import h5py
 import numpy as np
 
-from checkrec import record
+from checkrec import purpose, record
 from pool import run_all
 from lucifer.stats import read_stats
 
@@ -46,6 +46,16 @@ FAILED = False
 TOL_LIMIT = 5e-2      # The coherent Gaussian's bias in lethargy is 2.0e-2.
 TOL_CLAIM_COH = 0.1   # Coherent at M = 128 against the M = 8192 reference is 0.05.
 MIN_CLAIM_DEP = 0.2   # The deposit's fake gain at M = 128 is 0.41 and must exceed this.
+
+# What the section checks, for the page of levels (checkrec.purpose).
+
+PURPOSE = (
+    'The section compares the coherent source, `run.source_model = "coherent"` '
+    '([](#sec-coherent-source)), with the deposit of the source by the particles, which is the '
+    'default and the model of every other section. The runs are of one planar undulator of 3.96 m '
+    'in the steady state at 3000 A, with a seed of 5 kW at 0.1 nm, and no run of Genesis4 is '
+    'involved. $M$ is the number of macroparticles in the slice. The script is '
+    '`tests/scripts/check_coherent.py`.')
 
 LAT = """no_digested
 parameter[geometry] = open
@@ -98,15 +108,15 @@ SASE_W = """  window.window_length = 3.2e-9
 """
 
 
-def check(name, value, tol, note="", low=None):
+def check(name, value, tol, note="", low=None, why=None):
     global FAILED
     ok = value <= tol if low is None else (low <= value)
     lim = f"(check {tol:.0e})" if low is None else f"(must exceed {low:.0e})"
     print(f"--- {name}: {value:.3e} {lim} {note} {'ok' if ok else '** FAIL **'}")
     if low is None:
-        record(name, value, tol, "max", ok)
+        record(name, value, tol, "max", ok, why)
     else:
-        record(name, value, low, "min", ok)
+        record(name, value, low, "min", ok, why)
     if not ok:
         FAILED = True
 
@@ -158,6 +168,7 @@ def main():
     wd.mkdir(parents=True, exist_ok=True)
     exe = pathlib.Path(args.exe).resolve()
     (wd / "coh.bmad").write_text(LAT)
+    purpose(PURPOSE)
 
     # ------------------------------------------------------------------
     print("== limit identity and the variance-reduction claim ==")
@@ -173,13 +184,26 @@ def main():
     _, c128 = curve(wd, "cc128")
     check("limit identity: |ln P| curve, coherent vs deposit at M=8192",
           float(np.max(np.abs(np.log(c8k / ref)))), TOL_LIMIT,
-          note="[the model's measured lethargy bias]")
+          note="[the model's measured lethargy bias]",
+          why="The value is the largest magnitude along the undulator of the logarithm of the ratio of "
+              "the power of the coherent run to the power of the deposit run, both at $M = 8192$. At "
+              "that number the sampling noise of the deposit is small, and the two runs differ by the "
+              "bias of the Gaussian model. The bound is 2.5 times the bias first measured.")
     dep_art = abs(float(np.log(d128[-1] / ref[-1])))
     coh_err = abs(float(np.log(c128[-1] / ref[-1])))
     check("the artifact: plain deposit at M=128 fakes energy exchange", dep_art,
-          1e9, low=MIN_CLAIM_DEP, note="[|ln| vs the M=8192 reference]")
+          1e9, low=MIN_CLAIM_DEP, note="[|ln| vs the M=8192 reference]",
+          why="The value is the magnitude of the logarithm of the ratio of the exit power of a deposit "
+              "run at $M = 128$ to the exit power of the deposit run at $M = 8192$. The sampling noise "
+              "in the cells of the grid raises the power of the run of few particles. The value must "
+              "exceed the bound, which is half the level first measured, so that the following row is "
+              "a comparison with an error that is present.")
     check("the claim: coherent at M=128 stays at the model bias", coh_err, TOL_CLAIM_COH,
-          note=f"[reduction demonstrated: 64x fewer particles, error {coh_err:.3f} vs artifact {dep_art:.3f}]")
+          note=f"[reduction demonstrated: 64x fewer particles, error {coh_err:.3f} vs artifact {dep_art:.3f}]",
+          why="The value is the quantity of the preceding row for the coherent run at $M = 128$, which "
+              "has 64 times fewer particles than the reference. The coherent source omits the part of "
+              "the bunching that carries the sampling noise, and the bound is twice the level first "
+              "measured.")
 
     # ------------------------------------------------------------------
     print("== the moments extension (offset + tilted admitted; double horn refused) ==")
@@ -222,7 +246,12 @@ def main():
     # does not. Without the centering of the moments extension the Gaussian would sit
     # 0.87 sigma off the beam and the error would be of order 1, which this check pins.
     check("offset+tilted beam: coherent tracks its deposit twin",
-          float(np.max(np.abs(np.log(mc / md)))), 2e-1)
+          float(np.max(np.abs(np.log(mc / md)))), 2e-1,
+          why="A Gaussian bunch that is displaced by 20 µm in $x$ and sheared by $x \\to x + 0.3\\,y$ "
+              "is read from a file under both models, on a window of slices of 20 wavelengths over "
+              "0.9 m. The value is the largest magnitude along the undulator of the logarithm of the "
+              "ratio of the two powers. A Gaussian that was not centered on the bunch would give a "
+              "value of order one, and the bound is about twice the difference first measured.")
 
     with h5py.File(wd / "beam0.h5", "r+") as f:
         for it in f["data"]:
@@ -233,7 +262,11 @@ def main():
     ok = run(exe, wd, "mhorn", 2048, True, sig_z='4e-9', bextra=IMP, pextra=WIN, lat="cohshort.bmad",
              expect_fail="GAUSSIAN ENOUGH")
     print(f"--- double-horn beam refused (GAUSSIAN ENOUGH): {'ok' if ok else '** FAIL **'}")
-    record("double-horn beam refused (GAUSSIAN ENOUGH)", None, None, "bool", ok)
+    record("double-horn beam refused (GAUSSIAN ENOUGH)", None, None, "bool", ok,
+           why="The bunch of the preceding row, with its halves in $x$ displaced by 60 µm to either "
+               "side, has a profile of two horns. The run must end with an error whose message "
+               "contains `GAUSSIAN ENOUGH`, which is the refusal of the test of the excess kurtosis "
+               "([](#sec-coherent-source)).")
     FAILED = FAILED or not ok
 
     # ------------------------------------------------------------------
@@ -246,7 +279,10 @@ def main():
 
     ok = run(exe, wd, "sdark", 2048, True, sase=True, expect_fail="DARK START")
     print(f"--- coherent + dark start refused: {'ok' if ok else '** FAIL **'}")
-    record("coherent + dark start refused", None, None, "bool", ok)
+    record("coherent + dark start refused", None, None, "bool", ok,
+           why="A coherent run without a seed must end with an error whose message contains "
+               "`DARK START`. The model omits the spatially incoherent emission from which such a run "
+               "starts ([](#sec-coherent-source)).")
     FAILED = FAILED or not ok
 
     # ------------------------------------------------------------------
@@ -258,7 +294,11 @@ def main():
         same = bool(np.array_equal(a["field/total/power"], b["field/total/power"]) and
                     np.array_equal(a["beam/slice/bunching"], b["beam/slice/bunching"]))
     check("coherent run 1 vs 8 threads dataset-identical (0 = yes)",
-          0.0 if same else 1.0, 0.5)
+          0.0 if same else 1.0, 0.5,
+          why="The value is zero where the arrays `field/total/power` and `beam/slice/bunching` of the "
+              "statistics file are equal between coherent runs at one thread and at 8 threads, and one "
+              "otherwise. The identity is exact, and the bound of one half admits the value zero "
+              "alone.")
 
     print("checks: " + ("FAIL" if FAILED else "PASS"))
     sys.exit(1 if FAILED else 0)
