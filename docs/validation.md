@@ -184,14 +184,14 @@ That run asserts the tolerances and not the digits. A different FFTW and HDF5 gi
 The device section is the one section allowed to skip, and it skips there with its reason printed and recorded: a Linux build carries the refusing stub, so it has no backend to judge. The skip keys on what `lucifer --version` answers, which names the backend the build carries and the computer under it, so a computer with a usable backend cannot skip. It skips in both jobs. A results file recording that skip cannot write the generated table, which `report_validation.py` refuses. That table lists every section that ran, and a run one section short would undercount them.
 
 (val-crossidentities-not-reference-files)=
-## Cross-identities, not reference files
+## Identities and reference files
 
 Almost nothing here is checked against a stored expected-output file. A reference file records what the code did once. An identity records what must be true of any correct implementation, and it stays valid when the code is rewritten underneath it. So the checks are conservation laws, closed forms, independent routes to the same number, invariance under a change that must not matter (thread count, weight splitting, a no-op), and refusals that state what they reject.
 
 A check that has never failed on a real defect is untested, so several here carry their own mutation record: what was broken deliberately, and how loudly the check noticed. A measurement without a stated tolerance is not a check, so every number below is paired with the level it is held at.
 
 (val-the-transverse-grid)=
-## The transverse grid, and where the reference cannot be followed
+## The transverse grid and its parity
 
 Every input file the validation suite runs carries a power-of-two transverse grid, and the derived count rounds up to one ([`field.grid_n_pts`](input-reference.md#param-wavefront-grid)), so an input file runs on the CPU and on the Metal field solver unchanged. The LCLS example shows the consequence: 300 slices of 4096 [macroparticles](glossary.md#gl-macroparticle) at grid 128, one input file, and the two backends give 7.407 TW against 7.404 TW on exit power and 253.674 uJ against 253.561 uJ on pulse energy. That is a relative 4.1e-4 and 4.5e-4, inside the device's own 5.1e-4 band. Before the grids moved the same input file derived 127 points on the CPU and 128 on the device, so no such comparison could be made at all.
 
@@ -206,7 +206,7 @@ The other four checks that run Genesis4 compare [loaders](glossary.md#gl-load), 
 A power-of-two grid has an effect of parity of its own, apart from the reference. On an even count the axis falls between four cells. A beam on the axis then reads a centred field low by the cell squared over twice the waist squared through the bilinear gather, and the deposit returns the same deficit. An odd count puts a cell on the axis. `check_diagnostics.py` measures that effect on the steady-state example's input file, at its 256 points and at 255 with the cell held, as the exit power's relative difference, and the row is in [](#val-levels-diagnostics). The checks whose reference is an analytic value of a field the beam samples on the grid were each run at both parities of one cell. The unaveraged coupling probes moved by half their tolerance and run on an odd grid for it ([](#val-the-unaveraged-mode-fc)). The in-cone startup moved by a tenth of its tolerance. Its target comes from the startup-noise page's input file on the same 256 points, which today's binary reproduces. The seed containment, the spontaneous capture, the coherent source's limit identity and the harmonic one-step deposit moved by far less. The numbers are in the changelog.
 
 (val-validation-from-one-command)=
-## Validation, from one command
+## The measured levels of the tiers and of the checks
 
 The validation suite runs Genesis4 six times (full line and single segment, steady state and time dependent, plus the collective tiers). It converts each chain's initial dumps to openPMD, which is the only format Lucifer reads, runs Lucifer for every tier and check, and prints the largest relative difference of each check. It fails if the genesis4 binary is missing, and likewise without openPMD-beamphysics installed in the validation environment, which performs the conversion. There is no comparison without either, so there is nothing to skip to. Genesis4 must be built with FFTW, since the validation suite runs with `fft_fieldsolver=true`. Lucifer transcribes the FFT solver, and Genesis4's default ADI solver is out of scope.
 
@@ -234,7 +234,7 @@ The table below says what each level means, which the digits above cannot say on
 Particle ordering is preserved by both codes (no sorting happens without one4one), so the final dumps compare particle by particle, and not only statistically, in every tier.
 
 (val-tiers-drawn)=
-### The tiers, drawn
+### Figures of the tiers
 
 Each tier below is Lucifer drawn over Genesis4, with the difference beneath each curve, and `weight_split` is Lucifer over Lucifer. `tests/scripts/report_tier_figures.py` draws them through `lucifer.plot.compare` from the production pass's work directory, the same function a user calls on a run of their own ([](python.md#python-compare)), and writes each caption's numbers from the arrays the figure draws. The keystone regenerates the captions with the other generated pages and requires no diff, so a curve that moves fails it through its caption. The figures themselves stay out of the diff, as the example figures do, since a plotting library upgrade rewrites every one of them with no physics moving. A difference is divided as its axis label says, and the caption gives the largest in each block at two significant figures, the tier's level, its tolerance and which quantity sets the level. The power and bunching rules are the ones `compare_fel.py` checks, so where the level is the power or the bunching, the caption's number is the level.
 
@@ -246,7 +246,7 @@ Every output of the validation suite is written in its work directory, and [](#d
 The `weight_split` check is Fortran against itself. It exists because Genesis4 cannot test the weighted paths: its dump format has no weights, so every cross-code comparison sees the uniform case, where a bug like using one particle's weight for all is invisible. Collective observables are linear in the weights, so the split run must reproduce the unsplit one to round-off. The weight-dropping mutation fails this check at 2.4e-1.
 
 (val-tier2-bmad)=
-### The tier2_bmad difference is a transport model difference, located and measured
+### The difference of the tier `tier2_bmad`
 
 The divergence localizes to the quadrupoles: after the first quad the bunching phase steps by 2.1e-3 rad while the transverse beam sizes still agree to 2.5e-11. The mechanism is the path-length term. Genesis4 advances theta through an interlude element as a single step whose path-length term `(px^2+py^2)/(2 gamma^2)` is sampled once, at mid element (transverse half step, then the theta step, then the second half, in [`TrackBeam::track`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/TrackBeam.cpp#L8) and the drift case of [`BeamSolver::advance`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/BeamSolver.cpp#L13)). Bmad's z advance integrates the same term exactly through the quad map. In a quad px changes substantially across the element, so midpoint sampling differs from the integral at the ~10 percent level of the ~0.01 rad px^2 contribution: the observed 2e-3 rad per quad. Through exponential gain and twelve quads this compounds to the 1.3e-2 power difference at saturation.
 
@@ -259,12 +259,12 @@ The residual budget for `tier2_genesis`'s own 1e-8 is rounding differences in th
 
 Recorded on 2026-08-12, before the manual separated its measurements from its explanations, and kept as it was recorded. The averaged model was run with the transverse map of Bmad and with the map that was transcribed from Genesis4 ([](#sec-undbmad)), over the full time-dependent line with 32 slices and 90 records. The largest relative difference of the power along the line was $5.0\times10^{-5}$, and the total power at the exit differed by $3.0\times10^{-7}$. The on-axis intensity differed by $7.3\times10^{-4}$, the spot sizes by $6.7\times10^{-6}$ and the wrapped bunching phase by at most $1.3\times10^{-2}$ rad. The run with the map of Bmad took 3.8% longer. The routine of that map was rewritten on 2026-11-16 ([](performance.md#perf-flash1-cell)), so that this time is that of a routine that has been replaced. The computer, the compiler and the number of threads were not recorded.
 
-### theta is reported, not checked
+### The phase theta in the comparison
 
 The final per-particle theta difference is printed with max, rms and median but does not check the comparison. theta is a bucket phase. At saturation neighboring trajectories separate exponentially, so the worst-particle difference measures Lyapunov amplification and not implementation quality. `tier2_genesis` shows it: median 6.4e-14 rad against max 2.0e-5. Its collective effect is checked, through the bunching curve and the final field.
 
 (val-phase-rate)=
-### The rate of the phase, and what Genesis4's rounding radiates
+### The rate of the phase and the rounding of Genesis4
 
 Genesis4 writes the rate of a particle's phase as `xks * (1. - 1. / btpar0) + xku` ([`BeamSolver::ODE`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/BeamSolver.cpp#L161)). The number `1/btpar0` is within 1e-8 of one at the energy of the [Benchmark1-SASE line](glossary.md#gl-aramis), so its difference from one is rounded at 1.1e-16 of one, and the phase of a particle is rounded by about 2e-7 rad at every step at 0.1 nm. Until 2026-12-15 the averaged push of Lucifer was that expression, operation for operation. The two codes therefore rounded alike, and the tiers held their difference at the floor of the constants.
 
@@ -289,7 +289,7 @@ The planar steady-state tier of [](#val-harmonic-fields-and-the) shows what that
 `check_unaveraged.py` holds the identity in both modes by the response of the exit power to the current ([](#val-the-unaveraged-mode-fc)). With Genesis4's expression the averaged run failed the first of its two rows at 4.0 against 3e-2: the central differences of the power at steps of 1e-8 and 1e-7 of the current had the wrong sign. With the identity the two rows are in [](#val-levels-unaveraged). The measured numbers of the examples, none of which sets the key, changed by 1e-5 to 1.5e-3 with the identity, and those of the three inputs of `examples/space_charge` that radiate from rounding alone, at 1e-15 W, by up to a factor of two.
 
 (val-mutations)=
-### The validation suite bites
+### Mutations of the source
 
 Mutations verify these checks. Dropping the factor 2 on the source term fails tier1 at 3.5e-1. Dropping the conjugation in the field gather fails at 2.8e-2. Using one particle's weight for every deposition, invisible to every Genesis4-based tier, fails the split-weight check at 2.4e-1. One sensitivity was knowingly traded away with the move to Bmad constants. The near-degenerate replacement of `sqrt(faw2)` by `faw` in the deposition is a 1.5e-10-level effect that the transcription-era 1e-10 check caught. It now sits below the 2e-6 constants floor and is not detectable by the Genesis4 comparison. Recovering that class of sensitivity is a job for Fortran-against-Fortran regression baselines (the weight_split pattern) and not for tighter Genesis4 checks.
 
@@ -300,7 +300,7 @@ The element-parameter path was mutation-tested the same way. A spurious `1/sqrt(
 The thread-independence check catches its class too. Reintroducing a shared source accumulator across slices (the state of the code before the parallel step was merged) puts the 1-thread and 8-thread runs apart by 7.0 relative in power, while the mutated 1-thread run is identical to the pristine one. That is the defining property of this bug class: invisible to every single-threaded check, every Genesis4 tier included, and caught only by comparing across thread counts.
 
 (val-shot-noise-under-weights)=
-## Shot noise under weights: the loader's noise is physical, and checked
+## Shot noise under weights
 
 The physics is in the manual, [](#sec-loading).
 
@@ -320,7 +320,7 @@ These two checks are statistical by necessity (independent RNGs). The `tdsase` t
 The loader's own current profile reproduces the derived-current identity to roundoff, and a dropped $\sqrt{2\pi}$ fails that at 1.5. Importing the same Gaussian description agrees with it in rms of peak, which is a statistical comparison over 50k particles against a truncated-tail fit rather than an identity. Both levels are in [](#val-levels-import).
 
 (val-the-load-path)=
-## The load path: a bunch, sliced, quietened if asked, with noise if asked
+## The load path
 
 The physics is in the manual, [](#sec-loading).
 
@@ -341,7 +341,7 @@ Two loads are refused, each with the floor in the message: noise on the generato
 A steady state is stated by its current, with [`beam.current`](input-reference.md#param-beam-current). The same check runs one steady state of 3000 A in one slice of one wavelength, in the averaged and in the unaveraged mode, under the sample load and under the keep load. The dump of the load must hold one slice of the stated current, and each of its $n$ particles the weight $I\Delta/(cn)$ for a slice of length $\Delta$. A charge is a current only over a length. The charge of that slice with no length, `beam.bunch_charge` $= I\Delta/c$ with `beam.sig_z = 0` and no grid extent, is refused under the sample load, the keep load and the electrons load and in a window of eight slices, and the check holds that the message names `beam.current`. The current is refused together with a bunch charge, and for a kept bunch with a length, which has the current of its particles. One periodic slice of electrons is a bunch train and not a bunch, so that the electrons load has no steady state, and it refuses the one slice. The key was in the `[window]` table until 2026-12-15. The check of the program's structure holds that the key stated in that table on the command line is refused with the table to which it belongs.
 
 (val-electron-load)=
-## The electrons load: one particle for every electron
+## The electrons load
 
 The mode is described in [](electrons-mode.md). `check_electron_load.py`, the `electron-load` section of the validation suite, holds the load to the properties of independent electrons, and its levels are in [](#val-levels-electron-load). For a described bunch no reference code enters: the one4one load of Genesis4 is the same physics from another generator, and a comparison with it could hold only these statistics. For a bunch file the load is compared with the one4one import of Genesis4, which enlarges the particles of the file by another rule.
 
@@ -376,7 +376,7 @@ The pulse energy after one undulator is compared with that of the weight load, a
 The migration pass was timed on $9.6\times10^{6}$ electrons, $10^5$ per slice in 96 slices, over two cells of the [Benchmark1-SASE line](glossary.md#gl-aramis) on twelve threads of an Apple M3 Max on 2026-11-21. Its 8 passes moved $1.9\times10^{6}$ particles. They took 0.32 s with the serial routine, 0.75% of the [walk](glossary.md#gl-walk) of 43 s, and 0.054 s in threads, 0.13%.
 
 (val-distribution-import-a-bunchstruct)=
-## The resampler: a bunch_struct, resampled into slices
+## The resampler of a bunch
 
 The physics is in the manual, [](#sec-import).
 
@@ -475,7 +475,7 @@ Each mutation fails its check. Flipping the head/tail direction fails the closed
 Two bookkeeping identities ride with the seam wake. Energy bookkeeping, $d\langle E\rangle = \mathcal{E}\,\delta z$, holds against 203 eV kicks. The energy spread is invariant under a uniform kick, since a rigid shift moves the centroid and must leave $\sigma_E$ alone. Both levels are in [](#val-levels-collective).
 
 (val-the-unaveraged-mode-fc)=
-## The unaveraged mode: fc measured, not assumed
+## The unaveraged mode
 
 The [ledger](glossary.md#gl-ledger)'s closure depends on the order inside a [substep](glossary.md#gl-substep), and the order was wrong for a field that diffracts. The source was added to the record after the diffraction. The beam was charged the cross term against the field the kick read while the record gained the cross term against the diffracted field, and the difference is first order in the substep's diffraction phase. The broad seed the ledger check used diffracts little in a substep and closed at 1.0e-5. A seed of 100 um waist left 1.2 percent of the turnover in the ledger at 20 substeps a period and 0.6 at 40. The source is now added to the record the kick read and the pair diffracts together, on the CPU, in the [FP32](glossary.md#gl-fp32) [twin](glossary.md#gl-twin) and in the device's solve, whose first pass adds the fixed-point source as it reads. With every column of the ledger the sum of the 100 um seed closes at rounding at 20 and at 40 substeps, as that of the broad seed does, at the levels in [](#val-levels-unaveraged). The sum of the beam's energy and the field's alone closes at the deposit's own energy on both seeds, which halves from 20 to 40 substeps ([](#val-energy-change)).
 
@@ -553,7 +553,7 @@ The two rows of the response of the exit power to the current read 1.0e-2 and 3.
 The averaged push converts $\gamma$ to $p_z$ as before. The form of Eq. [](#eq-unavgenergy) was measured in it on 2026-12-16 and is not in the program: the two response rows of the averaged mode read 8.7e-3 and 9.1e-13 with it, against 4.4e-3 and 5.1e-13 without.
 
 (val-two-polarizations-vector-radiation)=
-## Two polarizations: vector radiation, tilt honored, the crossed undulator
+## Two polarizations
 
 The radiation carries (Ex, Ey) when any FEL element is tilted (`UNDY: UNDX, tilt = pi/2` is a y-planar undulator, standard Bmad, no new attribute), when the seed is y-polarized (`seed_polarization = 'y'`), or when the field read from `field.file` carries both planes. Otherwise Ey is never allocated and the single-component path runs untouched (every tier bit-for-bit, the compatibility keystone). The third condition was once missing. The state was decided at lattice setup from the first two. A restart from a y-polarized field under an input file that stated no seed polarization then allocated one plane in the stats and the device and wrote past it at the first record. An imported field now decides its own planes, and the refusals that depend on the state are made again after the import. The check restarts a y-seeded helical run with and without the seed's polarization and holds the two diag files byte identical. Kick and deposit act through each element's polarization 2-vector (planar: (cos t, sin t), helical (1,+i)/sqrt2). The unaveraged mode needs no polarization code at all, since its real per-particle currents work against and deposit into their own components. One openPMD dump holds both polarizations as components x and y of its mesh record, and the [stats file](glossary.md#gl-statistics-file) carries field/total, field/x and field/y under the same dataset names.
 
@@ -597,7 +597,7 @@ check_harmonics.py, the validation suite's harmonics section, measures these, an
 Six refusals are matched by message: no anchor on the fundamental, an unaveraged element, two polarizations, the frequency domain, an import matching no field, and the Genesis format.
 
 (val-phasing-between-segments-measured)=
-## Phasing between segments: measured, then built
+## Phasing between segments
 
 The offset and the migration are checked together, since each alone was checked and the pair was not. The migration checks ran without an offset and the phasing checks without migration, and the migration at a displaced element's last step read the displaced phase. On eight cold, nearly chargeless slices behind a 0.1 m break, a full carrier turn of `z_offset` (25.8 mm) moved every particle one slice and dropped an eighth of the charge. The survivors sat outside their new slices once the phase was nominal again. The offset is now returned before that migration. `check_migration.py` runs the four cases, offset on and off against migration on and off, and holds every particle kept, no moves, every particle inside its window, and the offset run's phases against the zero-offset run's ([](#val-levels-migration)).
 
@@ -707,7 +707,7 @@ The fourth invariance is that an element-driven line reproduces the input-driven
 The whole-window row at an element end moves each slice's moments into the window's chart with the $(z, p_z)$ shear $J_{56} = L\, \partial\beta/\partial p_z$. Without the shear the cov$(v, z)$ cross terms of the whole-window sigma matrix carry a 4e-6 relative error, against 2e-13 on every other entry, and the whole-window normal-mode decomposition reads invalid.
 
 (val-parallelism-openmp-over-slices)=
-## Parallelism: OpenMP over slices, bit-identical by construction
+## Parallelism over slices
 
 Slices are independent within an integration step. The only cross-slice operations are slippage (an index rotation, applied serially between steps) and the per-beam `phi0` advance (one scalar, computed before the loop). The slice loops of `fel_track_und_step` and `fel_track_interlude_genesis` are therefore plain `parallel do` regions, and the work of the parallel step was making the per-slice step safe to run concurrently:
 
@@ -730,7 +730,7 @@ It saturates near 4x at 8 threads. Two parallel regions are spawned per integrat
 
 [](performance.md#perf-thread-scaling) measures the same curve at 96 slices in a production build and gets 6.54x at 8 threads and 8.62x at 12, which holds that claim. It also measures what the serial fraction is made of: the slippage phase with the bank's writes is the largest serial phase, 1.2 percent of the one-thread walk and 10.2 percent of the twelve-thread walk.
 
-### Head to head against Genesis4 at 12 workers
+### Run time against Genesis4 at 12 workers
 
 One command reproduces this measurement on any computer:
 
@@ -799,7 +799,7 @@ Three magnitudes of amplified rounding stood in the physics manual. They were me
 - The Fawley noise kick was moved from one source file to another, with its statements and the order of its random draws unchanged. The phases of the kicked particles changed by one to two units in the last place. Through 57 m of gain on the SASE example the difference grew to 1.2e-4 in the phase of the bunching and to 1.1e-9 in the power, and every recorded number held at the precision at which it was stated.
 
 (val-particle-path)=
-## The particle-path cost: measured, two levers adopted
+## The run time of the particle path
 
 A real 42 m case (131 slices) at 2048 particles/slice ran at parity with Genesis4 (96 vs 94 s, 12 threads vs 12 MPI ranks, same computer back-to-back). At 8192/slice it did not (164 vs 99 s). The per-element time stamps and an in-wiggler profile put the gap in one place: the FEL step's particle path (the RK4 + gather), whose time quadrupled with the particles while the per-slice field FFTs (~68 s) stayed constant. [](performance.md#perf-the-transform-length) measures that crossover as a table, and [](performance.md#perf-the-phase-profile) is the standing phase profile every run records in `timing/` of its stats file and prints in the `timing` part of its closing block.
 
@@ -848,7 +848,7 @@ The spectral propagator ([](spectral-field.md), [](#sec-slippage)) diffracts eac
 - **The bank's ledger.** The pulse placed 100 slices from the head of a window of 1024, through a pipe of 41 slices of slippage at 1.14 GeV, under both propagators with the escaped field kept: the window's energy at the exit plus the escaped energy against the energy that entered, which a drift conserves, the pulse file's planes against the 41 that `setup/n_slice_leaving` of the stats file states, and the tail slice's share of the exit energy, which says whether anything the ramp carried past the head came round the periodic transform. The ledger closes to 6.8e-11 under the rotation, against a bound of 1e-9, and to 1.2e-6 under the ramp, against 1e-5: the frequency-dependent kernel moves light along $\tau$ across the head on its own, by the group delay of the wide angles, and the bank samples the ramp's crossings alone. The tail holds nothing, 5e-35 of the exit energy against a bound of 1e-9.
 
 (val-fp32-lockstep)=
-## The FP32 particle path, measured by lockstep
+## The FP32 particle path in lockstep
 
 Apple GPUs have no FP64, so a single-precision form of the averaged FEL advance exists as a measured object before any kernel. An FP32 twin steps beside the FP64 path from a shared state at `fel_advance`'s own sequence point, and [`run.fp32_check`](input-reference.md#param-global-fp32-check) records the per-quantity divergence (`fel_fp32_mod`). The twin carries the three reformulations FP32 forces, each documented in the module header with the quantum that forces it. Energy is an offset from the reference, since the FP32 quantum of absolute gamma is 1.35e-3 against a per-step change of 3.0e-4. Phase is a residual with the base rotator evaluated in FP64 once per slice. The detuning is a difference of like small quantities, since the FP64 ODE's square-root argument is 1 minus ~1.3e-8, which is exactly 1 in FP32 and erases the phase equation.
 
@@ -891,7 +891,7 @@ The instrument is read-only on the physics by construction and by check: nothing
 Under the spectral propagator ([](spectral-field.md)) the twin's record spans the window and the pad, both rounded from the FP64 record before the step, and its field half is the propagator's kernel pass in single precision: the transverse transform of every plane, the transform along $\tau$ on every line with the kernel's factors rounded from the FP64 tables, the inverses and the scale, in the FP64 pass's order, then each slice's deposit and add (`fel_fp32_spectral_pass`, `fel_spectral_twin_close`). The rows are read after the FP64 kernel pass and deposit and before the slip, where the device twin's are read ([](#val-device-spectral)), since a row normalized after the slip reads the residue of a shift. The twin never slips: lockstep rounds its record again before the next step. On the steady state, a window of one slice with no pad, the levels are the slice propagator's own to the digit, since the transform along $\tau$ then has length one and the kernel is the slice propagator's. On the eight-slice window the field row reads 5.1e-6 against the slice propagator's 5.3e-6 and theta 9.7e-6 against 9.3e-6, with the other rows at the same levels, and both builds agree ([](#val-levels-fp32-lockstep)). The same ceilings hold, the FP64 diag is byte-identical with the twin on against off, the mutation moves the source and the field rows, and the stream is byte-identical at 1 and 8 threads. Freerun is refused under the propagator without the device, since the twin keeps no slip and the one-slice window freerun covers carries no pad and no ramp, so the run would measure the slice propagator. A field coarser than the slices is refused with the CPU twin, whose rows are read slice by slice.
 
 (val-device)=
-## The Metal backend, judged by the instrument
+## The Metal backend
 
 Slippage on the device keeps the fundamental's bookkeeping for every member of the [field set](glossary.md#gl-field-set), and the energy it transmits out of the window is recorded per member as `run/escaped_energy_h<h>` of the stats file, since the unaveraged ledger was otherwise its only reader. The device's own routine once formed the transmitted slice's light time from the member's wavelength alone, where `sample` counts fundamental wavelengths. A third harmonic's escaped energy then came out a third of what left the record, while the surviving field and the window power were right. The routine takes the harmonic number as the CPU's does. The check holds the device's escaped energy to the CPU's on the time-dependent harmonic input file: the fundamental to six digits and the third harmonic at the level in [](#val-levels-device), against the factor of three the defect gave. The check is `check_device.py`, section 7c.
 
