@@ -10,6 +10,27 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-21 Changed: the measured levels are a page of their own, and three check scripts state
+  what their checks compare. `checkrec.record` takes a statement of what the value of a check is,
+  what it is compared with and the reason for its bound. `checkrec.purpose` takes a paragraph on
+  what a section checks, and `checkrec.group` a part of a section with a title and a paragraph. Each
+  text is refused at the call unless it is one line that ends with a full stop.
+  `tests/scripts/report_validation.py` writes the paragraph under the heading of the section and the
+  statements as numbered notes under its table, whose last column gives the note of each check, and
+  writes a group under a heading and a label of its own. A section that records no statement is written as
+  before. `docs/generated/validation-measured.md` stands in the manual after `docs/validation.md`,
+  which no longer includes it and links to it. Seven links, in three pages and in four example
+  READMEs, reached a table of levels through `docs/validation.md` and name the new page, and
+  `tests/scripts/report_examples.py` accepts a link to a generated page. `check_coherent.py` and
+  `check_spectral.py` state their 7 and 17 checks, and the function `wake` of `check_device.py` its
+  19, which are 43 of the 1367 rows. The sections `val-the-coherent-source-simplex`, `val-spectral`
+  and `val-device-wake` of `docs/validation.md` link to those tables and keep the numbers that were
+  measured once and that no entry of this file holds. They have 166, 174 and 261 words, where they
+  had 259, 877 and 783. The application of the chamber wake on the device is described in
+  `sec-wakes` of `docs/collective-effects.md`. The spectral section's text gave two readings of its
+  steady-state row, 8.0e-15 on the debug build and 2.3e-14 on the release build, which are removed,
+  since the page of levels gives the row as every keystone measures it. No level, bound or name of a
+  check moved.
 - 2026-12-21 Changed: `docs/validation.md` states which of its numbers a keystone measures again.
   A new section at its head, `val-record`, states that every keystone measures the levels of the
   tiers and of the checks on both builds and writes them in the generated tables, which belong to
