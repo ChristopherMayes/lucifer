@@ -10,6 +10,24 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-21 Changed: `docs/validation.md` states which of its numbers a keystone measures again.
+  A new section at its head, `val-record`, states that every keystone measures the levels of the
+  tiers and of the checks on both builds and writes them in the generated tables, which belong to
+  the Apple M3 Max, gfortran 15.3 and clang 21.1 and Genesis4 4.6.16, and that every other number
+  of the text is kept as measured. A table gives the compilers and the reference of a kept number
+  from its day. Forty-five sections carry a line under their heading that names the tables of
+  their levels, or states that no keystone measures their numbers, and gives the days on which the
+  other numbers were written. The run times of the keystone, of the examples job, of the sections
+  at once and of the Linux job state their day, computer, toolchain and threads, and are kept as
+  measured. The commands of the keystone, of its five jobs by hand, of the regeneration and of a
+  tier's figures are the steps of `docs/developing.md` under `dev-keystone`. Two of them had
+  fallen behind `tests/test_keystone.py`: the regeneration lacked `report_tier_figures.py` and
+  `docs/figures/migration_radiation_figure.py` and did not compare `examples/measured.tsv`, and
+  the path of `plot_fel_compare.py` is under `tests/scripts/`. Twenty headings name their subject
+  alone, and every label is kept. The page says computer where it said machine, names the
+  Benchmark1-SASE line where it said Aramis, and names a run time, an error or a change of the
+  gain where it used the words of trade. A paragraph that repeated the printed texts the checks read links `dev-refusals`. No
+  number of the page is removed and none is measured again.
 - 2026-12-20 Changed: `docs/startup-noise.md` is an explanation followed by its record. The model,
   the prior work and the remedies stand first, and every run stands under the heading `Measurements`
   (`sn-measurements`). Ten sections receive a label, among them `sn-model`, `sn-method`,
