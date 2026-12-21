@@ -18,8 +18,9 @@ of that history. The entries before that date describe that branch.
   remedies beside the filter are the section `sn-remedies`. A new section, `sn-angles`, gives the
   ratio of the two angles of the source filter in closed form: it is
   $\sqrt{32\sqrt{3}\,L_{1D}/z_R}$, which is $7.44/\sqrt{z_R/L_{1D}}$, for the one-dimensional gain
-  length $L_{1D}$, and the fitted coefficient 6.8 of `eq-anglerule` is the same number for the gain
-  length of Ming Xie's fit. The shot noise of one slice is the worked example `ex-sn-bunching`. The
+  length $L_{1D}$. The quotient $L_{1D}/z_R$ is the diffraction parameter of Ming Xie's fit. The
+  fitted coefficient 6.8 of `eq-anglerule` is the same number for the gain length of that fit. The
+  shot noise of one slice is the worked example `ex-sn-bunching`. The
   section `sn-recommendations` keeps its label and its numbers as the criterion of convergence and
   the estimate of the load, in statements, and the advice stands in `docs/unseeded-run.md`, which
   receives the length of the window as a seventh choice and the bunching factor as an indication.
