@@ -1393,48 +1393,163 @@ The chamber wake ([](#sec-wakes)) is applied on the device in the averaged mode:
 (val-levels-beam-format)=
 ### `beam-format`
 
-| Check | Debug | Production | Bound |
-|---|---:|---:|---|
-| file datasets bit-identical (write, read, write) | 0 | same | ≤ 0.5 |
-| the slice placement survives the round trip | 1.2854 × 10{sup}`−5` | same | ≤ 10{sup}`−4` |
-| unitSI = 0.5 on doubled samples reads as the plain file (0 = yes) | 0 | same | ≤ 0.5 |
-| gridUnitSI = 2 on a halved spacing reads as the plain file (0 = yes) | 0 | same | ≤ 0.5 |
-| refusal a y component shaped unlike x |  | same | holds |
-| the filter angle acts on an imported field with no grid in the input file (relative move) | 1.0457 × 10{sup}`−6` | 1.0467 × 10{sup}`−6` | ≤ 1 |
-| and the input file with the grid keys filters as the input file without them | 0 | same | ≤ 10{sup}`−9` |
-| restart, x | 0 | same | ≤ 10{sup}`−16` |
-| restart, y | 0 | same | ≤ 10{sup}`−16` |
-| restart, px | 0 | same | ≤ 10{sup}`−15` |
-| restart, py | 0 | same | ≤ 10{sup}`−15` |
-| restart, gamma | 0 | same | ≤ 10{sup}`−15` |
-| restart, current | 0 | same | ≤ 10{sup}`−16` |
-| restart, theta absolute [rad] | 0 | same | ≤ 10{sup}`−9` |
-| restart, theta offset spread [rad] | 0 | same | ≤ 10{sup}`−9` |
-| split weights are stored per particle | 0 | same | ≤ 0.5 |
-| split weights bit-identical through the round trip | 0 | same | ≤ 0.5 |
-| refusal nonuniform weights to Genesis format |  | same | holds |
-| the configuration actually empties a slice | 0 | same | ≤ 0.5 |
-| per-slice counts restored, empty slice included | 0 | same | ≤ 0.5 |
-| one patch per slice, empty ones included | 0 | same | ≤ 0.5 |
-| the converter runs (exit 0) | 0 | same | ≤ 0.5 |
-| the patch group carries patchesAreBunches = 1 | 0 | same | ≤ 0.5 |
-| one patch per Genesis slice, the empty one a zero-count patch | 0 | same | ≤ 0.5 |
-| every patch's bounds strictly enclose its particles, every extent positive | 0 | same | ≤ 0.5 |
-| Bmad's reader returns one bunch per slice of the converted file | 0 | same | ≤ 0.5 |
-| the particles come back in the converted file's order, slice by slice [m or gamma beta] | 1.3878 × 10{sup}`−17` | same | ≤ 10{sup}`−12` |
-| refusal a beam file that is not openPMD |  | same | holds |
-| refusal patch count against the input file's window |  | same | holds |
-| refusal a file that carries no charge |  | same | holds |
-| consecutive slices sit one spacing apart in the file | 2.4185 × 10{sup}`−5` | same | ≤ 10{sup}`−4` |
-| the bunch spans its window and not one slice | 5.0275 × 10{sup}`−7` | same | ≤ 10{sup}`−4` |
-| the reader sees every particle | 0 | same | ≤ 0.5 |
-| the reader sees the whole charge | 3.9416 × 10{sup}`−16` | same | ≤ 10{sup}`−12` |
-| a range carries the slices it asked for | 0 | same | ≤ 0.5 |
-| a frame cut to a range places its slices where the whole window does | 0 | same | ≤ 10{sup}`−4` |
-| refusal beam.file, a frame into the device at a crest of the undulator phase |  | same | holds |
-| refusal beam.position_file, a frame into the device where the undulator phase crosses zero |  | same | holds |
-| a frame at the device's end initializes, every record identical but the four that place a beam | 0 | same | ≤ 0.5 |
-| a continuation from that face composes with the run it continues | 5.1011 × 10{sup}`−19` | 6.5295 × 10{sup}`−17` | ≤ 10{sup}`−10` |
+The section checks the particle dump, the openPMD file that holds the beam in slices ([](#sec-pardump)), and the field file as a run reads it. Most rows compare a file with the file that a second run writes after it has read the first, which shows that the program agrees with itself. A convention that is wrong and consistent passes such a comparison, so that one part reads a dump with openPMD-beamphysics, which follows the standard and has none of the conventions of this program. Every run is of Lucifer alone, on the Aramis line with a window of 16 slices of 3 wavelengths at 0.1 nm, or on a line of two short undulators. Genesis4 enters through the format of its particle file alone, which `tests/scripts/convert_genesis.py` reads and writes. The script is `tests/scripts/check_beam_format.py`.
+
+(val-levels-beam-format-round-trip)=
+#### The file round trip
+
+A run along the Aramis line writes its final beam and field. A second run reads both, loads the beam and stops, `run.load_only = true`, and writes the beam and the field that it loaded, `run.write_initial = true`. The rows compare the two particle files record by record.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| file datasets bit-identical (write, read, write) | 0 | same | ≤ 0.5 | 1 |
+| the slice placement survives the round trip | 1.2854 × 10{sup}`−5` | same | ≤ 10{sup}`−4` | 2 |
+
+1. The value is 0 when every record of the particle file that the second run writes is identical bit for bit to the record of the file that it read, and 1 otherwise, and the bound of 0.5 separates the two values. A constant record is compared as the array for which it stands. Three records that state where the beam is, `timeOffset`, `sPosition` and `elementIndex`, are not compared, since the second run places the beam at the start of the line. The group `lucifer`, which holds what this program adds to the records of the standard, is not compared.
+2. The value is the largest difference between the two files of `timeOffset` measured from its largest value in the file, in units of the time of one slice, $\Delta/c$ for a slice of length $\Delta$. `timeOffset` is an absolute time, of which a double-precision number resolves $2.6\times 10^{-5}$ of the time of one slice on this line, so that the bound is a floor of rounding.
+
+(val-levels-beam-format-field-import)=
+#### The field file as an import
+
+A field file that another program wrote may state its samples in a unit other than V/m with the factor in `unitSI`, state its grid with a factor in `gridUnitSI`, and hold a `y` component of another shape than `x`. The writer of this program does none of these. Three runs read copies of the final field of the first run that are altered in these ways, and load and stop. Three more runs take the beam and the field of the first run through the first undulator with the source filter on ([](#sec-source-filter)), at two values of `run.source_filter_angle`, with and without the keys of the grid in the input file.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| unitSI = 0.5 on doubled samples reads as the plain file (0 = yes) | 0 | same | ≤ 0.5 | 1 |
+| gridUnitSI = 2 on a halved spacing reads as the plain file (0 = yes) | 0 | same | ≤ 0.5 | 2 |
+| refusal a y component shaped unlike x |  | same | holds | 3 |
+| the filter angle acts on an imported field with no grid in the input file (relative move) | 1.0457 × 10{sup}`−6` | 1.0467 × 10{sup}`−6` | ≤ 1 | 4 |
+| and the input file with the grid keys filters as the input file without them | 0 | same | ≤ 10{sup}`−9` | 5 |
+
+1. The copy has its samples doubled and `unitSI = 0.5`, so that it states the field of the original. The value is 0 when every dataset of the field file that a run writes after reading the copy is identical bit for bit to the dataset of the file that a run writes after reading the original, and 1 otherwise, and the bound of 0.5 separates the two values.
+2. The copy has its `gridSpacing` halved and its `gridUnitSI` multiplied by 2, so that it states the grid of the original. The value is 0 when every dataset and the `gridSpacing` of the field file that a run writes after reading the copy are identical bit for bit to those of the file that a run writes after reading the original, and 1 otherwise, and the bound of 0.5 separates the two values.
+3. The copy has a `y` component of twice the extent of `x` along one axis. The reader allocates its buffer from the shape of `x`, so that a `y` of another shape must be refused before it is read. The row passes when the program exits with an error and the message contains `COMPONENT y IS SHAPED`.
+4. The value is $10^{-6}$ divided by the largest difference between the final fields of two runs, at `run.source_filter_angle` of $10^{-6}$ rad and of $10^{-5}$ rad, relative to the largest magnitude of a sample, so that the row passes when the two fields differ by more than $10^{-6}$ of that magnitude. Neither input file states a grid. The conversion of the angle to a cutoff on the grid is taken from the spacing of the field that was read, whereas a conversion from the keys of the input file would give no cutoff and two identical fields.
+5. The value is the largest difference between the final field of a run whose input file states the grid of the field file, `field.grid_n_pts` and `field.grid_half_width`, and the final field of the run that states neither key, both at an angle of $10^{-5}$ rad, relative to the largest magnitude of a sample. Both runs take the conversion of the angle from the field that was read.
+
+(val-levels-beam-format-state)=
+#### The state in the coordinates of Genesis4
+
+The two particle files of the file round trip are written in the `.par.h5` format of Genesis4 by `tests/scripts/convert_genesis.py`. The rows compare the first slice of the two in the coordinates of that format, $x$, $y$, $p_x$, $p_y$, $\gamma$ and $\theta$, and its current. An openPMD file stores absolute momenta and a time, so that the momenta and the phase are transformed when a dump is written and again when it is read, whereas $x$, $y$ and the weights are stored as they are ([](#sec-pardump)).
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| restart, x | 0 | same | ≤ 10{sup}`−16` | 1 |
+| restart, y | 0 | same | ≤ 10{sup}`−16` | 1 |
+| restart, px | 0 | same | ≤ 10{sup}`−15` | 1 |
+| restart, py | 0 | same | ≤ 10{sup}`−15` | 1 |
+| restart, gamma | 0 | same | ≤ 10{sup}`−15` | 1 |
+| restart, current | 0 | same | ≤ 10{sup}`−16` | 1 |
+| restart, theta absolute [rad] | 0 | same | ≤ 10{sup}`−9` | 2 |
+| restart, theta offset spread [rad] | 0 | same | ≤ 10{sup}`−9` | 3 |
+
+1. The value is the largest difference of one column of the first slice between the two converted files, relative to the largest magnitude of the column. The bound of $10^{-16}$, for $x$, $y$ and the current, is below one unit in the last place of the largest element, since these columns are stored as they are. The bound of $10^{-15}$, for $p_x$, $p_y$ and $\gamma$, is a few units in the last place, the rounding of a column that is formed again from the absolute momenta.
+2. The value is the largest difference, in radians, of the phase $\theta$ of a particle of the first slice between the two converted files. A dump writes the phase with the reference phase included in the time of the file ([](#sec-pardump)), so that a file that is read and written again returns the phase with no offset.
+3. The value is the difference between the largest and the smallest of the differences of $\theta$ between the two converted files, over the particles of the first slice, in radians. An offset of the phase that is not the same for every particle appears in this row.
+
+(val-levels-beam-format-weights)=
+#### The weights
+
+A run with `beam.split_weights = true` divides every particle into two coincident particles, of one third and of two thirds of its weight, so that its beam has unequal weights. A second run reads its final dump, loads the beam and stops, and writes the beam that it loaded. The format of Genesis4 has one current per slice and no weight per particle ([](#sec-pardump)).
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| split weights are stored per particle | 0 | same | ≤ 0.5 | 1 |
+| split weights bit-identical through the round trip | 0 | same | ≤ 0.5 | 2 |
+| refusal nonuniform weights to Genesis format |  | same | holds | 3 |
+
+1. The value is 0 when the weight record of the final dump is a dataset of one value per particle that holds exactly two distinct values, and 1 otherwise, and the bound of 0.5 separates the two values. A weight record that is written as one constant cannot hold these weights.
+2. The value is 0 when the weights of the file that the second run writes are identical bit for bit, particle by particle, to the weights of the dump that it read, and 1 otherwise, and the bound of 0.5 separates the two values.
+3. The converter is asked to write the beam of unequal weights as a `.par.h5` file of Genesis4. A reader of that format divides the current of a slice equally among its particles, so that the file would return a beam of equal weights. The row passes when the converter exits with an error and its output contains `GENESIS FORMAT CANNOT CARRY PER-PARTICLE WEIGHTS`.
+
+(val-levels-beam-format-empty-slice)=
+#### An empty slice
+
+The bunch of the first run extends over three quarters of the window, so that the slices beyond it have no charge and are loaded with no particles, and the run has slice migration on, `run.migrate = true`. A second run reads its final dump, loads the beam and stops, and writes the beam that it loaded. The slices of a dump are the patches of `particlePatches`, one per slice in the order of the window, and an empty slice is a patch of no particles ([](#sec-pardump)).
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| the configuration actually empties a slice | 0 | same | ≤ 0.5 | 1 |
+| per-slice counts restored, empty slice included | 0 | same | ≤ 0.5 | 2 |
+| one patch per slice, empty ones included | 0 | same | ≤ 0.5 | 3 |
+
+1. The value is 0 when at least one slice of the final dump holds no particles, and 1 otherwise, and the bound of 0.5 separates the two values. The row shows that the other rows of this part are of a beam with an empty slice.
+2. The value is 0 when the numbers of particles per slice of the file that the second run writes equal those of the dump that it read, slice by slice and with the empty slices in their places, and 1 otherwise, and the bound of 0.5 separates the two values.
+3. The value is 0 when the number of patches of the final dump equals the number of slices that `lucifer.beam.read_slices` returns for it, and 1 otherwise, and the bound of 0.5 separates the two values. That reader takes one slice from each patch, an empty patch included.
+
+(val-levels-beam-format-genesis-dump)=
+#### A converted Genesis4 dump
+
+The final beam of the run with an empty slice is written as a `.par.h5` file of Genesis4 and converted to openPMD again by `tests/scripts/convert_genesis.py to-openpmd`. The reader of Bmad returns one bunch per patch only for a group of patches that has the attribute `patchesAreBunches`, and reads a group without the attribute as one bunch. A run reads the converted file through that reader, loads the beam and stops, and writes the beam that it loaded.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| the converter runs (exit 0) | 0 | same | ≤ 0.5 | 1 |
+| the patch group carries patchesAreBunches = 1 | 0 | same | ≤ 0.5 | 2 |
+| one patch per Genesis slice, the empty one a zero-count patch | 0 | same | ≤ 0.5 | 3 |
+| every patch's bounds strictly enclose its particles, every extent positive | 0 | same | ≤ 0.5 | 4 |
+| Bmad's reader returns one bunch per slice of the converted file | 0 | same | ≤ 0.5 | 5 |
+| the particles come back in the converted file's order, slice by slice [m or gamma beta] | 1.3878 × 10{sup}`−17` | same | ≤ 10{sup}`−12` | 6 |
+
+1. The value is the exit status of the conversion to openPMD, which is 0 where the conversion succeeded and positive where the converter reported an error, and the bound of 0.5 separates the two.
+2. The value is $|m - 1|$, where $m$ is the attribute `patchesAreBunches` of the group of patches in the converted file, or 0 where the group has no such attribute. The bound of 0.5 admits $m = 1$ alone.
+3. The value is 0 when the numbers of particles of the patches of the converted file equal the numbers of particles per slice of the beam that was converted, in the order of the slices and with a patch of no particles for each empty slice, and 1 otherwise, and the bound of 0.5 separates the two values.
+4. The value is the number of failures, over the patches and the three coordinates, of two conditions: that the extent of the patch is positive, and that the positions of its particles lie from its offset up to, and not as far as, its offset plus its extent. The bound of 0.5 admits no failure. The converter enlarges each extent, as the writer of Bmad does, so that the conditions hold for a patch of one particle and for a patch of equal positions.
+5. The value is 0 when the numbers of particles per slice of the file that the run writes after reading the converted file equal those of the beam that was converted, slice by slice, and 1 otherwise, and the bound of 0.5 separates the two values.
+6. The value is the largest absolute difference of $x$, $y$, $\gamma\beta_x$ and $\gamma\beta_y$, particle by particle within each slice, between the converted file and the file that the run writes after reading it, with the positions in metres. Particles that returned in another order would differ by the size of the beam.
+
+(val-levels-beam-format-refusals)=
+#### The beam files that are refused
+
+Each run names as `beam.file` a file that the program must refuse, with the final field of the first run beside it, and is to load the beam and stop. A refusal passes when the program exits with an error and its output contains the text that the statement of the row gives.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| refusal a beam file that is not openPMD |  | same | holds | 1 |
+| refusal patch count against the input file's window |  | same | holds | 2 |
+| refusal a file that carries no charge |  | same | holds | 3 |
+
+1. The file is a `.par.h5` file of Genesis4, written by the converter from a dump. The program reads a beam in slices in the openPMD format alone ([](#sec-pardump)). The row passes when the program exits with an error and the message contains `BEAM FILE IS NOT openPMD`.
+2. The input file states a window of 4.5 nm with `window.window_length`, which is 15 slices, and the file has 16 patches. A dump has one patch per slice, so that the input file and the file state different windows. The row passes when the program exits with an error and the message contains `PARTICLE PATCHES BUT THE INPUT FILE`.
+3. The file is a dump in which every weight and the attribute `totalCharge` are set to zero. A beam of no charge would be tracked and would radiate nothing. The row passes when the program exits with an error and the message contains `FILE CARRIES NO CHARGE`.
+
+(val-levels-beam-format-standard-reader)=
+#### The dump read by openPMD-beamphysics
+
+A general reader of the standard, here openPMD-beamphysics, reads the records of the particles and not the partition `particlePatches`, so that the position of each slice in the bunch must be in those records. The time of a particle is the sum of `time` and `timeOffset` in openPMD, and a dump writes the phase of the particle in `time` and the position of its slice in `timeOffset`. The rows read the `timeOffset` of each patch that holds particles, in the final dump of the run of the file round trip and in the last frames of two frame series, `run.dump_at_comb = true`, of which one is restricted to slices 4 to 9 by `run.dump_slice_first` and `run.dump_slice_last`.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| consecutive slices sit one spacing apart in the file | 2.4185 × 10{sup}`−5` | same | ≤ 10{sup}`−4` | 1 |
+| the bunch spans its window and not one slice | 5.0275 × 10{sup}`−7` | same | ≤ 10{sup}`−4` | 2 |
+| the reader sees every particle | 0 | same | ≤ 0.5 | 3 |
+| the reader sees the whole charge | 3.9416 × 10{sup}`−16` | same | ≤ 10{sup}`−12` | 4 |
+| a range carries the slices it asked for | 0 | same | ≤ 0.5 | 5 |
+| a frame cut to a range places its slices where the whole window does | 0 | same | ≤ 10{sup}`−4` | 6 |
+
+1. The value is the largest difference between the distance of consecutive patches, $-c$ times the difference of their `timeOffset`, and the length of a slice, relative to that length. `timeOffset` is an absolute time, of which a double-precision number resolves $2.6\times 10^{-5}$ of the time of one slice on this line, so that the bound is a floor of rounding.
+2. The value is the difference between $c$ times the range of `timeOffset` over the patches and the length of a slice multiplied by the number of patches less one, relative to the latter. Without the position of the slices in `timeOffset` the bunch would be read as one slice long. `timeOffset` is an absolute time, of which a double-precision number resolves $2.6\times 10^{-5}$ of the time of one slice on this line, so that the bound is a floor of rounding.
+3. The value is the difference between the number of particles that openPMD-beamphysics returns for the dump and the number of particles in the file, and the bound of 0.5 admits no difference.
+4. The value is the difference between the charge that openPMD-beamphysics returns for the dump and the sum of the weights of the file, relative to that sum.
+5. The value is the difference between the number of patches of the restricted frame and 6, the number of slices from 4 to 9, and the bound of 0.5 admits no difference.
+6. The value is the largest difference, in units of the length of a slice, between $c$ times the `timeOffset` of patch $k$ of the restricted frame and that of patch $k + 3$ of the unrestricted frame, which is the same slice of the window at the same position along the line. `timeOffset` is an absolute time, of which a double-precision number resolves $2.6\times 10^{-5}$ of the time of one slice on this line, so that the bound is a floor of rounding.
+
+(val-levels-beam-format-frames)=
+#### A frame as the start of a run
+
+A frame that was written inside an undulator holds the coordinates that the tracking method produced there and is not a state from which a run starts, whereas a frame at the end of an element is one. The line of these runs is two undulators of 20 periods in the averaged mode with a pipe between them, the beam is a steady state, and the first run writes a frame series with four frames per undulator period. The program refuses a frame by the position that the frame records, `sElement` and `elementLength` of its group `lucifer/frame`, and makes no use of the momenta. A refusal passes when the program exits with an error and its output contains the text that the statement of the row gives.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| refusal beam.file, a frame into the device at a crest of the undulator phase |  | same | holds | 1 |
+| refusal beam.position_file, a frame into the device where the undulator phase crosses zero |  | same | holds | 2 |
+| a frame at the device's end initializes, every record identical but the four that place a beam | 0 | same | ≤ 0.5 | 3 |
+| a continuation from that face composes with the run it continues | 5.1011 × 10{sup}`−19` | 6.5295 × 10{sup}`−17` | ≤ 10{sup}`−10` | 4 |
+
+1. The run names as `beam.file` the frame, among those more than two periods from either end of an undulator, whose position $s$ in the undulator is nearest a maximum of $|\cos(2\pi s/\lambda_u)|$. The row passes when the program exits with an error and the message contains `NOT A PLACE A RUN STARTS`.
+2. The run names as `beam.position_file` the frame, among those more than two periods from either end of an undulator, whose position $s$ in the undulator is nearest a zero of $\cos(2\pi s/\lambda_u)$. The row passes when the program exits with an error and the message contains `NOT A PLACE A RUN STARTS`.
+3. The run names as `beam.file` the frame at the downstream end of the first undulator, loads it and writes the beam that it loaded. The value is 0 when every record of that file is identical bit for bit to the record of the frame, apart from the four records that state where the beam is, `timeOffset`, `sPosition`, `elementIndex` and `locationInElement`, and 1 otherwise, and the bound of 0.5 separates the two values.
+4. The value is the largest difference of $x$, $y$, $p_x$, $p_y$, $\gamma$ and $\theta$ between the final dump of a continuation, `run.continuation = true`, that starts at the pipe from the frame at the end of the first undulator, and the final dump of the run that wrote the frame, relative to the largest magnitude of each coordinate. The continuation takes the reference phase and the coordinates $z$ from the group `lucifer/checkpoint` of the frame ([](#sec-pardump)).
 
 (val-levels-fft-plan)=
 ### `fft-plan`
