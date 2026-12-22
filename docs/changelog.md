@@ -10,6 +10,65 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-21 Changed: the sections of `docs/validation.md` on the loads of a beam take their text
+  from their check scripts. `check_shot_noise.py`, `check_electron_load.py`, `check_beam_format.py`,
+  `check_load.py`, `check_migration.py`, `check_import.py` and `check_sase_startup.py` state for
+  each of their 386 checks what its value is, what it is compared with and the reason for its bound.
+  The first four record their checks in 37 parts, each with a title and a paragraph on its runs, and
+  `docs/generated/validation-measured.md` gives each part a heading and a label of its own, with the
+  statements as numbered notes under its table. The sections on shot noise, the load path, the
+  electrons load, the resampler and slice migration are shortened from 6163 words to 1996. Each says
+  what its checks establish together and what they do not cover, and holds no number that a keystone
+  does not measure again. `docs/particle-load.md` takes from them the files in which a bunch is
+  written, the time $t = -\tau/c$ of a particle in the distribution file of Genesis4, and the
+  `shotnoise` flag and the `one4one` import of Genesis4. `docs/migration.md` takes the position of
+  the pass, after the last step of each element, and the `globalSort` of Genesis4. No name, level,
+  bound or verdict of a check moved. The numbers that the five sections gave from one measurement,
+  and that no earlier entry and no record of the manual holds, are recorded here as the sections
+  gave them, each with the days between which its section was written:
+  - Shot noise under weights, 2026-08-11 to 2026-11-11. On 2026-11-11
+    `tests/scripts/shot_noise_monte_carlo.py --kick`, which kicks beamlets as the loader does with
+    no run of the program, gave at 150, 50, 18, 4 and 1 electrons a beamlet, with 1e8 beamlets each,
+    a mean at the three kicked harmonics that agreed with the closed form within 1.6 standard errors
+    of the mean at all 15 points, with a standard error of 1e-4 or less. A loader that places the
+    particles of a slice of several wavelengths in one period gave 0.83 in the check of the load
+    without noise, 466 times the shot noise in the check under the weight load and 230 in the check
+    of the dump of a tracked segment. Three mutations of the source each failed the check written
+    for it. Amplitudes of the kick taken from the number of macroparticles failed the statistical
+    check at 13 to 20 times the level. A number of electrons that is uniform over the slice, with
+    the weights ignored, passed with uniform weights and gave 1.52 with the alternating weights,
+    where the theory gives 1.5625. Unequal weights within a beamlet made the guard of the quiet
+    floor refuse the load at 2.3e-1 against a target of 5.3e-5.
+  - The load path, 2026-09-06 to 2026-11-24. In the check of the start-up inside the cone every
+    slice has 128 beamlets with `beam.beamlet_min_electrons = 0`, the default of that key loads 52
+    of the 85 slices with fewer, and the records at the edges of the window carry 5e-8 of the peak
+    power. Noise on the generator without the quiet start is refused at a quiet floor of 2.8e-1
+    against the limit of 0.01, and a bunch of copies whose phases were shifted singly at 0.70. The
+    copies that were not shifted load at a floor of 2.9e-28. The mean of the start-up power over
+    twelve seeds, measured on 2026-11-10, is in `docs/shot-noise.md` under `shot-min-measured`.
+  - The electrons load, 2026-11-21 to 2026-12-12. Twelve seeds of windows of 512 and of 1024 slices
+    gave ratios of the pulse energy after one undulator, the electrons mode over the weight load, of
+    0.956 and 0.997, with standard errors of 0.031 and 0.025. At 256 slices and 8 seeds the standard
+    error is 0.05 to 0.06. In the file of unequal weights the variance of $x$ of the candidates
+    counted by number is 0.63 of the weighted variance. Of the 20,000 particles of the file, 4282
+    lie outside the stated window of 50 slices. In the file with a modulation of the energy, whose
+    period is 8 derived sampling windows, the value of the fitted line has 0.975 of the stated
+    amplitude, by the factor $\sin(kW/2)/(kW/2)$, and the mean over a slice has 0.996 of it. On
+    2026-11-21 the migration pass was timed on 9.6e6 electrons, 1e5 per slice in 96 slices, over two
+    cells of the Benchmark1-SASE line on twelve threads of an Apple M3 Max. Its 8 passes moved 1.9e6
+    particles and took 0.32 s with the serial routine, 0.75% of the walk of 43 s, and 0.054 s in
+    threads, 0.13%.
+  - The resampler of a bunch, 2026-08-13. Three mutations of the source each failed the check
+    written for it. The current normalized by the slice spacing in place of the sampling window
+    failed the check of the current at 6.5e-1. The shot noise omitted failed the check of the
+    start-up power at a logarithm of the ratio of -57, and the copies of a beamlet placed at one
+    phase failed it at +4.7.
+  - Slice migration under weights, for which the section stated no day. Three mutations of the
+    source each failed the check written for it. Charge left behind on a move failed the check of
+    conservation at 8.9e-1. A position that is not adjusted on a move satisfied conservation and
+    continuity and left 17 particles outside the windows of their slices. Without the test of the
+    upper bound of the slice index, the run of the constructed particle beyond the end of the window
+    stopped at a bounds error and wrote to no memory beyond the arrays.
 - 2026-12-21 Changed: the numbers of the page of measured levels are written as decimals and as
   powers of ten. `docs/generated/validation-measured.md` gave them in the notation of a program,
   as `1.8020e-02`. `tests/scripts/report_validation.py` now writes a number from 0.1 to below
