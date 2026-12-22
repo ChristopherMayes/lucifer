@@ -45,11 +45,20 @@ import h5py
 import numpy as np
 
 import lucifer.beam as beamio
-from checkrec import record
+from checkrec import purpose, record
 
 from lucifer.flat import to_toml as to_groups
 
 C_LIGHT = 2.99792458e8
+
+PURPOSE = (
+    "The section checks slice migration, `run.migrate` ([](#sec-migration)), on beams of weighted "
+    "macroparticles. Genesis4 migrates only under its `one4one` load, so that no run of Genesis4 is "
+    "involved and each row is an identity of the pass. The first run tracks a beam with an rms energy "
+    "spread of 60 in $\\gamma$ through the line of `aramis.bmad`, in 16 slices of 3 wavelengths, with "
+    "`run.migrate_check` on. The other runs are of a beam whose phases do not move through one "
+    "undulator, and of a cold beam through an undulator that is displaced by its `z_offset`. The "
+    "script is `tests/scripts/check_migration.py`.")
 
 BASE = """! flat keys; routed into the input file's tables by lucifer.flat.to_toml
   lattice = "{lat}"
@@ -142,6 +151,22 @@ def dumps_equal(fa, fb):
         return all(np.array_equal(a[n][...], b[n][...]) for n in names)
 
 
+OFFSET_KEPT = (
+    "The value is the number of particles in the final dump of one of four runs of 8 slices of 128 "
+    "particles each: the undulator at no offset and at a `z_offset` of one turn of the carrier, "
+    "$2\\gamma^2\\lambda$, each without migration and with it. The displaced undulator returns its phase "
+    "at its last step. A migration there that read the displaced phase would move every particle by "
+    "one slice and drop the particles of the last slice.")
+OFFSET_MOVES = (
+    "The value is the number of moves in a run with migration, at no offset and at the offset of one "
+    "turn. The beam is cold and its phases do not move, so that the pass must move no particle in "
+    "either run.")
+OFFSET_OUTSIDE = (
+    "The value is the number of particles of the final dump whose phase lies outside the window of "
+    "their slice, $[0, 2\\pi n)$ for a slice of $n = 3$ wavelengths, in a run with migration at no "
+    "offset and at the offset of one turn.")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     p.add_argument("--exe", required=True)
@@ -150,6 +175,7 @@ def main():
     wd = pathlib.Path(a.workdir)
     exe = pathlib.Path(a.exe).resolve()
     ok = True
+    purpose(PURPOSE)
 
     # 1 + 2: conservation and phase continuity under heavy migration.
     run(exe, wd, "migc.toml", BASE.format(lat="aramis.bmad", root="migc",
@@ -166,14 +192,33 @@ def main():
           f"worst violation {worst:.2e} (tol 1e-10)  {'ok' if c_ok else 'FAIL'}")
 
     # A verdict of several terms is recorded one term at a time, each with its own result.
-    record("migration conservation: moves", moved, 10000, "min", moved > 10000)
-    record("migration conservation: charge dropped", tot_drop, 0, "min", tot_drop > 0)
-    record("migration conservation: worst violation", worst, 1e-10, "max", worst < 1e-10)
+    record("migration conservation: moves", moved, 10000, "min", moved > 10000,
+           why="The value is the number of moves of a particle to another slice over the run, from "
+               "`<out_root>.migration.txt`. It must exceed 10000, so that the rows of this run are "
+               "measured on a beam that migrates.")
+    record("migration conservation: charge dropped", tot_drop, 0, "min", tot_drop > 0,
+           why="The value is the total charge, in coulombs, of the particles that left the ends of the "
+               "window and were dropped. It must be greater than zero, so that the row of conservation "
+               "accounts for dropped charge.")
+    record("migration conservation: worst violation", worst, 1e-10, "max", worst < 1e-10,
+           why="The value is the largest relative difference, over the diagnostic records, between the "
+               "initial charge and the sum of the charge in the window and the charge dropped before "
+               "the record. The charge in the window is the sum of the currents of the slices "
+               "multiplied by the slice spacing over $c$. A move transfers the weight of its particle "
+               "and each drop is reported at full precision, so that the difference is the rounding of "
+               "the sums. The bound exceeds that rounding by about four orders of magnitude.")
     p_ok = bdev < 1e-10
     ok = ok and p_ok
     print(f"--- migration phase continuity: worst phasor deviation {bdev:.2e} "
           f"(tol 1e-10)  {'ok' if p_ok else 'FAIL'}")
-    record("migration phase continuity", bdev, 1e-10, "max", p_ok)
+    record("migration phase continuity", bdev, 1e-10, "max", p_ok,
+           why="The value is the largest deviation, over the passes of the same run, of the weighted "
+               "phasor of the whole beam, $S = \\sum w\\,e^{i\\theta}$, from $S_\\text{before} = "
+               "S_\\text{after} + S_\\text{dropped}$, divided by the sum of the weights, as "
+               "`run.migrate_check` reports it. A move changes the phase of its particle by a multiple "
+               "of $2\\pi$ times the number of wavelengths of a slice, and a drop removes its own term, "
+               "so that the deviation is rounding. The bound exceeds that rounding by about four "
+               "orders of magnitude.")
 
     # 3: window residency, the routine's postcondition. The final dump is written right
     # after the last migration, so every surviving particle's theta must lie in its slice
@@ -193,7 +238,12 @@ def main():
     ok = ok and w_ok
     print(f"--- migration window residency: {n_out} particles outside their window "
           f"in the final dump  {'ok' if w_ok else 'FAIL'}")
-    record("migration window residency", n_out, 0, "max", w_ok)
+    record("migration window residency", n_out, 0, "max", w_ok,
+           why="The value is the number of particles of the final dump of the same run, which is "
+               "written after the last pass, whose phase lies outside the window of their slice, $[0, "
+               "2\\pi n)$ for a slice of $n = 3$ wavelengths. A pass that did not adjust the position "
+               "of a moved particle satisfies the row of conservation, since the drops that follow are "
+               "accounted for, and fails this row.")
 
     # 4: no-op bit identity on a frozen-phase beam.
     for mig, root in (("F", "mignf"), ("T", "mignt")):
@@ -207,9 +257,16 @@ def main():
     ok = ok and n_ok
     print(f"--- migration no-op: {moved} moves, diag byte-equal {diag_eq}, "
           f"dumps dataset-equal {d_eq}  {'ok' if n_ok else 'FAIL'}")
-    record("migration no-op: moves", moved, 0, "max", moved == 0)
-    record("migration no-op: diag byte-equal", None, None, "bool", diag_eq)
-    record("migration no-op: dumps dataset-equal", None, None, "bool", d_eq)
+    record("migration no-op: moves", moved, 0, "max", moved == 0,
+           why="The value is the number of moves in a run with `run.migrate` on of a beam whose phases "
+               "do not move: an energy spread near zero, a negligible emittance, no seed and no shot "
+               "noise, through one undulator. The pass must move no particle of such a beam.")
+    record("migration no-op: diag byte-equal", None, None, "bool", diag_eq,
+           why="The diagnostic file of that run must be identical, byte for byte, with the file of the "
+               "same run with `run.migrate` off, so that a pass that moves nothing changes nothing.")
+    record("migration no-op: dumps dataset-equal", None, None, "bool", d_eq,
+           why="The final dumps of the beam and of the field of the two runs must be identical, "
+               "dataset for dataset.")
 
     # 5: migration against the restored phase. A displaced element carries its
     # z_offset phase inside and gives it back at its last step. A migration there that
@@ -245,13 +302,17 @@ def main():
           f"{'ok' if o_ok else 'FAIL'}")
     for tag, r in runs.items():
         record(f"migration with a full-turn z_offset: particles kept, {tag}", r["n"], 1024,
-               "equal", r["n"] == 1024)
+               "equal", r["n"] == 1024, why=OFFSET_KEPT)
     for tag in ("zo0t", "zo1t"):
         record(f"migration with a full-turn z_offset: moves, {tag}", runs[tag]["moved"], 0, "max",
-               runs[tag]["moved"] == 0)
+               runs[tag]["moved"] == 0, why=OFFSET_MOVES)
         record(f"migration with a full-turn z_offset: outside their window, {tag}",
-               runs[tag]["out"], 0, "max", runs[tag]["out"] == 0)
-    record("migration with a full-turn z_offset: theta against zero offset", dth, 1e-9, "max", same)
+               runs[tag]["out"], 0, "max", runs[tag]["out"] == 0, why=OFFSET_OUTSIDE)
+    record("migration with a full-turn z_offset: theta against zero offset", dth, 1e-9, "max", same,
+           why="The value is the largest difference, in radians, between the sorted phases of the "
+               "final dumps of the two runs with migration, at the offset of one turn and at no "
+               "offset. An offset of a whole turn of the carrier must return the phases of the run "
+               "without an offset.")
 
     print("migration checks:", "PASS" if ok else "FAIL")
     return 0 if ok else 1

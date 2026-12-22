@@ -470,25 +470,40 @@ in parts has a table for each part under a heading of its own.
 (val-levels-migration)=
 ### `migration`
 
-| Check | Debug | Production | Bound |
-|---|---:|---:|---|
-| migration conservation: moves | 74185 | same | ≥ 10000 |
-| migration conservation: charge dropped | 2.6125 × 10{sup}`−14` | same | ≥ 0 |
-| migration conservation: worst violation | 1.7212 × 10{sup}`−14` | same | ≤ 10{sup}`−10` |
-| migration phase continuity | 9.2740 × 10{sup}`−15` | 8.7971 × 10{sup}`−15` | ≤ 10{sup}`−10` |
-| migration window residency | 0 | same | ≤ 0 |
-| migration no-op: moves | 0 | same | ≤ 0 |
-| migration no-op: diag byte-equal |  | same | holds |
-| migration no-op: dumps dataset-equal |  | same | holds |
-| migration with a full-turn z_offset: particles kept, zo0f | 1024 | same | = 1024 |
-| migration with a full-turn z_offset: particles kept, zo1f | 1024 | same | = 1024 |
-| migration with a full-turn z_offset: particles kept, zo0t | 1024 | same | = 1024 |
-| migration with a full-turn z_offset: particles kept, zo1t | 1024 | same | = 1024 |
-| migration with a full-turn z_offset: moves, zo0t | 0 | same | ≤ 0 |
-| migration with a full-turn z_offset: outside their window, zo0t | 0 | same | ≤ 0 |
-| migration with a full-turn z_offset: moves, zo1t | 0 | same | ≤ 0 |
-| migration with a full-turn z_offset: outside their window, zo1t | 0 | same | ≤ 0 |
-| migration with a full-turn z_offset: theta against zero offset | 1.4211 × 10{sup}`−13` | 1.2790 × 10{sup}`−13` | ≤ 10{sup}`−9` |
+The section checks slice migration, `run.migrate` ([](#sec-migration)), on beams of weighted macroparticles. Genesis4 migrates only under its `one4one` load, so that no run of Genesis4 is involved and each row is an identity of the pass. The first run tracks a beam with an rms energy spread of 60 in $\gamma$ through the line of `aramis.bmad`, in 16 slices of 3 wavelengths, with `run.migrate_check` on. The other runs are of a beam whose phases do not move through one undulator, and of a cold beam through an undulator that is displaced by its `z_offset`. The script is `tests/scripts/check_migration.py`.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| migration conservation: moves | 74185 | same | ≥ 10000 | 1 |
+| migration conservation: charge dropped | 2.6125 × 10{sup}`−14` | same | ≥ 0 | 2 |
+| migration conservation: worst violation | 1.7212 × 10{sup}`−14` | same | ≤ 10{sup}`−10` | 3 |
+| migration phase continuity | 9.2740 × 10{sup}`−15` | 8.7971 × 10{sup}`−15` | ≤ 10{sup}`−10` | 4 |
+| migration window residency | 0 | same | ≤ 0 | 5 |
+| migration no-op: moves | 0 | same | ≤ 0 | 6 |
+| migration no-op: diag byte-equal |  | same | holds | 7 |
+| migration no-op: dumps dataset-equal |  | same | holds | 8 |
+| migration with a full-turn z_offset: particles kept, zo0f | 1024 | same | = 1024 | 9 |
+| migration with a full-turn z_offset: particles kept, zo1f | 1024 | same | = 1024 | 9 |
+| migration with a full-turn z_offset: particles kept, zo0t | 1024 | same | = 1024 | 9 |
+| migration with a full-turn z_offset: particles kept, zo1t | 1024 | same | = 1024 | 9 |
+| migration with a full-turn z_offset: moves, zo0t | 0 | same | ≤ 0 | 10 |
+| migration with a full-turn z_offset: outside their window, zo0t | 0 | same | ≤ 0 | 11 |
+| migration with a full-turn z_offset: moves, zo1t | 0 | same | ≤ 0 | 10 |
+| migration with a full-turn z_offset: outside their window, zo1t | 0 | same | ≤ 0 | 11 |
+| migration with a full-turn z_offset: theta against zero offset | 1.4211 × 10{sup}`−13` | 1.2790 × 10{sup}`−13` | ≤ 10{sup}`−9` | 12 |
+
+1. The value is the number of moves of a particle to another slice over the run, from `<out_root>.migration.txt`. It must exceed 10000, so that the rows of this run are measured on a beam that migrates.
+2. The value is the total charge, in coulombs, of the particles that left the ends of the window and were dropped. It must be greater than zero, so that the row of conservation accounts for dropped charge.
+3. The value is the largest relative difference, over the diagnostic records, between the initial charge and the sum of the charge in the window and the charge dropped before the record. The charge in the window is the sum of the currents of the slices multiplied by the slice spacing over $c$. A move transfers the weight of its particle and each drop is reported at full precision, so that the difference is the rounding of the sums. The bound exceeds that rounding by about four orders of magnitude.
+4. The value is the largest deviation, over the passes of the same run, of the weighted phasor of the whole beam, $S = \sum w\,e^{i\theta}$, from $S_\text{before} = S_\text{after} + S_\text{dropped}$, divided by the sum of the weights, as `run.migrate_check` reports it. A move changes the phase of its particle by a multiple of $2\pi$ times the number of wavelengths of a slice, and a drop removes its own term, so that the deviation is rounding. The bound exceeds that rounding by about four orders of magnitude.
+5. The value is the number of particles of the final dump of the same run, which is written after the last pass, whose phase lies outside the window of their slice, $[0, 2\pi n)$ for a slice of $n = 3$ wavelengths. A pass that did not adjust the position of a moved particle satisfies the row of conservation, since the drops that follow are accounted for, and fails this row.
+6. The value is the number of moves in a run with `run.migrate` on of a beam whose phases do not move: an energy spread near zero, a negligible emittance, no seed and no shot noise, through one undulator. The pass must move no particle of such a beam.
+7. The diagnostic file of that run must be identical, byte for byte, with the file of the same run with `run.migrate` off, so that a pass that moves nothing changes nothing.
+8. The final dumps of the beam and of the field of the two runs must be identical, dataset for dataset.
+9. The value is the number of particles in the final dump of one of four runs of 8 slices of 128 particles each: the undulator at no offset and at a `z_offset` of one turn of the carrier, $2\gamma^2\lambda$, each without migration and with it. The displaced undulator returns its phase at its last step. A migration there that read the displaced phase would move every particle by one slice and drop the particles of the last slice.
+10. The value is the number of moves in a run with migration, at no offset and at the offset of one turn. The beam is cold and its phases do not move, so that the pass must move no particle in either run.
+11. The value is the number of particles of the final dump whose phase lies outside the window of their slice, $[0, 2\pi n)$ for a slice of $n = 3$ wavelengths, in a run with migration at no offset and at the offset of one turn.
+12. The value is the largest difference, in radians, between the sorted phases of the final dumps of the two runs with migration, at the offset of one turn and at no offset. An offset of a whole turn of the carrier must return the phases of the run without an offset.
 
 (val-levels-collective)=
 ### `collective`
