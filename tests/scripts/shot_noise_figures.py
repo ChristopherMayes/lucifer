@@ -53,6 +53,7 @@ import numpy as np
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import shot_noise_ratio as snr  # noqa: E402
+from level_number import NBSP, read_number  # noqa: E402
 
 M = 8
 HARMONICS = (1, 2, 3)
@@ -69,21 +70,29 @@ def j1(z):
     return np.cos(t - np.multiply.outer(z, np.sin(t))).mean(axis=-1)
 
 
+def level_rows(levels, name):
+    """The rows of the levels page whose check has a name that matches: (match, value, sigma).
+
+    The value is that of the production build. A row's range is the closed form with five
+    standard deviations either side."""
+    for line in pathlib.Path(levels).read_text(encoding="utf-8").splitlines():
+        cells = line.split(" | ")
+        m = re.fullmatch(name, cells[0].removeprefix("| "))
+        if m is None:
+            continue
+        debug, production, bound = cells[1], cells[2], cells[3].removesuffix(" |")
+        low, high = (read_number(x) for x in bound.split(f"{NBSP}to{NBSP}"))
+        yield m, read_number(debug if production == "same" else production), (high - low) / 10
+
+
 def measured(levels):
     """The measured levels at the fundamental and the two harmonics, uniform weights.
 
-    Returns {harmonic: [(electrons, value, sigma), ...]}. A row's range is the closed
-    form with five standard deviations either side."""
-    row = re.compile(r"^\| shot noise, uniform weights(?:, ([0-9.]+) electrons a beamlet)?, "
-                     r"harmonic ([123]) \| (\S+) \| (\S+) \| (\S+) to (\S+) \|")
+    Returns {harmonic: [(electrons, value, sigma), ...]}."""
+    name = r"shot noise, uniform weights(?:, ([0-9.]+) electrons a beamlet)?, harmonic ([123])"
     out = {h: [] for h in HARMONICS}
-    for line in pathlib.Path(levels).read_text().splitlines():
-        m = row.match(line)
-        if not m:
-            continue
+    for m, value, sigma in level_rows(levels, name):
         electrons = float(m.group(1)) if m.group(1) else 146.4
-        value = float(m.group(3) if m.group(4) == "same" else m.group(4))
-        sigma = (float(m.group(6)) - float(m.group(5))) / 10
         out[int(m.group(2))].append((electrons, value, sigma))
     if not all(out.values()):
         raise SystemExit(f"{levels}: no shot-noise rows for the uniform weights. Run the validation "
@@ -296,15 +305,10 @@ def draw_ratio(plt, lp, path, points=None):
 
 def measured_weight(levels):
     """The weight load's measured levels: {harmonic: [(electrons, value, sigma), ...]}."""
-    row = re.compile(r"^\| shot noise, weight load, uniform weights, ([0-9.]+) electrons? a beamlet, "
-                     r"harmonic ([1-7]) \| (\S+) \| (\S+) \| (\S+) to (\S+) \|")
+    name = r"shot noise, weight load, uniform weights, ([0-9.]+) electrons? a beamlet, harmonic ([1-7])"
     out = {}
-    for line in pathlib.Path(levels).read_text().splitlines():
-        m = row.match(line)
-        if not m:
-            continue
-        value = float(m.group(3) if m.group(4) == "same" else m.group(4))
-        out.setdefault(int(m.group(2)), []).append((float(m.group(1)), value, (float(m.group(6)) - float(m.group(5))) / 10))
+    for m, value, sigma in level_rows(levels, name):
+        out.setdefault(int(m.group(2)), []).append((float(m.group(1)), value, sigma))
     if not out:
         raise SystemExit(f"{levels}: no shot-noise rows for the weight load. Run the validation suite and "
                          "report_validation.py first.")

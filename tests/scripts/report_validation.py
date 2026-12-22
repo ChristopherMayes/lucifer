@@ -47,12 +47,23 @@ So the generated table comes from a full local run on both builds. A run under
 run_fel_validation.sh --no-sections, which the Linux CI job's debug build takes on a pull
 request, records every section as skipped with the reason "not run: --no-sections", and is
 refused with a message naming the option.
+
+A number is written by level_number.write_number(), which refuses a number that
+level_number.read_number() does not return at its printed digits. A program that takes a
+number from the page reads it with read_number().
 """
 
 import argparse
 import json
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from level_number import NBSP, write_number  # noqa: E402
+
+# The significant digits of a check's value and of a tier's level.
+CHECK_DIGITS = 5
+TIER_DIGITS = 7
 
 
 def read_results(path):
@@ -126,11 +137,12 @@ def read_results(path):
     return out
 
 
-def fmt(x):
+def fmt(x, trim=False):
     """A value as the table prints it: five significant digits for a float, the integer
     itself, yes or no for a truth value, and nothing for no value. Five digits is what a
     check's level reproduces between two runs of one build. The tier levels keep their
-    seven, which they have held run after run."""
+    seven, which they have held run after run. With trim a float that five digits state
+    exactly is written without the zeros that end them."""
     if x is None:
         return ""
     if isinstance(x, bool):
@@ -138,26 +150,28 @@ def fmt(x):
     if isinstance(x, int):
         return str(x)
     if isinstance(x, float):
-        return f"{x:.4e}"
+        return write_number(x, CHECK_DIGITS, trim)
     if isinstance(x, list):
-        return "[" + ", ".join(fmt(v) for v in x) + "]"
+        return "[" + ", ".join(fmt(v, trim) for v in x) + "]"
     return str(x)
 
 
 def fmt_bound(row):
-    """The bound a check held its value to, with the sense of the comparison."""
+    """The bound a check held its value to, with the sense of the comparison. A bound that a
+    script states in five digits or fewer is written as it is stated, and one that a script
+    computes is rounded to five."""
     kind, bound = row["kind"], row["bound"]
     if kind == "max":
-        return f"<= {fmt(bound)}"
+        return f"≤{NBSP}{fmt(bound, trim=True)}"
     if kind == "min":
-        return f">= {fmt(bound)}"
+        return f"≥{NBSP}{fmt(bound, trim=True)}"
     if kind == "range" and isinstance(bound, list) and len(bound) == 2:
-        return f"{fmt(bound[0])} to {fmt(bound[1])}"
+        return f"{fmt(bound[0], trim=True)}{NBSP}to{NBSP}{fmt(bound[1], trim=True)}"
     if kind == "equal":
-        return f"= {fmt(bound)}"
+        return f"={NBSP}{fmt(bound, trim=True)}"
     if kind == "bool":
         return "holds"
-    return fmt(bound)
+    return fmt(bound, trim=True)
 
 
 def cell(text):
@@ -177,10 +191,10 @@ def table(rows, pmap, section):
     L = []
     if notes:
         L.append("| Check | Debug | Production | Bound | Note |")
-        L.append("|---|---|---|---|---|")
+        L.append("|---|---:|---:|---|---|")
     else:
         L.append("| Check | Debug | Production | Bound |")
-        L.append("|---|---|---|---|")
+        L.append("|---|---:|---:|---|")
     for r in rows:
         p = pmap[(section, r["name"])]
         dval, pval = fmt(r["value"]), fmt(p["value"])
@@ -284,6 +298,11 @@ def main():
     L.append("each test compares, and the numbers that were measured once and are kept, are recorded in")
     L.append("[](#val-what-is-tested).")
     L.append("")
+    L.append("The level of a tier is given to seven significant digits and the value of a check to five. A")
+    L.append("number from 0.1 to below 10000 in magnitude is written as a decimal, and any other number as")
+    L.append("a mantissa and a power of ten. A bound is written as its script states it, and a bound that")
+    L.append("the script computes is rounded to five significant digits.")
+    L.append("")
     L.append("(val-levels-tiers)=")
     L.append("## The tiers")
     L.append("")
@@ -292,15 +311,15 @@ def main():
     L.append("name links to its figure, the run over Genesis4 with the difference beneath each curve.")
     L.append("")
     L.append("| Tier | What runs | Debug | Production |")
-    L.append("|---|---|---|---|")
+    L.append("|---|---|---:|---:|")
     for t in dbg["tiers"]:
         k = t["key"]
         mark = "" if t["outcome"] == "pass" and poutcome[k] == "pass" else " (FAILING)"
-        same = t["level"] == plevel[k]
-        prod_cell = "same" if same else plevel[k]
+        dval, pval = (write_number(float(x), TIER_DIGITS) for x in (t["level"], plevel[k]))
+        prod_cell = "same" if pval == dval else pval
         # The tier's name links to its figure on docs/validation.md, which includes
         # docs/generated/validation-figures.md, where the figure's label is.
-        L.append(f"| [`{k}`](#fig-{k.replace('_', '-')}) | {t['desc']} | {t['level']}{mark} | {prod_cell} |")
+        L.append(f"| [`{k}`](#fig-{k.replace('_', '-')}) | {t['desc']} | {dval}{mark} | {prod_cell} |")
     L.append("")
     L.append('Production levels read "same" where the two builds agree to every printed digit.')
     L.append("Debug and production binaries are never bit-comparable to each other, so the")
@@ -337,7 +356,7 @@ def main():
         L.extend(tables)
 
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-    Path(args.out).write_text("\n".join(L))
+    Path(args.out).write_text("\n".join(L), encoding="utf-8")
     print(f"wrote {args.out}: {len(dbg['tiers'])} tiers, {len(dsec)} check sections, {n_checks} checks")
     return 0
 
