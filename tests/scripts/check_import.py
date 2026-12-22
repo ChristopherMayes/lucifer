@@ -54,7 +54,7 @@ import h5py
 import numpy as np
 
 import lucifer.beam as beamio
-from checkrec import record
+from checkrec import purpose, record
 from lucifer.flat import to_toml as to_groups
 
 import pool
@@ -74,6 +74,43 @@ SIG_PZ = 1 / GAMMA0            # gen_delgam = 1 in fractional momentum
 # init_beam_distribution generates matched bunches from them. The import has no match
 # transform, since a Bmad lattice is the optics specification.
 LATTICE_TWISS = dict(betax=8.53711, alphax=-0.703306, betay=17.3899, alphay=1.40348)
+
+PURPOSE = (
+    "The section checks the resampler of a bunch into the slices of the window, `fel_import_mod`, "
+    "which follows the `importdistribution` of Genesis4 ([](#sec-import)). The bunch is a Gaussian of "
+    "50,000 particles with an rms length of 1.2 nm and a charge of 30.1 fC, which "
+    "`init_beam_distribution` generates, and the window is 24 slices of 3 wavelengths at 0.1 nm with a "
+    "sampling window of 0.01 of the length of the bunch. Lucifer writes the bunch as a distribution "
+    "file of Genesis4, so that both programs import the same particles. The rows that no random number "
+    "enters are held to rounding, and the rows that pass through the random numbers of the resampler "
+    "and of the load are statistical. The script is `tests/scripts/check_import.py`.")
+
+EMITTANCE = (
+    "The value is the normalized rms emittance of the generated bunch in one transverse plane, in m, "
+    "from `<out_root>.import.txt`. It is held within 10% of the emittance of the description, 0.4 µm. "
+    "The resampler applies no matching transform, so that the row holds the bunch to its description "
+    "before it is resampled.")
+SPLIT = (
+    "The value is the largest relative difference, in the moments of the bunch or in the currents of "
+    "the slices as the row names, between the import of the bunch and the import with "
+    "`beam.resample_split_weights`, which replaces every particle by two coincident copies of one "
+    "third and of two thirds of its weight. The moments are taken over the coordinates, which the "
+    "copies share, and the current is a sum of weights, so that neither changes and the bound is a "
+    "floor of rounding.")
+ROUND_TRIP = (
+    "The value is the largest relative difference, in the moments of the bunch or in the currents of "
+    "the slices as the row names, between the import of the generated bunch and the import of the same "
+    "bunch after `hdf5_write_beam` has written it as an openPMD file, `beam.write_openpmd_file`, and "
+    "`beam.position_file` has read it. The two are the routes by which a bunch reaches the resampler, "
+    "and the bound is the precision of the file.")
+TWISS = (
+    "The value is the magnitude of the mean relative error of the quantity that the row names, "
+    "$\\beta$, $\\alpha$ or the normalized emittance, in the dump of the imported beam, over both "
+    "transverse planes and over the slices whose current exceeds one half of the peak current. The "
+    "reference is the Twiss parameters at the start of the lattice and the emittance of the "
+    "description. A slice has 256 beamlets with independent transverse coordinates, so that a quantity "
+    "of one slice has a statistical error of about $1/\\sqrt{256}$, 6%. The mean over the slices is "
+    "held, since the largest error among the slices would test the extreme of a sample.")
 
 NML = """! flat keys; routed into the input file's tables by lucifer.flat.to_toml
   lattice = "aramis_1seg.bmad"
@@ -238,6 +275,7 @@ def main():
     env8 = dict(os.environ, OMP_NUM_THREADS="8", FI_PROVIDER="tcp")
 
     ok = True
+    purpose(PURPOSE)
 
     # ---- The RNG-free runs: generate, write the shared file, import, dump and stop.
     write_nml(w/"imp_ref.toml", "impref", 1000,
@@ -253,9 +291,9 @@ def main():
 
     # A verdict of several terms is recorded one term at a time, each with its own result.
     record("bunch moments: normalized emittance ex", ex, [0.9*NORM_EMIT, 1.1*NORM_EMIT], "range",
-           0.9*NORM_EMIT < ex < 1.1*NORM_EMIT)
+           0.9*NORM_EMIT < ex < 1.1*NORM_EMIT, why=EMITTANCE)
     record("bunch moments: normalized emittance ey", ey, [0.9*NORM_EMIT, 1.1*NORM_EMIT], "range",
-           0.9*NORM_EMIT < ey < 1.1*NORM_EMIT)
+           0.9*NORM_EMIT < ey < 1.1*NORM_EMIT, why=EMITTANCE)
     if not (0.9*NORM_EMIT < ex < 1.1*NORM_EMIT and 0.9*NORM_EMIT < ey < 1.1*NORM_EMIT):
         print("FAIL: generated bunch does not carry the specified emittance")
         ok = False
@@ -268,7 +306,10 @@ def main():
     cur_gen = load_dump_currents(w/"impgw-imp.par.h5")
     cur_ours = load_dump_currents(w/"impref-initial.beam.h5")
     record("current exactness: slice count", len(cur_ours), len(cur_gen), "equal",
-           len(cur_gen) == len(cur_ours))
+           len(cur_gen) == len(cur_ours),
+           why="The value is the number of slices in the dump of the beam that Lucifer loads from the "
+               "bunch, and the bound is the number in the dump of Genesis4 after its "
+               "`importdistribution` of the same file.")
     if len(cur_gen) != len(cur_ours):
         print(f"FAIL: slice counts differ (ours {len(cur_ours)}, genesis {len(cur_gen)})")
         ok = False
@@ -277,7 +318,12 @@ def main():
         rel = np.abs(cur_ours - cur_gen).max() / scale
         print(f"current exactness: {len(cur_gen)} slices, peak {cur_gen.max():.4e} A, "
               f"max |diff|/peak = {rel:.3e}")
-        record("current exactness", rel, 1e-10, "max", not (rel > 1e-10))
+        record("current exactness", rel, 1e-10, "max", not (rel > 1e-10),
+                   why="The value is the largest difference between the currents of the slices of the "
+                       "two dumps, relative to the peak current. The current of a slice is the sum of "
+                       "the weights of the particles within its sampling window, multiplied by $c$ and "
+                       "divided by the length of that window. No random number enters it, so that the "
+                       "bound is a floor of rounding.")
         if rel > 1e-10:
             print("FAIL: current profiles differ beyond roundoff")
             ok = False
@@ -290,8 +336,8 @@ def main():
     dm = np.abs(mom_s - mom_ref).max() / np.abs(mom_ref).max()
     dc = np.abs(cur_s - cur_ref).max() / max(cur_ref.max(), 1e-30)
     print(f"split-weight invariance: moments {dm:.3e}, currents {dc:.3e}")
-    record("split-weight invariance: moments", dm, 1e-12, "max", not (dm > 1e-12))
-    record("split-weight invariance: currents", dc, 1e-12, "max", not (dc > 1e-12))
+    record("split-weight invariance: moments", dm, 1e-12, "max", not (dm > 1e-12), why=SPLIT)
+    record("split-weight invariance: currents", dc, 1e-12, "max", not (dc > 1e-12), why=SPLIT)
     if dm > 1e-12 or dc > 1e-12:
         print("FAIL: split-weight invariance broken")
         ok = False
@@ -308,8 +354,8 @@ def main():
     dm = np.abs(mom_o - mom_ref).max() / np.abs(mom_ref).max()
     dc = np.abs(cur_o - cur_ref).max() / max(cur_ref.max(), 1e-30)
     print(f"openPMD round trip (write_openpmd_file -> beam.position_file): moments {dm:.3e}, currents {dc:.3e}")
-    record("openPMD round trip: moments", dm, 1e-10, "max", not (dm > 1e-10))
-    record("openPMD round trip: currents", dc, 1e-10, "max", not (dc > 1e-10))
+    record("openPMD round trip: moments", dm, 1e-10, "max", not (dm > 1e-10), why=ROUND_TRIP)
+    record("openPMD round trip: currents", dc, 1e-10, "max", not (dc > 1e-10), why=ROUND_TRIP)
     if dm > 1e-10 or dc > 1e-10:
         print("FAIL: openPMD round trip does not reproduce the bunch")
         ok = False
@@ -322,7 +368,10 @@ def main():
         rr = subprocess.run([args.exe, "imp_dark.toml"], stdout=fh, stderr=subprocess.STDOUT, env=env1)
     dark_log = (w/"imp_dark.log").read_text()
     refused = rr.returncode != 0 and "ZERO TOTAL CHARGE" in dark_log
-    record("zero-charge refusal", None, None, "bool", refused)
+    record("zero-charge refusal", None, None, "bool", refused,
+           why="The same bunch with `beam.bunch_charge = 0` must end the run with an error whose "
+               "message contains `ZERO TOTAL CHARGE`. A bunch without charge would otherwise be loaded "
+               "as a beam without current.")
     if rr.returncode == 0 or "ZERO TOTAL CHARGE" not in dark_log:
         print(f"FAIL: zero-charge bunch not refused (exit {rr.returncode})")
         ok = False
@@ -350,9 +399,9 @@ def main():
     print(f"twiss recovery (mean over {len(central)} central slices x 2 planes): "
           f"beta {bm:.3f}, alpha {am:.3f}, emittance {em:.3f} "
           f"(per-slice spread ~{1/math.sqrt(256):.2f})")
-    record("twiss recovery: beta", bm, 0.05, "max", not (bm > 0.05))
-    record("twiss recovery: alpha", am, 0.10, "max", not (am > 0.10))
-    record("twiss recovery: emittance", em, 0.05, "max", not (em > 0.05))
+    record("twiss recovery: beta", bm, 0.05, "max", not (bm > 0.05), why=TWISS)
+    record("twiss recovery: alpha", am, 0.10, "max", not (am > 0.10), why=TWISS)
+    record("twiss recovery: emittance", em, 0.05, "max", not (em > 0.05), why=TWISS)
     if bm > 0.05 or am > 0.10 or em > 0.05:
         print("FAIL: imported slices do not recover the specified optics")
         ok = False
@@ -367,7 +416,11 @@ def main():
     b8 = (w/"impt8.diag.txt").read_bytes()
     d1 = re.sub(rb"impt1", b"", b1); d8 = re.sub(rb"impt8", b"", b8)
     print(f"thread determinism: diag files {'byte-identical' if d1 == d8 else 'DIFFER'}")
-    record("thread determinism", None, None, "bool", d1 == d8)
+    record("thread determinism", None, None, "bool", d1 == d8,
+           why="The diagnostic files of two tracked runs of the imported beam with the same seed, at 1 "
+               "thread and at 8, must be identical byte for byte once the name of the run is removed. "
+               "The import is serial and precedes the tracking, whose result does not depend on the "
+               "number of threads.")
     if d1 != d8:
         print("FAIL: import + tracking not thread-count independent")
         ok = False
@@ -399,7 +452,12 @@ def main():
     lr = math.log(po[m].mean() / pg[m].mean())
     print(f"startup power ({args.seeds} seeds x {NSLICE} slices, {m.sum()} live): "
           f"ln(P_bmad/P_genesis) = {lr:+.3f} (check 0.30)")
-    record("startup power", lr, [-0.30, 0.30], "range", not (abs(lr) > 0.30))
+    record("startup power", lr, [-0.30, 0.30], "range", not (abs(lr) > 0.30),
+           why="The value is the logarithm of the ratio of the mean power of the slices after one "
+               "undulator from a dark start, Lucifer over Genesis4, where each program resamples the "
+               "same distribution file with its own random numbers. The mean is over the seeds and "
+               "over the slices that radiate in both runs. The bound is that of the row of the section "
+               "`sase-startup`, whose note gives the statistical error of such a ratio.")
     if abs(lr) > 0.30:
         print("FAIL: startup power after import disagrees between the codes")
         ok = False
@@ -432,7 +490,13 @@ def main():
     dev_q = np.abs(cur_q - ana).max() / ana.max()
     print(f"cross-path: quiet-load current vs analytic Gaussian: {dev_q:.2e} of peak (check 1e-12)")
     record("cross-path: quiet-load current vs analytic Gaussian", dev_q, 1e-12, "max",
-           not (dev_q > 1e-12))
+           not (dev_q > 1e-12),
+           why="The value is the largest difference, relative to the peak, between the currents of the "
+               "slices that the loader of a described bunch gives for the description of the same "
+               "Gaussian and the current $Qc/(\\sqrt{2\\pi}\\,\\sigma_z)\\,e^{-s^2/2\\sigma_z^2}$ at the "
+               "centers of the slices. The loader evaluates that expression, so that the bound is a "
+               "floor of rounding. A factor $\\sqrt{2\\pi}$ omitted from the current fails the row by a "
+               "factor of 2.5.")
     if dev_q > 1e-12:
         print("FAIL: the quiet-load's derived current is not the described Gaussian")
         ok = False
@@ -450,7 +514,13 @@ def main():
     print(f"cross-path: imported current vs the same Gaussian: rms {dev_i:.2e} of peak "
           f"over {live.sum()} live slices (check 7e-2, statistical; measured 4.9e-2)")
     record("cross-path: imported current vs the same Gaussian", dev_i, 7e-2, "max",
-           not (dev_i > 7e-2))
+           not (dev_i > 7e-2),
+           why="The value is the rms difference, relative to the peak, between the currents of the "
+               "slices of the imported bunch and the same Gaussian about the fitted center of the "
+               "bunch, over the slices whose current exceeds 5% of the peak. The comparison is "
+               "statistical, since the import counts the 50,000 particles in a sampling window and its "
+               "window of slices cuts the tail of the bunch. The bound is 1.4 times the level first "
+               "measured, and an omitted $\\sqrt{2\\pi}$ gives 1.5 of the peak.")
     if dev_i > 7e-2:
         print("FAIL: import and quiet-load disagree about the described bunch")
         ok = False
