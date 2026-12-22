@@ -467,131 +467,345 @@ A steady state is stated by its current, `beam.current`. Four runs load a seeded
 (val-levels-electron-load)=
 ### `electron-load`
 
-| Check | Debug | Production | Bound |
-|---|---:|---:|---|
-| electrons load: particles less the window's electrons | 0 | same | = 0 |
-| electrons load: weight against the window's charge over its electrons | 5.3291 × 10{sup}`−15` | same | ≤ 10{sup}`−12` |
-| electrons load: loaded charge against the window's | 5.1070 × 10{sup}`−15` | same | ≤ 10{sup}`−12` |
-| electrons load: <\|S(k)\|^2> / N against 1, worst of 9 wavenumbers | 2.9331 × 10{sup}`−2` | same | ≤ 7.8125 × 10{sup}`−2` |
-| electrons load: correlation of S between neighboring slices | 7.3019 × 10{sup}`−3` | same | ≤ 5.5351 × 10{sup}`−2` |
-| electrons load: variance of the slice counts against the multinomial's | 1.2888 × 10{sup}`−2` | same | ≤ 0.11070 |
-| electrons load: rms of x against the described beam's | 1.2378 × 10{sup}`−5` | same | ≤ 2.7621 × 10{sup}`−3` |
-| electrons load: rms of y against the described beam's | 5.3650 × 10{sup}`−4` | same | ≤ 2.7621 × 10{sup}`−3` |
-| electrons load: rms of pz against the described beam's | 7.1031 × 10{sup}`−4` | same | ≤ 2.7621 × 10{sup}`−3` |
-| electrons load: the same file at 1 thread and at 8 |  | same | holds |
-| electrons load: beam.quiet_start = F is refused with the key named |  | same | holds |
-| electrons load: beam.beamlet_size = 8 is refused with the key named |  | same | holds |
-| electrons load: beam.n_particle = 512 is refused with the key named |  | same | holds |
-| electrons load: beam.beamlet_min_electrons = 0 is refused with the key named |  | same | holds |
-| electrons load: beam.shot_noise_method = first_order is refused with the key named |  | same | holds |
-| electrons load: the resolved input file loads the same beam |  | same | holds |
-| electrons from a file: particles kept | 20000 | same | = 20000 |
-| electrons from a file: weight against e | 2.2204 × 10{sup}`−16` | same | ≤ 10{sup}`−12` |
-| electrons from a file: the keep mode's dump of the same file with no copies |  | same | holds |
-| electrons from a file: beam.electrons_smoothing is refused for a file of single electrons |  | same | holds |
-| electrons from a file: particles of two electrons are loaded as twice as many electrons | 40000 | same | = 40000 |
-| electrons with migration: moves, each compared with the serial routine | 37631 | same | ≥ 10000 |
-| electrons with migration: particles outside their slice's window | 0 | same | = 0 |
-| electrons with migration: the same final beam and field at 1 thread and at 8 |  | same | holds |
-| electrons against the weight load: pulse energy after one undulator, ratio less 1 | 9.4381 × 10{sup}`−2` | same | ≤ 0.3 |
-| electrons drawn from a file: particles less the file's electrons | 0 | same | = 0 |
-| electrons drawn from a file: loaded charge against the file's | 4.4253 × 10{sup}`−13` | same | ≤ 10{sup}`−12` |
-| electrons drawn from a file: weight against the charge over the electrons | 4.4209 × 10{sup}`−13` | same | ≤ 10{sup}`−12` |
-| electrons drawn from a file, the derived window: chi-square per slice of the counts against the candidates' charge | 1.3138 × 10{sup}`−3` | same | ≤ 0.21054 |
-| electrons drawn from a file, the derived window: variance of a coordinate in a slice against that of the draw from its candidates, worst of 5 | 1.3646 × 10{sup}`−3` | same | ≤ 4.1395 × 10{sup}`−3` |
-| electrons drawn from a file, the derived window: covariance of x with px and of y with py against that of the draw from its candidates | 5.3929 × 10{sup}`−4` | same | ≤ 4.1395 × 10{sup}`−3` |
-| electrons drawn from a file, a window of one slice: chi-square per slice of the counts against the candidates' charge | 3.6373 × 10{sup}`−2` | same | ≤ 0.21359 |
-| electrons drawn from a file, a window of one slice: variance of a coordinate in a slice against that of the draw from its candidates, worst of 5 | 7.5285 × 10{sup}`−4` | same | ≤ 4.1501 × 10{sup}`−3` |
-| electrons drawn from a file, a window of one slice: covariance of x with px and of y with py against that of the draw from its candidates | 9.0486 × 10{sup}`−4` | same | ≤ 4.1501 × 10{sup}`−3` |
-| electrons drawn from a file, a kernel: chi-square per slice of the counts against the candidates' charge | 1.3138 × 10{sup}`−3` | same | ≤ 0.21054 |
-| electrons drawn from a file, a kernel: variance of a coordinate in a slice against that of the draw from its candidates, worst of 5 | 1.2770 × 10{sup}`−3` | same | ≤ 4.1395 × 10{sup}`−3` |
-| electrons drawn from a file, a kernel: covariance of x with px and of y with py against that of the draw from its candidates | 1.0382 × 10{sup}`−3` | same | ≤ 4.1395 × 10{sup}`−3` |
-| electrons drawn from a file: candidates recorded for the slice with the most charge, less this script's | 0 | same | = 0 |
-| electrons drawn from a file: kernel width recorded with no kernel | 0 | same | = 0 |
-| electrons drawn from a file, a kernel: kernel width recorded against Silverman's rule | 4.4409 × 10{sup}`−16` | same | ≤ 10{sup}`−12` |
-| electrons drawn from a file: derived window against the shortest length that holds 1000 particles of the file | 1.7764 × 10{sup}`−15` | same | ≤ 10{sup}`−9` |
-| electrons drawn from a file: <\|S(k)\|^2> / N against 1, worst of 9 wavenumbers | 5.8754 × 10{sup}`−2` | same | ≤ 0.21437 |
-| electrons drawn from a file: correlation of S between neighboring slices | 1.8674 × 10{sup}`−2` | same | ≤ 0.15271 |
-| electrons drawn from a file: the same file at 1 thread and at 8 |  | same | holds |
-| electrons drawn from a file: rms length of the current against the described bunch's | 5.5360 × 10{sup}`−4` | same | ≤ 2.5 × 10{sup}`−2` |
-| electrons drawn from a file: largest slice count against the described bunch's | 6.0717 × 10{sup}`−3` | same | ≤ 9.5443 × 10{sup}`−2` |
-| electrons drawn from a file: slice rms of x against the described bunch's | 2.9547 × 10{sup}`−3` | same | ≤ 2.6250 × 10{sup}`−2` |
-| electrons drawn from a file: slice rms of y against the described bunch's | 1.0097 × 10{sup}`−3` | same | ≤ 2.6250 × 10{sup}`−2` |
-| electrons drawn from a file: slice rms of pz against the described bunch's | 4.4432 × 10{sup}`−3` | same | ≤ 2.6250 × 10{sup}`−2` |
-| electrons drawn from a file: beam.electrons_window is refused where no bunch file is drawn from |  | same | holds |
-| electrons drawn from a file: beam.electrons_smoothing is refused where no bunch file is drawn from |  | same | holds |
-| electrons drawn from a file: a sampling window of half a slice is refused |  | same | holds |
-| chirped file, window 1.5 nm: slice energy spread over the unchirped file's, less 1 | 5.9766 × 10{sup}`−3` | same | ≤ 2 × 10{sup}`−2` |
-| chirped file, window 1.5 nm: slice mean energy from the chirp, in standard errors of the means of the candidates and of the electrons | 2.0978 | same | ≤ 5 |
-| chirped file, window 5.0 nm: slice energy spread over the unchirped file's, less 1 | 3.5616 × 10{sup}`−3` | same | ≤ 2 × 10{sup}`−2` |
-| chirped file, window 5.0 nm: slice mean energy from the chirp, in standard errors of the means of the candidates and of the electrons | 2.5398 | same | ≤ 5 |
-| chirped file, window 15.0 nm: slice energy spread over the unchirped file's, less 1 | 3.6856 × 10{sup}`−3` | same | ≤ 2 × 10{sup}`−2` |
-| chirped file, window 15.0 nm: slice mean energy from the chirp, in standard errors of the means of the candidates and of the electrons | 1.9989 | same | ≤ 5 |
-| Genesis4 one4one: its slice counts less the rounded charge of the same window, largest | 0 | same | ≤ 1 |
-| Genesis4 one4one: rms difference of this load's slice counts from the mean of Genesis4's two neighboring slices | 1.6339 × 10{sup}`−2` | same | ≤ 3 × 10{sup}`−2` |
-| Genesis4 one4one: slice rms of x, Genesis4's over this load's, less 1, from below | −2.9564 × 10{sup}`−2` | same | ≥ −6 × 10{sup}`−2` |
-| Genesis4 one4one: slice rms of x, Genesis4's over this load's, less 1, from above | −2.9564 × 10{sup}`−2` | same | ≤ −10{sup}`−2` |
-| Genesis4 one4one: slice rms of y, Genesis4's over this load's, less 1, from below | −2.6895 × 10{sup}`−2` | same | ≥ −6 × 10{sup}`−2` |
-| Genesis4 one4one: slice rms of y, Genesis4's over this load's, less 1, from above | −2.6895 × 10{sup}`−2` | same | ≤ −10{sup}`−2` |
-| Genesis4 one4one: slice rms of the energy, Genesis4's over this load's, less 1, from below | −3.0080 × 10{sup}`−2` | same | ≥ −6 × 10{sup}`−2` |
-| Genesis4 one4one: slice rms of the energy, Genesis4's over this load's, less 1, from above | −3.0080 × 10{sup}`−2` | same | ≤ −10{sup}`−2` |
-| electrons drawn from a file against the description: pulse energy after one undulator, ratio less 1 | 1.6918 × 10{sup}`−2` | same | ≤ 0.3 |
-| a file of unequal weights: particles less the charge of the file over e | 0 | same | = 0 |
-| a file of unequal weights: loaded charge against the file's | 2.1094 × 10{sup}`−13` | same | ≤ 4.4409 × 10{sup}`−12` |
-| a file of unequal weights: chi-square per slice of the counts against the candidates' charge | 3.4593 × 10{sup}`−2` | same | ≤ 0.20906 |
-| a file of unequal weights: variance of a coordinate in a slice against that of the draw from its candidates, worst of 5 | 1.0235 × 10{sup}`−3` | same | ≤ 4.3244 × 10{sup}`−3` |
-| a file of unequal weights: covariance of x with px and of y with py against that of the draw from its candidates | 7.3099 × 10{sup}`−4` | same | ≤ 4.3244 × 10{sup}`−3` |
-| a file of unequal weights: kernel width recorded against Silverman's rule at the effective number of candidates | 2.2204 × 10{sup}`−16` | same | ≤ 10{sup}`−12` |
-| a stated window of 50 slices: a warning states the number of the particles outside |  | same | holds |
-| a stated window of 50 slices: particles less the charge inside it over e | 0 | same | = 0 |
-| a stated window of 50 slices: loaded charge against the charge inside it | 4.5208 × 10{sup}`−13` | same | ≤ 4.4409 × 10{sup}`−12` |
-| a stated window of 50 slices: chi-square per slice of the counts against the candidates' charge | 1.3157 × 10{sup}`−2` | same | ≤ 0.35355 |
-| a stated window of 50 slices: variance of a coordinate in a slice against that of the draw from its candidates, worst of 5 | 1.1907 × 10{sup}`−3` | same | ≤ 4.4589 × 10{sup}`−3` |
-| a stated window of 50 slices: covariance of x with px and of y with py against that of the draw from its candidates | 5.0061 × 10{sup}`−4` | same | ≤ 4.4589 × 10{sup}`−3` |
-| a file of 1500 particles: the load states the number of particles in the cooperation length |  | same | holds |
-| a file of 1500 particles: candidates recorded for the slice with the most charge, below 1000 | 407.00 | same | ≤ 999 |
-| a file of 1500 particles: sampling window over the length that holds 1000 particles, below 1 | 0.34222 | same | ≤ 1.0000 |
-| a file of 1500 particles: sampling window against the cooperation length of the loaded beam, less 1 | 1.8989 × 10{sup}`−2` | same | ≤ 0.11683 |
-| the flat file: rms arrival position over that of the distribution, less 1 | 1.7319 × 10{sup}`−3` | same | ≤ 2.5 × 10{sup}`−2` |
-| the flat file: share of the charge within half a cooperation length of the center, from the distribution's in standard errors | 1.7947 | same | ≤ 5 |
-| the flat file: extent over the length of the flat current, at most 1 | 0.99993 | same | ≤ 1 |
-| the flat file: extent over the length of the flat current, at least 0.999 | 0.99993 | same | ≥ 0.999 |
-| the flat file: momentum deviation of the record totalMomentum from that of the momentum records | 2.8547 × 10{sup}`−16` | 3.5150 × 10{sup}`−16` | ≤ 10{sup}`−9` |
-| the horn file: rms arrival position over that of the distribution, less 1 | 1.3057 × 10{sup}`−3` | same | ≤ 2.5 × 10{sup}`−2` |
-| the horn file: share of the charge within half a cooperation length of the center, from the distribution's in standard errors | 1.4733 | same | ≤ 5 |
-| the horn file: momentum deviation of the record totalMomentum from that of the momentum records | 2.8547 × 10{sup}`−16` | 3.5150 × 10{sup}`−16` | ≤ 10{sup}`−9` |
-| the halo file: rms arrival position over that of the distribution, less 1 | 3.8760 × 10{sup}`−9` | same | ≤ 2.5 × 10{sup}`−2` |
-| the halo file: share of the charge within half a cooperation length of the center, from the distribution's in standard errors | 1.9053 | same | ≤ 5 |
-| the halo file: particles with 3 / sqrt(1.8) of the transverse coordinates | 2000 | same | = 2000 |
-| the halo file: the other particles, factor times sqrt(1.8) from 1 | 2.2204 × 10{sup}`−16` | same | ≤ 10{sup}`−9` |
-| the halo file: rms emittance in x over that of the Gaussian file, less 1, in standard errors | 0.28256 | same | ≤ 5 |
-| the halo file: momentum deviation of the record totalMomentum from that of the momentum records | 3.5788 × 10{sup}`−16` | same | ≤ 10{sup}`−9` |
-| the modulated file: rms arrival position over that of the distribution, less 1 | 3.8760 × 10{sup}`−9` | same | ≤ 2.5 × 10{sup}`−2` |
-| the modulated file: share of the charge within half a cooperation length of the center, from the distribution's in standard errors | 1.9053 | same | ≤ 5 |
-| the modulated file: amplitude of the modulation from the stated one, in standard errors | 1.4758 | same | ≤ 5 |
-| the modulated file: rms momentum deviation over that of the distribution, less 1 | 1.6470 × 10{sup}`−3` | same | ≤ 2.5 × 10{sup}`−2` |
-| the modulated file: momentum deviation of the record totalMomentum from that of the momentum records | 3.5928 × 10{sup}`−16` | same | ≤ 10{sup}`−9` |
-| a modulated file: mean energy of a slice from the line and its second difference, in standard errors of the mean of the electrons | 2.5066 | same | ≤ 5 |
-| a modulated file: slope of the energy along a slice against that of the line of its window, in standard errors of the slope of the electrons | 3.2188 | same | ≤ 5 |
-| a modulated file: amplitude of the mean energy of the slices over that of the mean of the modulation over a slice, less 1 | 5.5546 × 10{sup}`−3` | same | ≤ 1.5 × 10{sup}`−2` |
-| threads, electrons mode: share of 8 threads at work under static blocks, from the slices | 0.43474 | same | ≤ 0.6 |
-| threads, electrons mode: the dynamic schedule at 8 threads, and the environment's where it is set |  | same | holds |
-| threads, electrons mode: particles moved between slices | 125576 | same | ≥ 10000 |
-| threads, electrons mode: the same stats file at 1 thread, at 8 and at 8 under static blocks |  | same | holds |
-| threads, electrons mode: the same final beam, final field and pulse in the three runs |  | same | holds |
-| threads, keep mode: share of 8 threads at work under static blocks, from the slices | 0.43825 | same | ≤ 0.6 |
-| threads, keep mode: the dynamic schedule at 8 threads, and the environment's where it is set |  | same | holds |
-| threads, keep mode: particles moved between slices | 82973 | same | ≥ 10000 |
-| threads, keep mode: the same stats file at 1 thread, at 8 and at 8 under static blocks |  | same | holds |
-| threads, keep mode: the same final beam, final field and pulse in the three runs |  | same | holds |
-| threads, the spectral propagator: the dynamic schedule at 8 threads, and the same stats file and dumps in the three runs |  | same | holds |
-| threads, the Genesis interlude: the dynamic schedule at 8 threads, and the same stats file and dumps in the three runs |  | same | holds |
-| threads, the coherent source: the dynamic schedule at 8 threads, and the same stats file and dumps in the three runs |  | same | holds |
-| threads, radiation damping: the dynamic schedule at 8 threads, and the same stats file and dumps in the three runs |  | same | holds |
-| threads, the unaveraged mode: the dynamic schedule at 8 threads, and the same stats file and dumps in the three runs |  | same | holds |
-| threads, a uniform current: the static schedule at 8 threads, and the threads at work in the loops of the field solve and in that of the stats record chosen in trials that timed 8 threads and 4 |  | same | holds |
-| threads, a uniform current: 3 threads at work in the loops of the field solve and 5 in that of the stats record where the environment asks for them, and 5 and 3 where the keys of [run] do |  | same | holds |
-| threads, a uniform current: the same stats file and dumps at 1 thread, at 8 with the trials and at 8 with those loops on the numbers of threads asked for |  | same | holds |
+The section checks `beam.load_mode = "electrons"`, the load of one particle for each electron ([](#el-load)), against the statistics of independent electrons. A described bunch is compared with no reference code: the number of the particles, their weights, the bunching at nine wavenumbers and the moments are held to closed forms and to their sampling errors. A bunch drawn from a file ([](#el-file)) is held to a reference that the script computes from the particles of the file as the loader does. Genesis4 is run once, in the part on its `one4one` import of the same file. A run with `run.load_only` ends after the load, and the other runs track one or two undulators of the Aramis line at a wavelength of 0.1 nm in slices of 3 wavelengths. The script is `tests/scripts/check_electron_load.py`.
+
+(val-levels-electron-load-described)=
+#### The load of a described bunch
+
+A flat bunch that fills a window of 256 slices, 102,400 electrons in all, is loaded with `run.load_only` under 16 seeds of `run.ran_seed`. The rows hold the number and the weights of the particles to the charge of the window, the phases and the numbers of electrons of the slices to the statistics of independent electrons, and the rms of three coordinates to the described beam.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| electrons load: particles less the window's electrons | 0 | same | = 0 | 1 |
+| electrons load: weight against the window's charge over its electrons | 5.3291 × 10{sup}`−15` | same | ≤ 10{sup}`−12` | 2 |
+| electrons load: loaded charge against the window's | 5.1070 × 10{sup}`−15` | same | ≤ 10{sup}`−12` | 3 |
+| electrons load: <\|S(k)\|^2> / N against 1, worst of 9 wavenumbers | 2.9331 × 10{sup}`−2` | same | ≤ 7.8125 × 10{sup}`−2` | 4 |
+| electrons load: correlation of S between neighboring slices | 7.3019 × 10{sup}`−3` | same | ≤ 5.5351 × 10{sup}`−2` | 5 |
+| electrons load: variance of the slice counts against the multinomial's | 1.2888 × 10{sup}`−2` | same | ≤ 0.11070 | 6 |
+| electrons load: rms of x against the described beam's | 1.2378 × 10{sup}`−5` | same | ≤ 2.7621 × 10{sup}`−3` | 7 |
+| electrons load: rms of y against the described beam's | 5.3650 × 10{sup}`−4` | same | ≤ 2.7621 × 10{sup}`−3` | 7 |
+| electrons load: rms of pz against the described beam's | 7.1031 × 10{sup}`−4` | same | ≤ 2.7621 × 10{sup}`−3` | 7 |
+| electrons load: the same file at 1 thread and at 8 |  | same | holds | 8 |
+
+1. The value is the largest difference, over the seeds, between the number of particles of the load and the number of electrons of the window, which is the nearest whole number to the charge of the window over $e$. The two are whole numbers and must be equal.
+2. The value is the largest relative difference, over the particles and the seeds, between the weight of a particle and the charge of the window divided by its number of electrons. Every particle is given that quotient, so that the bound is a floor of rounding.
+3. The value is the largest relative difference, over the seeds, between the sum of the weights of the particles and the charge of the window. The sum differs from the charge by the rounding of its terms, and the bound is set above that rounding.
+4. The value is the largest of $|\langle |S(k)|^2 \rangle / N - 1|$ over the nine wavenumbers $k$ = 1 to 7, 1/3 and 2/3, where $S(k) = \sum e^{-ik\theta}$ over the $N$ electrons of a slice and the mean is over the slices and the seeds. Independent electrons give the mean 1 (Eq. [](#eq-electrons-noise)), and $|S|^2/N$ is then an exponential variate of unit standard deviation. The bound is five standard errors of the mean of that variate over the slices and the seeds.
+5. The value is the magnitude of the mean of $\mathrm{Re}(S_i S_{i+1}^*)/\sqrt{N_i N_{i+1}}$ at $k = 1$ over the pairs of neighboring slices among the same slices and over the same loads. Each slice has a random state of its own, and the mean is zero where those states are independent. One pair then has the variance 1/2, and the bound is five standard errors of the mean.
+6. The value is the relative difference between the variance of the numbers of electrons of the slices, as the mean over the seeds of the sample variance of one load, and the variance $Np(1-p)$ of the multinomial distribution for the $N$ electrons of the window and the share $p = 1/256$ of a slice. The bound is five standard errors of the variance of a normal sample of the 255 degrees of freedom of each seed.
+7. The value is the relative difference between the rms of one coordinate over the electrons of all the seeds and the rms of the described beam. For $x$ and $y$ the latter is that of `beam.a_norm_emit` or `beam.b_norm_emit` and the beta function at the start of the line, and for the relative momentum deviation it is `beam.sig_pz`. The bound is five standard errors of the rms of a normal sample of $n$ electrons, $5/\sqrt{2n}$.
+8. The dumps of the load of one seed at 1 thread and at 8 threads must be identical, dataset for dataset. Each slice takes its random numbers from a state of its own, so that the load does not depend on the thread that loads a slice.
+
+(val-levels-electron-load-keys)=
+#### The keys that the mode does not read
+
+A flat bunch of 64 slices and 6400 electrons is loaded with one key of the beamlets or of the imposed noise at a value other than its default, and then from the file `<out_root>.resolved.toml` of a run of the same bunch ([](#el-keys)).
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| electrons load: beam.quiet_start = F is refused with the key named |  | same | holds | 1 |
+| electrons load: beam.beamlet_size = 8 is refused with the key named |  | same | holds | 1 |
+| electrons load: beam.n_particle = 512 is refused with the key named |  | same | holds | 1 |
+| electrons load: beam.beamlet_min_electrons = 0 is refused with the key named |  | same | holds | 1 |
+| electrons load: beam.shot_noise_method = first_order is refused with the key named |  | same | holds | 1 |
+| electrons load: the resolved input file loads the same beam |  | same | holds | 2 |
+
+1. A run with one of the keys `beam.quiet_start`, `beam.beamlet_size`, `beam.n_particle`, `beam.beamlet_min_electrons` and `beam.shot_noise_method` at a value other than its default must end with an error whose message contains `BEAM.<KEY> IS SET` with the name of the key in capitals. The keys of the beamlets and of the imposed noise have no meaning in this mode.
+2. The run writes `<out_root>.resolved.toml`, which states every key at its default, the five keys of the refusals among them. A run from that file must end without an error and give a dump of the load that is identical, dataset for dataset, with that of the first run, so that a key stated at its default is not refused.
+
+(val-levels-electron-load-single-electrons)=
+#### A bunch file of single electrons
+
+The keep mode writes, with `beam.write_openpmd_file`, a Gaussian bunch of 20,000 particles at the charge of 20,000 electrons and the same bunch at twice that charge. The electrons mode then loads each file through `beam.position_file` with `run.load_only`. A particle of the first file is one electron, and a particle of the second file is two.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| electrons from a file: particles kept | 20000 | same | = 20000 | 1 |
+| electrons from a file: weight against e | 2.2204 × 10{sup}`−16` | same | ≤ 10{sup}`−12` | 2 |
+| electrons from a file: the keep mode's dump of the same file with no copies |  | same | holds | 3 |
+| electrons from a file: beam.electrons_smoothing is refused for a file of single electrons |  | same | holds | 4 |
+| electrons from a file: particles of two electrons are loaded as twice as many electrons | 40000 | same | = 40000 | 5 |
+
+1. The value is the number of particles of the load from the file of single electrons, which must be the 20,000 particles of the file. Each particle of that file is one electron and is kept at its own coordinates.
+2. The value is the largest relative difference between the weight of a particle of that load and the elementary charge. The file was written at the charge of 20,000 electrons, so that the difference is rounding, and the bound is a floor of rounding.
+3. The dump of that load must be identical, dataset for dataset, with the dump of the load of the same file in the keep mode with `beam.quiet_start = F`, which holds the particles of the file with no copies and no imposed noise ([](#sec-keep)).
+4. A load of the file of single electrons with `beam.electrons_smoothing = 0.5` must end with an error whose message contains `THE FILE IS KEPT AS IT IS`. No electron is drawn for such a file, so that the keys of the draw are not read.
+5. The value is the number of particles of the load from the file at twice the charge, whose particles are two electrons each. The electrons are drawn from that file ([](#el-file)), and their number must be twice the number of its particles.
+
+(val-levels-electron-load-migration)=
+#### Tracking with migration
+
+A flat bunch of 32 slices of 2000 electrons, with an rms relative momentum spread of $5.28\times10^{-3}$, is tracked through one undulator with `run.migrate` and `run.migrate_check`, at 1 thread and at 8 ([](#el-migration)). With `run.migrate_check` the program migrates a copy of the beam with `fel_migrate_slices_serial` at every pass, compares the slices of `fel_migrate_slices` with it to the bit, and stops where they differ.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| electrons with migration: moves, each compared with the serial routine | 37631 | same | ≥ 10000 | 1 |
+| electrons with migration: particles outside their slice's window | 0 | same | = 0 | 2 |
+| electrons with migration: the same final beam and field at 1 thread and at 8 |  | same | holds | 3 |
+
+1. The value is the number of moves of a particle to another slice in the run at 8 threads, from `<out_root>.migration.txt`. Every pass of that run was compared with the serial routine. The value must be at least 10,000, so that the comparison is made on a beam that migrates.
+2. The value is the number of particles of the final dump of the run at 8 threads whose phase lies outside the window of their slice, $[0, 2\pi n)$ for a slice of $n = 3$ wavelengths, with an allowance of $10^{-9}$ rad for rounding at either end. The value must be zero.
+3. The final dumps of the beam and of the field at 1 thread and at 8 threads must be identical, dataset for dataset. The pass in threads leaves in every slice the particles that a serial scan of the slices leaves there, in the same order ([](#el-migration)).
+
+(val-levels-electron-load-startup)=
+#### The start-up power against the weight load
+
+A flat bunch of 256 slices of 200 electrons is tracked through one undulator under 8 seeds, in the electrons mode and under the weight load of the sample mode ([](#shot-weight)), with `beam.shot_noise = T` and `beam.n_particle = 512`. The two loads describe the same shot noise, so that the means of their pulse energies must agree.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| electrons against the weight load: pulse energy after one undulator, ratio less 1 | 9.4381 × 10{sup}`−2` | same | ≤ 0.3 | 1 |
+
+1. The value is the magnitude of the ratio, less 1, of the pulse energy after one undulator in the electrons mode to that under the weight load, each a mean over the 8 seeds. The bound is five times the standard error of the ratio that was measured for a window of 256 slices and 8 seeds.
+
+(val-levels-electron-load-file)=
+#### Electrons drawn from a bunch file of macroparticles
+
+A Gaussian bunch of 20,000 particles with an rms length of 6 nm, generated by Bmad and written as a bunch file, is loaded as 400,000 electrons in a stated window of 200 slices with `run.load_only`, under 8 seeds ([](#el-file)). The loads are made at the derived sampling window, with `beam.electrons_window` at the length of one slice, and with `beam.electrons_smoothing = 1`. The script reads the file and computes, as the loader does, the candidates of each slice, the weighted linear fit of each coordinate against the arrival coordinate and the covariance that the electrons of the slice are given. The same bunch is also loaded from its description in the electrons mode.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| electrons drawn from a file: particles less the file's electrons | 0 | same | = 0 | 1 |
+| electrons drawn from a file: loaded charge against the file's | 4.4253 × 10{sup}`−13` | same | ≤ 10{sup}`−12` | 2 |
+| electrons drawn from a file: weight against the charge over the electrons | 4.4209 × 10{sup}`−13` | same | ≤ 10{sup}`−12` | 3 |
+| electrons drawn from a file, the derived window: chi-square per slice of the counts against the candidates' charge | 1.3138 × 10{sup}`−3` | same | ≤ 0.21054 | 4 |
+| electrons drawn from a file, the derived window: variance of a coordinate in a slice against that of the draw from its candidates, worst of 5 | 1.3646 × 10{sup}`−3` | same | ≤ 4.1395 × 10{sup}`−3` | 5 |
+| electrons drawn from a file, the derived window: covariance of x with px and of y with py against that of the draw from its candidates | 5.3929 × 10{sup}`−4` | same | ≤ 4.1395 × 10{sup}`−3` | 6 |
+| electrons drawn from a file, a window of one slice: chi-square per slice of the counts against the candidates' charge | 3.6373 × 10{sup}`−2` | same | ≤ 0.21359 | 4 |
+| electrons drawn from a file, a window of one slice: variance of a coordinate in a slice against that of the draw from its candidates, worst of 5 | 7.5285 × 10{sup}`−4` | same | ≤ 4.1501 × 10{sup}`−3` | 5 |
+| electrons drawn from a file, a window of one slice: covariance of x with px and of y with py against that of the draw from its candidates | 9.0486 × 10{sup}`−4` | same | ≤ 4.1501 × 10{sup}`−3` | 6 |
+| electrons drawn from a file, a kernel: chi-square per slice of the counts against the candidates' charge | 1.3138 × 10{sup}`−3` | same | ≤ 0.21054 | 4 |
+| electrons drawn from a file, a kernel: variance of a coordinate in a slice against that of the draw from its candidates, worst of 5 | 1.2770 × 10{sup}`−3` | same | ≤ 4.1395 × 10{sup}`−3` | 5 |
+| electrons drawn from a file, a kernel: covariance of x with px and of y with py against that of the draw from its candidates | 1.0382 × 10{sup}`−3` | same | ≤ 4.1395 × 10{sup}`−3` | 6 |
+| electrons drawn from a file: candidates recorded for the slice with the most charge, less this script's | 0 | same | = 0 | 7 |
+| electrons drawn from a file: kernel width recorded with no kernel | 0 | same | = 0 | 8 |
+| electrons drawn from a file, a kernel: kernel width recorded against Silverman's rule | 4.4409 × 10{sup}`−16` | same | ≤ 10{sup}`−12` | 9 |
+| electrons drawn from a file: derived window against the shortest length that holds 1000 particles of the file | 1.7764 × 10{sup}`−15` | same | ≤ 10{sup}`−9` | 10 |
+| electrons drawn from a file: <\|S(k)\|^2> / N against 1, worst of 9 wavenumbers | 5.8754 × 10{sup}`−2` | same | ≤ 0.21437 | 11 |
+| electrons drawn from a file: correlation of S between neighboring slices | 1.8674 × 10{sup}`−2` | same | ≤ 0.15271 | 12 |
+| electrons drawn from a file: the same file at 1 thread and at 8 |  | same | holds | 13 |
+| electrons drawn from a file: rms length of the current against the described bunch's | 5.5360 × 10{sup}`−4` | same | ≤ 2.5 × 10{sup}`−2` | 14 |
+| electrons drawn from a file: largest slice count against the described bunch's | 6.0717 × 10{sup}`−3` | same | ≤ 9.5443 × 10{sup}`−2` | 15 |
+| electrons drawn from a file: slice rms of x against the described bunch's | 2.9547 × 10{sup}`−3` | same | ≤ 2.6250 × 10{sup}`−2` | 16 |
+| electrons drawn from a file: slice rms of y against the described bunch's | 1.0097 × 10{sup}`−3` | same | ≤ 2.6250 × 10{sup}`−2` | 16 |
+| electrons drawn from a file: slice rms of pz against the described bunch's | 4.4432 × 10{sup}`−3` | same | ≤ 2.6250 × 10{sup}`−2` | 16 |
+| electrons drawn from a file: beam.electrons_window is refused where no bunch file is drawn from |  | same | holds | 17 |
+| electrons drawn from a file: beam.electrons_smoothing is refused where no bunch file is drawn from |  | same | holds | 17 |
+| electrons drawn from a file: a sampling window of half a slice is refused |  | same | holds | 18 |
+
+1. The value is the difference between the number of particles of one load and the 400,000 electrons of the charge of the file. The loader counts the charge inside the window as the nearest whole number of electrons, and the two numbers must be equal.
+2. The value is the relative difference between the sum of the weights of the particles of one load and the charge of the file. The sum differs from the charge by the rounding of its terms, and the bound is set above that rounding.
+3. The value is the largest relative difference between the weight of a particle of one load and the charge of the file divided by the number of particles. Every electron is given that quotient, so that the bound is a floor of rounding.
+4. The value is the magnitude of the chi-square per slice, less 1, of the numbers of electrons of the slices against the shares $Q_i/\sum_k Q_k$ of the charge of the candidates (Eq. [](#eq-el-candidates)), which the script computes from the file, as a mean over the loads. The slices are those with more than 20 expected electrons. The numbers are one multinomial draw, for which the chi-square per slice is 1. The bound is five standard deviations of a chi-square variate per degree of freedom, $5\sqrt{2/\nu}$, where $\nu$ is the number of those slices times the number of loads.
+5. The value is the largest, over the five coordinates, of $|\langle r \rangle - 1|$, where $r$ is the ratio of the variance of a coordinate over the electrons of a slice to that of the covariance $\Sigma_i = c_i^2 S_i + \mathbf{b}_i\mathbf{b}_i^T \Delta s^2/12$ that the draw gives the slice ([](#el-file)), which the script computes from the candidates and their weights. The mean is over the loads and the slices that hold more than a quarter of the greatest expected number. The bound is five standard errors of the variance of a normal sample, $5\sqrt{2/(\bar n m)}$, for a mean of $\bar n$ electrons per slice and $m$ slices times loads.
+6. The value is the larger, for the pairs $(x, p_x)$ and $(y, p_y)$, of the magnitude of the mean difference between the covariance of the pair over the electrons of a slice and that of $\Sigma_i$, in units of the product of the two rms values of $\Sigma_i$. The slices and the loads are those of the row of the variances. The bound is that of the variances, which is not less than five standard errors of a covariance in those units.
+7. The value is the difference between `setup/electrons_window_particles` of the stats file, the number of candidates of the slice of the greatest charge, and the number that the script counts in the file for that slice. The two are whole numbers and must be equal.
+8. The value is `setup/electrons_kernel_width` of the stats file for a load with `beam.electrons_smoothing` not set. The default is no kernel, and the width recorded must be zero.
+9. The value is the relative difference between `setup/electrons_kernel_width` of a load with `beam.electrons_smoothing = 1` and the width $(4/(3n))^{1/5}$ of Eq. [](#eq-el-kernel) at the recorded number $n$ of candidates. The bound is a floor of rounding.
+10. The value is the relative difference between the derived sampling window, `params/beam/electrons_window` of the stats file, and the shortest distance from a particle of the file to the particle 1000 after it in the order of arrival, which the script computes. That length is longer than a slice and shorter than the cooperation length of this bunch, so that it is the window of Eq. [](#eq-el-window). The bound is set above the rounding of the differences of the arrival positions.
+11. The value is the largest of $|\langle |S(k)|^2 \rangle / N - 1|$ over the nine wavenumbers $k$ = 1 to 7, 1/3 and 2/3, where $S(k) = \sum e^{-ik\theta}$ over the $N$ electrons of a slice. The mean is over the loads at the derived window and the slices that hold more than a quarter of the greatest expected number. An electron drawn from a file is placed uniformly within its slice, so that the mean is 1 as for independent electrons (Eq. [](#eq-electrons-noise)). The bound is five standard errors of the mean of an exponential variate of unit standard deviation.
+12. The value is the magnitude of the mean of $\mathrm{Re}(S_i S_{i+1}^*)/\sqrt{N_i N_{i+1}}$ at $k = 1$ over the pairs of neighboring slices among the same slices and over the same loads. Each slice has a random state of its own, and the mean is zero where those states are independent. One pair then has the variance 1/2, and the bound is five standard errors of the mean.
+13. The dumps of the load of one seed at 1 thread and at 8 threads must be identical, dataset for dataset. Each slice takes its random numbers from a state of its own, so that the load does not depend on the thread that loads a slice.
+14. The value is the relative difference between the rms length of the current of the loads from the file and that of the loads of the electrons mode from the description of the same bunch, each from the numbers of electrons of the slices as means over the 8 seeds. The file is one sample of 20,000 particles, and the bound is five standard errors of the rms of a normal sample of that size.
+15. The value is the relative difference between the largest number of electrons of a slice, as a mean over the 8 seeds, of the loads from the file and of the loads from the description. The number of a slice from the file follows the charge of its candidates, and the bound is three standard deviations of the number $n$ of candidates of the slice of the greatest charge, $3/\sqrt{n}$.
+16. The value is the relative difference between the rms of one coordinate in a slice of the loads from the file and of the loads from the description, each as the root of the mean variance over the 8 seeds and the slices that hold more than a quarter of the greatest expected number. The bound is five standard errors of the rms of a normal sample of the particles of the file that lie among those slices.
+17. A run that draws from no bunch file, with `beam.electrons_window` set in the electrons mode for a described bunch or with `beam.electrons_smoothing` set in the sample mode, must end with an error whose message contains `BEAM.ELECTRONS_WINDOW OR BEAM.ELECTRONS_SMOOTHING IS SET`. The two keys are read only where electrons are drawn from a file ([](#el-keys)).
+18. A load with `beam.electrons_window` at half the length of a slice must end with an error whose message contains `IS SHORTER THAN A SLICE`. With such a window the particles between the windows of two slices would enter no draw.
+
+(val-levels-electron-load-chirp)=
+#### A bunch file with a chirp of the energy
+
+The file of 20,000 particles is copied with a linear chirp of the energy of 2.5 times its rms energy spread across 15 nm, and is loaded as 400,000 electrons with `beam.electrons_window` at 1.5, 5 and 15 nm ([](#el-chirp)). The slices compared are those whose centers lie within one rms length of the center of the bunch.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| chirped file, window 1.5 nm: slice energy spread over the unchirped file's, less 1 | 5.9766 × 10{sup}`−3` | same | ≤ 2 × 10{sup}`−2` | 1 |
+| chirped file, window 1.5 nm: slice mean energy from the chirp, in standard errors of the means of the candidates and of the electrons | 2.0978 | same | ≤ 5 | 2 |
+| chirped file, window 5.0 nm: slice energy spread over the unchirped file's, less 1 | 3.5616 × 10{sup}`−3` | same | ≤ 2 × 10{sup}`−2` | 1 |
+| chirped file, window 5.0 nm: slice mean energy from the chirp, in standard errors of the means of the candidates and of the electrons | 2.5398 | same | ≤ 5 | 2 |
+| chirped file, window 15.0 nm: slice energy spread over the unchirped file's, less 1 | 3.6856 × 10{sup}`−3` | same | ≤ 2 × 10{sup}`−2` | 1 |
+| chirped file, window 15.0 nm: slice mean energy from the chirp, in standard errors of the means of the candidates and of the electrons | 1.9989 | same | ≤ 5 | 2 |
+
+1. The value is the magnitude of the ratio, less 1, of the rms energy spread of a slice, as the root of the mean variance over the central slices, to the rms energy spread of the file without the chirp, at one of the three sampling windows. The electrons are drawn from the residuals of the linear fit of Eq. [](#eq-el-fit), so that the spread must not depend on the length of the window. A draw from the candidates as they are in the file would add the variation of the chirp across the window to the spread. The spread is held within 2%.
+2. The value is the largest, over the central slices, of the deviation of the mean energy of the electrons of a slice from the chirp at the center of the slice, in standard errors, at one of the three sampling windows. The mean of a slice is that of its electrons about the line fitted to its candidates, so that the standard error is $\sigma\sqrt{1/n_c + 1/n}$ for the energy spread $\sigma$ of the file without the chirp, $n_c$ candidates and $n$ electrons. The bound is five standard errors.
+
+(val-levels-electron-load-genesis-import)=
+#### The one4one import of Genesis4
+
+Genesis4 imports the file of 20,000 particles, written in its own format, under `one4one` with `slicewidth` equal to the derived sampling window of this load over the length of the bunch ([](#el-file-genesis)). This load is made under 8 seeds with `beam.electrons_window` at the same length and with no stated window, so that its slices begin at the earliest particle and their centers lie half a slice spacing after the positions of the slices of Genesis4. The slices compared hold more than a quarter of the greatest number of electrons.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| Genesis4 one4one: its slice counts less the rounded charge of the same window, largest | 0 | same | ≤ 1 | 1 |
+| Genesis4 one4one: rms difference of this load's slice counts from the mean of Genesis4's two neighboring slices | 1.6339 × 10{sup}`−2` | same | ≤ 3 × 10{sup}`−2` | 2 |
+| Genesis4 one4one: slice rms of x, Genesis4's over this load's, less 1, from below | −2.9564 × 10{sup}`−2` | same | ≥ −6 × 10{sup}`−2` | 3 |
+| Genesis4 one4one: slice rms of x, Genesis4's over this load's, less 1, from above | −2.9564 × 10{sup}`−2` | same | ≤ −10{sup}`−2` | 3 |
+| Genesis4 one4one: slice rms of y, Genesis4's over this load's, less 1, from below | −2.6895 × 10{sup}`−2` | same | ≥ −6 × 10{sup}`−2` | 3 |
+| Genesis4 one4one: slice rms of y, Genesis4's over this load's, less 1, from above | −2.6895 × 10{sup}`−2` | same | ≤ −10{sup}`−2` | 3 |
+| Genesis4 one4one: slice rms of the energy, Genesis4's over this load's, less 1, from below | −3.0080 × 10{sup}`−2` | same | ≥ −6 × 10{sup}`−2` | 3 |
+| Genesis4 one4one: slice rms of the energy, Genesis4's over this load's, less 1, from above | −3.0080 × 10{sup}`−2` | same | ≤ −10{sup}`−2` | 3 |
+
+1. The value is the largest difference, over the slices of Genesis4, between the number of particles that Genesis4 loads in a slice and the charge of the file within the same window about the position of the slice, scaled to the length of a slice and rounded to a whole number of electrons, which the script computes. The two numbers may differ by one electron at most.
+2. The value is the rms, over the slices compared, of the relative difference between the number of electrons of a slice of this load, as a mean over the 8 seeds, and the mean of the numbers of the two neighboring slices of Genesis4, between whose positions the center of the slice lies. Genesis4 rounds the charge of the window and this load draws its numbers from the same charge. The rms difference is held within 3%.
+3. The value is the ratio, less 1, of the rms of one coordinate in the slices compared, that of Genesis4 over that of this load, each as the root of a mean variance. Genesis4 places each added particle between a particle of the window and the particle nearest to it, which gives a smaller rms than the particles of the file have ([](#sec-import)), and this load has the covariance of the candidates. The ratio is therefore below 1. It is recorded against a lower bound and against an upper bound, which hold the deficit of Genesis4 between 1% and 6%.
+
+(val-levels-electron-load-startup-file)=
+#### The start-up power from a file against the description
+
+A Gaussian bunch of 6000 particles with an rms length of 25 nm, for 60,000 electrons, is written as a bunch file. Under 8 seeds, the electrons drawn from the file and the electrons mode from the description of the same bunch are each tracked through one undulator in a window of 640 slices.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| electrons drawn from a file against the description: pulse energy after one undulator, ratio less 1 | 1.6918 × 10{sup}`−2` | same | ≤ 0.3 | 1 |
+
+1. The value is the magnitude of the ratio, less 1, of the pulse energy after one undulator of the electrons drawn from the file to that of the electrons mode from the description, each a mean over the 8 seeds. The bound is that of the comparison of the electrons mode with the weight load.
+
+(val-levels-electron-load-weights)=
+#### A bunch file of unequal weights
+
+The file of 20,000 particles is copied with the weight of each particle multiplied by 0.5 within one rms of $x$ and by 1.5 beyond it, and by 0.6 before the mean arrival position and by 1.4 after it, at the same charge. The copy is loaded under 8 seeds at the derived sampling window, and once more with `beam.electrons_smoothing = 1`. A draw by the number of the particles in place of their charge would change the numbers of electrons of the slices and the variance of $x$.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| a file of unequal weights: particles less the charge of the file over e | 0 | same | = 0 | 1 |
+| a file of unequal weights: loaded charge against the file's | 2.1094 × 10{sup}`−13` | same | ≤ 4.4409 × 10{sup}`−12` | 2 |
+| a file of unequal weights: chi-square per slice of the counts against the candidates' charge | 3.4593 × 10{sup}`−2` | same | ≤ 0.20906 | 3 |
+| a file of unequal weights: variance of a coordinate in a slice against that of the draw from its candidates, worst of 5 | 1.0235 × 10{sup}`−3` | same | ≤ 4.3244 × 10{sup}`−3` | 4 |
+| a file of unequal weights: covariance of x with px and of y with py against that of the draw from its candidates | 7.3099 × 10{sup}`−4` | same | ≤ 4.3244 × 10{sup}`−3` | 5 |
+| a file of unequal weights: kernel width recorded against Silverman's rule at the effective number of candidates | 2.2204 × 10{sup}`−16` | same | ≤ 10{sup}`−12` | 6 |
+
+1. The value is the difference between the number of particles of one load and the nearest whole number to the charge of the file over $e$. The two are whole numbers and must be equal.
+2. The value is the relative difference between the sum of the weights of the particles of one load and the charge of the file. The loader adds the 20,000 weights of the file in sequence, and the bound is the rounding of that sum: the number of its terms times the relative precision of a double-precision number.
+3. The value is the magnitude of the chi-square per slice, less 1, of the numbers of electrons of the slices against the shares $Q_i/\sum_k Q_k$ of the charge of the candidates (Eq. [](#eq-el-candidates)), which the script computes from the file, as a mean over the loads. The slices are those with more than 20 expected electrons. The numbers are one multinomial draw, for which the chi-square per slice is 1. The bound is five standard deviations of a chi-square variate per degree of freedom, $5\sqrt{2/\nu}$, where $\nu$ is the number of those slices times the number of loads.
+4. The value is the largest, over the five coordinates, of $|\langle r \rangle - 1|$, where $r$ is the ratio of the variance of a coordinate over the electrons of a slice to that of the covariance $\Sigma_i = c_i^2 S_i + \mathbf{b}_i\mathbf{b}_i^T \Delta s^2/12$ that the draw gives the slice ([](#el-file)), which the script computes from the candidates and their weights. The mean is over the loads and the slices that hold more than a quarter of the greatest expected number. The bound is five standard errors of the variance of a normal sample, $5\sqrt{2/(\bar n m)}$, for a mean of $\bar n$ electrons per slice and $m$ slices times loads.
+5. The value is the larger, for the pairs $(x, p_x)$ and $(y, p_y)$, of the magnitude of the mean difference between the covariance of the pair over the electrons of a slice and that of $\Sigma_i$, in units of the product of the two rms values of $\Sigma_i$. The slices and the loads are those of the row of the variances. The bound is that of the variances, which is not less than five standard errors of a covariance in those units.
+6. The value is the relative difference between `setup/electrons_kernel_width` of the load with `beam.electrons_smoothing = 1` and the width $(4/(3 n_\mathrm{eff}))^{1/5}$ of Eq. [](#eq-el-kernel), at the effective number $n_\mathrm{eff} = (\sum w)^2/\sum w^2$ of the candidates of the slice of the greatest charge, which the script computes from the file. The bound is a floor of rounding.
+
+(val-levels-electron-load-stated-window)=
+#### A stated window shorter than the bunch
+
+The file of 20,000 particles is loaded under 8 seeds in a stated window of 50 slices about the center of the bunch, a quarter of the slices of the whole bunch. The sampling window of a slice at an end of the stated window extends beyond it, and the reference of the script takes its candidates from the whole file as the loader does.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| a stated window of 50 slices: a warning states the number of the particles outside |  | same | holds | 1 |
+| a stated window of 50 slices: particles less the charge inside it over e | 0 | same | = 0 | 2 |
+| a stated window of 50 slices: loaded charge against the charge inside it | 4.5208 × 10{sup}`−13` | same | ≤ 4.4409 × 10{sup}`−12` | 3 |
+| a stated window of 50 slices: chi-square per slice of the counts against the candidates' charge | 1.3157 × 10{sup}`−2` | same | ≤ 0.35355 | 4 |
+| a stated window of 50 slices: variance of a coordinate in a slice against that of the draw from its candidates, worst of 5 | 1.1907 × 10{sup}`−3` | same | ≤ 4.4589 × 10{sup}`−3` | 5 |
+| a stated window of 50 slices: covariance of x with px and of y with py against that of the draw from its candidates | 5.0061 × 10{sup}`−4` | same | ≤ 4.4589 × 10{sup}`−3` | 6 |
+
+1. The printout of a load must contain the warning that a number of particles `fall outside the stated window`, with the number that the script counts in the file. The charge of those particles is not loaded.
+2. The value is the difference between the number of particles of one load and the nearest whole number to the charge of the file inside the stated window over $e$, which the script computes. The two are whole numbers and must be equal.
+3. The value is the relative difference between the sum of the weights of the particles of one load and the charge of the file inside the stated window. The loader takes that charge from sums of the weights in sequence, and the bound is the rounding of such a sum: the number of particles of the file times the relative precision of a double-precision number.
+4. The value is the magnitude of the chi-square per slice, less 1, of the numbers of electrons of the slices against the shares $Q_i/\sum_k Q_k$ of the charge of the candidates (Eq. [](#eq-el-candidates)), which the script computes from the file, as a mean over the loads. The slices are those with more than 20 expected electrons. The numbers are one multinomial draw, for which the chi-square per slice is 1. The bound is five standard deviations of a chi-square variate per degree of freedom, $5\sqrt{2/\nu}$, where $\nu$ is the number of those slices times the number of loads.
+5. The value is the largest, over the five coordinates, of $|\langle r \rangle - 1|$, where $r$ is the ratio of the variance of a coordinate over the electrons of a slice to that of the covariance $\Sigma_i = c_i^2 S_i + \mathbf{b}_i\mathbf{b}_i^T \Delta s^2/12$ that the draw gives the slice ([](#el-file)), which the script computes from the candidates and their weights. The mean is over the loads and the slices that hold more than a quarter of the greatest expected number. The bound is five standard errors of the variance of a normal sample, $5\sqrt{2/(\bar n m)}$, for a mean of $\bar n$ electrons per slice and $m$ slices times loads.
+6. The value is the larger, for the pairs $(x, p_x)$ and $(y, p_y)$, of the magnitude of the mean difference between the covariance of the pair over the electrons of a slice and that of $\Sigma_i$, in units of the product of the two rms values of $\Sigma_i$. The slices and the loads are those of the row of the variances. The bound is that of the variances, which is not less than five standard errors of a covariance in those units.
+
+(val-levels-electron-load-cooperation-length)=
+#### A file with fewer than 1000 particles in a cooperation length
+
+A Gaussian bunch of 1500 particles with an rms length of 60 nm, for 600,000 electrons, is written as a bunch file and loaded once in a window of 1600 slices. The shortest length that holds 1000 of its particles exceeds the cooperation length, so that the cooperation length limits the sampling window of Eq. [](#eq-el-window).
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| a file of 1500 particles: the load states the number of particles in the cooperation length |  | same | holds | 1 |
+| a file of 1500 particles: candidates recorded for the slice with the most charge, below 1000 | 407.00 | same | ≤ 999 | 2 |
+| a file of 1500 particles: sampling window over the length that holds 1000 particles, below 1 | 0.34222 | same | ≤ 1.0000 | 3 |
+| a file of 1500 particles: sampling window against the cooperation length of the loaded beam, less 1 | 1.8989 × 10{sup}`−2` | same | ≤ 0.11683 | 4 |
+
+1. The load must end without an error, and its printout must contain the warning that states the number of `particles in the cooperation length`. The warning is given where the cooperation length limits the sampling window, and the file then has fewer than 1000 particles in that length.
+2. The value is `setup/electrons_window_particles` of the stats file, the number of candidates of the slice of the greatest charge. A window that the cooperation length limits is shorter than every length that holds 1000 particles, so that the value must be 999 at most.
+3. The value is the sampling window, `params/beam/electrons_window` of the stats file, over the shortest distance from a particle of the file to the particle 1000 after it, which the script computes. The cooperation length limits the window, so that the value must be below 1, and the bound is 1 less an allowance for rounding.
+4. The value is the relative difference between the sampling window and `setup/cooperation_length` of the stats file, which the run evaluates from the slice of the loaded beam with the greatest charge. The loader evaluates its own cooperation length from the particles of the file where the bunch is densest. A cooperation length from a sample of $n$ has the relative standard error $\sqrt{2}/(3\sqrt{n})$, from the error $1/\sqrt{n}$ of the current and $1/(2\sqrt{n})$ of the rms size at the powers $-1/3$ and $2/3$. The bound is five standard errors at the recorded number of candidates.
+
+(val-levels-electron-load-forms)=
+#### Bunch files of other forms
+
+`tests/scripts/bunch_forms.py` maps the file of 20,000 particles to a uniform current between two edges, to a horn of current on a pedestal, to the Gaussian bunch with a tenth of its particles in a transverse halo and to the Gaussian bunch with a sinusoidal modulation of its energy, for a cooperation length of one half of the rms length of the bunch ([](#el-forms)). Each file is read back and held to the moments of its distribution. The program is not run in this part.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| the flat file: rms arrival position over that of the distribution, less 1 | 1.7319 × 10{sup}`−3` | same | ≤ 2.5 × 10{sup}`−2` | 1 |
+| the flat file: share of the charge within half a cooperation length of the center, from the distribution's in standard errors | 1.7947 | same | ≤ 5 | 2 |
+| the flat file: extent over the length of the flat current, at most 1 | 0.99993 | same | ≤ 1 | 3 |
+| the flat file: extent over the length of the flat current, at least 0.999 | 0.99993 | same | ≥ 0.999 | 3 |
+| the flat file: momentum deviation of the record totalMomentum from that of the momentum records | 2.8547 × 10{sup}`−16` | 3.5150 × 10{sup}`−16` | ≤ 10{sup}`−9` | 4 |
+| the horn file: rms arrival position over that of the distribution, less 1 | 1.3057 × 10{sup}`−3` | same | ≤ 2.5 × 10{sup}`−2` | 1 |
+| the horn file: share of the charge within half a cooperation length of the center, from the distribution's in standard errors | 1.4733 | same | ≤ 5 | 2 |
+| the horn file: momentum deviation of the record totalMomentum from that of the momentum records | 2.8547 × 10{sup}`−16` | 3.5150 × 10{sup}`−16` | ≤ 10{sup}`−9` | 4 |
+| the halo file: rms arrival position over that of the distribution, less 1 | 3.8760 × 10{sup}`−9` | same | ≤ 2.5 × 10{sup}`−2` | 1 |
+| the halo file: share of the charge within half a cooperation length of the center, from the distribution's in standard errors | 1.9053 | same | ≤ 5 | 2 |
+| the halo file: particles with 3 / sqrt(1.8) of the transverse coordinates | 2000 | same | = 2000 | 5 |
+| the halo file: the other particles, factor times sqrt(1.8) from 1 | 2.2204 × 10{sup}`−16` | same | ≤ 10{sup}`−9` | 6 |
+| the halo file: rms emittance in x over that of the Gaussian file, less 1, in standard errors | 0.28256 | same | ≤ 5 | 7 |
+| the halo file: momentum deviation of the record totalMomentum from that of the momentum records | 3.5788 × 10{sup}`−16` | same | ≤ 10{sup}`−9` | 4 |
+| the modulated file: rms arrival position over that of the distribution, less 1 | 3.8760 × 10{sup}`−9` | same | ≤ 2.5 × 10{sup}`−2` | 1 |
+| the modulated file: share of the charge within half a cooperation length of the center, from the distribution's in standard errors | 1.9053 | same | ≤ 5 | 2 |
+| the modulated file: amplitude of the modulation from the stated one, in standard errors | 1.4758 | same | ≤ 5 | 8 |
+| the modulated file: rms momentum deviation over that of the distribution, less 1 | 1.6470 × 10{sup}`−3` | same | ≤ 2.5 × 10{sup}`−2` | 9 |
+| the modulated file: momentum deviation of the record totalMomentum from that of the momentum records | 3.5928 × 10{sup}`−16` | same | ≤ 10{sup}`−9` | 4 |
+
+1. The value is the relative difference between the rms of the arrival position of the particles of one of the four files and that of its distribution, which `form_moments` gives in closed form. The bound of 2.5% is five standard errors of the rms of 20,000 normal deviates.
+2. The value is the difference between the share of the charge of one of the four files within one half of a cooperation length of its center and the share $p$ of its distribution, in standard errors of a binomial share of the $m$ = 20,000 particles, $\sqrt{p(1-p)/m}$. The bound is five standard errors.
+3. The value is the extent of the arrival positions of the file of the uniform current over the length $L = \sqrt{2\pi}\,\sigma_z$, whose uniform current is the peak current of the Gaussian bunch. The map takes the arrival positions of the Gaussian file to the uniform distribution over $L$. The extent is recorded against two bounds: it must be 1 at most, and at least 0.999, so that the particles extend to both edges.
+4. The value is the largest difference, over the particles of one of the four files, between the relative momentum deviation from the record `totalMomentum`, which Bmad reads, and that from the three momentum records and the reference momentum. The records must state one momentum, and the bound is set above the rounding of the difference.
+5. The value is the number of particles of the file of the halo whose $x$ is $3/\sqrt{1.8}$ times that of the same particle of the Gaussian file, within $10^{-9}$. The map multiplies the transverse coordinates of one tenth of the particles by 3 and divides those of every particle by $\sqrt{1.8}$, which restores the rms emittances, so that the number must be 2000.
+6. The value is the largest difference from 1, over the other particles of that file, of the ratio of $x$ to that of the same particle of the Gaussian file, multiplied by $\sqrt{1.8}$. The bound is set above the rounding of the ratio.
+7. The value is the relative difference between the rms emittance in $x$ of the file of the halo and that of the Gaussian file, in standard errors. The map keeps the emittance in the mean over the choice of the particles of the halo. The standard error is that of the variance of a sample of $m$ = 20,000 particles of the kurtosis $\kappa$ of the halo, $\sqrt{(\kappa - 1)/m}$, and the bound is five standard errors.
+8. The value is the difference between the amplitude of the modulation of the energy, estimated from the file by least squares against the sine of the arrival position, and the stated amplitude of 3 times the rms energy spread $\sigma_\delta$, in standard errors of that estimate, $\sigma_\delta/\sqrt{m\langle\sin^2\rangle}$ for $m$ particles. The bound is five standard errors.
+9. The value is the relative difference between the rms relative momentum deviation of the file with the modulation and that of its distribution, $\sqrt{\sigma_\delta^2 + a^2\langle\sin^2\rangle}$ for the amplitude $a$. The bound of 2.5% is five standard errors of the rms of 20,000 normal deviates.
+
+(val-levels-electron-load-curved-mean)=
+#### A mean that is curved across the sampling window
+
+The file with the modulation of the energy, whose period is one rms length of the bunch and 20 slices, is loaded once as 400,000 electrons at the derived sampling window. The script computes the mean of each slice as the loader does, by Eq. [](#eq-el-mean), and the slope of the line fitted to the candidates of its window.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| a modulated file: mean energy of a slice from the line and its second difference, in standard errors of the mean of the electrons | 2.5066 | same | ≤ 5 | 1 |
+| a modulated file: slope of the energy along a slice against that of the line of its window, in standard errors of the slope of the electrons | 3.2188 | same | ≤ 5 | 2 |
+| a modulated file: amplitude of the mean energy of the slices over that of the mean of the modulation over a slice, less 1 | 5.5546 × 10{sup}`−3` | same | ≤ 1.5 × 10{sup}`−2` | 3 |
+
+1. The value is the largest, over the slices within one rms length of the center of the bunch, of the deviation of the mean energy of the electrons of a slice from the mean of Eq. [](#eq-el-mean), which the script computes from the file, in standard errors of the mean of the electrons. The bound is five standard errors.
+2. The value is the largest, over the same slices, of the deviation of the slope of the energy of the electrons of a slice against their arrival coordinate within the slice, which the phase gives, from the slope of the line fitted to the candidates of the window, in standard errors of the slope of the electrons. An electron takes the value of the line at its own arrival coordinate (Eq. [](#eq-el-draw)). The bound is five standard errors.
+3. The value is the relative difference between the amplitude of the modulation of the mean energies of the slices, fitted by least squares over the slices within two rms lengths of the center of the bunch, and the amplitude of the mean of the modulation over a slice, which is $\sin(k\Delta s/2)/(k\Delta s/2)$ of the stated amplitude for the wavenumber $k$ and the slice length $\Delta s$. The line fitted to a window has at its center the mean over the window, whose amplitude is smaller, and Eq. [](#eq-el-mean) removes the difference. The bound of 1.5% is five standard errors of an amplitude from the means of the windows.
+
+(val-levels-electron-load-threads)=
+#### The number of threads and the schedule of the loops
+
+A Gaussian bunch of 96,000 electrons in a window of 64 slices and 6.4 rms lengths is tracked with `run.migrate` through two undulators and the drifts and the quadrupole between them, in the electrons mode and in the keep mode with 16,000 particles. Each mode is run at 1 thread, at 8 threads and at 8 threads with `OMP_SCHEDULE=static` in the environment ([](#el-threads)). The bunch of the electrons mode is run in the same three ways through the other loops over slices that take the schedule. A uniform current is then run with the numbers of threads of the loops over the planes of the field chosen by the program, set in the environment and set by the keys ([](#perf-field-loop-threads)).
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| threads, electrons mode: share of 8 threads at work under static blocks, from the slices | 0.43474 | same | ≤ 0.6 | 1 |
+| threads, electrons mode: the dynamic schedule at 8 threads, and the environment's where it is set |  | same | holds | 2 |
+| threads, electrons mode: particles moved between slices | 125576 | same | ≥ 10000 | 3 |
+| threads, electrons mode: the same stats file at 1 thread, at 8 and at 8 under static blocks |  | same | holds | 4 |
+| threads, electrons mode: the same final beam, final field and pulse in the three runs |  | same | holds | 5 |
+| threads, keep mode: share of 8 threads at work under static blocks, from the slices | 0.43825 | same | ≤ 0.6 | 1 |
+| threads, keep mode: the dynamic schedule at 8 threads, and the environment's where it is set |  | same | holds | 2 |
+| threads, keep mode: particles moved between slices | 82973 | same | ≥ 10000 | 3 |
+| threads, keep mode: the same stats file at 1 thread, at 8 and at 8 under static blocks |  | same | holds | 4 |
+| threads, keep mode: the same final beam, final field and pulse in the three runs |  | same | holds | 5 |
+| threads, the spectral propagator: the dynamic schedule at 8 threads, and the same stats file and dumps in the three runs |  | same | holds | 6 |
+| threads, the Genesis interlude: the dynamic schedule at 8 threads, and the same stats file and dumps in the three runs |  | same | holds | 6 |
+| threads, the coherent source: the dynamic schedule at 8 threads, and the same stats file and dumps in the three runs |  | same | holds | 6 |
+| threads, radiation damping: the dynamic schedule at 8 threads, and the same stats file and dumps in the three runs |  | same | holds | 6 |
+| threads, the unaveraged mode: the dynamic schedule at 8 threads, and the same stats file and dumps in the three runs |  | same | holds | 6 |
+| threads, a uniform current: the static schedule at 8 threads, and the threads at work in the loops of the field solve and in that of the stats record chosen in trials that timed 8 threads and 4 |  | same | holds | 7 |
+| threads, a uniform current: 3 threads at work in the loops of the field solve and 5 in that of the stats record where the environment asks for them, and 5 and 3 where the keys of [run] do |  | same | holds | 8 |
+| threads, a uniform current: the same stats file and dumps at 1 thread, at 8 with the trials and at 8 with those loops on the numbers of threads asked for |  | same | holds | 9 |
+
+1. The value is `timing/slice_share_static` of the run at 8 threads: the share of the threads that static blocks of adjacent slices would keep at work, which is the number of particles of the window over 8 times that of the block of the most particles ([](#el-threads)). The value must be 0.6 at most, so that the bunch is one whose blocks hold unequal numbers of particles.
+2. `timing/slice_schedule` of the run at 8 threads must be `dynamic`, which the program selects where the share of the threads at work under the dynamic schedule exceeds 1.05 times that of the blocks. That of the run with `OMP_SCHEDULE=static` in the environment must be `OMP_SCHEDULE`, since the loops then follow the environment in place of the selection.
+3. The value is the number of moves of a particle to another slice in the run at 8 threads, from `<out_root>.migration.txt`. The value must be at least 10,000, so that the three runs are compared on a beam that migrates.
+4. Every dataset of the stats file outside `meta/` and `timing/` must be the same to the bit in the run at 1 thread, in the run at 8 threads and in the run at 8 threads under static blocks. The group `meta/` holds the time of the run and the echo of its input file, and `timing/` holds the clocks.
+5. The final beam, the final field and the pulse must be the same to the bit, dataset for dataset, in the three runs. A slice is advanced from its own particles and its own plane of the field, and every sum over slices that enters a result is formed in the order of the slices, so that a result depends neither on the schedule nor on the number of threads.
+6. The bunch of the electrons mode is run in the three ways through one of the other loops over slices that take the schedule: under the spectral propagator, with the Genesis interlude, with the coherent source and a seed, with radiation damping, or in the unaveraged mode, in which a quarter of the electrons are tracked through the first undulator. `timing/slice_schedule` at 8 threads must be `dynamic`, and the stats file outside `meta/` and `timing/`, the final beam, the final field and the pulse must be the same to the bit in the three runs.
+7. A uniform current of the same charge is run at 8 threads. `timing/slice_schedule` must be `static`, which a window of equal slices keeps. The numbers of threads at work in the loops of the field solve and in that of the stats record must each be recorded as chosen in a trial and lie between 1 and 8, and each trial must have timed its loop on 8 threads and then on 4.
+8. With `LUCIFER_PLANE_THREADS=3,5` in the environment the stats file must record 3 threads at work in the loops of the field solve and 5 in that of the stats record, each as set by the environment. With `run.field_solve_loop_threads=5` and `run.stats_loop_threads=3` on the command line it must record 5 and 3, each as set by the input. The schedule must be `static` in both runs.
+9. The stats file outside `meta/`, `timing/` and the two keys under `params/`, the final beam, the final field and the pulse must be the same to the bit at 1 thread, at 8 threads with the trials, and at 8 threads with the numbers of the environment and of the keys. No result depends on the number of threads at work in a loop.
 
 (val-levels-sase-startup)=
 ### `sase-startup`
