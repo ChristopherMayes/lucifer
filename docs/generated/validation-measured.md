@@ -427,9 +427,13 @@ in parts has a table for each part under a heading of its own.
 (val-levels-sase-startup)=
 ### `sase-startup`
 
-| Check | Debug | Production | Bound |
-|---|---:|---:|---|
-| SASE startup, dark start, one segment: ln ratio | −8.1141 × 10{sup}`−3` | same | −0.3 to 0.3 |
+The section compares the power at start-up from shot noise in Lucifer and in Genesis4, where each program loads its own beam with its own random numbers. The runs are of one undulator of the Benchmark1-SASE line from a dark start, in 32 slices of 3 wavelengths at 3000 A, and Lucifer takes the first-order kick, `beam.shot_noise_method = "first_order"`, which is the method of the load of Genesis4. The tracking of the two programs is compared by the tiers, so that the row is a test of the level of the loaded noise. The script is `tests/scripts/check_sase_startup.py`.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| SASE startup, dark start, one segment: ln ratio | −8.1141 × 10{sup}`−3` | same | −0.3 to 0.3 | 1 |
+
+1. The value is the logarithm of the ratio of the mean power of the slices at the end of the undulator, Lucifer over Genesis4, over all seeds. The power of a slice at start-up is distributed nearly exponentially, so that the mean of $n$ powers has a relative standard deviation of about $1/\sqrt{n}$ and the logarithm of the ratio of two such means one of about $\sqrt{2/n}$, which is 0.125 for the 4 seeds of 32 slices of the validation suite. The bound of 0.30 is 2.4 of those standard deviations. A wrong normalization of the noise changes the power by a factor and the logarithm by more than the bound.
 
 (val-levels-seam-wake)=
 ### `seam-wake`

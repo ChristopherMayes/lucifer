@@ -29,10 +29,18 @@ import sys
 import h5py
 import numpy as np
 
-from checkrec import record
+from checkrec import purpose, record
 from lucifer.flat import to_toml as to_groups
 
 import pool
+
+PURPOSE = (
+    "The section compares the power at start-up from shot noise in Lucifer and in Genesis4, where each "
+    "program loads its own beam with its own random numbers. The runs are of one undulator of the "
+    "Benchmark1-SASE line from a dark start, in 32 slices of 3 wavelengths at 3000 A, and Lucifer "
+    "takes the first-order kick, `beam.shot_noise_method = \"first_order\"`, which is the method of the "
+    "load of Genesis4. The tracking of the two programs is compared by the tiers, so that the row is a "
+    "test of the level of the loaded noise. The script is `tests/scripts/check_sase_startup.py`.")
 
 GENESIS_INPUT = """&setup
 rootname=SASE{seed}
@@ -132,6 +140,7 @@ def main():
     pool.run_all([lambda sd=sd: gen_one(sd) for sd in seeds]
                  + [lambda sd=sd: bmad_one(sd) for sd in seeds], threads_per_job=8)
 
+    purpose(PURPOSE)
     gp, bp = [], []
     for seed in seeds:
         with h5py.File(wd / f"SASE{seed}.out.h5") as h5:
@@ -150,7 +159,15 @@ def main():
     print(f"    Bmad     <P>: {bp.mean():.4e} W   (slice spread {bp.std()/bp.mean():.2f})")
     print(f"    ln ratio: {np.log(ratio):+.3f}  (bound +-{bound})  {'ok' if ok else 'FAIL'}")
     record("SASE startup, dark start, one segment: ln ratio", np.log(ratio), [-bound, bound],
-           "range", ok)
+           "range", ok,
+           why="The value is the logarithm of the ratio of the mean power of the slices at the end of "
+               "the undulator, Lucifer over Genesis4, over all seeds. The power of a slice at start-up "
+               "is distributed nearly exponentially, so that the mean of $n$ powers has a relative "
+               "standard deviation of about $1/\\sqrt{n}$ and the logarithm of the ratio of two such "
+               "means one of about $\\sqrt{2/n}$, which is 0.125 for the 4 seeds of 32 slices of the "
+               "validation suite. The bound of 0.30 is 2.4 of those standard deviations. A wrong "
+               "normalization of the noise changes the power by a factor and the logarithm by more "
+               "than the bound.")
     print("sase startup cross-check:", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 
