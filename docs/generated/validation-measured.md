@@ -97,165 +97,281 @@ in parts has a table for each part under a heading of its own.
 (val-levels-shot-noise)=
 ### `shot-noise`
 
-| Check | Debug | Production | Bound |
-|---|---:|---:|---|
-| shot noise, uniform weights | 0.98998 | same | 0.94180 to 1.0338 |
-| shot noise, uniform weights, harmonic 1 | 1.0046 | same | 0.90412 to 1.0628 |
-| shot noise, uniform weights, harmonic 2 | 0.96731 | same | 0.91183 to 1.0719 |
-| shot noise, uniform weights, harmonic 3 | 0.99806 | same | 0.90841 to 1.0679 |
-| shot noise, nonuniform weights (0.25x/1.75x) | 0.98844 | same | 0.94169 to 1.0337 |
-| shot noise, nonuniform weights (0.25x/1.75x), harmonic 1 | 1.0006 | same | 0.90431 to 1.0630 |
-| shot noise, nonuniform weights (0.25x/1.75x), harmonic 2 | 0.95984 | same | 0.91072 to 1.0706 |
-| shot noise, nonuniform weights (0.25x/1.75x), harmonic 3 | 1.0049 | same | 0.90900 to 1.0686 |
-| shot noise, uniform weights, 50 electrons a beamlet | 0.96805 | same | 0.91943 to 1.0093 |
-| shot noise, uniform weights, 50 electrons a beamlet, harmonic 1 | 0.97373 | same | 0.87566 to 1.0294 |
-| shot noise, uniform weights, 50 electrons a beamlet, harmonic 2 | 0.94669 | same | 0.89202 to 1.0486 |
-| shot noise, uniform weights, 50 electrons a beamlet, harmonic 3 | 0.98372 | same | 0.89194 to 1.0485 |
-| shot noise, nonuniform weights (0.25x/1.75x), 50 electrons a beamlet | 0.96167 | same | 0.91686 to 1.0065 |
-| shot noise, nonuniform weights (0.25x/1.75x), 50 electrons a beamlet, harmonic 1 | 0.97085 | same | 0.87717 to 1.0311 |
-| shot noise, nonuniform weights (0.25x/1.75x), 50 electrons a beamlet, harmonic 2 | 0.93433 | same | 0.88723 to 1.0430 |
-| shot noise, nonuniform weights (0.25x/1.75x), 50 electrons a beamlet, harmonic 3 | 0.97982 | same | 0.88781 to 1.0437 |
-| shot noise, uniform weights, 18 electrons a beamlet | 0.89834 | same | 0.85026 to 0.93335 |
-| shot noise, uniform weights, 18 electrons a beamlet, harmonic 1 | 0.89547 | same | 0.80408 to 0.94523 |
-| shot noise, uniform weights, 18 electrons a beamlet, harmonic 2 | 0.87224 | same | 0.81723 to 0.96068 |
-| shot noise, uniform weights, 18 electrons a beamlet, harmonic 3 | 0.92732 | same | 0.83823 to 0.98537 |
-| shot noise, nonuniform weights (0.25x/1.75x), 18 electrons a beamlet | 0.89091 | same | 0.85060 to 0.93372 |
-| shot noise, nonuniform weights (0.25x/1.75x), 18 electrons a beamlet, harmonic 1 | 0.90046 | same | 0.81361 to 0.95643 |
-| shot noise, nonuniform weights (0.25x/1.75x), 18 electrons a beamlet, harmonic 2 | 0.86772 | same | 0.81966 to 0.96355 |
-| shot noise, nonuniform weights (0.25x/1.75x), 18 electrons a beamlet, harmonic 3 | 0.90455 | same | 0.82724 to 0.97246 |
-| shot noise, uniform weights, 4 electrons a beamlet | 0.50905 | same | 0.47800 to 0.52471 |
-| shot noise, uniform weights, 4 electrons a beamlet, harmonic 1 | 0.58007 | same | 0.51864 to 0.60969 |
-| shot noise, uniform weights, 4 electrons a beamlet, harmonic 2 | 0.46567 | same | 0.42840 to 0.50361 |
-| shot noise, uniform weights, 4 electrons a beamlet, harmonic 3 | 0.48141 | same | 0.43566 to 0.51214 |
-| shot noise, nonuniform weights (0.25x/1.75x), 4 electrons a beamlet | 0.61828 | same | 0.59252 to 0.65042 |
-| shot noise, nonuniform weights (0.25x/1.75x), 4 electrons a beamlet, harmonic 1 | 0.65537 | same | 0.59296 to 0.69705 |
-| shot noise, nonuniform weights (0.25x/1.75x), 4 electrons a beamlet, harmonic 2 | 0.58656 | same | 0.55046 to 0.64708 |
-| shot noise, nonuniform weights (0.25x/1.75x), 4 electrons a beamlet, harmonic 3 | 0.61290 | same | 0.57054 to 0.67070 |
-| shot noise, uniform weights, 0.25 electrons a beamlet | 3.4529 × 10{sup}`−2` | same | 3.2660 × 10{sup}`−2` to 3.5852 × 10{sup}`−2` |
-| shot noise, uniform weights, 0.25 electrons a beamlet, harmonic 1 | 4.0864 × 10{sup}`−2` | same | 3.7018 × 10{sup}`−2` to 4.3517 × 10{sup}`−2` |
-| shot noise, uniform weights, 0.25 electrons a beamlet, harmonic 2 | 3.1524 × 10{sup}`−2` | same | 2.8728 × 10{sup}`−2` to 3.3771 × 10{sup}`−2` |
-| shot noise, uniform weights, 0.25 electrons a beamlet, harmonic 3 | 3.1199 × 10{sup}`−2` | same | 2.8728 × 10{sup}`−2` to 3.3771 × 10{sup}`−2` |
-| shot noise, uniform weights, 0.25 electrons a beamlet: the loader warns of beamlets under one electron |  | same | holds |
-| shot noise, nonuniform weights (0.25x/1.75x), 0.25 electrons a beamlet | 5.3556 × 10{sup}`−2` | same | 5.1031 × 10{sup}`−2` to 5.6018 × 10{sup}`−2` |
-| shot noise, nonuniform weights (0.25x/1.75x), 0.25 electrons a beamlet, harmonic 1 | 6.4040 × 10{sup}`−2` | same | 5.7841 × 10{sup}`−2` to 6.7995 × 10{sup}`−2` |
-| shot noise, nonuniform weights (0.25x/1.75x), 0.25 electrons a beamlet, harmonic 2 | 4.8221 × 10{sup}`−2` | same | 4.4888 × 10{sup}`−2` to 5.2768 × 10{sup}`−2` |
-| shot noise, nonuniform weights (0.25x/1.75x), 0.25 electrons a beamlet, harmonic 3 | 4.8408 × 10{sup}`−2` | same | 4.4888 × 10{sup}`−2` to 5.2768 × 10{sup}`−2` |
-| shot noise, nonuniform weights (0.25x/1.75x), 0.25 electrons a beamlet: the loader warns of beamlets under one electron |  | same | holds |
-| shot noise, the level the loader states for the first-order kick against the closed form | 9.2149 × 10{sup}`−15` | 8.9928 × 10{sup}`−15` | ≤ 10{sup}`−4` |
-| shot noise, weight load, uniform weights, 146.4 electrons a beamlet | 1.0015 | same | 0.96950 to 1.0305 |
-| shot noise, weight load, uniform weights, 146.4 electrons a beamlet, harmonic 1 | 1.0205 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, uniform weights, 146.4 electrons a beamlet, harmonic 2 | 0.98898 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, uniform weights, 146.4 electrons a beamlet, harmonic 3 | 1.0257 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, uniform weights, 146.4 electrons a beamlet, harmonic 4 | 0.99247 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, uniform weights, 146.4 electrons a beamlet, harmonic 5 | 0.99995 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, uniform weights, 146.4 electrons a beamlet, harmonic 6 | 1.0132 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, uniform weights, 146.4 electrons a beamlet, harmonic 7 | 0.97013 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, 146.4 electrons a beamlet: the variance of the slices' counts over the binomial variance | 1.0237 | same | 0.88589 to 1.1141 |
-| shot noise, weight load, uniform weights, 18 electrons a beamlet | 0.98888 | same | 0.96950 to 1.0305 |
-| shot noise, weight load, uniform weights, 18 electrons a beamlet, harmonic 1 | 0.99440 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, uniform weights, 18 electrons a beamlet, harmonic 2 | 0.98757 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, uniform weights, 18 electrons a beamlet, harmonic 3 | 1.0080 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, uniform weights, 18 electrons a beamlet, harmonic 4 | 0.96726 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, uniform weights, 18 electrons a beamlet, harmonic 5 | 0.98476 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, uniform weights, 18 electrons a beamlet, harmonic 6 | 0.98663 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, uniform weights, 18 electrons a beamlet, harmonic 7 | 0.99359 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, 18 electrons a beamlet: the variance of the slices' counts over the binomial variance | 0.98114 | same | 0.88589 to 1.1141 |
-| shot noise, weight load, uniform weights, 4 electrons a beamlet | 0.99131 | same | 0.96950 to 1.0305 |
-| shot noise, weight load, uniform weights, 4 electrons a beamlet, harmonic 1 | 0.98438 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, uniform weights, 4 electrons a beamlet, harmonic 2 | 0.98864 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, uniform weights, 4 electrons a beamlet, harmonic 3 | 1.0353 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, uniform weights, 4 electrons a beamlet, harmonic 4 | 0.96693 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, uniform weights, 4 electrons a beamlet, harmonic 5 | 0.97079 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, uniform weights, 4 electrons a beamlet, harmonic 6 | 1.0073 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, uniform weights, 4 electrons a beamlet, harmonic 7 | 0.98585 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, 4 electrons a beamlet: the variance of the slices' counts over the binomial variance | 0.98566 | same | 0.88589 to 1.1141 |
-| shot noise, weight load, uniform weights, 1 electron a beamlet | 1.0059 | same | 0.96950 to 1.0305 |
-| shot noise, weight load, uniform weights, 1 electron a beamlet, harmonic 1 | 1.0207 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, uniform weights, 1 electron a beamlet, harmonic 2 | 1.0079 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, uniform weights, 1 electron a beamlet, harmonic 3 | 1.0358 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, uniform weights, 1 electron a beamlet, harmonic 4 | 0.98015 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, uniform weights, 1 electron a beamlet, harmonic 5 | 0.98755 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, uniform weights, 1 electron a beamlet, harmonic 6 | 0.98160 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, uniform weights, 1 electron a beamlet, harmonic 7 | 1.0278 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, 1 electron a beamlet: the variance of the slices' counts over the binomial variance | 0.95160 | same | 0.88589 to 1.1141 |
-| shot noise, weight load, uniform weights, 0.25 electrons a beamlet | 0.99828 | same | 0.96950 to 1.0305 |
-| shot noise, weight load, uniform weights, 0.25 electrons a beamlet, harmonic 1 | 1.0199 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, uniform weights, 0.25 electrons a beamlet, harmonic 2 | 0.95666 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, uniform weights, 0.25 electrons a beamlet, harmonic 3 | 1.0137 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, uniform weights, 0.25 electrons a beamlet, harmonic 4 | 0.98449 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, uniform weights, 0.25 electrons a beamlet, harmonic 5 | 0.99997 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, uniform weights, 0.25 electrons a beamlet, harmonic 6 | 1.0116 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, uniform weights, 0.25 electrons a beamlet, harmonic 7 | 1.0017 | same | 0.91931 to 1.0807 |
-| shot noise, weight load, 0.25 electrons a beamlet: the variance of the slices' counts over the binomial variance | 1.0374 | same | 0.88589 to 1.1141 |
-| shot noise, weight load, the loaded charge against the input file's, worst over the scans | 2.2809 × 10{sup}`−13` | same | ≤ 10{sup}`−12` |
-| shot noise, weight load, the level the loader states against the closed form | 2.2737 × 10{sup}`−13` | same | ≤ 10{sup}`−4` |
-| shot noise, weight load, every weight is a whole number of counted electrons, in whole beamlets |  | same | holds |
-| shot noise, weight load, Gaussian bunch, the slices with particles | 0.99492 | same | 0.96862 to 1.0314 |
-| shot noise, weight load, Gaussian bunch: a slice that drew no electron has no particles |  | same | holds |
-| shot noise, weight load, Gaussian bunch: the loaded electrons are a whole number | 2.7285 × 10{sup}`−12` | 1.8190 × 10{sup}`−12` | ≤ 10{sup}`−6` |
-| shot noise, weight load, keep mode | 0.92015 | same | 0.83913 to 1.1609 |
-| shot noise, weight load, keep mode: every particle of the bunch is present at its own charge | 1.3139 × 10{sup}`−16` | same | ≤ 10{sup}`−12` |
-| shot noise, slices of 3 wavelengths, weight: noise power at the multiples of k_r/n that are not harmonics | 1.0116 | same | 0.92935 to 1.0707 |
-| shot noise, slices of 3 wavelengths, weight: the spread of a period's electrons over the binomial spread | 1.0763 | same | 0.87543 to 1.1246 |
-| shot noise, slices of 3 wavelengths, first_order: noise power at the multiples of k_r/n that are not harmonics | 0.36096 | same | ≥ 0 |
-| shot noise, slices of 3 wavelengths, no noise: bunching of a slice at the multiples of k_r/n that are not harmonics | 2.0127 × 10{sup}`−16` | 2.0456 × 10{sup}`−16` | ≤ 10{sup}`−12` |
-| shot noise, slices of 12 wavelengths, weight: noise power at the multiples of k_r/n that are not harmonics | 0.99951 | same | 0.97050 to 1.0295 |
-| shot noise, slices of 12 wavelengths, weight: the spread of a period's electrons over the binomial spread | 1.0286 | same | 0.93763 to 1.0624 |
-| shot noise, slices of 12 wavelengths, first_order: noise power at the multiples of k_r/n that are not harmonics | 0.46390 | same | ≥ 0 |
-| shot noise, slices of 12 wavelengths, no noise: bunching of a slice at the multiples of k_r/n that are not harmonics | 8.2284 × 10{sup}`−16` | 7.9150 × 10{sup}`−16` | ≤ 10{sup}`−12` |
-| shot noise, slices of 3 wavelengths after a tracked segment, without migration: the spread of a period's charge over that of its macroparticles placed at random | 0.57353 | same | ≤ 1.2784 |
-| shot noise, slices of 3 wavelengths after a tracked segment, with migration: the spread of a period's charge over that of its macroparticles placed at random | 0.59239 | same | ≤ 1.2778 |
-| shot noise, Gaussian bunch, beam.beamlet_min_electrons at its default: each slice's charge is the charge with the key at 0 |  | same | holds |
-| shot noise, Gaussian bunch, beam.beamlet_min_electrons at its default: each slice has min(n/M, max(1, floor(N/n_min))) beamlets |  | same | holds |
-| shot noise, Gaussian bunch, beam.beamlet_min_electrons at its default: no beamlet is under the limit where the slice holds it |  | same | holds |
-| shot noise, Gaussian bunch, beam.beamlet_min_electrons at its default: the loader states the slices with fewer beamlets |  | same | holds |
-| shot noise, Gaussian bunch, beam.beamlet_min_electrons at its default, fewer beamlets | 0.14874 | same | 0.13431 to 0.16010 |
-| shot noise, Gaussian bunch, beam.beamlet_min_electrons at its default, the input file's beamlets | 0.75206 | same | 0.70908 to 0.80375 |
-| shot noise, Gaussian bunch, beamlets of 18 electrons or more: each slice's charge is the charge with the key at 0 |  | same | holds |
-| shot noise, Gaussian bunch, beamlets of 18 electrons or more: each slice has min(n/M, max(1, floor(N/n_min))) beamlets |  | same | holds |
-| shot noise, Gaussian bunch, beamlets of 18 electrons or more: no beamlet is under the limit where the slice holds it |  | same | holds |
-| shot noise, Gaussian bunch, beamlets of 18 electrons or more: the loader states the slices with fewer beamlets |  | same | holds |
-| shot noise, Gaussian bunch, beamlets of 18 electrons or more, one beamlet, under the limit | 0.61763 | same | 0.56027 to 0.71029 |
-| shot noise, Gaussian bunch, beamlets of 18 electrons or more, fewer beamlets | 0.90567 | same | 0.84096 to 0.95976 |
-| shot noise, Gaussian bunch, beamlets of 18 electrons or more, the input file's beamlets | 0.92958 | same | 0.87360 to 1.0174 |
-| beamlet size, harmonics 1, 1024 macroparticles in a slice, beam.beamlet_size unset: derived as 4, recorded in the stats file and loaded |  | same | holds |
-| beamlet size, harmonics 1, 1024 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 1 over the shot noise | 0.99288 | same | 0.81958 to 1.1804 |
-| beamlet size, harmonics 1, 3, 1024 macroparticles in a slice, beam.beamlet_size unset: derived as 8, recorded in the stats file and loaded |  | same | holds |
-| beamlet size, harmonics 1, 3, 1024 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 1 over the shot noise | 0.97400 | same | 0.81958 to 1.1804 |
-| beamlet size, harmonics 1, 3, 1024 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 3 over the shot noise | 1.0025 | same | 0.81958 to 1.1804 |
-| beamlet size, harmonics 1, 3, 5, 1536 macroparticles in a slice, beam.beamlet_size unset: derived as 12, recorded in the stats file and loaded |  | same | holds |
-| beamlet size, harmonics 1, 3, 5, 1536 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 1 over the shot noise | 1.0021 | same | 0.81958 to 1.1804 |
-| beamlet size, harmonics 1, 3, 5, 1536 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 3 over the shot noise | 0.98938 | same | 0.81958 to 1.1804 |
-| beamlet size, harmonics 1, 3, 5, 1536 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 5 over the shot noise | 1.0448 | same | 0.81958 to 1.1804 |
-| beamlet size, harmonics 1, 3, 5, 1024 macroparticles in a slice, beam.beamlet_size unset: derived as 16, recorded in the stats file and loaded |  | same | holds |
-| beamlet size, harmonics 1, 3, 5, 1024 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 1 over the shot noise | 0.95694 | same | 0.81958 to 1.1804 |
-| beamlet size, harmonics 1, 3, 5, 1024 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 3 over the shot noise | 1.0204 | same | 0.81958 to 1.1804 |
-| beamlet size, harmonics 1, 3, 5, 1024 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 5 over the shot noise | 0.96103 | same | 0.81958 to 1.1804 |
-| beamlet size, harmonic 3 carried: 6 refused with the size accepted, 7 loaded |  | same | holds |
-| beamlet size, harmonic 5 carried: 10 refused with the size accepted, 11 loaded |  | same | holds |
-| macroparticle count, harmonics 1, beam.n_particle unset: derived as 2048, recorded in the stats file and loaded |  | same | holds |
-| macroparticle count, harmonics 1, 3, beam.n_particle unset: derived as 4096, recorded in the stats file and loaded |  | same | holds |
-| macroparticle count, beam.n_particle = 2048 in beamlets of 4: loaded as set |  | same | holds |
-| macroparticle count, beam.n_particle = 512 in beamlets of 4: loaded as set |  | same | holds |
-| shot noise, no slice with fewer beamlets: the same bits as with beam.beamlet_min_electrons = 0 |  | same | holds |
-| shot noise, a slice with no charge is loaded with no particles |  | same | holds |
-| shot noise, the slices with charge beside slices with none keep their particles and charge |  | same | holds |
-| shot noise, keep load: the noise reported on the beamlets the loader made |  | same | holds |
-| shot noise, keep mode, beamlets of a generated bunch | 0.97811 | same | 0.84595 to 1.1297 |
-| shot noise, keep mode, beamlets of a generated bunch, harmonic 1 | 1.0199 | same | 0.73882 to 1.2281 |
-| shot noise, keep mode, beamlets of a generated bunch, harmonic 2 | 0.93672 | same | 0.74512 to 1.2386 |
-| shot noise, keep mode, beamlets of a generated bunch, harmonic 3 | 0.97771 | same | 0.74233 to 1.2339 |
-| shot noise, copies load: the noise reported on particles sharing their transverse coordinates |  | same | holds |
-| shot noise, copies made outside the loader | 0.98365 | same | 0.74239 to 1.2332 |
-| shot noise, copies made outside the loader, harmonic 1 | 0.96382 | same | 0.56025 to 1.4067 |
-| shot noise, copies made outside the loader, harmonic 2 | 1.0216 | same | 0.56503 to 1.4187 |
-| shot noise, copies made outside the loader, harmonic 3 | 0.96553 | same | 0.56291 to 1.4134 |
-| shot noise, cells load: the noise reported on the occupants of each deposit cell |  | same | holds |
-| shot noise, the occupants of each deposit cell | 0.96999 | same | 0.74336 to 1.2349 |
-| shot noise, the occupants of each deposit cell, harmonic 1 | 1.0530 | same | 0.56387 to 1.4158 |
-| shot noise, the occupants of each deposit cell, harmonic 2 | 0.94860 | same | 0.56663 to 1.4227 |
-| shot noise, the occupants of each deposit cell, harmonic 3 | 0.90833 | same | 0.55990 to 1.4058 |
-| mode split against the dump's far field | 3.3670 × 10{sup}`−16` | 1.1223 × 10{sup}`−16` | ≤ 10{sup}`−6` |
+The section compares the noise of a loaded beam with the closed forms of the first-order kick ([](#shot-kick)) and of the weight load ([](#shot-weight)). The statistic is $\langle |b_h|^2 \rangle N_\lambda$, where $b_h$ is the bunching of a slice at harmonic $h$ and $N_\lambda$ is the number of electrons of the slice, and the shot noise of a real beam gives 1. The runs are at a radiation wavelength of 0.1 nm and without the source filter. Apart from three tracked runs they set `run.load_only` and stop when the beam is loaded, and a statistic is a mean over the slices of the window and over the loads of several values of `run.ran_seed`. Where a part does not state otherwise, the window is 256 slices of 3 wavelengths and a slice is given 1024 macroparticles in beamlets of 8. No run of Genesis4 is involved. The script is `tests/scripts/check_shot_noise.py`.
+
+(val-levels-shot-noise-first-order)=
+#### The first-order kick on a uniform bunch
+
+The loads of this part are under the first-order kick, `beam.shot_noise_method = "first_order"`, whose noise power is the fraction $R_h(N)$ of the shot-noise power for a beamlet of $N$ electrons ([](#eq-shot-rh)). The bunch is uniform over the window, every slice has 128 beamlets (`beam.beamlet_min_electrons = 0`), and the bunch charge is set so that a beamlet represents 146.4, 50, 18, 4 or 0.25 electrons. Each charge is loaded with 15 seeds with equal weights, and again with the weights of alternate beamlets multiplied by 0.25 and by 1.75 at the same charge. The statistic is taken at harmonics 1 to 3, which are the harmonics that the kick of a beamlet of 8 imposes.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| shot noise, uniform weights | 0.98998 | same | 0.94180 to 1.0338 | 1 |
+| shot noise, uniform weights, harmonic 1 | 1.0046 | same | 0.90412 to 1.0628 | 1 |
+| shot noise, uniform weights, harmonic 2 | 0.96731 | same | 0.91183 to 1.0719 | 1 |
+| shot noise, uniform weights, harmonic 3 | 0.99806 | same | 0.90841 to 1.0679 | 1 |
+| shot noise, nonuniform weights (0.25x/1.75x) | 0.98844 | same | 0.94169 to 1.0337 | 1 |
+| shot noise, nonuniform weights (0.25x/1.75x), harmonic 1 | 1.0006 | same | 0.90431 to 1.0630 | 1 |
+| shot noise, nonuniform weights (0.25x/1.75x), harmonic 2 | 0.95984 | same | 0.91072 to 1.0706 | 1 |
+| shot noise, nonuniform weights (0.25x/1.75x), harmonic 3 | 1.0049 | same | 0.90900 to 1.0686 | 1 |
+| shot noise, uniform weights, 50 electrons a beamlet | 0.96805 | same | 0.91943 to 1.0093 | 1 |
+| shot noise, uniform weights, 50 electrons a beamlet, harmonic 1 | 0.97373 | same | 0.87566 to 1.0294 | 1 |
+| shot noise, uniform weights, 50 electrons a beamlet, harmonic 2 | 0.94669 | same | 0.89202 to 1.0486 | 1 |
+| shot noise, uniform weights, 50 electrons a beamlet, harmonic 3 | 0.98372 | same | 0.89194 to 1.0485 | 1 |
+| shot noise, nonuniform weights (0.25x/1.75x), 50 electrons a beamlet | 0.96167 | same | 0.91686 to 1.0065 | 1 |
+| shot noise, nonuniform weights (0.25x/1.75x), 50 electrons a beamlet, harmonic 1 | 0.97085 | same | 0.87717 to 1.0311 | 1 |
+| shot noise, nonuniform weights (0.25x/1.75x), 50 electrons a beamlet, harmonic 2 | 0.93433 | same | 0.88723 to 1.0430 | 1 |
+| shot noise, nonuniform weights (0.25x/1.75x), 50 electrons a beamlet, harmonic 3 | 0.97982 | same | 0.88781 to 1.0437 | 1 |
+| shot noise, uniform weights, 18 electrons a beamlet | 0.89834 | same | 0.85026 to 0.93335 | 1 |
+| shot noise, uniform weights, 18 electrons a beamlet, harmonic 1 | 0.89547 | same | 0.80408 to 0.94523 | 1 |
+| shot noise, uniform weights, 18 electrons a beamlet, harmonic 2 | 0.87224 | same | 0.81723 to 0.96068 | 1 |
+| shot noise, uniform weights, 18 electrons a beamlet, harmonic 3 | 0.92732 | same | 0.83823 to 0.98537 | 1 |
+| shot noise, nonuniform weights (0.25x/1.75x), 18 electrons a beamlet | 0.89091 | same | 0.85060 to 0.93372 | 1 |
+| shot noise, nonuniform weights (0.25x/1.75x), 18 electrons a beamlet, harmonic 1 | 0.90046 | same | 0.81361 to 0.95643 | 1 |
+| shot noise, nonuniform weights (0.25x/1.75x), 18 electrons a beamlet, harmonic 2 | 0.86772 | same | 0.81966 to 0.96355 | 1 |
+| shot noise, nonuniform weights (0.25x/1.75x), 18 electrons a beamlet, harmonic 3 | 0.90455 | same | 0.82724 to 0.97246 | 1 |
+| shot noise, uniform weights, 4 electrons a beamlet | 0.50905 | same | 0.47800 to 0.52471 | 1 |
+| shot noise, uniform weights, 4 electrons a beamlet, harmonic 1 | 0.58007 | same | 0.51864 to 0.60969 | 1 |
+| shot noise, uniform weights, 4 electrons a beamlet, harmonic 2 | 0.46567 | same | 0.42840 to 0.50361 | 1 |
+| shot noise, uniform weights, 4 electrons a beamlet, harmonic 3 | 0.48141 | same | 0.43566 to 0.51214 | 1 |
+| shot noise, nonuniform weights (0.25x/1.75x), 4 electrons a beamlet | 0.61828 | same | 0.59252 to 0.65042 | 1 |
+| shot noise, nonuniform weights (0.25x/1.75x), 4 electrons a beamlet, harmonic 1 | 0.65537 | same | 0.59296 to 0.69705 | 1 |
+| shot noise, nonuniform weights (0.25x/1.75x), 4 electrons a beamlet, harmonic 2 | 0.58656 | same | 0.55046 to 0.64708 | 1 |
+| shot noise, nonuniform weights (0.25x/1.75x), 4 electrons a beamlet, harmonic 3 | 0.61290 | same | 0.57054 to 0.67070 | 1 |
+| shot noise, uniform weights, 0.25 electrons a beamlet | 3.4529 × 10{sup}`−2` | same | 3.2660 × 10{sup}`−2` to 3.5852 × 10{sup}`−2` | 1 |
+| shot noise, uniform weights, 0.25 electrons a beamlet, harmonic 1 | 4.0864 × 10{sup}`−2` | same | 3.7018 × 10{sup}`−2` to 4.3517 × 10{sup}`−2` | 1 |
+| shot noise, uniform weights, 0.25 electrons a beamlet, harmonic 2 | 3.1524 × 10{sup}`−2` | same | 2.8728 × 10{sup}`−2` to 3.3771 × 10{sup}`−2` | 1 |
+| shot noise, uniform weights, 0.25 electrons a beamlet, harmonic 3 | 3.1199 × 10{sup}`−2` | same | 2.8728 × 10{sup}`−2` to 3.3771 × 10{sup}`−2` | 1 |
+| shot noise, uniform weights, 0.25 electrons a beamlet: the loader warns of beamlets under one electron |  | same | holds | 2 |
+| shot noise, nonuniform weights (0.25x/1.75x), 0.25 electrons a beamlet | 5.3556 × 10{sup}`−2` | same | 5.1031 × 10{sup}`−2` to 5.6018 × 10{sup}`−2` | 1 |
+| shot noise, nonuniform weights (0.25x/1.75x), 0.25 electrons a beamlet, harmonic 1 | 6.4040 × 10{sup}`−2` | same | 5.7841 × 10{sup}`−2` to 6.7995 × 10{sup}`−2` | 1 |
+| shot noise, nonuniform weights (0.25x/1.75x), 0.25 electrons a beamlet, harmonic 2 | 4.8221 × 10{sup}`−2` | same | 4.4888 × 10{sup}`−2` to 5.2768 × 10{sup}`−2` | 1 |
+| shot noise, nonuniform weights (0.25x/1.75x), 0.25 electrons a beamlet, harmonic 3 | 4.8408 × 10{sup}`−2` | same | 4.4888 × 10{sup}`−2` to 5.2768 × 10{sup}`−2` | 1 |
+| shot noise, nonuniform weights (0.25x/1.75x), 0.25 electrons a beamlet: the loader warns of beamlets under one electron |  | same | holds | 2 |
+| shot noise, the level the loader states for the first-order kick against the closed form | 9.2149 × 10{sup}`−15` | 8.9928 × 10{sup}`−15` | ≤ 10{sup}`−4` | 3 |
+
+1. The value is the mean of $|b_h|^2 N_\lambda$ over the slices and the seeds, at the harmonic named or at harmonics 1 to 3 together where the row names none, taken from the weights and the phases of the particle dump. It is compared with the mean of the closed form of each slice, the charge-weighted mean of $R_h$ over its beamlets ([](#eq-shot-slice)), where $R_h(N) = N R_h(1)$ for a beamlet of less than one electron ([](#eq-shot-clamp)). The statistic of a slice is exponentially distributed, so that the bound is five standard errors of the mean, the closed form divided by the square root of the number of samples.
+2. The row is true when the printout of at least one of the loads contains the warning `noise group of less than one real electron`, which the report of the load issues for the slices of one electron or more that have a beamlet of less than one electron ([](#shot-clamp)). The row is recorded for the charge at which a beamlet represents 0.25 electrons.
+3. The value is the largest difference, over every load of this part, between the level that the loader records as `setup/shot_noise_ratio` in the stats file and the mean over the slices of the closed form at the fundamental, which `tests/scripts/shot_noise_ratio.py` evaluates from the weights of the particle dump. The loader evaluates the same closed form in `fel_shot_ratio`. The bound is one unit of the fourth decimal place, the precision with which the report of the load prints the level.
+
+(val-levels-shot-noise-weight)=
+#### The weight load
+
+The loads of this part are under the weight load, `beam.shot_noise_method = "weight"`, which leaves the phases of the quiet load unchanged and assigns a whole number of electrons to every macroparticle ([](#shot-weight)). A bunch of charge $Q$ is represented by $n$ electrons of charge $Q/n$, where $n$ is the whole number nearest to $Q/e$, and the noise power is the fraction $R = (Q/e)/n$ of the shot-noise power at every harmonic below the beamlet size ([](#eq-shot-weight-ratio)). A bunch that is uniform over the window, with 128 beamlets in every slice, is loaded with 15 seeds at 146.4, 18, 4, 1 and 0.25 electrons per beamlet. A Gaussian bunch whose last slices hold a hundredth of an electron is then loaded, and a bunch of 2048 particles in the keep mode. The statistic is taken at harmonics 1 to 7 with the charge that the slice was loaded with. The charge of one counted electron is the total charge of the particle dump divided by the whole number nearest to its number of electrons.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| shot noise, weight load, uniform weights, 146.4 electrons a beamlet | 1.0015 | same | 0.96950 to 1.0305 | 1 |
+| shot noise, weight load, uniform weights, 146.4 electrons a beamlet, harmonic 1 | 1.0205 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, uniform weights, 146.4 electrons a beamlet, harmonic 2 | 0.98898 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, uniform weights, 146.4 electrons a beamlet, harmonic 3 | 1.0257 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, uniform weights, 146.4 electrons a beamlet, harmonic 4 | 0.99247 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, uniform weights, 146.4 electrons a beamlet, harmonic 5 | 0.99995 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, uniform weights, 146.4 electrons a beamlet, harmonic 6 | 1.0132 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, uniform weights, 146.4 electrons a beamlet, harmonic 7 | 0.97013 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, 146.4 electrons a beamlet: the variance of the slices' counts over the binomial variance | 1.0237 | same | 0.88589 to 1.1141 | 2 |
+| shot noise, weight load, uniform weights, 18 electrons a beamlet | 0.98888 | same | 0.96950 to 1.0305 | 1 |
+| shot noise, weight load, uniform weights, 18 electrons a beamlet, harmonic 1 | 0.99440 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, uniform weights, 18 electrons a beamlet, harmonic 2 | 0.98757 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, uniform weights, 18 electrons a beamlet, harmonic 3 | 1.0080 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, uniform weights, 18 electrons a beamlet, harmonic 4 | 0.96726 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, uniform weights, 18 electrons a beamlet, harmonic 5 | 0.98476 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, uniform weights, 18 electrons a beamlet, harmonic 6 | 0.98663 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, uniform weights, 18 electrons a beamlet, harmonic 7 | 0.99359 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, 18 electrons a beamlet: the variance of the slices' counts over the binomial variance | 0.98114 | same | 0.88589 to 1.1141 | 2 |
+| shot noise, weight load, uniform weights, 4 electrons a beamlet | 0.99131 | same | 0.96950 to 1.0305 | 1 |
+| shot noise, weight load, uniform weights, 4 electrons a beamlet, harmonic 1 | 0.98438 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, uniform weights, 4 electrons a beamlet, harmonic 2 | 0.98864 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, uniform weights, 4 electrons a beamlet, harmonic 3 | 1.0353 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, uniform weights, 4 electrons a beamlet, harmonic 4 | 0.96693 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, uniform weights, 4 electrons a beamlet, harmonic 5 | 0.97079 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, uniform weights, 4 electrons a beamlet, harmonic 6 | 1.0073 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, uniform weights, 4 electrons a beamlet, harmonic 7 | 0.98585 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, 4 electrons a beamlet: the variance of the slices' counts over the binomial variance | 0.98566 | same | 0.88589 to 1.1141 | 2 |
+| shot noise, weight load, uniform weights, 1 electron a beamlet | 1.0059 | same | 0.96950 to 1.0305 | 1 |
+| shot noise, weight load, uniform weights, 1 electron a beamlet, harmonic 1 | 1.0207 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, uniform weights, 1 electron a beamlet, harmonic 2 | 1.0079 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, uniform weights, 1 electron a beamlet, harmonic 3 | 1.0358 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, uniform weights, 1 electron a beamlet, harmonic 4 | 0.98015 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, uniform weights, 1 electron a beamlet, harmonic 5 | 0.98755 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, uniform weights, 1 electron a beamlet, harmonic 6 | 0.98160 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, uniform weights, 1 electron a beamlet, harmonic 7 | 1.0278 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, 1 electron a beamlet: the variance of the slices' counts over the binomial variance | 0.95160 | same | 0.88589 to 1.1141 | 2 |
+| shot noise, weight load, uniform weights, 0.25 electrons a beamlet | 0.99828 | same | 0.96950 to 1.0305 | 1 |
+| shot noise, weight load, uniform weights, 0.25 electrons a beamlet, harmonic 1 | 1.0199 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, uniform weights, 0.25 electrons a beamlet, harmonic 2 | 0.95666 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, uniform weights, 0.25 electrons a beamlet, harmonic 3 | 1.0137 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, uniform weights, 0.25 electrons a beamlet, harmonic 4 | 0.98449 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, uniform weights, 0.25 electrons a beamlet, harmonic 5 | 0.99997 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, uniform weights, 0.25 electrons a beamlet, harmonic 6 | 1.0116 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, uniform weights, 0.25 electrons a beamlet, harmonic 7 | 1.0017 | same | 0.91931 to 1.0807 | 1 |
+| shot noise, weight load, 0.25 electrons a beamlet: the variance of the slices' counts over the binomial variance | 1.0374 | same | 0.88589 to 1.1141 | 2 |
+| shot noise, weight load, the loaded charge against the input file's, worst over the scans | 2.2809 × 10{sup}`−13` | same | ≤ 10{sup}`−12` | 3 |
+| shot noise, weight load, the level the loader states against the closed form | 2.2737 × 10{sup}`−13` | same | ≤ 10{sup}`−4` | 4 |
+| shot noise, weight load, every weight is a whole number of counted electrons, in whole beamlets |  | same | holds | 5 |
+| shot noise, weight load, Gaussian bunch, the slices with particles | 0.99492 | same | 0.96862 to 1.0314 | 6 |
+| shot noise, weight load, Gaussian bunch: a slice that drew no electron has no particles |  | same | holds | 7 |
+| shot noise, weight load, Gaussian bunch: the loaded electrons are a whole number | 2.7285 × 10{sup}`−12` | 1.8190 × 10{sup}`−12` | ≤ 10{sup}`−6` | 8 |
+| shot noise, weight load, keep mode | 0.92015 | same | 0.83913 to 1.1609 | 9 |
+| shot noise, weight load, keep mode: every particle of the bunch is present at its own charge | 1.3139 × 10{sup}`−16` | same | ≤ 10{sup}`−12` | 10 |
+
+1. The value is the mean of $|b_h|^2 N_\lambda$ over the slices and the seeds, at the harmonic named or at harmonics 1 to 7 together where the row names none, compared with $R = (Q/e)/n$ of [](#eq-shot-weight-ratio). The bound is five standard errors of the mean of exponentially distributed samples, $R$ divided by the square root of their number.
+2. The value is the mean square deviation of the numbers of electrons of the slices from their mean, $n/256$, divided by the binomial variance $n\,p\,(1 - p)$ with $p = 1/256$, over the slices of every seed. Each of the $n$ electrons of the bunch is assigned to a slice independently of the others, so that the ratio is 1. The bound is five standard errors of a variance estimated from $m$ samples of a normal variable, $5\sqrt{2/m}$.
+3. The value is the largest relative difference, over every load of the uniform bunch, between the total charge of the particle dump and `beam.bunch_charge`. Each of the $n$ electrons carries the charge $Q/n$, so that the charge of the load is $Q$, and the bound is a floor of rounding.
+4. The value is the largest difference, over every load of the uniform bunch, between the level that the loader records as `setup/shot_noise_ratio` in the stats file and $R = (Q/e)/n$. The bound is one unit of the fourth decimal place, the precision with which the report of the load prints the level.
+5. The row is true when, in every load of the uniform bunch, every weight is a whole multiple of the charge of one counted electron to within $10^{-6}$ of that charge, and the number of macroparticles in every slice with charge is a multiple of 8. A beamlet in which no macroparticle receives an electron is not loaded, and a macroparticle without an electron in a beamlet that is loaded is kept at zero weight, so that a slice consists of complete beamlets.
+6. A Gaussian bunch in a window of eight standard deviations is loaded with 15 seeds, with a charge at which the peak slice holds 32 electrons and the last slices a hundredth of an electron. The value is the mean of $|b_h|^2 N_\lambda$ over harmonics 1 to 7, the seeds and the slices that have particles, compared with 1, which [](#eq-shot-multinomial) gives for a slice of any charge. The statistic of a slice of few electrons is not exponentially distributed, so that the bound is five standard errors of the mean, taken from the standard deviation of the samples.
+7. The row is true when, over the loads of the Gaussian bunch, at least one slice received no electron, a slice has no particles if and only if it has no charge, every weight is a whole multiple of the charge of one counted electron, and every slice with charge consists of complete beamlets of 8.
+8. The value is the largest distance, over the loads of the Gaussian bunch, of the sum of the numbers of electrons of the slices from a whole number. The number of electrons of a slice is its charge divided by the charge of one counted electron.
+9. A bunch of 2048 particles of 146.4 electrons each is loaded in the keep mode with 5 seeds, where a beamlet is one particle of the bunch and its 7 copies. The value is the mean of $|b_h|^2 N_\lambda$ over the slices, the seeds and harmonics 1 to 7, compared with 1, which the number of electrons chosen by [](#eq-shot-kept) gives for a particle of one electron or more. The bound is five standard errors of the mean of exponentially distributed samples, the reciprocal of the square root of their number.
+10. The value is the largest relative difference between the charge of a beamlet under the weight load and the charge of the same beamlet under the first-order kick, over the keep-mode loads of the same bunch and seeds. The verdict requires in addition that every slice have the same number of macroparticles in the two loads. In the keep mode every particle of the bunch retains its own charge under either method, and the bound is a floor of rounding.
+
+(val-levels-shot-noise-slice-fill)=
+#### Slices of several wavelengths
+
+A slice of $n$ wavelengths is loaded over all of its periods ([](#sec-quiet)). A Gaussian bunch in a window of eight standard deviations, with 50 electrons per beamlet in its peak slice, is loaded in 256 slices of 3 and of 12 wavelengths under the weight load with 5 seeds, and under the first-order kick and without noise with 2 seeds each. For each slice the sum $\sum_j w_j\,e^{-i(m/n)\theta_j}$ over its macroparticles, of weights $w_j$ and phases $\theta_j$, is taken at the orders $m$ below $2n$ that are not multiples of $n$. These are wavenumbers between the harmonics, at which a load that places the particles of a slice in one period has lines. One load of the weight load in slices of 3 wavelengths is then tracked through one undulator segment, with the migration off and on.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| shot noise, slices of 3 wavelengths, weight: noise power at the multiples of k_r/n that are not harmonics | 1.0116 | same | 0.92935 to 1.0707 | 1 |
+| shot noise, slices of 3 wavelengths, weight: the spread of a period's electrons over the binomial spread | 1.0763 | same | 0.87543 to 1.1246 | 2 |
+| shot noise, slices of 3 wavelengths, first_order: noise power at the multiples of k_r/n that are not harmonics | 0.36096 | same | ≥ 0 | 3 |
+| shot noise, slices of 3 wavelengths, no noise: bunching of a slice at the multiples of k_r/n that are not harmonics | 2.0127 × 10{sup}`−16` | 2.0456 × 10{sup}`−16` | ≤ 10{sup}`−12` | 4 |
+| shot noise, slices of 12 wavelengths, weight: noise power at the multiples of k_r/n that are not harmonics | 0.99951 | same | 0.97050 to 1.0295 | 1 |
+| shot noise, slices of 12 wavelengths, weight: the spread of a period's electrons over the binomial spread | 1.0286 | same | 0.93763 to 1.0624 | 2 |
+| shot noise, slices of 12 wavelengths, first_order: noise power at the multiples of k_r/n that are not harmonics | 0.46390 | same | ≥ 0 | 3 |
+| shot noise, slices of 12 wavelengths, no noise: bunching of a slice at the multiples of k_r/n that are not harmonics | 8.2284 × 10{sup}`−16` | 7.9150 × 10{sup}`−16` | ≤ 10{sup}`−12` | 4 |
+| shot noise, slices of 3 wavelengths after a tracked segment, without migration: the spread of a period's charge over that of its macroparticles placed at random | 0.57353 | same | ≤ 1.2784 | 5 |
+| shot noise, slices of 3 wavelengths after a tracked segment, with migration: the spread of a period's charge over that of its macroparticles placed at random | 0.59239 | same | ≤ 1.2778 | 5 |
+
+1. The value is the mean, over the orders, the slices and the seeds of the weight load, of the squared magnitude of the sum divided by the product of the charge of the slice and the charge of one counted electron, which is the noise power at that wavenumber over the shot-noise power. It is compared with 1, which [](#eq-shot-multinomial) gives at a wavenumber where the quiet load has no bunching. The bound is five standard errors of the mean, taken from the standard deviation of the samples.
+2. The value is the mean, over the periods of the slices of $8n$ electrons or more, of the squared deviation of the number of electrons in a period from the number in the slice divided by $n$, over the binomial variance $N_\lambda\,(1/n)(1 - 1/n)$. The electrons of a slice are assigned to its macroparticles independently, so that the ratio is 1. The bound is five standard errors of a variance estimated from $m$ samples of a normal variable, $5\sqrt{2/m}$.
+3. The value is the noise power over the shot-noise power at the orders that are not harmonics, formed as for the weight load, under the first-order kick, which imposes the noise at the harmonics that it kicks. The row records the level between the harmonics and does not judge it: the bound of zero is satisfied by every value.
+4. The value is the largest magnitude of the sum divided by the charge of the slice, over the orders, the slices and the seeds of the load without noise (`beam.shot_noise = false`). The macroparticles of a quiet slice lie on one uniform grid over the slice, so that the sum vanishes, and the bound is a floor of rounding.
+5. The particle dump at the end of the tracked run is read, with `run.migrate` off or on as the row names. The value is the mean, over the periods of the slices of 24 electrons or more, of the squared deviation of the charge of a period from a third of that of the slice, over the variance of the same macroparticles placed in the periods at random. The particles have slipped by a fraction of a period, so that the number in a period is no longer binomial in the electrons, and the bound is on one side: $1 + 5\sqrt{2/m}$ for $m$ periods, which is five standard errors of an estimated variance above 1.
+
+(val-levels-shot-noise-fewer-beamlets)=
+#### Fewer beamlets in a slice of little charge
+
+Under the first-order kick the sample mode loads a slice of $N_\lambda$ electrons with the number of beamlets of [](#eq-shot-fewer), so that no beamlet of a slice of $N_{\min}$ electrons or more represents fewer than $N_{\min}$ electrons, where $N_{\min}$ is `beam.beamlet_min_electrons`. A Gaussian bunch in a window of eight standard deviations, with 50 electrons per beamlet in its peak slice at 128 beamlets and two electrons in each of its last slices, is loaded with 15 seeds with the key at its default of 1 and with the key at 18. Each load is compared with the load of the same seed with the key at 0, in which every slice has 128 beamlets.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| shot noise, Gaussian bunch, beam.beamlet_min_electrons at its default: each slice's charge is the charge with the key at 0 |  | same | holds | 1 |
+| shot noise, Gaussian bunch, beam.beamlet_min_electrons at its default: each slice has min(n/M, max(1, floor(N/n_min))) beamlets |  | same | holds | 2 |
+| shot noise, Gaussian bunch, beam.beamlet_min_electrons at its default: no beamlet is under the limit where the slice holds it |  | same | holds | 3 |
+| shot noise, Gaussian bunch, beam.beamlet_min_electrons at its default: the loader states the slices with fewer beamlets |  | same | holds | 4 |
+| shot noise, Gaussian bunch, beam.beamlet_min_electrons at its default, fewer beamlets | 0.14874 | same | 0.13431 to 0.16010 | 5 |
+| shot noise, Gaussian bunch, beam.beamlet_min_electrons at its default, the input file's beamlets | 0.75206 | same | 0.70908 to 0.80375 | 5 |
+| shot noise, Gaussian bunch, beamlets of 18 electrons or more: each slice's charge is the charge with the key at 0 |  | same | holds | 1 |
+| shot noise, Gaussian bunch, beamlets of 18 electrons or more: each slice has min(n/M, max(1, floor(N/n_min))) beamlets |  | same | holds | 2 |
+| shot noise, Gaussian bunch, beamlets of 18 electrons or more: no beamlet is under the limit where the slice holds it |  | same | holds | 3 |
+| shot noise, Gaussian bunch, beamlets of 18 electrons or more: the loader states the slices with fewer beamlets |  | same | holds | 4 |
+| shot noise, Gaussian bunch, beamlets of 18 electrons or more, one beamlet, under the limit | 0.61763 | same | 0.56027 to 0.71029 | 5 |
+| shot noise, Gaussian bunch, beamlets of 18 electrons or more, fewer beamlets | 0.90567 | same | 0.84096 to 0.95976 | 5 |
+| shot noise, Gaussian bunch, beamlets of 18 electrons or more, the input file's beamlets | 0.92958 | same | 0.87360 to 1.0174 | 5 |
+
+1. The row is true when, in every seed, the charge of every slice differs from the charge of the same slice in the load with the key at 0 by less than $10^{-12}$ of that charge. The rule changes the number of beamlets of a slice and leaves its charge unchanged, so that the limit is a floor of rounding.
+2. The row is true when every slice has $\min(n_p/M, \max(1, \lfloor N_\lambda/N_{\min} \rfloor))$ beamlets ([](#eq-shot-fewer)), where $N_\lambda$ is taken from the load with the key at 0 and $n_p/M$ is 128. A slice whose $N_\lambda/N_{\min}$ lies within a relative $10^{-9}$ of a whole number is exempt, since rounding decides the integer part there.
+3. The row is true when, in every slice of $N_{\min}$ electrons or more, the electrons of the slice divided by its number of beamlets are not fewer than $N_{\min}$, to a relative $10^{-12}$.
+4. The row is true when `setup/n_slice_fewer_beamlets` of the stats file equals, in every seed, the number of slices of the particle dump that have fewer than 128 beamlets.
+5. The slices are divided into three classes: those of fewer than $N_{\min}$ electrons, which have one beamlet, the others that have fewer than 128 beamlets, and those that have 128. The value is the mean of $|b_h|^2 N_\lambda$ over harmonics 1 to 3, the seeds and the slices of the class named, compared with the mean of the closed form [](#eq-shot-slice) for the number of beamlets that each slice has, all of equal charge. The statistic of a slice of one beamlet or of a few is not exponentially distributed, so that the bound is five standard errors of the mean, taken from the standard deviation of the samples.
+
+(val-levels-shot-noise-beamlet-size)=
+#### The derived size of a beamlet
+
+Where `beam.beamlet_size` is not set, the loader derives the size $M$ from the highest harmonic $h_{\max}$ of `field.harmonics`, as $2h_{\max} + 2$ or as the smallest divisor of the number of macroparticles in a slice that is not less than it ([](#eq-shot-size)). A uniform bunch of 18 electrons per beamlet is loaded under the weight load with 3 seeds, for four combinations of the harmonics and the number of macroparticles. A size that the input file sets at $2h_{\max}$ must be refused, and the size $2h_{\max} + 1$ must be accepted.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| beamlet size, harmonics 1, 1024 macroparticles in a slice, beam.beamlet_size unset: derived as 4, recorded in the stats file and loaded |  | same | holds | 1 |
+| beamlet size, harmonics 1, 1024 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 1 over the shot noise | 0.99288 | same | 0.81958 to 1.1804 | 2 |
+| beamlet size, harmonics 1, 3, 1024 macroparticles in a slice, beam.beamlet_size unset: derived as 8, recorded in the stats file and loaded |  | same | holds | 1 |
+| beamlet size, harmonics 1, 3, 1024 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 1 over the shot noise | 0.97400 | same | 0.81958 to 1.1804 | 2 |
+| beamlet size, harmonics 1, 3, 1024 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 3 over the shot noise | 1.0025 | same | 0.81958 to 1.1804 | 2 |
+| beamlet size, harmonics 1, 3, 5, 1536 macroparticles in a slice, beam.beamlet_size unset: derived as 12, recorded in the stats file and loaded |  | same | holds | 1 |
+| beamlet size, harmonics 1, 3, 5, 1536 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 1 over the shot noise | 1.0021 | same | 0.81958 to 1.1804 | 2 |
+| beamlet size, harmonics 1, 3, 5, 1536 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 3 over the shot noise | 0.98938 | same | 0.81958 to 1.1804 | 2 |
+| beamlet size, harmonics 1, 3, 5, 1536 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 5 over the shot noise | 1.0448 | same | 0.81958 to 1.1804 | 2 |
+| beamlet size, harmonics 1, 3, 5, 1024 macroparticles in a slice, beam.beamlet_size unset: derived as 16, recorded in the stats file and loaded |  | same | holds | 1 |
+| beamlet size, harmonics 1, 3, 5, 1024 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 1 over the shot noise | 0.95694 | same | 0.81958 to 1.1804 | 2 |
+| beamlet size, harmonics 1, 3, 5, 1024 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 3 over the shot noise | 1.0204 | same | 0.81958 to 1.1804 | 2 |
+| beamlet size, harmonics 1, 3, 5, 1024 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 5 over the shot noise | 0.96103 | same | 0.81958 to 1.1804 | 2 |
+| beamlet size, harmonic 3 carried: 6 refused with the size accepted, 7 loaded |  | same | holds | 3 |
+| beamlet size, harmonic 5 carried: 10 refused with the size accepted, 11 loaded |  | same | holds | 3 |
+
+1. The row is true when, in every seed, the stats file gives `derived` as the origin of `beam.beamlet_size` and the size named as `setup/beamlet_size`, and the number of macroparticles in every slice of the particle dump is a multiple of that size. The size named is that of [](#eq-shot-size) for the harmonics and the number of macroparticles of the row.
+2. The value is the mean of $|b_h|^2 N_\lambda$ over the slices and the seeds at the harmonic named, compared with 1, which the weight load gives at every harmonic below the beamlet size ([](#eq-shot-weight)). The bound is five standard errors of the mean of exponentially distributed samples, the reciprocal of the square root of their number.
+3. Two runs set `beam.beamlet_size` with the highest harmonic named, for a number of macroparticles in a slice that is a multiple of both sizes. The row is true when the run with the size $2h_{\max}$ ends with an error whose message contains `SET BEAM.BEAMLET_SIZE TO`, the number $2h_{\max} + 1$ and `OR MORE`, and the run with the size $2h_{\max} + 1$ completes with `input file` as the origin of the key in the stats file. At the size $2h_{\max}$ the highest harmonic coincides with its own image ([](#shot-size)).
+
+(val-levels-shot-noise-particle-count)=
+#### The derived number of macroparticles
+
+Where `beam.n_particle` is not set in the sample mode, the loader gives every slice 512 beamlets of the derived size ([](#shot-count)). A uniform bunch of 18 electrons per beamlet is loaded once under the weight load with the fundamental alone and once with the third harmonic, and twice with the number set in the input file.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| macroparticle count, harmonics 1, beam.n_particle unset: derived as 2048, recorded in the stats file and loaded |  | same | holds | 1 |
+| macroparticle count, harmonics 1, 3, beam.n_particle unset: derived as 4096, recorded in the stats file and loaded |  | same | holds | 1 |
+| macroparticle count, beam.n_particle = 2048 in beamlets of 4: loaded as set |  | same | holds | 2 |
+| macroparticle count, beam.n_particle = 512 in beamlets of 4: loaded as set |  | same | holds | 2 |
+
+1. The row is true when the stats file gives `derived` as the origin of `beam.n_particle`, the number named as its value, 512 as `setup/beamlets_per_slice` and the derived size as `setup/beamlet_size`, and every slice of the particle dump holds the number named.
+2. The row is true when the origin of `beam.n_particle` in the stats file is not `derived` and every slice of the particle dump holds the number that the input file sets.
+
+(val-levels-shot-noise-unreduced-slices)=
+#### Loads without a reduced slice and slices without charge
+
+Two pairs of loads under the first-order kick compare `beam.beamlet_min_electrons` at its default with the key at 0, each pair at one seed. In the first pair the bunch is uniform over the window at 146.4 electrons per beamlet, so that the rule of [](#eq-shot-fewer) reduces no slice. In the second pair a bunch of the same charge is uniform over the middle half of the window, and the slices outside it have no charge.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| shot noise, no slice with fewer beamlets: the same bits as with beam.beamlet_min_electrons = 0 |  | same | holds | 1 |
+| shot noise, a slice with no charge is loaded with no particles |  | same | holds | 2 |
+| shot noise, the slices with charge beside slices with none keep their particles and charge |  | same | holds | 3 |
+
+1. The row is true when the coordinates, the phases and the weights of every slice are equal bit for bit in the two loads of the bunch that is uniform over the window. A load in which no slice is reduced is identical to the load with the key at 0 ([](#shot-fewer)).
+2. The row is true when the window has at least one slice without charge, and every such slice has `beam.n_particle` macroparticles of zero weight with the key at 0 and no particles with the key at its default.
+3. The row is true when every slice with charge has the same number of macroparticles in the two loads, and its charge differs between them by less than $10^{-12}$ of that charge.
+
+(val-levels-shot-noise-other-loads)=
+#### The first-order kick in the keep mode and on copies
+
+The shot noise is imposed on groups of particles, which are identified by the first of three rules that applies and recorded as `setup/noise_groups` in the stats file ([](#pl-groups)). A bunch of 2048 particles of 146.4 electrons each is loaded in the keep mode under the first-order kick, once for each rule. The generated bunch is loaded with the quiet start, with 15 seeds. Two files that `tests/scripts/bunchfile.py` makes from that bunch are loaded without the quiet start, with 5 seeds each. In the first file every particle is 8 copies at evenly spaced phases with the same transverse coordinates, and in the second the transverse coordinates of every copy are displaced by up to 1 pm, so that no two coincide. The statistic is taken at harmonics 1 to 3.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| shot noise, keep load: the noise reported on the beamlets the loader made |  | same | holds | 1 |
+| shot noise, keep mode, beamlets of a generated bunch | 0.97811 | same | 0.84595 to 1.1297 | 2 |
+| shot noise, keep mode, beamlets of a generated bunch, harmonic 1 | 1.0199 | same | 0.73882 to 1.2281 | 2 |
+| shot noise, keep mode, beamlets of a generated bunch, harmonic 2 | 0.93672 | same | 0.74512 to 1.2386 | 2 |
+| shot noise, keep mode, beamlets of a generated bunch, harmonic 3 | 0.97771 | same | 0.74233 to 1.2339 | 2 |
+| shot noise, copies load: the noise reported on particles sharing their transverse coordinates |  | same | holds | 1 |
+| shot noise, copies made outside the loader | 0.98365 | same | 0.74239 to 1.2332 | 3 |
+| shot noise, copies made outside the loader, harmonic 1 | 0.96382 | same | 0.56025 to 1.4067 | 3 |
+| shot noise, copies made outside the loader, harmonic 2 | 1.0216 | same | 0.56503 to 1.4187 | 3 |
+| shot noise, copies made outside the loader, harmonic 3 | 0.96553 | same | 0.56291 to 1.4134 | 3 |
+| shot noise, cells load: the noise reported on the occupants of each deposit cell |  | same | holds | 1 |
+| shot noise, the occupants of each deposit cell | 0.96999 | same | 0.74336 to 1.2349 | 4 |
+| shot noise, the occupants of each deposit cell, harmonic 1 | 1.0530 | same | 0.56387 to 1.4158 | 4 |
+| shot noise, the occupants of each deposit cell, harmonic 2 | 0.94860 | same | 0.56663 to 1.4227 | 4 |
+| shot noise, the occupants of each deposit cell, harmonic 3 | 0.90833 | same | 0.55990 to 1.4058 | 4 |
+
+1. The row is true when `setup/noise_groups` of the stats file is the text named, in every seed of the load named.
+2. The value is the mean of $|b_h|^2 N_\lambda$ over the slices and the seeds of the load of the generated bunch, at the harmonic named or at harmonics 1 to 3 together where the row names none. It is compared with the mean of the closed form [](#eq-shot-slice), in which a group is one particle of the bunch and its 7 copies. The bound is five standard errors of the mean of exponentially distributed samples, the closed form divided by the square root of their number.
+3. The value is the mean of $|b_h|^2 N_\lambda$ over the slices and the seeds of the load of the file of copies, at the harmonic named or at harmonics 1 to 3 together where the row names none. It is compared with the mean of the closed form [](#eq-shot-slice), in which a group is the 8 copies of one particle. The bound is five standard errors of the mean of exponentially distributed samples, the closed form divided by the square root of their number.
+4. The value is the mean of $|b_h|^2 N_\lambda$ over the slices and the seeds of the load of the file of displaced copies, at the harmonic named or at harmonics 1 to 3 together where the row names none. It is compared with the mean of the closed form [](#eq-shot-slice), in which a group is the particles of one deposit cell of the field grid and $R_h$ is evaluated for 256 phases and 3 kicked harmonics, which represents a group whose phases are dense. The bound is five standard errors of the mean of exponentially distributed samples, the closed form divided by the square root of their number.
+
+(val-levels-shot-noise-mode-split)=
+#### The power within the split angle
+
+Every record of the stats file that contains the angular moments of the field contains also the power of each slice within `field/total/split_angle` of the axis, as `field/total/power_inside_angle`. One run of one undulator segment in the steady state at 3000 A, with a seed of 5 kW, writes its field at the end (`run.dump_field_at`), and the field file gives the same power by a second route.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| mode split against the dump's far field | 3.3670 × 10{sup}`−16` | 1.1223 × 10{sup}`−16` | ≤ 10{sup}`−6` | 1 |
+
+1. The value is the largest relative difference, over the slices, between the last record of `field/total/power_inside_angle` and the power within the same angle that the transform of the field file gives. Parseval's theorem makes the two equal, so that the bound admits rounding alone.
 
 (val-levels-load)=
 ### `load`
