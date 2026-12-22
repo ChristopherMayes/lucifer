@@ -448,24 +448,38 @@ in parts has a table for each part under a heading of its own.
 (val-levels-import)=
 ### `import`
 
-| Check | Debug | Production | Bound |
-|---|---:|---:|---|
-| bunch moments: normalized emittance ex | 4.0001 × 10{sup}`−7` | same | 3.6 × 10{sup}`−7` to 4.4 × 10{sup}`−7` |
-| bunch moments: normalized emittance ey | 4.0000 × 10{sup}`−7` | same | 3.6 × 10{sup}`−7` to 4.4 × 10{sup}`−7` |
-| current exactness: slice count | 24 | same | = 24 |
-| current exactness | 8.2932 × 10{sup}`−13` | same | ≤ 10{sup}`−10` |
-| split-weight invariance: moments | 1.7617 × 10{sup}`−15` | same | ≤ 10{sup}`−12` |
-| split-weight invariance: currents | 7.3652 × 10{sup}`−14` | same | ≤ 10{sup}`−12` |
-| openPMD round trip: moments | 4.3890 × 10{sup}`−28` | 1.5640 × 10{sup}`−19` | ≤ 10{sup}`−10` |
-| openPMD round trip: currents | 0 | same | ≤ 10{sup}`−10` |
-| zero-charge refusal |  | same | holds |
-| twiss recovery: beta | 7.6184 × 10{sup}`−3` | same | ≤ 5 × 10{sup}`−2` |
-| twiss recovery: alpha | 1.0391 × 10{sup}`−2` | same | ≤ 0.1 |
-| twiss recovery: emittance | 1.4134 × 10{sup}`−2` | same | ≤ 5 × 10{sup}`−2` |
-| thread determinism |  | same | holds |
-| startup power | 3.7209 × 10{sup}`−2` | same | −0.3 to 0.3 |
-| cross-path: quiet-load current vs analytic Gaussian | 3.0555 × 10{sup}`−16` | 3.8193 × 10{sup}`−16` | ≤ 10{sup}`−12` |
-| cross-path: imported current vs the same Gaussian | 4.8572 × 10{sup}`−2` | same | ≤ 7 × 10{sup}`−2` |
+The section checks the resampler of a bunch into the slices of the window, `fel_import_mod`, which follows the `importdistribution` of Genesis4 ([](#sec-import)). The bunch is a Gaussian of 50,000 particles with an rms length of 1.2 nm and a charge of 30.1 fC, which `init_beam_distribution` generates, and the window is 24 slices of 3 wavelengths at 0.1 nm with a sampling window of 0.01 of the length of the bunch. Lucifer writes the bunch as a distribution file of Genesis4, so that both programs import the same particles. The rows that no random number enters are held to rounding, and the rows that pass through the random numbers of the resampler and of the load are statistical. The script is `tests/scripts/check_import.py`.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| bunch moments: normalized emittance ex | 4.0001 × 10{sup}`−7` | same | 3.6 × 10{sup}`−7` to 4.4 × 10{sup}`−7` | 1 |
+| bunch moments: normalized emittance ey | 4.0000 × 10{sup}`−7` | same | 3.6 × 10{sup}`−7` to 4.4 × 10{sup}`−7` | 1 |
+| current exactness: slice count | 24 | same | = 24 | 2 |
+| current exactness | 8.2932 × 10{sup}`−13` | same | ≤ 10{sup}`−10` | 3 |
+| split-weight invariance: moments | 1.7617 × 10{sup}`−15` | same | ≤ 10{sup}`−12` | 4 |
+| split-weight invariance: currents | 7.3652 × 10{sup}`−14` | same | ≤ 10{sup}`−12` | 4 |
+| openPMD round trip: moments | 4.3890 × 10{sup}`−28` | 1.5640 × 10{sup}`−19` | ≤ 10{sup}`−10` | 5 |
+| openPMD round trip: currents | 0 | same | ≤ 10{sup}`−10` | 5 |
+| zero-charge refusal |  | same | holds | 6 |
+| twiss recovery: beta | 7.6184 × 10{sup}`−3` | same | ≤ 5 × 10{sup}`−2` | 7 |
+| twiss recovery: alpha | 1.0391 × 10{sup}`−2` | same | ≤ 0.1 | 7 |
+| twiss recovery: emittance | 1.4134 × 10{sup}`−2` | same | ≤ 5 × 10{sup}`−2` | 7 |
+| thread determinism |  | same | holds | 8 |
+| startup power | 3.7209 × 10{sup}`−2` | same | −0.3 to 0.3 | 9 |
+| cross-path: quiet-load current vs analytic Gaussian | 3.0555 × 10{sup}`−16` | 3.8193 × 10{sup}`−16` | ≤ 10{sup}`−12` | 10 |
+| cross-path: imported current vs the same Gaussian | 4.8572 × 10{sup}`−2` | same | ≤ 7 × 10{sup}`−2` | 11 |
+
+1. The value is the normalized rms emittance of the generated bunch in one transverse plane, in m, from `<out_root>.import.txt`. It is held within 10% of the emittance of the description, 0.4 µm. The resampler applies no matching transform, so that the row holds the bunch to its description before it is resampled.
+2. The value is the number of slices in the dump of the beam that Lucifer loads from the bunch, and the bound is the number in the dump of Genesis4 after its `importdistribution` of the same file.
+3. The value is the largest difference between the currents of the slices of the two dumps, relative to the peak current. The current of a slice is the sum of the weights of the particles within its sampling window, multiplied by $c$ and divided by the length of that window. No random number enters it, so that the bound is a floor of rounding.
+4. The value is the largest relative difference, in the moments of the bunch or in the currents of the slices as the row names, between the import of the bunch and the import with `beam.resample_split_weights`, which replaces every particle by two coincident copies of one third and of two thirds of its weight. The moments are taken over the coordinates, which the copies share, and the current is a sum of weights, so that neither changes and the bound is a floor of rounding.
+5. The value is the largest relative difference, in the moments of the bunch or in the currents of the slices as the row names, between the import of the generated bunch and the import of the same bunch after `hdf5_write_beam` has written it as an openPMD file, `beam.write_openpmd_file`, and `beam.position_file` has read it. The two are the routes by which a bunch reaches the resampler, and the bound is the precision of the file.
+6. The same bunch with `beam.bunch_charge = 0` must end the run with an error whose message contains `ZERO TOTAL CHARGE`. A bunch without charge would otherwise be loaded as a beam without current.
+7. The value is the magnitude of the mean relative error of the quantity that the row names, $\beta$, $\alpha$ or the normalized emittance, in the dump of the imported beam, over both transverse planes and over the slices whose current exceeds one half of the peak current. The reference is the Twiss parameters at the start of the lattice and the emittance of the description. A slice has 256 beamlets with independent transverse coordinates, so that a quantity of one slice has a statistical error of about $1/\sqrt{256}$, 6%. The mean over the slices is held, since the largest error among the slices would test the extreme of a sample.
+8. The diagnostic files of two tracked runs of the imported beam with the same seed, at 1 thread and at 8, must be identical byte for byte once the name of the run is removed. The import is serial and precedes the tracking, whose result does not depend on the number of threads.
+9. The value is the logarithm of the ratio of the mean power of the slices after one undulator from a dark start, Lucifer over Genesis4, where each program resamples the same distribution file with its own random numbers. The mean is over the seeds and over the slices that radiate in both runs. The bound is that of the row of the section `sase-startup`, whose note gives the statistical error of such a ratio.
+10. The value is the largest difference, relative to the peak, between the currents of the slices that the loader of a described bunch gives for the description of the same Gaussian and the current $Qc/(\sqrt{2\pi}\,\sigma_z)\,e^{-s^2/2\sigma_z^2}$ at the centers of the slices. The loader evaluates that expression, so that the bound is a floor of rounding. A factor $\sqrt{2\pi}$ omitted from the current fails the row by a factor of 2.5.
+11. The value is the rms difference, relative to the peak, between the currents of the slices of the imported bunch and the same Gaussian about the fitted center of the bunch, over the slices whose current exceeds 5% of the peak. The comparison is statistical, since the import counts the 50,000 particles in a sampling window and its window of slices cuts the tail of the bunch. The bound is 1.4 times the level first measured, and an omitted $\sqrt{2\pi}$ gives 1.5 of the peak.
 
 (val-levels-migration)=
 ### `migration`
