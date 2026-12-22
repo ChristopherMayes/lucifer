@@ -10,6 +10,18 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-21 Changed: the numbers of the page of measured levels are written as decimals and as
+  powers of ten. `docs/generated/validation-measured.md` gave them in the notation of a program,
+  as `1.8020e-02`. `tests/scripts/report_validation.py` now writes a number from 0.1 to below
+  10000 in magnitude as a decimal and any other as a mantissa and a power of ten with its exponent
+  as a superscript. A tier keeps its seven significant digits and a check its five. A bound is
+  written as its script states it, so that the bound `<= 1.5000e-01` reads ≤ 0.15, and a bound
+  that the script computes is rounded to five digits as before. The columns of the two builds are
+  aligned to the right. The new `tests/scripts/level_number.py` holds `write_number`, which writes
+  a number, and `read_number`, which reads it back. A number that does not read back at its
+  printed digits is refused. `tests/scripts/shot_noise_figures.py`, which takes 50 measured points
+  from the page, reads them with `read_number`, and its figures are unchanged. No level, bound,
+  name or statement of a check moved.
 - 2026-12-21 Changed: the measured levels are a page of their own, and three check scripts state
   what their checks compare. `checkrec.record` takes a statement of what the value of a check is,
   what it is compared with and the reason for its bound. `checkrec.purpose` takes a paragraph on
