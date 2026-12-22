@@ -12,6 +12,11 @@ from the two runs and requires that it equal the committed page ([](#val-record)
 each test compares, and the numbers that were measured once and are kept, are recorded in
 [](#val-what-is-tested).
 
+The level of a tier is given to seven significant digits and the value of a check to five. A
+number from 0.1 to below 10000 in magnitude is written as a decimal, and any other number as
+a mantissa and a power of ten. A bound is written as its script states it, and a bound that
+the script computes is rounded to five significant digits.
+
 (val-levels-tiers)=
 ## The tiers
 
@@ -20,18 +25,18 @@ physics moves, and the keystone regenerates this file and requires no diff. Each
 name links to its figure, the run over Genesis4 with the difference beneath each curve.
 
 | Tier | What runs | Debug | Production |
-|---|---|---|---|
-| [`tier1`](#fig-tier1) | FEL core, one undulator segment | 1.568854e-06 | same |
-| [`tier1_unavg`](#fig-tier1-unavg) | one segment, unaveraged dynamics vs Genesis4 (priced model difference) | 6.102444e-02 | same |
-| [`tier2_genesis`](#fig-tier2-genesis) | full line, transcribed interludes | 1.365605e-05 | 1.365479e-05 |
-| [`tier2_bmad`](#fig-tier2-bmad) | full line, Bmad seam interludes | 4.846885e-02 | same |
-| [`td1`](#fig-td1) | FEL core + slippage, one undulator segment | 8.357080e-07 | same |
-| [`td2_genesis`](#fig-td2-genesis) | full line time dependent, transcribed interludes | 2.293948e-06 | same |
-| [`td2_bmad`](#fig-td2-bmad) | full line time dependent, Bmad seam interludes | 4.002424e-02 | same |
-| [`tdsase`](#fig-tdsase) | full line, pure SASE (dark start, growth from shot noise alone) | 2.365385e-06 | 2.365384e-06 |
-| [`tdsc`](#fig-tdsc) | one segment TD, space charge on (short range + long range) | 2.373113e-04 | same |
-| [`tdwk`](#fig-tdwk) | one segment TD, all wake kernels on | 8.949320e-07 | same |
-| [`weight_split`](#fig-weight-split) | nonuniform weights must be invisible | 3.600807e-13 | 3.548517e-13 |
+|---|---|---:|---:|
+| [`tier1`](#fig-tier1) | FEL core, one undulator segment | 1.568854 × 10{sup}`−6` | same |
+| [`tier1_unavg`](#fig-tier1-unavg) | one segment, unaveraged dynamics vs Genesis4 (priced model difference) | 6.102444 × 10{sup}`−2` | same |
+| [`tier2_genesis`](#fig-tier2-genesis) | full line, transcribed interludes | 1.365605 × 10{sup}`−5` | 1.365479 × 10{sup}`−5` |
+| [`tier2_bmad`](#fig-tier2-bmad) | full line, Bmad seam interludes | 4.846885 × 10{sup}`−2` | same |
+| [`td1`](#fig-td1) | FEL core + slippage, one undulator segment | 8.357080 × 10{sup}`−7` | same |
+| [`td2_genesis`](#fig-td2-genesis) | full line time dependent, transcribed interludes | 2.293948 × 10{sup}`−6` | same |
+| [`td2_bmad`](#fig-td2-bmad) | full line time dependent, Bmad seam interludes | 4.002424 × 10{sup}`−2` | same |
+| [`tdsase`](#fig-tdsase) | full line, pure SASE (dark start, growth from shot noise alone) | 2.365385 × 10{sup}`−6` | 2.365384 × 10{sup}`−6` |
+| [`tdsc`](#fig-tdsc) | one segment TD, space charge on (short range + long range) | 2.373113 × 10{sup}`−4` | same |
+| [`tdwk`](#fig-tdwk) | one segment TD, all wake kernels on | 8.949320 × 10{sup}`−7` | same |
+| [`weight_split`](#fig-weight-split) | nonuniform weights must be invisible | 3.600807 × 10{sup}`−13` | 3.548517 × 10{sup}`−13` |
 
 Production levels read "same" where the two builds agree to every printed digit.
 Debug and production binaries are never bit-comparable to each other, so the
@@ -93,139 +98,139 @@ in parts has a table for each part under a heading of its own.
 ### `shot-noise`
 
 | Check | Debug | Production | Bound |
-|---|---|---|---|
-| shot noise, uniform weights | 9.8998e-01 | same | 9.4180e-01 to 1.0338e+00 |
-| shot noise, uniform weights, harmonic 1 | 1.0046e+00 | same | 9.0412e-01 to 1.0628e+00 |
-| shot noise, uniform weights, harmonic 2 | 9.6731e-01 | same | 9.1183e-01 to 1.0719e+00 |
-| shot noise, uniform weights, harmonic 3 | 9.9806e-01 | same | 9.0841e-01 to 1.0679e+00 |
-| shot noise, nonuniform weights (0.25x/1.75x) | 9.8844e-01 | same | 9.4169e-01 to 1.0337e+00 |
-| shot noise, nonuniform weights (0.25x/1.75x), harmonic 1 | 1.0006e+00 | same | 9.0431e-01 to 1.0630e+00 |
-| shot noise, nonuniform weights (0.25x/1.75x), harmonic 2 | 9.5984e-01 | same | 9.1072e-01 to 1.0706e+00 |
-| shot noise, nonuniform weights (0.25x/1.75x), harmonic 3 | 1.0049e+00 | same | 9.0900e-01 to 1.0686e+00 |
-| shot noise, uniform weights, 50 electrons a beamlet | 9.6805e-01 | same | 9.1943e-01 to 1.0093e+00 |
-| shot noise, uniform weights, 50 electrons a beamlet, harmonic 1 | 9.7373e-01 | same | 8.7566e-01 to 1.0294e+00 |
-| shot noise, uniform weights, 50 electrons a beamlet, harmonic 2 | 9.4669e-01 | same | 8.9202e-01 to 1.0486e+00 |
-| shot noise, uniform weights, 50 electrons a beamlet, harmonic 3 | 9.8372e-01 | same | 8.9194e-01 to 1.0485e+00 |
-| shot noise, nonuniform weights (0.25x/1.75x), 50 electrons a beamlet | 9.6167e-01 | same | 9.1686e-01 to 1.0065e+00 |
-| shot noise, nonuniform weights (0.25x/1.75x), 50 electrons a beamlet, harmonic 1 | 9.7085e-01 | same | 8.7717e-01 to 1.0311e+00 |
-| shot noise, nonuniform weights (0.25x/1.75x), 50 electrons a beamlet, harmonic 2 | 9.3433e-01 | same | 8.8723e-01 to 1.0430e+00 |
-| shot noise, nonuniform weights (0.25x/1.75x), 50 electrons a beamlet, harmonic 3 | 9.7982e-01 | same | 8.8781e-01 to 1.0437e+00 |
-| shot noise, uniform weights, 18 electrons a beamlet | 8.9834e-01 | same | 8.5026e-01 to 9.3335e-01 |
-| shot noise, uniform weights, 18 electrons a beamlet, harmonic 1 | 8.9547e-01 | same | 8.0408e-01 to 9.4523e-01 |
-| shot noise, uniform weights, 18 electrons a beamlet, harmonic 2 | 8.7224e-01 | same | 8.1723e-01 to 9.6068e-01 |
-| shot noise, uniform weights, 18 electrons a beamlet, harmonic 3 | 9.2732e-01 | same | 8.3823e-01 to 9.8537e-01 |
-| shot noise, nonuniform weights (0.25x/1.75x), 18 electrons a beamlet | 8.9091e-01 | same | 8.5060e-01 to 9.3372e-01 |
-| shot noise, nonuniform weights (0.25x/1.75x), 18 electrons a beamlet, harmonic 1 | 9.0046e-01 | same | 8.1361e-01 to 9.5643e-01 |
-| shot noise, nonuniform weights (0.25x/1.75x), 18 electrons a beamlet, harmonic 2 | 8.6772e-01 | same | 8.1966e-01 to 9.6355e-01 |
-| shot noise, nonuniform weights (0.25x/1.75x), 18 electrons a beamlet, harmonic 3 | 9.0455e-01 | same | 8.2724e-01 to 9.7246e-01 |
-| shot noise, uniform weights, 4 electrons a beamlet | 5.0905e-01 | same | 4.7800e-01 to 5.2471e-01 |
-| shot noise, uniform weights, 4 electrons a beamlet, harmonic 1 | 5.8007e-01 | same | 5.1864e-01 to 6.0969e-01 |
-| shot noise, uniform weights, 4 electrons a beamlet, harmonic 2 | 4.6567e-01 | same | 4.2840e-01 to 5.0361e-01 |
-| shot noise, uniform weights, 4 electrons a beamlet, harmonic 3 | 4.8141e-01 | same | 4.3566e-01 to 5.1214e-01 |
-| shot noise, nonuniform weights (0.25x/1.75x), 4 electrons a beamlet | 6.1828e-01 | same | 5.9252e-01 to 6.5042e-01 |
-| shot noise, nonuniform weights (0.25x/1.75x), 4 electrons a beamlet, harmonic 1 | 6.5537e-01 | same | 5.9296e-01 to 6.9705e-01 |
-| shot noise, nonuniform weights (0.25x/1.75x), 4 electrons a beamlet, harmonic 2 | 5.8656e-01 | same | 5.5046e-01 to 6.4708e-01 |
-| shot noise, nonuniform weights (0.25x/1.75x), 4 electrons a beamlet, harmonic 3 | 6.1290e-01 | same | 5.7054e-01 to 6.7070e-01 |
-| shot noise, uniform weights, 0.25 electrons a beamlet | 3.4529e-02 | same | 3.2660e-02 to 3.5852e-02 |
-| shot noise, uniform weights, 0.25 electrons a beamlet, harmonic 1 | 4.0864e-02 | same | 3.7018e-02 to 4.3517e-02 |
-| shot noise, uniform weights, 0.25 electrons a beamlet, harmonic 2 | 3.1524e-02 | same | 2.8728e-02 to 3.3771e-02 |
-| shot noise, uniform weights, 0.25 electrons a beamlet, harmonic 3 | 3.1199e-02 | same | 2.8728e-02 to 3.3771e-02 |
+|---|---:|---:|---|
+| shot noise, uniform weights | 0.98998 | same | 0.94180 to 1.0338 |
+| shot noise, uniform weights, harmonic 1 | 1.0046 | same | 0.90412 to 1.0628 |
+| shot noise, uniform weights, harmonic 2 | 0.96731 | same | 0.91183 to 1.0719 |
+| shot noise, uniform weights, harmonic 3 | 0.99806 | same | 0.90841 to 1.0679 |
+| shot noise, nonuniform weights (0.25x/1.75x) | 0.98844 | same | 0.94169 to 1.0337 |
+| shot noise, nonuniform weights (0.25x/1.75x), harmonic 1 | 1.0006 | same | 0.90431 to 1.0630 |
+| shot noise, nonuniform weights (0.25x/1.75x), harmonic 2 | 0.95984 | same | 0.91072 to 1.0706 |
+| shot noise, nonuniform weights (0.25x/1.75x), harmonic 3 | 1.0049 | same | 0.90900 to 1.0686 |
+| shot noise, uniform weights, 50 electrons a beamlet | 0.96805 | same | 0.91943 to 1.0093 |
+| shot noise, uniform weights, 50 electrons a beamlet, harmonic 1 | 0.97373 | same | 0.87566 to 1.0294 |
+| shot noise, uniform weights, 50 electrons a beamlet, harmonic 2 | 0.94669 | same | 0.89202 to 1.0486 |
+| shot noise, uniform weights, 50 electrons a beamlet, harmonic 3 | 0.98372 | same | 0.89194 to 1.0485 |
+| shot noise, nonuniform weights (0.25x/1.75x), 50 electrons a beamlet | 0.96167 | same | 0.91686 to 1.0065 |
+| shot noise, nonuniform weights (0.25x/1.75x), 50 electrons a beamlet, harmonic 1 | 0.97085 | same | 0.87717 to 1.0311 |
+| shot noise, nonuniform weights (0.25x/1.75x), 50 electrons a beamlet, harmonic 2 | 0.93433 | same | 0.88723 to 1.0430 |
+| shot noise, nonuniform weights (0.25x/1.75x), 50 electrons a beamlet, harmonic 3 | 0.97982 | same | 0.88781 to 1.0437 |
+| shot noise, uniform weights, 18 electrons a beamlet | 0.89834 | same | 0.85026 to 0.93335 |
+| shot noise, uniform weights, 18 electrons a beamlet, harmonic 1 | 0.89547 | same | 0.80408 to 0.94523 |
+| shot noise, uniform weights, 18 electrons a beamlet, harmonic 2 | 0.87224 | same | 0.81723 to 0.96068 |
+| shot noise, uniform weights, 18 electrons a beamlet, harmonic 3 | 0.92732 | same | 0.83823 to 0.98537 |
+| shot noise, nonuniform weights (0.25x/1.75x), 18 electrons a beamlet | 0.89091 | same | 0.85060 to 0.93372 |
+| shot noise, nonuniform weights (0.25x/1.75x), 18 electrons a beamlet, harmonic 1 | 0.90046 | same | 0.81361 to 0.95643 |
+| shot noise, nonuniform weights (0.25x/1.75x), 18 electrons a beamlet, harmonic 2 | 0.86772 | same | 0.81966 to 0.96355 |
+| shot noise, nonuniform weights (0.25x/1.75x), 18 electrons a beamlet, harmonic 3 | 0.90455 | same | 0.82724 to 0.97246 |
+| shot noise, uniform weights, 4 electrons a beamlet | 0.50905 | same | 0.47800 to 0.52471 |
+| shot noise, uniform weights, 4 electrons a beamlet, harmonic 1 | 0.58007 | same | 0.51864 to 0.60969 |
+| shot noise, uniform weights, 4 electrons a beamlet, harmonic 2 | 0.46567 | same | 0.42840 to 0.50361 |
+| shot noise, uniform weights, 4 electrons a beamlet, harmonic 3 | 0.48141 | same | 0.43566 to 0.51214 |
+| shot noise, nonuniform weights (0.25x/1.75x), 4 electrons a beamlet | 0.61828 | same | 0.59252 to 0.65042 |
+| shot noise, nonuniform weights (0.25x/1.75x), 4 electrons a beamlet, harmonic 1 | 0.65537 | same | 0.59296 to 0.69705 |
+| shot noise, nonuniform weights (0.25x/1.75x), 4 electrons a beamlet, harmonic 2 | 0.58656 | same | 0.55046 to 0.64708 |
+| shot noise, nonuniform weights (0.25x/1.75x), 4 electrons a beamlet, harmonic 3 | 0.61290 | same | 0.57054 to 0.67070 |
+| shot noise, uniform weights, 0.25 electrons a beamlet | 3.4529 × 10{sup}`−2` | same | 3.2660 × 10{sup}`−2` to 3.5852 × 10{sup}`−2` |
+| shot noise, uniform weights, 0.25 electrons a beamlet, harmonic 1 | 4.0864 × 10{sup}`−2` | same | 3.7018 × 10{sup}`−2` to 4.3517 × 10{sup}`−2` |
+| shot noise, uniform weights, 0.25 electrons a beamlet, harmonic 2 | 3.1524 × 10{sup}`−2` | same | 2.8728 × 10{sup}`−2` to 3.3771 × 10{sup}`−2` |
+| shot noise, uniform weights, 0.25 electrons a beamlet, harmonic 3 | 3.1199 × 10{sup}`−2` | same | 2.8728 × 10{sup}`−2` to 3.3771 × 10{sup}`−2` |
 | shot noise, uniform weights, 0.25 electrons a beamlet: the loader warns of beamlets under one electron |  | same | holds |
-| shot noise, nonuniform weights (0.25x/1.75x), 0.25 electrons a beamlet | 5.3556e-02 | same | 5.1031e-02 to 5.6018e-02 |
-| shot noise, nonuniform weights (0.25x/1.75x), 0.25 electrons a beamlet, harmonic 1 | 6.4040e-02 | same | 5.7841e-02 to 6.7995e-02 |
-| shot noise, nonuniform weights (0.25x/1.75x), 0.25 electrons a beamlet, harmonic 2 | 4.8221e-02 | same | 4.4888e-02 to 5.2768e-02 |
-| shot noise, nonuniform weights (0.25x/1.75x), 0.25 electrons a beamlet, harmonic 3 | 4.8408e-02 | same | 4.4888e-02 to 5.2768e-02 |
+| shot noise, nonuniform weights (0.25x/1.75x), 0.25 electrons a beamlet | 5.3556 × 10{sup}`−2` | same | 5.1031 × 10{sup}`−2` to 5.6018 × 10{sup}`−2` |
+| shot noise, nonuniform weights (0.25x/1.75x), 0.25 electrons a beamlet, harmonic 1 | 6.4040 × 10{sup}`−2` | same | 5.7841 × 10{sup}`−2` to 6.7995 × 10{sup}`−2` |
+| shot noise, nonuniform weights (0.25x/1.75x), 0.25 electrons a beamlet, harmonic 2 | 4.8221 × 10{sup}`−2` | same | 4.4888 × 10{sup}`−2` to 5.2768 × 10{sup}`−2` |
+| shot noise, nonuniform weights (0.25x/1.75x), 0.25 electrons a beamlet, harmonic 3 | 4.8408 × 10{sup}`−2` | same | 4.4888 × 10{sup}`−2` to 5.2768 × 10{sup}`−2` |
 | shot noise, nonuniform weights (0.25x/1.75x), 0.25 electrons a beamlet: the loader warns of beamlets under one electron |  | same | holds |
-| shot noise, the level the loader states for the first-order kick against the closed form | 9.2149e-15 | 8.9928e-15 | <= 1.0000e-04 |
-| shot noise, weight load, uniform weights, 146.4 electrons a beamlet | 1.0015e+00 | same | 9.6950e-01 to 1.0305e+00 |
-| shot noise, weight load, uniform weights, 146.4 electrons a beamlet, harmonic 1 | 1.0205e+00 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, uniform weights, 146.4 electrons a beamlet, harmonic 2 | 9.8898e-01 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, uniform weights, 146.4 electrons a beamlet, harmonic 3 | 1.0257e+00 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, uniform weights, 146.4 electrons a beamlet, harmonic 4 | 9.9247e-01 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, uniform weights, 146.4 electrons a beamlet, harmonic 5 | 9.9995e-01 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, uniform weights, 146.4 electrons a beamlet, harmonic 6 | 1.0132e+00 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, uniform weights, 146.4 electrons a beamlet, harmonic 7 | 9.7013e-01 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, 146.4 electrons a beamlet: the variance of the slices' counts over the binomial variance | 1.0237e+00 | same | 8.8589e-01 to 1.1141e+00 |
-| shot noise, weight load, uniform weights, 18 electrons a beamlet | 9.8888e-01 | same | 9.6950e-01 to 1.0305e+00 |
-| shot noise, weight load, uniform weights, 18 electrons a beamlet, harmonic 1 | 9.9440e-01 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, uniform weights, 18 electrons a beamlet, harmonic 2 | 9.8757e-01 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, uniform weights, 18 electrons a beamlet, harmonic 3 | 1.0080e+00 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, uniform weights, 18 electrons a beamlet, harmonic 4 | 9.6726e-01 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, uniform weights, 18 electrons a beamlet, harmonic 5 | 9.8476e-01 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, uniform weights, 18 electrons a beamlet, harmonic 6 | 9.8663e-01 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, uniform weights, 18 electrons a beamlet, harmonic 7 | 9.9359e-01 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, 18 electrons a beamlet: the variance of the slices' counts over the binomial variance | 9.8114e-01 | same | 8.8589e-01 to 1.1141e+00 |
-| shot noise, weight load, uniform weights, 4 electrons a beamlet | 9.9131e-01 | same | 9.6950e-01 to 1.0305e+00 |
-| shot noise, weight load, uniform weights, 4 electrons a beamlet, harmonic 1 | 9.8438e-01 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, uniform weights, 4 electrons a beamlet, harmonic 2 | 9.8864e-01 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, uniform weights, 4 electrons a beamlet, harmonic 3 | 1.0353e+00 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, uniform weights, 4 electrons a beamlet, harmonic 4 | 9.6693e-01 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, uniform weights, 4 electrons a beamlet, harmonic 5 | 9.7079e-01 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, uniform weights, 4 electrons a beamlet, harmonic 6 | 1.0073e+00 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, uniform weights, 4 electrons a beamlet, harmonic 7 | 9.8585e-01 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, 4 electrons a beamlet: the variance of the slices' counts over the binomial variance | 9.8566e-01 | same | 8.8589e-01 to 1.1141e+00 |
-| shot noise, weight load, uniform weights, 1 electron a beamlet | 1.0059e+00 | same | 9.6950e-01 to 1.0305e+00 |
-| shot noise, weight load, uniform weights, 1 electron a beamlet, harmonic 1 | 1.0207e+00 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, uniform weights, 1 electron a beamlet, harmonic 2 | 1.0079e+00 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, uniform weights, 1 electron a beamlet, harmonic 3 | 1.0358e+00 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, uniform weights, 1 electron a beamlet, harmonic 4 | 9.8015e-01 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, uniform weights, 1 electron a beamlet, harmonic 5 | 9.8755e-01 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, uniform weights, 1 electron a beamlet, harmonic 6 | 9.8160e-01 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, uniform weights, 1 electron a beamlet, harmonic 7 | 1.0278e+00 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, 1 electron a beamlet: the variance of the slices' counts over the binomial variance | 9.5160e-01 | same | 8.8589e-01 to 1.1141e+00 |
-| shot noise, weight load, uniform weights, 0.25 electrons a beamlet | 9.9828e-01 | same | 9.6950e-01 to 1.0305e+00 |
-| shot noise, weight load, uniform weights, 0.25 electrons a beamlet, harmonic 1 | 1.0199e+00 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, uniform weights, 0.25 electrons a beamlet, harmonic 2 | 9.5666e-01 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, uniform weights, 0.25 electrons a beamlet, harmonic 3 | 1.0137e+00 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, uniform weights, 0.25 electrons a beamlet, harmonic 4 | 9.8449e-01 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, uniform weights, 0.25 electrons a beamlet, harmonic 5 | 9.9997e-01 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, uniform weights, 0.25 electrons a beamlet, harmonic 6 | 1.0116e+00 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, uniform weights, 0.25 electrons a beamlet, harmonic 7 | 1.0017e+00 | same | 9.1931e-01 to 1.0807e+00 |
-| shot noise, weight load, 0.25 electrons a beamlet: the variance of the slices' counts over the binomial variance | 1.0374e+00 | same | 8.8589e-01 to 1.1141e+00 |
-| shot noise, weight load, the loaded charge against the input file's, worst over the scans | 2.2809e-13 | same | <= 1.0000e-12 |
-| shot noise, weight load, the level the loader states against the closed form | 2.2737e-13 | same | <= 1.0000e-04 |
+| shot noise, the level the loader states for the first-order kick against the closed form | 9.2149 × 10{sup}`−15` | 8.9928 × 10{sup}`−15` | ≤ 10{sup}`−4` |
+| shot noise, weight load, uniform weights, 146.4 electrons a beamlet | 1.0015 | same | 0.96950 to 1.0305 |
+| shot noise, weight load, uniform weights, 146.4 electrons a beamlet, harmonic 1 | 1.0205 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, uniform weights, 146.4 electrons a beamlet, harmonic 2 | 0.98898 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, uniform weights, 146.4 electrons a beamlet, harmonic 3 | 1.0257 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, uniform weights, 146.4 electrons a beamlet, harmonic 4 | 0.99247 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, uniform weights, 146.4 electrons a beamlet, harmonic 5 | 0.99995 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, uniform weights, 146.4 electrons a beamlet, harmonic 6 | 1.0132 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, uniform weights, 146.4 electrons a beamlet, harmonic 7 | 0.97013 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, 146.4 electrons a beamlet: the variance of the slices' counts over the binomial variance | 1.0237 | same | 0.88589 to 1.1141 |
+| shot noise, weight load, uniform weights, 18 electrons a beamlet | 0.98888 | same | 0.96950 to 1.0305 |
+| shot noise, weight load, uniform weights, 18 electrons a beamlet, harmonic 1 | 0.99440 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, uniform weights, 18 electrons a beamlet, harmonic 2 | 0.98757 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, uniform weights, 18 electrons a beamlet, harmonic 3 | 1.0080 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, uniform weights, 18 electrons a beamlet, harmonic 4 | 0.96726 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, uniform weights, 18 electrons a beamlet, harmonic 5 | 0.98476 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, uniform weights, 18 electrons a beamlet, harmonic 6 | 0.98663 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, uniform weights, 18 electrons a beamlet, harmonic 7 | 0.99359 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, 18 electrons a beamlet: the variance of the slices' counts over the binomial variance | 0.98114 | same | 0.88589 to 1.1141 |
+| shot noise, weight load, uniform weights, 4 electrons a beamlet | 0.99131 | same | 0.96950 to 1.0305 |
+| shot noise, weight load, uniform weights, 4 electrons a beamlet, harmonic 1 | 0.98438 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, uniform weights, 4 electrons a beamlet, harmonic 2 | 0.98864 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, uniform weights, 4 electrons a beamlet, harmonic 3 | 1.0353 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, uniform weights, 4 electrons a beamlet, harmonic 4 | 0.96693 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, uniform weights, 4 electrons a beamlet, harmonic 5 | 0.97079 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, uniform weights, 4 electrons a beamlet, harmonic 6 | 1.0073 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, uniform weights, 4 electrons a beamlet, harmonic 7 | 0.98585 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, 4 electrons a beamlet: the variance of the slices' counts over the binomial variance | 0.98566 | same | 0.88589 to 1.1141 |
+| shot noise, weight load, uniform weights, 1 electron a beamlet | 1.0059 | same | 0.96950 to 1.0305 |
+| shot noise, weight load, uniform weights, 1 electron a beamlet, harmonic 1 | 1.0207 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, uniform weights, 1 electron a beamlet, harmonic 2 | 1.0079 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, uniform weights, 1 electron a beamlet, harmonic 3 | 1.0358 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, uniform weights, 1 electron a beamlet, harmonic 4 | 0.98015 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, uniform weights, 1 electron a beamlet, harmonic 5 | 0.98755 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, uniform weights, 1 electron a beamlet, harmonic 6 | 0.98160 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, uniform weights, 1 electron a beamlet, harmonic 7 | 1.0278 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, 1 electron a beamlet: the variance of the slices' counts over the binomial variance | 0.95160 | same | 0.88589 to 1.1141 |
+| shot noise, weight load, uniform weights, 0.25 electrons a beamlet | 0.99828 | same | 0.96950 to 1.0305 |
+| shot noise, weight load, uniform weights, 0.25 electrons a beamlet, harmonic 1 | 1.0199 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, uniform weights, 0.25 electrons a beamlet, harmonic 2 | 0.95666 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, uniform weights, 0.25 electrons a beamlet, harmonic 3 | 1.0137 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, uniform weights, 0.25 electrons a beamlet, harmonic 4 | 0.98449 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, uniform weights, 0.25 electrons a beamlet, harmonic 5 | 0.99997 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, uniform weights, 0.25 electrons a beamlet, harmonic 6 | 1.0116 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, uniform weights, 0.25 electrons a beamlet, harmonic 7 | 1.0017 | same | 0.91931 to 1.0807 |
+| shot noise, weight load, 0.25 electrons a beamlet: the variance of the slices' counts over the binomial variance | 1.0374 | same | 0.88589 to 1.1141 |
+| shot noise, weight load, the loaded charge against the input file's, worst over the scans | 2.2809 × 10{sup}`−13` | same | ≤ 10{sup}`−12` |
+| shot noise, weight load, the level the loader states against the closed form | 2.2737 × 10{sup}`−13` | same | ≤ 10{sup}`−4` |
 | shot noise, weight load, every weight is a whole number of counted electrons, in whole beamlets |  | same | holds |
-| shot noise, weight load, Gaussian bunch, the slices with particles | 9.9492e-01 | same | 9.6862e-01 to 1.0314e+00 |
+| shot noise, weight load, Gaussian bunch, the slices with particles | 0.99492 | same | 0.96862 to 1.0314 |
 | shot noise, weight load, Gaussian bunch: a slice that drew no electron has no particles |  | same | holds |
-| shot noise, weight load, Gaussian bunch: the loaded electrons are a whole number | 2.7285e-12 | 1.8190e-12 | <= 1.0000e-06 |
-| shot noise, weight load, keep mode | 9.2015e-01 | same | 8.3913e-01 to 1.1609e+00 |
-| shot noise, weight load, keep mode: every particle of the bunch is present at its own charge | 1.3139e-16 | same | <= 1.0000e-12 |
-| shot noise, slices of 3 wavelengths, weight: noise power at the multiples of k_r/n that are not harmonics | 1.0116e+00 | same | 9.2935e-01 to 1.0707e+00 |
-| shot noise, slices of 3 wavelengths, weight: the spread of a period's electrons over the binomial spread | 1.0763e+00 | same | 8.7543e-01 to 1.1246e+00 |
-| shot noise, slices of 3 wavelengths, first_order: noise power at the multiples of k_r/n that are not harmonics | 3.6096e-01 | same | >= 0.0000e+00 |
-| shot noise, slices of 3 wavelengths, no noise: bunching of a slice at the multiples of k_r/n that are not harmonics | 2.0127e-16 | 2.0456e-16 | <= 1.0000e-12 |
-| shot noise, slices of 12 wavelengths, weight: noise power at the multiples of k_r/n that are not harmonics | 9.9951e-01 | same | 9.7050e-01 to 1.0295e+00 |
-| shot noise, slices of 12 wavelengths, weight: the spread of a period's electrons over the binomial spread | 1.0286e+00 | same | 9.3763e-01 to 1.0624e+00 |
-| shot noise, slices of 12 wavelengths, first_order: noise power at the multiples of k_r/n that are not harmonics | 4.6390e-01 | same | >= 0.0000e+00 |
-| shot noise, slices of 12 wavelengths, no noise: bunching of a slice at the multiples of k_r/n that are not harmonics | 8.2284e-16 | 7.9150e-16 | <= 1.0000e-12 |
-| shot noise, slices of 3 wavelengths after a tracked segment, without migration: the spread of a period's charge over that of its macroparticles placed at random | 5.7353e-01 | same | <= 1.2784e+00 |
-| shot noise, slices of 3 wavelengths after a tracked segment, with migration: the spread of a period's charge over that of its macroparticles placed at random | 5.9239e-01 | same | <= 1.2778e+00 |
+| shot noise, weight load, Gaussian bunch: the loaded electrons are a whole number | 2.7285 × 10{sup}`−12` | 1.8190 × 10{sup}`−12` | ≤ 10{sup}`−6` |
+| shot noise, weight load, keep mode | 0.92015 | same | 0.83913 to 1.1609 |
+| shot noise, weight load, keep mode: every particle of the bunch is present at its own charge | 1.3139 × 10{sup}`−16` | same | ≤ 10{sup}`−12` |
+| shot noise, slices of 3 wavelengths, weight: noise power at the multiples of k_r/n that are not harmonics | 1.0116 | same | 0.92935 to 1.0707 |
+| shot noise, slices of 3 wavelengths, weight: the spread of a period's electrons over the binomial spread | 1.0763 | same | 0.87543 to 1.1246 |
+| shot noise, slices of 3 wavelengths, first_order: noise power at the multiples of k_r/n that are not harmonics | 0.36096 | same | ≥ 0 |
+| shot noise, slices of 3 wavelengths, no noise: bunching of a slice at the multiples of k_r/n that are not harmonics | 2.0127 × 10{sup}`−16` | 2.0456 × 10{sup}`−16` | ≤ 10{sup}`−12` |
+| shot noise, slices of 12 wavelengths, weight: noise power at the multiples of k_r/n that are not harmonics | 0.99951 | same | 0.97050 to 1.0295 |
+| shot noise, slices of 12 wavelengths, weight: the spread of a period's electrons over the binomial spread | 1.0286 | same | 0.93763 to 1.0624 |
+| shot noise, slices of 12 wavelengths, first_order: noise power at the multiples of k_r/n that are not harmonics | 0.46390 | same | ≥ 0 |
+| shot noise, slices of 12 wavelengths, no noise: bunching of a slice at the multiples of k_r/n that are not harmonics | 8.2284 × 10{sup}`−16` | 7.9150 × 10{sup}`−16` | ≤ 10{sup}`−12` |
+| shot noise, slices of 3 wavelengths after a tracked segment, without migration: the spread of a period's charge over that of its macroparticles placed at random | 0.57353 | same | ≤ 1.2784 |
+| shot noise, slices of 3 wavelengths after a tracked segment, with migration: the spread of a period's charge over that of its macroparticles placed at random | 0.59239 | same | ≤ 1.2778 |
 | shot noise, Gaussian bunch, beam.beamlet_min_electrons at its default: each slice's charge is the charge with the key at 0 |  | same | holds |
 | shot noise, Gaussian bunch, beam.beamlet_min_electrons at its default: each slice has min(n/M, max(1, floor(N/n_min))) beamlets |  | same | holds |
 | shot noise, Gaussian bunch, beam.beamlet_min_electrons at its default: no beamlet is under the limit where the slice holds it |  | same | holds |
 | shot noise, Gaussian bunch, beam.beamlet_min_electrons at its default: the loader states the slices with fewer beamlets |  | same | holds |
-| shot noise, Gaussian bunch, beam.beamlet_min_electrons at its default, fewer beamlets | 1.4874e-01 | same | 1.3431e-01 to 1.6010e-01 |
-| shot noise, Gaussian bunch, beam.beamlet_min_electrons at its default, the input file's beamlets | 7.5206e-01 | same | 7.0908e-01 to 8.0375e-01 |
+| shot noise, Gaussian bunch, beam.beamlet_min_electrons at its default, fewer beamlets | 0.14874 | same | 0.13431 to 0.16010 |
+| shot noise, Gaussian bunch, beam.beamlet_min_electrons at its default, the input file's beamlets | 0.75206 | same | 0.70908 to 0.80375 |
 | shot noise, Gaussian bunch, beamlets of 18 electrons or more: each slice's charge is the charge with the key at 0 |  | same | holds |
 | shot noise, Gaussian bunch, beamlets of 18 electrons or more: each slice has min(n/M, max(1, floor(N/n_min))) beamlets |  | same | holds |
 | shot noise, Gaussian bunch, beamlets of 18 electrons or more: no beamlet is under the limit where the slice holds it |  | same | holds |
 | shot noise, Gaussian bunch, beamlets of 18 electrons or more: the loader states the slices with fewer beamlets |  | same | holds |
-| shot noise, Gaussian bunch, beamlets of 18 electrons or more, one beamlet, under the limit | 6.1763e-01 | same | 5.6027e-01 to 7.1029e-01 |
-| shot noise, Gaussian bunch, beamlets of 18 electrons or more, fewer beamlets | 9.0567e-01 | same | 8.4096e-01 to 9.5976e-01 |
-| shot noise, Gaussian bunch, beamlets of 18 electrons or more, the input file's beamlets | 9.2958e-01 | same | 8.7360e-01 to 1.0174e+00 |
+| shot noise, Gaussian bunch, beamlets of 18 electrons or more, one beamlet, under the limit | 0.61763 | same | 0.56027 to 0.71029 |
+| shot noise, Gaussian bunch, beamlets of 18 electrons or more, fewer beamlets | 0.90567 | same | 0.84096 to 0.95976 |
+| shot noise, Gaussian bunch, beamlets of 18 electrons or more, the input file's beamlets | 0.92958 | same | 0.87360 to 1.0174 |
 | beamlet size, harmonics 1, 1024 macroparticles in a slice, beam.beamlet_size unset: derived as 4, recorded in the stats file and loaded |  | same | holds |
-| beamlet size, harmonics 1, 1024 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 1 over the shot noise | 9.9288e-01 | same | 8.1958e-01 to 1.1804e+00 |
+| beamlet size, harmonics 1, 1024 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 1 over the shot noise | 0.99288 | same | 0.81958 to 1.1804 |
 | beamlet size, harmonics 1, 3, 1024 macroparticles in a slice, beam.beamlet_size unset: derived as 8, recorded in the stats file and loaded |  | same | holds |
-| beamlet size, harmonics 1, 3, 1024 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 1 over the shot noise | 9.7400e-01 | same | 8.1958e-01 to 1.1804e+00 |
-| beamlet size, harmonics 1, 3, 1024 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 3 over the shot noise | 1.0025e+00 | same | 8.1958e-01 to 1.1804e+00 |
+| beamlet size, harmonics 1, 3, 1024 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 1 over the shot noise | 0.97400 | same | 0.81958 to 1.1804 |
+| beamlet size, harmonics 1, 3, 1024 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 3 over the shot noise | 1.0025 | same | 0.81958 to 1.1804 |
 | beamlet size, harmonics 1, 3, 5, 1536 macroparticles in a slice, beam.beamlet_size unset: derived as 12, recorded in the stats file and loaded |  | same | holds |
-| beamlet size, harmonics 1, 3, 5, 1536 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 1 over the shot noise | 1.0021e+00 | same | 8.1958e-01 to 1.1804e+00 |
-| beamlet size, harmonics 1, 3, 5, 1536 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 3 over the shot noise | 9.8938e-01 | same | 8.1958e-01 to 1.1804e+00 |
-| beamlet size, harmonics 1, 3, 5, 1536 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 5 over the shot noise | 1.0448e+00 | same | 8.1958e-01 to 1.1804e+00 |
+| beamlet size, harmonics 1, 3, 5, 1536 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 1 over the shot noise | 1.0021 | same | 0.81958 to 1.1804 |
+| beamlet size, harmonics 1, 3, 5, 1536 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 3 over the shot noise | 0.98938 | same | 0.81958 to 1.1804 |
+| beamlet size, harmonics 1, 3, 5, 1536 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 5 over the shot noise | 1.0448 | same | 0.81958 to 1.1804 |
 | beamlet size, harmonics 1, 3, 5, 1024 macroparticles in a slice, beam.beamlet_size unset: derived as 16, recorded in the stats file and loaded |  | same | holds |
-| beamlet size, harmonics 1, 3, 5, 1024 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 1 over the shot noise | 9.5694e-01 | same | 8.1958e-01 to 1.1804e+00 |
-| beamlet size, harmonics 1, 3, 5, 1024 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 3 over the shot noise | 1.0204e+00 | same | 8.1958e-01 to 1.1804e+00 |
-| beamlet size, harmonics 1, 3, 5, 1024 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 5 over the shot noise | 9.6103e-01 | same | 8.1958e-01 to 1.1804e+00 |
+| beamlet size, harmonics 1, 3, 5, 1024 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 1 over the shot noise | 0.95694 | same | 0.81958 to 1.1804 |
+| beamlet size, harmonics 1, 3, 5, 1024 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 3 over the shot noise | 1.0204 | same | 0.81958 to 1.1804 |
+| beamlet size, harmonics 1, 3, 5, 1024 macroparticles in a slice, beam.beamlet_size unset: noise power at harmonic 5 over the shot noise | 0.96103 | same | 0.81958 to 1.1804 |
 | beamlet size, harmonic 3 carried: 6 refused with the size accepted, 7 loaded |  | same | holds |
 | beamlet size, harmonic 5 carried: 10 refused with the size accepted, 11 loaded |  | same | holds |
 | macroparticle count, harmonics 1, beam.n_particle unset: derived as 2048, recorded in the stats file and loaded |  | same | holds |
@@ -236,52 +241,52 @@ in parts has a table for each part under a heading of its own.
 | shot noise, a slice with no charge is loaded with no particles |  | same | holds |
 | shot noise, the slices with charge beside slices with none keep their particles and charge |  | same | holds |
 | shot noise, keep load: the noise reported on the beamlets the loader made |  | same | holds |
-| shot noise, keep mode, beamlets of a generated bunch | 9.7811e-01 | same | 8.4595e-01 to 1.1297e+00 |
-| shot noise, keep mode, beamlets of a generated bunch, harmonic 1 | 1.0199e+00 | same | 7.3882e-01 to 1.2281e+00 |
-| shot noise, keep mode, beamlets of a generated bunch, harmonic 2 | 9.3672e-01 | same | 7.4512e-01 to 1.2386e+00 |
-| shot noise, keep mode, beamlets of a generated bunch, harmonic 3 | 9.7771e-01 | same | 7.4233e-01 to 1.2339e+00 |
+| shot noise, keep mode, beamlets of a generated bunch | 0.97811 | same | 0.84595 to 1.1297 |
+| shot noise, keep mode, beamlets of a generated bunch, harmonic 1 | 1.0199 | same | 0.73882 to 1.2281 |
+| shot noise, keep mode, beamlets of a generated bunch, harmonic 2 | 0.93672 | same | 0.74512 to 1.2386 |
+| shot noise, keep mode, beamlets of a generated bunch, harmonic 3 | 0.97771 | same | 0.74233 to 1.2339 |
 | shot noise, copies load: the noise reported on particles sharing their transverse coordinates |  | same | holds |
-| shot noise, copies made outside the loader | 9.8365e-01 | same | 7.4239e-01 to 1.2332e+00 |
-| shot noise, copies made outside the loader, harmonic 1 | 9.6382e-01 | same | 5.6025e-01 to 1.4067e+00 |
-| shot noise, copies made outside the loader, harmonic 2 | 1.0216e+00 | same | 5.6503e-01 to 1.4187e+00 |
-| shot noise, copies made outside the loader, harmonic 3 | 9.6553e-01 | same | 5.6291e-01 to 1.4134e+00 |
+| shot noise, copies made outside the loader | 0.98365 | same | 0.74239 to 1.2332 |
+| shot noise, copies made outside the loader, harmonic 1 | 0.96382 | same | 0.56025 to 1.4067 |
+| shot noise, copies made outside the loader, harmonic 2 | 1.0216 | same | 0.56503 to 1.4187 |
+| shot noise, copies made outside the loader, harmonic 3 | 0.96553 | same | 0.56291 to 1.4134 |
 | shot noise, cells load: the noise reported on the occupants of each deposit cell |  | same | holds |
-| shot noise, the occupants of each deposit cell | 9.6999e-01 | same | 7.4336e-01 to 1.2349e+00 |
-| shot noise, the occupants of each deposit cell, harmonic 1 | 1.0530e+00 | same | 5.6387e-01 to 1.4158e+00 |
-| shot noise, the occupants of each deposit cell, harmonic 2 | 9.4860e-01 | same | 5.6663e-01 to 1.4227e+00 |
-| shot noise, the occupants of each deposit cell, harmonic 3 | 9.0833e-01 | same | 5.5990e-01 to 1.4058e+00 |
-| mode split against the dump's far field | 3.3670e-16 | 1.1223e-16 | <= 1.0000e-06 |
+| shot noise, the occupants of each deposit cell | 0.96999 | same | 0.74336 to 1.2349 |
+| shot noise, the occupants of each deposit cell, harmonic 1 | 1.0530 | same | 0.56387 to 1.4158 |
+| shot noise, the occupants of each deposit cell, harmonic 2 | 0.94860 | same | 0.56663 to 1.4227 |
+| shot noise, the occupants of each deposit cell, harmonic 3 | 0.90833 | same | 0.55990 to 1.4058 |
+| mode split against the dump's far field | 3.3670 × 10{sup}`−16` | 1.1223 × 10{sup}`−16` | ≤ 10{sup}`−6` |
 
 (val-levels-load)=
 ### `load`
 
 | Check | Debug | Production | Bound |
-|---|---|---|---|
-| keep mode against the bunch, currents, counts and moments | 1.5202e-11 | 1.0440e-11 | <= 1.0000e-10 |
-| the dump carries the bunch's charge | 2.1036e-16 | same | <= 1.0000e-12 |
-| keep mode, quiet start, copies stored outside their slice, 3 wavelengths per slice | 0 | same | = 0 |
-| keep mode, quiet start, copies stored outside their slice, 1 wavelength per slice | 0 | same | = 0 |
-| split weights against the unsplit load | 3.4719e-12 | same | <= 1.0000e-11 |
+|---|---:|---:|---|
+| keep mode against the bunch, currents, counts and moments | 1.5202 × 10{sup}`−11` | 1.0440 × 10{sup}`−11` | ≤ 10{sup}`−10` |
+| the dump carries the bunch's charge | 2.1036 × 10{sup}`−16` | same | ≤ 10{sup}`−12` |
+| keep mode, quiet start, copies stored outside their slice, 3 wavelengths per slice | 0 | same | = 0 |
+| keep mode, quiet start, copies stored outside their slice, 1 wavelength per slice | 0 | same | = 0 |
+| split weights against the unsplit load | 3.4719 × 10{sup}`−12` | same | ≤ 10{sup}`−11` |
 | refused, noise on the unquiet generator |  | same | holds |
 | copies made outside the loader take the noise on the copies |  | same | holds |
 | refused, copies shifted singly |  | same | holds |
 | refused, a slice dump through beam.position_file |  | same | holds |
 | refused, a negative window.n_wavelength |  | same | holds |
-| in-cone startup, Gaussian bunch in sample mode | 4.3086e-02 | same | <= 3.5000e-01 |
-| in-cone startup, Gaussian bunch in sample mode, fewer beamlets in the slices of little charge | 2.1412e-01 | same | <= 3.5000e-01 |
-| in-cone startup, Gaussian bunch in sample mode, the weight load, mean of 4 seeds | 3.1388e-02 | same | <= 3.5000e-01 |
+| in-cone startup, Gaussian bunch in sample mode | 4.3086 × 10{sup}`−2` | same | ≤ 0.35 |
+| in-cone startup, Gaussian bunch in sample mode, fewer beamlets in the slices of little charge | 0.21412 | same | ≤ 0.35 |
+| in-cone startup, Gaussian bunch in sample mode, the weight load, mean of 4 seeds | 3.1388 × 10{sup}`−2` | same | ≤ 0.35 |
 | steady state by its current, averaged, sample load: one slice |  | same | holds |
-| steady state by its current, averaged, sample load: the current of the slice against the stated current, rel | 3.0316e-16 | same | <= 1.0000e-13 |
-| steady state by its current, averaged, sample load: the weights of the particles against I spacing / (c n), rel | 0.0000e+00 | same | <= 1.0000e-13 |
+| steady state by its current, averaged, sample load: the current of the slice against the stated current, rel | 3.0316 × 10{sup}`−16` | same | ≤ 10{sup}`−13` |
+| steady state by its current, averaged, sample load: the weights of the particles against I spacing / (c n), rel | 0 | same | ≤ 10{sup}`−13` |
 | steady state by its current, averaged, keep load: one slice |  | same | holds |
-| steady state by its current, averaged, keep load: the current of the slice against the stated current, rel | 3.0316e-16 | same | <= 1.0000e-13 |
-| steady state by its current, averaged, keep load: the weights of the particles against I spacing / (c n), rel | 0.0000e+00 | same | <= 1.0000e-13 |
+| steady state by its current, averaged, keep load: the current of the slice against the stated current, rel | 3.0316 × 10{sup}`−16` | same | ≤ 10{sup}`−13` |
+| steady state by its current, averaged, keep load: the weights of the particles against I spacing / (c n), rel | 0 | same | ≤ 10{sup}`−13` |
 | steady state by its current, unaveraged, sample load: one slice |  | same | holds |
-| steady state by its current, unaveraged, sample load: the current of the slice against the stated current, rel | 3.0316e-16 | same | <= 1.0000e-13 |
-| steady state by its current, unaveraged, sample load: the weights of the particles against I spacing / (c n), rel | 0.0000e+00 | same | <= 1.0000e-13 |
+| steady state by its current, unaveraged, sample load: the current of the slice against the stated current, rel | 3.0316 × 10{sup}`−16` | same | ≤ 10{sup}`−13` |
+| steady state by its current, unaveraged, sample load: the weights of the particles against I spacing / (c n), rel | 0 | same | ≤ 10{sup}`−13` |
 | steady state by its current, unaveraged, keep load: one slice |  | same | holds |
-| steady state by its current, unaveraged, keep load: the current of the slice against the stated current, rel | 3.0316e-16 | same | <= 1.0000e-13 |
-| steady state by its current, unaveraged, keep load: the weights of the particles against I spacing / (c n), rel | 0.0000e+00 | same | <= 1.0000e-13 |
+| steady state by its current, unaveraged, keep load: the current of the slice against the stated current, rel | 3.0316 × 10{sup}`−16` | same | ≤ 10{sup}`−13` |
+| steady state by its current, unaveraged, keep load: the weights of the particles against I spacing / (c n), rel | 0 | same | ≤ 10{sup}`−13` |
 | refused, a charge with no length under the sample load |  | same | holds |
 | refused, a charge with no length under the keep load |  | same | holds |
 | refused, a charge with no length under the electrons load |  | same | holds |
@@ -294,16 +299,16 @@ in parts has a table for each part under a heading of its own.
 ### `electron-load`
 
 | Check | Debug | Production | Bound |
-|---|---|---|---|
-| electrons load: particles less the window's electrons | 0.0000e+00 | same | = 0 |
-| electrons load: weight against the window's charge over its electrons | 5.3291e-15 | same | <= 1.0000e-12 |
-| electrons load: loaded charge against the window's | 5.1070e-15 | same | <= 1.0000e-12 |
-| electrons load: <\|S(k)\|^2> / N against 1, worst of 9 wavenumbers | 2.9331e-02 | same | <= 7.8125e-02 |
-| electrons load: correlation of S between neighboring slices | 7.3019e-03 | same | <= 5.5351e-02 |
-| electrons load: variance of the slice counts against the multinomial's | 1.2888e-02 | same | <= 1.1070e-01 |
-| electrons load: rms of x against the described beam's | 1.2378e-05 | same | <= 2.7621e-03 |
-| electrons load: rms of y against the described beam's | 5.3650e-04 | same | <= 2.7621e-03 |
-| electrons load: rms of pz against the described beam's | 7.1031e-04 | same | <= 2.7621e-03 |
+|---|---:|---:|---|
+| electrons load: particles less the window's electrons | 0 | same | = 0 |
+| electrons load: weight against the window's charge over its electrons | 5.3291 × 10{sup}`−15` | same | ≤ 10{sup}`−12` |
+| electrons load: loaded charge against the window's | 5.1070 × 10{sup}`−15` | same | ≤ 10{sup}`−12` |
+| electrons load: <\|S(k)\|^2> / N against 1, worst of 9 wavenumbers | 2.9331 × 10{sup}`−2` | same | ≤ 7.8125 × 10{sup}`−2` |
+| electrons load: correlation of S between neighboring slices | 7.3019 × 10{sup}`−3` | same | ≤ 5.5351 × 10{sup}`−2` |
+| electrons load: variance of the slice counts against the multinomial's | 1.2888 × 10{sup}`−2` | same | ≤ 0.11070 |
+| electrons load: rms of x against the described beam's | 1.2378 × 10{sup}`−5` | same | ≤ 2.7621 × 10{sup}`−3` |
+| electrons load: rms of y against the described beam's | 5.3650 × 10{sup}`−4` | same | ≤ 2.7621 × 10{sup}`−3` |
+| electrons load: rms of pz against the described beam's | 7.1031 × 10{sup}`−4` | same | ≤ 2.7621 × 10{sup}`−3` |
 | electrons load: the same file at 1 thread and at 8 |  | same | holds |
 | electrons load: beam.quiet_start = F is refused with the key named |  | same | holds |
 | electrons load: beam.beamlet_size = 8 is refused with the key named |  | same | holds |
@@ -311,103 +316,103 @@ in parts has a table for each part under a heading of its own.
 | electrons load: beam.beamlet_min_electrons = 0 is refused with the key named |  | same | holds |
 | electrons load: beam.shot_noise_method = first_order is refused with the key named |  | same | holds |
 | electrons load: the resolved input file loads the same beam |  | same | holds |
-| electrons from a file: particles kept | 20000 | same | = 20000 |
-| electrons from a file: weight against e | 2.2204e-16 | same | <= 1.0000e-12 |
+| electrons from a file: particles kept | 20000 | same | = 20000 |
+| electrons from a file: weight against e | 2.2204 × 10{sup}`−16` | same | ≤ 10{sup}`−12` |
 | electrons from a file: the keep mode's dump of the same file with no copies |  | same | holds |
 | electrons from a file: beam.electrons_smoothing is refused for a file of single electrons |  | same | holds |
-| electrons from a file: particles of two electrons are loaded as twice as many electrons | 40000 | same | = 40000 |
-| electrons with migration: moves, each compared with the serial routine | 37631 | same | >= 10000 |
-| electrons with migration: particles outside their slice's window | 0 | same | = 0 |
+| electrons from a file: particles of two electrons are loaded as twice as many electrons | 40000 | same | = 40000 |
+| electrons with migration: moves, each compared with the serial routine | 37631 | same | ≥ 10000 |
+| electrons with migration: particles outside their slice's window | 0 | same | = 0 |
 | electrons with migration: the same final beam and field at 1 thread and at 8 |  | same | holds |
-| electrons against the weight load: pulse energy after one undulator, ratio less 1 | 9.4381e-02 | same | <= 3.0000e-01 |
-| electrons drawn from a file: particles less the file's electrons | 0 | same | = 0 |
-| electrons drawn from a file: loaded charge against the file's | 4.4253e-13 | same | <= 1.0000e-12 |
-| electrons drawn from a file: weight against the charge over the electrons | 4.4209e-13 | same | <= 1.0000e-12 |
-| electrons drawn from a file, the derived window: chi-square per slice of the counts against the candidates' charge | 1.3138e-03 | same | <= 2.1054e-01 |
-| electrons drawn from a file, the derived window: variance of a coordinate in a slice against that of the draw from its candidates, worst of 5 | 1.3646e-03 | same | <= 4.1395e-03 |
-| electrons drawn from a file, the derived window: covariance of x with px and of y with py against that of the draw from its candidates | 5.3929e-04 | same | <= 4.1395e-03 |
-| electrons drawn from a file, a window of one slice: chi-square per slice of the counts against the candidates' charge | 3.6373e-02 | same | <= 2.1359e-01 |
-| electrons drawn from a file, a window of one slice: variance of a coordinate in a slice against that of the draw from its candidates, worst of 5 | 7.5285e-04 | same | <= 4.1501e-03 |
-| electrons drawn from a file, a window of one slice: covariance of x with px and of y with py against that of the draw from its candidates | 9.0486e-04 | same | <= 4.1501e-03 |
-| electrons drawn from a file, a kernel: chi-square per slice of the counts against the candidates' charge | 1.3138e-03 | same | <= 2.1054e-01 |
-| electrons drawn from a file, a kernel: variance of a coordinate in a slice against that of the draw from its candidates, worst of 5 | 1.2770e-03 | same | <= 4.1395e-03 |
-| electrons drawn from a file, a kernel: covariance of x with px and of y with py against that of the draw from its candidates | 1.0382e-03 | same | <= 4.1395e-03 |
-| electrons drawn from a file: candidates recorded for the slice with the most charge, less this script's | 0.0000e+00 | same | = 0 |
-| electrons drawn from a file: kernel width recorded with no kernel | 0.0000e+00 | same | = 0 |
-| electrons drawn from a file, a kernel: kernel width recorded against Silverman's rule | 4.4409e-16 | same | <= 1.0000e-12 |
-| electrons drawn from a file: derived window against the shortest length that holds 1000 particles of the file | 1.7764e-15 | same | <= 1.0000e-09 |
-| electrons drawn from a file: <\|S(k)\|^2> / N against 1, worst of 9 wavenumbers | 5.8754e-02 | same | <= 2.1437e-01 |
-| electrons drawn from a file: correlation of S between neighboring slices | 1.8674e-02 | same | <= 1.5271e-01 |
+| electrons against the weight load: pulse energy after one undulator, ratio less 1 | 9.4381 × 10{sup}`−2` | same | ≤ 0.3 |
+| electrons drawn from a file: particles less the file's electrons | 0 | same | = 0 |
+| electrons drawn from a file: loaded charge against the file's | 4.4253 × 10{sup}`−13` | same | ≤ 10{sup}`−12` |
+| electrons drawn from a file: weight against the charge over the electrons | 4.4209 × 10{sup}`−13` | same | ≤ 10{sup}`−12` |
+| electrons drawn from a file, the derived window: chi-square per slice of the counts against the candidates' charge | 1.3138 × 10{sup}`−3` | same | ≤ 0.21054 |
+| electrons drawn from a file, the derived window: variance of a coordinate in a slice against that of the draw from its candidates, worst of 5 | 1.3646 × 10{sup}`−3` | same | ≤ 4.1395 × 10{sup}`−3` |
+| electrons drawn from a file, the derived window: covariance of x with px and of y with py against that of the draw from its candidates | 5.3929 × 10{sup}`−4` | same | ≤ 4.1395 × 10{sup}`−3` |
+| electrons drawn from a file, a window of one slice: chi-square per slice of the counts against the candidates' charge | 3.6373 × 10{sup}`−2` | same | ≤ 0.21359 |
+| electrons drawn from a file, a window of one slice: variance of a coordinate in a slice against that of the draw from its candidates, worst of 5 | 7.5285 × 10{sup}`−4` | same | ≤ 4.1501 × 10{sup}`−3` |
+| electrons drawn from a file, a window of one slice: covariance of x with px and of y with py against that of the draw from its candidates | 9.0486 × 10{sup}`−4` | same | ≤ 4.1501 × 10{sup}`−3` |
+| electrons drawn from a file, a kernel: chi-square per slice of the counts against the candidates' charge | 1.3138 × 10{sup}`−3` | same | ≤ 0.21054 |
+| electrons drawn from a file, a kernel: variance of a coordinate in a slice against that of the draw from its candidates, worst of 5 | 1.2770 × 10{sup}`−3` | same | ≤ 4.1395 × 10{sup}`−3` |
+| electrons drawn from a file, a kernel: covariance of x with px and of y with py against that of the draw from its candidates | 1.0382 × 10{sup}`−3` | same | ≤ 4.1395 × 10{sup}`−3` |
+| electrons drawn from a file: candidates recorded for the slice with the most charge, less this script's | 0 | same | = 0 |
+| electrons drawn from a file: kernel width recorded with no kernel | 0 | same | = 0 |
+| electrons drawn from a file, a kernel: kernel width recorded against Silverman's rule | 4.4409 × 10{sup}`−16` | same | ≤ 10{sup}`−12` |
+| electrons drawn from a file: derived window against the shortest length that holds 1000 particles of the file | 1.7764 × 10{sup}`−15` | same | ≤ 10{sup}`−9` |
+| electrons drawn from a file: <\|S(k)\|^2> / N against 1, worst of 9 wavenumbers | 5.8754 × 10{sup}`−2` | same | ≤ 0.21437 |
+| electrons drawn from a file: correlation of S between neighboring slices | 1.8674 × 10{sup}`−2` | same | ≤ 0.15271 |
 | electrons drawn from a file: the same file at 1 thread and at 8 |  | same | holds |
-| electrons drawn from a file: rms length of the current against the described bunch's | 5.5360e-04 | same | <= 2.5000e-02 |
-| electrons drawn from a file: largest slice count against the described bunch's | 6.0717e-03 | same | <= 9.5443e-02 |
-| electrons drawn from a file: slice rms of x against the described bunch's | 2.9547e-03 | same | <= 2.6250e-02 |
-| electrons drawn from a file: slice rms of y against the described bunch's | 1.0097e-03 | same | <= 2.6250e-02 |
-| electrons drawn from a file: slice rms of pz against the described bunch's | 4.4432e-03 | same | <= 2.6250e-02 |
+| electrons drawn from a file: rms length of the current against the described bunch's | 5.5360 × 10{sup}`−4` | same | ≤ 2.5 × 10{sup}`−2` |
+| electrons drawn from a file: largest slice count against the described bunch's | 6.0717 × 10{sup}`−3` | same | ≤ 9.5443 × 10{sup}`−2` |
+| electrons drawn from a file: slice rms of x against the described bunch's | 2.9547 × 10{sup}`−3` | same | ≤ 2.6250 × 10{sup}`−2` |
+| electrons drawn from a file: slice rms of y against the described bunch's | 1.0097 × 10{sup}`−3` | same | ≤ 2.6250 × 10{sup}`−2` |
+| electrons drawn from a file: slice rms of pz against the described bunch's | 4.4432 × 10{sup}`−3` | same | ≤ 2.6250 × 10{sup}`−2` |
 | electrons drawn from a file: beam.electrons_window is refused where no bunch file is drawn from |  | same | holds |
 | electrons drawn from a file: beam.electrons_smoothing is refused where no bunch file is drawn from |  | same | holds |
 | electrons drawn from a file: a sampling window of half a slice is refused |  | same | holds |
-| chirped file, window 1.5 nm: slice energy spread over the unchirped file's, less 1 | 5.9766e-03 | same | <= 2.0000e-02 |
-| chirped file, window 1.5 nm: slice mean energy from the chirp, in standard errors of the means of the candidates and of the electrons | 2.0978e+00 | same | <= 5 |
-| chirped file, window 5.0 nm: slice energy spread over the unchirped file's, less 1 | 3.5616e-03 | same | <= 2.0000e-02 |
-| chirped file, window 5.0 nm: slice mean energy from the chirp, in standard errors of the means of the candidates and of the electrons | 2.5398e+00 | same | <= 5 |
-| chirped file, window 15.0 nm: slice energy spread over the unchirped file's, less 1 | 3.6856e-03 | same | <= 2.0000e-02 |
-| chirped file, window 15.0 nm: slice mean energy from the chirp, in standard errors of the means of the candidates and of the electrons | 1.9989e+00 | same | <= 5 |
-| Genesis4 one4one: its slice counts less the rounded charge of the same window, largest | 0 | same | <= 1 |
-| Genesis4 one4one: rms difference of this load's slice counts from the mean of Genesis4's two neighboring slices | 1.6339e-02 | same | <= 3.0000e-02 |
-| Genesis4 one4one: slice rms of x, Genesis4's over this load's, less 1, from below | -2.9564e-02 | same | >= -6.0000e-02 |
-| Genesis4 one4one: slice rms of x, Genesis4's over this load's, less 1, from above | -2.9564e-02 | same | <= -1.0000e-02 |
-| Genesis4 one4one: slice rms of y, Genesis4's over this load's, less 1, from below | -2.6895e-02 | same | >= -6.0000e-02 |
-| Genesis4 one4one: slice rms of y, Genesis4's over this load's, less 1, from above | -2.6895e-02 | same | <= -1.0000e-02 |
-| Genesis4 one4one: slice rms of the energy, Genesis4's over this load's, less 1, from below | -3.0080e-02 | same | >= -6.0000e-02 |
-| Genesis4 one4one: slice rms of the energy, Genesis4's over this load's, less 1, from above | -3.0080e-02 | same | <= -1.0000e-02 |
-| electrons drawn from a file against the description: pulse energy after one undulator, ratio less 1 | 1.6918e-02 | same | <= 3.0000e-01 |
-| a file of unequal weights: particles less the charge of the file over e | 0 | same | = 0 |
-| a file of unequal weights: loaded charge against the file's | 2.1094e-13 | same | <= 4.4409e-12 |
-| a file of unequal weights: chi-square per slice of the counts against the candidates' charge | 3.4593e-02 | same | <= 2.0906e-01 |
-| a file of unequal weights: variance of a coordinate in a slice against that of the draw from its candidates, worst of 5 | 1.0235e-03 | same | <= 4.3244e-03 |
-| a file of unequal weights: covariance of x with px and of y with py against that of the draw from its candidates | 7.3099e-04 | same | <= 4.3244e-03 |
-| a file of unequal weights: kernel width recorded against Silverman's rule at the effective number of candidates | 2.2204e-16 | same | <= 1.0000e-12 |
+| chirped file, window 1.5 nm: slice energy spread over the unchirped file's, less 1 | 5.9766 × 10{sup}`−3` | same | ≤ 2 × 10{sup}`−2` |
+| chirped file, window 1.5 nm: slice mean energy from the chirp, in standard errors of the means of the candidates and of the electrons | 2.0978 | same | ≤ 5 |
+| chirped file, window 5.0 nm: slice energy spread over the unchirped file's, less 1 | 3.5616 × 10{sup}`−3` | same | ≤ 2 × 10{sup}`−2` |
+| chirped file, window 5.0 nm: slice mean energy from the chirp, in standard errors of the means of the candidates and of the electrons | 2.5398 | same | ≤ 5 |
+| chirped file, window 15.0 nm: slice energy spread over the unchirped file's, less 1 | 3.6856 × 10{sup}`−3` | same | ≤ 2 × 10{sup}`−2` |
+| chirped file, window 15.0 nm: slice mean energy from the chirp, in standard errors of the means of the candidates and of the electrons | 1.9989 | same | ≤ 5 |
+| Genesis4 one4one: its slice counts less the rounded charge of the same window, largest | 0 | same | ≤ 1 |
+| Genesis4 one4one: rms difference of this load's slice counts from the mean of Genesis4's two neighboring slices | 1.6339 × 10{sup}`−2` | same | ≤ 3 × 10{sup}`−2` |
+| Genesis4 one4one: slice rms of x, Genesis4's over this load's, less 1, from below | −2.9564 × 10{sup}`−2` | same | ≥ −6 × 10{sup}`−2` |
+| Genesis4 one4one: slice rms of x, Genesis4's over this load's, less 1, from above | −2.9564 × 10{sup}`−2` | same | ≤ −10{sup}`−2` |
+| Genesis4 one4one: slice rms of y, Genesis4's over this load's, less 1, from below | −2.6895 × 10{sup}`−2` | same | ≥ −6 × 10{sup}`−2` |
+| Genesis4 one4one: slice rms of y, Genesis4's over this load's, less 1, from above | −2.6895 × 10{sup}`−2` | same | ≤ −10{sup}`−2` |
+| Genesis4 one4one: slice rms of the energy, Genesis4's over this load's, less 1, from below | −3.0080 × 10{sup}`−2` | same | ≥ −6 × 10{sup}`−2` |
+| Genesis4 one4one: slice rms of the energy, Genesis4's over this load's, less 1, from above | −3.0080 × 10{sup}`−2` | same | ≤ −10{sup}`−2` |
+| electrons drawn from a file against the description: pulse energy after one undulator, ratio less 1 | 1.6918 × 10{sup}`−2` | same | ≤ 0.3 |
+| a file of unequal weights: particles less the charge of the file over e | 0 | same | = 0 |
+| a file of unequal weights: loaded charge against the file's | 2.1094 × 10{sup}`−13` | same | ≤ 4.4409 × 10{sup}`−12` |
+| a file of unequal weights: chi-square per slice of the counts against the candidates' charge | 3.4593 × 10{sup}`−2` | same | ≤ 0.20906 |
+| a file of unequal weights: variance of a coordinate in a slice against that of the draw from its candidates, worst of 5 | 1.0235 × 10{sup}`−3` | same | ≤ 4.3244 × 10{sup}`−3` |
+| a file of unequal weights: covariance of x with px and of y with py against that of the draw from its candidates | 7.3099 × 10{sup}`−4` | same | ≤ 4.3244 × 10{sup}`−3` |
+| a file of unequal weights: kernel width recorded against Silverman's rule at the effective number of candidates | 2.2204 × 10{sup}`−16` | same | ≤ 10{sup}`−12` |
 | a stated window of 50 slices: a warning states the number of the particles outside |  | same | holds |
-| a stated window of 50 slices: particles less the charge inside it over e | 0 | same | = 0 |
-| a stated window of 50 slices: loaded charge against the charge inside it | 4.5208e-13 | same | <= 4.4409e-12 |
-| a stated window of 50 slices: chi-square per slice of the counts against the candidates' charge | 1.3157e-02 | same | <= 3.5355e-01 |
-| a stated window of 50 slices: variance of a coordinate in a slice against that of the draw from its candidates, worst of 5 | 1.1907e-03 | same | <= 4.4589e-03 |
-| a stated window of 50 slices: covariance of x with px and of y with py against that of the draw from its candidates | 5.0061e-04 | same | <= 4.4589e-03 |
+| a stated window of 50 slices: particles less the charge inside it over e | 0 | same | = 0 |
+| a stated window of 50 slices: loaded charge against the charge inside it | 4.5208 × 10{sup}`−13` | same | ≤ 4.4409 × 10{sup}`−12` |
+| a stated window of 50 slices: chi-square per slice of the counts against the candidates' charge | 1.3157 × 10{sup}`−2` | same | ≤ 0.35355 |
+| a stated window of 50 slices: variance of a coordinate in a slice against that of the draw from its candidates, worst of 5 | 1.1907 × 10{sup}`−3` | same | ≤ 4.4589 × 10{sup}`−3` |
+| a stated window of 50 slices: covariance of x with px and of y with py against that of the draw from its candidates | 5.0061 × 10{sup}`−4` | same | ≤ 4.4589 × 10{sup}`−3` |
 | a file of 1500 particles: the load states the number of particles in the cooperation length |  | same | holds |
-| a file of 1500 particles: candidates recorded for the slice with the most charge, below 1000 | 4.0700e+02 | same | <= 999 |
-| a file of 1500 particles: sampling window over the length that holds 1000 particles, below 1 | 3.4222e-01 | same | <= 1.0000e+00 |
-| a file of 1500 particles: sampling window against the cooperation length of the loaded beam, less 1 | 1.8989e-02 | same | <= 1.1683e-01 |
-| the flat file: rms arrival position over that of the distribution, less 1 | 1.7319e-03 | same | <= 2.5000e-02 |
-| the flat file: share of the charge within half a cooperation length of the center, from the distribution's in standard errors | 1.7947e+00 | same | <= 5 |
-| the flat file: extent over the length of the flat current, at most 1 | 9.9993e-01 | same | <= 1.0000e+00 |
-| the flat file: extent over the length of the flat current, at least 0.999 | 9.9993e-01 | same | >= 9.9900e-01 |
-| the flat file: momentum deviation of the record totalMomentum from that of the momentum records | 2.8547e-16 | 3.5150e-16 | <= 1.0000e-09 |
-| the horn file: rms arrival position over that of the distribution, less 1 | 1.3057e-03 | same | <= 2.5000e-02 |
-| the horn file: share of the charge within half a cooperation length of the center, from the distribution's in standard errors | 1.4733e+00 | same | <= 5 |
-| the horn file: momentum deviation of the record totalMomentum from that of the momentum records | 2.8547e-16 | 3.5150e-16 | <= 1.0000e-09 |
-| the halo file: rms arrival position over that of the distribution, less 1 | 3.8760e-09 | same | <= 2.5000e-02 |
-| the halo file: share of the charge within half a cooperation length of the center, from the distribution's in standard errors | 1.9053e+00 | same | <= 5 |
-| the halo file: particles with 3 / sqrt(1.8) of the transverse coordinates | 2000 | same | = 2000 |
-| the halo file: the other particles, factor times sqrt(1.8) from 1 | 2.2204e-16 | same | <= 1.0000e-09 |
-| the halo file: rms emittance in x over that of the Gaussian file, less 1, in standard errors | 2.8256e-01 | same | <= 5 |
-| the halo file: momentum deviation of the record totalMomentum from that of the momentum records | 3.5788e-16 | same | <= 1.0000e-09 |
-| the modulated file: rms arrival position over that of the distribution, less 1 | 3.8760e-09 | same | <= 2.5000e-02 |
-| the modulated file: share of the charge within half a cooperation length of the center, from the distribution's in standard errors | 1.9053e+00 | same | <= 5 |
-| the modulated file: amplitude of the modulation from the stated one, in standard errors | 1.4758e+00 | same | <= 5 |
-| the modulated file: rms momentum deviation over that of the distribution, less 1 | 1.6470e-03 | same | <= 2.5000e-02 |
-| the modulated file: momentum deviation of the record totalMomentum from that of the momentum records | 3.5928e-16 | same | <= 1.0000e-09 |
-| a modulated file: mean energy of a slice from the line and its second difference, in standard errors of the mean of the electrons | 2.5066e+00 | same | <= 5 |
-| a modulated file: slope of the energy along a slice against that of the line of its window, in standard errors of the slope of the electrons | 3.2188e+00 | same | <= 5 |
-| a modulated file: amplitude of the mean energy of the slices over that of the mean of the modulation over a slice, less 1 | 5.5546e-03 | same | <= 1.5000e-02 |
-| threads, electrons mode: share of 8 threads at work under static blocks, from the slices | 4.3474e-01 | same | <= 6.0000e-01 |
+| a file of 1500 particles: candidates recorded for the slice with the most charge, below 1000 | 407.00 | same | ≤ 999 |
+| a file of 1500 particles: sampling window over the length that holds 1000 particles, below 1 | 0.34222 | same | ≤ 1.0000 |
+| a file of 1500 particles: sampling window against the cooperation length of the loaded beam, less 1 | 1.8989 × 10{sup}`−2` | same | ≤ 0.11683 |
+| the flat file: rms arrival position over that of the distribution, less 1 | 1.7319 × 10{sup}`−3` | same | ≤ 2.5 × 10{sup}`−2` |
+| the flat file: share of the charge within half a cooperation length of the center, from the distribution's in standard errors | 1.7947 | same | ≤ 5 |
+| the flat file: extent over the length of the flat current, at most 1 | 0.99993 | same | ≤ 1 |
+| the flat file: extent over the length of the flat current, at least 0.999 | 0.99993 | same | ≥ 0.999 |
+| the flat file: momentum deviation of the record totalMomentum from that of the momentum records | 2.8547 × 10{sup}`−16` | 3.5150 × 10{sup}`−16` | ≤ 10{sup}`−9` |
+| the horn file: rms arrival position over that of the distribution, less 1 | 1.3057 × 10{sup}`−3` | same | ≤ 2.5 × 10{sup}`−2` |
+| the horn file: share of the charge within half a cooperation length of the center, from the distribution's in standard errors | 1.4733 | same | ≤ 5 |
+| the horn file: momentum deviation of the record totalMomentum from that of the momentum records | 2.8547 × 10{sup}`−16` | 3.5150 × 10{sup}`−16` | ≤ 10{sup}`−9` |
+| the halo file: rms arrival position over that of the distribution, less 1 | 3.8760 × 10{sup}`−9` | same | ≤ 2.5 × 10{sup}`−2` |
+| the halo file: share of the charge within half a cooperation length of the center, from the distribution's in standard errors | 1.9053 | same | ≤ 5 |
+| the halo file: particles with 3 / sqrt(1.8) of the transverse coordinates | 2000 | same | = 2000 |
+| the halo file: the other particles, factor times sqrt(1.8) from 1 | 2.2204 × 10{sup}`−16` | same | ≤ 10{sup}`−9` |
+| the halo file: rms emittance in x over that of the Gaussian file, less 1, in standard errors | 0.28256 | same | ≤ 5 |
+| the halo file: momentum deviation of the record totalMomentum from that of the momentum records | 3.5788 × 10{sup}`−16` | same | ≤ 10{sup}`−9` |
+| the modulated file: rms arrival position over that of the distribution, less 1 | 3.8760 × 10{sup}`−9` | same | ≤ 2.5 × 10{sup}`−2` |
+| the modulated file: share of the charge within half a cooperation length of the center, from the distribution's in standard errors | 1.9053 | same | ≤ 5 |
+| the modulated file: amplitude of the modulation from the stated one, in standard errors | 1.4758 | same | ≤ 5 |
+| the modulated file: rms momentum deviation over that of the distribution, less 1 | 1.6470 × 10{sup}`−3` | same | ≤ 2.5 × 10{sup}`−2` |
+| the modulated file: momentum deviation of the record totalMomentum from that of the momentum records | 3.5928 × 10{sup}`−16` | same | ≤ 10{sup}`−9` |
+| a modulated file: mean energy of a slice from the line and its second difference, in standard errors of the mean of the electrons | 2.5066 | same | ≤ 5 |
+| a modulated file: slope of the energy along a slice against that of the line of its window, in standard errors of the slope of the electrons | 3.2188 | same | ≤ 5 |
+| a modulated file: amplitude of the mean energy of the slices over that of the mean of the modulation over a slice, less 1 | 5.5546 × 10{sup}`−3` | same | ≤ 1.5 × 10{sup}`−2` |
+| threads, electrons mode: share of 8 threads at work under static blocks, from the slices | 0.43474 | same | ≤ 0.6 |
 | threads, electrons mode: the dynamic schedule at 8 threads, and the environment's where it is set |  | same | holds |
-| threads, electrons mode: particles moved between slices | 125576 | same | >= 10000 |
+| threads, electrons mode: particles moved between slices | 125576 | same | ≥ 10000 |
 | threads, electrons mode: the same stats file at 1 thread, at 8 and at 8 under static blocks |  | same | holds |
 | threads, electrons mode: the same final beam, final field and pulse in the three runs |  | same | holds |
-| threads, keep mode: share of 8 threads at work under static blocks, from the slices | 4.3825e-01 | same | <= 6.0000e-01 |
+| threads, keep mode: share of 8 threads at work under static blocks, from the slices | 0.43825 | same | ≤ 0.6 |
 | threads, keep mode: the dynamic schedule at 8 threads, and the environment's where it is set |  | same | holds |
-| threads, keep mode: particles moved between slices | 82973 | same | >= 10000 |
+| threads, keep mode: particles moved between slices | 82973 | same | ≥ 10000 |
 | threads, keep mode: the same stats file at 1 thread, at 8 and at 8 under static blocks |  | same | holds |
 | threads, keep mode: the same final beam, final field and pulse in the three runs |  | same | holds |
 | threads, the spectral propagator: the dynamic schedule at 8 threads, and the same stats file and dumps in the three runs |  | same | holds |
@@ -423,124 +428,124 @@ in parts has a table for each part under a heading of its own.
 ### `sase-startup`
 
 | Check | Debug | Production | Bound |
-|---|---|---|---|
-| SASE startup, dark start, one segment: ln ratio | -8.1141e-03 | same | -3.0000e-01 to 3.0000e-01 |
+|---|---:|---:|---|
+| SASE startup, dark start, one segment: ln ratio | −8.1141 × 10{sup}`−3` | same | −0.3 to 0.3 |
 
 (val-levels-seam-wake)=
 ### `seam-wake`
 
 | Check | Debug | Production | Bound |
-|---|---|---|---|
-| ramp closed-form | 6.6919e-14 | same | <= 1.0000e-09 |
-| lord resolution | 0.0000e+00 | same | <= 1.0000e-09 |
-| causality | 0.0000e+00 | same | = 0.0000e+00 |
-| d8 direction cross-check | 0.0000e+00 | same | <= 1.8111e-10 |
-| z_long vs first-principles particle convolution | 1.1258e-02 | same | <= 5.0000e-02 |
-| resolved-beam cross-validation (z_long vs wake_on) | 5.4940e-01 | same | <= 1 |
-| split-weight invariance of the bunch's charge-weighted kick | 3.3593e-10 | same | <= 2.0000e-09 |
+|---|---:|---:|---|
+| ramp closed-form | 6.6919 × 10{sup}`−14` | same | ≤ 10{sup}`−9` |
+| lord resolution | 0 | same | ≤ 10{sup}`−9` |
+| causality | 0 | same | = 0 |
+| d8 direction cross-check | 0 | same | ≤ 1.8111 × 10{sup}`−10` |
+| z_long vs first-principles particle convolution | 1.1258 × 10{sup}`−2` | same | ≤ 5 × 10{sup}`−2` |
+| resolved-beam cross-validation (z_long vs wake_on) | 0.54940 | same | ≤ 1 |
+| split-weight invariance of the bunch's charge-weighted kick | 3.3593 × 10{sup}`−10` | same | ≤ 2 × 10{sup}`−9` |
 | thread determinism with wake |  | same | holds |
 
 (val-levels-import)=
 ### `import`
 
 | Check | Debug | Production | Bound |
-|---|---|---|---|
-| bunch moments: normalized emittance ex | 4.0001e-07 | same | 3.6000e-07 to 4.4000e-07 |
-| bunch moments: normalized emittance ey | 4.0000e-07 | same | 3.6000e-07 to 4.4000e-07 |
-| current exactness: slice count | 24 | same | = 24 |
-| current exactness | 8.2932e-13 | same | <= 1.0000e-10 |
-| split-weight invariance: moments | 1.7617e-15 | same | <= 1.0000e-12 |
-| split-weight invariance: currents | 7.3652e-14 | same | <= 1.0000e-12 |
-| openPMD round trip: moments | 4.3890e-28 | 1.5640e-19 | <= 1.0000e-10 |
-| openPMD round trip: currents | 0.0000e+00 | same | <= 1.0000e-10 |
+|---|---:|---:|---|
+| bunch moments: normalized emittance ex | 4.0001 × 10{sup}`−7` | same | 3.6 × 10{sup}`−7` to 4.4 × 10{sup}`−7` |
+| bunch moments: normalized emittance ey | 4.0000 × 10{sup}`−7` | same | 3.6 × 10{sup}`−7` to 4.4 × 10{sup}`−7` |
+| current exactness: slice count | 24 | same | = 24 |
+| current exactness | 8.2932 × 10{sup}`−13` | same | ≤ 10{sup}`−10` |
+| split-weight invariance: moments | 1.7617 × 10{sup}`−15` | same | ≤ 10{sup}`−12` |
+| split-weight invariance: currents | 7.3652 × 10{sup}`−14` | same | ≤ 10{sup}`−12` |
+| openPMD round trip: moments | 4.3890 × 10{sup}`−28` | 1.5640 × 10{sup}`−19` | ≤ 10{sup}`−10` |
+| openPMD round trip: currents | 0 | same | ≤ 10{sup}`−10` |
 | zero-charge refusal |  | same | holds |
-| twiss recovery: beta | 7.6184e-03 | same | <= 5.0000e-02 |
-| twiss recovery: alpha | 1.0391e-02 | same | <= 1.0000e-01 |
-| twiss recovery: emittance | 1.4134e-02 | same | <= 5.0000e-02 |
+| twiss recovery: beta | 7.6184 × 10{sup}`−3` | same | ≤ 5 × 10{sup}`−2` |
+| twiss recovery: alpha | 1.0391 × 10{sup}`−2` | same | ≤ 0.1 |
+| twiss recovery: emittance | 1.4134 × 10{sup}`−2` | same | ≤ 5 × 10{sup}`−2` |
 | thread determinism |  | same | holds |
-| startup power | 3.7209e-02 | same | -3.0000e-01 to 3.0000e-01 |
-| cross-path: quiet-load current vs analytic Gaussian | 3.0555e-16 | 3.8193e-16 | <= 1.0000e-12 |
-| cross-path: imported current vs the same Gaussian | 4.8572e-02 | same | <= 7.0000e-02 |
+| startup power | 3.7209 × 10{sup}`−2` | same | −0.3 to 0.3 |
+| cross-path: quiet-load current vs analytic Gaussian | 3.0555 × 10{sup}`−16` | 3.8193 × 10{sup}`−16` | ≤ 10{sup}`−12` |
+| cross-path: imported current vs the same Gaussian | 4.8572 × 10{sup}`−2` | same | ≤ 7 × 10{sup}`−2` |
 
 (val-levels-migration)=
 ### `migration`
 
 | Check | Debug | Production | Bound |
-|---|---|---|---|
-| migration conservation: moves | 74185 | same | >= 10000 |
-| migration conservation: charge dropped | 2.6125e-14 | same | >= 0 |
-| migration conservation: worst violation | 1.7212e-14 | same | <= 1.0000e-10 |
-| migration phase continuity | 9.2740e-15 | 8.7971e-15 | <= 1.0000e-10 |
-| migration window residency | 0 | same | <= 0 |
-| migration no-op: moves | 0 | same | <= 0 |
+|---|---:|---:|---|
+| migration conservation: moves | 74185 | same | ≥ 10000 |
+| migration conservation: charge dropped | 2.6125 × 10{sup}`−14` | same | ≥ 0 |
+| migration conservation: worst violation | 1.7212 × 10{sup}`−14` | same | ≤ 10{sup}`−10` |
+| migration phase continuity | 9.2740 × 10{sup}`−15` | 8.7971 × 10{sup}`−15` | ≤ 10{sup}`−10` |
+| migration window residency | 0 | same | ≤ 0 |
+| migration no-op: moves | 0 | same | ≤ 0 |
 | migration no-op: diag byte-equal |  | same | holds |
 | migration no-op: dumps dataset-equal |  | same | holds |
-| migration with a full-turn z_offset: particles kept, zo0f | 1024 | same | = 1024 |
-| migration with a full-turn z_offset: particles kept, zo1f | 1024 | same | = 1024 |
-| migration with a full-turn z_offset: particles kept, zo0t | 1024 | same | = 1024 |
-| migration with a full-turn z_offset: particles kept, zo1t | 1024 | same | = 1024 |
-| migration with a full-turn z_offset: moves, zo0t | 0 | same | <= 0 |
-| migration with a full-turn z_offset: outside their window, zo0t | 0 | same | <= 0 |
-| migration with a full-turn z_offset: moves, zo1t | 0 | same | <= 0 |
-| migration with a full-turn z_offset: outside their window, zo1t | 0 | same | <= 0 |
-| migration with a full-turn z_offset: theta against zero offset | 1.4211e-13 | 1.2790e-13 | <= 1.0000e-09 |
+| migration with a full-turn z_offset: particles kept, zo0f | 1024 | same | = 1024 |
+| migration with a full-turn z_offset: particles kept, zo1f | 1024 | same | = 1024 |
+| migration with a full-turn z_offset: particles kept, zo0t | 1024 | same | = 1024 |
+| migration with a full-turn z_offset: particles kept, zo1t | 1024 | same | = 1024 |
+| migration with a full-turn z_offset: moves, zo0t | 0 | same | ≤ 0 |
+| migration with a full-turn z_offset: outside their window, zo0t | 0 | same | ≤ 0 |
+| migration with a full-turn z_offset: moves, zo1t | 0 | same | ≤ 0 |
+| migration with a full-turn z_offset: outside their window, zo1t | 0 | same | ≤ 0 |
+| migration with a full-turn z_offset: theta against zero offset | 1.4211 × 10{sup}`−13` | 1.2790 × 10{sup}`−13` | ≤ 10{sup}`−9` |
 
 (val-levels-collective)=
 ### `collective`
 
 | Check | Debug | Production | Bound |
-|---|---|---|---|
-| collective energy bookkeeping | 4.3597e-05 | same | <= 5.1303e-02 |
-| collective sigma_energy invariance under uniform kicks | 2.5007e-07 | same | <= 5.1100e-03 |
-| stale-wake structure: eloss blocks | 49 | same | >= 2 |
+|---|---:|---:|---|
+| collective energy bookkeeping | 4.3597 × 10{sup}`−5` | same | ≤ 5.1303 × 10{sup}`−2` |
+| collective sigma_energy invariance under uniform kicks | 2.5007 × 10{sup}`−7` | same | ≤ 5.1100 × 10{sup}`−3` |
+| stale-wake structure: eloss blocks | 49 | same | ≥ 2 |
 | stale-wake structure: blocks changed |  | same | holds |
-| drop-only stride: strides that dropped and moved nothing | 2 | same | >= 1 |
-| drop-only stride: strides that moved | 0 | same | <= 0 |
+| drop-only stride: strides that dropped and moved nothing | 2 | same | ≥ 1 |
+| drop-only stride: strides that moved | 0 | same | ≤ 0 |
 | drop-only stride: eloss blocks refreshed |  | same | holds |
-| charge representation, space charge on: one particle split 16 ways | 1.3931e-14 | 9.1620e-15 | <= 1.0000e-12 |
-| charge representation, space charge on: every particle split | 1.2815e-13 | 1.2182e-13 | <= 1.0000e-12 |
-| charge representation, space charge off: one particle split 16 ways | 1.3072e-14 | 7.0036e-15 | <= 1.0000e-12 |
-| charge representation, space charge off: every particle split | 1.2992e-13 | 1.1136e-13 | <= 1.0000e-12 |
-| long-range kernel at zero width | 9.9106e-04 | same | <= 5.0000e-02 |
+| charge representation, space charge on: one particle split 16 ways | 1.3931 × 10{sup}`−14` | 9.1620 × 10{sup}`−15` | ≤ 10{sup}`−12` |
+| charge representation, space charge on: every particle split | 1.2815 × 10{sup}`−13` | 1.2182 × 10{sup}`−13` | ≤ 10{sup}`−12` |
+| charge representation, space charge off: one particle split 16 ways | 1.3072 × 10{sup}`−14` | 7.0036 × 10{sup}`−15` | ≤ 10{sup}`−12` |
+| charge representation, space charge off: every particle split | 1.2992 × 10{sup}`−13` | 1.1136 × 10{sup}`−13` | ≤ 10{sup}`−12` |
+| long-range kernel at zero width | 9.9106 × 10{sup}`−4` | same | ≤ 5 × 10{sup}`−2` |
 | short-range with no radial scale: refused |  | same | holds |
 | nphi outside its domain: refused at setup |  | same | holds |
 | ngrid outside its domain: refused at setup |  | same | holds |
-| a collapsed slice on a grid with a scale: lone particle dE | 0.0000e+00 | same | <= 1.0000e-06 |
-| a collapsed slice on a grid with a scale: lone particle dsigma | 0.0000e+00 | same | <= 1.0000e-06 |
-| a collapsed slice on a grid with a scale: zero-charge slice dE | 0.0000e+00 | same | <= 1.0000e-06 |
-| a collapsed slice on a grid with a scale: zero-charge slice dsigma | 0.0000e+00 | same | <= 1.0000e-06 |
-| a collapsed slice on a grid with a scale: colocated pair dsigma | 1.0887e+06 | same | >= 1.0000e-03 |
-| a collapsed slice on a grid with a scale: colocated pair dE against its dsigma | 1.1338e+04 | same | <= 5.4433e+04 |
+| a collapsed slice on a grid with a scale: lone particle dE | 0 | same | ≤ 10{sup}`−6` |
+| a collapsed slice on a grid with a scale: lone particle dsigma | 0 | same | ≤ 10{sup}`−6` |
+| a collapsed slice on a grid with a scale: zero-charge slice dE | 0 | same | ≤ 10{sup}`−6` |
+| a collapsed slice on a grid with a scale: zero-charge slice dsigma | 0 | same | ≤ 10{sup}`−6` |
+| a collapsed slice on a grid with a scale: colocated pair dsigma | 1.0887 × 10{sup}`6` | same | ≥ 10{sup}`−3` |
+| a collapsed slice on a grid with a scale: colocated pair dE against its dsigma | 1.1338 × 10{sup}`4` | same | ≤ 5.4433 × 10{sup}`4` |
 
 (val-levels-source-filter)=
 ### `source-filter`
 
 | Check | Debug | Production | Bound |
-|---|---|---|---|
-| filter on, xcut = 1 | 2.1294e-06 | same | <= 1.0000e-04 |
-| filter off against the filtered reference | 1.2741e+00 | same | >= 1.0000e-04 |
-| mutation, the sigmoid on the field instead of the source | 1.2741e+00 | same | >= 1.0000e-04 |
-| mutation, the sigmoid's edge at twice the cut | 1.0831e-01 | same | >= 1.0000e-04 |
+|---|---:|---:|---|
+| filter on, xcut = 1 | 2.1294 × 10{sup}`−6` | same | ≤ 10{sup}`−4` |
+| filter off against the filtered reference | 1.2741 | same | ≥ 10{sup}`−4` |
+| mutation, the sigmoid on the field instead of the source | 1.2741 | same | ≥ 10{sup}`−4` |
+| mutation, the sigmoid's edge at twice the cut | 0.10831 | same | ≥ 10{sup}`−4` |
 | refused, a width that attenuates the axis |  | same | holds |
 | refused, the angle and the cut together |  | same | holds |
 | refused, a negative angle |  | same | holds |
-| tolerance left unset | 0.0000e+00 | same | <= 5.5862e-10 |
-| tolerance stated as 0.75 | 0.0000e+00 | same | <= 5.5862e-10 |
-| tolerance stated as 0.2 | 0.0000e+00 | same | <= 6.2544e-10 |
-| tolerance stated as 0.01 | 0.0000e+00 | same | <= 7.5955e-10 |
-| the reported split across that scan | 0.0000e+00 | same | <= 2.7931e-15 |
+| tolerance left unset | 0 | same | ≤ 5.5862 × 10{sup}`−10` |
+| tolerance stated as 0.75 | 0 | same | ≤ 5.5862 × 10{sup}`−10` |
+| tolerance stated as 0.2 | 0 | same | ≤ 6.2544 × 10{sup}`−10` |
+| tolerance stated as 0.01 | 0 | same | ≤ 7.5955 × 10{sup}`−10` |
+| the reported split across that scan | 0 | same | ≤ 2.7931 × 10{sup}`−15` |
 | refused, a tolerance of zero |  | same | holds |
 | refused, a tolerance of one |  | same | holds |
 | refused, a tolerance above one |  | same | holds |
 | refused, a negative tolerance |  | same | holds |
 | refused, a width too large for the tolerance |  | same | holds |
-| a tolerance of 1e-17 at a width of 0.01 | 8.4703e-22 | same | <= 9.2852e-10 |
+| a tolerance of 1e-17 at a width of 0.01 | 8.4703 × 10{sup}`−22` | same | ≤ 9.2852 × 10{sup}`−10` |
 | the tolerance is bypassed by a stated angle |  | same | holds |
 | the tolerance is bypassed by stated cuts |  | same | holds |
-| seed containment at the default edge | 1.0000e+00 | same | >= 9.9000e-01 |
-| the filter is untouched on an unaveraged line | 0.0000e+00 | same | <= 1.0000e-09 |
-| the filter is untouched on a coherent source | 0.0000e+00 | same | <= 1.0000e-09 |
-| the filter moves on a mixed line, two averaged segments of three | 1.1532e-03 | same | >= 1.0000e-09 |
+| seed containment at the default edge | 1.0000 | same | ≥ 0.99 |
+| the filter is untouched on an unaveraged line | 0 | same | ≤ 10{sup}`−9` |
+| the filter is untouched on a coherent source | 0 | same | ≤ 10{sup}`−9` |
+| the filter moves on a mixed line, two averaged segments of three | 1.1532 × 10{sup}`−3` | same | ≥ 10{sup}`−9` |
 
 (val-levels-spectral)=
 ### `spectral`
@@ -548,24 +553,24 @@ in parts has a table for each part under a heading of its own.
 The section compares the spectral propagator, `field.propagator = "spectral"` ([](#spectral-what-changes)), with the slice propagator. Genesis4 has the slice propagator alone, so that the comparisons are of Lucifer with Lucifer on the steady-state tier and on the SASE tier, and of a Gaussian pulse in a pipe with the result that the transform along $\tau$ gives exactly. The SASE runs have the source filter on. The window of the SASE tier, 32 slices, holds the start-up light alone, and the difference of the two propagators was measured to remain at one level along the line, so that the runs end at the second undulator, `run.track_end = "UND##2"`. Each difference of two SASE runs is the largest difference of the exit power across the window, as a fraction of the peak of the run named second. The pulse has a wavelength of 1 nm on a window of 1024 slices, with no beam of consequence. The script is `tests/scripts/check_spectral.py`.
 
 | Check | Debug | Production | Bound | Note |
-|---|---|---|---|---|
-| steady state, spectral against the slice run | 3.7671e-15 | 8.4842e-15 | <= 1.0000e-11 | 1 |
-| SASE tier with the source filter on, spectral against slices | 5.8944e-03 | same | <= 1.5000e-02 | 2 |
-| the derived coarse field against one plane a slice, SASE tier | 8.3631e-02 | same | <= 1.5000e-01 | 3 |
-| the derived coarse field's slices a plane, SASE tier | 4 | same | >= 1 | 4 |
-| the derived coarse field against the slice run, SASE tier | 8.1041e-02 | same | >= 1.5000e-02 | 5 |
-| the field at two slices a plane against one a slice, SASE tier | 4.2271e-02 | same | <= 1.5000e-01 | 6 |
-| two slices a plane over four, the ratio of the levels, SASE tier | 5.0544e-01 | same | <= 1 | 7 |
-| a stated sampling equal to a slice above the cliff runs, the slice over the cooperation length | 3.0940e-01 | same | >= 2.5000e-01 | 8 |
-| the key unset derives the same slice above the cliff | 192 | same | = 192 | 9 |
+|---|---:|---:|---|---|
+| steady state, spectral against the slice run | 3.7671 × 10{sup}`−15` | 8.4842 × 10{sup}`−15` | ≤ 10{sup}`−11` | 1 |
+| SASE tier with the source filter on, spectral against slices | 5.8944 × 10{sup}`−3` | same | ≤ 1.5 × 10{sup}`−2` | 2 |
+| the derived coarse field against one plane a slice, SASE tier | 8.3631 × 10{sup}`−2` | same | ≤ 0.15 | 3 |
+| the derived coarse field's slices a plane, SASE tier | 4 | same | ≥ 1 | 4 |
+| the derived coarse field against the slice run, SASE tier | 8.1041 × 10{sup}`−2` | same | ≥ 1.5 × 10{sup}`−2` | 5 |
+| the field at two slices a plane against one a slice, SASE tier | 4.2271 × 10{sup}`−2` | same | ≤ 0.15 | 6 |
+| two slices a plane over four, the ratio of the levels, SASE tier | 0.50544 | same | ≤ 1 | 7 |
+| a stated sampling equal to a slice above the cliff runs, the slice over the cooperation length | 0.30940 | same | ≥ 0.25 | 8 |
+| the key unset derives the same slice above the cliff | 192 | same | = 192 | 9 |
 | a stated sampling coarser than a slice above the cliff is refused |  | same | holds | 10 |
-| one slice by the ramp against one by the rotation | 1.0729e-09 | same | <= 1.0000e-08 | 11 |
-| the ledger closes, slices | 6.7968e-11 | same | <= 1.0000e-09 | 12 |
-| the tail slice stays dark, slices | 0.0000e+00 | same | <= 1.0000e-09 | 13 |
-| the pulse file holds the planes slipped, slices | 41 | same | = 41 | 14 |
-| the ledger closes, spectral | 1.1486e-06 | same | <= 1.0000e-05 | 12 |
-| the tail slice stays dark, spectral | 5.6329e-35 | 5.0437e-35 | <= 1.0000e-09 | 13 |
-| the pulse file holds the planes slipped, spectral | 41 | same | = 41 | 14 |
+| one slice by the ramp against one by the rotation | 1.0729 × 10{sup}`−9` | same | ≤ 10{sup}`−8` | 11 |
+| the ledger closes, slices | 6.7968 × 10{sup}`−11` | same | ≤ 10{sup}`−9` | 12 |
+| the tail slice stays dark, slices | 0 | same | ≤ 10{sup}`−9` | 13 |
+| the pulse file holds the planes slipped, slices | 41 | same | = 41 | 14 |
+| the ledger closes, spectral | 1.1486 × 10{sup}`−6` | same | ≤ 10{sup}`−5` | 12 |
+| the tail slice stays dark, spectral | 5.6329 × 10{sup}`−35` | 5.0437 × 10{sup}`−35` | ≤ 10{sup}`−9` | 13 |
+| the pulse file holds the planes slipped, spectral | 41 | same | = 41 | 14 |
 
 1. The value is the largest relative difference along the line of the power, the bunching, the change of energy and the two beam sizes of the tier `tier1`, between the spectral run and the slice run. On a window of one slice the transform along $\tau$ is the identity and the two propagators differ by one pair of transforms, so that the bound is a floor of rounding, 10 times the level first measured.
 2. The value is the difference between the spectral run, at one plane of the field for each slice, and the slice run. With the source filter on the two runs differ by the form of the slippage alone, which is continuous in the first and by whole slices in the second ([](#spectral-null)). The bound is 2.6 times the level first measured.
@@ -586,42 +591,42 @@ The section compares the spectral propagator, `field.propagator = "spectral"` ([
 ### `fp32-lockstep`
 
 | Check | Debug | Production | Bound |
-|---|---|---|---|
-| lockstep steady worst_pz | 1.8379e-07 | same | <= 2.0000e-06 |
-| lockstep steady worst_theta | 9.1457e-06 | same | <= 3.0000e-04 |
-| lockstep steady worst_phasor | 7.4542e-08 | 7.4142e-08 | <= 3.0000e-05 |
-| lockstep steady worst_source | 1.2882e-05 | 1.2886e-05 | <= 1.0000e-04 |
-| lockstep steady worst_field | 1.2882e-05 | 1.2888e-05 | <= 1.0000e-04 |
-| lockstep steady guard ulps | 6.7548e+03 | same | >= 2.5600e+02 |
-| bucket renormalization round trip [ulp] | 1.0000e+00 | same | <= 1.5000e+00 |
+|---|---:|---:|---|
+| lockstep steady worst_pz | 1.8379 × 10{sup}`−7` | same | ≤ 2 × 10{sup}`−6` |
+| lockstep steady worst_theta | 9.1457 × 10{sup}`−6` | same | ≤ 3 × 10{sup}`−4` |
+| lockstep steady worst_phasor | 7.4542 × 10{sup}`−8` | 7.4142 × 10{sup}`−8` | ≤ 3 × 10{sup}`−5` |
+| lockstep steady worst_source | 1.2882 × 10{sup}`−5` | 1.2886 × 10{sup}`−5` | ≤ 10{sup}`−4` |
+| lockstep steady worst_field | 1.2882 × 10{sup}`−5` | 1.2888 × 10{sup}`−5` | ≤ 10{sup}`−4` |
+| lockstep steady guard ulps | 6754.8 | same | ≥ 256 |
+| bucket renormalization round trip [ulp] | 1.0000 | same | ≤ 1.5 |
 | FP64 diag byte-identical, instrument on vs off |  | same | holds |
-| mutation moves worst_theta | 1.1598e-04 | same | >= 9.1457e-05 |
-| mutation moves worst_source | 3.9082e-04 | 3.9081e-04 | >= 6.4410e-05 (debug), >= 6.4430e-05 (production) |
-| freerun compounds past lockstep (phasor) | 1.0447e-06 | 1.1537e-06 | >= 7.4542e-08 (debug), >= 7.4142e-08 (production) |
-| freerun end-to-end power divergence recorded | 6.3411e-04 | 5.9040e-04 | 0 to 1.0000e-02 |
-| lockstep TD worst_pz | 2.1134e-07 | same | <= 2.0000e-06 |
-| lockstep TD worst_theta | 9.7099e-06 | same | <= 3.0000e-04 |
-| lockstep TD worst_phasor | 1.5256e-07 | 1.4949e-07 | <= 3.0000e-05 |
-| lockstep TD worst_source | 5.2298e-06 | 5.2313e-06 | <= 1.0000e-04 |
-| lockstep TD worst_field | 5.2362e-06 | 5.2380e-06 | <= 1.0000e-04 |
-| lockstep TD guard ulps | 5.2470e+03 | same | >= 2.5600e+02 |
+| mutation moves worst_theta | 1.1598 × 10{sup}`−4` | same | ≥ 9.1457 × 10{sup}`−5` |
+| mutation moves worst_source | 3.9082 × 10{sup}`−4` | 3.9081 × 10{sup}`−4` | ≥ 6.441 × 10{sup}`−5` (debug), ≥ 6.443 × 10{sup}`−5` (production) |
+| freerun compounds past lockstep (phasor) | 1.0447 × 10{sup}`−6` | 1.1537 × 10{sup}`−6` | ≥ 7.4542 × 10{sup}`−8` (debug), ≥ 7.4142 × 10{sup}`−8` (production) |
+| freerun end-to-end power divergence recorded | 6.3411 × 10{sup}`−4` | 5.9040 × 10{sup}`−4` | 0 to 10{sup}`−2` |
+| lockstep TD worst_pz | 2.1134 × 10{sup}`−7` | same | ≤ 2 × 10{sup}`−6` |
+| lockstep TD worst_theta | 9.7099 × 10{sup}`−6` | same | ≤ 3 × 10{sup}`−4` |
+| lockstep TD worst_phasor | 1.5256 × 10{sup}`−7` | 1.4949 × 10{sup}`−7` | ≤ 3 × 10{sup}`−5` |
+| lockstep TD worst_source | 5.2298 × 10{sup}`−6` | 5.2313 × 10{sup}`−6` | ≤ 10{sup}`−4` |
+| lockstep TD worst_field | 5.2362 × 10{sup}`−6` | 5.2380 × 10{sup}`−6` | ≤ 10{sup}`−4` |
+| lockstep TD guard ulps | 5247.0 | same | ≥ 256 |
 | instrument stream byte-identical, 1 vs 8 threads |  | same | holds |
 | wake with the instrument refused |  | same | holds |
-| spectral lockstep steady worst_pz | 1.8379e-07 | same | <= 2.0000e-06 |
-| spectral lockstep steady worst_theta | 9.1457e-06 | same | <= 3.0000e-04 |
-| spectral lockstep steady worst_phasor | 7.4542e-08 | 7.4142e-08 | <= 3.0000e-05 |
-| spectral lockstep steady worst_source | 1.2882e-05 | 1.2886e-05 | <= 1.0000e-04 |
-| spectral lockstep steady worst_field | 1.2883e-05 | 1.2888e-05 | <= 1.0000e-04 |
-| spectral lockstep steady guard ulps | 6.7548e+03 | same | >= 2.5600e+02 |
+| spectral lockstep steady worst_pz | 1.8379 × 10{sup}`−7` | same | ≤ 2 × 10{sup}`−6` |
+| spectral lockstep steady worst_theta | 9.1457 × 10{sup}`−6` | same | ≤ 3 × 10{sup}`−4` |
+| spectral lockstep steady worst_phasor | 7.4542 × 10{sup}`−8` | 7.4142 × 10{sup}`−8` | ≤ 3 × 10{sup}`−5` |
+| spectral lockstep steady worst_source | 1.2882 × 10{sup}`−5` | 1.2886 × 10{sup}`−5` | ≤ 10{sup}`−4` |
+| spectral lockstep steady worst_field | 1.2883 × 10{sup}`−5` | 1.2888 × 10{sup}`−5` | ≤ 10{sup}`−4` |
+| spectral lockstep steady guard ulps | 6754.8 | same | ≥ 256 |
 | spectral FP64 diag byte-identical, instrument on vs off |  | same | holds |
-| spectral mutation moves worst_source | 3.9082e-04 | 3.9081e-04 | >= 6.4410e-05 (debug), >= 6.4430e-05 (production) |
-| spectral mutation moves worst_field | 3.9082e-04 | 3.9080e-04 | >= 6.4415e-05 (debug), >= 6.4440e-05 (production) |
-| spectral lockstep TD worst_pz | 2.0962e-07 | same | <= 2.0000e-06 |
-| spectral lockstep TD worst_theta | 9.5209e-06 | same | <= 3.0000e-04 |
-| spectral lockstep TD worst_phasor | 1.3705e-07 | 1.3431e-07 | <= 3.0000e-05 |
-| spectral lockstep TD worst_source | 5.1266e-06 | 5.1087e-06 | <= 1.0000e-04 |
-| spectral lockstep TD worst_field | 5.1384e-06 | 5.1226e-06 | <= 1.0000e-04 |
-| spectral lockstep TD guard ulps | 5.2470e+03 | same | >= 2.5600e+02 |
+| spectral mutation moves worst_source | 3.9082 × 10{sup}`−4` | 3.9081 × 10{sup}`−4` | ≥ 6.441 × 10{sup}`−5` (debug), ≥ 6.443 × 10{sup}`−5` (production) |
+| spectral mutation moves worst_field | 3.9082 × 10{sup}`−4` | 3.9080 × 10{sup}`−4` | ≥ 6.4415 × 10{sup}`−5` (debug), ≥ 6.444 × 10{sup}`−5` (production) |
+| spectral lockstep TD worst_pz | 2.0962 × 10{sup}`−7` | same | ≤ 2 × 10{sup}`−6` |
+| spectral lockstep TD worst_theta | 9.5209 × 10{sup}`−6` | same | ≤ 3 × 10{sup}`−4` |
+| spectral lockstep TD worst_phasor | 1.3705 × 10{sup}`−7` | 1.3431 × 10{sup}`−7` | ≤ 3 × 10{sup}`−5` |
+| spectral lockstep TD worst_source | 5.1266 × 10{sup}`−6` | 5.1087 × 10{sup}`−6` | ≤ 10{sup}`−4` |
+| spectral lockstep TD worst_field | 5.1384 × 10{sup}`−6` | 5.1226 × 10{sup}`−6` | ≤ 10{sup}`−4` |
+| spectral lockstep TD guard ulps | 5247.0 | same | ≥ 256 |
 | spectral instrument stream byte-identical, 1 vs 8 threads |  | same | holds |
 | freerun under the spectral propagator refused |  | same | holds |
 | a field coarser than the slices with the twin refused |  | same | holds |
@@ -630,297 +635,297 @@ The section compares the spectral propagator, `field.propagator = "spectral"` ([
 ### `device`
 
 | Check | Debug | Production | Bound |
-|---|---|---|---|
-| device lockstep steady worst_x | 1.4742e-07 | same | <= 1.0000e-06 |
-| device lockstep steady worst_px | 2.6274e-07 | same | <= 1.0000e-06 |
-| device lockstep steady worst_y | 1.6628e-07 | same | <= 1.0000e-06 |
-| device lockstep steady worst_py | 1.4070e-07 | same | <= 1.0000e-06 |
-| device lockstep steady worst_pz | 1.3924e-07 | same | <= 1.3000e-06 |
-| device lockstep steady worst_theta | 6.6186e-06 | same | <= 1.5000e-04 |
-| device lockstep steady worst_phasor | 7.1121e-08 | same | <= 2.2000e-05 |
-| device lockstep steady worst_source | 1.4695e-05 | same | <= 2.2000e-04 |
-| device lockstep steady worst_field | 1.4694e-05 | same | <= 2.2000e-04 |
-| device lockstep steady guard [ticks] | 8.8069e+06 | same | >= 1.0000e+06 |
+|---|---:|---:|---|
+| device lockstep steady worst_x | 1.4742 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| device lockstep steady worst_px | 2.6274 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| device lockstep steady worst_y | 1.6628 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| device lockstep steady worst_py | 1.4070 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| device lockstep steady worst_pz | 1.3924 × 10{sup}`−7` | same | ≤ 1.3 × 10{sup}`−6` |
+| device lockstep steady worst_theta | 6.6186 × 10{sup}`−6` | same | ≤ 1.5 × 10{sup}`−4` |
+| device lockstep steady worst_phasor | 7.1121 × 10{sup}`−8` | same | ≤ 2.2 × 10{sup}`−5` |
+| device lockstep steady worst_source | 1.4695 × 10{sup}`−5` | same | ≤ 2.2 × 10{sup}`−4` |
+| device lockstep steady worst_field | 1.4694 × 10{sup}`−5` | same | ≤ 2.2 × 10{sup}`−4` |
+| device lockstep steady guard [ticks] | 8.8069 × 10{sup}`6` | same | ≥ 10{sup}`6` |
 | bucket wraps asserted exact on device |  | same | holds |
 | FP64 diag byte-identical, device twin on vs off |  | same | holds |
-| mutation moves worst_theta | 4.6867e-03 | same | >= 6.6186e-05 |
-| mutation moves worst_source | 7.7486e-04 | same | >= 7.3475e-05 |
-| device freerun compounds past lockstep (phasor) | 1.0290e-06 | same | >= 7.1121e-08 |
-| device freerun end-to-end power | 4.9853e-04 | same | 0 to 1.6000e-03 |
-| device production exit power vs CPU | 4.9853e-04 | same | 0 to 1.6000e-03 |
-| device lockstep TD worst_x | 2.7499e-07 | same | <= 1.0000e-06 |
-| device lockstep TD worst_px | 2.6433e-07 | same | <= 1.0000e-06 |
-| device lockstep TD worst_y | 2.4626e-07 | same | <= 1.0000e-06 |
-| device lockstep TD worst_py | 2.3730e-07 | same | <= 1.0000e-06 |
-| device lockstep TD worst_pz | 1.4008e-07 | same | <= 1.3000e-06 |
-| device lockstep TD worst_theta | 6.8805e-06 | same | <= 1.5000e-04 |
-| device lockstep TD worst_phasor | 9.9318e-08 | same | <= 2.2000e-05 |
-| device lockstep TD worst_source | 6.2628e-06 | same | <= 2.2000e-04 |
-| device lockstep TD worst_field | 6.2727e-06 | same | <= 2.2000e-04 |
-| device lockstep TD guard [ticks] | 6.8411e+06 | same | >= 1.0000e+06 |
+| mutation moves worst_theta | 4.6867 × 10{sup}`−3` | same | ≥ 6.6186 × 10{sup}`−5` |
+| mutation moves worst_source | 7.7486 × 10{sup}`−4` | same | ≥ 7.3475 × 10{sup}`−5` |
+| device freerun compounds past lockstep (phasor) | 1.0290 × 10{sup}`−6` | same | ≥ 7.1121 × 10{sup}`−8` |
+| device freerun end-to-end power | 4.9853 × 10{sup}`−4` | same | 0 to 1.6 × 10{sup}`−3` |
+| device production exit power vs CPU | 4.9853 × 10{sup}`−4` | same | 0 to 1.6 × 10{sup}`−3` |
+| device lockstep TD worst_x | 2.7499 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| device lockstep TD worst_px | 2.6433 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| device lockstep TD worst_y | 2.4626 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| device lockstep TD worst_py | 2.3730 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| device lockstep TD worst_pz | 1.4008 × 10{sup}`−7` | same | ≤ 1.3 × 10{sup}`−6` |
+| device lockstep TD worst_theta | 6.8805 × 10{sup}`−6` | same | ≤ 1.5 × 10{sup}`−4` |
+| device lockstep TD worst_phasor | 9.9318 × 10{sup}`−8` | same | ≤ 2.2 × 10{sup}`−5` |
+| device lockstep TD worst_source | 6.2628 × 10{sup}`−6` | same | ≤ 2.2 × 10{sup}`−4` |
+| device lockstep TD worst_field | 6.2727 × 10{sup}`−6` | same | ≤ 2.2 × 10{sup}`−4` |
+| device lockstep TD guard [ticks] | 6.8411 × 10{sup}`6` | same | ≥ 10{sup}`6` |
 | TD FP64 diag byte-identical, device twin on vs off |  | same | holds |
-| device production TD window power vs CPU | 1.4862e-05 | same | <= 1.6000e-03 |
+| device production TD window power vs CPU | 1.4862 × 10{sup}`−5` | same | ≤ 1.6 × 10{sup}`−3` |
 | refused: does not cover spontaneous radiation |  | same | holds |
 | refused: unrecognized device |  | same | holds |
 | refused: does not cover the escaped-field bank |  | same | holds |
 | refused: write_escaped, which asks for the bank |  | same | holds |
 | refused: unsupported grid, nearest size named |  | same | holds |
 | bank at its default: the device runs without it, records the key as false, writes no field file |  | same | holds |
-| harmonic lockstep worst_x | 1.1731e-07 | same | <= 1.0000e-06 |
-| harmonic lockstep worst_px | 4.1970e-08 | same | <= 1.0000e-06 |
-| harmonic lockstep worst_y | 1.8743e-07 | same | <= 1.0000e-06 |
-| harmonic lockstep worst_py | 2.5511e-07 | same | <= 1.0000e-06 |
-| harmonic lockstep worst_pz | 1.9202e-07 | same | <= 1.3000e-06 |
-| harmonic lockstep worst_theta | 6.6187e-06 | same | <= 1.5000e-04 |
-| harmonic lockstep worst_phasor | 1.2542e-07 | same | <= 2.2000e-05 |
-| harmonic lockstep worst_source | 1.2337e-08 | same | <= 2.2000e-04 |
-| harmonic lockstep worst_field | 1.9571e-07 | same | <= 2.2000e-04 |
-| harmonic lockstep worst_phasor_h3 (per-member footer) | 8.7179e-08 | same | <= 6.0000e-07 |
-| harmonic lockstep worst_source_h3 (per-member footer) | 3.4498e-09 | same | <= 8.0000e-06 |
-| harmonic lockstep worst_field_h3 (per-member footer) | 3.4501e-09 | same | <= 8.0000e-06 |
+| harmonic lockstep worst_x | 1.1731 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| harmonic lockstep worst_px | 4.1970 × 10{sup}`−8` | same | ≤ 10{sup}`−6` |
+| harmonic lockstep worst_y | 1.8743 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| harmonic lockstep worst_py | 2.5511 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| harmonic lockstep worst_pz | 1.9202 × 10{sup}`−7` | same | ≤ 1.3 × 10{sup}`−6` |
+| harmonic lockstep worst_theta | 6.6187 × 10{sup}`−6` | same | ≤ 1.5 × 10{sup}`−4` |
+| harmonic lockstep worst_phasor | 1.2542 × 10{sup}`−7` | same | ≤ 2.2 × 10{sup}`−5` |
+| harmonic lockstep worst_source | 1.2337 × 10{sup}`−8` | same | ≤ 2.2 × 10{sup}`−4` |
+| harmonic lockstep worst_field | 1.9571 × 10{sup}`−7` | same | ≤ 2.2 × 10{sup}`−4` |
+| harmonic lockstep worst_phasor_h3 (per-member footer) | 8.7179 × 10{sup}`−8` | same | ≤ 6 × 10{sup}`−7` |
+| harmonic lockstep worst_source_h3 (per-member footer) | 3.4498 × 10{sup}`−9` | same | ≤ 8 × 10{sup}`−6` |
+| harmonic lockstep worst_field_h3 (per-member footer) | 3.4501 × 10{sup}`−9` | same | ≤ 8 × 10{sup}`−6` |
 | harmonic footer carries the fundamental too |  | same | holds |
 | harmonic FP64 diag byte-identical, device twin on vs off |  | same | holds |
-| harmonic mutation moves worst_theta | 4.7036e-03 | same | >= 6.6187e-05 |
-| harmonic mutation moves worst_source_h3 | 6.4856e-07 | same | >= 1.7249e-08 |
-| harmonic freerun compounds past lockstep (phasor) | 3.0833e-06 | same | >= 1.2542e-07 |
-| harmonic production P1 vs CPU (bunched beam) | 1.9372e-06 | same | <= 1.6000e-03 |
-| harmonic production P3 vs CPU (bunched beam) | 6.0080e-04 | same | <= 1.8000e-03 |
-| device one-step deposit P3/P1 vs the Bessel closed form | 1.8517e-06 | same | <= 1.3000e-05 |
-| harmonic lockstep TD worst_x | 1.5143e-07 | same | <= 1.0000e-06 |
-| harmonic lockstep TD worst_px | 4.3578e-08 | same | <= 1.0000e-06 |
-| harmonic lockstep TD worst_y | 2.3809e-07 | same | <= 1.0000e-06 |
-| harmonic lockstep TD worst_py | 3.5137e-07 | same | <= 1.0000e-06 |
-| harmonic lockstep TD worst_pz | 1.6015e-07 | same | <= 1.3000e-06 |
-| harmonic lockstep TD worst_theta | 7.1047e-06 | same | <= 1.5000e-04 |
-| harmonic lockstep TD worst_phasor | 2.0782e-07 | same | <= 2.2000e-05 |
-| harmonic lockstep TD worst_source | 4.6751e-06 | same | <= 2.2000e-04 |
-| harmonic lockstep TD worst_field | 4.6751e-06 | same | <= 2.2000e-04 |
-| harmonic lockstep TD worst_phasor_h3 | 2.0782e-07 | same | <= 6.0000e-07 |
-| harmonic lockstep TD worst_source_h3 | 2.5907e-06 | same | <= 8.0000e-06 |
-| harmonic lockstep TD worst_field_h3 | 2.5907e-06 | same | <= 8.0000e-06 |
+| harmonic mutation moves worst_theta | 4.7036 × 10{sup}`−3` | same | ≥ 6.6187 × 10{sup}`−5` |
+| harmonic mutation moves worst_source_h3 | 6.4856 × 10{sup}`−7` | same | ≥ 1.7249 × 10{sup}`−8` |
+| harmonic freerun compounds past lockstep (phasor) | 3.0833 × 10{sup}`−6` | same | ≥ 1.2542 × 10{sup}`−7` |
+| harmonic production P1 vs CPU (bunched beam) | 1.9372 × 10{sup}`−6` | same | ≤ 1.6 × 10{sup}`−3` |
+| harmonic production P3 vs CPU (bunched beam) | 6.0080 × 10{sup}`−4` | same | ≤ 1.8 × 10{sup}`−3` |
+| device one-step deposit P3/P1 vs the Bessel closed form | 1.8517 × 10{sup}`−6` | same | ≤ 1.3 × 10{sup}`−5` |
+| harmonic lockstep TD worst_x | 1.5143 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| harmonic lockstep TD worst_px | 4.3578 × 10{sup}`−8` | same | ≤ 10{sup}`−6` |
+| harmonic lockstep TD worst_y | 2.3809 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| harmonic lockstep TD worst_py | 3.5137 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| harmonic lockstep TD worst_pz | 1.6015 × 10{sup}`−7` | same | ≤ 1.3 × 10{sup}`−6` |
+| harmonic lockstep TD worst_theta | 7.1047 × 10{sup}`−6` | same | ≤ 1.5 × 10{sup}`−4` |
+| harmonic lockstep TD worst_phasor | 2.0782 × 10{sup}`−7` | same | ≤ 2.2 × 10{sup}`−5` |
+| harmonic lockstep TD worst_source | 4.6751 × 10{sup}`−6` | same | ≤ 2.2 × 10{sup}`−4` |
+| harmonic lockstep TD worst_field | 4.6751 × 10{sup}`−6` | same | ≤ 2.2 × 10{sup}`−4` |
+| harmonic lockstep TD worst_phasor_h3 | 2.0782 × 10{sup}`−7` | same | ≤ 6 × 10{sup}`−7` |
+| harmonic lockstep TD worst_source_h3 | 2.5907 × 10{sup}`−6` | same | ≤ 8 × 10{sup}`−6` |
+| harmonic lockstep TD worst_field_h3 | 2.5907 × 10{sup}`−6` | same | ≤ 8 × 10{sup}`−6` |
 | harmonic TD FP64 diag byte-identical, device twin on vs off |  | same | holds |
 | harmonic TD run records the escaped energy (CPU) |  | same | holds |
 | harmonic TD run records the escaped energy (device) |  | same | holds |
-| harmonic production TD escaped energy h1 vs CPU | 1.1437e-06 | same | <= 1.6000e-03 |
-| harmonic production TD escaped energy h3 vs CPU | 1.2775e-05 | same | <= 1.8000e-03 |
-| harmonic production TD window P1 vs CPU | 7.9024e-07 | same | <= 1.6000e-03 |
-| harmonic production TD window P3 vs CPU (shot-noise b3) | 4.5180e-06 | same | <= 1.8000e-03 |
-| device vs Genesis, TD planar with shot noise, P1 | 1.4734e-05 | same | <= 1.6000e-03 |
-| device vs Genesis, TD planar with shot noise, P3 | 2.3199e-05 | same | <= 1.8000e-03 |
-| device vs CPU, exit orbit with an x_offset, y_offset, kx and kick (all) | 1.0752e-05 | same | <= 5.0000e-05 |
-| quiet-start dark harmonic: fundamental P1 vs CPU | 3.0363e-04 | same | <= 1.6000e-03 |
-| two-plane lockstep worst_x | 1.4621e-07 | same | <= 1.0000e-06 |
-| two-plane lockstep worst_px | 1.5119e-07 | same | <= 1.0000e-06 |
-| two-plane lockstep worst_y | 1.4834e-07 | same | <= 1.0000e-06 |
-| two-plane lockstep worst_py | 1.4484e-07 | same | <= 1.0000e-06 |
-| two-plane lockstep worst_pz | 1.3326e-07 | same | <= 1.3000e-06 |
-| two-plane lockstep worst_theta | 2.2768e-06 | same | <= 1.5000e-04 |
-| two-plane lockstep worst_phasor | 1.6024e-08 | same | <= 2.2000e-05 |
-| two-plane lockstep worst_source | 8.1884e-07 | same | <= 2.2000e-04 |
-| two-plane lockstep worst_field | 8.3757e-07 | same | <= 2.2000e-04 |
+| harmonic production TD escaped energy h1 vs CPU | 1.1437 × 10{sup}`−6` | same | ≤ 1.6 × 10{sup}`−3` |
+| harmonic production TD escaped energy h3 vs CPU | 1.2775 × 10{sup}`−5` | same | ≤ 1.8 × 10{sup}`−3` |
+| harmonic production TD window P1 vs CPU | 7.9024 × 10{sup}`−7` | same | ≤ 1.6 × 10{sup}`−3` |
+| harmonic production TD window P3 vs CPU (shot-noise b3) | 4.5180 × 10{sup}`−6` | same | ≤ 1.8 × 10{sup}`−3` |
+| device vs Genesis, TD planar with shot noise, P1 | 1.4734 × 10{sup}`−5` | same | ≤ 1.6 × 10{sup}`−3` |
+| device vs Genesis, TD planar with shot noise, P3 | 2.3199 × 10{sup}`−5` | same | ≤ 1.8 × 10{sup}`−3` |
+| device vs CPU, exit orbit with an x_offset, y_offset, kx and kick (all) | 1.0752 × 10{sup}`−5` | same | ≤ 5 × 10{sup}`−5` |
+| quiet-start dark harmonic: fundamental P1 vs CPU | 3.0363 × 10{sup}`−4` | same | ≤ 1.6 × 10{sup}`−3` |
+| two-plane lockstep worst_x | 1.4621 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| two-plane lockstep worst_px | 1.5119 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| two-plane lockstep worst_y | 1.4834 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| two-plane lockstep worst_py | 1.4484 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| two-plane lockstep worst_pz | 1.3326 × 10{sup}`−7` | same | ≤ 1.3 × 10{sup}`−6` |
+| two-plane lockstep worst_theta | 2.2768 × 10{sup}`−6` | same | ≤ 1.5 × 10{sup}`−4` |
+| two-plane lockstep worst_phasor | 1.6024 × 10{sup}`−8` | same | ≤ 2.2 × 10{sup}`−5` |
+| two-plane lockstep worst_source | 8.1884 × 10{sup}`−7` | same | ≤ 2.2 × 10{sup}`−4` |
+| two-plane lockstep worst_field | 8.3757 × 10{sup}`−7` | same | ≤ 2.2 × 10{sup}`−4` |
 | two-plane FP64 diag byte-identical, device twin on vs off |  | same | holds |
-| two-plane mutation moves worst_theta | 1.6319e-03 | same | >= 2.2768e-05 |
-| two-plane mutation moves worst_source | 1.4141e-04 | same | >= 4.0942e-06 |
-| crossed production Px vs CPU | 2.2759e-05 | same | <= 1.6000e-03 |
-| crossed production Py vs CPU | 1.5352e-03 | same | <= 1.3000e-02 |
-| crossed device: x-field isolation through the y set, \|ln(Px/P_drift)\| | 5.1262e-06 | same | <= 1.3000e-05 |
-| crossed device: afterburner floor, Py/Px | 1.3783e-04 | same | >= 7.8125e-05 |
-| two-plane lockstep TD worst_x | 1.7052e-07 | same | <= 1.0000e-06 |
-| two-plane lockstep TD worst_px | 1.9057e-07 | same | <= 1.0000e-06 |
-| two-plane lockstep TD worst_y | 1.5865e-07 | same | <= 1.0000e-06 |
-| two-plane lockstep TD worst_py | 1.4765e-07 | same | <= 1.0000e-06 |
-| two-plane lockstep TD worst_pz | 1.5274e-07 | same | <= 1.3000e-06 |
-| two-plane lockstep TD worst_theta | 2.5441e-06 | same | <= 1.5000e-04 |
-| two-plane lockstep TD worst_phasor | 3.8046e-08 | same | <= 2.2000e-05 |
-| two-plane lockstep TD worst_source | 3.7811e-06 | same | <= 2.2000e-04 |
-| two-plane lockstep TD worst_field | 3.7811e-06 | same | <= 2.2000e-04 |
+| two-plane mutation moves worst_theta | 1.6319 × 10{sup}`−3` | same | ≥ 2.2768 × 10{sup}`−5` |
+| two-plane mutation moves worst_source | 1.4141 × 10{sup}`−4` | same | ≥ 4.0942 × 10{sup}`−6` |
+| crossed production Px vs CPU | 2.2759 × 10{sup}`−5` | same | ≤ 1.6 × 10{sup}`−3` |
+| crossed production Py vs CPU | 1.5352 × 10{sup}`−3` | same | ≤ 1.3 × 10{sup}`−2` |
+| crossed device: x-field isolation through the y set, \|ln(Px/P_drift)\| | 5.1262 × 10{sup}`−6` | same | ≤ 1.3 × 10{sup}`−5` |
+| crossed device: afterburner floor, Py/Px | 1.3783 × 10{sup}`−4` | same | ≥ 7.8125 × 10{sup}`−5` |
+| two-plane lockstep TD worst_x | 1.7052 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| two-plane lockstep TD worst_px | 1.9057 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| two-plane lockstep TD worst_y | 1.5865 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| two-plane lockstep TD worst_py | 1.4765 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| two-plane lockstep TD worst_pz | 1.5274 × 10{sup}`−7` | same | ≤ 1.3 × 10{sup}`−6` |
+| two-plane lockstep TD worst_theta | 2.5441 × 10{sup}`−6` | same | ≤ 1.5 × 10{sup}`−4` |
+| two-plane lockstep TD worst_phasor | 3.8046 × 10{sup}`−8` | same | ≤ 2.2 × 10{sup}`−5` |
+| two-plane lockstep TD worst_source | 3.7811 × 10{sup}`−6` | same | ≤ 2.2 × 10{sup}`−4` |
+| two-plane lockstep TD worst_field | 3.7811 × 10{sup}`−6` | same | ≤ 2.2 × 10{sup}`−4` |
 | two-plane TD FP64 diag byte-identical, device twin on vs off |  | same | holds |
-| crossed TD production Px vs CPU (slippage live) | 5.8304e-06 | same | <= 1.6000e-03 |
-| crossed TD production Py vs CPU (slippage live) | 5.7454e-06 | same | <= 1.6000e-03 |
-| migration on the device bites | 74054 | same | >= 10000 |
-| migration conservation on the device, worst violation | 1.6292e-14 | same | <= 1.0000e-10 |
-| migration phase continuity on the device, worst deviation | 8.4108e-15 | 8.5280e-15 | <= 1.0000e-10 |
-| migration window residency on the device | 0 | same | <= 0 |
-| heavy-migration window power, device vs CPU | 1.4503e-04 | same | <= 3.0000e-03 |
+| crossed TD production Px vs CPU (slippage live) | 5.8304 × 10{sup}`−6` | same | ≤ 1.6 × 10{sup}`−3` |
+| crossed TD production Py vs CPU (slippage live) | 5.7454 × 10{sup}`−6` | same | ≤ 1.6 × 10{sup}`−3` |
+| migration on the device bites | 74054 | same | ≥ 10000 |
+| migration conservation on the device, worst violation | 1.6292 × 10{sup}`−14` | same | ≤ 10{sup}`−10` |
+| migration phase continuity on the device, worst deviation | 8.4108 × 10{sup}`−15` | 8.5280 × 10{sup}`−15` | ≤ 10{sup}`−10` |
+| migration window residency on the device | 0 | same | ≤ 0 |
+| heavy-migration window power, device vs CPU | 1.4503 × 10{sup}`−4` | same | ≤ 3 × 10{sup}`−3` |
 | a migrated slice outgrew the rectangle and the seam grew it |  | same | holds |
-| migrating lockstep worst_x | 2.8843e-07 | same | <= 1.0000e-06 |
-| migrating lockstep worst_px | 2.6490e-07 | same | <= 1.0000e-06 |
-| migrating lockstep worst_y | 2.8821e-07 | same | <= 1.0000e-06 |
-| migrating lockstep worst_py | 2.6783e-07 | same | <= 1.0000e-06 |
-| migrating lockstep worst_pz | 1.9179e-07 | same | <= 1.3000e-06 |
-| migrating lockstep worst_theta | 7.4639e-06 | same | <= 1.5000e-04 |
-| migrating lockstep worst_phasor | 1.9469e-07 | same | <= 2.2000e-05 |
-| migrating lockstep worst_source | 8.9041e-06 | same | <= 2.2000e-04 |
-| migrating lockstep worst_field | 8.9041e-06 | same | <= 2.2000e-04 |
+| migrating lockstep worst_x | 2.8843 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| migrating lockstep worst_px | 2.6490 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| migrating lockstep worst_y | 2.8821 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| migrating lockstep worst_py | 2.6783 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| migrating lockstep worst_pz | 1.9179 × 10{sup}`−7` | same | ≤ 1.3 × 10{sup}`−6` |
+| migrating lockstep worst_theta | 7.4639 × 10{sup}`−6` | same | ≤ 1.5 × 10{sup}`−4` |
+| migrating lockstep worst_phasor | 1.9469 × 10{sup}`−7` | same | ≤ 2.2 × 10{sup}`−5` |
+| migrating lockstep worst_source | 8.9041 × 10{sup}`−6` | same | ≤ 2.2 × 10{sup}`−4` |
+| migrating lockstep worst_field | 8.9041 × 10{sup}`−6` | same | ≤ 2.2 × 10{sup}`−4` |
 | migrating FP64 diag byte-identical, device twin on vs off |  | same | holds |
-| migration no-op on the device: moves | 0 | same | <= 0 |
+| migration no-op on the device: moves | 0 | same | ≤ 0 |
 | two migrate = F device runs, final beam z |  | same | holds |
 | migration no-op on the device: migrate T vs F final beam z |  | same | holds |
-| two runs bit for bit, the filter on: 191 arrays compared | 0 | same | <= 0 |
-| two runs bit for bit, the filter off: 187 arrays compared | 0 | same | <= 0 |
-| deposit accuracy, cancelling phases | 1.4695e-05 | same | <= 1.5372e-05 |
-| deposit quantum below the FP32 spacing of its bound, cancelling phases | 37 | same | >= 24 |
-| deposit accuracy, unequal weights | 1.4694e-05 | same | <= 1.5383e-05 |
-| deposit quantum below the FP32 spacing of its bound, unequal weights | 37 | same | >= 24 |
-| deposit accuracy, charge in few cells | 6.8948e-06 | same | <= 7.2335e-06 |
-| deposit quantum below the FP32 spacing of its bound, charge in few cells | 37 | same | >= 24 |
-| deposit accuracy, the largest load | 2.4523e-06 | same | <= 2.6323e-06 |
-| deposit quantum below the FP32 spacing of its bound, the largest load | 37 | same | >= 24 |
-| deposit accuracy, the performance load | 1.3200e-06 | same | <= 2.2000e-04 |
-| deposit quantum below the FP32 spacing of its bound, the performance load | 37 | same | >= 24 |
-| the source row with the quantum 20 bits coarser | 1.4695e-05 | same | <= 1.4710e-05 |
+| two runs bit for bit, the filter on: 191 arrays compared | 0 | same | ≤ 0 |
+| two runs bit for bit, the filter off: 187 arrays compared | 0 | same | ≤ 0 |
+| deposit accuracy, cancelling phases | 1.4695 × 10{sup}`−5` | same | ≤ 1.5372 × 10{sup}`−5` |
+| deposit quantum below the FP32 spacing of its bound, cancelling phases | 37 | same | ≥ 24 |
+| deposit accuracy, unequal weights | 1.4694 × 10{sup}`−5` | same | ≤ 1.5383 × 10{sup}`−5` |
+| deposit quantum below the FP32 spacing of its bound, unequal weights | 37 | same | ≥ 24 |
+| deposit accuracy, charge in few cells | 6.8948 × 10{sup}`−6` | same | ≤ 7.2335 × 10{sup}`−6` |
+| deposit quantum below the FP32 spacing of its bound, charge in few cells | 37 | same | ≥ 24 |
+| deposit accuracy, the largest load | 2.4523 × 10{sup}`−6` | same | ≤ 2.6323 × 10{sup}`−6` |
+| deposit quantum below the FP32 spacing of its bound, the largest load | 37 | same | ≥ 24 |
+| deposit accuracy, the performance load | 1.3200 × 10{sup}`−6` | same | ≤ 2.2 × 10{sup}`−4` |
+| deposit quantum below the FP32 spacing of its bound, the performance load | 37 | same | ≥ 24 |
+| the source row with the quantum 20 bits coarser | 1.4695 × 10{sup}`−5` | same | ≤ 1.4710 × 10{sup}`−5` |
 | refused: a quantum 30 bits coarser, one past the floor |  | same | holds |
 | refused: harmonics together with two live polarizations |  | same | holds |
-| source filter, device vs CPU window power | 1.9745e-05 | same | <= 1.0000e-03 |
-| source filter on the device removes wide-angle power | 1.0083e+02 | same | >= 1.5000e+00 |
+| source filter, device vs CPU window power | 1.9745 × 10{sup}`−5` | same | ≤ 10{sup}`−3` |
+| source filter on the device removes wide-angle power | 100.83 | same | ≥ 1.5 |
 | refused: source_filter_mutate on the device |  | same | holds |
-| unaveraged lockstep steady worst_x | 1.1317e-06 | same | <= 3.5000e-06 |
-| unaveraged lockstep steady worst_px | 6.1522e-06 | same | <= 2.5000e-05 |
-| unaveraged lockstep steady worst_y | 9.6089e-07 | same | <= 3.0000e-06 |
-| unaveraged lockstep steady worst_py | 6.3779e-06 | same | <= 2.1000e-05 |
-| unaveraged lockstep steady worst_pz | 2.1513e-06 | same | <= 6.5000e-06 |
-| unaveraged lockstep steady worst_theta | 3.0516e-06 | same | <= 1.1000e-05 |
-| unaveraged lockstep steady worst_phasor | 6.5318e-08 | same | <= 2.5000e-07 |
-| unaveraged lockstep steady worst_source | 6.0830e-05 | same | <= 5.0000e-03 |
-| unaveraged lockstep steady worst_field | 6.3149e-06 | 6.3144e-06 | <= 2.0000e-05 |
-| unaveraged lockstep steady guard [ticks] | 3.1319e+09 | same | >= 1.0000e+09 |
+| unaveraged lockstep steady worst_x | 1.1317 × 10{sup}`−6` | same | ≤ 3.5 × 10{sup}`−6` |
+| unaveraged lockstep steady worst_px | 6.1522 × 10{sup}`−6` | same | ≤ 2.5 × 10{sup}`−5` |
+| unaveraged lockstep steady worst_y | 9.6089 × 10{sup}`−7` | same | ≤ 3 × 10{sup}`−6` |
+| unaveraged lockstep steady worst_py | 6.3779 × 10{sup}`−6` | same | ≤ 2.1 × 10{sup}`−5` |
+| unaveraged lockstep steady worst_pz | 2.1513 × 10{sup}`−6` | same | ≤ 6.5 × 10{sup}`−6` |
+| unaveraged lockstep steady worst_theta | 3.0516 × 10{sup}`−6` | same | ≤ 1.1 × 10{sup}`−5` |
+| unaveraged lockstep steady worst_phasor | 6.5318 × 10{sup}`−8` | same | ≤ 2.5 × 10{sup}`−7` |
+| unaveraged lockstep steady worst_source | 6.0830 × 10{sup}`−5` | same | ≤ 5 × 10{sup}`−3` |
+| unaveraged lockstep steady worst_field | 6.3149 × 10{sup}`−6` | 6.3144 × 10{sup}`−6` | ≤ 2 × 10{sup}`−5` |
+| unaveraged lockstep steady guard [ticks] | 3.1319 × 10{sup}`9` | same | ≥ 10{sup}`9` |
 | unaveraged FP64 diag byte-identical, device twin on vs off |  | same | holds |
 | unaveraged FP64 ledger byte-identical, device twin on vs off |  | same | holds |
-| unaveraged mutation moves worst_theta | 9.8003e-05 | same | >= 3.0516e-05 |
-| unaveraged mutation moves worst_phasor | 3.2596e-05 | same | >= 3.2659e-06 |
-| unaveraged mutation moves worst_field | 7.7099e-04 | 7.7100e-04 | >= 1.2630e-04 (debug), >= 1.2629e-04 (production) |
-| unaveraged production power vs CPU | 1.5405e-03 | 1.5430e-03 | <= 5.0000e-03 |
-| unaveraged frames on the device, count against the CPU | 9 | same | = 9 |
-| unaveraged field frames on the device, count against the CPU | 9 | same | = 9 |
+| unaveraged mutation moves worst_theta | 9.8003 × 10{sup}`−5` | same | ≥ 3.0516 × 10{sup}`−5` |
+| unaveraged mutation moves worst_phasor | 3.2596 × 10{sup}`−5` | same | ≥ 3.2659 × 10{sup}`−6` |
+| unaveraged mutation moves worst_field | 7.7099 × 10{sup}`−4` | 7.7100 × 10{sup}`−4` | ≥ 1.2630 × 10{sup}`−4` (debug), ≥ 1.2629 × 10{sup}`−4` (production) |
+| unaveraged production power vs CPU | 1.5405 × 10{sup}`−3` | 1.5430 × 10{sup}`−3` | ≤ 5 × 10{sup}`−3` |
+| unaveraged frames on the device, count against the CPU | 9 | same | = 9 |
+| unaveraged field frames on the device, count against the CPU | 9 | same | = 9 |
 | unaveraged frames on against off, final beam and field identical (device) |  | same | holds |
 | unaveraged frames on against off, final beam and field identical (CPU) |  | same | holds |
-| unaveraged frames on the device land at the CPU's own s | 0.0000e+00 | same | <= 1.0000e-09 |
+| unaveraged frames on the device land at the CPU's own s | 0 | same | ≤ 10{sup}`−9` |
 | unaveraged frames on the device name the chart they hold |  | same | holds |
-| unaveraged frames on the device carry the quiver in px | 4.2044e+05 | same | >= 1.0000e+04 |
-| unaveraged frame px mean, device against CPU | 1.8951e-07 | same | <= 1.0000e-05 |
-| unaveraged lockstep TD worst_x | 1.1342e-06 | same | <= 3.5000e-06 |
-| unaveraged lockstep TD worst_px | 8.2940e-06 | same | <= 2.5000e-05 |
-| unaveraged lockstep TD worst_y | 9.6623e-07 | same | <= 3.0000e-06 |
-| unaveraged lockstep TD worst_py | 6.8603e-06 | same | <= 2.1000e-05 |
-| unaveraged lockstep TD worst_pz | 1.9040e-06 | same | <= 6.5000e-06 |
-| unaveraged lockstep TD worst_theta | 3.1743e-06 | same | <= 1.1000e-05 |
-| unaveraged lockstep TD worst_phasor | 8.2935e-08 | same | <= 2.5000e-07 |
-| unaveraged lockstep TD worst_source | 1.7073e-03 | same | <= 5.0000e-03 |
-| unaveraged lockstep TD worst_field | 6.0329e-06 | same | <= 2.0000e-05 |
+| unaveraged frames on the device carry the quiver in px | 4.2044 × 10{sup}`5` | same | ≥ 10{sup}`4` |
+| unaveraged frame px mean, device against CPU | 1.8951 × 10{sup}`−7` | same | ≤ 10{sup}`−5` |
+| unaveraged lockstep TD worst_x | 1.1342 × 10{sup}`−6` | same | ≤ 3.5 × 10{sup}`−6` |
+| unaveraged lockstep TD worst_px | 8.2940 × 10{sup}`−6` | same | ≤ 2.5 × 10{sup}`−5` |
+| unaveraged lockstep TD worst_y | 9.6623 × 10{sup}`−7` | same | ≤ 3 × 10{sup}`−6` |
+| unaveraged lockstep TD worst_py | 6.8603 × 10{sup}`−6` | same | ≤ 2.1 × 10{sup}`−5` |
+| unaveraged lockstep TD worst_pz | 1.9040 × 10{sup}`−6` | same | ≤ 6.5 × 10{sup}`−6` |
+| unaveraged lockstep TD worst_theta | 3.1743 × 10{sup}`−6` | same | ≤ 1.1 × 10{sup}`−5` |
+| unaveraged lockstep TD worst_phasor | 8.2935 × 10{sup}`−8` | same | ≤ 2.5 × 10{sup}`−7` |
+| unaveraged lockstep TD worst_source | 1.7073 × 10{sup}`−3` | same | ≤ 5 × 10{sup}`−3` |
+| unaveraged lockstep TD worst_field | 6.0329 × 10{sup}`−6` | same | ≤ 2 × 10{sup}`−5` |
 | unaveraged TD FP64 diag byte-identical, device twin on vs off |  | same | holds |
-| unaveraged production TD window power vs CPU | 8.3359e-06 | same | <= 5.0000e-03 |
+| unaveraged production TD window power vs CPU | 8.3359 × 10{sup}`−6` | same | ≤ 5 × 10{sup}`−3` |
 | two unaveraged device runs, diag and ledger identical |  | same | holds |
-| FP32 transform pair energy loss, unaveraged input file | 1.2829e-07 | 1.2854e-07 | 5.0000e-08 to 4.0000e-07 |
-| setup counts the transform pairs, unaveraged input file | [5340, 5340] | same | = [5340, 5340] |
-| setup's projection over measured loss, unaveraged input file | 9.4781e-01 | 9.4599e-01 | 5.0000e-01 to 2.0000e+00 |
-| FP32 transform pair energy loss, averaged input file | 1.2733e-07 | same | 5.0000e-08 to 4.0000e-07 |
-| setup counts the transform pairs, averaged input file | [89, 0] | same | = [89, 0] |
-| setup's projection over measured loss, averaged input file | 9.5495e-01 | same | 5.0000e-01 to 2.0000e+00 |
-| two-plane unaveraged lockstep worst_x | 1.9377e-06 | same | <= 3.5000e-06 |
-| two-plane unaveraged lockstep worst_px | 2.9026e-06 | same | <= 2.5000e-05 |
-| two-plane unaveraged lockstep worst_y | 2.2475e-06 | same | <= 3.0000e-06 |
-| two-plane unaveraged lockstep worst_py | 4.6603e-06 | same | <= 2.1000e-05 |
-| two-plane unaveraged lockstep worst_pz | 4.9647e-07 | same | <= 6.5000e-06 |
-| two-plane unaveraged lockstep worst_theta | 2.2081e-06 | same | <= 1.1000e-05 |
-| two-plane unaveraged lockstep worst_phasor | 1.6885e-08 | same | <= 2.5000e-07 |
-| two-plane unaveraged lockstep worst_source | 1.9581e-04 | same | <= 5.0000e-03 |
-| two-plane unaveraged lockstep worst_field | 2.0265e-06 | 2.0378e-06 | <= 2.0000e-05 |
-| two-plane unaveraged lockstep guard [ticks] | 1.1170e+08 | same | >= 1.0000e+07 |
+| FP32 transform pair energy loss, unaveraged input file | 1.2829 × 10{sup}`−7` | 1.2854 × 10{sup}`−7` | 5 × 10{sup}`−8` to 4 × 10{sup}`−7` |
+| setup counts the transform pairs, unaveraged input file | [5340, 5340] | same | = [5340, 5340] |
+| setup's projection over measured loss, unaveraged input file | 0.94781 | 0.94599 | 0.5 to 2 |
+| FP32 transform pair energy loss, averaged input file | 1.2733 × 10{sup}`−7` | same | 5 × 10{sup}`−8` to 4 × 10{sup}`−7` |
+| setup counts the transform pairs, averaged input file | [89, 0] | same | = [89, 0] |
+| setup's projection over measured loss, averaged input file | 0.95495 | same | 0.5 to 2 |
+| two-plane unaveraged lockstep worst_x | 1.9377 × 10{sup}`−6` | same | ≤ 3.5 × 10{sup}`−6` |
+| two-plane unaveraged lockstep worst_px | 2.9026 × 10{sup}`−6` | same | ≤ 2.5 × 10{sup}`−5` |
+| two-plane unaveraged lockstep worst_y | 2.2475 × 10{sup}`−6` | same | ≤ 3 × 10{sup}`−6` |
+| two-plane unaveraged lockstep worst_py | 4.6603 × 10{sup}`−6` | same | ≤ 2.1 × 10{sup}`−5` |
+| two-plane unaveraged lockstep worst_pz | 4.9647 × 10{sup}`−7` | same | ≤ 6.5 × 10{sup}`−6` |
+| two-plane unaveraged lockstep worst_theta | 2.2081 × 10{sup}`−6` | same | ≤ 1.1 × 10{sup}`−5` |
+| two-plane unaveraged lockstep worst_phasor | 1.6885 × 10{sup}`−8` | same | ≤ 2.5 × 10{sup}`−7` |
+| two-plane unaveraged lockstep worst_source | 1.9581 × 10{sup}`−4` | same | ≤ 5 × 10{sup}`−3` |
+| two-plane unaveraged lockstep worst_field | 2.0265 × 10{sup}`−6` | 2.0378 × 10{sup}`−6` | ≤ 2 × 10{sup}`−5` |
+| two-plane unaveraged lockstep guard [ticks] | 1.1170 × 10{sup}`8` | same | ≥ 10{sup}`7` |
 | two-plane unaveraged FP64 diag byte-identical, device twin on vs off |  | same | holds |
 | two-plane unaveraged FP64 ledger byte-identical, device twin on vs off |  | same | holds |
-| two-plane unaveraged mutation moves worst_theta | 9.7362e-05 | same | >= 2.2081e-05 |
-| two-plane unaveraged mutation moves worst_phasor | 3.1476e-05 | same | >= 8.4425e-07 |
-| two-plane unaveraged mutation moves worst_field | 2.1729e-04 | 2.1730e-04 | >= 4.0530e-05 (debug), >= 4.0756e-05 (production) |
-| two-plane unaveraged production power x vs CPU | 2.0171e-04 | 2.0141e-04 | <= 5.0000e-03 |
-| two-plane unaveraged production power y vs CPU | 3.4768e-02 | 3.4826e-02 | <= 1.0000e-01 |
+| two-plane unaveraged mutation moves worst_theta | 9.7362 × 10{sup}`−5` | same | ≥ 2.2081 × 10{sup}`−5` |
+| two-plane unaveraged mutation moves worst_phasor | 3.1476 × 10{sup}`−5` | same | ≥ 8.4425 × 10{sup}`−7` |
+| two-plane unaveraged mutation moves worst_field | 2.1729 × 10{sup}`−4` | 2.1730 × 10{sup}`−4` | ≥ 4.053 × 10{sup}`−5` (debug), ≥ 4.0756 × 10{sup}`−5` (production) |
+| two-plane unaveraged production power x vs CPU | 2.0171 × 10{sup}`−4` | 2.0141 × 10{sup}`−4` | ≤ 5 × 10{sup}`−3` |
+| two-plane unaveraged production power y vs CPU | 3.4768 × 10{sup}`−2` | 3.4826 × 10{sup}`−2` | ≤ 0.1 |
 | two-plane unaveraged frames on against off, final beam and field identical (device) |  | same | holds |
-| FP32 transform pair energy loss, two-plane input file | 1.2972e-07 | 1.2997e-07 | 5.0000e-08 to 4.0000e-07 |
-| unaveraged spectral lockstep worst_x | 7.1415e-07 | same | <= 2.8000e-06 |
-| unaveraged spectral lockstep worst_px | 1.8827e-06 | same | <= 1.8000e-05 |
-| unaveraged spectral lockstep worst_y | 9.3288e-07 | same | <= 2.8000e-06 |
-| unaveraged spectral lockstep worst_py | 5.9352e-06 | same | <= 1.8000e-05 |
-| unaveraged spectral lockstep worst_pz | 8.9248e-07 | same | <= 5.7000e-05 |
-| unaveraged spectral lockstep worst_theta | 2.3338e-06 | same | <= 1.1000e-05 |
-| unaveraged spectral lockstep worst_phasor | 5.0129e-08 | same | <= 2.1000e-07 |
-| unaveraged spectral lockstep worst_source | 3.4974e-02 | same | <= 2.5000e-01 |
-| unaveraged spectral lockstep worst_field | 5.7267e-06 | same | <= 2.4000e-05 |
-| unaveraged spectral lockstep guard [ticks] | 2.7017e+06 | same | >= 9.0000e+05 |
-| unaveraged spectral mutation moves worst_theta | 1.6316e-03 | same | >= 2.3338e-05 |
-| unaveraged spectral mutation moves worst_phasor | 5.2402e-05 | same | >= 2.5064e-06 |
-| unaveraged spectral mutation moves worst_field | 1.6776e-03 | same | >= 1.1453e-04 |
+| FP32 transform pair energy loss, two-plane input file | 1.2972 × 10{sup}`−7` | 1.2997 × 10{sup}`−7` | 5 × 10{sup}`−8` to 4 × 10{sup}`−7` |
+| unaveraged spectral lockstep worst_x | 7.1415 × 10{sup}`−7` | same | ≤ 2.8 × 10{sup}`−6` |
+| unaveraged spectral lockstep worst_px | 1.8827 × 10{sup}`−6` | same | ≤ 1.8 × 10{sup}`−5` |
+| unaveraged spectral lockstep worst_y | 9.3288 × 10{sup}`−7` | same | ≤ 2.8 × 10{sup}`−6` |
+| unaveraged spectral lockstep worst_py | 5.9352 × 10{sup}`−6` | same | ≤ 1.8 × 10{sup}`−5` |
+| unaveraged spectral lockstep worst_pz | 8.9248 × 10{sup}`−7` | same | ≤ 5.7 × 10{sup}`−5` |
+| unaveraged spectral lockstep worst_theta | 2.3338 × 10{sup}`−6` | same | ≤ 1.1 × 10{sup}`−5` |
+| unaveraged spectral lockstep worst_phasor | 5.0129 × 10{sup}`−8` | same | ≤ 2.1 × 10{sup}`−7` |
+| unaveraged spectral lockstep worst_source | 3.4974 × 10{sup}`−2` | same | ≤ 0.25 |
+| unaveraged spectral lockstep worst_field | 5.7267 × 10{sup}`−6` | same | ≤ 2.4 × 10{sup}`−5` |
+| unaveraged spectral lockstep guard [ticks] | 2.7017 × 10{sup}`6` | same | ≥ 9 × 10{sup}`5` |
+| unaveraged spectral mutation moves worst_theta | 1.6316 × 10{sup}`−3` | same | ≥ 2.3338 × 10{sup}`−5` |
+| unaveraged spectral mutation moves worst_phasor | 5.2402 × 10{sup}`−5` | same | ≥ 2.5064 × 10{sup}`−6` |
+| unaveraged spectral mutation moves worst_field | 1.6776 × 10{sup}`−3` | same | ≥ 1.1453 × 10{sup}`−4` |
 | unaveraged spectral FP64 diag byte-identical, device twin on vs off |  | same | holds |
 | unaveraged spectral FP64 ledger byte-identical, device twin on vs off |  | same | holds |
-| unaveraged spectral production exit power vs CPU | 1.8577e-05 | same | <= 5.0000e-03 |
-| unaveraged spectral ledger on the device, closure over the turnover | 3.7452e-04 | same | <= 1.1000e-03 |
-| unaveraged spectral pulse planes, device against CPU | 147 | same | = 147 |
-| two unaveraged spectral device runs, every stats array identical | 0 | same | = 0 |
-| handedness on the device: (1, +i) reproduces the scalar seed's energy modulation | 1.6046e-07 | same | <= 1.0000e-05 |
-| handedness on the device: (1, -i) leaves the beam unmodulated | 1.0053e-03 | same | <= 1.0000e-02 |
-| spectral lockstep steady worst_x | 1.4742e-07 | same | <= 1.0000e-06 |
-| spectral lockstep steady worst_px | 2.6274e-07 | same | <= 1.0000e-06 |
-| spectral lockstep steady worst_y | 1.6628e-07 | same | <= 1.0000e-06 |
-| spectral lockstep steady worst_py | 1.4070e-07 | same | <= 1.0000e-06 |
-| spectral lockstep steady worst_pz | 1.3924e-07 | same | <= 6.5000e-07 |
-| spectral lockstep steady worst_theta | 6.6186e-06 | same | <= 2.9000e-05 |
-| spectral lockstep steady worst_phasor | 7.1121e-08 | same | <= 3.8000e-07 |
-| spectral lockstep steady worst_source | 1.4695e-05 | same | <= 3.8000e-05 |
-| spectral lockstep steady worst_field | 1.4691e-05 | same | <= 3.8000e-05 |
-| spectral lockstep steady guard [ticks] | 8.8069e+06 | same | >= 1.0000e+06 |
+| unaveraged spectral production exit power vs CPU | 1.8577 × 10{sup}`−5` | same | ≤ 5 × 10{sup}`−3` |
+| unaveraged spectral ledger on the device, closure over the turnover | 3.7452 × 10{sup}`−4` | same | ≤ 1.1 × 10{sup}`−3` |
+| unaveraged spectral pulse planes, device against CPU | 147 | same | = 147 |
+| two unaveraged spectral device runs, every stats array identical | 0 | same | = 0 |
+| handedness on the device: (1, +i) reproduces the scalar seed's energy modulation | 1.6046 × 10{sup}`−7` | same | ≤ 10{sup}`−5` |
+| handedness on the device: (1, -i) leaves the beam unmodulated | 1.0053 × 10{sup}`−3` | same | ≤ 10{sup}`−2` |
+| spectral lockstep steady worst_x | 1.4742 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| spectral lockstep steady worst_px | 2.6274 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| spectral lockstep steady worst_y | 1.6628 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| spectral lockstep steady worst_py | 1.4070 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| spectral lockstep steady worst_pz | 1.3924 × 10{sup}`−7` | same | ≤ 6.5 × 10{sup}`−7` |
+| spectral lockstep steady worst_theta | 6.6186 × 10{sup}`−6` | same | ≤ 2.9 × 10{sup}`−5` |
+| spectral lockstep steady worst_phasor | 7.1121 × 10{sup}`−8` | same | ≤ 3.8 × 10{sup}`−7` |
+| spectral lockstep steady worst_source | 1.4695 × 10{sup}`−5` | same | ≤ 3.8 × 10{sup}`−5` |
+| spectral lockstep steady worst_field | 1.4691 × 10{sup}`−5` | same | ≤ 3.8 × 10{sup}`−5` |
+| spectral lockstep steady guard [ticks] | 8.8069 × 10{sup}`6` | same | ≥ 10{sup}`6` |
 | spectral FP64 diag byte-identical, device twin on vs off |  | same | holds |
-| spectral mutation moves worst_theta | 4.6867e-03 | same | >= 6.6186e-05 |
-| spectral mutation moves worst_source | 7.7486e-04 | same | >= 7.3475e-05 |
-| spectral production exit power vs CPU | 4.9739e-04 | same | 0 to 1.6000e-03 |
-| spectral lockstep TD worst_x | 2.7493e-07 | same | <= 1.0000e-06 |
-| spectral lockstep TD worst_px | 2.6433e-07 | same | <= 1.0000e-06 |
-| spectral lockstep TD worst_y | 2.4632e-07 | same | <= 1.0000e-06 |
-| spectral lockstep TD worst_py | 2.3730e-07 | same | <= 1.0000e-06 |
-| spectral lockstep TD worst_pz | 1.4134e-07 | same | <= 6.5000e-07 |
-| spectral lockstep TD worst_theta | 6.8614e-06 | same | <= 2.9000e-05 |
-| spectral lockstep TD worst_phasor | 9.7239e-08 | same | <= 3.8000e-07 |
-| spectral lockstep TD worst_source | 6.2583e-06 | same | <= 3.8000e-05 |
-| spectral lockstep TD worst_field | 6.2685e-06 | same | <= 3.8000e-05 |
-| spectral lockstep TD guard [ticks] | 6.8411e+06 | same | >= 1.0000e+06 |
+| spectral mutation moves worst_theta | 4.6867 × 10{sup}`−3` | same | ≥ 6.6186 × 10{sup}`−5` |
+| spectral mutation moves worst_source | 7.7486 × 10{sup}`−4` | same | ≥ 7.3475 × 10{sup}`−5` |
+| spectral production exit power vs CPU | 4.9739 × 10{sup}`−4` | same | 0 to 1.6 × 10{sup}`−3` |
+| spectral lockstep TD worst_x | 2.7493 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| spectral lockstep TD worst_px | 2.6433 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| spectral lockstep TD worst_y | 2.4632 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| spectral lockstep TD worst_py | 2.3730 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| spectral lockstep TD worst_pz | 1.4134 × 10{sup}`−7` | same | ≤ 6.5 × 10{sup}`−7` |
+| spectral lockstep TD worst_theta | 6.8614 × 10{sup}`−6` | same | ≤ 2.9 × 10{sup}`−5` |
+| spectral lockstep TD worst_phasor | 9.7239 × 10{sup}`−8` | same | ≤ 3.8 × 10{sup}`−7` |
+| spectral lockstep TD worst_source | 6.2583 × 10{sup}`−6` | same | ≤ 3.8 × 10{sup}`−5` |
+| spectral lockstep TD worst_field | 6.2685 × 10{sup}`−6` | same | ≤ 3.8 × 10{sup}`−5` |
+| spectral lockstep TD guard [ticks] | 6.8411 × 10{sup}`6` | same | ≥ 10{sup}`6` |
 | spectral TD FP64 diag byte-identical, device twin on vs off |  | same | holds |
-| spectral production TD window power vs CPU | 1.7086e-05 | same | <= 1.6000e-03 |
-| spectral bank: the device's ledger closes at the CPU's level | 4.0690e-07 | same | <= 1.2000e-06 |
-| spectral bank: pulse planes, device against CPU | 97 | same | = 97 |
-| spectral bank: escaped energy, device against CPU | 4.0686e-07 | same | <= 1.2000e-06 |
-| spectral coarse field: slices a plane, device against CPU | 6 | same | = 6 |
-| spectral coarse production window power vs CPU | 5.3394e-05 | same | <= 1.6000e-03 |
-| spectral coarse production exit power per slice vs CPU, over the peak | 9.1168e-05 | same | <= 3.0000e-04 |
-| two spectral device runs, every stats array identical | 0 | same | = 0 |
-| spectral harmonic lockstep worst_x | 1.1731e-07 | same | <= 1.0000e-06 |
-| spectral harmonic lockstep worst_px | 4.1970e-08 | same | <= 1.0000e-06 |
-| spectral harmonic lockstep worst_y | 1.8743e-07 | same | <= 1.0000e-06 |
-| spectral harmonic lockstep worst_py | 2.5511e-07 | same | <= 1.0000e-06 |
-| spectral harmonic lockstep worst_pz | 1.9202e-07 | same | <= 1.3000e-06 |
-| spectral harmonic lockstep worst_theta | 6.6187e-06 | same | <= 1.5000e-04 |
-| spectral harmonic lockstep worst_phasor | 1.2542e-07 | same | <= 2.2000e-05 |
-| spectral harmonic lockstep worst_source | 1.2337e-08 | same | <= 2.2000e-04 |
-| spectral harmonic lockstep worst_field | 1.9190e-07 | same | <= 2.2000e-04 |
-| spectral harmonic lockstep worst_phasor_h3 (per-member footer) | 8.7179e-08 | same | <= 6.0000e-07 |
-| spectral harmonic lockstep worst_source_h3 (per-member footer) | 3.4498e-09 | same | <= 8.0000e-06 |
-| spectral harmonic lockstep worst_field_h3 (per-member footer) | 3.4502e-09 | same | <= 8.0000e-06 |
-| spectral harmonic production P1 vs CPU | 1.1461e-06 | same | <= 1.6000e-03 |
-| spectral harmonic production P3 vs CPU | 6.0147e-04 | same | <= 1.8000e-03 |
-| spectral two-plane lockstep worst_x | 1.4621e-07 | same | <= 1.0000e-06 |
-| spectral two-plane lockstep worst_px | 1.5119e-07 | same | <= 1.0000e-06 |
-| spectral two-plane lockstep worst_y | 1.4834e-07 | same | <= 1.0000e-06 |
-| spectral two-plane lockstep worst_py | 1.4484e-07 | same | <= 1.0000e-06 |
-| spectral two-plane lockstep worst_pz | 1.3326e-07 | same | <= 1.3000e-06 |
-| spectral two-plane lockstep worst_theta | 2.2768e-06 | same | <= 1.5000e-04 |
-| spectral two-plane lockstep worst_phasor | 1.6024e-08 | same | <= 2.2000e-05 |
-| spectral two-plane lockstep worst_source | 8.1884e-07 | same | <= 2.2000e-04 |
-| spectral two-plane lockstep worst_field | 8.3706e-07 | same | <= 2.2000e-04 |
-| spectral crossed production Px vs CPU | 2.2716e-05 | same | <= 1.6000e-03 |
-| spectral crossed production Py vs CPU | 1.5353e-03 | same | <= 1.3000e-02 |
-| undulator spectrum, FLASH1, 55 periods, run.device = metal: planes that differ from the constant times conj(S), over the largest | 1.3046e-06 | same | <= 4.0000e-06 |
-| undulator spectrum, FLASH1, 55 periods, run.device = metal: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 2.1042e-05 | same | <= 1.0000e-03 |
-| undulator spectrum, FLASH1, 55 periods, run.device = metal: FWHM of the fundamental peak over 0.8859/N | 1.0001e+00 | same | 9.9900e-01 to 1.0010e+00 |
-| undulator spectrum, FLASH1, 55 periods, run.device = metal: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 7.8797e-09 | same | <= 1.0000e-06 |
-| undulator spectrum, FLASH1, 55 periods, run.device = metal: largest difference from sinc^2 over four lobes | 1.1109e-04 | same | <= 5.0000e-04 |
-| undulator spectrum, FLASH1, 55 periods, run.device = metal: on-axis spectral intensity at the maximum over the closed form | 1.0000e+00 | same | 9.9900e-01 to 1.0010e+00 |
-| undulator spectrum, FLASH1, 55 periods, run.device = metal: planes that differ from the CPU's, over the largest | 2.6060e-04 | same | <= 8.0000e-04 |
+| spectral production TD window power vs CPU | 1.7086 × 10{sup}`−5` | same | ≤ 1.6 × 10{sup}`−3` |
+| spectral bank: the device's ledger closes at the CPU's level | 4.0690 × 10{sup}`−7` | same | ≤ 1.2 × 10{sup}`−6` |
+| spectral bank: pulse planes, device against CPU | 97 | same | = 97 |
+| spectral bank: escaped energy, device against CPU | 4.0686 × 10{sup}`−7` | same | ≤ 1.2 × 10{sup}`−6` |
+| spectral coarse field: slices a plane, device against CPU | 6 | same | = 6 |
+| spectral coarse production window power vs CPU | 5.3394 × 10{sup}`−5` | same | ≤ 1.6 × 10{sup}`−3` |
+| spectral coarse production exit power per slice vs CPU, over the peak | 9.1168 × 10{sup}`−5` | same | ≤ 3 × 10{sup}`−4` |
+| two spectral device runs, every stats array identical | 0 | same | = 0 |
+| spectral harmonic lockstep worst_x | 1.1731 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| spectral harmonic lockstep worst_px | 4.1970 × 10{sup}`−8` | same | ≤ 10{sup}`−6` |
+| spectral harmonic lockstep worst_y | 1.8743 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| spectral harmonic lockstep worst_py | 2.5511 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| spectral harmonic lockstep worst_pz | 1.9202 × 10{sup}`−7` | same | ≤ 1.3 × 10{sup}`−6` |
+| spectral harmonic lockstep worst_theta | 6.6187 × 10{sup}`−6` | same | ≤ 1.5 × 10{sup}`−4` |
+| spectral harmonic lockstep worst_phasor | 1.2542 × 10{sup}`−7` | same | ≤ 2.2 × 10{sup}`−5` |
+| spectral harmonic lockstep worst_source | 1.2337 × 10{sup}`−8` | same | ≤ 2.2 × 10{sup}`−4` |
+| spectral harmonic lockstep worst_field | 1.9190 × 10{sup}`−7` | same | ≤ 2.2 × 10{sup}`−4` |
+| spectral harmonic lockstep worst_phasor_h3 (per-member footer) | 8.7179 × 10{sup}`−8` | same | ≤ 6 × 10{sup}`−7` |
+| spectral harmonic lockstep worst_source_h3 (per-member footer) | 3.4498 × 10{sup}`−9` | same | ≤ 8 × 10{sup}`−6` |
+| spectral harmonic lockstep worst_field_h3 (per-member footer) | 3.4502 × 10{sup}`−9` | same | ≤ 8 × 10{sup}`−6` |
+| spectral harmonic production P1 vs CPU | 1.1461 × 10{sup}`−6` | same | ≤ 1.6 × 10{sup}`−3` |
+| spectral harmonic production P3 vs CPU | 6.0147 × 10{sup}`−4` | same | ≤ 1.8 × 10{sup}`−3` |
+| spectral two-plane lockstep worst_x | 1.4621 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| spectral two-plane lockstep worst_px | 1.5119 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| spectral two-plane lockstep worst_y | 1.4834 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| spectral two-plane lockstep worst_py | 1.4484 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| spectral two-plane lockstep worst_pz | 1.3326 × 10{sup}`−7` | same | ≤ 1.3 × 10{sup}`−6` |
+| spectral two-plane lockstep worst_theta | 2.2768 × 10{sup}`−6` | same | ≤ 1.5 × 10{sup}`−4` |
+| spectral two-plane lockstep worst_phasor | 1.6024 × 10{sup}`−8` | same | ≤ 2.2 × 10{sup}`−5` |
+| spectral two-plane lockstep worst_source | 8.1884 × 10{sup}`−7` | same | ≤ 2.2 × 10{sup}`−4` |
+| spectral two-plane lockstep worst_field | 8.3706 × 10{sup}`−7` | same | ≤ 2.2 × 10{sup}`−4` |
+| spectral crossed production Px vs CPU | 2.2716 × 10{sup}`−5` | same | ≤ 1.6 × 10{sup}`−3` |
+| spectral crossed production Py vs CPU | 1.5353 × 10{sup}`−3` | same | ≤ 1.3 × 10{sup}`−2` |
+| undulator spectrum, FLASH1, 55 periods, run.device = metal: planes that differ from the constant times conj(S), over the largest | 1.3046 × 10{sup}`−6` | same | ≤ 4 × 10{sup}`−6` |
+| undulator spectrum, FLASH1, 55 periods, run.device = metal: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 2.1042 × 10{sup}`−5` | same | ≤ 10{sup}`−3` |
+| undulator spectrum, FLASH1, 55 periods, run.device = metal: FWHM of the fundamental peak over 0.8859/N | 1.0001 | same | 0.999 to 1.001 |
+| undulator spectrum, FLASH1, 55 periods, run.device = metal: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 7.8797 × 10{sup}`−9` | same | ≤ 10{sup}`−6` |
+| undulator spectrum, FLASH1, 55 periods, run.device = metal: largest difference from sinc^2 over four lobes | 1.1109 × 10{sup}`−4` | same | ≤ 5 × 10{sup}`−4` |
+| undulator spectrum, FLASH1, 55 periods, run.device = metal: on-axis spectral intensity at the maximum over the closed form | 1.0000 | same | 0.999 to 1.001 |
+| undulator spectrum, FLASH1, 55 periods, run.device = metal: planes that differ from the CPU's, over the largest | 2.6060 × 10{sup}`−4` | same | ≤ 8 × 10{sup}`−4` |
 
 (val-levels-device-wake)=
 #### The chamber wake on the device
@@ -928,26 +933,26 @@ The section compares the spectral propagator, `field.propagator = "spectral"` ([
 The chamber wake ([](#sec-wakes)) is applied on the device in the averaged mode: the host forms the decrement of $\gamma$ of each slice in double precision at the entry of an FEL element, and the kernel of the push adds it to the energy offset of each particle. The rows compare runs on the device with runs on the CPU, with the three kernels of the wake tier on, on the time-dependent window of the section and on its window of heavy migration. The function is `wake` of `tests/scripts/check_device.py`.
 
 | Check | Debug | Production | Bound | Note |
-|---|---|---|---|---|
-| wake lockstep TD worst_x | 2.4640e-07 | same | <= 1.0000e-06 | 1 |
-| wake lockstep TD worst_px | 2.5713e-07 | same | <= 1.0000e-06 | 1 |
-| wake lockstep TD worst_y | 2.7342e-07 | same | <= 1.0000e-06 | 1 |
-| wake lockstep TD worst_py | 2.2760e-07 | same | <= 1.0000e-06 | 1 |
-| wake lockstep TD worst_pz | 1.7989e-07 | same | <= 1.3000e-06 | 1 |
-| wake lockstep TD worst_theta | 6.7913e-06 | same | <= 1.5000e-04 | 1 |
-| wake lockstep TD worst_phasor | 9.5111e-08 | same | <= 2.2000e-05 | 1 |
-| wake lockstep TD worst_source | 6.4973e-06 | same | <= 2.2000e-04 | 1 |
-| wake lockstep TD worst_field | 6.4945e-06 | same | <= 2.2000e-04 | 1 |
+|---|---:|---:|---|---|
+| wake lockstep TD worst_x | 2.4640 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| wake lockstep TD worst_px | 2.5713 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| wake lockstep TD worst_y | 2.7342 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| wake lockstep TD worst_py | 2.2760 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| wake lockstep TD worst_pz | 1.7989 × 10{sup}`−7` | same | ≤ 1.3 × 10{sup}`−6` | 1 |
+| wake lockstep TD worst_theta | 6.7913 × 10{sup}`−6` | same | ≤ 1.5 × 10{sup}`−4` | 1 |
+| wake lockstep TD worst_phasor | 9.5111 × 10{sup}`−8` | same | ≤ 2.2 × 10{sup}`−5` | 1 |
+| wake lockstep TD worst_source | 6.4973 × 10{sup}`−6` | same | ≤ 2.2 × 10{sup}`−4` | 1 |
+| wake lockstep TD worst_field | 6.4945 × 10{sup}`−6` | same | ≤ 2.2 × 10{sup}`−4` | 1 |
 | wake FP64 diag byte-identical, device twin on vs off |  | same | holds | 2 |
 | refused: the FP32 check with a wake and no device |  | same | holds | 3 |
-| wake production TD window power vs CPU | 2.1991e-06 | same | <= 1.6000e-03 | 4 |
-| energy the wake removes, device vs CPU, fraction of itself | 2.8041e-05 | same | <= 9.0000e-05 | 5 |
-| the enlarged decrement moves the energy removed | 6.2520e-02 | same | >= 3.1250e-02 | 6 |
-| two wake runs bit for bit: 187 arrays compared | 0 | same | <= 0 | 7 |
-| wake spectral production TD window power vs CPU | 3.2915e-07 | same | <= 1.6000e-03 | 8 |
-| migrating wake record: refreshes at the CPU's positions | 49 | same | >= 2 | 9 |
-| migrating wake record: refreshed loss rates vs CPU | 3.6770e-04 | same | <= 1.2000e-03 | 10 |
-| migrating wake window power, device vs CPU | 1.7940e-04 | same | <= 3.0000e-03 | 11 |
+| wake production TD window power vs CPU | 2.1991 × 10{sup}`−6` | same | ≤ 1.6 × 10{sup}`−3` | 4 |
+| energy the wake removes, device vs CPU, fraction of itself | 2.8041 × 10{sup}`−5` | same | ≤ 9 × 10{sup}`−5` | 5 |
+| the enlarged decrement moves the energy removed | 6.2520 × 10{sup}`−2` | same | ≥ 3.125 × 10{sup}`−2` | 6 |
+| two wake runs bit for bit: 187 arrays compared | 0 | same | ≤ 0 | 7 |
+| wake spectral production TD window power vs CPU | 3.2915 × 10{sup}`−7` | same | ≤ 1.6 × 10{sup}`−3` | 8 |
+| migrating wake record: refreshes at the CPU's positions | 49 | same | ≥ 2 | 9 |
+| migrating wake record: refreshed loss rates vs CPU | 3.6770 × 10{sup}`−4` | same | ≤ 1.2 × 10{sup}`−3` | 10 |
+| migrating wake window power, device vs CPU | 1.7940 × 10{sup}`−4` | same | ≤ 3 × 10{sup}`−3` | 11 |
 
 1. With the device as the single-precision twin, `run.fp32_check = "lockstep"`, the value is the largest difference over the run between the double-precision step and the step of the device, in the quantity that the row names ([](#val-fp32-lockstep)). The device executes the whole step with the decrement, and the bounds are those of the window without the wake: three times the levels recorded for the twin on the CPU from `pz` to `field`, and three times the first levels of the device from `x` to `py`.
 2. The diagnostic file of the double-precision run must be identical, byte for byte, with the device as twin and with no twin, since the twin reads the state of the run and does not change it.
@@ -965,188 +970,188 @@ The chamber wake ([](#sec-wakes)) is applied on the device in the averaged mode:
 ### `unaveraged`
 
 | Check | Debug | Production | Bound |
-|---|---|---|---|
-| energy ledger: max\|d(E_beam+U_field)\| / sum\|dU\| | 1.2717e-05 | 1.2718e-05 | <= 1.0000e-04 |
-| energy ledger, every term: max\|d(E_beam+U_field+U_escaped-U_spont+E_rad)\| / sum\|dU\| | 5.5314e-08 | 5.3811e-08 | <= 1.0000e-06 |
-| ledger internal: \|dE_kick - dE_beam\| / max\|dE\| | 3.3614e-10 | 5.6119e-10 | <= 1.0000e-08 |
-| energy ledger at a 10 kW seed, every term over sum\|dU\| | 8.4550e-07 | 8.9247e-07 | <= 1.0000e-05 |
-| ledger internal at a 10 kW seed: \|dE_kick - dE_beam\| / max\|dE\| | 3.5556e-06 | 3.7426e-06 | <= 1.0000e-04 |
-| energy ledger at a 10 kW seed with radiation damping on, every term over sum\|dU\| | 5.4505e-06 | same | <= 1.0000e-04 |
-| energy ledger, 100 um seed, 20 substeps a period: max\|d(E_beam+U_field)\| / sum\|dU\| | 1.2819e-05 | same | <= 1.0000e-04 |
-| energy ledger, 100 um seed, 20 substeps a period, every term over sum\|dU\| | 3.4537e-09 | 3.8374e-09 | <= 1.0000e-07 |
-| energy ledger, 100 um seed, 40 substeps a period: max\|d(E_beam+U_field)\| / sum\|dU\| | 6.3930e-06 | 6.3934e-06 | <= 1.0000e-04 |
-| energy ledger, 100 um seed, 40 substeps a period, every term over sum\|dU\| | 6.3776e-09 | 6.0520e-09 | <= 1.0000e-07 |
-| order: field, observed between 20 and 40 substeps a period (2 expected, floor 1.7) | 5.3962e-01 | same | <= 1.0000e+00 |
-| order: particle energy, observed between 20 and 40 (2 expected, floor 1.7) | 4.2791e-01 | same | <= 1.0000e+00 |
-| ballistic: max\|dgamma\| (B does no work) | 0.0000e+00 | same | <= 1.0000e-12 |
-| ballistic: \|emit_x out/in - 1\| (ramp handoff) | 9.7567e-11 | 9.7574e-11 | <= 1.0000e-06 |
-| handoff: \|<x>_out - <x>_in\| (dark) | 1.9339e-09 | same | <= 1.0000e-07 |
-| handoff: \|<px>_out - <px>_in\| (dark, gamma*beta units) | 3.6359e-14 | 3.6426e-14 | <= 1.0000e-06 |
-| ramp: 0 runs the default of 2 periods, diag byte-identical (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| fc measured vs closed form, planar (h=1): \|ratio-1\| | 5.8900e-04 | same | <= 5.0000e-03 |
-| fc measured vs closed form, helical (h=1): \|ratio-1\| | 5.9429e-04 | same | <= 5.0000e-03 |
-| fc measured vs closed form, planar_h3 (h=3): \|ratio-1\| | 7.0499e-04 | same | <= 5.0000e-03 |
-| convergence: \|fc(30)/fc(20) - 1\| | 5.7766e-06 | same | <= 5.0000e-04 |
-| gain curve: \|ln(P_unavg/P_avg)\| at segment exit | 2.7062e-03 | same | <= 2.0000e-01 |
-| sandwich: ledger rows confined to the unaveraged segment (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| sandwich: ledger max\|d(E+U)\| / sum\|dU\| on the middle segment | 1.2633e-04 | same | <= 1.0000e-03 |
-| sandwich: frames on against off, final beam and field identical to the bit (5 frames inside the unaveraged segment) (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| sandwich: frames landed inside the unaveraged segment (5 expected) | 0 | same | <= 5.0000e-01 |
-| sandwich: \|ln(P_mixed/P_averaged)\| at exit | 1.0471e-03 | same | <= 5.0000e-02 |
-| sandwich: wake on the unaveraged segment refused (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| thread invariance: 1-thread vs 8-thread TD run byte-identical (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| TD ledger: max\|d(E_beam+U_window+U_escaped-U_spont+E_rad)\| / turnover | 4.7412e-13 | 4.4850e-13 | <= 1.0000e-03 |
-| twin: worst transverse row | 9.9829e-07 | same | <= 1.0000e-05 |
-| twin: worst transverse momentum row | 7.6421e-06 | 7.1084e-06 | <= 1.0000e-04 |
-| twin: worst energy row | 2.1291e-06 | same | <= 1.0000e-04 |
-| twin: worst phase row | 1.0218e-05 | same | <= 1.0000e-03 |
-| twin: worst phasor row | 7.5838e-08 | 8.0665e-08 | <= 1.0000e-05 |
-| twin: worst ledger row, its energy against the FP64 step's | 1.5560e-05 | 1.5561e-05 | <= 1.0000e-04 |
-| twin: worst field row, after every substep of the record step | 5.9147e-06 | 5.9778e-06 | <= 5.0000e-05 |
-| twin: the FP64 stream is identical with it on against off (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| twin: the ledger is identical with it on against off (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| twin: freerun refused in the unaveraged mode (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| spectral: TD ledger on the sandwich, max\|d(E_beam+U_field+U_escaped-U_spont+E_rad)\| / turnover | 1.1801e-11 | 1.1023e-11 | <= 1.0000e-04 |
-| spectral: ledger rows confined to the unaveraged segment (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| spectral: \|ln(P_spectral/P_slices)\| at exit, unaveraged sandwich | 3.6431e-02 | same | <= 5.0000e-02 |
-| spectral twin: worst transverse row | 9.3288e-07 | same | <= 1.0000e-05 |
-| spectral twin: worst transverse momentum row | 5.8301e-06 | 5.9352e-06 | <= 1.0000e-04 |
-| spectral twin: worst energy row | 1.8783e-05 | same | <= 1.0000e-04 |
-| spectral twin: worst phase row | 3.6094e-06 | same | <= 1.0000e-03 |
-| spectral twin: worst phasor row | 6.2970e-08 | 6.5590e-08 | <= 1.0000e-05 |
-| spectral twin: worst ledger row, its energy against the FP64 step's | 8.2516e-02 | same | <= 2.5000e-01 |
-| spectral twin: worst field row, after the substeps and the remainder pass | 7.7831e-06 | 7.7397e-06 | <= 5.0000e-05 |
-| spectral twin: the FP64 stream is identical with it on against off (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| spectral twin: the ledger is identical with it on against off (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| spectral: a field coarser than the slice with the unaveraged mode refused (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| exit power against the current, unaveraged: the response at steps of 1e-9 to 1e-7 against that at 1e-6, \|ratio - 1\| | 3.2677e-03 | 1.0413e-02 | <= 3.0000e-02 |
-| exit power against the current, unaveraged: the change of the power at steps of 1e-12 to 1e-10 against the response times the step, \|dP/P - r eps\| | 1.2982e-12 | 3.1986e-13 | <= 1.0000e-11 |
-| exit power against the current, averaged: the response at steps of 1e-9 to 1e-7 against that at 1e-6, \|ratio - 1\| | 4.4168e-03 | 4.4154e-03 | <= 3.0000e-02 |
-| exit power against the current, averaged: the change of the power at steps of 1e-12 to 1e-10 against the response times the step, \|dP/P - r eps\| | 5.0854e-13 | 5.0815e-13 | <= 1.0000e-11 |
+|---|---:|---:|---|
+| energy ledger: max\|d(E_beam+U_field)\| / sum\|dU\| | 1.2717 × 10{sup}`−5` | 1.2718 × 10{sup}`−5` | ≤ 10{sup}`−4` |
+| energy ledger, every term: max\|d(E_beam+U_field+U_escaped-U_spont+E_rad)\| / sum\|dU\| | 5.5314 × 10{sup}`−8` | 5.3811 × 10{sup}`−8` | ≤ 10{sup}`−6` |
+| ledger internal: \|dE_kick - dE_beam\| / max\|dE\| | 3.3614 × 10{sup}`−10` | 5.6119 × 10{sup}`−10` | ≤ 10{sup}`−8` |
+| energy ledger at a 10 kW seed, every term over sum\|dU\| | 8.4550 × 10{sup}`−7` | 8.9247 × 10{sup}`−7` | ≤ 10{sup}`−5` |
+| ledger internal at a 10 kW seed: \|dE_kick - dE_beam\| / max\|dE\| | 3.5556 × 10{sup}`−6` | 3.7426 × 10{sup}`−6` | ≤ 10{sup}`−4` |
+| energy ledger at a 10 kW seed with radiation damping on, every term over sum\|dU\| | 5.4505 × 10{sup}`−6` | same | ≤ 10{sup}`−4` |
+| energy ledger, 100 um seed, 20 substeps a period: max\|d(E_beam+U_field)\| / sum\|dU\| | 1.2819 × 10{sup}`−5` | same | ≤ 10{sup}`−4` |
+| energy ledger, 100 um seed, 20 substeps a period, every term over sum\|dU\| | 3.4537 × 10{sup}`−9` | 3.8374 × 10{sup}`−9` | ≤ 10{sup}`−7` |
+| energy ledger, 100 um seed, 40 substeps a period: max\|d(E_beam+U_field)\| / sum\|dU\| | 6.3930 × 10{sup}`−6` | 6.3934 × 10{sup}`−6` | ≤ 10{sup}`−4` |
+| energy ledger, 100 um seed, 40 substeps a period, every term over sum\|dU\| | 6.3776 × 10{sup}`−9` | 6.0520 × 10{sup}`−9` | ≤ 10{sup}`−7` |
+| order: field, observed between 20 and 40 substeps a period (2 expected, floor 1.7) | 0.53962 | same | ≤ 1 |
+| order: particle energy, observed between 20 and 40 (2 expected, floor 1.7) | 0.42791 | same | ≤ 1 |
+| ballistic: max\|dgamma\| (B does no work) | 0 | same | ≤ 10{sup}`−12` |
+| ballistic: \|emit_x out/in - 1\| (ramp handoff) | 9.7567 × 10{sup}`−11` | 9.7574 × 10{sup}`−11` | ≤ 10{sup}`−6` |
+| handoff: \|<x>_out - <x>_in\| (dark) | 1.9339 × 10{sup}`−9` | same | ≤ 10{sup}`−7` |
+| handoff: \|<px>_out - <px>_in\| (dark, gamma*beta units) | 3.6359 × 10{sup}`−14` | 3.6426 × 10{sup}`−14` | ≤ 10{sup}`−6` |
+| ramp: 0 runs the default of 2 periods, diag byte-identical (0 = yes) | 0 | same | ≤ 0.5 |
+| fc measured vs closed form, planar (h=1): \|ratio-1\| | 5.8900 × 10{sup}`−4` | same | ≤ 5 × 10{sup}`−3` |
+| fc measured vs closed form, helical (h=1): \|ratio-1\| | 5.9429 × 10{sup}`−4` | same | ≤ 5 × 10{sup}`−3` |
+| fc measured vs closed form, planar_h3 (h=3): \|ratio-1\| | 7.0499 × 10{sup}`−4` | same | ≤ 5 × 10{sup}`−3` |
+| convergence: \|fc(30)/fc(20) - 1\| | 5.7766 × 10{sup}`−6` | same | ≤ 5 × 10{sup}`−4` |
+| gain curve: \|ln(P_unavg/P_avg)\| at segment exit | 2.7062 × 10{sup}`−3` | same | ≤ 0.2 |
+| sandwich: ledger rows confined to the unaveraged segment (0 = yes) | 0 | same | ≤ 0.5 |
+| sandwich: ledger max\|d(E+U)\| / sum\|dU\| on the middle segment | 1.2633 × 10{sup}`−4` | same | ≤ 10{sup}`−3` |
+| sandwich: frames on against off, final beam and field identical to the bit (5 frames inside the unaveraged segment) (0 = yes) | 0 | same | ≤ 0.5 |
+| sandwich: frames landed inside the unaveraged segment (5 expected) | 0 | same | ≤ 0.5 |
+| sandwich: \|ln(P_mixed/P_averaged)\| at exit | 1.0471 × 10{sup}`−3` | same | ≤ 5 × 10{sup}`−2` |
+| sandwich: wake on the unaveraged segment refused (0 = yes) | 0 | same | ≤ 0.5 |
+| thread invariance: 1-thread vs 8-thread TD run byte-identical (0 = yes) | 0 | same | ≤ 0.5 |
+| TD ledger: max\|d(E_beam+U_window+U_escaped-U_spont+E_rad)\| / turnover | 4.7412 × 10{sup}`−13` | 4.4850 × 10{sup}`−13` | ≤ 10{sup}`−3` |
+| twin: worst transverse row | 9.9829 × 10{sup}`−7` | same | ≤ 10{sup}`−5` |
+| twin: worst transverse momentum row | 7.6421 × 10{sup}`−6` | 7.1084 × 10{sup}`−6` | ≤ 10{sup}`−4` |
+| twin: worst energy row | 2.1291 × 10{sup}`−6` | same | ≤ 10{sup}`−4` |
+| twin: worst phase row | 1.0218 × 10{sup}`−5` | same | ≤ 10{sup}`−3` |
+| twin: worst phasor row | 7.5838 × 10{sup}`−8` | 8.0665 × 10{sup}`−8` | ≤ 10{sup}`−5` |
+| twin: worst ledger row, its energy against the FP64 step's | 1.5560 × 10{sup}`−5` | 1.5561 × 10{sup}`−5` | ≤ 10{sup}`−4` |
+| twin: worst field row, after every substep of the record step | 5.9147 × 10{sup}`−6` | 5.9778 × 10{sup}`−6` | ≤ 5 × 10{sup}`−5` |
+| twin: the FP64 stream is identical with it on against off (0 = yes) | 0 | same | ≤ 0.5 |
+| twin: the ledger is identical with it on against off (0 = yes) | 0 | same | ≤ 0.5 |
+| twin: freerun refused in the unaveraged mode (0 = yes) | 0 | same | ≤ 0.5 |
+| spectral: TD ledger on the sandwich, max\|d(E_beam+U_field+U_escaped-U_spont+E_rad)\| / turnover | 1.1801 × 10{sup}`−11` | 1.1023 × 10{sup}`−11` | ≤ 10{sup}`−4` |
+| spectral: ledger rows confined to the unaveraged segment (0 = yes) | 0 | same | ≤ 0.5 |
+| spectral: \|ln(P_spectral/P_slices)\| at exit, unaveraged sandwich | 3.6431 × 10{sup}`−2` | same | ≤ 5 × 10{sup}`−2` |
+| spectral twin: worst transverse row | 9.3288 × 10{sup}`−7` | same | ≤ 10{sup}`−5` |
+| spectral twin: worst transverse momentum row | 5.8301 × 10{sup}`−6` | 5.9352 × 10{sup}`−6` | ≤ 10{sup}`−4` |
+| spectral twin: worst energy row | 1.8783 × 10{sup}`−5` | same | ≤ 10{sup}`−4` |
+| spectral twin: worst phase row | 3.6094 × 10{sup}`−6` | same | ≤ 10{sup}`−3` |
+| spectral twin: worst phasor row | 6.2970 × 10{sup}`−8` | 6.5590 × 10{sup}`−8` | ≤ 10{sup}`−5` |
+| spectral twin: worst ledger row, its energy against the FP64 step's | 8.2516 × 10{sup}`−2` | same | ≤ 0.25 |
+| spectral twin: worst field row, after the substeps and the remainder pass | 7.7831 × 10{sup}`−6` | 7.7397 × 10{sup}`−6` | ≤ 5 × 10{sup}`−5` |
+| spectral twin: the FP64 stream is identical with it on against off (0 = yes) | 0 | same | ≤ 0.5 |
+| spectral twin: the ledger is identical with it on against off (0 = yes) | 0 | same | ≤ 0.5 |
+| spectral: a field coarser than the slice with the unaveraged mode refused (0 = yes) | 0 | same | ≤ 0.5 |
+| exit power against the current, unaveraged: the response at steps of 1e-9 to 1e-7 against that at 1e-6, \|ratio - 1\| | 3.2677 × 10{sup}`−3` | 1.0413 × 10{sup}`−2` | ≤ 3 × 10{sup}`−2` |
+| exit power against the current, unaveraged: the change of the power at steps of 1e-12 to 1e-10 against the response times the step, \|dP/P - r eps\| | 1.2982 × 10{sup}`−12` | 3.1986 × 10{sup}`−13` | ≤ 10{sup}`−11` |
+| exit power against the current, averaged: the response at steps of 1e-9 to 1e-7 against that at 1e-6, \|ratio - 1\| | 4.4168 × 10{sup}`−3` | 4.4154 × 10{sup}`−3` | ≤ 3 × 10{sup}`−2` |
+| exit power against the current, averaged: the change of the power at steps of 1e-12 to 1e-10 against the response times the step, \|dP/P - r eps\| | 5.0854 × 10{sup}`−13` | 5.0815 × 10{sup}`−13` | ≤ 10{sup}`−11` |
 
 (val-levels-spontaneous)=
 ### `spontaneous`
 
 | Check | Debug | Production | Bound |
-|---|---|---|---|
-| Bmad runge_kutta + radiation vs analytic, \|ratio - 1\| | 1.0496e-04 | same | 0.0000e+00 to 5.0000e-03 |
-| Bmad runge_kutta, radiation OFF: \|d gamma\| (integrator conserves) | 0.0000e+00 | same | 0.0000e+00 to 1.0000e-09 |
-| averaged mode: beam debit / analytic (KMR does NOT charge the beam) | 4.4153e-04 | same | 0.0000e+00 to 2.0000e-02 |
-| unaveraged: captured fraction of the analytic rate at the reference grid | 3.3163e-02 | same | 1.0000e-02 to 8.0000e-02 |
-| unaveraged: acceptance SCALING, measured/predicted ratio over 16x solid angle | 1.0788e+00 | same | 5.0000e-01 to 2.0000e+00 |
-| damping: averaged mode vs analytic, \|ratio - 1\| | 4.4381e-04 | same | 0.0000e+00 to 5.0000e-03 |
-| damping: unaveraged mode vs the ramp+capture composite, \|ratio - 1\| | 2.1046e-06 | same | 0.0000e+00 to 2.0000e-02 |
-| fluctuations: averaged sigma growth vs analytic, \|ratio - 1\| | 1.3468e-02 | same | 0.0000e+00 to 5.0000e-02 |
-| fluctuations: unaveraged sigma growth vs analytic, \|ratio - 1\| | 1.7894e-02 | same | 0.0000e+00 to 5.0000e-02 |
-| fluctuations: FEL form vs Bmad runge_kutta+fluctuations, \|ln ratio\| | 1.3485e-01 | same | 0.0000e+00 to 2.5000e-01 |
-| fluctuations: 1-thread vs 8-thread byte-identical (0 = yes) | 0.0000e+00 | same | 0.0000e+00 to 5.0000e-01 |
-| ledger: max\|d(E+U+U_esc-U_spont+E_rad)\| / turnover, radiation on | 1.3261e-14 | 1.2780e-14 | 0.0000e+00 to 1.0000e-03 |
+|---|---:|---:|---|
+| Bmad runge_kutta + radiation vs analytic, \|ratio - 1\| | 1.0496 × 10{sup}`−4` | same | 0 to 5 × 10{sup}`−3` |
+| Bmad runge_kutta, radiation OFF: \|d gamma\| (integrator conserves) | 0 | same | 0 to 10{sup}`−9` |
+| averaged mode: beam debit / analytic (KMR does NOT charge the beam) | 4.4153 × 10{sup}`−4` | same | 0 to 2 × 10{sup}`−2` |
+| unaveraged: captured fraction of the analytic rate at the reference grid | 3.3163 × 10{sup}`−2` | same | 10{sup}`−2` to 8 × 10{sup}`−2` |
+| unaveraged: acceptance SCALING, measured/predicted ratio over 16x solid angle | 1.0788 | same | 0.5 to 2 |
+| damping: averaged mode vs analytic, \|ratio - 1\| | 4.4381 × 10{sup}`−4` | same | 0 to 5 × 10{sup}`−3` |
+| damping: unaveraged mode vs the ramp+capture composite, \|ratio - 1\| | 2.1046 × 10{sup}`−6` | same | 0 to 2 × 10{sup}`−2` |
+| fluctuations: averaged sigma growth vs analytic, \|ratio - 1\| | 1.3468 × 10{sup}`−2` | same | 0 to 5 × 10{sup}`−2` |
+| fluctuations: unaveraged sigma growth vs analytic, \|ratio - 1\| | 1.7894 × 10{sup}`−2` | same | 0 to 5 × 10{sup}`−2` |
+| fluctuations: FEL form vs Bmad runge_kutta+fluctuations, \|ln ratio\| | 0.13485 | same | 0 to 0.25 |
+| fluctuations: 1-thread vs 8-thread byte-identical (0 = yes) | 0 | same | 0 to 0.5 |
+| ledger: max\|d(E+U+U_esc-U_spont+E_rad)\| / turnover, radiation on | 1.3261 × 10{sup}`−14` | 1.2780 × 10{sup}`−14` | 0 to 10{sup}`−3` |
 
 (val-levels-undulator-spectrum)=
 ### `undulator-spectrum`
 
 | Check | Debug | Production | Bound |
-|---|---|---|---|
-| FLASH1, 165 periods: planes that differ from the constant times conj(S), over the largest | 1.1991e-09 | same | <= 1.0000e-07 |
-| FLASH1, 165 periods: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 7.7166e-05 | same | <= 1.0000e-03 |
-| FLASH1, 165 periods: FWHM of the fundamental peak over 0.8859/N | 1.0000e+00 | same | 9.9900e-01 to 1.0010e+00 |
-| FLASH1, 165 periods: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 7.4416e-08 | same | <= 1.0000e-06 |
-| FLASH1, 165 periods: largest difference from sinc^2 over four lobes | 1.2374e-05 | same | <= 5.0000e-04 |
-| FLASH1, 165 periods: on-axis spectral intensity at the maximum over the closed form | 1.0000e+00 | same | 9.9900e-01 to 1.0010e+00 |
-| FLASH1, 165 periods: frequency of the maximum at each transverse wavenumber less -x, in units of the FWHM, at its largest | 2.9020e-04 | same | <= 2.0000e-03 |
-| FLASH1, 165 periods: frequency of the maximum at the widest wavenumber within x = 0.14, less the resonance, in units of the FWHM | 5.2044e+00 | same | 4.9000e+00 to 5.5000e+00 |
-| FLASH1, 165 periods: spectral intensity at the maximum of each transverse wavenumber over the spectrum of the deposited source, less 1 | 2.4048e-07 | same | <= 1.0000e-05 |
-| FLASH1, 165 periods: the formula's factor at the widest wavenumber along x, over the model's | 3.4306e-01 | same | 3.3500e-01 to 3.5100e-01 |
-| FLASH1, 165 periods: the formula's factor at the widest wavenumber along y, over the model's | 1.0470e+00 | same | 1.0300e+00 to 1.0650e+00 |
-| Delta, 100 periods: planes that differ from the constant times conj(S), over the largest | 7.2363e-10 | same | <= 1.0000e-07 |
-| Delta, 100 periods: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 2.8999e-05 | same | <= 1.0000e-03 |
-| Delta, 100 periods: FWHM of the fundamental peak over 0.8859/N | 1.0000e+00 | same | 9.9900e-01 to 1.0010e+00 |
-| Delta, 100 periods: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 2.7310e-08 | same | <= 1.0000e-06 |
-| Delta, 100 periods: largest difference from sinc^2 over four lobes | 3.3414e-05 | same | <= 5.0000e-04 |
-| Delta, 100 periods: on-axis spectral intensity at the maximum over the closed form | 1.0000e+00 | same | 9.9900e-01 to 1.0010e+00 |
-| Delta, 100 periods: frequency of the maximum at each transverse wavenumber less -x, in units of the FWHM, at its largest | 1.3206e-04 | same | <= 2.0000e-03 |
-| Delta, 100 periods: frequency of the maximum at the widest wavenumber within x = 0.2, less the resonance, in units of the FWHM | 7.9429e+00 | same | 7.6000e+00 to 8.3000e+00 |
-| Delta, 100 periods: spectral intensity at the maximum of each transverse wavenumber over the spectrum of the deposited source, less 1 | 6.2045e-08 | same | <= 1.0000e-05 |
-| Delta, 100 periods: the formula's factor at the widest wavenumber along x, over the model's | 3.8378e-01 | same | 3.7500e-01 to 3.9300e-01 |
-| Delta, 100 periods: the formula's factor at the widest wavenumber along y, over the model's | 3.8378e-01 | same | 3.7500e-01 to 3.9300e-01 |
-| FLASH1, 55 periods: planes that differ from the constant times conj(S), over the largest | 3.9431e-10 | same | <= 1.0000e-07 |
-| FLASH1, 55 periods: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 2.5653e-05 | same | <= 1.0000e-03 |
-| FLASH1, 55 periods: FWHM of the fundamental peak over 0.8859/N | 1.0001e+00 | same | 9.9900e-01 to 1.0010e+00 |
-| FLASH1, 55 periods: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 8.2613e-09 | same | <= 1.0000e-06 |
-| FLASH1, 55 periods: largest difference from sinc^2 over four lobes | 1.1108e-04 | same | <= 5.0000e-04 |
-| FLASH1, 55 periods: on-axis spectral intensity at the maximum over the closed form | 1.0000e+00 | same | 9.9900e-01 to 1.0010e+00 |
-| FLASH1: FWHM of the fundamental peak at 55 periods over that at 165 | 3.0004e+00 | same | 2.9900e+00 to 3.0100e+00 |
-| FLASH1, emittance 1.5 um: planes that differ from the constant times conj(S), over the largest | 2.0931e-04 | same | <= 3.0000e-03 |
-| FLASH1, emittance 1.5 um: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 2.6511e-01 | same | <= 1.0000e+00 |
-| FLASH1, emittance 1.5 um: FWHM of the fundamental peak over 0.8859/N | 1.0079e+00 | same | 8.0000e-01 to 1.2000e+00 |
-| FLASH1, emittance 1.5 um: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 1.6294e-02 | same | <= 3.0000e-01 |
-| FLASH1, emittance 1.5 um: largest difference from sinc^2 over four lobes | 1.7203e-02 | same | <= 4.0000e-01 |
-| FLASH1, emittance 1.5 um: on-axis spectral intensity at the maximum over the closed form | 1.0020e+00 | same | 9.9000e-01 to 1.0100e+00 |
-| FLASH1, energy spread 6e-4: planes that differ from the constant times conj(S), over the largest | 6.5587e-04 | same | <= 3.0000e-03 |
-| FLASH1, energy spread 6e-4: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 2.7668e-01 | same | <= 1.0000e+00 |
-| FLASH1, energy spread 6e-4: FWHM of the fundamental peak over 0.8859/N | 9.4681e-01 | same | 8.0000e-01 to 1.2000e+00 |
-| FLASH1, energy spread 6e-4: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 5.9676e-02 | same | <= 3.0000e-01 |
-| FLASH1, energy spread 6e-4: largest difference from sinc^2 over four lobes | 9.7423e-02 | same | <= 4.0000e-01 |
-| FLASH1, energy spread 6e-4: on-axis spectral intensity at the maximum over the closed form | 1.0012e+00 | same | 9.9000e-01 to 1.0100e+00 |
-| FLASH1, window of 65 wavelengths: planes that differ from the constant times conj(S), over the largest | 1.1991e-09 | same | <= 1.0000e-07 |
-| FLASH1, window of 65 wavelengths: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 7.7166e-05 | same | <= 1.0000e-03 |
-| FLASH1, window of 65 wavelengths: FWHM of the fundamental peak over 0.8859/N | 1.0000e+00 | same | 9.9900e-01 to 1.0010e+00 |
-| FLASH1, window of 65 wavelengths: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 7.4416e-08 | same | <= 1.0000e-06 |
-| FLASH1, window of 65 wavelengths: largest difference from sinc^2 over four lobes | 1.2374e-05 | same | <= 5.0000e-04 |
-| FLASH1, window of 65 wavelengths: on-axis spectral intensity at the maximum over the closed form | 1.0000e+00 | same | 9.9900e-01 to 1.0010e+00 |
-| FLASH1, slices of 3 wavelengths: FWHM of the fundamental peak over 0.8859/N | 1.0001e+00 | same | 9.9900e-01 to 1.0010e+00 |
-| FLASH1, slices of 3 wavelengths: on-axis spectral intensity at the maximum over the closed form | 1.0000e+00 | same | 9.9900e-01 to 1.0010e+00 |
-| FLASH1, emittance 1.5 um: frequency of the maximum at each transverse wavenumber less -x, in units of the FWHM, at its largest | 2.0080e+00 | same | <= 4.0000e+00 |
-| FLASH1, emittance 1.5 um: frequency of the maximum at the widest wavenumber within x = 0.14, less the resonance, in units of the FWHM | 5.3758e+00 | same | 3.0000e+00 to 8.0000e+00 |
-| FLASH1, source filter on: planes that differ from the constant times conj(S), over the largest | 2.0931e-04 | same | <= 3.0000e-03 |
-| FLASH1, source filter on: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 2.6511e-01 | same | <= 1.0000e+00 |
-| FLASH1, source filter on: FWHM of the fundamental peak over 0.8859/N | 1.0079e+00 | same | 8.0000e-01 to 1.2000e+00 |
-| FLASH1, source filter on: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 1.6294e-02 | same | <= 3.0000e-01 |
-| FLASH1, source filter on: largest difference from sinc^2 over four lobes | 1.7203e-02 | same | <= 4.0000e-01 |
-| FLASH1, source filter on: on-axis spectral intensity at the maximum over the closed form | 1.0020e+00 | same | 9.9000e-01 to 1.0100e+00 |
-| FLASH1, source filter on: frequency of the maximum at each transverse wavenumber less -x, in units of the FWHM, at its largest | 4.0120e-01 | same | <= 1.5000e+00 |
-| FLASH1, source filter on: energy at an angle over the filter off, less 1, at its largest inside 0.8 of the edge | 2.1482e-02 | same | <= 1.0000e-01 |
-| FLASH1, source filter on: energy at an angle over the filter off, at its largest outside 1.2 of the edge | 2.7839e-05 | same | <= 1.0000e-03 |
-| FLASH1, 55 periods, field.propagator = spectral: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 2.5495e-05 | same | <= 1.0000e-03 |
-| FLASH1, 55 periods, field.propagator = spectral: FWHM of the fundamental peak over 0.8859/N | 1.0187e+00 | same | 9.6000e-01 to 1.0400e+00 |
-| FLASH1, 55 periods, field.propagator = spectral: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 3.4292e-04 | same | <= 2.0000e-03 |
-| FLASH1, 55 periods, field.propagator = spectral: largest difference from sinc^2 over four lobes | 1.5389e-02 | same | <= 4.0000e-02 |
-| FLASH1, 55 periods, field.propagator = spectral: on-axis spectral intensity at the maximum over the closed form | 9.6396e-01 | same | 9.4000e-01 to 1.0600e+00 |
-| FLASH1, 55 periods, field.propagator = spectral: frequency of the maximum at each transverse wavenumber less the resonance, in units of the FWHM, at its largest | 3.1625e-02 | same | <= 1.0000e-01 |
-| FLASH1, 55 periods, field.propagator = spectral: frequency of the maximum at the widest wavenumber within x = 0.08, less -x, in units of the FWHM | -4.6165e-01 | same | -5.5000e-01 to -3.8000e-01 |
-| FLASH1, 55 periods, unaveraged: FWHM of the fundamental peak over 0.8859/N | 1.0433e+00 | same | 1.0300e+00 to 1.0600e+00 |
-| FLASH1, 55 periods, unaveraged: largest difference from sinc^2 over four lobes | 3.8118e-02 | same | <= 8.0000e-02 |
-| FLASH1, 55 periods, unaveraged: on-axis spectral intensity at the maximum over the closed form | 9.3941e-01 | same | 9.2000e-01 to 9.6000e-01 |
-| FLASH1, 55 periods, unaveraged: frequency of the maximum at each transverse wavenumber less -x, in units of the FWHM, at its largest | 1.7825e-02 | same | <= 6.0000e-02 |
-| FLASH1, 55 periods, unaveraged: frequency of the maximum at the widest wavenumber within x = 0.14, less the resonance, in units of the FWHM | 1.7527e+00 | same | 1.6000e+00 to 1.9000e+00 |
-| FLASH1, 55 periods, unaveraged: spectral intensity at the maximum of each transverse wavenumber over the spectrum of the deposited source, less 1 | 1.0225e-02 | same | <= 3.0000e-02 |
-| FLASH1, 55 periods, unaveraged: the formula's factor at the widest wavenumber along x, over the model's | 3.4661e-01 | same | 3.3500e-01 to 3.6000e-01 |
-| FLASH1, 55 periods, unaveraged: the formula's factor at the widest wavenumber along y, over the model's | 1.0497e+00 | same | 1.0300e+00 to 1.0700e+00 |
-| a bunch: planes that differ from the constant times the sum of conj(S), over the largest | 1.1632e-06 | same | <= 1.0000e-04 |
-| a bunch: energy on the axis over one electron's times the electrons, mean of 8 seeds | 9.6515e-01 | same | 8.5000e-01 to 1.1500e+00 |
-| a bunch: the same, the seeds' standard deviation | 1.2225e-01 | same | <= 3.0000e-01 |
+|---|---:|---:|---|
+| FLASH1, 165 periods: planes that differ from the constant times conj(S), over the largest | 1.1991 × 10{sup}`−9` | same | ≤ 10{sup}`−7` |
+| FLASH1, 165 periods: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 7.7166 × 10{sup}`−5` | same | ≤ 10{sup}`−3` |
+| FLASH1, 165 periods: FWHM of the fundamental peak over 0.8859/N | 1.0000 | same | 0.999 to 1.001 |
+| FLASH1, 165 periods: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 7.4416 × 10{sup}`−8` | same | ≤ 10{sup}`−6` |
+| FLASH1, 165 periods: largest difference from sinc^2 over four lobes | 1.2374 × 10{sup}`−5` | same | ≤ 5 × 10{sup}`−4` |
+| FLASH1, 165 periods: on-axis spectral intensity at the maximum over the closed form | 1.0000 | same | 0.999 to 1.001 |
+| FLASH1, 165 periods: frequency of the maximum at each transverse wavenumber less -x, in units of the FWHM, at its largest | 2.9020 × 10{sup}`−4` | same | ≤ 2 × 10{sup}`−3` |
+| FLASH1, 165 periods: frequency of the maximum at the widest wavenumber within x = 0.14, less the resonance, in units of the FWHM | 5.2044 | same | 4.9 to 5.5 |
+| FLASH1, 165 periods: spectral intensity at the maximum of each transverse wavenumber over the spectrum of the deposited source, less 1 | 2.4048 × 10{sup}`−7` | same | ≤ 10{sup}`−5` |
+| FLASH1, 165 periods: the formula's factor at the widest wavenumber along x, over the model's | 0.34306 | same | 0.335 to 0.351 |
+| FLASH1, 165 periods: the formula's factor at the widest wavenumber along y, over the model's | 1.0470 | same | 1.03 to 1.065 |
+| Delta, 100 periods: planes that differ from the constant times conj(S), over the largest | 7.2363 × 10{sup}`−10` | same | ≤ 10{sup}`−7` |
+| Delta, 100 periods: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 2.8999 × 10{sup}`−5` | same | ≤ 10{sup}`−3` |
+| Delta, 100 periods: FWHM of the fundamental peak over 0.8859/N | 1.0000 | same | 0.999 to 1.001 |
+| Delta, 100 periods: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 2.7310 × 10{sup}`−8` | same | ≤ 10{sup}`−6` |
+| Delta, 100 periods: largest difference from sinc^2 over four lobes | 3.3414 × 10{sup}`−5` | same | ≤ 5 × 10{sup}`−4` |
+| Delta, 100 periods: on-axis spectral intensity at the maximum over the closed form | 1.0000 | same | 0.999 to 1.001 |
+| Delta, 100 periods: frequency of the maximum at each transverse wavenumber less -x, in units of the FWHM, at its largest | 1.3206 × 10{sup}`−4` | same | ≤ 2 × 10{sup}`−3` |
+| Delta, 100 periods: frequency of the maximum at the widest wavenumber within x = 0.2, less the resonance, in units of the FWHM | 7.9429 | same | 7.6 to 8.3 |
+| Delta, 100 periods: spectral intensity at the maximum of each transverse wavenumber over the spectrum of the deposited source, less 1 | 6.2045 × 10{sup}`−8` | same | ≤ 10{sup}`−5` |
+| Delta, 100 periods: the formula's factor at the widest wavenumber along x, over the model's | 0.38378 | same | 0.375 to 0.393 |
+| Delta, 100 periods: the formula's factor at the widest wavenumber along y, over the model's | 0.38378 | same | 0.375 to 0.393 |
+| FLASH1, 55 periods: planes that differ from the constant times conj(S), over the largest | 3.9431 × 10{sup}`−10` | same | ≤ 10{sup}`−7` |
+| FLASH1, 55 periods: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 2.5653 × 10{sup}`−5` | same | ≤ 10{sup}`−3` |
+| FLASH1, 55 periods: FWHM of the fundamental peak over 0.8859/N | 1.0001 | same | 0.999 to 1.001 |
+| FLASH1, 55 periods: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 8.2613 × 10{sup}`−9` | same | ≤ 10{sup}`−6` |
+| FLASH1, 55 periods: largest difference from sinc^2 over four lobes | 1.1108 × 10{sup}`−4` | same | ≤ 5 × 10{sup}`−4` |
+| FLASH1, 55 periods: on-axis spectral intensity at the maximum over the closed form | 1.0000 | same | 0.999 to 1.001 |
+| FLASH1: FWHM of the fundamental peak at 55 periods over that at 165 | 3.0004 | same | 2.99 to 3.01 |
+| FLASH1, emittance 1.5 um: planes that differ from the constant times conj(S), over the largest | 2.0931 × 10{sup}`−4` | same | ≤ 3 × 10{sup}`−3` |
+| FLASH1, emittance 1.5 um: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 0.26511 | same | ≤ 1 |
+| FLASH1, emittance 1.5 um: FWHM of the fundamental peak over 0.8859/N | 1.0079 | same | 0.8 to 1.2 |
+| FLASH1, emittance 1.5 um: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 1.6294 × 10{sup}`−2` | same | ≤ 0.3 |
+| FLASH1, emittance 1.5 um: largest difference from sinc^2 over four lobes | 1.7203 × 10{sup}`−2` | same | ≤ 0.4 |
+| FLASH1, emittance 1.5 um: on-axis spectral intensity at the maximum over the closed form | 1.0020 | same | 0.99 to 1.01 |
+| FLASH1, energy spread 6e-4: planes that differ from the constant times conj(S), over the largest | 6.5587 × 10{sup}`−4` | same | ≤ 3 × 10{sup}`−3` |
+| FLASH1, energy spread 6e-4: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 0.27668 | same | ≤ 1 |
+| FLASH1, energy spread 6e-4: FWHM of the fundamental peak over 0.8859/N | 0.94681 | same | 0.8 to 1.2 |
+| FLASH1, energy spread 6e-4: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 5.9676 × 10{sup}`−2` | same | ≤ 0.3 |
+| FLASH1, energy spread 6e-4: largest difference from sinc^2 over four lobes | 9.7423 × 10{sup}`−2` | same | ≤ 0.4 |
+| FLASH1, energy spread 6e-4: on-axis spectral intensity at the maximum over the closed form | 1.0012 | same | 0.99 to 1.01 |
+| FLASH1, window of 65 wavelengths: planes that differ from the constant times conj(S), over the largest | 1.1991 × 10{sup}`−9` | same | ≤ 10{sup}`−7` |
+| FLASH1, window of 65 wavelengths: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 7.7166 × 10{sup}`−5` | same | ≤ 10{sup}`−3` |
+| FLASH1, window of 65 wavelengths: FWHM of the fundamental peak over 0.8859/N | 1.0000 | same | 0.999 to 1.001 |
+| FLASH1, window of 65 wavelengths: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 7.4416 × 10{sup}`−8` | same | ≤ 10{sup}`−6` |
+| FLASH1, window of 65 wavelengths: largest difference from sinc^2 over four lobes | 1.2374 × 10{sup}`−5` | same | ≤ 5 × 10{sup}`−4` |
+| FLASH1, window of 65 wavelengths: on-axis spectral intensity at the maximum over the closed form | 1.0000 | same | 0.999 to 1.001 |
+| FLASH1, slices of 3 wavelengths: FWHM of the fundamental peak over 0.8859/N | 1.0001 | same | 0.999 to 1.001 |
+| FLASH1, slices of 3 wavelengths: on-axis spectral intensity at the maximum over the closed form | 1.0000 | same | 0.999 to 1.001 |
+| FLASH1, emittance 1.5 um: frequency of the maximum at each transverse wavenumber less -x, in units of the FWHM, at its largest | 2.0080 | same | ≤ 4 |
+| FLASH1, emittance 1.5 um: frequency of the maximum at the widest wavenumber within x = 0.14, less the resonance, in units of the FWHM | 5.3758 | same | 3 to 8 |
+| FLASH1, source filter on: planes that differ from the constant times conj(S), over the largest | 2.0931 × 10{sup}`−4` | same | ≤ 3 × 10{sup}`−3` |
+| FLASH1, source filter on: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 0.26511 | same | ≤ 1 |
+| FLASH1, source filter on: FWHM of the fundamental peak over 0.8859/N | 1.0079 | same | 0.8 to 1.2 |
+| FLASH1, source filter on: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 1.6294 × 10{sup}`−2` | same | ≤ 0.3 |
+| FLASH1, source filter on: largest difference from sinc^2 over four lobes | 1.7203 × 10{sup}`−2` | same | ≤ 0.4 |
+| FLASH1, source filter on: on-axis spectral intensity at the maximum over the closed form | 1.0020 | same | 0.99 to 1.01 |
+| FLASH1, source filter on: frequency of the maximum at each transverse wavenumber less -x, in units of the FWHM, at its largest | 0.40120 | same | ≤ 1.5 |
+| FLASH1, source filter on: energy at an angle over the filter off, less 1, at its largest inside 0.8 of the edge | 2.1482 × 10{sup}`−2` | same | ≤ 0.1 |
+| FLASH1, source filter on: energy at an angle over the filter off, at its largest outside 1.2 of the edge | 2.7839 × 10{sup}`−5` | same | ≤ 10{sup}`−3` |
+| FLASH1, 55 periods, field.propagator = spectral: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 2.5495 × 10{sup}`−5` | same | ≤ 10{sup}`−3` |
+| FLASH1, 55 periods, field.propagator = spectral: FWHM of the fundamental peak over 0.8859/N | 1.0187 | same | 0.96 to 1.04 |
+| FLASH1, 55 periods, field.propagator = spectral: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 3.4292 × 10{sup}`−4` | same | ≤ 2 × 10{sup}`−3` |
+| FLASH1, 55 periods, field.propagator = spectral: largest difference from sinc^2 over four lobes | 1.5389 × 10{sup}`−2` | same | ≤ 4 × 10{sup}`−2` |
+| FLASH1, 55 periods, field.propagator = spectral: on-axis spectral intensity at the maximum over the closed form | 0.96396 | same | 0.94 to 1.06 |
+| FLASH1, 55 periods, field.propagator = spectral: frequency of the maximum at each transverse wavenumber less the resonance, in units of the FWHM, at its largest | 3.1625 × 10{sup}`−2` | same | ≤ 0.1 |
+| FLASH1, 55 periods, field.propagator = spectral: frequency of the maximum at the widest wavenumber within x = 0.08, less -x, in units of the FWHM | −0.46165 | same | −0.55 to −0.38 |
+| FLASH1, 55 periods, unaveraged: FWHM of the fundamental peak over 0.8859/N | 1.0433 | same | 1.03 to 1.06 |
+| FLASH1, 55 periods, unaveraged: largest difference from sinc^2 over four lobes | 3.8118 × 10{sup}`−2` | same | ≤ 8 × 10{sup}`−2` |
+| FLASH1, 55 periods, unaveraged: on-axis spectral intensity at the maximum over the closed form | 0.93941 | same | 0.92 to 0.96 |
+| FLASH1, 55 periods, unaveraged: frequency of the maximum at each transverse wavenumber less -x, in units of the FWHM, at its largest | 1.7825 × 10{sup}`−2` | same | ≤ 6 × 10{sup}`−2` |
+| FLASH1, 55 periods, unaveraged: frequency of the maximum at the widest wavenumber within x = 0.14, less the resonance, in units of the FWHM | 1.7527 | same | 1.6 to 1.9 |
+| FLASH1, 55 periods, unaveraged: spectral intensity at the maximum of each transverse wavenumber over the spectrum of the deposited source, less 1 | 1.0225 × 10{sup}`−2` | same | ≤ 3 × 10{sup}`−2` |
+| FLASH1, 55 periods, unaveraged: the formula's factor at the widest wavenumber along x, over the model's | 0.34661 | same | 0.335 to 0.36 |
+| FLASH1, 55 periods, unaveraged: the formula's factor at the widest wavenumber along y, over the model's | 1.0497 | same | 1.03 to 1.07 |
+| a bunch: planes that differ from the constant times the sum of conj(S), over the largest | 1.1632 × 10{sup}`−6` | same | ≤ 10{sup}`−4` |
+| a bunch: energy on the axis over one electron's times the electrons, mean of 8 seeds | 0.96515 | same | 0.85 to 1.15 |
+| a bunch: the same, the seeds' standard deviation | 0.12225 | same | ≤ 0.3 |
 
 (val-levels-element-offsets)=
 ### `element-offsets`
 
 | Check | Debug | Production | Bound |
-|---|---|---|---|
-| offset: averaged against bmad_standard, max \|d_avg - d_bs\| / max \|d_bs\| | 2.8475e-05 | same | <= 1.0000e-04 |
-| offset: averaged against runge_kutta, max \|d_avg - d_rk\| / max \|d_rk\| | 1.0400e-03 | same | <= 3.0000e-03 |
-| offset: unaveraged against runge_kutta with the ramp factor, max \|d_uv - f d_rk\| / max \|d_rk\| | 9.7230e-04 | same | <= 3.0000e-03 |
-| kx: averaged against bmad_standard, max \|d_avg - d_bs\| / max \|d_bs\| | 6.7208e-06 | same | <= 2.0000e-05 |
-| kx: averaged against runge_kutta, max \|d_avg - d_rk\| / max \|d_rk\| | 5.7794e-03 | same | <= 2.0000e-02 |
-| kx: unaveraged against runge_kutta with the ramp factor, max \|d_uv - f d_rk\| / max \|d_rk\| | 5.9705e-03 | same | <= 2.0000e-02 |
-| kick: avg \|d_px / hkick - 1\| | 2.2204e-16 | same | <= 1.0000e-12 |
-| kick: avg \|d_x / (L hkick / 2) - 1\| | 1.7009e-13 | same | <= 1.0000e-10 |
-| kick: avg \|d_py / vkick - 1\| | 8.8144e-05 | same | <= 2.0000e-04 |
-| kick: avg \|d_y / (L vkick / 2) - 1\| | 5.8764e-05 | same | <= 2.0000e-04 |
-| kick: uv \|d_px / hkick - 1\| | 1.9118e-12 | 1.8937e-12 | <= 1.0000e-09 |
-| kick: uv \|d_x / (L hkick / 2) - 1\| | 7.5829e-09 | same | <= 1.0000e-07 |
-| kick: uv \|d_py / vkick - 1\| | 5.3436e-05 | same | <= 2.0000e-04 |
-| kick: uv \|d_y / (L vkick / 2) - 1\| | 2.9198e-05 | same | <= 2.0000e-04 |
-| all: avg max \|d_all - (d_offset + d_kx + d_kick)\| / max \|d_all\| | 2.2338e-02 | same | <= 5.0000e-02 |
-| all: uv max \|d_all - (d_offset + d_kx + d_kick)\| / max \|d_all\| | 2.1065e-02 | same | <= 5.0000e-02 |
+|---|---:|---:|---|
+| offset: averaged against bmad_standard, max \|d_avg - d_bs\| / max \|d_bs\| | 2.8475 × 10{sup}`−5` | same | ≤ 10{sup}`−4` |
+| offset: averaged against runge_kutta, max \|d_avg - d_rk\| / max \|d_rk\| | 1.0400 × 10{sup}`−3` | same | ≤ 3 × 10{sup}`−3` |
+| offset: unaveraged against runge_kutta with the ramp factor, max \|d_uv - f d_rk\| / max \|d_rk\| | 9.7230 × 10{sup}`−4` | same | ≤ 3 × 10{sup}`−3` |
+| kx: averaged against bmad_standard, max \|d_avg - d_bs\| / max \|d_bs\| | 6.7208 × 10{sup}`−6` | same | ≤ 2 × 10{sup}`−5` |
+| kx: averaged against runge_kutta, max \|d_avg - d_rk\| / max \|d_rk\| | 5.7794 × 10{sup}`−3` | same | ≤ 2 × 10{sup}`−2` |
+| kx: unaveraged against runge_kutta with the ramp factor, max \|d_uv - f d_rk\| / max \|d_rk\| | 5.9705 × 10{sup}`−3` | same | ≤ 2 × 10{sup}`−2` |
+| kick: avg \|d_px / hkick - 1\| | 2.2204 × 10{sup}`−16` | same | ≤ 10{sup}`−12` |
+| kick: avg \|d_x / (L hkick / 2) - 1\| | 1.7009 × 10{sup}`−13` | same | ≤ 10{sup}`−10` |
+| kick: avg \|d_py / vkick - 1\| | 8.8144 × 10{sup}`−5` | same | ≤ 2 × 10{sup}`−4` |
+| kick: avg \|d_y / (L vkick / 2) - 1\| | 5.8764 × 10{sup}`−5` | same | ≤ 2 × 10{sup}`−4` |
+| kick: uv \|d_px / hkick - 1\| | 1.9118 × 10{sup}`−12` | 1.8937 × 10{sup}`−12` | ≤ 10{sup}`−9` |
+| kick: uv \|d_x / (L hkick / 2) - 1\| | 7.5829 × 10{sup}`−9` | same | ≤ 10{sup}`−7` |
+| kick: uv \|d_py / vkick - 1\| | 5.3436 × 10{sup}`−5` | same | ≤ 2 × 10{sup}`−4` |
+| kick: uv \|d_y / (L vkick / 2) - 1\| | 2.9198 × 10{sup}`−5` | same | ≤ 2 × 10{sup}`−4` |
+| all: avg max \|d_all - (d_offset + d_kx + d_kick)\| / max \|d_all\| | 2.2338 × 10{sup}`−2` | same | ≤ 5 × 10{sup}`−2` |
+| all: uv max \|d_all - (d_offset + d_kx + d_kick)\| / max \|d_all\| | 2.1065 × 10{sup}`−2` | same | ≤ 5 × 10{sup}`−2` |
 | refusal: kx on a helical element |  | same | holds |
 | refusal: a pitched element |  | same | holds |
 
@@ -1154,114 +1159,114 @@ The chamber wake ([](#sec-wakes)) is applied on the device in the averaged mode:
 ### `two-polarization`
 
 | Check | Debug | Production | Bound |
-|---|---|---|---|
-| rotation, averaged: power \|x-run - y-run\| / max, all records | 4.9113e-15 | 3.8199e-15 | <= 1.0000e-08 |
-| rotation, averaged: beam-size swap identity at exit | 0.0000e+00 | same | <= 1.0000e-08 |
-| rotation, unaveraged: power \|x-run - y-run\| / max, all records | 3.3445e-11 | 3.3462e-11 | <= 1.0000e-05 |
-| rotation, unaveraged: beam-size swap identity at exit | 2.2204e-16 | same | <= 1.0000e-08 |
-| crossed, averaged: x-field gain ISOLATION through the y set, \|ln(Px/P_drift)\| | 1.7764e-15 | 1.5543e-15 | <= 5.0000e-02 |
-| crossed, averaged: afterburner floor, Px/Py (y must light up) | 7.2666e+03 | same | <= 1.2800e+04 |
-| crossed, averaged: the y plane's share outside the split, (outside at exit - the x plane's own) / Py | 1.5294e-01 | same | <= 5.0000e-01 |
-| crossed, unaveraged: x-field gain ISOLATION through the y set, \|ln(Px/P_drift)\| | 3.7000e-07 | same | <= 5.0000e-02 |
-| crossed, unaveraged: afterburner floor, Px/Py (y must light up) | 9.3609e+03 | same | <= 1.2800e+04 |
-| crossed, unaveraged: the y plane's share outside the split, (outside at exit - the x plane's own) / Py | 1.5504e-01 | same | <= 5.0000e-01 |
-| crossed: averaged vs unaveraged y-power, \|ln ratio\| (priced) | 2.5311e-01 | same | <= 5.0000e-01 |
-| crossed: unaveraged TD ledger closure, both components | 3.9095e-12 | 3.8357e-12 | <= 1.0000e-03 |
-| crossed: the escaped file carries both polarizations (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| crossed: the pulse file carries both polarizations (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| crossed: the escaped file's params come per polarization, one row per plane (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| crossed: the pulse's lucifer/pulse rows equal the escaped file's, both polarizations (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| crossed: the stated pulse and escaped files vs on disk, both polarizations, rel | 2.5231e-03 | same | <= 1.0000e-02 |
-| crossed: 1-thread vs 8-thread byte-identical (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| helical re-anchor: vector vs scalar path, shot-noise power | 1.5636e-14 | 1.5959e-14 | <= 1.0000e-12 |
-| handedness, averaged: the pair (1, +i) reproduces the scalar seed's energy modulation | 0.0000e+00 | same | <= 1.0000e-06 |
-| handedness, averaged: the pair (1, -i) leaves the beam unmodulated | 3.6014e-06 | same | <= 1.0000e-02 |
-| handedness, unaveraged: the pair (1, +i) reproduces the scalar seed's energy modulation | 3.1320e-09 | same | <= 1.0000e-06 |
-| handedness, unaveraged: the pair (1, -i) leaves the beam unmodulated | 1.0053e-03 | same | <= 1.0000e-02 |
-| refusal: tilt on helical (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| refusal: tilt with transcribed maps (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| import: the restart without the seed's polarization runs as the one with it (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| import: the y plane is carried to the end (Py/Px floor) | 1.0000e+00 | same | <= 1.0000e+03 |
+|---|---:|---:|---|
+| rotation, averaged: power \|x-run - y-run\| / max, all records | 4.9113 × 10{sup}`−15` | 3.8199 × 10{sup}`−15` | ≤ 10{sup}`−8` |
+| rotation, averaged: beam-size swap identity at exit | 0 | same | ≤ 10{sup}`−8` |
+| rotation, unaveraged: power \|x-run - y-run\| / max, all records | 3.3445 × 10{sup}`−11` | 3.3462 × 10{sup}`−11` | ≤ 10{sup}`−5` |
+| rotation, unaveraged: beam-size swap identity at exit | 2.2204 × 10{sup}`−16` | same | ≤ 10{sup}`−8` |
+| crossed, averaged: x-field gain ISOLATION through the y set, \|ln(Px/P_drift)\| | 1.7764 × 10{sup}`−15` | 1.5543 × 10{sup}`−15` | ≤ 5 × 10{sup}`−2` |
+| crossed, averaged: afterburner floor, Px/Py (y must light up) | 7266.6 | same | ≤ 1.28 × 10{sup}`4` |
+| crossed, averaged: the y plane's share outside the split, (outside at exit - the x plane's own) / Py | 0.15294 | same | ≤ 0.5 |
+| crossed, unaveraged: x-field gain ISOLATION through the y set, \|ln(Px/P_drift)\| | 3.7000 × 10{sup}`−7` | same | ≤ 5 × 10{sup}`−2` |
+| crossed, unaveraged: afterburner floor, Px/Py (y must light up) | 9360.9 | same | ≤ 1.28 × 10{sup}`4` |
+| crossed, unaveraged: the y plane's share outside the split, (outside at exit - the x plane's own) / Py | 0.15504 | same | ≤ 0.5 |
+| crossed: averaged vs unaveraged y-power, \|ln ratio\| (priced) | 0.25311 | same | ≤ 0.5 |
+| crossed: unaveraged TD ledger closure, both components | 3.9095 × 10{sup}`−12` | 3.8357 × 10{sup}`−12` | ≤ 10{sup}`−3` |
+| crossed: the escaped file carries both polarizations (0 = yes) | 0 | same | ≤ 0.5 |
+| crossed: the pulse file carries both polarizations (0 = yes) | 0 | same | ≤ 0.5 |
+| crossed: the escaped file's params come per polarization, one row per plane (0 = yes) | 0 | same | ≤ 0.5 |
+| crossed: the pulse's lucifer/pulse rows equal the escaped file's, both polarizations (0 = yes) | 0 | same | ≤ 0.5 |
+| crossed: the stated pulse and escaped files vs on disk, both polarizations, rel | 2.5231 × 10{sup}`−3` | same | ≤ 10{sup}`−2` |
+| crossed: 1-thread vs 8-thread byte-identical (0 = yes) | 0 | same | ≤ 0.5 |
+| helical re-anchor: vector vs scalar path, shot-noise power | 1.5636 × 10{sup}`−14` | 1.5959 × 10{sup}`−14` | ≤ 10{sup}`−12` |
+| handedness, averaged: the pair (1, +i) reproduces the scalar seed's energy modulation | 0 | same | ≤ 10{sup}`−6` |
+| handedness, averaged: the pair (1, -i) leaves the beam unmodulated | 3.6014 × 10{sup}`−6` | same | ≤ 10{sup}`−2` |
+| handedness, unaveraged: the pair (1, +i) reproduces the scalar seed's energy modulation | 3.1320 × 10{sup}`−9` | same | ≤ 10{sup}`−6` |
+| handedness, unaveraged: the pair (1, -i) leaves the beam unmodulated | 1.0053 × 10{sup}`−3` | same | ≤ 10{sup}`−2` |
+| refusal: tilt on helical (0 = yes) | 0 | same | ≤ 0.5 |
+| refusal: tilt with transcribed maps (0 = yes) | 0 | same | ≤ 0.5 |
+| import: the restart without the seed's polarization runs as the one with it (0 = yes) | 0 | same | ≤ 0.5 |
+| import: the y plane is carried to the end (Py/Px floor) | 1.0000 | same | ≤ 1000 |
 
 (val-levels-beam-format)=
 ### `beam-format`
 
 | Check | Debug | Production | Bound |
-|---|---|---|---|
-| file datasets bit-identical (write, read, write) | 0.0000e+00 | same | <= 5.0000e-01 |
-| the slice placement survives the round trip | 1.2854e-05 | same | <= 1.0000e-04 |
-| unitSI = 0.5 on doubled samples reads as the plain file (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| gridUnitSI = 2 on a halved spacing reads as the plain file (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
+|---|---:|---:|---|
+| file datasets bit-identical (write, read, write) | 0 | same | ≤ 0.5 |
+| the slice placement survives the round trip | 1.2854 × 10{sup}`−5` | same | ≤ 10{sup}`−4` |
+| unitSI = 0.5 on doubled samples reads as the plain file (0 = yes) | 0 | same | ≤ 0.5 |
+| gridUnitSI = 2 on a halved spacing reads as the plain file (0 = yes) | 0 | same | ≤ 0.5 |
 | refusal a y component shaped unlike x |  | same | holds |
-| the filter angle acts on an imported field with no grid in the input file (relative move) | 1.0457e-06 | 1.0467e-06 | <= 1.0000e+00 |
-| and the input file with the grid keys filters as the input file without them | 0.0000e+00 | same | <= 1.0000e-09 |
-| restart, x | 0.0000e+00 | same | <= 1.0000e-16 |
-| restart, y | 0.0000e+00 | same | <= 1.0000e-16 |
-| restart, px | 0.0000e+00 | same | <= 1.0000e-15 |
-| restart, py | 0.0000e+00 | same | <= 1.0000e-15 |
-| restart, gamma | 0.0000e+00 | same | <= 1.0000e-15 |
-| restart, current | 0.0000e+00 | same | <= 1.0000e-16 |
-| restart, theta absolute [rad] | 0.0000e+00 | same | <= 1.0000e-09 |
-| restart, theta offset spread [rad] | 0.0000e+00 | same | <= 1.0000e-09 |
-| split weights are stored per particle | 0.0000e+00 | same | <= 5.0000e-01 |
-| split weights bit-identical through the round trip | 0.0000e+00 | same | <= 5.0000e-01 |
+| the filter angle acts on an imported field with no grid in the input file (relative move) | 1.0457 × 10{sup}`−6` | 1.0467 × 10{sup}`−6` | ≤ 1 |
+| and the input file with the grid keys filters as the input file without them | 0 | same | ≤ 10{sup}`−9` |
+| restart, x | 0 | same | ≤ 10{sup}`−16` |
+| restart, y | 0 | same | ≤ 10{sup}`−16` |
+| restart, px | 0 | same | ≤ 10{sup}`−15` |
+| restart, py | 0 | same | ≤ 10{sup}`−15` |
+| restart, gamma | 0 | same | ≤ 10{sup}`−15` |
+| restart, current | 0 | same | ≤ 10{sup}`−16` |
+| restart, theta absolute [rad] | 0 | same | ≤ 10{sup}`−9` |
+| restart, theta offset spread [rad] | 0 | same | ≤ 10{sup}`−9` |
+| split weights are stored per particle | 0 | same | ≤ 0.5 |
+| split weights bit-identical through the round trip | 0 | same | ≤ 0.5 |
 | refusal nonuniform weights to Genesis format |  | same | holds |
-| the configuration actually empties a slice | 0.0000e+00 | same | <= 5.0000e-01 |
-| per-slice counts restored, empty slice included | 0.0000e+00 | same | <= 5.0000e-01 |
-| one patch per slice, empty ones included | 0.0000e+00 | same | <= 5.0000e-01 |
-| the converter runs (exit 0) | 0.0000e+00 | same | <= 5.0000e-01 |
-| the patch group carries patchesAreBunches = 1 | 0 | same | <= 5.0000e-01 |
-| one patch per Genesis slice, the empty one a zero-count patch | 0.0000e+00 | same | <= 5.0000e-01 |
-| every patch's bounds strictly enclose its particles, every extent positive | 0 | same | <= 5.0000e-01 |
-| Bmad's reader returns one bunch per slice of the converted file | 0.0000e+00 | same | <= 5.0000e-01 |
-| the particles come back in the converted file's order, slice by slice [m or gamma beta] | 1.3878e-17 | same | <= 1.0000e-12 |
+| the configuration actually empties a slice | 0 | same | ≤ 0.5 |
+| per-slice counts restored, empty slice included | 0 | same | ≤ 0.5 |
+| one patch per slice, empty ones included | 0 | same | ≤ 0.5 |
+| the converter runs (exit 0) | 0 | same | ≤ 0.5 |
+| the patch group carries patchesAreBunches = 1 | 0 | same | ≤ 0.5 |
+| one patch per Genesis slice, the empty one a zero-count patch | 0 | same | ≤ 0.5 |
+| every patch's bounds strictly enclose its particles, every extent positive | 0 | same | ≤ 0.5 |
+| Bmad's reader returns one bunch per slice of the converted file | 0 | same | ≤ 0.5 |
+| the particles come back in the converted file's order, slice by slice [m or gamma beta] | 1.3878 × 10{sup}`−17` | same | ≤ 10{sup}`−12` |
 | refusal a beam file that is not openPMD |  | same | holds |
 | refusal patch count against the input file's window |  | same | holds |
 | refusal a file that carries no charge |  | same | holds |
-| consecutive slices sit one spacing apart in the file | 2.4185e-05 | same | <= 1.0000e-04 |
-| the bunch spans its window and not one slice | 5.0275e-07 | same | <= 1.0000e-04 |
-| the reader sees every particle | 0 | same | <= 5.0000e-01 |
-| the reader sees the whole charge | 3.9416e-16 | same | <= 1.0000e-12 |
-| a range carries the slices it asked for | 0 | same | <= 5.0000e-01 |
-| a frame cut to a range places its slices where the whole window does | 0.0000e+00 | same | <= 1.0000e-04 |
+| consecutive slices sit one spacing apart in the file | 2.4185 × 10{sup}`−5` | same | ≤ 10{sup}`−4` |
+| the bunch spans its window and not one slice | 5.0275 × 10{sup}`−7` | same | ≤ 10{sup}`−4` |
+| the reader sees every particle | 0 | same | ≤ 0.5 |
+| the reader sees the whole charge | 3.9416 × 10{sup}`−16` | same | ≤ 10{sup}`−12` |
+| a range carries the slices it asked for | 0 | same | ≤ 0.5 |
+| a frame cut to a range places its slices where the whole window does | 0 | same | ≤ 10{sup}`−4` |
 | refusal beam.file, a frame into the device at a crest of the undulator phase |  | same | holds |
 | refusal beam.position_file, a frame into the device where the undulator phase crosses zero |  | same | holds |
-| a frame at the device's end initializes, every record identical but the four that place a beam | 0.0000e+00 | same | <= 5.0000e-01 |
-| a continuation from that face composes with the run it continues | 5.1011e-19 | 6.5295e-17 | <= 1.0000e-10 |
+| a frame at the device's end initializes, every record identical but the four that place a beam | 0 | same | ≤ 0.5 |
+| a continuation from that face composes with the run it continues | 5.1011 × 10{sup}`−19` | 6.5295 × 10{sup}`−17` | ≤ 10{sup}`−10` |
 
 (val-levels-fft-plan)=
 ### `fft-plan`
 
 | Check | Debug | Production | Bound |
-|---|---|---|---|
-| wisdom twice: stats arrays that differ | 0 | same | = 0 |
+|---|---:|---:|---|
+| wisdom twice: stats arrays that differ | 0 | same | = 0 |
 | the plan in use is wisdom or estimate |  | same | holds |
 | estimate: the stats file names estimate |  | same | holds |
-| wisdom against estimate: stats arrays that differ | 21 | same | >= 1 |
-| wisdom against estimate: window energy | 9.5978e-16 | 7.6783e-16 | <= 1.0000e-10 |
+| wisdom against estimate: stats arrays that differ | 21 | same | ≥ 1 |
+| wisdom against estimate: window energy | 9.5978 × 10{sup}`−16` | 7.6783 × 10{sup}`−16` | ≤ 10{sup}`−10` |
 | measure: the stats file names measure |  | same | holds |
 | measure against estimate: window energy within 1e-10 |  | same | holds |
 | 127-point grid under wisdom: the plan in use is estimate |  | same | holds |
 | 127-point grid under wisdom: the warning line |  | same | holds |
 | 127-point grid under wisdom: the resolved input file names estimate |  | same | holds |
-| 127-point grid: stats arrays that differ from estimate | 0 | same | = 0 |
-| wisdom at 1 and 8 threads: stats arrays that differ | 0 | same | = 0 |
+| 127-point grid: stats arrays that differ from estimate | 0 | same | = 0 |
+| wisdom at 1 and 8 threads: stats arrays that differ | 0 | same | = 0 |
 | wisdom file: --fft-wisdom 127 measures the plan and writes one file |  | same | holds |
 | wisdom file: the plan in use is wisdom_file |  | same | holds |
 | wisdom file: the resolved input file names wisdom_file |  | same | holds |
-| wisdom file twice: stats arrays that differ | 0 | same | = 0 |
+| wisdom file twice: stats arrays that differ | 0 | same | = 0 |
 | wisdom file against estimate: window energy within 1e-10 |  | same | holds |
 | wisdom file: a second --fft-wisdom 127 measures nothing and leaves the bytes |  | same | holds |
-| wisdom file turned off: stats arrays that differ from estimate | 0 | same | = 0 |
+| wisdom file turned off: stats arrays that differ from estimate | 0 | same | = 0 |
 
 (val-levels-harmonics)=
 ### `harmonics`
 
 | Check | Debug | Production | Bound |
-|---|---|---|---|
+|---|---:|---:|---|
 | z grids agree between the codes |  | same | holds |
-| tier P1 vs Genesis (planar SS) | 1.1920e-07 | same | <= 1.0000e-06 |
-| tier P3 vs Genesis (dark start, growth) | 2.1789e-04 | same | <= 1.0000e-03 |
+| tier P1 vs Genesis (planar SS) | 1.1920 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
+| tier P3 vs Genesis (dark start, growth) | 2.1789 × 10{sup}`−4` | same | ≤ 10{sup}`−3` |
 | h3both-final.wf.h5 root attribute openPMD |  | same | holds |
 | h3both-final.wf.h5 root attribute openPMDextension |  | same | holds |
 | h3both-final.wf.h5 root attribute basePath |  | same | holds |
@@ -1282,9 +1287,9 @@ The chamber wake ([](#sec-wakes)) is applied on the device in the averaged mode:
 | h3both-final.wf.h5 required mesh attribute zCoordinate present |  | same | holds |
 | h3both-final.wf.h5 axisLabels |  | same | holds |
 | h3both-final.wf.h5 unitDimension |  | same | holds |
-| h3both-final.wf.h5 photonEnergy wavelength | 1.2925e-26 | same | <= 1.0000e-16 |
+| h3both-final.wf.h5 photonEnergy wavelength | 1.2925 × 10{sup}`−26` | same | ≤ 10{sup}`−16` |
 | h3both-final.wf.h5 component unitSI |  | same | holds |
-| the converter's Genesis view agrees complex-wise (h3both-final.wf.h5) | 2.7818e-16 | same | <= 1.0000e-13 |
+| the converter's Genesis view agrees complex-wise (h3both-final.wf.h5) | 2.7818 × 10{sup}`−16` | same | ≤ 10{sup}`−13` |
 | h3both-final-h3.wf.h5 root attribute openPMD |  | same | holds |
 | h3both-final-h3.wf.h5 root attribute openPMDextension |  | same | holds |
 | h3both-final-h3.wf.h5 root attribute basePath |  | same | holds |
@@ -1305,18 +1310,18 @@ The chamber wake ([](#sec-wakes)) is applied on the device in the averaged mode:
 | h3both-final-h3.wf.h5 required mesh attribute zCoordinate present |  | same | holds |
 | h3both-final-h3.wf.h5 axisLabels |  | same | holds |
 | h3both-final-h3.wf.h5 unitDimension |  | same | holds |
-| h3both-final-h3.wf.h5 photonEnergy wavelength | 0.0000e+00 | same | <= 3.3333e-17 |
+| h3both-final-h3.wf.h5 photonEnergy wavelength | 0 | same | ≤ 3.3333 × 10{sup}`−17` |
 | h3both-final-h3.wf.h5 component unitSI |  | same | holds |
-| the converter's Genesis view agrees complex-wise (h3both-final-h3.wf.h5) | 1.9693e-16 | 3.1138e-16 | <= 1.0000e-13 |
-| Fortran openPMD read-back, re-dump dataset-identical | 0.0000e+00 | same | <= 5.0000e-01 |
-| Python Wavefront class energy (its Genesis path) | 1.1936e-12 | 1.1935e-12 | <= 1.0000e-09 |
-| Python openPMD reader (vs Genesis dump) | 1.9693e-16 | 3.1138e-16 | <= 1.0000e-13 |
-| Python openPMD write/read round trip exact | 0.0000e+00 | same | <= 5.0000e-01 |
-| Fortran reads the Python writer's file, re-dump identical | 0.0000e+00 | same | <= 5.0000e-01 |
-| one-step deposit P3/P1 vs the Bessel fc + h*theta sum | 2.2871e-14 | 1.6875e-14 | <= 1.0000e-12 |
-| 1 vs 8 threads byte/dataset-identical | 0.0000e+00 | same | <= 5.0000e-01 |
-| bank bytes: h1's stated pulse file vs on disk, rel | 1.6024e-03 | same | <= 1.0000e-02 |
-| bank bytes: h3's stated pulse file vs on disk, rel | 1.6024e-03 | same | <= 1.0000e-02 |
+| the converter's Genesis view agrees complex-wise (h3both-final-h3.wf.h5) | 1.9693 × 10{sup}`−16` | 3.1138 × 10{sup}`−16` | ≤ 10{sup}`−13` |
+| Fortran openPMD read-back, re-dump dataset-identical | 0 | same | ≤ 0.5 |
+| Python Wavefront class energy (its Genesis path) | 1.1936 × 10{sup}`−12` | 1.1935 × 10{sup}`−12` | ≤ 10{sup}`−9` |
+| Python openPMD reader (vs Genesis dump) | 1.9693 × 10{sup}`−16` | 3.1138 × 10{sup}`−16` | ≤ 10{sup}`−13` |
+| Python openPMD write/read round trip exact | 0 | same | ≤ 0.5 |
+| Fortran reads the Python writer's file, re-dump identical | 0 | same | ≤ 0.5 |
+| one-step deposit P3/P1 vs the Bessel fc + h*theta sum | 2.2871 × 10{sup}`−14` | 1.6875 × 10{sup}`−14` | ≤ 10{sup}`−12` |
+| 1 vs 8 threads byte/dataset-identical | 0 | same | ≤ 0.5 |
+| bank bytes: h1's stated pulse file vs on disk, rel | 1.6024 × 10{sup}`−3` | same | ≤ 10{sup}`−2` |
+| bank bytes: h3's stated pulse file vs on disk, rel | 1.6024 × 10{sup}`−3` | same | ≤ 10{sup}`−2` |
 | refusal harmonics without the fundamental |  | same | holds |
 | refusal harmonics + unaveraged element |  | same | holds |
 | refusal harmonics + two polarizations |  | same | holds |
@@ -1328,18 +1333,18 @@ The chamber wake ([](#sec-wakes)) is applied on the device in the averaged mode:
 ### `phasing`
 
 | Check | Debug | Production | Bound |
-|---|---|---|---|
-| re-anchor baseline: gap scan flat (rad, span) | 1.5115e-03 | same | <= 5.0000e-03 |
-| z_offset knob vs -2pi delta/(2 gamma^2 lambda) | 1.4742e-03 | same | <= 5.0000e-03 |
-| cross-mode identity: absolute gap scan == knob scan | 1.1808e-03 | same | <= 5.0000e-03 |
-| our z_offset curve == Genesis PHASESHIFTER curve | 2.3593e-08 | same | <= 1.0000e-06 |
-| exit power vs phi: our knob == Genesis shifter (max rel) | 1.2634e-08 | same | <= 1.0000e-06 |
-| chicane, relative mode: geometric fraction dropped (flat, rad span) | 7.7670e-06 | 7.1358e-06 | <= 5.0000e-03 |
-| chicane, absolute mode vs independent geometry (rad) | 6.8281e-04 | 6.6948e-04 | <= 2.0000e-03 |
-| 2D trace vs the small-angle closed form | 6.4361e-08 | same | <= 1.0000e-06 |
-| unaveraged ledger closure across the chicane | 1.5587e-13 | 1.5087e-13 | <= 1.0000e-04 |
-| extra banked slices == floor(delay/lambda), three delays | 0.0000e+00 | same | <= 5.0000e-01 |
-| TD chicane 1 vs 8 threads byte/dataset-identical | 0.0000e+00 | same | <= 5.0000e-01 |
+|---|---:|---:|---|
+| re-anchor baseline: gap scan flat (rad, span) | 1.5115 × 10{sup}`−3` | same | ≤ 5 × 10{sup}`−3` |
+| z_offset knob vs -2pi delta/(2 gamma^2 lambda) | 1.4742 × 10{sup}`−3` | same | ≤ 5 × 10{sup}`−3` |
+| cross-mode identity: absolute gap scan == knob scan | 1.1808 × 10{sup}`−3` | same | ≤ 5 × 10{sup}`−3` |
+| our z_offset curve == Genesis PHASESHIFTER curve | 2.3593 × 10{sup}`−8` | same | ≤ 10{sup}`−6` |
+| exit power vs phi: our knob == Genesis shifter (max rel) | 1.2634 × 10{sup}`−8` | same | ≤ 10{sup}`−6` |
+| chicane, relative mode: geometric fraction dropped (flat, rad span) | 7.7670 × 10{sup}`−6` | 7.1358 × 10{sup}`−6` | ≤ 5 × 10{sup}`−3` |
+| chicane, absolute mode vs independent geometry (rad) | 6.8281 × 10{sup}`−4` | 6.6948 × 10{sup}`−4` | ≤ 2 × 10{sup}`−3` |
+| 2D trace vs the small-angle closed form | 6.4361 × 10{sup}`−8` | same | ≤ 10{sup}`−6` |
+| unaveraged ledger closure across the chicane | 1.5587 × 10{sup}`−13` | 1.5087 × 10{sup}`−13` | ≤ 10{sup}`−4` |
+| extra banked slices == floor(delay/lambda), three delays | 0 | same | ≤ 0.5 |
+| TD chicane 1 vs 8 threads byte/dataset-identical | 0 | same | ≤ 0.5 |
 | refusal non-closed-bump break |  | same | holds |
 | refusal bend under genesis-model interludes |  | same | holds |
 | refusal z_offset exceeding the break |  | same | holds |
@@ -1351,14 +1356,14 @@ The chamber wake ([](#sec-wakes)) is applied on the device in the averaged mode:
 The section compares the coherent source, `run.source_model = "coherent"` ([](#sec-coherent-source)), with the deposit of the source by the particles, which is the default and the model of every other section. The runs are of one planar undulator of 3.96 m in the steady state at 3000 A, with a seed of 5 kW at 0.1 nm, and no run of Genesis4 is involved. $M$ is the number of macroparticles in the slice. The script is `tests/scripts/check_coherent.py`.
 
 | Check | Debug | Production | Bound | Note |
-|---|---|---|---|---|
-| limit identity: \|ln P\| curve, coherent vs deposit at M=8192 | 1.8020e-02 | same | <= 5.0000e-02 | 1 |
-| the artifact: plain deposit at M=128 fakes energy exchange | 3.9150e-01 | same | >= 2.0000e-01 | 2 |
-| the claim: coherent at M=128 stays at the model bias | 4.8728e-02 | same | <= 1.0000e-01 | 3 |
-| offset+tilted beam: coherent tracks its deposit twin | 5.5383e-02 | same | <= 2.0000e-01 | 4 |
+|---|---:|---:|---|---|
+| limit identity: \|ln P\| curve, coherent vs deposit at M=8192 | 1.8020 × 10{sup}`−2` | same | ≤ 5 × 10{sup}`−2` | 1 |
+| the artifact: plain deposit at M=128 fakes energy exchange | 0.39150 | same | ≥ 0.2 | 2 |
+| the claim: coherent at M=128 stays at the model bias | 4.8728 × 10{sup}`−2` | same | ≤ 0.1 | 3 |
+| offset+tilted beam: coherent tracks its deposit twin | 5.5383 × 10{sup}`−2` | same | ≤ 0.2 | 4 |
 | double-horn beam refused (GAUSSIAN ENOUGH) |  | same | holds | 5 |
 | coherent + dark start refused |  | same | holds | 6 |
-| coherent run 1 vs 8 threads dataset-identical (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 | 7 |
+| coherent run 1 vs 8 threads dataset-identical (0 = yes) | 0 | same | ≤ 0.5 | 7 |
 
 1. The value is the largest magnitude along the undulator of the logarithm of the ratio of the power of the coherent run to the power of the deposit run, both at $M = 8192$. At that number the sampling noise of the deposit is small, and the two runs differ by the bias of the Gaussian model. The bound is 2.5 times the bias first measured.
 2. The value is the magnitude of the logarithm of the ratio of the exit power of a deposit run at $M = 128$ to the exit power of the deposit run at $M = 8192$. The sampling noise in the cells of the grid raises the power of the run of few particles. The value must exceed the bound, which is half the level first measured, so that the following row is a comparison with an error that is present.
@@ -1372,14 +1377,14 @@ The section compares the coherent source, `run.source_model = "coherent"` ([](#s
 ### `examples`
 
 | Check | Debug | Production | Bound |
-|---|---|---|---|
-| examples conformance problems | 0 | same | <= 0 |
+|---|---:|---:|---|
+| examples conformance problems | 0 | same | ≤ 0 |
 
 (val-levels-program-structure)=
 ### `program-structure`
 
 | Check | Debug | Production | Bound |
-|---|---|---|---|
+|---|---:|---:|---|
 | library run with no input file == input-file run (diag byte, dumps dataset) |  | same | holds |
 | re-entrant: twice in one process bit-identical (pass 2 == pass 1) |  | same | holds |
 | an FEL segment written as an undulator runs as the wiggler, lattice/key apart |  | same | holds |
@@ -1500,161 +1505,161 @@ The section compares the coherent source, `run.source_model = "coherent"` ([](#s
 ### `tao-lattices`
 
 | Check | Debug | Production | Bound |
-|---|---|---|---|
-| lattices Tao could not load | 0 | same | <= 0 |
+|---|---:|---:|---|
+| lattices Tao could not load | 0 | same | ≤ 0 |
 
 (val-levels-diagnostics)=
 ### `diagnostics`
 
 | Check | Debug | Production | Bound |
-|---|---|---|---|
-| bmad-stats: the generic validator reports zero MUST failures | 0 | same | <= 5.0000e-01 |
-| stats: every dataset carries unit, label, description and axes | 0 | same | <= 5.0000e-01 |
-| stats: every dimension of every dataset labels itself | 0 | same | <= 5.0000e-01 |
-| stats: s is non-decreasing along the record axis | 0 | same | <= 5.0000e-01 |
-| stats: every repeated s straddles an element boundary | 0 | same | <= 5.0000e-01 |
-| stats: no attribute is near HDF5's 64 kB cap | 0 | same | <= 5.0000e-01 |
-| stats: meta/ holds its texts as datasets | 0 | same | <= 5.0000e-01 |
-| stats: n_lattice_files reports the wrapper's second file | 0 | same | <= 5.0000e-01 |
-| stats: the default file carries no machine-local values | 0 | same | <= 5.0000e-01 |
-| stats: t_slice is -ct_slice/c exactly (abs) | 0.0000e+00 | same | <= 1.0000e-30 |
-| stats: z_slice is beta0*ct_slice | 2.2204e-16 | same | <= 1.0000e-15 |
-| stats: the slice axis is the index | 0 | same | <= 5.0000e-01 |
-| envelope: position extremes vs the dump's particles, exactly (abs) | 0.0000e+00 | same | <= 1.0000e-30 |
-| envelope: momentum extremes across the dump's unit round trip | 2.8860e-16 | 2.8178e-16 | <= 1.0000e-12 |
-| envelope: the t entry is the z entry through -dz/(beta0 c), exactly (abs) | 0.0000e+00 | same | <= 1.0000e-30 |
-| stats: at_element_end selects exactly the element ends | 0 | same | <= 5.0000e-01 |
-| stats: element-end arrays are aligned with the mask | 0 | same | <= 5.0000e-01 |
-| stats: every record sits inside the element ix_ele names | 0 | same | <= 5.0000e-01 |
-| stats: bunch_params reconstruction vs stored calc_bunch_params | 4.5121e-08 | same | <= 1.0000e-06 |
-| stats: whole-window row vs the pooled-covariance identity | 0.0000e+00 | 9.0148e-13 | <= 1.0000e-09 |
-| stats: the between-group term is load-bearing (0 = confirmed) | 0.0000e+00 | same | <= 5.0000e-01 |
-| stats: the element-end moments ARE the record's (abs) | 0.0000e+00 | same | <= 1.0000e-30 |
-| stats: angle moments valid exactly where they were computed | 0 | same | <= 5.0000e-01 |
-| stats: theta moments are NaN where they were not computed | 0.0000e+00 | same | <= 5.0000e-01 |
-| stats: and finite where they were | 0.0000e+00 | same | <= 5.0000e-01 |
-| bank: banked slice energies vs ledger U_escaped, rel | 6.8834e-15 | same | <= 1.0000e-12 |
-| pulse: pulse_energy vs window energy + escaped_energy, every record, max rel | 1.1825e-16 | 1.6093e-16 | <= 1.0000e-12 |
-| pulse: escaped_energy at the exit vs the banked slices' energies, rel | 6.8834e-15 | same | <= 1.0000e-12 |
-| pulse: escaped_energy at the exit vs the ledger's U_escaped, rel | 0.0000e+00 | same | <= 1.0000e-12 |
-| pulse: the largest fall of pulse_energy between records, rel (the window falls) | 0.0000e+00 | same | <= 1.0000e-12 |
-| pulse: run/exit_window_energy vs the last record's, rel | 0.0000e+00 | same | <= 1.0000e-12 |
-| pulse: run/exit_pulse_energy vs the last record's pulse_energy, rel | 0.0000e+00 | same | <= 1.0000e-12 |
-| pulse alone: a default run keeps the pulse file and no escaped file (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| pulse alone: the stats file lists the pulse and no escaped file (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| pulse alone: lucifer/pulse rows of dgp and dg vs dg's lucifer/escaped, max abs | 0.0000e+00 | same | <= 0.0000e+00 |
-| pulse alone: dgp's pulse identical to dg's (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| bank bytes: dg's stated pulse and escaped files vs on disk, rel | 1.5264e-03 | same | <= 1.0000e-02 |
-| bank bytes: dgp's stated pulse file vs on disk, rel | 1.5908e-03 | same | <= 1.0000e-02 |
-| bank bytes: dgp's stated peak vs its pulse alone, rel | 1.5908e-03 | same | <= 1.0000e-02 |
-| window: dgw's derived window loses no light, escaped_energy max [J] | 0.0000e+00 | same | <= 0.0000e+00 |
-| window: dgw writes no escaped or pulse file (count) | 0.0000e+00 | same | <= 0.0000e+00 |
-| window: dgw's header states no bank (slices) | 0.0000e+00 | same | <= 0.0000e+00 |
-| window: dgw's headroom is the schedule's slippage, the two recorded sums equal (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| window: dgw's headroom slices are nint(slippage / n_wavelength) (count) | 0 | same | <= 5.0000e-01 |
-| window: dgw's chicanes contribute 0 rotations (count) | 0 | same | <= 5.0000e-01 |
-| window: dgc's derived window loses no light, escaped_energy max [J] | 0.0000e+00 | same | <= 0.0000e+00 |
-| window: dgc writes no escaped or pulse file (count) | 0.0000e+00 | same | <= 0.0000e+00 |
-| window: dgc's header states no bank (slices) | 0.0000e+00 | same | <= 0.0000e+00 |
-| window: dgc's headroom is the schedule's slippage, the two recorded sums equal (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| window: dgc's headroom slices are nint(slippage / n_wavelength) (count) | 0 | same | <= 5.0000e-01 |
-| window: dgc's chicanes contribute 3 rotations (count) | 0 | same | <= 5.0000e-01 |
-| bank: analytic vs FFT-propagated rms at exit, max rel | 9.2942e-03 | same | <= 2.0000e-02 |
-| pulse: pooled sigma_xx analytic vs numerical routes, rel | 3.8823e-03 | same | <= 2.0000e-02 |
-| thread invariance: stats/escaped/pulse data identical 1 vs 8 (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| bank blocks: stats/escaped/pulse data identical with blocks of 1, 5 and 1000 planes (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| bank blocks: dg banks an odd number of planes, so a plane is left in the middle (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| pulse file: each banked plane vs the escaped plane drifted to the exit by numpy, max rel | 7.2078e-16 | 7.4384e-16 | <= 1.0000e-12 |
-| pulse file: the drift to the exit changes a plane, so the check above is not empty (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| empty head: the planes that left first are empty, the last rows of the mesh (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| empty head: those planes of the pulse and of the escaped file are zero, max abs [V/m] | 0.0000e+00 | same | <= 0.0000e+00 |
-| empty head: stats/escaped/pulse data identical with blocks of 1 and 1000 planes (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| zero-length wake: coords/s repeats where one CAN kick | 0.0000e+00 | same | <= 5.0000e-01 |
-| zero-length wake: and every repeat straddles an element boundary | 0 | same | <= 5.0000e-01 |
-| zero-length wake: s is still non-decreasing | 0 | same | <= 5.0000e-01 |
-| zero-length wake: one that CANNOT kick leaves the file unchanged (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| provenance: run.record_environment restores user and cwd | 0 | same | <= 5.0000e-01 |
-| refusal: unknown dump_beam_at element refused (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| refusal: write_escaped with keep_escaped_field = F refused (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| pre-run: particle-steps is the product of the two counts | 0.0000e+00 | same | <= 1.0000e-12 |
-| pre-run: the walk is estimated before tracking and the machine named | 0.0000e+00 | same | <= 5.0000e-01 |
-| pre-run: 64 beamlets in a slice, under the 128 the printout warns below | 0 | same | <= 5.0000e-01 |
-| pre-run: the run counts its thin slices | 0.0000e+00 | same | <= 5.0000e-01 |
-| pre-run: the run records the walk's clock beside the estimate | 0.0000e+00 | same | <= 5.0000e-01 |
-| mode peak: the power inside the split angle is the same to 1e-12 at the element ends from the undulator's on (records short of 3) | 0 | same | <= 5.0000e-01 |
-| mode peak: run/z_mode_peak is the first of those records, the undulator's end (m) | 0.0000e+00 | same | <= 1.0000e-09 |
-| step: a step of three slices from noise is refused, with the slippage in the message (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| step: the same input at a step of one period is accepted, its slippage in planes | 1.0000e+00 | same | <= 1.0500e+00 |
-| step: a step that the lattice does not state is derived within the bound, its slippage in planes | 1.0000e+00 | same | <= 1.0500e+00 |
-| step: the stats file says the slice set that step (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| step: a quiet load at three slices a step is accepted, with the warning (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| pre-run: load_only records the same setup and estimate as the run does | 0.0000e+00 | same | <= 5.0000e-01 |
-| pre-run: load_only tracks nothing (records) | 0.0000e+00 | same | <= 5.0000e-01 |
-| refusal: harmonic 5 on beamlets of 8 refused, naming the size that carries it | 0.0000e+00 | same | <= 5.0000e-01 |
-| frames: one beam frame per stats record | 0 | same | <= 5.0000e-01 |
-| frames: one field frame per stats record | 0 | same | <= 5.0000e-01 |
-| frames: setup's count matches the files written | 0 | same | <= 5.0000e-01 |
-| frames: a frame at an element end equals that element's own dump (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| frames: every label appears once in every frame | 0 | same | <= 5.0000e-01 |
-| frames: no label appears that the first frame did not carry | 0 | same | <= 5.0000e-01 |
-| frames: migration moved labels between slices, so the check has something to see | 0.0000e+00 | same | <= 5.0000e-01 |
-| frames: each frame names the element and s the stats row carries | 0 | same | <= 5.0000e-01 |
-| frames: an FEL frame carries aw, ku and the method (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| frames: the run is identical to the same run without them (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| frames: an unaveraged run writes them at all (exit 0) | 0.0000e+00 | same | <= 5.0000e-01 |
-| frames: the unaveraged run wrote a series | 0.0000e+00 | same | <= 5.0000e-01 |
-| frames: every unaveraged frame names its method | 0 | same | <= 5.0000e-01 |
-| frames: the series lands inside the undulator, not only at its ends | 0.0000e+00 | same | <= 5.0000e-01 |
-| frame vs row: per-slice bunching from the frame's particles | 4.6100e-15 | 3.6308e-15 | <= 2.0000e-12 |
-| frame vs row: per-slice transverse centroid from the frame's particles, no conversion | 2.6258e-20 | same | <= 1.0000e-14 |
-| frame vs row: per-slice power from the field frame | 6.0181e-16 | 5.2872e-16 | <= 1.0000e-10 |
-| frame vs row: the transverse projection integrates to the record's power | 3.7447e-15 | 3.8581e-15 | <= 1.0000e-10 |
-| frame vs row: the slice projection integrates to each slice's power | 4.1854e-15 | 4.2816e-15 | <= 1.0000e-10 |
-| range: the beam frame's patch count is the range | 0 | same | <= 5.0000e-01 |
-| range: the field frame carries the range's slices | 0 | same | <= 5.0000e-01 |
-| range: the cut field's mesh starts at its first slice's z [m] | 0.0000e+00 | same | <= 1.0000e-18 |
-| range: and its transverse origin is the whole window's [m] | 0.0000e+00 | same | <= 1.0000e-18 |
-| refusal: a slice range outside the window refused (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| interlude: the knob at zero is the run that never named it (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| interlude: the pipe alone cut, exit power against the whole element | 4.5325e-14 | 4.8601e-14 | <= 1.0000e-09 |
-| interlude: the pipe alone cut, exit sigma_x against the whole element | 0.0000e+00 | same | <= 1.0000e-09 |
-| interlude: cut into pieces, exit power against the hand-split lattice of the same pieces, so the fringe difference the iterator buys is below notice here | 1.6747e-14 | 3.3675e-14 | <= 1.0000e-09 |
-| interlude: cut into pieces, exit sigma_x against the hand-split lattice of the same pieces | 2.9803e-16 | same | <= 1.0000e-09 |
-| interlude: rows strictly inside the quadrupole, whole (0 expected) | 0 | same | <= 5.0000e-01 |
-| interlude: rows strictly inside the quadrupole, cut (4 expected) | 0 | same | <= 5.0000e-01 |
-| interlude: rows strictly inside the pipe, cut (9 expected) | 0 | same | <= 5.0000e-01 |
-| interlude: at a step of 0.15 m the pipe alone is cut (1 row inside it, none inside the quadrupole) | 0 | same | <= 5.0000e-01 |
-| interlude: the stats file holds exactly the rows the diag carries | 0 | same | <= 5.0000e-01 |
-| interlude: the stats file records the step it ran at | 0.0000e+00 | same | <= 1.0000e-12 |
-| interlude: one frame per stats row with the pieces on | 0 | same | <= 5.0000e-01 |
-| interlude: the frames carry the rows' own s | 0.0000e+00 | same | <= 1.0000e-09 |
-| interlude: frames strictly inside the pipe (9 expected) | 0 | same | <= 5.0000e-01 |
-| interlude: setup records the pieces before the run tracks | 0.0000e+00 | same | <= 5.0000e-01 |
-| interlude: and none where nothing is cut | 0.0000e+00 | same | <= 5.0000e-01 |
-| interlude: a wake-carrying element is not cut | 0 | same | <= 5.0000e-01 |
-| interlude: and the elements without a wake still are | 0 | same | <= 5.0000e-01 |
-| interlude: the zero wake left the physics alone, so only the rows differ | 1.2651e-13 | 1.3834e-13 | <= 1.0000e-09 |
-| interlude: refused with the transcribed Genesis interlude (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| interlude: with sr_wakes_on off the wake element is cut like any other | 0 | same | <= 5.0000e-01 |
-| interlude: and its physics is the whole-element run's | 0.0000e+00 | same | <= 1.0000e-09 |
-| interlude: space charge on a seam interlude is refused (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| interlude: and Bmad's own centroid message never printed (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| thin kicker: a zero-length kicker kicks (1e-5 expected) | 8.0794e-05 | same | <= 1.0000e-03 |
-| thin kicker: the same kick through a finite length agrees | 1.9074e-10 | same | <= 1.0000e-03 |
-| thin kicker: it takes a record, and the zero-length pipe is still skipped | 0 | same | <= 5.0000e-01 |
-| frames: the particle sPosition is the frame's own [m] | 8.8818e-16 | 1.1102e-15 | <= 1.0000e-12 |
-| frames: the particle timeOffset is the iteration's time [s] | 2.4815e-24 | 4.1359e-24 | <= 1.0000e-18 |
-| pulse file: its z origin is 0, the window's tail [m] | 0.0000e+00 | same | <= 1.0000e-18 |
-| escaped file: its z origin is the window length n_slice * dz [m] | 0.0000e+00 | same | <= 1.0000e-18 |
-| both: unmoved by the interlude's drift [m] | 0.0000e+00 | same | <= 1.0000e-18 |
-| escaped file: zTransmit falls along the mesh (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| escaped file: zCoordinate is NaN, since its planes left at their own positions (0 = yes) | 0.0000e+00 | same | <= 5.0000e-01 |
-| pulse file: Wavefront.from_openpmd puts its first slice at zmin 0 [m] | 0.0000e+00 | same | <= 1.0000e-18 |
-| pulse file: its s_position is the final dump's, the exit plane [m] | 0.0000e+00 | same | <= 1.0000e-18 |
-| pulse file: the live slices are the final field, slice by slice, rel | 0.0000e+00 | same | <= 1.0000e-08 |
-| pulse file: plane n_slice + i carries the energy of escaped plane i, rel | 1.0103e-14 | 9.9920e-15 | <= 1.0000e-08 |
-| pulse file: its copy in Genesis's layout reads back as the pulse, slice by slice, rel | 1.9759e-16 | 2.0210e-16 | <= 1.0000e-12 |
-| pulse file: Genesis imports the copy and re-dumps the same slice count | 0 | same | <= 5.0000e-01 |
-| pulse file: Genesis's re-dump is the pulse, slice by slice, rel | 2.0210e-16 | 2.1921e-16 | <= 1.0000e-12 |
-| pulse file: and its refposition is the pulse's z origin [m] | 0.0000e+00 | same | <= 1.0000e-18 |
-| grid parity: the steady-state example's exit power at 255 against 256 points, \|rel\| | 1.1487e-02 | same | <= 3.0000e-02 |
+|---|---:|---:|---|
+| bmad-stats: the generic validator reports zero MUST failures | 0 | same | ≤ 0.5 |
+| stats: every dataset carries unit, label, description and axes | 0 | same | ≤ 0.5 |
+| stats: every dimension of every dataset labels itself | 0 | same | ≤ 0.5 |
+| stats: s is non-decreasing along the record axis | 0 | same | ≤ 0.5 |
+| stats: every repeated s straddles an element boundary | 0 | same | ≤ 0.5 |
+| stats: no attribute is near HDF5's 64 kB cap | 0 | same | ≤ 0.5 |
+| stats: meta/ holds its texts as datasets | 0 | same | ≤ 0.5 |
+| stats: n_lattice_files reports the wrapper's second file | 0 | same | ≤ 0.5 |
+| stats: the default file carries no machine-local values | 0 | same | ≤ 0.5 |
+| stats: t_slice is -ct_slice/c exactly (abs) | 0 | same | ≤ 10{sup}`−30` |
+| stats: z_slice is beta0*ct_slice | 2.2204 × 10{sup}`−16` | same | ≤ 10{sup}`−15` |
+| stats: the slice axis is the index | 0 | same | ≤ 0.5 |
+| envelope: position extremes vs the dump's particles, exactly (abs) | 0 | same | ≤ 10{sup}`−30` |
+| envelope: momentum extremes across the dump's unit round trip | 2.8860 × 10{sup}`−16` | 2.8178 × 10{sup}`−16` | ≤ 10{sup}`−12` |
+| envelope: the t entry is the z entry through -dz/(beta0 c), exactly (abs) | 0 | same | ≤ 10{sup}`−30` |
+| stats: at_element_end selects exactly the element ends | 0 | same | ≤ 0.5 |
+| stats: element-end arrays are aligned with the mask | 0 | same | ≤ 0.5 |
+| stats: every record sits inside the element ix_ele names | 0 | same | ≤ 0.5 |
+| stats: bunch_params reconstruction vs stored calc_bunch_params | 4.5121 × 10{sup}`−8` | same | ≤ 10{sup}`−6` |
+| stats: whole-window row vs the pooled-covariance identity | 0 | 9.0148 × 10{sup}`−13` | ≤ 10{sup}`−9` |
+| stats: the between-group term is load-bearing (0 = confirmed) | 0 | same | ≤ 0.5 |
+| stats: the element-end moments ARE the record's (abs) | 0 | same | ≤ 10{sup}`−30` |
+| stats: angle moments valid exactly where they were computed | 0 | same | ≤ 0.5 |
+| stats: theta moments are NaN where they were not computed | 0 | same | ≤ 0.5 |
+| stats: and finite where they were | 0 | same | ≤ 0.5 |
+| bank: banked slice energies vs ledger U_escaped, rel | 6.8834 × 10{sup}`−15` | same | ≤ 10{sup}`−12` |
+| pulse: pulse_energy vs window energy + escaped_energy, every record, max rel | 1.1825 × 10{sup}`−16` | 1.6093 × 10{sup}`−16` | ≤ 10{sup}`−12` |
+| pulse: escaped_energy at the exit vs the banked slices' energies, rel | 6.8834 × 10{sup}`−15` | same | ≤ 10{sup}`−12` |
+| pulse: escaped_energy at the exit vs the ledger's U_escaped, rel | 0 | same | ≤ 10{sup}`−12` |
+| pulse: the largest fall of pulse_energy between records, rel (the window falls) | 0 | same | ≤ 10{sup}`−12` |
+| pulse: run/exit_window_energy vs the last record's, rel | 0 | same | ≤ 10{sup}`−12` |
+| pulse: run/exit_pulse_energy vs the last record's pulse_energy, rel | 0 | same | ≤ 10{sup}`−12` |
+| pulse alone: a default run keeps the pulse file and no escaped file (0 = yes) | 0 | same | ≤ 0.5 |
+| pulse alone: the stats file lists the pulse and no escaped file (0 = yes) | 0 | same | ≤ 0.5 |
+| pulse alone: lucifer/pulse rows of dgp and dg vs dg's lucifer/escaped, max abs | 0 | same | ≤ 0 |
+| pulse alone: dgp's pulse identical to dg's (0 = yes) | 0 | same | ≤ 0.5 |
+| bank bytes: dg's stated pulse and escaped files vs on disk, rel | 1.5264 × 10{sup}`−3` | same | ≤ 10{sup}`−2` |
+| bank bytes: dgp's stated pulse file vs on disk, rel | 1.5908 × 10{sup}`−3` | same | ≤ 10{sup}`−2` |
+| bank bytes: dgp's stated peak vs its pulse alone, rel | 1.5908 × 10{sup}`−3` | same | ≤ 10{sup}`−2` |
+| window: dgw's derived window loses no light, escaped_energy max [J] | 0 | same | ≤ 0 |
+| window: dgw writes no escaped or pulse file (count) | 0 | same | ≤ 0 |
+| window: dgw's header states no bank (slices) | 0 | same | ≤ 0 |
+| window: dgw's headroom is the schedule's slippage, the two recorded sums equal (0 = yes) | 0 | same | ≤ 0.5 |
+| window: dgw's headroom slices are nint(slippage / n_wavelength) (count) | 0 | same | ≤ 0.5 |
+| window: dgw's chicanes contribute 0 rotations (count) | 0 | same | ≤ 0.5 |
+| window: dgc's derived window loses no light, escaped_energy max [J] | 0 | same | ≤ 0 |
+| window: dgc writes no escaped or pulse file (count) | 0 | same | ≤ 0 |
+| window: dgc's header states no bank (slices) | 0 | same | ≤ 0 |
+| window: dgc's headroom is the schedule's slippage, the two recorded sums equal (0 = yes) | 0 | same | ≤ 0.5 |
+| window: dgc's headroom slices are nint(slippage / n_wavelength) (count) | 0 | same | ≤ 0.5 |
+| window: dgc's chicanes contribute 3 rotations (count) | 0 | same | ≤ 0.5 |
+| bank: analytic vs FFT-propagated rms at exit, max rel | 9.2942 × 10{sup}`−3` | same | ≤ 2 × 10{sup}`−2` |
+| pulse: pooled sigma_xx analytic vs numerical routes, rel | 3.8823 × 10{sup}`−3` | same | ≤ 2 × 10{sup}`−2` |
+| thread invariance: stats/escaped/pulse data identical 1 vs 8 (0 = yes) | 0 | same | ≤ 0.5 |
+| bank blocks: stats/escaped/pulse data identical with blocks of 1, 5 and 1000 planes (0 = yes) | 0 | same | ≤ 0.5 |
+| bank blocks: dg banks an odd number of planes, so a plane is left in the middle (0 = yes) | 0 | same | ≤ 0.5 |
+| pulse file: each banked plane vs the escaped plane drifted to the exit by numpy, max rel | 7.2078 × 10{sup}`−16` | 7.4384 × 10{sup}`−16` | ≤ 10{sup}`−12` |
+| pulse file: the drift to the exit changes a plane, so the check above is not empty (0 = yes) | 0 | same | ≤ 0.5 |
+| empty head: the planes that left first are empty, the last rows of the mesh (0 = yes) | 0 | same | ≤ 0.5 |
+| empty head: those planes of the pulse and of the escaped file are zero, max abs [V/m] | 0 | same | ≤ 0 |
+| empty head: stats/escaped/pulse data identical with blocks of 1 and 1000 planes (0 = yes) | 0 | same | ≤ 0.5 |
+| zero-length wake: coords/s repeats where one CAN kick | 0 | same | ≤ 0.5 |
+| zero-length wake: and every repeat straddles an element boundary | 0 | same | ≤ 0.5 |
+| zero-length wake: s is still non-decreasing | 0 | same | ≤ 0.5 |
+| zero-length wake: one that CANNOT kick leaves the file unchanged (0 = yes) | 0 | same | ≤ 0.5 |
+| provenance: run.record_environment restores user and cwd | 0 | same | ≤ 0.5 |
+| refusal: unknown dump_beam_at element refused (0 = yes) | 0 | same | ≤ 0.5 |
+| refusal: write_escaped with keep_escaped_field = F refused (0 = yes) | 0 | same | ≤ 0.5 |
+| pre-run: particle-steps is the product of the two counts | 0 | same | ≤ 10{sup}`−12` |
+| pre-run: the walk is estimated before tracking and the machine named | 0 | same | ≤ 0.5 |
+| pre-run: 64 beamlets in a slice, under the 128 the printout warns below | 0 | same | ≤ 0.5 |
+| pre-run: the run counts its thin slices | 0 | same | ≤ 0.5 |
+| pre-run: the run records the walk's clock beside the estimate | 0 | same | ≤ 0.5 |
+| mode peak: the power inside the split angle is the same to 1e-12 at the element ends from the undulator's on (records short of 3) | 0 | same | ≤ 0.5 |
+| mode peak: run/z_mode_peak is the first of those records, the undulator's end (m) | 0 | same | ≤ 10{sup}`−9` |
+| step: a step of three slices from noise is refused, with the slippage in the message (0 = yes) | 0 | same | ≤ 0.5 |
+| step: the same input at a step of one period is accepted, its slippage in planes | 1.0000 | same | ≤ 1.05 |
+| step: a step that the lattice does not state is derived within the bound, its slippage in planes | 1.0000 | same | ≤ 1.05 |
+| step: the stats file says the slice set that step (0 = yes) | 0 | same | ≤ 0.5 |
+| step: a quiet load at three slices a step is accepted, with the warning (0 = yes) | 0 | same | ≤ 0.5 |
+| pre-run: load_only records the same setup and estimate as the run does | 0 | same | ≤ 0.5 |
+| pre-run: load_only tracks nothing (records) | 0 | same | ≤ 0.5 |
+| refusal: harmonic 5 on beamlets of 8 refused, naming the size that carries it | 0 | same | ≤ 0.5 |
+| frames: one beam frame per stats record | 0 | same | ≤ 0.5 |
+| frames: one field frame per stats record | 0 | same | ≤ 0.5 |
+| frames: setup's count matches the files written | 0 | same | ≤ 0.5 |
+| frames: a frame at an element end equals that element's own dump (0 = yes) | 0 | same | ≤ 0.5 |
+| frames: every label appears once in every frame | 0 | same | ≤ 0.5 |
+| frames: no label appears that the first frame did not carry | 0 | same | ≤ 0.5 |
+| frames: migration moved labels between slices, so the check has something to see | 0 | same | ≤ 0.5 |
+| frames: each frame names the element and s the stats row carries | 0 | same | ≤ 0.5 |
+| frames: an FEL frame carries aw, ku and the method (0 = yes) | 0 | same | ≤ 0.5 |
+| frames: the run is identical to the same run without them (0 = yes) | 0 | same | ≤ 0.5 |
+| frames: an unaveraged run writes them at all (exit 0) | 0 | same | ≤ 0.5 |
+| frames: the unaveraged run wrote a series | 0 | same | ≤ 0.5 |
+| frames: every unaveraged frame names its method | 0 | same | ≤ 0.5 |
+| frames: the series lands inside the undulator, not only at its ends | 0 | same | ≤ 0.5 |
+| frame vs row: per-slice bunching from the frame's particles | 4.6100 × 10{sup}`−15` | 3.6308 × 10{sup}`−15` | ≤ 2 × 10{sup}`−12` |
+| frame vs row: per-slice transverse centroid from the frame's particles, no conversion | 2.6258 × 10{sup}`−20` | same | ≤ 10{sup}`−14` |
+| frame vs row: per-slice power from the field frame | 6.0181 × 10{sup}`−16` | 5.2872 × 10{sup}`−16` | ≤ 10{sup}`−10` |
+| frame vs row: the transverse projection integrates to the record's power | 3.7447 × 10{sup}`−15` | 3.8581 × 10{sup}`−15` | ≤ 10{sup}`−10` |
+| frame vs row: the slice projection integrates to each slice's power | 4.1854 × 10{sup}`−15` | 4.2816 × 10{sup}`−15` | ≤ 10{sup}`−10` |
+| range: the beam frame's patch count is the range | 0 | same | ≤ 0.5 |
+| range: the field frame carries the range's slices | 0 | same | ≤ 0.5 |
+| range: the cut field's mesh starts at its first slice's z [m] | 0 | same | ≤ 10{sup}`−18` |
+| range: and its transverse origin is the whole window's [m] | 0 | same | ≤ 10{sup}`−18` |
+| refusal: a slice range outside the window refused (0 = yes) | 0 | same | ≤ 0.5 |
+| interlude: the knob at zero is the run that never named it (0 = yes) | 0 | same | ≤ 0.5 |
+| interlude: the pipe alone cut, exit power against the whole element | 4.5325 × 10{sup}`−14` | 4.8601 × 10{sup}`−14` | ≤ 10{sup}`−9` |
+| interlude: the pipe alone cut, exit sigma_x against the whole element | 0 | same | ≤ 10{sup}`−9` |
+| interlude: cut into pieces, exit power against the hand-split lattice of the same pieces, so the fringe difference the iterator buys is below notice here | 1.6747 × 10{sup}`−14` | 3.3675 × 10{sup}`−14` | ≤ 10{sup}`−9` |
+| interlude: cut into pieces, exit sigma_x against the hand-split lattice of the same pieces | 2.9803 × 10{sup}`−16` | same | ≤ 10{sup}`−9` |
+| interlude: rows strictly inside the quadrupole, whole (0 expected) | 0 | same | ≤ 0.5 |
+| interlude: rows strictly inside the quadrupole, cut (4 expected) | 0 | same | ≤ 0.5 |
+| interlude: rows strictly inside the pipe, cut (9 expected) | 0 | same | ≤ 0.5 |
+| interlude: at a step of 0.15 m the pipe alone is cut (1 row inside it, none inside the quadrupole) | 0 | same | ≤ 0.5 |
+| interlude: the stats file holds exactly the rows the diag carries | 0 | same | ≤ 0.5 |
+| interlude: the stats file records the step it ran at | 0 | same | ≤ 10{sup}`−12` |
+| interlude: one frame per stats row with the pieces on | 0 | same | ≤ 0.5 |
+| interlude: the frames carry the rows' own s | 0 | same | ≤ 10{sup}`−9` |
+| interlude: frames strictly inside the pipe (9 expected) | 0 | same | ≤ 0.5 |
+| interlude: setup records the pieces before the run tracks | 0 | same | ≤ 0.5 |
+| interlude: and none where nothing is cut | 0 | same | ≤ 0.5 |
+| interlude: a wake-carrying element is not cut | 0 | same | ≤ 0.5 |
+| interlude: and the elements without a wake still are | 0 | same | ≤ 0.5 |
+| interlude: the zero wake left the physics alone, so only the rows differ | 1.2651 × 10{sup}`−13` | 1.3834 × 10{sup}`−13` | ≤ 10{sup}`−9` |
+| interlude: refused with the transcribed Genesis interlude (0 = yes) | 0 | same | ≤ 0.5 |
+| interlude: with sr_wakes_on off the wake element is cut like any other | 0 | same | ≤ 0.5 |
+| interlude: and its physics is the whole-element run's | 0 | same | ≤ 10{sup}`−9` |
+| interlude: space charge on a seam interlude is refused (0 = yes) | 0 | same | ≤ 0.5 |
+| interlude: and Bmad's own centroid message never printed (0 = yes) | 0 | same | ≤ 0.5 |
+| thin kicker: a zero-length kicker kicks (1e-5 expected) | 8.0794 × 10{sup}`−5` | same | ≤ 10{sup}`−3` |
+| thin kicker: the same kick through a finite length agrees | 1.9074 × 10{sup}`−10` | same | ≤ 10{sup}`−3` |
+| thin kicker: it takes a record, and the zero-length pipe is still skipped | 0 | same | ≤ 0.5 |
+| frames: the particle sPosition is the frame's own [m] | 8.8818 × 10{sup}`−16` | 1.1102 × 10{sup}`−15` | ≤ 10{sup}`−12` |
+| frames: the particle timeOffset is the iteration's time [s] | 2.4815 × 10{sup}`−24` | 4.1359 × 10{sup}`−24` | ≤ 10{sup}`−18` |
+| pulse file: its z origin is 0, the window's tail [m] | 0 | same | ≤ 10{sup}`−18` |
+| escaped file: its z origin is the window length n_slice * dz [m] | 0 | same | ≤ 10{sup}`−18` |
+| both: unmoved by the interlude's drift [m] | 0 | same | ≤ 10{sup}`−18` |
+| escaped file: zTransmit falls along the mesh (0 = yes) | 0 | same | ≤ 0.5 |
+| escaped file: zCoordinate is NaN, since its planes left at their own positions (0 = yes) | 0 | same | ≤ 0.5 |
+| pulse file: Wavefront.from_openpmd puts its first slice at zmin 0 [m] | 0 | same | ≤ 10{sup}`−18` |
+| pulse file: its s_position is the final dump's, the exit plane [m] | 0 | same | ≤ 10{sup}`−18` |
+| pulse file: the live slices are the final field, slice by slice, rel | 0 | same | ≤ 10{sup}`−8` |
+| pulse file: plane n_slice + i carries the energy of escaped plane i, rel | 1.0103 × 10{sup}`−14` | 9.9920 × 10{sup}`−15` | ≤ 10{sup}`−8` |
+| pulse file: its copy in Genesis's layout reads back as the pulse, slice by slice, rel | 1.9759 × 10{sup}`−16` | 2.0210 × 10{sup}`−16` | ≤ 10{sup}`−12` |
+| pulse file: Genesis imports the copy and re-dumps the same slice count | 0 | same | ≤ 0.5 |
+| pulse file: Genesis's re-dump is the pulse, slice by slice, rel | 2.0210 × 10{sup}`−16` | 2.1921 × 10{sup}`−16` | ≤ 10{sup}`−12` |
+| pulse file: and its refposition is the pulse's z origin [m] | 0 | same | ≤ 10{sup}`−18` |
+| grid parity: the steady-state example's exit power at 255 against 256 points, \|rel\| | 1.1487 × 10{sup}`−2` | same | ≤ 3 × 10{sup}`−2` |
