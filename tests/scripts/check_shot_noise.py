@@ -27,8 +27,9 @@ electron to a beamlet. The loader then draws the kick for one electron and warns
 the ratio is a quarter of the ratio at one electron, 0.040 at the fundamental. These
 loads set beam.beamlet_min_electrons = 0, which gives every slice the same beamlets, so
 that the count a beamlet holds is the one stated, and the first-order kick. The level
-the loader prints for each load, which fel_shot_ratio computes, is held to
-shot_noise_ratio.py's to the four decimals it prints.
+the loader records for each load, setup/shot_noise_ratio of the stats file, which
+fel_shot_ratio computes, is held to shot_noise_ratio.py's to the four decimals that the
+report of the load prints.
 
 A Gaussian bunch is then loaded with the key at its default and at 18 electrons. Its
 peak slice holds 50 electrons a beamlet and its last slices two electrons in all, so
@@ -106,7 +107,7 @@ import fieldio  # noqa: E402
 import lucifer.beam as beamio
 import bunchfile
 import shot_noise_ratio
-from checkrec import record
+from checkrec import group, purpose, record
 from lucifer.flat import to_toml
 from lucifer.stats import scalars
 to_groups = to_toml
@@ -143,6 +144,287 @@ WEIGHT_HARMONICS = tuple(range(1, BEAMLET_SIZE))
 # radiation it was sliced on, so the reader is told.
 LAMBDA0 = 1e-10
 SPACING = 3 * LAMBDA0
+
+# The paragraphs and the statements that the levels page prints for this section, one name for each
+# text. Rows that differ in a harmonic, a number of electrons or a seed share one statement.
+PURPOSE = (
+    'The section compares the noise of a loaded beam with the closed forms of the first-order kick '
+    '([](#shot-kick)) and of the weight load ([](#shot-weight)). The statistic is '
+    '$\\langle |b_h|^2 \\rangle N_\\lambda$, where $b_h$ is the bunching of a slice at harmonic $h$ and '
+    '$N_\\lambda$ is the number of electrons of the slice, and the shot noise of a real beam gives 1. '
+    'The runs are at a radiation wavelength of 0.1 nm and without the source filter. Apart from three '
+    'tracked runs they set `run.load_only` and stop when the beam is loaded, and a statistic is a mean '
+    'over the slices of the window and over the loads of several values of `run.ran_seed`. Where a '
+    'part does not state otherwise, the window is 256 slices of 3 wavelengths and a slice is given '
+    '1024 macroparticles in beamlets of 8. No run of Genesis4 is involved. The script is '
+    '`tests/scripts/check_shot_noise.py`.')
+GROUP_KICK = (
+    'The loads of this part are under the first-order kick, `beam.shot_noise_method = "first_order"`, '
+    'whose noise power is the fraction $R_h(N)$ of the shot-noise power for a beamlet of $N$ '
+    'electrons ([](#eq-shot-rh)). The bunch is uniform over the window, every slice has 128 beamlets '
+    '(`beam.beamlet_min_electrons = 0`), and the bunch charge is set so that a beamlet represents '
+    '146.4, 50, 18, 4 or 0.25 electrons. Each charge is loaded with 15 seeds with equal weights, and '
+    'again with the weights of alternate beamlets multiplied by 0.25 and by 1.75 at the same charge. '
+    'The statistic is taken at harmonics 1 to 3, which are the harmonics that the kick of a beamlet '
+    'of 8 imposes.')
+WHY_KICK = (
+    'The value is the mean of $|b_h|^2 N_\\lambda$ over the slices and the seeds, at the harmonic '
+    'named or at harmonics 1 to 3 together where the row names none, taken from the weights and the '
+    'phases of the particle dump. It is compared with the mean of the closed form of each slice, the '
+    'charge-weighted mean of $R_h$ over its beamlets ([](#eq-shot-slice)), where $R_h(N) = N R_h(1)$ '
+    'for a beamlet of less than one electron ([](#eq-shot-clamp)). The statistic of a slice is '
+    'exponentially distributed, so that the bound is five standard errors of the mean, the closed '
+    'form divided by the square root of the number of samples.')
+WHY_KICK_WARNS = (
+    'The row is true when the printout of at least one of the loads contains the warning `noise group '
+    'of less than one real electron`, which the report of the load issues for the slices of one '
+    'electron or more that have a beamlet of less than one electron ([](#shot-clamp)). The row is '
+    'recorded for the charge at which a beamlet represents 0.25 electrons.')
+WHY_KICK_STATED = (
+    'The value is the largest difference, over every load of this part, between the level that the '
+    'loader records as `setup/shot_noise_ratio` in the stats file and the mean over the slices of the '
+    'closed form at the fundamental, which `tests/scripts/shot_noise_ratio.py` evaluates from the '
+    'weights of the particle dump. The loader evaluates the same closed form in `fel_shot_ratio`. The '
+    'bound is one unit of the fourth decimal place, the precision with which the report of the load '
+    'prints the level.')
+GROUP_WEIGHT = (
+    'The loads of this part are under the weight load, `beam.shot_noise_method = "weight"`, which '
+    'leaves the phases of the quiet load unchanged and assigns a whole number of electrons to every '
+    'macroparticle ([](#shot-weight)). A bunch of charge $Q$ is represented by $n$ electrons of '
+    'charge $Q/n$, where $n$ is the whole number nearest to $Q/e$, and the noise power is the '
+    'fraction $R = (Q/e)/n$ of the shot-noise power at every harmonic below the beamlet size '
+    '([](#eq-shot-weight-ratio)). A bunch that is uniform over the window, with 128 beamlets in every '
+    'slice, is loaded with 15 seeds at 146.4, 18, 4, 1 and 0.25 electrons per beamlet. A Gaussian '
+    'bunch whose last slices hold a hundredth of an electron is then loaded, and a bunch of 2048 '
+    'particles in the keep mode. The statistic is taken at harmonics 1 to 7 with the charge that the '
+    'slice was loaded with. The charge of one counted electron is the total charge of the particle '
+    'dump divided by the whole number nearest to its number of electrons.')
+WHY_WEIGHT = (
+    'The value is the mean of $|b_h|^2 N_\\lambda$ over the slices and the seeds, at the harmonic '
+    'named or at harmonics 1 to 7 together where the row names none, compared with $R = (Q/e)/n$ of '
+    '[](#eq-shot-weight-ratio). The bound is five standard errors of the mean of exponentially '
+    'distributed samples, $R$ divided by the square root of their number.')
+WHY_WEIGHT_VARIANCE = (
+    'The value is the mean square deviation of the numbers of electrons of the slices from their '
+    'mean, $n/256$, divided by the binomial variance $n\\,p\\,(1 - p)$ with $p = 1/256$, over the '
+    'slices of every seed. Each of the $n$ electrons of the bunch is assigned to a slice '
+    'independently of the others, so that the ratio is 1. The bound is five standard errors of a '
+    'variance estimated from $m$ samples of a normal variable, $5\\sqrt{2/m}$.')
+WHY_WEIGHT_CHARGE = (
+    'The value is the largest relative difference, over every load of the uniform bunch, between the '
+    'total charge of the particle dump and `beam.bunch_charge`. Each of the $n$ electrons carries the '
+    'charge $Q/n$, so that the charge of the load is $Q$, and the bound is a floor of rounding.')
+WHY_WEIGHT_STATED = (
+    'The value is the largest difference, over every load of the uniform bunch, between the level '
+    'that the loader records as `setup/shot_noise_ratio` in the stats file and $R = (Q/e)/n$. The '
+    'bound is one unit of the fourth decimal place, the precision with which the report of the load '
+    'prints the level.')
+WHY_WEIGHT_WHOLE = (
+    'The row is true when, in every load of the uniform bunch, every weight is a whole multiple of '
+    'the charge of one counted electron to within $10^{-6}$ of that charge, and the number of '
+    'macroparticles in every slice with charge is a multiple of 8. A beamlet in which no '
+    'macroparticle receives an electron is not loaded, and a macroparticle without an electron in a '
+    'beamlet that is loaded is kept at zero weight, so that a slice consists of complete beamlets.')
+WHY_GAUSS = (
+    'A Gaussian bunch in a window of eight standard deviations is loaded with 15 seeds, with a charge '
+    'at which the peak slice holds 32 electrons and the last slices a hundredth of an electron. The '
+    'value is the mean of $|b_h|^2 N_\\lambda$ over harmonics 1 to 7, the seeds and the slices that '
+    'have particles, compared with 1, which [](#eq-shot-multinomial) gives for a slice of any charge. '
+    'The statistic of a slice of few electrons is not exponentially distributed, so that the bound is '
+    'five standard errors of the mean, taken from the standard deviation of the samples.')
+WHY_GAUSS_EMPTY = (
+    'The row is true when, over the loads of the Gaussian bunch, at least one slice received no '
+    'electron, a slice has no particles if and only if it has no charge, every weight is a whole '
+    'multiple of the charge of one counted electron, and every slice with charge consists of complete '
+    'beamlets of 8.')
+WHY_GAUSS_WHOLE = (
+    'The value is the largest distance, over the loads of the Gaussian bunch, of the sum of the '
+    'numbers of electrons of the slices from a whole number. The number of electrons of a slice is '
+    'its charge divided by the charge of one counted electron.')
+WHY_KEPT = (
+    'A bunch of 2048 particles of 146.4 electrons each is loaded in the keep mode with 5 seeds, where '
+    'a beamlet is one particle of the bunch and its 7 copies. The value is the mean of $|b_h|^2 '
+    'N_\\lambda$ over the slices, the seeds and harmonics 1 to 7, compared with 1, which the number of '
+    'electrons chosen by [](#eq-shot-kept) gives for a particle of one electron or more. The bound is '
+    'five standard errors of the mean of exponentially distributed samples, the reciprocal of the '
+    'square root of their number.')
+WHY_KEPT_CHARGE = (
+    'The value is the largest relative difference between the charge of a beamlet under the weight '
+    'load and the charge of the same beamlet under the first-order kick, over the keep-mode loads of '
+    'the same bunch and seeds. The verdict requires in addition that every slice have the same number '
+    'of macroparticles in the two loads. In the keep mode every particle of the bunch retains its own '
+    'charge under either method, and the bound is a floor of rounding.')
+GROUP_FILL = (
+    'A slice of $n$ wavelengths is loaded over all of its periods ([](#sec-quiet)). A Gaussian bunch '
+    'in a window of eight standard deviations, with 50 electrons per beamlet in its peak slice, is '
+    'loaded in 256 slices of 3 and of 12 wavelengths under the weight load with 5 seeds, and under '
+    'the first-order kick and without noise with 2 seeds each. For each slice the sum $\\sum_j '
+    'w_j\\,e^{-i(m/n)\\theta_j}$ over its macroparticles, of weights $w_j$ and phases $\\theta_j$, is '
+    'taken at the orders $m$ below $2n$ that are not multiples of $n$. These are wavenumbers between '
+    'the harmonics, at which a load that places the particles of a slice in one period has lines. One '
+    'load of the weight load in slices of 3 wavelengths is then tracked through one undulator '
+    'segment, with the migration off and on.')
+WHY_FILL_WEIGHT = (
+    'The value is the mean, over the orders, the slices and the seeds of the weight load, of the '
+    'squared magnitude of the sum divided by the product of the charge of the slice and the charge of '
+    'one counted electron, which is the noise power at that wavenumber over the shot-noise power. It '
+    'is compared with 1, which [](#eq-shot-multinomial) gives at a wavenumber where the quiet load '
+    'has no bunching. The bound is five standard errors of the mean, taken from the standard '
+    'deviation of the samples.')
+WHY_FILL_SPREAD = (
+    'The value is the mean, over the periods of the slices of $8n$ electrons or more, of the squared '
+    'deviation of the number of electrons in a period from the number in the slice divided by $n$, '
+    'over the binomial variance $N_\\lambda\\,(1/n)(1 - 1/n)$. The electrons of a slice are assigned to '
+    'its macroparticles independently, so that the ratio is 1. The bound is five standard errors of a '
+    'variance estimated from $m$ samples of a normal variable, $5\\sqrt{2/m}$.')
+WHY_FILL_KICK = (
+    'The value is the noise power over the shot-noise power at the orders that are not harmonics, '
+    'formed as for the weight load, under the first-order kick, which imposes the noise at the '
+    'harmonics that it kicks. The row records the level between the harmonics and does not judge it: '
+    'the bound of zero is satisfied by every value.')
+WHY_FILL_QUIET = (
+    'The value is the largest magnitude of the sum divided by the charge of the slice, over the '
+    'orders, the slices and the seeds of the load without noise (`beam.shot_noise = false`). The '
+    'macroparticles of a quiet slice lie on one uniform grid over the slice, so that the sum '
+    'vanishes, and the bound is a floor of rounding.')
+WHY_FILL_TRACKED = (
+    'The particle dump at the end of the tracked run is read, with `run.migrate` off or on as the row '
+    'names. The value is the mean, over the periods of the slices of 24 electrons or more, of the '
+    'squared deviation of the charge of a period from a third of that of the slice, over the variance '
+    'of the same macroparticles placed in the periods at random. The particles have slipped by a '
+    'fraction of a period, so that the number in a period is no longer binomial in the electrons, and '
+    'the bound is on one side: $1 + 5\\sqrt{2/m}$ for $m$ periods, which is five standard errors of an '
+    'estimated variance above 1.')
+GROUP_FEWER = (
+    'Under the first-order kick the sample mode loads a slice of $N_\\lambda$ electrons with the '
+    'number of beamlets of [](#eq-shot-fewer), so that no beamlet of a slice of $N_{\\min}$ electrons '
+    'or more represents fewer than $N_{\\min}$ electrons, where $N_{\\min}$ is '
+    '`beam.beamlet_min_electrons`. A Gaussian bunch in a window of eight standard deviations, with 50 '
+    'electrons per beamlet in its peak slice at 128 beamlets and two electrons in each of its last '
+    'slices, is loaded with 15 seeds with the key at its default of 1 and with the key at 18. Each '
+    'load is compared with the load of the same seed with the key at 0, in which every slice has 128 '
+    'beamlets.')
+WHY_FEWER_CHARGE = (
+    'The row is true when, in every seed, the charge of every slice differs from the charge of the '
+    'same slice in the load with the key at 0 by less than $10^{-12}$ of that charge. The rule '
+    'changes the number of beamlets of a slice and leaves its charge unchanged, so that the limit is '
+    'a floor of rounding.')
+WHY_FEWER_COUNT = (
+    'The row is true when every slice has $\\min(n_p/M, \\max(1, \\lfloor N_\\lambda/N_{\\min} '
+    '\\rfloor))$ beamlets ([](#eq-shot-fewer)), where $N_\\lambda$ is taken from the load with the '
+    'key at 0 and $n_p/M$ is 128. A slice whose $N_\\lambda/N_{\\min}$ lies within a relative '
+    '$10^{-9}$ of a whole number is exempt, since rounding decides the integer part there.')
+WHY_FEWER_FLOOR = (
+    'The row is true when, in every slice of $N_{\\min}$ electrons or more, the electrons of the slice '
+    'divided by its number of beamlets are not fewer than $N_{\\min}$, to a relative $10^{-12}$.')
+WHY_FEWER_STATED = (
+    'The row is true when `setup/n_slice_fewer_beamlets` of the stats file equals, in every seed, the '
+    'number of slices of the particle dump that have fewer than 128 beamlets.')
+WHY_FEWER = (
+    'The slices are divided into three classes: those of fewer than $N_{\\min}$ electrons, which have '
+    'one beamlet, the others that have fewer than 128 beamlets, and those that have 128. The value is '
+    'the mean of $|b_h|^2 N_\\lambda$ over harmonics 1 to 3, the seeds and the slices of the class '
+    'named, compared with the mean of the closed form [](#eq-shot-slice) for the number of beamlets '
+    'that each slice has, all of equal charge. The statistic of a slice of one beamlet or of a few is '
+    'not exponentially distributed, so that the bound is five standard errors of the mean, taken from '
+    'the standard deviation of the samples.')
+GROUP_SIZE = (
+    'Where `beam.beamlet_size` is not set, the loader derives the size $M$ from the highest harmonic '
+    '$h_{\\max}$ of `field.harmonics`, as $2h_{\\max} + 2$ or as the smallest divisor of the number of '
+    'macroparticles in a slice that is not less than it ([](#eq-shot-size)). A uniform bunch of 18 '
+    'electrons per beamlet is loaded under the weight load with 3 seeds, for four combinations of the '
+    'harmonics and the number of macroparticles. A size that the input file sets at $2h_{\\max}$ must '
+    'be refused, and the size $2h_{\\max} + 1$ must be accepted.')
+WHY_SIZE_DERIVED = (
+    'The row is true when, in every seed, the stats file gives `derived` as the origin of '
+    '`beam.beamlet_size` and the size named as `setup/beamlet_size`, and the number of macroparticles '
+    'in every slice of the particle dump is a multiple of that size. The size named is that of '
+    '[](#eq-shot-size) for the harmonics and the number of macroparticles of the row.')
+WHY_SIZE = (
+    'The value is the mean of $|b_h|^2 N_\\lambda$ over the slices and the seeds at the harmonic '
+    'named, compared with 1, which the weight load gives at every harmonic below the beamlet size '
+    '([](#eq-shot-weight)). The bound is five standard errors of the mean of exponentially '
+    'distributed samples, the reciprocal of the square root of their number.')
+WHY_SIZE_REFUSED = (
+    'Two runs set `beam.beamlet_size` with the highest harmonic named, for a number of macroparticles '
+    'in a slice that is a multiple of both sizes. The row is true when the run with the size '
+    '$2h_{\\max}$ ends with an error whose message contains `SET BEAM.BEAMLET_SIZE TO`, the number '
+    '$2h_{\\max} + 1$ and `OR MORE`, and the run with the size $2h_{\\max} + 1$ completes with `input '
+    'file` as the origin of the key in the stats file. At the size $2h_{\\max}$ the highest harmonic '
+    'coincides with its own image ([](#shot-size)).')
+GROUP_COUNT = (
+    'Where `beam.n_particle` is not set in the sample mode, the loader gives every slice 512 beamlets '
+    'of the derived size ([](#shot-count)). A uniform bunch of 18 electrons per beamlet is loaded '
+    'once under the weight load with the fundamental alone and once with the third harmonic, and '
+    'twice with the number set in the input file.')
+WHY_COUNT_DERIVED = (
+    'The row is true when the stats file gives `derived` as the origin of `beam.n_particle`, the '
+    'number named as its value, 512 as `setup/beamlets_per_slice` and the derived size as '
+    '`setup/beamlet_size`, and every slice of the particle dump holds the number named.')
+WHY_COUNT_SET = (
+    'The row is true when the origin of `beam.n_particle` in the stats file is not `derived` and '
+    'every slice of the particle dump holds the number that the input file sets.')
+GROUP_UNREDUCED = (
+    'Two pairs of loads under the first-order kick compare `beam.beamlet_min_electrons` at its '
+    'default with the key at 0, each pair at one seed. In the first pair the bunch is uniform over '
+    'the window at 146.4 electrons per beamlet, so that the rule of [](#eq-shot-fewer) reduces no '
+    'slice. In the second pair a bunch of the same charge is uniform over the middle half of the '
+    'window, and the slices outside it have no charge.')
+WHY_SAME_BITS = (
+    'The row is true when the coordinates, the phases and the weights of every slice are equal bit '
+    'for bit in the two loads of the bunch that is uniform over the window. A load in which no slice '
+    'is reduced is identical to the load with the key at 0 ([](#shot-fewer)).')
+WHY_EMPTY = (
+    'The row is true when the window has at least one slice without charge, and every such slice has '
+    '`beam.n_particle` macroparticles of zero weight with the key at 0 and no particles with the key '
+    'at its default.')
+WHY_EMPTY_BESIDE = (
+    'The row is true when every slice with charge has the same number of macroparticles in the two '
+    'loads, and its charge differs between them by less than $10^{-12}$ of that charge.')
+GROUP_OTHER = (
+    'The shot noise is imposed on groups of particles, which are identified by the first of three '
+    'rules that applies and recorded as `setup/noise_groups` in the stats file ([](#pl-groups)). A '
+    'bunch of 2048 particles of 146.4 electrons each is loaded in the keep mode under the first-order '
+    'kick, once for each rule. The generated bunch is loaded with the quiet start, with 15 seeds. Two '
+    'files that `tests/scripts/bunchfile.py` makes from that bunch are loaded without the quiet '
+    'start, with 5 seeds each. In the first file every particle is 8 copies at evenly spaced phases '
+    'with the same transverse coordinates, and in the second the transverse coordinates of every copy '
+    'are displaced by up to 1 pm, so that no two coincide. The statistic is taken at harmonics 1 to '
+    '3.')
+WHY_OTHER_GROUPS = (
+    'The row is true when `setup/noise_groups` of the stats file is the text named, in every seed of '
+    'the load named.')
+WHY_OTHER_KEEP = (
+    'The value is the mean of $|b_h|^2 N_\\lambda$ over the slices and the seeds of the load of the '
+    'generated bunch, at the harmonic named or at harmonics 1 to 3 together where the row names none. '
+    'It is compared with the mean of the closed form [](#eq-shot-slice), in which a group is one '
+    'particle of the bunch and its 7 copies. The bound is five standard errors of the mean of '
+    'exponentially distributed samples, the closed form divided by the square root of their number.')
+WHY_OTHER_COPIES = (
+    'The value is the mean of $|b_h|^2 N_\\lambda$ over the slices and the seeds of the load of the '
+    'file of copies, at the harmonic named or at harmonics 1 to 3 together where the row names none. '
+    'It is compared with the mean of the closed form [](#eq-shot-slice), in which a group is the 8 '
+    'copies of one particle. The bound is five standard errors of the mean of exponentially '
+    'distributed samples, the closed form divided by the square root of their number.')
+WHY_OTHER_CELLS = (
+    'The value is the mean of $|b_h|^2 N_\\lambda$ over the slices and the seeds of the load of the '
+    'file of displaced copies, at the harmonic named or at harmonics 1 to 3 together where the row '
+    'names none. It is compared with the mean of the closed form [](#eq-shot-slice), in which a group '
+    'is the particles of one deposit cell of the field grid and $R_h$ is evaluated for 256 phases and '
+    '3 kicked harmonics, which represents a group whose phases are dense. The bound is five standard '
+    'errors of the mean of exponentially distributed samples, the closed form divided by the square '
+    'root of their number.')
+GROUP_SPLIT = (
+    'Every record of the stats file that contains the angular moments of the field contains also the '
+    'power of each slice within `field/total/split_angle` of the axis, as '
+    '`field/total/power_inside_angle`. One run of one undulator segment in the steady state at 3000 '
+    'A, with a seed of 5 kW, writes its field at the end (`run.dump_field_at`), and the field file '
+    'gives the same power by a second route.')
+WHY_SPLIT = (
+    'The value is the largest relative difference, over the slices, between the last record of '
+    '`field/total/power_inside_angle` and the power within the same angle that the transform of the '
+    "field file gives. Parseval's theorem makes the two equal, so that the bound admits rounding "
+    'alone.')
 
 NML = """! flat keys; routed into the input file's tables by lucifer.flat.to_toml
   lattice = "{lat}"
@@ -337,7 +619,7 @@ def weight_scan(exe, lat, workdir, seeds):
         print(f"--- shot noise, weight load, uniform weights, {count}: <|b(h)|^2 * N_lambda> = {allv.mean():.4f} "
               f"(closed form {want:.4f} +- {bound:.3f}, {len(allv)} samples)  {'ok' if good else 'FAIL'}")
         record(f"shot noise, weight load, uniform weights, {count}", allv.mean(), [want - bound, want + bound],
-               "range", good)
+               "range", good, why=WHY_WEIGHT)
         for h in WEIGHT_HARMONICS:
             v = np.asarray(vals[h])
             bh = 5 * want / np.sqrt(len(v))
@@ -345,7 +627,7 @@ def weight_scan(exe, lat, workdir, seeds):
             ok = ok and goodh
             print(f"      harmonic {h}: {v.mean():.4f} (closed form {want:.4f} +- {bh:.3f})  {'ok' if goodh else 'FAIL'}")
             record(f"shot noise, weight load, uniform weights, {count}, harmonic {h}", v.mean(),
-                   [want - bh, want + bh], "range", goodh)
+                   [want - bh, want + bh], "range", goodh, why=WHY_WEIGHT)
 
         # A slice's count is binomial: the bunch's electrons, each in this slice with probability 1/N_SLICE.
         c = np.concatenate(counts)
@@ -358,18 +640,20 @@ def weight_scan(exe, lat, workdir, seeds):
         print(f"      the variance of the slices' electron counts over the binomial variance: {ratio:.4f} "
               f"(1 +- {bound:.3f}, {len(c)} slices)  {'ok' if good else 'FAIL'}")
         record(f"shot noise, weight load, {count}: the variance of the slices' counts over the binomial variance",
-               ratio, [1 - bound, 1 + bound], "range", good)
+               ratio, [1 - bound, 1 + bound], "range", good, why=WHY_WEIGHT_VARIANCE)
 
-    for name, value, limit in (("the loaded charge against the input file's, worst over the scans", worst_charge, 1e-12),
-                               ("the level the loader states against the closed form", stated, 1e-4)):
+    for name, value, limit, why in (
+            ("the loaded charge against the input file's, worst over the scans", worst_charge, 1e-12,
+             WHY_WEIGHT_CHARGE),
+            ("the level the loader states against the closed form", stated, 1e-4, WHY_WEIGHT_STATED)):
         good = value <= limit
         ok = ok and good
         print(f"--- weight load, {name}: {value:.1e} (check <= {limit:g})  {'ok' if good else 'FAIL'}")
-        record(f"shot noise, weight load, {name}", value, limit, "max", good)
+        record(f"shot noise, weight load, {name}", value, limit, "max", good, why=why)
     print(f"--- weight load, every weight is a whole number of counted electrons, in whole beamlets  "
           f"{'ok' if whole_ok else 'FAIL'}")
     record("shot noise, weight load, every weight is a whole number of counted electrons, in whole beamlets",
-           None, None, "bool", whole_ok)
+           None, None, "bool", whole_ok, why=WHY_WEIGHT_WHOLE)
     return ok and whole_ok
 
 
@@ -402,15 +686,15 @@ def weight_gauss(exe, lat, workdir, seeds):
     print(f"--- shot noise, weight load, Gaussian bunch, the slices with particles: <|b(h)|^2 * N_lambda> = "
           f"{v.mean():.4f} (closed form 1.0000 +- {bound:.3f}, {len(v)} samples)  {'ok' if good else 'FAIL'}")
     record("shot noise, weight load, Gaussian bunch, the slices with particles", v.mean(), [1 - bound, 1 + bound],
-           "range", good)
+           "range", good, why=WHY_GAUSS)
     empty_ok = n_empty > 0 and whole_ok
     print(f"--- weight load, Gaussian bunch: {n_empty} of {n_slices} slices drew no electron and have no particles, "
           f"and the bunch is a whole number of counted electrons to {worst_charge:.1e}  "
           f"{'ok' if empty_ok and worst_charge < 1e-6 else 'FAIL'}")
     record("shot noise, weight load, Gaussian bunch: a slice that drew no electron has no particles", None, None,
-           "bool", empty_ok)
+           "bool", empty_ok, why=WHY_GAUSS_EMPTY)
     record("shot noise, weight load, Gaussian bunch: the loaded electrons are a whole number", worst_charge, 1e-6,
-           "max", worst_charge < 1e-6)
+           "max", worst_charge < 1e-6, why=WHY_GAUSS_WHOLE)
     return good and empty_ok and worst_charge < 1e-6
 
 
@@ -451,12 +735,13 @@ def weight_kept(exe, lat, workdir, seeds):
     good = abs(v.mean() - 1) < bound
     print(f"--- shot noise, weight load, keep mode: <|b(h)|^2 * N_lambda> = {v.mean():.4f} "
           f"(closed form 1.0000 +- {bound:.3f}, {len(v)} samples)  {'ok' if good else 'FAIL'}")
-    record("shot noise, weight load, keep mode", v.mean(), [1 - bound, 1 + bound], "range", good)
+    record("shot noise, weight load, keep mode", v.mean(), [1 - bound, 1 + bound], "range", good,
+           why=WHY_KEPT)
     held = same_count and worst < 1e-12
     print(f"--- weight load, keep mode: every particle is present at its own charge, worst {worst:.1e}  "
           f"{'ok' if held else 'FAIL'}")
     record("shot noise, weight load, keep mode: every particle of the bunch is present at its own charge",
-           worst, 1e-12, "max", held)
+           worst, 1e-12, "max", held, why=WHY_KEPT_CHARGE)
     return good and held
 
 
@@ -530,7 +815,7 @@ def slice_fill(exe, lat, workdir, seeds):
                 print(f"--- {label}: worst |sum w exp(-i (m/n) theta)| over a slice's charge, m not a multiple of n: "
                       f"{worst:.1e} (check <= 1e-12)  {'ok' if good else 'FAIL'}")
                 record(f"shot noise, {label}: bunching of a slice at the multiples of k_r/n that are not harmonics",
-                       worst, 1e-12, "max", good)
+                       worst, 1e-12, "max", good, why=WHY_FILL_QUIET)
             elif name == "weight":
                 v = np.asarray(power)
                 bound = 5 * v.std() / np.sqrt(len(v))
@@ -538,14 +823,14 @@ def slice_fill(exe, lat, workdir, seeds):
                 print(f"--- {label}: noise power at the multiples of k_r/n that are not harmonics over the shot "
                       f"noise: {v.mean():.4f} (1 +- {bound:.3f}, {len(v)} samples)  {'ok' if good else 'FAIL'}")
                 record(f"shot noise, {label}: noise power at the multiples of k_r/n that are not harmonics",
-                       v.mean(), [1 - bound, 1 + bound], "range", good)
+                       v.mean(), [1 - bound, 1 + bound], "range", good, why=WHY_FILL_WEIGHT)
                 c = np.asarray(spread)
                 cb = 5 * np.sqrt(2 / len(c))
                 goodc = abs(c.mean() - 1) < cb
                 print(f"      the spread of the electrons in a period of a slice over the binomial spread: "
                       f"{c.mean():.4f} (1 +- {cb:.3f}, {len(c)} periods)  {'ok' if goodc else 'FAIL'}")
                 record(f"shot noise, {label}: the spread of a period's electrons over the binomial spread",
-                       c.mean(), [1 - cb, 1 + cb], "range", goodc)
+                       c.mean(), [1 - cb, 1 + cb], "range", goodc, why=WHY_FILL_SPREAD)
                 good = good and goodc
             else:
                 v = np.asarray(power)
@@ -553,7 +838,7 @@ def slice_fill(exe, lat, workdir, seeds):
                 print(f"--- {label}: noise power at the multiples of k_r/n that are not harmonics over the shot "
                       f"noise: {v.mean():.4f} (recorded, not judged)")
                 record(f"shot noise, {label}: noise power at the multiples of k_r/n that are not harmonics",
-                       v.mean(), 0.0, "min", True)
+                       v.mean(), 0.0, "min", True, why=WHY_FILL_KICK)
             ok = ok and good
 
     # The dump at the end of a tracked segment, with migration off and on. The particles
@@ -580,7 +865,8 @@ def slice_fill(exe, lat, workdir, seeds):
               f"period over that of its macroparticles placed at random: {c.mean():.4f} (check <= {cb:.3f}, "
               f"{len(c)} periods)  {'ok' if good else 'FAIL'}")
         record(f"shot noise, slices of 3 wavelengths after a tracked segment, {name}: the spread of a period's "
-               f"charge over that of its macroparticles placed at random", c.mean(), cb, "max", good)
+               f"charge over that of its macroparticles placed at random", c.mean(), cb, "max", good,
+               why=WHY_FILL_TRACKED)
     return ok
 
 
@@ -629,7 +915,7 @@ def derived_size(exe, lat, workdir, seeds):
         print(f"--- beamlet size, {label}: the stats file records a derived size of {want_size} and every slice is "
               f"loaded in beamlets of it  {'ok' if good else 'FAIL ' + str(sizes)}")
         record(f"beamlet size, {label}: derived as {want_size}, recorded in the stats file and loaded", None, None,
-               "bool", good)
+               "bool", good, why=WHY_SIZE_DERIVED)
         for h in harmonics:
             v = np.asarray(vals[h])
             bound = 5 / np.sqrt(len(v))
@@ -638,7 +924,7 @@ def derived_size(exe, lat, workdir, seeds):
             print(f"      harmonic {h}: <|b(h)|^2 * N_lambda> = {v.mean():.4f} (1 +- {bound:.3f}, {len(v)} slices)  "
                   f"{'ok' if goodh else 'FAIL'}")
             record(f"beamlet size, {label}: noise power at harmonic {h} over the shot noise", v.mean(),
-                   [1 - bound, 1 + bound], "range", goodh)
+                   [1 - bound, 1 + bound], "range", goodh, why=WHY_SIZE)
 
     # A size the input file sets is honored above twice the highest harmonic and refused at it,
     # and the message carries the smallest size accepted.
@@ -663,7 +949,7 @@ def derived_size(exe, lat, workdir, seeds):
         print(f"--- beamlet size, harmonic {h_max} carried: a size of {2 * h_max} is refused with the size "
               f"that is accepted, and {2 * h_max + 1} is loaded  {'ok' if good else 'FAIL'}")
         record(f"beamlet size, harmonic {h_max} carried: {2 * h_max} refused with the size accepted, "
-               f"{2 * h_max + 1} loaded", None, None, "bool", good)
+               f"{2 * h_max + 1} loaded", None, None, "bool", good, why=WHY_SIZE_REFUSED)
     return ok
 
 
@@ -690,7 +976,7 @@ def derived_count(exe, lat, workdir):
         print(f"--- macroparticle count, {label}: derived as {want}, {COUNT_BEAMLETS} beamlets of {size}, recorded in "
               f"the stats file and loaded in every slice  {'ok' if good else 'FAIL ' + str(counts)}")
         record(f"macroparticle count, {label}: derived as {want}, recorded in the stats file and loaded", None, None,
-               "bool", good)
+               "bool", good, why=WHY_COUNT_DERIVED)
 
     # A set count is loaded as set, with no line that it was derived.
     for n_particle, size in ((2048, 4), (512, 4)):
@@ -704,7 +990,7 @@ def derived_count(exe, lat, workdir):
         print(f"--- macroparticle count, beam.n_particle = {n_particle} in beamlets of {size}: loaded as set  "
               f"{'ok' if good else 'FAIL'}")
         record(f"macroparticle count, beam.n_particle = {n_particle} in beamlets of {size}: loaded as set",
-               None, None, "bool", good)
+               None, None, "bool", good, why=WHY_COUNT_SET)
     return ok
 
 
@@ -780,14 +1066,15 @@ def fewer_beamlets(exe, lat, workdir, seeds, limit, label):
         dump.unlink()
 
     ok = True
-    for name, good, what in ((f"{label}: each slice's charge is the charge with the key at 0", worst_charge < 1e-12,
-                              f"worst {worst_charge:.1e}"),
-                             (f"{label}: each slice has min(n/M, max(1, floor(N/n_min))) beamlets", count_ok, ""),
-                             (f"{label}: no beamlet is under the limit where the slice holds it", floor_ok, ""),
-                             (f"{label}: the loader states the slices with fewer beamlets", said_ok,
-                              f"{n_fewer} over the seeds")):
+    for name, good, what, why in (
+            (f"{label}: each slice's charge is the charge with the key at 0", worst_charge < 1e-12,
+             f"worst {worst_charge:.1e}", WHY_FEWER_CHARGE),
+            (f"{label}: each slice has min(n/M, max(1, floor(N/n_min))) beamlets", count_ok, "", WHY_FEWER_COUNT),
+            (f"{label}: no beamlet is under the limit where the slice holds it", floor_ok, "", WHY_FEWER_FLOOR),
+            (f"{label}: the loader states the slices with fewer beamlets", said_ok, f"{n_fewer} over the seeds",
+             WHY_FEWER_STATED)):
         print(f"--- {name}  {what}  {'ok' if good else 'FAIL'}")
-        record(f"shot noise, {name}", None, None, "bool", good)
+        record(f"shot noise, {name}", None, None, "bool", good, why=why)
         ok = ok and good
     for name in names:
         if not vals[name]:
@@ -799,7 +1086,7 @@ def fewer_beamlets(exe, lat, workdir, seeds, limit, label):
         ok = ok and good
         print(f"--- shot noise, {label}, {name}: <|b(h)|^2 * N_lambda> = {m:.4f} "
               f"(closed form {rm:.4f} +- {bound:.3f}, {len(v)} samples)  {'ok' if good else 'FAIL'}")
-        record(f"shot noise, {label}, {name}", m, [rm - bound, rm + bound], "range", good)
+        record(f"shot noise, {label}, {name}", m, [rm - bound, rm + bound], "range", good, why=WHY_FEWER)
     return ok
 
 
@@ -823,7 +1110,7 @@ def same_bits(exe, lat, workdir):
     print(f"--- a load with no slice of fewer beamlets is the same bits with the key at its default "
           f"as at 0  {'ok' if same else 'FAIL'}")
     record("shot noise, no slice with fewer beamlets: the same bits as with beam.beamlet_min_electrons = 0",
-           None, None, "bool", same)
+           None, None, "bool", same, why=WHY_SAME_BITS)
     return same
 
 
@@ -854,11 +1141,12 @@ def empty_slices(exe, lat, workdir):
     none_ok = none_ok and n_empty > 0
     same_ok = same_ok and worst < 1e-12
     print(f"--- a slice with no charge has no particles: {n_empty} such slices  {'ok' if none_ok else 'FAIL'}")
-    record("shot noise, a slice with no charge is loaded with no particles", None, None, "bool", none_ok)
+    record("shot noise, a slice with no charge is loaded with no particles", None, None, "bool", none_ok,
+           why=WHY_EMPTY)
     print(f"--- the slices with charge beside them keep their particles and their charge, "
           f"worst {worst:.1e}  {'ok' if same_ok else 'FAIL'}")
     record("shot noise, the slices with charge beside slices with none keep their particles and charge",
-           None, None, "bool", same_ok)
+           None, None, "bool", same_ok, why=WHY_EMPTY_BESIDE)
     return none_ok and same_ok
 
 
@@ -910,7 +1198,7 @@ def run_keep(exe, lat, workdir, seeds, label, source, quiet, want, cells=False):
             sys.exit(1)
         said = f"shot noise, {label} load: the noise reported on {want}"
         if scalars(workdir / f"{root}.stats.h5", "setup").get("noise_groups") != want:
-            record(said, None, None, "bool", False)
+            record(said, None, None, "bool", False, why=WHY_OTHER_GROUPS)
             print(f"FAIL: {root} did not report the noise on {want!r}:\n{r.stdout[-2000:]}")
             sys.exit(1)
         vals, expect = b2_samples(workdir / f"{root}-initial.beam.h5", (1, 2, 3), cells)
@@ -919,12 +1207,13 @@ def run_keep(exe, lat, workdir, seeds, label, source, quiet, want, cells=False):
             samples[h][1].extend(expect[k::3])
 
     # Every seed's stats file named the grouping, or the run exited above.
-    record(said, None, None, "bool", True)
+    record(said, None, None, "bool", True, why=WHY_OTHER_GROUPS)
     return samples
 
 
-def judge(samples, label):
-    """The scaled mean against the closed form's, over all harmonics and per harmonic."""
+def judge(samples, label, why):
+    """The scaled mean against the closed form's, over all harmonics and per harmonic. Every row
+    the call records takes the statement why."""
     ok = True
     allv = np.concatenate([samples[h][0] for h in (1, 2, 3)])
     r = float(np.mean(np.concatenate([samples[h][1] for h in (1, 2, 3)])))
@@ -935,7 +1224,7 @@ def judge(samples, label):
     ok = ok and good
     print(f"--- shot noise, {label}: <|b(h)|^2 * N_lambda> = {m:.4f} "
           f"(closed form {r:.4f} +- {bound:.3f}, {n} samples)  {'ok' if good else 'FAIL'}")
-    record(f"shot noise, {label}", m, [r - bound, r + bound], "range", good)
+    record(f"shot noise, {label}", m, [r - bound, r + bound], "range", good, why=why)
     for h in (1, 2, 3):
         v = np.asarray(samples[h][0])
         rh = float(np.mean(samples[h][1]))
@@ -944,7 +1233,7 @@ def judge(samples, label):
         goodh = abs(mh - rh) < bh
         ok = ok and goodh
         print(f"      harmonic {h}: {mh:.4f} (closed form {rh:.4f} +- {bh:.3f})  {'ok' if goodh else 'FAIL'}")
-        record(f"shot noise, {label}, harmonic {h}", mh, [rh - bh, rh + bh], "range", goodh)
+        record(f"shot noise, {label}, harmonic {h}", mh, [rh - bh, rh + bh], "range", goodh, why=why)
     return ok
 
 
@@ -953,24 +1242,25 @@ def other_loads(exe, lat, workdir, seeds):
     under the first-order kick."""
     ok = True
 
-    def both(label, name, src, quiet, want, n_seed, cells=False):
-        return judge(run_keep(exe, lat, workdir, n_seed, label, src, quiet, want, cells), name)
+    def both(label, name, src, quiet, want, n_seed, why, cells=False):
+        return judge(run_keep(exe, lat, workdir, n_seed, label, src, quiet, want, cells), name, why)
 
     src = KEEP_BUNCH + '  write_openpmd_file = "sn_bunch.h5"\n'
-    ok = both("keep", "keep mode, beamlets of a generated bunch", src, "T", "the beamlets the loader made", seeds) and ok
+    ok = both("keep", "keep mode, beamlets of a generated bunch", src, "T", "the beamlets the loader made",
+              seeds, WHY_OTHER_KEEP) and ok
 
     b = bunchfile.read_bunch(workdir / "sn_bunch.h5")
     bunchfile.write_bunch(workdir / "sn_bunch.h5", workdir / "sn_copies.h5",
                           bunchfile.copies(b, 8, LAMBDA0, SPACING))
     src = '  beam.position_file = "sn_copies.h5"\n'
     ok = both("copies", "copies made outside the loader", src, "F",
-              "particles sharing their transverse coordinates", max(3, seeds // 3)) and ok
+              "particles sharing their transverse coordinates", max(3, seeds // 3), WHY_OTHER_COPIES) and ok
 
     bunchfile.write_bunch(workdir / "sn_bunch.h5", workdir / "sn_cells.h5",
                           bunchfile.copies(b, 8, LAMBDA0, SPACING, jitter=1e-12))
     src = '  beam.position_file = "sn_cells.h5"\n'
     ok = both("cells", "the occupants of each deposit cell", src, "F",
-              "the occupants of each deposit cell", max(3, seeds // 3), cells=True) and ok
+              "the occupants of each deposit cell", max(3, seeds // 3), WHY_OTHER_CELLS, cells=True) and ok
     return ok
 
 
@@ -1040,7 +1330,7 @@ def split_check(exe, lat, workdir):
     print(f"--- mode split against the dump's far field: worst {worst:.3e} over "
           f"{int(live.sum())} slices, angle {angle:.3e} rad (check <= 1e-6)  "
           f"{'ok' if good else 'FAIL'}")
-    record("mode split against the dump's far field", worst, 1e-6, "max", good)
+    record("mode split against the dump's far field", worst, 1e-6, "max", good, why=WHY_SPLIT)
     return good
 
 
@@ -1057,49 +1347,61 @@ def main():
     exe = pathlib.Path(PARSED.exe).resolve()
 
     ok = True
-    for electrons in SCAN:
-        for test_weights, label in ((False, "uniform weights"), (True, "nonuniform weights (0.25x/1.75x)")):
-            samples, clamped = run_mode(exe, PARSED.lat, workdir, PARSED.seeds, test_weights, electrons)
-            if electrons != ELECTRONS:
-                label += f", {electrons:g} electrons a beamlet"
-            ok = judge(samples, label) and ok
+    purpose(PURPOSE)
+    with group("first-order", "The first-order kick on a uniform bunch", GROUP_KICK):
+        for electrons in SCAN:
+            for test_weights, label in ((False, "uniform weights"),
+                                        (True, "nonuniform weights (0.25x/1.75x)")):
+                samples, clamped = run_mode(exe, PARSED.lat, workdir, PARSED.seeds, test_weights, electrons)
+                if electrons != ELECTRONS:
+                    label += f", {electrons:g} electrons a beamlet"
+                ok = judge(samples, label, WHY_KICK) and ok
 
-            # The loader says so when a beamlet holds less than one electron, and only then.
-            # The nonuniform weights at 4 electrons leave the light beamlets one electron to
-            # rounding, where either answer is right.
-            lightest = electrons * (0.25 if test_weights else 1)
-            under = lightest < 1
-            if clamped != under and abs(lightest - 1) > 0.01:
-                print(f"FAIL: {label}: the loader {'warned' if clamped else 'did not warn'} of a "
-                      f"beamlet under one electron")
-                ok = False
-            if under and abs(lightest - 1) > 0.01:
-                record(f"shot noise, {label}: the loader warns of beamlets under one electron",
-                       None, None, "bool", clamped)
+                # The loader says so when a beamlet holds less than one electron, and only then.
+                # The nonuniform weights at 4 electrons leave the light beamlets one electron to
+                # rounding, where either answer is right.
+                lightest = electrons * (0.25 if test_weights else 1)
+                under = lightest < 1
+                if clamped != under and abs(lightest - 1) > 0.01:
+                    print(f"FAIL: {label}: the loader {'warned' if clamped else 'did not warn'} of a "
+                          f"beamlet under one electron")
+                    ok = False
+                if under and abs(lightest - 1) > 0.01:
+                    record(f"shot noise, {label}: the loader warns of beamlets under one electron",
+                           None, None, "bool", clamped, why=WHY_KICK_WARNS)
 
-    good = stated_worst["first_order"] <= 1e-4
-    ok = ok and good
-    print(f"--- the level the loader states for the first-order kick against the closed form: worst "
-          f"{stated_worst['first_order']:.1e} over the scans (check <= 1e-4)  {'ok' if good else 'FAIL'}")
-    record("shot noise, the level the loader states for the first-order kick against the closed form",
-           stated_worst["first_order"], 1e-4, "max", good)
+        good = stated_worst["first_order"] <= 1e-4
+        ok = ok and good
+        print(f"--- the level the loader states for the first-order kick against the closed form: worst "
+              f"{stated_worst['first_order']:.1e} over the scans (check <= 1e-4)  {'ok' if good else 'FAIL'}")
+        record("shot noise, the level the loader states for the first-order kick against the closed form",
+               stated_worst["first_order"], 1e-4, "max", good, why=WHY_KICK_STATED)
 
-    ok = weight_scan(exe, PARSED.lat, workdir, PARSED.seeds) and ok
-    ok = weight_gauss(exe, PARSED.lat, workdir, PARSED.seeds) and ok
-    ok = weight_kept(exe, PARSED.lat, workdir, max(3, PARSED.seeds // 3)) and ok
-    ok = slice_fill(exe, PARSED.lat, workdir, max(3, PARSED.seeds // 3)) and ok
+    with group("weight", "The weight load", GROUP_WEIGHT):
+        ok = weight_scan(exe, PARSED.lat, workdir, PARSED.seeds) and ok
+        ok = weight_gauss(exe, PARSED.lat, workdir, PARSED.seeds) and ok
+        ok = weight_kept(exe, PARSED.lat, workdir, max(3, PARSED.seeds // 3)) and ok
+    with group("slice-fill", "Slices of several wavelengths", GROUP_FILL):
+        ok = slice_fill(exe, PARSED.lat, workdir, max(3, PARSED.seeds // 3)) and ok
 
-    ok = fewer_beamlets(exe, PARSED.lat, workdir, PARSED.seeds, None,
-                        "Gaussian bunch, beam.beamlet_min_electrons at its default") and ok
-    ok = fewer_beamlets(exe, PARSED.lat, workdir, PARSED.seeds, 18.0,
-                        "Gaussian bunch, beamlets of 18 electrons or more") and ok
-    ok = derived_size(exe, PARSED.lat, workdir, max(3, PARSED.seeds // 5)) and ok
-    ok = derived_count(exe, PARSED.lat, workdir) and ok
-    ok = same_bits(exe, PARSED.lat, workdir) and ok
-    ok = empty_slices(exe, PARSED.lat, workdir) and ok
+    with group("fewer-beamlets", "Fewer beamlets in a slice of little charge", GROUP_FEWER):
+        ok = fewer_beamlets(exe, PARSED.lat, workdir, PARSED.seeds, None,
+                            "Gaussian bunch, beam.beamlet_min_electrons at its default") and ok
+        ok = fewer_beamlets(exe, PARSED.lat, workdir, PARSED.seeds, 18.0,
+                            "Gaussian bunch, beamlets of 18 electrons or more") and ok
+    with group("beamlet-size", "The derived size of a beamlet", GROUP_SIZE):
+        ok = derived_size(exe, PARSED.lat, workdir, max(3, PARSED.seeds // 5)) and ok
+    with group("particle-count", "The derived number of macroparticles", GROUP_COUNT):
+        ok = derived_count(exe, PARSED.lat, workdir) and ok
+    with group("unreduced-slices", "Loads without a reduced slice and slices without charge",
+               GROUP_UNREDUCED):
+        ok = same_bits(exe, PARSED.lat, workdir) and ok
+        ok = empty_slices(exe, PARSED.lat, workdir) and ok
 
-    ok = other_loads(exe, PARSED.lat, workdir, PARSED.seeds) and ok
-    ok = split_check(exe, PARSED.lat, workdir) and ok
+    with group("other-loads", "The first-order kick in the keep mode and on copies", GROUP_OTHER):
+        ok = other_loads(exe, PARSED.lat, workdir, PARSED.seeds) and ok
+    with group("mode-split", "The power within the split angle", GROUP_SPLIT):
+        ok = split_check(exe, PARSED.lat, workdir) and ok
 
     print("shot-noise statistical check:", "PASS" if ok else "FAIL")
     return 0 if ok else 1
