@@ -62,13 +62,94 @@ import numpy as np
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import lucifer.beam as beamio
 import bunchfile  # noqa: E402
-from checkrec import record  # noqa: E402
+from checkrec import group, purpose, record  # noqa: E402
 
 LAMBDA0 = 1e-10
 SAMPLE = 3
 SPACING = SAMPLE * LAMBDA0
 E_CHARGE = 1.602176634e-19
 PHASE_MARGIN = 1e-9
+
+PURPOSE = (
+    'The section checks the load of the beam ([](#sec-loading)): the keep mode against the bunch '
+    'that it retains, the loads that the program refuses, the power of the start-up inside a cone '
+    'of angles, and a steady state that is stated by its current. Every run is of Lucifer alone, '
+    'and Genesis4 enters no comparison. The runs have `field.lambda0` at 0.1 nm, and most of them '
+    'load the beam on one undulator segment of Aramis and stop, `run.load_only = true`. The script '
+    'is `tests/scripts/check_load.py`.')
+
+KEEP_PURPOSE = (
+    'The runs load a Gaussian bunch of 40000 particles in the keep mode, `beam.load_mode = "keep"` '
+    '([](#sec-keep)), under the quiet start and without shot noise, as 8 copies per particle, and '
+    'stop after the load. The slices are of 3 wavelengths, and one run has slices of 1 wavelength. '
+    'The first load writes the bunch that it generated with `beam.write_openpmd_file`, so that the '
+    'script reads the particles that the loader was given.')
+
+REFUSALS_PURPOSE = (
+    'The runs are loads that the program must refuse, and one load that it must accept. The quiet '
+    'floor of a slice is $\\max_h |b(h)|^2 N_\\lambda$, and shot noise is refused for a load in which '
+    'the floor exceeds 0.01, since the noise that such a load already has would be counted twice '
+    '([](#sec-noise)). Every run loads the beam and stops. A refusal passes when the program exits '
+    'with an error and its output contains the text that the statement of the row gives.')
+
+INCONE_PURPOSE = (
+    'The runs are of a Gaussian bunch with a peak current of 3 kA and an rms length of 5.5 nm, '
+    'loaded in the sample mode with the quiet start and shot noise in slices of 12 wavelengths, '
+    'through the first undulator of Aramis on a grid of 256 points, with the source filter off. A '
+    'record of the field collects the emission of every slice of the beam that it has slipped '
+    'past, so that the power of a record is not proportional to the current of its slice. The '
+    'quantity compared is therefore the power inside the angle `run.source_filter_angle`, '
+    '$3\\times 10^{-6}$ rad, summed over the records at the end of the undulator and divided by the '
+    'sum of the current in units of 3 kA. The window has 24 slices beyond the bunch on each side '
+    'and the field slips 22 slices along the undulator, so that every record that began on the '
+    'bunch is in the window at the end. The first run loads every slice with the same number of '
+    'beamlets, `beam.beamlet_min_electrons = 0`, and the second has the default of that key '
+    '([](#pl-fewer)). Both have the first-order kick. The third has the default method, the weight '
+    'load ([](#shot-weight)), and is the mean of four seeds.')
+
+STEADY_PURPOSE = (
+    'A steady state is stated by its current, `beam.current`. Four runs load a seeded slice of one '
+    'wavelength at 3000 A, in the averaged and in the unaveraged mode and under the sample and the '
+    'keep load, and write the particle dump of the load, `run.write_initial = true`. The other '
+    'runs state the slice in a form that the program must refuse, and stop after the load. A '
+    'refusal passes when the program exits with an error and its output contains the text that '
+    'the statement of the row gives.')
+
+WHY_INCONE = (
+    "The value is $|P/P_0 - 1|$, where $P$ is the power inside $3\\times 10^{-6}$ rad per 3 kA of "
+    "summed current, as the paragraph of this part defines it{mean}. $P_0$ is the mean power per "
+    "slice inside the same angle in the interior of a flat window of 3 kA with the filter off, the "
+    "unfiltered row at 1024 macroparticles in the table of [](#sn-filter). The power of one seed is "
+    "one draw of the shot noise. The row also requires the stated angle in the stats file, and "
+    "less than $10^{-3}$ of the largest power of a record in the first and last records.")
+
+WHY_SS_SLICE = (
+    "The row passes when the particle dump that the run writes after the load holds exactly one "
+    "slice, and the slice holds particles.")
+
+WHY_SS_CURRENT = (
+    "The value is the difference between the current of the slice in the dump of the load, "
+    "$c \\sum w / \\Delta$ for the weights $w$ of its particles and a slice of length $\\Delta$, and the "
+    "stated current $I$, relative to $I$. The loader gives the slice the charge $I\\Delta/c$, so that "
+    "the bound is a floor of rounding.")
+
+WHY_SS_WEIGHT = (
+    "The value is the largest difference between the weight of a particle in the dump of the load "
+    "and $I\\Delta/(cn)$, relative to that weight, for the stated current $I$, a slice of length "
+    "$\\Delta$ and the $n$ particles of the dump. The loader divides the charge of the slice equally "
+    "among its particles, so that the bound is a floor of rounding.")
+
+WHY_SS_CHARGE = (
+    "The run states the charge of the slice in place of its current, `beam.bunch_charge` "
+    "$= I\\Delta/c$ with `beam.sig_z = 0` and no extent of the bunch in $z$. A charge is a current "
+    "only over a length, and this bunch has none. The row passes when the program exits with an "
+    "error and the message contains `BEAM.BUNCH_CHARGE IS SET FOR A BUNCH WITH NO LENGTH` and "
+    "`STATE BEAM.CURRENT`.")
+
+WHY_SLICE_COUNT = (
+    "The value is the number of slices in the first of two records of a load, and the bound is the "
+    "number in the second. The row is written only when the two numbers differ, and the records "
+    "are then not compared.")
 
 INPUT = """[run]
   lattice = "{lat}"
@@ -151,18 +232,18 @@ def bunch_record(b, n_copy):
     return np.array(rows)
 
 
-def compare(a, b, tol, what):
+def compare(a, b, tol, what, why=None):
     """Rows of the two records against each other, relative to each column's scale."""
     if a.shape != b.shape:
         print(f"FAIL: {what}: {a.shape[0]} slices against {b.shape[0]}")
-        record(f"{what}, slice count", a.shape[0], b.shape[0], "equal", False)
+        record(f"{what}, slice count", a.shape[0], b.shape[0], "equal", False, WHY_SLICE_COUNT)
         return False
     scale = np.maximum(np.abs(b).max(axis=0), 1e-300)
     worst = float(np.max(np.abs(a - b) / scale))
     good = worst <= tol
     print(f"  {what}: worst relative difference {worst:.3e} over {a.shape[0]} slices "
           f"(check <= {tol:.0e})  {'ok' if good else 'FAIL'}")
-    record(what, worst, tol, "max", good)
+    record(what, worst, tol, "max", good, why)
     return good
 
 
@@ -176,7 +257,15 @@ def keep_exactness(exe, wd):
         return False
     b = bunchfile.read_bunch(wd / "load_bunch.h5")
     rec = load_record(wd, "ldkeep")
-    ok = compare(rec, bunch_record(b, 8), 1e-10, "keep mode against the bunch, currents, counts and moments") and ok
+    ok = compare(rec, bunch_record(b, 8), 1e-10, "keep mode against the bunch, currents, counts and moments",
+                 why="The value is the largest difference between the record that the loader writes to "
+                     "`<out_root>.import.txt` and the same record computed by the script from the particles "
+                     "of the bunch with the same division into slices, relative to the largest magnitude of "
+                     "each quantity over the slices. The record holds, for each slice, the current, the "
+                     "number of macroparticles and the charge-weighted mean of each of the five coordinates "
+                     "other than the phase. The keep mode retains every particle with its transverse momenta "
+                     "exact ([](#sec-keep)), so that the two records are the same sums and the bound is a "
+                     "floor of rounding.") and ok
 
     # The dump the load wrote: the bunch's charge, in eight copies per particle.
     q_dump = sum(sl["weight"].sum() for sl in beamio.read_slices(wd / "ldkeep-initial.beam.h5", LAMBDA0, SPACING))
@@ -185,7 +274,11 @@ def keep_exactness(exe, wd):
     good = dq <= 1e-12 and n_dump == 8 * len(b["x"])
     print(f"  the dump carries the bunch's charge: relative difference {dq:.3e}, "
           f"{n_dump} macroparticles for {len(b['x'])} particles  {'ok' if good else 'FAIL'}")
-    record("the dump carries the bunch's charge", dq, 1e-12, "max", good)
+    record("the dump carries the bunch's charge", dq, 1e-12, "max", good,
+           why="The value is the difference between the sum of the weights in the particle dump of the load "
+               "and the sum of the weights of the bunch, relative to the latter. A particle of weight $w$ "
+               "becomes 8 copies of weight $w/8$, so that the bound is a floor of rounding. The row also "
+               "requires that the dump hold 8 macroparticles for each particle of the bunch.")
     ok = ok and good
 
     # The copies stand within the slice of their particle. The count is of the phases
@@ -204,7 +297,15 @@ def keep_exactness(exe, wd):
         name = f"keep mode, quiet start, copies stored outside their slice, {sample} wavelength" \
                + ("s" if sample > 1 else "") + " per slice"
         print(f"  {name}: {n_out} of {theta.size} (check == 0)  {'ok' if good else 'FAIL'}")
-        record(name, n_out, 0, "equal", good)
+        record(name, n_out, 0, "equal", good,
+               why="The value is the number of macroparticles in the dump of the load whose phase lies "
+                   "outside $[0, 2\\pi n)$ by more than $10^{-9}$ rad, for slices of $n$ wavelengths, and "
+                   "it must be zero. The copies of a particle are placed within the wavelength that "
+                   "contains it ([](#sec-keep)), and a copy stored beyond the end of its slice would be "
+                   "transferred by the first pass of slice migration, which would separate its beamlet "
+                   "([](#mig-keep)). The margin of $10^{-9}$ rad is above the rounding of the time that the "
+                   "dump stores and far below the spacing of the copies, $2\\pi/8$. The row also requires "
+                   "that the dump hold particles.")
         ok = ok and good
 
     # Split weights: a third and two thirds, coincident, must record the same load.
@@ -215,7 +316,14 @@ def keep_exactness(exe, wd):
         return False
     rec_s = load_record(wd, "ldsplit")
     rec_s[:, 1] = rec[:, 1]                       # Twice the particles by construction.
-    ok = compare(rec_s, rec, 1e-11, "split weights against the unsplit load") and ok
+    ok = compare(rec_s, rec, 1e-11, "split weights against the unsplit load",
+                 why="The value is the largest difference between the record of a load in which "
+                     "`beam.resample_split_weights` divides each particle of the bunch into two coincident "
+                     "particles, of one third and of two thirds of its weight, and the record of the load "
+                     "without the division, relative to the largest magnitude of each quantity over the "
+                     "slices. The number of macroparticles doubles by construction and is not compared. "
+                     "The division changes neither the charge of a slice nor a charge-weighted mean, so "
+                     "that the bound is a floor of rounding.") and ok
     return ok
 
 
@@ -270,7 +378,8 @@ def incone(exe, wd):
               f"{angle:.1e} rad at the end of the first undulator, summed over {n_record} records "
               f"(edge records carry {edge:.1e} of the peak), against {INCONE_TARGET:.3e} W: "
               f"relative {rel:.3f} (check <= 0.35)  {'ok' if good else 'FAIL'}")
-        record(name, rel, 0.35, "max", good)
+        record(name, rel, 0.35, "max", good,
+               WHY_INCONE.replace("{mean}", "" if len(seeds) == 1 else ", averaged over four seeds"))
         ok = good and ok
     return ok
 
@@ -323,7 +432,12 @@ def refusals(exe, wd):
     good = rc != 0 and "NOT QUIET ENOUGH" in out and m is not None
     print(f"  refused, noise on the unquiet generator: {'ok' if good else 'MISSED'}"
           + (f", floor |b|^2 N_lambda = {float(m.group(1)):.2e}" if m else ""))
-    record("refused, noise on the unquiet generator", None, None, "bool", good)
+    record("refused, noise on the unquiet generator", None, None, "bool", good,
+           why="The run generates a bunch in the sample mode with 512 macroparticles per slice, without "
+               "the quiet start, `beam.quiet_start = false`, and asks for shot noise. A generated load "
+               "without the quiet start has the noise of its own sampling, far above the threshold of the "
+               "quiet floor. The row passes when the program exits with an error and the message contains "
+               "`NOT QUIET ENOUGH` and the value of the floor.")
     ok = ok and good
 
     # A bunch of copies made outside the loader loads with the noise on the copies.
@@ -338,7 +452,13 @@ def refusals(exe, wd):
     print(f"  copies made outside the loader take the noise on the copies: {'ok' if good else 'FAIL'}"
           + (f", floor {s['quiet_floor']:.2e}" if "quiet_floor" in s else ""))
     record("copies made outside the loader take the noise on the copies", None, None, "bool",
-           good)
+           good,
+           why="The script writes a bunch of 8 copies of each particle, spaced evenly over one wavelength "
+               "within the slice of the particle, and the run keeps it without the quiet start and asks for "
+               "shot noise under the first-order kick. The bunch is quiet, although the loader did not "
+               "make its copies. The row passes when the run succeeds and `setup/noise_groups` of the "
+               "stats file is `particles sharing their transverse coordinates`, the second of the rules "
+               "of [](#pl-groups).")
     ok = ok and good
 
     # The same copies shifted singly are not quiet, and the message says by how much.
@@ -351,7 +471,12 @@ def refusals(exe, wd):
     good = rc != 0 and "NOT QUIET ENOUGH" in out and m is not None
     print(f"  refused, copies shifted singly: {'ok' if good else 'MISSED'}"
           + (f", floor |b|^2 N_lambda = {float(m.group(1)):.2e}" if m else ""))
-    record("refused, copies shifted singly", None, None, "bool", good)
+    record("refused, copies shifted singly", None, None, "bool", good,
+           why="The script writes a bunch of 8 copies of each particle in which every copy is displaced "
+               "separately by a uniformly distributed fraction of one wavelength, so that the copies of a "
+               "particle no longer cancel its bunching. The run keeps the bunch without the quiet start "
+               "and asks for shot noise. The row passes when the program exits with an error and the "
+               "message contains `NOT QUIET ENOUGH` and the value of the floor.")
     ok = ok and good
 
     # A slice dump is not a bunch.
@@ -359,7 +484,12 @@ def refusals(exe, wd):
                   '  load_mode = "keep"\n  beamlet_size = 8\n', pextra="  run.load_only = T\n")
     good = rc != 0 and "BEAM DUMP IN SLICES" in out
     print(f"  refused, a slice dump through beam.position_file: {'ok' if good else 'MISSED'}")
-    record("refused, a slice dump through beam.position_file", None, None, "bool", good)
+    record("refused, a slice dump through beam.position_file", None, None, "bool", good,
+           why="The run names the particle dump of a load as `beam.position_file`. The dump has one patch "
+               "of particles per slice, and the time of each slice is counted from the start of that "
+               "slice, so that the slices would coincide if the dump were read as a bunch. The key that "
+               "loads a dump is `beam.file`. The row passes when the program exits with an error and the "
+               "message contains `BEAM DUMP IN SLICES`.")
     ok = ok and good
 
     # A negative spacing is refused by the input reader, from the schema's bound on
@@ -368,7 +498,12 @@ def refusals(exe, wd):
     rc, out = run(exe, wd, "ldnegsample", BUNCH, pextra="  run.load_only = T\n", sample=-3)
     good = rc != 0 and "n_wavelength = -3 IS OUTSIDE ITS RANGE" in out
     print(f"  refused, a negative window.n_wavelength: {'ok' if good else 'MISSED'}")
-    record("refused, a negative window.n_wavelength", None, None, "bool", good)
+    record("refused, a negative window.n_wavelength", None, None, "bool", good,
+           why="The run states `window.n_wavelength = -3`. The value 0 asks the program to derive the "
+               "spacing of the slices, and the range of the key in the schema excludes a negative value, "
+               "so that the reader of the input file refuses it before any spacing is derived. The row "
+               "passes when the program exits with an error and the message contains "
+               "`n_wavelength = -3 IS OUTSIDE ITS RANGE`.")
     ok = ok and good
     return ok
 
@@ -392,18 +527,21 @@ def steady_state(exe, wd):
             what = f"steady state by its current, {mode}, {load} load"
             good = len(sl) == 1 and sl[0]["weight"].size > 0
             print(f"  {what}: one slice of {sl[0]['weight'].size} particles: {'ok' if good else 'FAIL'}")
-            record(f"{what}: one slice", None, None, "bool", good)
+            record(f"{what}: one slice", None, None, "bool", good, WHY_SS_SLICE)
             ok = ok and good
             if not good:
                 continue
             w_each = charge / sl[0]["weight"].size
             d_stated = abs(sl[0]["current"] - STEADY_CURRENT) / STEADY_CURRENT
             d_w = float(np.max(np.abs(sl[0]["weight"] - w_each)) / w_each)
-            for name, value, tol in (("the current of the slice against the stated current, rel", d_stated, 1e-13),
-                                     ("the weights of the particles against I spacing / (c n), rel", d_w, 1e-13)):
+            for name, value, tol, why in (
+                    ("the current of the slice against the stated current, rel", d_stated, 1e-13,
+                     WHY_SS_CURRENT),
+                    ("the weights of the particles against I spacing / (c n), rel", d_w, 1e-13,
+                     WHY_SS_WEIGHT)):
                 good = value <= tol
                 print(f"  {what}: {name} {value:.3e} (check <= {tol:.0e})  {'ok' if good else 'FAIL'}")
-                record(f"{what}: {name}", value, tol, "max", good)
+                record(f"{what}: {name}", value, tol, "max", good, why)
                 ok = ok and good
 
     # A charge is a current only over a length. The charge of the slice with no length is
@@ -420,7 +558,7 @@ def steady_state(exe, wd):
         good = (rc != 0 and "BEAM.BUNCH_CHARGE IS SET FOR A BUNCH WITH NO LENGTH" in out
                 and "STATE BEAM.CURRENT" in out)
         print(f"  refused, a charge with no length {what}: {'ok' if good else 'MISSED'}")
-        record(f"refused, a charge with no length {what}", None, None, "bool", good)
+        record(f"refused, a charge with no length {what}", None, None, "bool", good, WHY_SS_CHARGE)
         ok = ok and good
 
     # The current and a charge both state the charge of the slice.
@@ -428,7 +566,10 @@ def steady_state(exe, wd):
                   pextra="  run.load_only = T\n", sample=1, template=STEADY)
     good = rc != 0 and "BEAM.CURRENT AND BEAM.BUNCH_CHARGE BOTH SET THE CHARGE" in out
     print(f"  refused, beam.current with beam.bunch_charge: {'ok' if good else 'MISSED'}")
-    record("refused, beam.current with beam.bunch_charge", None, None, "bool", good)
+    record("refused, beam.current with beam.bunch_charge", None, None, "bool", good,
+           why="The run states `beam.current` together with `beam.bunch_charge`, each of which sets the "
+               "charge of the slice. The row passes when the program exits with an error and the message "
+               "contains `BEAM.CURRENT AND BEAM.BUNCH_CHARGE BOTH SET THE CHARGE`.")
     ok = ok and good
 
     # A kept bunch with a length has the current of its particles.
@@ -436,7 +577,11 @@ def steady_state(exe, wd):
                   pextra="  run.load_only = T\n", sample=1, template=STEADY)
     good = rc != 0 and 'BEAM.CURRENT IS SET WITH beam.load_mode = "keep"' in out
     print(f"  refused, beam.current for a kept bunch with a length: {'ok' if good else 'MISSED'}")
-    record("refused, beam.current for a kept bunch with a length", None, None, "bool", good)
+    record("refused, beam.current for a kept bunch with a length", None, None, "bool", good,
+           why="The run states `beam.current` under the keep load for a bunch with `beam.sig_z` of 0.3 nm. "
+               "A kept bunch with a length has the current of its particles, and the key states a steady "
+               "state alone under this load. The row passes when the program exits with an error and the "
+               "message contains `BEAM.CURRENT IS SET WITH beam.load_mode = \"keep\"`.")
     ok = ok and good
 
     # One periodic slice of electrons is a bunch train, so the electrons load has no steady state.
@@ -445,7 +590,11 @@ def steady_state(exe, wd):
                   pextra="  run.load_only = T\n", sample=1, template=STEADY)
     good = rc != 0 and "NEEDS A TIME-DEPENDENT WINDOW" in out
     print(f"  refused, a steady state under the electrons load: {'ok' if good else 'MISSED'}")
-    record("refused, a steady state under the electrons load", None, None, "bool", good)
+    record("refused, a steady state under the electrons load", None, None, "bool", good,
+           why="The run states `beam.current` under the electrons load, `beam.load_mode = \"electrons\"` "
+               "([](#sec-electrons)). One periodic slice of electrons is a train of bunches and not a "
+               "bunch, so that this load has no steady state. The row passes when the program exits with "
+               "an error and the message contains `NEEDS A TIME-DEPENDENT WINDOW`.")
     ok = ok and good
     return ok
 
@@ -458,10 +607,15 @@ def main():
     wd = pathlib.Path(a.workdir).resolve()
     exe = str(pathlib.Path(a.exe).resolve())
 
-    ok = keep_exactness(exe, wd)
-    ok = refusals(exe, wd) and ok
-    ok = incone(exe, wd) and ok
-    ok = steady_state(exe, wd) and ok
+    purpose(PURPOSE)
+    with group("keep", "The keep load", KEEP_PURPOSE):
+        ok = keep_exactness(exe, wd)
+    with group("refusals", "The loads that are refused", REFUSALS_PURPOSE):
+        ok = refusals(exe, wd) and ok
+    with group("in-cone", "The start-up power inside the cone", INCONE_PURPOSE):
+        ok = incone(exe, wd) and ok
+    with group("steady-state", "A steady state stated by its current", STEADY_PURPOSE):
+        ok = steady_state(exe, wd) and ok
     print("  load-path checks: PASS" if ok else "  load-path checks: FAIL")
     return 0 if ok else 1
 

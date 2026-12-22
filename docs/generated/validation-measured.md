@@ -376,40 +376,93 @@ Every record of the stats file that contains the angular moments of the field co
 (val-levels-load)=
 ### `load`
 
-| Check | Debug | Production | Bound |
-|---|---:|---:|---|
-| keep mode against the bunch, currents, counts and moments | 1.5202 × 10{sup}`−11` | 1.0440 × 10{sup}`−11` | ≤ 10{sup}`−10` |
-| the dump carries the bunch's charge | 2.1036 × 10{sup}`−16` | same | ≤ 10{sup}`−12` |
-| keep mode, quiet start, copies stored outside their slice, 3 wavelengths per slice | 0 | same | = 0 |
-| keep mode, quiet start, copies stored outside their slice, 1 wavelength per slice | 0 | same | = 0 |
-| split weights against the unsplit load | 3.4719 × 10{sup}`−12` | same | ≤ 10{sup}`−11` |
-| refused, noise on the unquiet generator |  | same | holds |
-| copies made outside the loader take the noise on the copies |  | same | holds |
-| refused, copies shifted singly |  | same | holds |
-| refused, a slice dump through beam.position_file |  | same | holds |
-| refused, a negative window.n_wavelength |  | same | holds |
-| in-cone startup, Gaussian bunch in sample mode | 4.3086 × 10{sup}`−2` | same | ≤ 0.35 |
-| in-cone startup, Gaussian bunch in sample mode, fewer beamlets in the slices of little charge | 0.21412 | same | ≤ 0.35 |
-| in-cone startup, Gaussian bunch in sample mode, the weight load, mean of 4 seeds | 3.1388 × 10{sup}`−2` | same | ≤ 0.35 |
-| steady state by its current, averaged, sample load: one slice |  | same | holds |
-| steady state by its current, averaged, sample load: the current of the slice against the stated current, rel | 3.0316 × 10{sup}`−16` | same | ≤ 10{sup}`−13` |
-| steady state by its current, averaged, sample load: the weights of the particles against I spacing / (c n), rel | 0 | same | ≤ 10{sup}`−13` |
-| steady state by its current, averaged, keep load: one slice |  | same | holds |
-| steady state by its current, averaged, keep load: the current of the slice against the stated current, rel | 3.0316 × 10{sup}`−16` | same | ≤ 10{sup}`−13` |
-| steady state by its current, averaged, keep load: the weights of the particles against I spacing / (c n), rel | 0 | same | ≤ 10{sup}`−13` |
-| steady state by its current, unaveraged, sample load: one slice |  | same | holds |
-| steady state by its current, unaveraged, sample load: the current of the slice against the stated current, rel | 3.0316 × 10{sup}`−16` | same | ≤ 10{sup}`−13` |
-| steady state by its current, unaveraged, sample load: the weights of the particles against I spacing / (c n), rel | 0 | same | ≤ 10{sup}`−13` |
-| steady state by its current, unaveraged, keep load: one slice |  | same | holds |
-| steady state by its current, unaveraged, keep load: the current of the slice against the stated current, rel | 3.0316 × 10{sup}`−16` | same | ≤ 10{sup}`−13` |
-| steady state by its current, unaveraged, keep load: the weights of the particles against I spacing / (c n), rel | 0 | same | ≤ 10{sup}`−13` |
-| refused, a charge with no length under the sample load |  | same | holds |
-| refused, a charge with no length under the keep load |  | same | holds |
-| refused, a charge with no length under the electrons load |  | same | holds |
-| refused, a charge with no length in a window of eight slices |  | same | holds |
-| refused, beam.current with beam.bunch_charge |  | same | holds |
-| refused, beam.current for a kept bunch with a length |  | same | holds |
-| refused, a steady state under the electrons load |  | same | holds |
+The section checks the load of the beam ([](#sec-loading)): the keep mode against the bunch that it retains, the loads that the program refuses, the power of the start-up inside a cone of angles, and a steady state that is stated by its current. Every run is of Lucifer alone, and Genesis4 enters no comparison. The runs have `field.lambda0` at 0.1 nm, and most of them load the beam on one undulator segment of Aramis and stop, `run.load_only = true`. The script is `tests/scripts/check_load.py`.
+
+(val-levels-load-keep)=
+#### The keep load
+
+The runs load a Gaussian bunch of 40000 particles in the keep mode, `beam.load_mode = "keep"` ([](#sec-keep)), under the quiet start and without shot noise, as 8 copies per particle, and stop after the load. The slices are of 3 wavelengths, and one run has slices of 1 wavelength. The first load writes the bunch that it generated with `beam.write_openpmd_file`, so that the script reads the particles that the loader was given.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| keep mode against the bunch, currents, counts and moments | 1.5202 × 10{sup}`−11` | 1.0440 × 10{sup}`−11` | ≤ 10{sup}`−10` | 1 |
+| the dump carries the bunch's charge | 2.1036 × 10{sup}`−16` | same | ≤ 10{sup}`−12` | 2 |
+| keep mode, quiet start, copies stored outside their slice, 3 wavelengths per slice | 0 | same | = 0 | 3 |
+| keep mode, quiet start, copies stored outside their slice, 1 wavelength per slice | 0 | same | = 0 | 3 |
+| split weights against the unsplit load | 3.4719 × 10{sup}`−12` | same | ≤ 10{sup}`−11` | 4 |
+
+1. The value is the largest difference between the record that the loader writes to `<out_root>.import.txt` and the same record computed by the script from the particles of the bunch with the same division into slices, relative to the largest magnitude of each quantity over the slices. The record holds, for each slice, the current, the number of macroparticles and the charge-weighted mean of each of the five coordinates other than the phase. The keep mode retains every particle with its transverse momenta exact ([](#sec-keep)), so that the two records are the same sums and the bound is a floor of rounding.
+2. The value is the difference between the sum of the weights in the particle dump of the load and the sum of the weights of the bunch, relative to the latter. A particle of weight $w$ becomes 8 copies of weight $w/8$, so that the bound is a floor of rounding. The row also requires that the dump hold 8 macroparticles for each particle of the bunch.
+3. The value is the number of macroparticles in the dump of the load whose phase lies outside $[0, 2\pi n)$ by more than $10^{-9}$ rad, for slices of $n$ wavelengths, and it must be zero. The copies of a particle are placed within the wavelength that contains it ([](#sec-keep)), and a copy stored beyond the end of its slice would be transferred by the first pass of slice migration, which would separate its beamlet ([](#mig-keep)). The margin of $10^{-9}$ rad is above the rounding of the time that the dump stores and far below the spacing of the copies, $2\pi/8$. The row also requires that the dump hold particles.
+4. The value is the largest difference between the record of a load in which `beam.resample_split_weights` divides each particle of the bunch into two coincident particles, of one third and of two thirds of its weight, and the record of the load without the division, relative to the largest magnitude of each quantity over the slices. The number of macroparticles doubles by construction and is not compared. The division changes neither the charge of a slice nor a charge-weighted mean, so that the bound is a floor of rounding.
+
+(val-levels-load-refusals)=
+#### The loads that are refused
+
+The runs are loads that the program must refuse, and one load that it must accept. The quiet floor of a slice is $\max_h |b(h)|^2 N_\lambda$, and shot noise is refused for a load in which the floor exceeds 0.01, since the noise that such a load already has would be counted twice ([](#sec-noise)). Every run loads the beam and stops. A refusal passes when the program exits with an error and its output contains the text that the statement of the row gives.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| refused, noise on the unquiet generator |  | same | holds | 1 |
+| copies made outside the loader take the noise on the copies |  | same | holds | 2 |
+| refused, copies shifted singly |  | same | holds | 3 |
+| refused, a slice dump through beam.position_file |  | same | holds | 4 |
+| refused, a negative window.n_wavelength |  | same | holds | 5 |
+
+1. The run generates a bunch in the sample mode with 512 macroparticles per slice, without the quiet start, `beam.quiet_start = false`, and asks for shot noise. A generated load without the quiet start has the noise of its own sampling, far above the threshold of the quiet floor. The row passes when the program exits with an error and the message contains `NOT QUIET ENOUGH` and the value of the floor.
+2. The script writes a bunch of 8 copies of each particle, spaced evenly over one wavelength within the slice of the particle, and the run keeps it without the quiet start and asks for shot noise under the first-order kick. The bunch is quiet, although the loader did not make its copies. The row passes when the run succeeds and `setup/noise_groups` of the stats file is `particles sharing their transverse coordinates`, the second of the rules of [](#pl-groups).
+3. The script writes a bunch of 8 copies of each particle in which every copy is displaced separately by a uniformly distributed fraction of one wavelength, so that the copies of a particle no longer cancel its bunching. The run keeps the bunch without the quiet start and asks for shot noise. The row passes when the program exits with an error and the message contains `NOT QUIET ENOUGH` and the value of the floor.
+4. The run names the particle dump of a load as `beam.position_file`. The dump has one patch of particles per slice, and the time of each slice is counted from the start of that slice, so that the slices would coincide if the dump were read as a bunch. The key that loads a dump is `beam.file`. The row passes when the program exits with an error and the message contains `BEAM DUMP IN SLICES`.
+5. The run states `window.n_wavelength = -3`. The value 0 asks the program to derive the spacing of the slices, and the range of the key in the schema excludes a negative value, so that the reader of the input file refuses it before any spacing is derived. The row passes when the program exits with an error and the message contains `n_wavelength = -3 IS OUTSIDE ITS RANGE`.
+
+(val-levels-load-in-cone)=
+#### The start-up power inside the cone
+
+The runs are of a Gaussian bunch with a peak current of 3 kA and an rms length of 5.5 nm, loaded in the sample mode with the quiet start and shot noise in slices of 12 wavelengths, through the first undulator of Aramis on a grid of 256 points, with the source filter off. A record of the field collects the emission of every slice of the beam that it has slipped past, so that the power of a record is not proportional to the current of its slice. The quantity compared is therefore the power inside the angle `run.source_filter_angle`, $3\times 10^{-6}$ rad, summed over the records at the end of the undulator and divided by the sum of the current in units of 3 kA. The window has 24 slices beyond the bunch on each side and the field slips 22 slices along the undulator, so that every record that began on the bunch is in the window at the end. The first run loads every slice with the same number of beamlets, `beam.beamlet_min_electrons = 0`, and the second has the default of that key ([](#pl-fewer)). Both have the first-order kick. The third has the default method, the weight load ([](#shot-weight)), and is the mean of four seeds.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| in-cone startup, Gaussian bunch in sample mode | 4.3086 × 10{sup}`−2` | same | ≤ 0.35 | 1 |
+| in-cone startup, Gaussian bunch in sample mode, fewer beamlets in the slices of little charge | 0.21412 | same | ≤ 0.35 | 1 |
+| in-cone startup, Gaussian bunch in sample mode, the weight load, mean of 4 seeds | 3.1388 × 10{sup}`−2` | same | ≤ 0.35 | 2 |
+
+1. The value is $|P/P_0 - 1|$, where $P$ is the power inside $3\times 10^{-6}$ rad per 3 kA of summed current, as the paragraph of this part defines it. $P_0$ is the mean power per slice inside the same angle in the interior of a flat window of 3 kA with the filter off, the unfiltered row at 1024 macroparticles in the table of [](#sn-filter). The power of one seed is one draw of the shot noise. The row also requires the stated angle in the stats file, and less than $10^{-3}$ of the largest power of a record in the first and last records.
+2. The value is $|P/P_0 - 1|$, where $P$ is the power inside $3\times 10^{-6}$ rad per 3 kA of summed current, as the paragraph of this part defines it, averaged over four seeds. $P_0$ is the mean power per slice inside the same angle in the interior of a flat window of 3 kA with the filter off, the unfiltered row at 1024 macroparticles in the table of [](#sn-filter). The power of one seed is one draw of the shot noise. The row also requires the stated angle in the stats file, and less than $10^{-3}$ of the largest power of a record in the first and last records.
+
+(val-levels-load-steady-state)=
+#### A steady state stated by its current
+
+A steady state is stated by its current, `beam.current`. Four runs load a seeded slice of one wavelength at 3000 A, in the averaged and in the unaveraged mode and under the sample and the keep load, and write the particle dump of the load, `run.write_initial = true`. The other runs state the slice in a form that the program must refuse, and stop after the load. A refusal passes when the program exits with an error and its output contains the text that the statement of the row gives.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| steady state by its current, averaged, sample load: one slice |  | same | holds | 1 |
+| steady state by its current, averaged, sample load: the current of the slice against the stated current, rel | 3.0316 × 10{sup}`−16` | same | ≤ 10{sup}`−13` | 2 |
+| steady state by its current, averaged, sample load: the weights of the particles against I spacing / (c n), rel | 0 | same | ≤ 10{sup}`−13` | 3 |
+| steady state by its current, averaged, keep load: one slice |  | same | holds | 1 |
+| steady state by its current, averaged, keep load: the current of the slice against the stated current, rel | 3.0316 × 10{sup}`−16` | same | ≤ 10{sup}`−13` | 2 |
+| steady state by its current, averaged, keep load: the weights of the particles against I spacing / (c n), rel | 0 | same | ≤ 10{sup}`−13` | 3 |
+| steady state by its current, unaveraged, sample load: one slice |  | same | holds | 1 |
+| steady state by its current, unaveraged, sample load: the current of the slice against the stated current, rel | 3.0316 × 10{sup}`−16` | same | ≤ 10{sup}`−13` | 2 |
+| steady state by its current, unaveraged, sample load: the weights of the particles against I spacing / (c n), rel | 0 | same | ≤ 10{sup}`−13` | 3 |
+| steady state by its current, unaveraged, keep load: one slice |  | same | holds | 1 |
+| steady state by its current, unaveraged, keep load: the current of the slice against the stated current, rel | 3.0316 × 10{sup}`−16` | same | ≤ 10{sup}`−13` | 2 |
+| steady state by its current, unaveraged, keep load: the weights of the particles against I spacing / (c n), rel | 0 | same | ≤ 10{sup}`−13` | 3 |
+| refused, a charge with no length under the sample load |  | same | holds | 4 |
+| refused, a charge with no length under the keep load |  | same | holds | 4 |
+| refused, a charge with no length under the electrons load |  | same | holds | 4 |
+| refused, a charge with no length in a window of eight slices |  | same | holds | 4 |
+| refused, beam.current with beam.bunch_charge |  | same | holds | 5 |
+| refused, beam.current for a kept bunch with a length |  | same | holds | 6 |
+| refused, a steady state under the electrons load |  | same | holds | 7 |
+
+1. The row passes when the particle dump that the run writes after the load holds exactly one slice, and the slice holds particles.
+2. The value is the difference between the current of the slice in the dump of the load, $c \sum w / \Delta$ for the weights $w$ of its particles and a slice of length $\Delta$, and the stated current $I$, relative to $I$. The loader gives the slice the charge $I\Delta/c$, so that the bound is a floor of rounding.
+3. The value is the largest difference between the weight of a particle in the dump of the load and $I\Delta/(cn)$, relative to that weight, for the stated current $I$, a slice of length $\Delta$ and the $n$ particles of the dump. The loader divides the charge of the slice equally among its particles, so that the bound is a floor of rounding.
+4. The run states the charge of the slice in place of its current, `beam.bunch_charge` $= I\Delta/c$ with `beam.sig_z = 0` and no extent of the bunch in $z$. A charge is a current only over a length, and this bunch has none. The row passes when the program exits with an error and the message contains `BEAM.BUNCH_CHARGE IS SET FOR A BUNCH WITH NO LENGTH` and `STATE BEAM.CURRENT`.
+5. The run states `beam.current` together with `beam.bunch_charge`, each of which sets the charge of the slice. The row passes when the program exits with an error and the message contains `BEAM.CURRENT AND BEAM.BUNCH_CHARGE BOTH SET THE CHARGE`.
+6. The run states `beam.current` under the keep load for a bunch with `beam.sig_z` of 0.3 nm. A kept bunch with a length has the current of its particles, and the key states a steady state alone under this load. The row passes when the program exits with an error and the message contains `BEAM.CURRENT IS SET WITH beam.load_mode = "keep"`.
+7. The run states `beam.current` under the electrons load, `beam.load_mode = "electrons"` ([](#sec-electrons)). One periodic slice of electrons is a train of bunches and not a bunch, so that this load has no steady state. The row passes when the program exits with an error and the message contains `NEEDS A TIME-DEPENDENT WINDOW`.
 
 (val-levels-electron-load)=
 ### `electron-load`
