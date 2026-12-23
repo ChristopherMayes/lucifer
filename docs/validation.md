@@ -603,29 +603,21 @@ Six refusals are matched by message: no anchor on the fundamental, an unaveraged
 (val-phasing-between-segments-measured)=
 ## Phasing between segments
 
-*Every keystone measures the levels of this section again, on both builds ([](#val-levels-phasing) and [](#val-levels-migration)). The other numbers of the text were written from 2026-08-20 to 2026-10-22 and are kept as measured.*
+*Every keystone measures the levels of this section again, on both builds ([](#val-levels-phasing) and [](#val-levels-migration)).*
 
-The offset and the migration are checked together, since each alone was checked and the pair was not. The migration checks ran without an offset and the phasing checks without migration, and the migration at a displaced element's last step read the displaced phase. On eight cold, nearly chargeless slices behind a 0.1 m break, a full carrier turn of `z_offset` (25.8 mm) moved every particle one slice and dropped an eighth of the charge. The survivors sat outside their new slices once the phase was nominal again. The offset is now returned before that migration. `check_migration.py` runs the four cases, offset on and off against migration on and off, and holds every particle kept, no moves, every particle inside its window, and the offset run's phases against the zero-offset run's ([](#val-levels-migration)).
+The phase of the beam relative to the field between two undulator segments, and the delay of a chicane, are described in [](#sec-phasing). The checks of `tests/scripts/check_phasing.py` are in five parts:
 
-Between undulator segments the default is Genesis4's behavior, measured before anything was written. Scanning an inter-segment gap by fractions of 2 gamma^2 lambda (25.8 mm per turn on the Benchmark1-SASE line) leaves the bunching phase entering the next segment flat on Genesis4 and on Lucifer alike. Segments are autophased, so the fractional drift slip never reaches the coupling. The deliberate off-phase knob is the wiggler's own `z_offset` (standard Bmad misalignment, anchored at the nominal position). A displacement delta shifts the entry phase by exactly -2 pi delta/(2 gamma^2 lambda). The same scan run as Genesis4's own PHASESHIFTER element reproduces Lucifer's curve and the exit power against phi at the levels in [](#val-levels-phasing), so the phase reaches the physics identically and not just the bookkeeping. The PHASESHIFTER needs finite length to register, since a zero-length one silently does nothing. Both codes track the same Genesis4-written initial dumps there. On independently loaded beams the same comparison sits at 1.4e-4, which measures the two loaders and not the phasing. There is no new element and no new attribute.
+- three scans, of the gap between the segments in each mode of time tracking and of the `z_offset` of the second undulator ([](#val-levels-phasing-scan)),
+- the scan of `z_offset` compared with a scan of the `PHASESHIFTER` element of Genesis4, both codes beginning from the same particles and the same field ([](#val-levels-phasing-phase-shifter)),
+- a chicane between the segments in both modes, with its delay computed from an independent trace of the orbit, and the energy ledger of the unaveraged model across it ([](#val-levels-phasing-chicane)),
+- the slices that a chicane sends to the [bank](glossary.md#gl-bank) in a time-dependent run ([](#val-levels-phasing-chicane-slices)),
+- the lattices that are refused ([](#val-levels-phasing-refusals)).
 
-With `bmad_com[absolute_time_tracking] = T` in the lattice (honored per element through Bmad's own resolver), phasing follows the real spacings instead -- the recirculating-linac discipline. A wrong-length break visibly detunes the next segment, and the absolute-mode gap scan reproduces the relative-mode z_offset scan point by point. Chicanes work in both modes: the beam detours the closed bump via the seam while the radiation drifts the chord between undulator faces (from ele%floor, derived never entered). The arc-minus-chord delay becomes whole-slice window rotations plus, in absolute mode, its carrier phase. examples/chicane/ flips a second segment between 1.32x gain and 0.94x absorption on 0.43 urad of bend angle -- half a wavelength of geometric delay.
+Together the parts establish the statements of [](#sec-phasing). In the relative mode the bunching phase at the next segment does not follow the gap, and it follows a displacement at the analytic slope. In the absolute mode a change of the gap acts as the displacement does. The comparison with Genesis4 establishes the sign of the displacement and that the phase acts on the interaction, since the exit power of the two codes agrees over the scan. The chicane is checked against a geometry that the program does not use: the delay of the trace determines the phase in the absolute mode, and the number of slices that a time-dependent run sends to the bank in the relative mode.
 
-check_phasing.py, the validation suite's phasing section, measures these, and the levels are in [](#val-levels-phasing):
+The displacement and the [slice migration](glossary.md#gl-migration) are checked together in `tests/scripts/check_migration.py`, which runs a displaced element with and without migration and requires every particle to remain in its slice ([](#val-levels-migration)).
 
-- the re-anchor baseline: the gap scan flat, in radians of span,
-- the `z_offset` knob against -2pi delta/(2 gamma^2 lambda),
-- the cross-mode identity: the absolute gap scan equals the relative knob scan,
-- Lucifer's knob curve and exit power against Genesis4's PHASESHIFTER, on shared dumps,
-- the chicane in relative mode (the geometric fraction dropped) and in absolute mode against an independent 2D geometry,
-- the 2D trace against the small-angle closed form theta^2(2L_b/3 + L_d),
-- the unaveraged ledger's closure across the chicane,
-- the time-dependent chicane's extra banked slices against floor(delay/lambda) at three delays,
-- the time-dependent chicane at 1 against 8 threads.
-
-Four refusals are matched by message: an open bump, a genesis-model bend, an oversize `z_offset` and a `z_offset` on the first element.
-
-The time-dependent chicane's targets sit mid-interval, at 3.5, 6.5 and 10.5 wavelengths of delay. At exactly 3.000 wavelengths the 6e-8 difference between the exact trace and the small-angle form decides between 2 and 3 banked slices. A delay of 2.99 wavelengths banks 2 slices and one of 3.01 banks 3, which places the walk's floor where the trace puts it.
+The scans read the bunching phase at one record of the second undulator, and in the scans of the gap that record is the end of the gap for the two longest gaps. The row on the number of threads compares four threads with eight, although its name states one. The time-dependent chicane is run at delays in the middle of the interval between two whole numbers of wavelengths, and no check places a delay at a whole number. The checks do not include a chicane in a time-dependent run in the absolute mode, a patch, or a line of more than two segments.
 
 (val-spontaneous-emission-the-two)=
 ## Spontaneous emission: the two FEL modes against Bmad's own radiation
