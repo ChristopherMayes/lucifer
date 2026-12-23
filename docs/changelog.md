@@ -10,6 +10,78 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-22 Changed: the sections of `docs/validation.md` on the radiation field and on the
+  collective effects take their text from their check scripts. `check_collective.py`,
+  `check_seam_wake.py`, `check_two_polarization.py`, `check_harmonics.py`, `check_phasing.py`,
+  `check_spontaneous.py`, `check_undulator_spectrum.py`, `check_element_offsets.py` and
+  `check_source_filter.py` state for each of their 267 checks what its value is and what it is
+  compared with, and the reason for its bound where the script has one. Eight of them record their
+  checks in 41 parts, each with a title and a paragraph on its runs, and
+  `docs/generated/validation-measured.md` gives each part a heading and a label of its own, with the
+  statements as numbered notes under its table. Docstrings and comments that the code contradicted
+  are corrected in eight of the scripts. The nine sections of `docs/validation.md` on these checks
+  are shortened from 6424 words to 3614. Each lists the parts of its table and says what its checks
+  establish together and what they do not cover. Four pages take the facts of method that they
+  lacked. `docs/between-segments.md` states which elements of zero length are omitted from the walk.
+  `docs/collective-effects.md` states that a drift of Bmad accepts no wake and that a lattice in
+  which `bmad_parser` reports an error is refused. `docs/unaveraged-mode.md` states that
+  `bmad.radiation_fluctuations_on` is refused together with the slice migration.
+  `docs/undulator-spectrum.md` states that the slices of the window and the loaded slices of its
+  runs are equal in parity. No name, level, bound or verdict of a check moved. The numbers that the
+  sections gave from one measurement, and that no earlier entry and no record of the manual holds,
+  are recorded here as the sections gave them, each with the days between which its section was
+  written. The sections on the two polarizations, on the harmonics, which was written on 2026-08-20,
+  and on the undulator spectrum gave none.
+  - Wakes and space charge, 2026-07-31 to 2026-10-22. Three mutations of the source each failed the
+    check written for it. The convolution with its causality reversed, which collects the wake from
+    the charge behind, failed the tier `tdwk` at 7.0e-3, four orders of magnitude above the level of
+    the tier. The sign of `ez` reversed failed the tier `tdsc` at 9.1e-1. Without the evaluation of
+    the convolution again after a migration the wake file had one block, which failed the check of
+    the count of the blocks. A sum of variances, $\sigma_x^2+\sigma_y^2$, in place of the product
+    $\sigma_x\sigma_y$ of `getSize` gave 1.7e-1 in the comparison of the space charge with Genesis4.
+    With the unweighted centroid of the short-range solve, the two controls of the check of a
+    divided particle remained at 1e-13.
+  - Bmad element wakes, 2026-08-15 to 2026-11-11. On the line of `examples/bmad_wake`, of 96 slices
+    with a copper chamber of 0.5 mm on every element, the mean energy at the exit changed by -2.324
+    $m_ec^2$ under the `z_long` table of Bmad and by -2.308 $m_ec^2$ under `wake.on`, and the
+    profiles of the two over the interior slices agreed within 0.7%. On a bunch shorter than a slice
+    the differences of the two were half of the derived bound. Three mutations of the source each
+    failed the check written for it. The direction of the window reversed failed the closed form at
+    22 and the check of causality at 2.8e-4. The offset of the slices omitted, so that all slices
+    coincide, failed both. The charge not passed to Bmad failed the closed form at exactly 1.0,
+    since no particle was kicked. The two identities of the energy were measured with kicks of 203
+    eV.
+  - Phasing between segments, 2026-08-20 to 2026-10-22. In the comparison with the `PHASESHIFTER`
+    element of Genesis4, beams that the two codes loaded independently differed by 1.4e-4, which is
+    the difference of the two loads. In `examples/chicane` the power changed over the second segment
+    by the factor 1.32 at one bend angle and by 0.94, an absorption, at an angle larger by 0.43
+    µrad, which is half a wavelength of delay. A chicane with a delay of 2.99 wavelengths sent 2
+    more slices to the bank than the straight line, and one of 3.01 wavelengths sent 3.
+  - Spontaneous emission, 2026-08-19 to 2026-11-08. At grids of 64, 128 and 256 points of one half
+    width, which represent angles up to 0.79, 1.6 and 3.2 in units of 1e-5 rad, the unaveraged model
+    took 0.21%, 0.82% and 3.32% of the classical loss from the beam. That fraction was about a third
+    of the estimate from the angular distribution of a dipole. The reference of the damping in the
+    unaveraged model was 0.9703 of the classical loss, and the script printed 0.9707 on 2026-12-22.
+    On the release build the run of the thread pair at one thread took 43 s of the 125 s of the
+    section at a grid of 256 points, and 12 s at 128. In a segment without a seed the field of the
+    averaged model gained 134 times the energy that its beam lost.
+  - Element offsets, 2026-11-02. Without the factor of the ramps the unaveraged model differed from
+    `runge_kutta` of Bmad by 6.3 percent in the check of the offsets. At Bmad release 20261122-0 the
+    script printed ratios of 1.0000 for the momentum over the kick and for the displacement over
+    half of the kick multiplied by the length, under `bmad_standard` and under `runge_kutta`. A run
+    of the unaveraged model without ramps was made first and was not used: its orbit at the exit
+    contains an oscillation whose amplitude the offsets and the `kx` change, and the orbit of
+    `runge_kutta`, whose field is symmetric about the center of the element, has none at the exit.
+  - The source filter, 2026-09-05, against Genesis4 4.6.15. The run with the filter at the defaults
+    of Genesis4, over 12 undulators, had a window power of 32.739 MW at the end, which differed from
+    that of Genesis4 by a relative 1.80e-06, and by 2.18e-06 at the worst record. Three runs over 2
+    undulators were required to differ from the reference. The run without the filter had 43.927 MW,
+    a relative difference of 1.26 at the end and of 1.28 at the worst record. With the sigmoid
+    applied to the field in place of the source the numbers were 4.722 MW, 0.757 and 1.28, and with
+    the edge of the sigmoid at twice the cut 21.428 MW, 0.101 and 1.08e-01. The level of the last
+    doubled when the mutation was changed to move both cuts together. Over the whole line the filter
+    removed a factor of 3.6 of the exit power, and a run of the whole line for each of the three
+    would have taken four times the run time of the section.
 - 2026-12-21 Changed: the sections of `docs/validation.md` on the loads of a beam take their text
   from their check scripts. `check_shot_noise.py`, `check_electron_load.py`, `check_beam_format.py`,
   `check_load.py`, `check_migration.py`, `check_import.py` and `check_sase_startup.py` state for
