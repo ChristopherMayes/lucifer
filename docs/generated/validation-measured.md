@@ -1023,32 +1023,91 @@ With a radial scale stated, `space_charge.rmax = 250e-6`, the solve must act cor
 (val-levels-source-filter)=
 ### `source-filter`
 
-| Check | Debug | Production | Bound |
-|---|---:|---:|---|
-| filter on, xcut = 1 | 2.1294 × 10{sup}`−6` | same | ≤ 10{sup}`−4` |
-| filter off against the filtered reference | 1.2741 | same | ≥ 10{sup}`−4` |
-| mutation, the sigmoid on the field instead of the source | 1.2741 | same | ≥ 10{sup}`−4` |
-| mutation, the sigmoid's edge at twice the cut | 0.10831 | same | ≥ 10{sup}`−4` |
-| refused, a width that attenuates the axis |  | same | holds |
-| refused, the angle and the cut together |  | same | holds |
-| refused, a negative angle |  | same | holds |
-| tolerance left unset | 0 | same | ≤ 5.5862 × 10{sup}`−10` |
-| tolerance stated as 0.75 | 0 | same | ≤ 5.5862 × 10{sup}`−10` |
-| tolerance stated as 0.2 | 0 | same | ≤ 6.2544 × 10{sup}`−10` |
-| tolerance stated as 0.01 | 0 | same | ≤ 7.5955 × 10{sup}`−10` |
-| the reported split across that scan | 0 | same | ≤ 2.7931 × 10{sup}`−15` |
-| refused, a tolerance of zero |  | same | holds |
-| refused, a tolerance of one |  | same | holds |
-| refused, a tolerance above one |  | same | holds |
-| refused, a negative tolerance |  | same | holds |
-| refused, a width too large for the tolerance |  | same | holds |
-| a tolerance of 1e-17 at a width of 0.01 | 8.4703 × 10{sup}`−22` | same | ≤ 9.2852 × 10{sup}`−10` |
-| the tolerance is bypassed by a stated angle |  | same | holds |
-| the tolerance is bypassed by stated cuts |  | same | holds |
-| seed containment at the default edge | 1.0000 | same | ≥ 0.99 |
-| the filter is untouched on an unaveraged line | 0 | same | ≤ 10{sup}`−9` |
-| the filter is untouched on a coherent source | 0 | same | ≤ 10{sup}`−9` |
-| the filter moves on a mixed line, two averaged segments of three | 1.1532 × 10{sup}`−3` | same | ≥ 10{sup}`−9` |
+The section checks the angular filter of the source ([](#sec-source-filter)). The filter is transcribed from Genesis4, and the first part compares a run with a run of Genesis4 from the same particles and the same field. The other parts check the rules of Lucifer that have no original in Genesis4: the settings that are refused, the position of the edge that `run.source_filter_tolerance` determines, the containment of a seed within the default edge, and the segments on which the filter acts. The checks of the filter on the device are in [](#val-levels-device). The script is `tests/scripts/check_source_filter.py`.
+
+(val-levels-source-filter-genesis4)=
+#### The filter of Genesis4
+
+The reference is the run of Genesis4 of `Aramis-td-sase-filter.in`, an unseeded time-dependent run of the whole line with the filter of Genesis4 on at its defaults, `xcut = ycut = sigmoid = 1`. Lucifer starts from the particles and the field that Genesis4 wrote at the entrance, with both cuts and `run.source_filter_width` at 1 and with the transport of Genesis4. Each value is the largest relative difference of the power from that of Genesis4 over every record and every slice, where a power below $10^{-12}$ of the largest is compared at that level. The first run is of the whole line. The other three must differ from the reference, are stopped at the end of the second undulator, and are compared over the records that both programs wrote. The bound of every row is the tolerance of the script, $10^{-4}$.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| filter on, xcut = 1 | 2.1294 × 10{sup}`−6` | same | ≤ 10{sup}`−4` | 1 |
+| filter off against the filtered reference | 1.2741 | same | ≥ 10{sup}`−4` | 2 |
+| mutation, the sigmoid on the field instead of the source | 1.2741 | same | ≥ 10{sup}`−4` | 3 |
+| mutation, the sigmoid's edge at twice the cut | 0.10831 | same | ≥ 10{sup}`−4` | 4 |
+
+1. The value is the largest relative difference of the power from that of Genesis4, in the run of the whole line with the filter on at the settings of the reference. It may not exceed the tolerance.
+2. The value is the same difference for a run with `run.source_filter` off. It must exceed the tolerance, since a comparison that the unfiltered run also satisfied would not depend on the filter.
+3. The value is the same difference for a run with `run.source_filter_mutate` on, in which the sigmoid multiplies the propagated field in place of the source. Either filter suppresses wide angles and gives a plausible curve of the power, and the value must exceed the tolerance for the comparison to distinguish the two.
+4. The value is the same difference for a run with both cuts at 2, in which the sigmoid has its form and its edge is at twice the wavenumber of the reference. It must exceed the tolerance.
+
+(val-levels-source-filter-refusals)=
+#### The settings that are refused
+
+Three settings of the filter must stop a run. Each run is of one undulator with the filter on, and a check passes where the run ends with a nonzero status and its output contains the stated message.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| refused, a width that attenuates the axis |  | same | holds | 1 |
+| refused, the angle and the cut together |  | same | holds | 2 |
+| refused, a negative angle |  | same | holds | 3 |
+
+1. The setting is `run.source_filter_width = 1` with a derived edge, for which the sigmoid on the axis is 0.73, and the message contains `ON AXIS`. A width for which the sigmoid on the axis is below 0.99 attenuates the radiation of the mode together with the wide angles.
+2. The settings are `run.source_filter_angle` together with `run.source_filter_xcut`, and the message contains `ARE BOTH SET`. An angle is a property of the radiation and a cut is a property of the grid, and each of them places the edge alone.
+3. The setting is a negative `run.source_filter_angle`, and the message contains `OUTSIDE ITS RANGE`. The input reader refuses it from the bound of the key.
+
+(val-levels-source-filter-tolerance)=
+#### The edge that the tolerance places
+
+Where the input file states no angle and no cut, the edge is placed outside the protected angle $\theta_p$ by the factor that `run.source_filter_tolerance` determines (Eq. [](#eq-filter-tolerance)). Each run is of one undulator with the filter on at the default width of 0.05, unless a row states another, and the protected angle and the edge are read from the group `setup` of the statistics file. The default tolerance of 0.75 places the edge at the protected angle, so that only the rows at a smaller tolerance distinguish a run that applies the tolerance from a run that reads it and places the edge at the protected angle.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| tolerance left unset | 0 | same | ≤ 5.5862 × 10{sup}`−10` | 1 |
+| tolerance stated as 0.75 | 0 | same | ≤ 5.5862 × 10{sup}`−10` | 1 |
+| tolerance stated as 0.2 | 0 | same | ≤ 6.2544 × 10{sup}`−10` | 1 |
+| tolerance stated as 0.01 | 0 | same | ≤ 7.5955 × 10{sup}`−10` | 1 |
+| the reported split across that scan | 0 | same | ≤ 2.7931 × 10{sup}`−15` | 2 |
+| refused, a tolerance of zero |  | same | holds | 3 |
+| refused, a tolerance of one |  | same | holds | 3 |
+| refused, a tolerance above one |  | same | holds | 3 |
+| refused, a negative tolerance |  | same | holds | 3 |
+| refused, a width too large for the tolerance |  | same | holds | 3 |
+| a tolerance of 1e-17 at a width of 0.01 | 8.4703 × 10{sup}`−22` | same | ≤ 9.2852 × 10{sup}`−10` | 4 |
+| the tolerance is bypassed by a stated angle |  | same | holds | 5 |
+| the tolerance is bypassed by stated cuts |  | same | holds | 5 |
+
+1. The value is the difference, in radians, between the edge that the run recorded and the edge of Eq. [](#eq-filter-tolerance), $\theta_p/[1 - w\ln(t/(1-t))]$ with $t = \sqrt{1-\epsilon}$, for a tolerance $\epsilon$ that is left unset or is stated as 0.75, 0.2 or 0.01. The bound is $2\times10^{-4}$ of that edge. The check also requires that the protected angle differ from that of the first run by at most $10^{-9}$ of itself, and that the loss of intensity of the sigmoid at the protected angle, for the recorded edge, differ from the tolerance by at most $2\times10^{-3}$.
+2. The value is the difference between the largest and the smallest `split_angle` of the statistics file over runs at the tolerances 0.75, 0.2 and 0.01, and the bound is $10^{-9}$ of the first. `power_inside_angle` is taken within that angle, which is the protected angle and must not follow the edge, so that the runs of a scan of the tolerance are measured with one acceptance.
+3. The run must end with a nonzero status and the stated message. A tolerance of 0, of 1, above 1 or below 0 is outside the open interval in which Eq. [](#eq-filter-tolerance) has an edge, and the message contains `OUTSIDE ITS RANGE`. A width of 0.217 at a tolerance of 0.01 makes the denominator of that equation negative, and the message contains `IS TOO LARGE FOR`.
+4. The value is the difference, in radians, between the recorded edge and the edge of Eq. [](#eq-filter-tolerance) for a tolerance of $10^{-17}$ at a width of 0.01, and the bound is $2\times10^{-4}$ of that edge. For such a tolerance $1 - \epsilon$ is rounded to one. An evaluation that formed $1 - t$ would divide by zero, although the denominator of the equation is 0.60 and the edge exists.
+5. A run that states a tolerance of 0.01 together with an angle, or together with both cuts and a width of 1, must complete, and the origin of its edge in the group `setup` of the statistics file must be `angle` or `cuts`. A stated edge is not moved by the tolerance. Either origin is accepted in both rows.
+
+(val-levels-source-filter-containment)=
+#### The seed within the default edge
+
+A sigmoid that is one on the axis can still remove part of a mode whose divergence exceeds the protected angle. The containment is therefore measured directly, in a seeded steady-state run of the whole line with 2048 particles and the filter at its defaults.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| seed containment at the default edge | 1.0000 | same | ≥ 0.99 | 1 |
+
+1. The value is the fraction of the power of the field within `split_angle` of the axis, `power_inside_angle` over `power` of the statistics file, at the first record that holds them. The field of that record is the seed, a Gaussian mode with `field.seed_waist_size` of 30 µm, and `split_angle` is the protected angle, at which the default tolerance places the edge. The first record is taken because the field at the exit also contains the emission of the beamlets at wide angles. The fraction must exceed 0.99.
+
+(val-levels-source-filter-scope)=
+#### The segments on which the filter acts
+
+The filter acts on the source that the averaged model deposits. An unaveraged segment forms no such source, and the coherent source replaces it by a Gaussian mode. The filter must change neither, and neither is refused, because the filter is on by default. Each of three seeded runs is made with `run.source_filter` on and off, and the value is the relative difference of the power of the field at the last record between the two.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| the filter is untouched on an unaveraged line | 0 | same | ≤ 10{sup}`−9` | 1 |
+| the filter is untouched on a coherent source | 0 | same | ≤ 10{sup}`−9` | 1 |
+| the filter moves on a mixed line, two averaged segments of three | 1.1532 × 10{sup}`−3` | same | ≥ 10{sup}`−9` | 2 |
+
+1. The value is that difference for a line of one unaveraged undulator, or for one averaged undulator with `run.source_model = "coherent"`. The filter has no source on which to act, and the difference may not exceed $10^{-9}$.
+2. The value is that difference for the line of `unavg_sandwich.bmad`, in which an unaveraged undulator stands between two averaged ones. The filter acts on the averaged segments, so that the difference must exceed $10^{-9}$. A filter that reached no segment of a line of both models would leave the power unchanged.
 
 (val-levels-spectral)=
 ### `spectral`
