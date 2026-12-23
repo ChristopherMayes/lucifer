@@ -2596,9 +2596,13 @@ The section checks that the examples of the tree agree with what the manual stat
 (val-levels-tao-lattices)=
 ### `tao-lattices`
 
-| Check | Debug | Production | Bound |
-|---|---:|---:|---|
-| lattices Tao could not load | 0 | same | ≤ 0 |
+The section checks that a lattice of Lucifer is a lattice that another program of Bmad reads. A segment of the FEL is a wiggler or an undulator with the attribute `fel_method` of Bmad, and its `tracking_method` remains `bmad_standard`. Tao is run on every lattice file under `tests/bmad` and `examples` that names a line with `use`, in a copy of the two directories, and is told to exit once the lattice is read. The file `chicane_base.bmad` is left out, since it is a part of two lattices that are both read, and so is every directory named `output`, which a run writes.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| lattices Tao could not load | 0 | same | ≤ 0 | 1 |
+
+1. The value is the number of lattices for which Tao exits with a status other than zero or prints a line that contains the word error, in either case of the letters. The bound is zero, since a lattice that Tao does not read is not an ordinary lattice of Bmad.
 
 (val-levels-diagnostics)=
 ### `diagnostics`

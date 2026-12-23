@@ -24,7 +24,20 @@ import shutil
 import subprocess
 import sys
 
-from checkrec import record
+from checkrec import purpose, record
+
+PURPOSE = (
+    'The section checks that a lattice of Lucifer is a lattice that another program of Bmad '
+    'reads. A segment of the FEL is a wiggler or an undulator with the attribute `fel_method` of '
+    'Bmad, and its `tracking_method` remains `bmad_standard`. Tao is run on every lattice file '
+    'under `tests/bmad` and `examples` that names a line with `use`, in a copy of the two '
+    'directories, and is told to exit once the lattice is read. The file `chicane_base.bmad` is '
+    'left out, since it is a part of two lattices that are both read, and so is every directory '
+    'named `output`, which a run writes.')
+UNLOADED = (
+    'The value is the number of lattices for which Tao exits with a status other than zero or '
+    'prints a line that contains the word error, in either case of the letters. The bound is '
+    'zero, since a lattice that Tao does not read is not an ordinary lattice of Bmad.')
 
 # A wrapper sets attributes on a line it calls in and names no line of its own, so Tao is
 # pointed at the lattices that name one.
@@ -46,6 +59,7 @@ def main():
     ap.add_argument('--workdir', required=True)
     args = ap.parse_args()
 
+    purpose(PURPOSE)
     wd = pathlib.Path(args.workdir)
     if wd.exists():
         shutil.rmtree(wd)
@@ -84,7 +98,7 @@ def main():
                 print(f'         {ln.strip()[:110]}')
 
     print(f'  Tao loaded {len(lats) - n_bad} of {len(lats)} committed lattices')
-    record('lattices Tao could not load', n_bad, 0, 'max', n_bad == 0)
+    record('lattices Tao could not load', n_bad, 0, 'max', n_bad == 0, why=UNLOADED)
     print(f'checks: {"PASS" if n_bad == 0 else "FAIL"}')
     return 1 if n_bad else 0
 
