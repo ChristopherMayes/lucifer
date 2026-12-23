@@ -57,7 +57,7 @@ import sys
 import numpy as np
 
 import lucifer.beam as beamio
-from checkrec import record
+from checkrec import purpose, record
 from lucifer.flat import to_toml as to_groups
 
 LAMBDA0 = 1e-10
@@ -110,6 +110,83 @@ NML_GEN = """! flat keys; routed into the input file's tables by lucifer.flat.to
   write_diag = T
 {extra}&end
 """
+
+PURPOSE = (
+    "The section checks the short-range wakes of Bmad elements, `sr_wake`, which act across the "
+    "whole window ([](#sec-seamwake)). No run of Genesis4 is involved. Each kick is the difference "
+    "between a run with the wake and the same run without it, through one undulator of a single "
+    "step, so that the FEL interaction is common to the two runs and the kick alone remains. The "
+    "beams are a uniform cold beam of 12 slices of 3 wavelengths, and a short bunch in the slices "
+    "at the tail of the window that is loaded with `beam.beamlet_min_electrons = 0`, so that the "
+    "slices ahead of it contain particles of zero weight. A slice of the short bunch is counted as "
+    "charged where its charge exceeds one percent of the largest. The script is "
+    "`tests/scripts/check_seam_wake.py`.")
+
+WHY_RAMP = (
+    "The value is the largest relative difference, over the slices of the uniform beam, between "
+    "the mean change of the relative momentum $p_z$ of a slice and the closed form for a constant "
+    "wake $W$ on an element of length $l$, $-(lW/p_0c)(Q_a + Q_i/2)$, where $Q_a$ is the charge of "
+    "the slices of higher index and $Q_i$ the charge of the slice. The wake is a pseudomode of "
+    "Bmad with no wavenumber and no damping, for which the wake of a particle on itself is $W/2$. "
+    "The closed form determines the direction of the window, because the charge ahead of a slice "
+    "must be in the slices of higher index. The kick is read from $p_z$ of the dump, so that the "
+    "difference is one of rounding.")
+WHY_LORD = (
+    "The value is the largest difference, over all particles, between the kick of the constant "
+    "wake on a pipe that a superimposed marker divides into super_slaves and the kick of the same "
+    "wake on the pipe undivided, relative to the largest kick. The wake of a divided element "
+    "belongs to its lord, and it must be applied once. The pipe follows the undulator, where the "
+    "particles of neighboring slices have passed one another, so that the comparison is made "
+    "particle by particle with the undivided pipe and not with the closed form of the slices.")
+WHY_CAUSAL = (
+    "The value is the largest change of $\\gamma$ between the run of the short bunch with the "
+    "constant wake and the run without it, over the particles of zero weight from the second slice "
+    "ahead of the last charged slice to the head of the window. A wake acts on the charge behind "
+    "its source, so that the value must vanish exactly. The first slice ahead of the charge is "
+    "left out, because a slice is filled over its whole length, and a particle of the last charged "
+    "slice that the noise of the load or its own slippage has displaced can stand ahead of some "
+    "particles of that slice.")
+WHY_D8 = (
+    "The value is the largest magnitude of the rate of energy loss that the chamber wake of "
+    "`wake.on`, the model transcribed from Genesis4, gives to the slices ahead of the last charged "
+    "slice of the short bunch. The bound is $10^{-12}$ of the largest magnitude at and behind that "
+    "slice, which must be positive. The two implementations of a wake must agree on the direction "
+    "of the window.")
+WHY_ZLONG = (
+    "The value is the largest difference, over the charged slices of the short bunch, between the "
+    "mean kick of a slice from a `z_long` table of Bmad and the mean kick of a convolution of the "
+    "same table, particle by particle, with the positions and the charges of the particles. The "
+    "difference is relative to the kick of the convolution, or to $10^{-3}$ of the largest kick "
+    "where that is greater. The table is the resistive-wall kernel of `wake.on`, which "
+    "`wake.write_kernels` writes. A slice whose kick lies between the causal convolution and the "
+    "convolution with the table read on both sides of zero contributes no difference, because Bmad "
+    "interpolates the table linearly and the table falls to zero over one step ahead of its "
+    "source. The bound of 0.05 admits the binning of Bmad at its own step and its treatment of the "
+    "charge of the bin of a particle, which differ from the convolution by about 0.01 of the kick.")
+WHY_RESOLVED = (
+    "The value is the largest ratio, over the interior slices of the uniform beam, of a relative "
+    "difference to its bound. The difference is between the mean change of $\\gamma$ of a slice "
+    "from the `z_long` table and the change that the rate of energy loss of `wake.on` gives over "
+    "the same element. The bound of slice $i$ of $n$ is $1.5\\,b_i + 0.02$ with "
+    "$b_i = 0.5/(n - i + 0.5)$. The model of `wake.on` interpolates the current linearly and takes "
+    "it as zero beyond the head slice, so that half a slice of charge is absent at the head, "
+    "whereas the table acts on the whole charge of the particles. The kernel is nearly constant "
+    "over the window, and $b_i$ is the fraction of the charge that acts on slice $i$ which that "
+    "half slice represents. The factor 1.5 and the term 0.02 allow for the shape of the "
+    "interpolation.")
+WHY_SPLIT = (
+    "The value is the relative difference of the charge-weighted mean change of $\\gamma$ of the "
+    "whole short bunch, under the constant wake, between a load with "
+    "`beam.resample_split_weights` and the load without it. The key divides each particle of the "
+    "bunch, before it is sliced, into coincident copies of one third and two thirds of its weight. "
+    "A wake is linear in the charge, and for a constant wake the charge-weighted kick of a bunch "
+    "depends on its charge alone and not on the order of its particles. The mean kick of a single "
+    "slice is not such an invariant, and its difference is printed without a bound.")
+WHY_THREADS = (
+    "The diagnostic file of the short bunch under the constant wake at 8 threads must be "
+    "identical, byte for byte, with the file at 1 thread, once the name of the run is removed "
+    "from both.")
+
 
 def imp_nml(**kw):
     return to_groups(NML_IMP.format(**kw))
@@ -184,6 +261,7 @@ def main():
     w = pathlib.Path(args.workdir)
     exe = str(pathlib.Path(args.exe).resolve())
     ok = True
+    purpose(PURPOSE)
 
     # ---------------- lattices
     (w/"wl_none.bmad").write_text(LAT_BASE.format(l=L_ELE, wake=""))
@@ -222,7 +300,7 @@ def main():
         if abs(expect_mean) > 0:
             worst = max(worst, abs(got_mean - expect_mean) / abs(expect_mean))
     print(f"ramp closed-form (constant pseudomode, {nsl} slices): worst slice-mean rel err = {worst:.3e}")
-    record("ramp closed-form", worst, 1e-9, "max", not (worst > 1e-9))
+    record("ramp closed-form", worst, 1e-9, "max", not (worst > 1e-9), why=WHY_RAMP)
     if worst > 1e-9:
         print("FAIL: constant-wake closed form violated (head/tail direction or charge wiring)")
         ok = False
@@ -259,7 +337,7 @@ def main():
     kick = max(np.abs(U[i]["pz"] - B[i]["pz"]).max() for i in range(len(B)))
     worst_l = max(np.abs(A[i]["pz"] - U[i]["pz"]).max() for i in range(len(A))) / kick
     print(f"lord resolution (wake on a superimposition-split pipe): worst rel err = {worst_l:.3e}")
-    record("lord resolution", worst_l, 1e-9, "max", not (worst_l > 1e-9))
+    record("lord resolution", worst_l, 1e-9, "max", not (worst_l > 1e-9), why=WHY_LORD)
     if worst_l > 1e-9:
         print("FAIL: a lord's wake was not applied exactly once across its slaves")
         ok = False
@@ -283,7 +361,7 @@ def main():
     for i in range(top_charged + 2, len(A)):
         bad = max(bad, np.abs(A[i]["gamma"] - B[i]["gamma"]).max())
     print(f"causality: charged slices <= {top_charged+1}; max |dgamma| from two slices ahead of them on = {bad:.3e} (must be exactly 0)")
-    record("causality", bad, 0.0, "equal", bad == 0.0)
+    record("causality", bad, 0.0, "equal", bad == 0.0, why=WHY_CAUSAL)
     if bad != 0.0:
         print("FAIL: wake kicked slices AHEAD of all charge (acausal or direction flipped)")
         ok = False
@@ -301,7 +379,7 @@ def main():
     behind_active = np.abs(eloss[:top_charged+1]).max()
     print(f"d8 direction cross-check: wake_on eloss ahead of charge {ahead_active:.3e}, at/behind {behind_active:.3e}")
     record("d8 direction cross-check", ahead_active, 1e-12 * behind_active, "max",
-           behind_active > 0 and ahead_active < 1e-12 * behind_active)
+           behind_active > 0 and ahead_active < 1e-12 * behind_active, why=WHY_D8)
     if not (behind_active > 0 and ahead_active < 1e-12 * behind_active):
         print("FAIL: the transcribed wake model does not mark the same affected mask")
         ok = False
@@ -383,7 +461,7 @@ def main():
     # causal convolution, outside the span between it and the whole table's.
     print(f"z_long vs first-principles particle convolution: worst charged-slice rel = {worst_m:.3e} (check 5e-2)")
     record("z_long vs first-principles particle convolution", worst_m, 5e-2, "max",
-           not (worst_m > 5e-2))
+           not (worst_m > 5e-2), why=WHY_ZLONG)
     if worst_m > 5e-2:
         print("FAIL: Bmad z_long kick does not match the kernel convolution")
         ok = False
@@ -437,7 +515,7 @@ def main():
             print(f"  uniform slice {i+1}: rel diff {rel:.3e}, derived bound {bound:.3e}")
     print(f"resolved-beam cross-validation (z_long vs wake_on): worst rel/bound = {worst_excess:.3f} (check 1)")
     record("resolved-beam cross-validation (z_long vs wake_on)", worst_excess, 1, "max",
-           not (worst_excess > 1))
+           not (worst_excess > 1), why=WHY_RESOLVED)
     if worst_excess > 1:
         print("FAIL: the two wake implementations disagree beyond the derived boundary term")
         ok = False
@@ -465,14 +543,13 @@ def main():
     profile = max(abs((A1[i]["gamma"] - B1[i]["gamma"]).mean() - (A2[i]["gamma"] - B2[i]["gamma"]).mean())
                   for i in range(len(A1))) / denom
     print(f"  slice means of the kick, split against unsplit: {profile:.3e} of the largest kick (reported, not checked)")
-    # Tolerance: the exact invariant is the charge-weighted kick. The dump carries no
-    # weights, and the unweighted slice mean also moves, because splitting changes the
-    # resampler's candidate pools (same currents, different draws). The effect is the
-    # size of the self term within a slice, ~q_slice/(2*Q_tot*npart) of the kick.
-    # Check at 2e-9.
+    # Tolerance: the exact invariant is the charge-weighted kick, from the weights of the
+    # dump. The unweighted slice mean moves, because splitting changes the resampler's
+    # candidate pools (same currents, different draws). That effect is the size of the
+    # self term within a slice, ~q_slice/(2*Q_tot*npart) of the kick. Check at 2e-9.
     print(f"split-weight invariance of the bunch's charge-weighted kick: {worst_s:.3e} (check 2e-9)")
     record("split-weight invariance of the bunch's charge-weighted kick", worst_s, 2e-9, "max",
-           not (worst_s > 2e-9))
+           not (worst_s > 2e-9), why=WHY_SPLIT)
     if worst_s > 2e-9:
         print("FAIL: wake kick not invariant under coincident weight splitting")
         ok = False
@@ -483,7 +560,7 @@ def main():
     d1 = re.sub(rb"wca", b"", (w/"wca.diag.txt").read_bytes())
     d8 = re.sub(rb"wt8", b"", (w/"wt8.diag.txt").read_bytes())
     print(f"thread determinism with wake: diag {'byte-identical' if d1 == d8 else 'DIFFERS'}")
-    record("thread determinism with wake", None, None, "bool", d1 == d8)
+    record("thread determinism with wake", None, None, "bool", d1 == d8, why=WHY_THREADS)
     if d1 != d8:
         print("FAIL: wake path not thread-count independent")
         ok = False
