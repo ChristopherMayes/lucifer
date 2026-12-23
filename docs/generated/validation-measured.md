@@ -1724,26 +1724,71 @@ Both models apply `bmad.radiation_damping_on` and `bmad.radiation_fluctuations_o
 (val-levels-element-offsets)=
 ### `element-offsets`
 
-| Check | Debug | Production | Bound |
-|---|---:|---:|---|
-| offset: averaged against bmad_standard, max \|d_avg - d_bs\| / max \|d_bs\| | 2.8475 × 10{sup}`−5` | same | ≤ 10{sup}`−4` |
-| offset: averaged against runge_kutta, max \|d_avg - d_rk\| / max \|d_rk\| | 1.0400 × 10{sup}`−3` | same | ≤ 3 × 10{sup}`−3` |
-| offset: unaveraged against runge_kutta with the ramp factor, max \|d_uv - f d_rk\| / max \|d_rk\| | 9.7230 × 10{sup}`−4` | same | ≤ 3 × 10{sup}`−3` |
-| kx: averaged against bmad_standard, max \|d_avg - d_bs\| / max \|d_bs\| | 6.7208 × 10{sup}`−6` | same | ≤ 2 × 10{sup}`−5` |
-| kx: averaged against runge_kutta, max \|d_avg - d_rk\| / max \|d_rk\| | 5.7794 × 10{sup}`−3` | same | ≤ 2 × 10{sup}`−2` |
-| kx: unaveraged against runge_kutta with the ramp factor, max \|d_uv - f d_rk\| / max \|d_rk\| | 5.9705 × 10{sup}`−3` | same | ≤ 2 × 10{sup}`−2` |
-| kick: avg \|d_px / hkick - 1\| | 2.2204 × 10{sup}`−16` | same | ≤ 10{sup}`−12` |
-| kick: avg \|d_x / (L hkick / 2) - 1\| | 1.7009 × 10{sup}`−13` | same | ≤ 10{sup}`−10` |
-| kick: avg \|d_py / vkick - 1\| | 8.8144 × 10{sup}`−5` | same | ≤ 2 × 10{sup}`−4` |
-| kick: avg \|d_y / (L vkick / 2) - 1\| | 5.8764 × 10{sup}`−5` | same | ≤ 2 × 10{sup}`−4` |
-| kick: uv \|d_px / hkick - 1\| | 1.9118 × 10{sup}`−12` | 1.8937 × 10{sup}`−12` | ≤ 10{sup}`−9` |
-| kick: uv \|d_x / (L hkick / 2) - 1\| | 7.5829 × 10{sup}`−9` | same | ≤ 10{sup}`−7` |
-| kick: uv \|d_py / vkick - 1\| | 5.3436 × 10{sup}`−5` | same | ≤ 2 × 10{sup}`−4` |
-| kick: uv \|d_y / (L vkick / 2) - 1\| | 2.9198 × 10{sup}`−5` | same | ≤ 2 × 10{sup}`−4` |
-| all: avg max \|d_all - (d_offset + d_kx + d_kick)\| / max \|d_all\| | 2.2338 × 10{sup}`−2` | same | ≤ 5 × 10{sup}`−2` |
-| all: uv max \|d_all - (d_offset + d_kx + d_kick)\| / max \|d_all\| | 2.1065 × 10{sup}`−2` | same | ≤ 5 × 10{sup}`−2` |
-| refusal: kx on a helical element |  | same | holds |
-| refusal: a pitched element |  | same | holds |
+The section checks the attributes `x_offset`, `y_offset`, `kx`, `hkick` and `vkick` of an FEL element ([](#sec-element)) against the tracking of Bmad, with no run of Genesis4. The planar undulator of `tests/bmad/offset_probe.bmad`, of 40 periods and a length $L$ of 0.60 m, has in turn no attribute, the two offsets, a `kx` of $2k_u$, the two kicks, and all of them together. A beam of 256 particles without shot noise and without a seed is tracked through each case in four ways: by `bmad_standard` and by `runge_kutta` of Bmad, under `run.reference_run`, by the averaged model and by the unaveraged model with its default ramps. Every comparison is of the change $d$ that an attribute produces in the coordinates $x$, $y$, $p_x/p_0$ and $p_y/p_0$ of each particle at the exit, relative to the case without an attribute, because the orbit at the exit of `runge_kutta` contains the oscillation in the undulator, which the averaged model omits. The bounds were set after a first measurement without bounds. The script is `tests/scripts/check_element_offsets.py`.
+
+(val-levels-element-offsets-focusing)=
+#### The offsets and the transverse wavenumber
+
+An offset of the element displaces the axis about which both models focus, and a `kx` divides the focusing between the two transverse planes. For two trackers the changes $d$ are compared separately in the pair of positions and in the pair of momenta, as the largest difference over the particles divided by the largest $|d|$ of the reference, and the value of a check is the larger of the two ratios.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| offset: averaged against bmad_standard, max \|d_avg - d_bs\| / max \|d_bs\| | 2.8475 × 10{sup}`−5` | same | ≤ 10{sup}`−4` | 1 |
+| offset: averaged against runge_kutta, max \|d_avg - d_rk\| / max \|d_rk\| | 1.0400 × 10{sup}`−3` | same | ≤ 3 × 10{sup}`−3` | 2 |
+| offset: unaveraged against runge_kutta with the ramp factor, max \|d_uv - f d_rk\| / max \|d_rk\| | 9.7230 × 10{sup}`−4` | same | ≤ 3 × 10{sup}`−3` | 3 |
+| kx: averaged against bmad_standard, max \|d_avg - d_bs\| / max \|d_bs\| | 6.7208 × 10{sup}`−6` | same | ≤ 2 × 10{sup}`−5` | 1 |
+| kx: averaged against runge_kutta, max \|d_avg - d_rk\| / max \|d_rk\| | 5.7794 × 10{sup}`−3` | same | ≤ 2 × 10{sup}`−2` | 2 |
+| kx: unaveraged against runge_kutta with the ramp factor, max \|d_uv - f d_rk\| / max \|d_rk\| | 5.9705 × 10{sup}`−3` | same | ≤ 2 × 10{sup}`−2` | 3 |
+
+1. The value is $\max|d_{\mathrm{av}} - d_{\mathrm{bs}}|/\max|d_{\mathrm{bs}}|$ between the averaged model and `bmad_standard`, for the attribute that the name of the check states. The transverse map of the averaged model is that of `track_a_wiggler`, applied at each step ([](#sec-undbmad)), so that the two differ only through the discretization of the octupole term over the steps. The bound is $10^{-4}$ for the offsets and $2\times10^{-5}$ for the `kx`.
+2. The value is $\max|d_{\mathrm{av}} - d_{\mathrm{rk}}|/\max|d_{\mathrm{rk}}|$ between the averaged model and `runge_kutta` of Bmad, which integrates the field of the planar model in 400 steps. The difference is that between the map of a periodic undulator and the integration of its field. The bound is $3\times10^{-3}$ for the offsets and $2\times10^{-2}$ for the `kx`.
+3. The value is $\max|d_{\mathrm{un}} - f\,d_{\mathrm{rk}}|/\max|d_{\mathrm{rk}}|$ between the unaveraged model and `runge_kutta` of Bmad, with $f = 1 - \tfrac54\,l_{\mathrm{ramp}}/L$. The $\sin^2$ ramps of two periods at each end of the unaveraged element reduce the integral of its focusing to the fraction $f$ of that of the field without ramps, which `runge_kutta` integrates. The script prints the value without the factor beside it. The bound is $3\times10^{-3}$ for the offsets and $2\times10^{-2}$ for the `kx`.
+
+(val-levels-element-offsets-kicks)=
+#### The kicks
+
+The kicks `hkick` and `vkick` are the changes of $p_x/p_0$ and $p_y/p_0$ over the element. The averaged model applies half of a kick at each face of the element, and the unaveraged model integrates it as a uniform field over the length. Each model, `avg` for the averaged and `uv` for the unaveraged one, is compared with the attribute itself through the mean change, over the particles, of a momentum and of a position at the exit. The script prints the same ratios for `bmad_standard` and for `runge_kutta` of Bmad and does not check them.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| kick: avg \|d_px / hkick - 1\| | 2.2204 × 10{sup}`−16` | same | ≤ 10{sup}`−12` | 1 |
+| kick: avg \|d_x / (L hkick / 2) - 1\| | 1.7009 × 10{sup}`−13` | same | ≤ 10{sup}`−10` | 2 |
+| kick: avg \|d_py / vkick - 1\| | 8.8144 × 10{sup}`−5` | same | ≤ 2 × 10{sup}`−4` | 3 |
+| kick: avg \|d_y / (L vkick / 2) - 1\| | 5.8764 × 10{sup}`−5` | same | ≤ 2 × 10{sup}`−4` | 4 |
+| kick: uv \|d_px / hkick - 1\| | 1.9118 × 10{sup}`−12` | 1.8937 × 10{sup}`−12` | ≤ 10{sup}`−9` | 1 |
+| kick: uv \|d_x / (L hkick / 2) - 1\| | 7.5829 × 10{sup}`−9` | same | ≤ 10{sup}`−7` | 2 |
+| kick: uv \|d_py / vkick - 1\| | 5.3436 × 10{sup}`−5` | same | ≤ 2 × 10{sup}`−4` | 3 |
+| kick: uv \|d_y / (L vkick / 2) - 1\| | 2.9198 × 10{sup}`−5` | same | ≤ 2 × 10{sup}`−4` | 4 |
+
+1. The value is $|\langle d_{p_x}\rangle/h_{\mathrm{kick}} - 1|$, where $\langle d_{p_x}\rangle$ is the mean change of $p_x/p_0$ at the exit. The horizontal plane of the planar element has no focusing, so that the change is equal to the kick. The bound is $10^{-12}$ for the averaged model and $10^{-9}$ for the unaveraged model.
+2. The value is $|\langle d_x\rangle/(L\,h_{\mathrm{kick}}/2) - 1|$, where $\langle d_x\rangle$ is the mean change of $x$ at the exit. In a plane without focusing the displacement at the exit is $L\,h_{\mathrm{kick}}/2$, both for half of the kick at each face and for a uniform deflection over the length. The bound is $10^{-10}$ for the averaged model and $10^{-7}$ for the unaveraged model.
+3. The value is $|\langle d_{p_y}\rangle/v_{\mathrm{kick}} - 1|$, where $\langle d_{p_y}\rangle$ is the mean change of $p_y/p_0$ at the exit. The vertical plane has the natural focusing of the planar element, which changes the momentum at the exit slightly, and the bound of $2\times10^{-4}$ admits that change in both models.
+4. The value is $|\langle d_y\rangle/(L\,v_{\mathrm{kick}}/2) - 1|$, where $\langle d_y\rangle$ is the mean change of $y$ at the exit. The vertical plane has the natural focusing of the planar element, which changes the displacement at the exit slightly, and the bound of $2\times10^{-4}$ admits that change in both models.
+
+(val-levels-element-offsets-composition)=
+#### All the attributes together
+
+With the offsets, the `kx` and the kicks on the element together, the change of the orbit at the exit is compared with the sum of the changes of the three separate cases, in each model.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| all: avg max \|d_all - (d_offset + d_kx + d_kick)\| / max \|d_all\| | 2.2338 × 10{sup}`−2` | same | ≤ 5 × 10{sup}`−2` | 1 |
+| all: uv max \|d_all - (d_offset + d_kx + d_kick)\| / max \|d_all\| | 2.1065 × 10{sup}`−2` | same | ≤ 5 × 10{sup}`−2` | 1 |
+
+1. The value is formed from the change $d_{\mathrm{all}}$ with all attributes and the sum $s$ of the changes of the three separate cases, in the model that the name of the check states. It is the larger, over the pair of positions and the pair of momenta, of $\max|d_{\mathrm{all}} - s|/\max|s|$, multiplied by the ratio of the largest element of $|s|$ to the largest element of $|d_{\mathrm{all}}|$ over all four coordinates. The bound is 0.05.
+
+(val-levels-element-offsets-refusals)=
+#### The refusals
+
+A `kx` on a helical element and a pitch of an FEL element are refused at setup ([](#sec-element)).
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| refusal: kx on a helical element |  | same | holds | 1 |
+| refusal: a pitched element |  | same | holds | 2 |
+
+1. The check passes where the output of a run of the helical undulator of `spont_probe.bmad` with `kx = 100` contains the message `KX ON A HELICAL FEL ELEMENT HAS NO MEANING`. The exit status of the run is not examined.
+2. The check passes where the output of a run of the probe with an `x_pitch` of $10^{-6}$ contains the message `A PITCHED FEL ELEMENT IS NOT CARRIED`. The exit status of the run is not examined.
 
 (val-levels-two-polarization)=
 ### `two-polarization`
