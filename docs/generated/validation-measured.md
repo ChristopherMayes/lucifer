@@ -2464,9 +2464,13 @@ The section compares the coherent source, `run.source_model = "coherent"` ([](#s
 (val-levels-examples)=
 ### `examples`
 
-| Check | Debug | Production | Bound |
-|---|---:|---:|---|
-| examples conformance problems | 0 | same | ≤ 0 |
+The section checks that the examples of the tree agree with what the manual states about them. The validation suite first generates the page of every example from its directory and requires each generated page to be identical to the committed one, and it requires every committed page to have an example that generates it. The script then compares the list of features of `docs/index.md`, the table of `examples/README.md` that names the example of each feature, the directories of `examples` and the generated pages. No part of the section runs the program.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| examples conformance problems | 0 | same | ≤ 0 | 1 |
+
+1. The value is the number of disagreements that the script finds: a feature of the list without a row of the table, a row that names no feature of the list, a row whose directory does not exist, a planned example that has a directory already or that does not state what it waits for, a directory without a `README.md` or without an input file, an input file that a README names and that is not in its directory, a file quoted on a generated page that differs from the file itself, and a figure of a generated page that does not exist. The bound is zero, since each disagreement is a statement of the manual that the tree contradicts.
 
 (val-levels-program-structure)=
 ### `program-structure`
