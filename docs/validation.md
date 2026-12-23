@@ -847,22 +847,19 @@ The production (-O2) and debug (-O0) trees were never bit-identical to each othe
 (val-source-filter)=
 ## The source filter, against Genesis4's own
 
-*Every keystone measures the levels of this section again, on both builds ([](#val-levels-source-filter) and [](#val-levels-device)). The other numbers of the text were written on 2026-09-05 and are kept as measured.*
+*Every keystone measures the levels of this section again, on both builds ([](#val-levels-source-filter) and [](#val-levels-device)).*
 
-The angular filter on the source term ([](#sec-source-filter)) is a transcription, so it is checked the way every transcribed path is. Both codes run the same configuration from the same particles and the same field, and what is left over is transcription fidelity. Genesis4 4.6.15 carries the filter as `source_filter`, so the reference exists. The chain is the pure-SASE input file with the filter on at Genesis4's own defaults, `xcut = ycut = sigmoid = 1`, which puts the sigmoid's half-height at twice the Nyquist angle, off the grid, so the filter is the sigmoid's soft roll-off alone. The same input file with the filter off is the `tdsase` tier.
+The filter of the source is described in [](#sec-source-filter). It is transcribed from Genesis4 and is checked as every transcribed path is: both programs run the same input from the same particles and the same field, so that the difference that remains is the fidelity of the transcription. The checks of `tests/scripts/check_source_filter.py` are in five parts:
 
-| Run | Line | Window power at the end | Relative to Genesis4 | Worst over records |
-|---|---|---|---|---|
-| Filter on, `xcut = 1` | 12 undulators | 32.739 MW | 1.80e-06 | 2.18e-06 |
-| Filter off | 2 undulators | 43.927 MW | 1.26 | 1.28 |
-| Mutation: the sigmoid on the field instead of the source | 2 undulators | 4.722 MW | 0.757 | 1.28 |
-| Mutation: the sigmoid's edge at twice the cut | 2 undulators | 21.428 MW | 0.101 | 1.08e-01 |
+- the run against Genesis4, with an unfiltered run and two altered filters that must each differ from the reference ([](#val-levels-source-filter-genesis4)),
+- the settings that are refused ([](#val-levels-source-filter-refusals)),
+- the edge that `run.source_filter_tolerance` places ([](#val-levels-source-filter-tolerance)),
+- the containment of a seed within the default edge ([](#val-levels-source-filter-containment)),
+- the segments on which the filter acts ([](#val-levels-source-filter-scope)).
 
-The filtered run agrees at the `tdsase` tier's own level against the same reference chain with the filter off ([](#val-levels-source-filter)). The filter is transcribed to the fidelity of the path it sits in.
+The first part establishes that the filter is transcribed to the accuracy of the path in which it acts. The filtered run agrees with Genesis4 at the level at which the tier `tdsase` agrees with the same input without the filter ([](#val-levels-tiers)). The three runs that must differ establish that the comparison depends on the filter, on the quantity that the sigmoid multiplies and on the position of its edge. The other four parts check the rules of Lucifer for the edge and for the extent of the filter, which have no original in Genesis4.
 
-The three rows below it are what give that number its meaning. The unfiltered run differs from the filtered reference by order one, so the filter is what moved the answer and the comparison is sensitive to it. Both mutations leave a run that completes and a power curve that stays plausible, since a sigmoid on the field suppresses wide angles too and an edge at twice the cut is the right shape in the wrong place. The second mutation moves both cuts together, and its level doubled when it stopped leaving `ycut` at Genesis4's default. Only the reference separates them. Each of the three is wrong from its first step, so each stops at the second undulator. A full line would take four times the section's time for no more evidence. Over the whole line the filter removes a factor of 3.6 of the exit power on this input file.
-
-The check is `tests/scripts/check_source_filter.py`, section `source-filter`, and its tolerance stands in [](#val-levels-source-filter) as the bound.
+The comparison with Genesis4 is made at the defaults of Genesis4, for which the edge of the sigmoid is outside the grid. It therefore tests the gradual decrease of the sigmoid and not an edge within the grid. The checks do not establish that the derived edge is the right one for a given beam. The measurements on which the factor of the protected angle was chosen are in [](startup-noise.md#sn-method).
 
 On the device the filter takes a different route to the same quantity. The CPU multiplies the sigmoid onto the source inside the field's own transform pair, which it has to spare. The device's fused solve adds the source in real space in its last pass, so the source is filtered in place first by four passes of its own and the solve is left exactly as it was. The two are compared on a time-dependent 256-point input file of eight slices. Genesis4's reference chain is a 255-point grid and the Metal solver takes powers of two, so the device cannot join the Genesis4 comparison, and a 64-point grid carries almost no emission beyond the edge for a filter to remove. The window power agrees and the filter removes wide-angle power, at the levels in [](#val-levels-device). The mutation hook is the CPU check's own and the device refuses it, since it carries no second solve to make wrong. The check is `tests/scripts/check_device.py`, section `device`.
 
