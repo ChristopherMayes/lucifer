@@ -1640,65 +1640,195 @@ The chamber wake ([](#sec-wakes)) is applied on the device in the averaged mode:
 (val-levels-unaveraged)=
 ### `unaveraged`
 
-| Check | Debug | Production | Bound |
-|---|---:|---:|---|
-| energy ledger: max\|d(E_beam+U_field)\| / sum\|dU\| | 1.2717 × 10{sup}`−5` | 1.2718 × 10{sup}`−5` | ≤ 10{sup}`−4` |
-| energy ledger, every term: max\|d(E_beam+U_field+U_escaped-U_spont+E_rad)\| / sum\|dU\| | 5.5314 × 10{sup}`−8` | 5.3811 × 10{sup}`−8` | ≤ 10{sup}`−6` |
-| ledger internal: \|dE_kick - dE_beam\| / max\|dE\| | 3.3614 × 10{sup}`−10` | 5.6119 × 10{sup}`−10` | ≤ 10{sup}`−8` |
-| energy ledger at a 10 kW seed, every term over sum\|dU\| | 8.4550 × 10{sup}`−7` | 8.9247 × 10{sup}`−7` | ≤ 10{sup}`−5` |
-| ledger internal at a 10 kW seed: \|dE_kick - dE_beam\| / max\|dE\| | 3.5556 × 10{sup}`−6` | 3.7426 × 10{sup}`−6` | ≤ 10{sup}`−4` |
-| energy ledger at a 10 kW seed with radiation damping on, every term over sum\|dU\| | 5.4505 × 10{sup}`−6` | same | ≤ 10{sup}`−4` |
-| energy ledger, 100 um seed, 20 substeps a period: max\|d(E_beam+U_field)\| / sum\|dU\| | 1.2819 × 10{sup}`−5` | same | ≤ 10{sup}`−4` |
-| energy ledger, 100 um seed, 20 substeps a period, every term over sum\|dU\| | 3.4537 × 10{sup}`−9` | 3.8374 × 10{sup}`−9` | ≤ 10{sup}`−7` |
-| energy ledger, 100 um seed, 40 substeps a period: max\|d(E_beam+U_field)\| / sum\|dU\| | 6.3930 × 10{sup}`−6` | 6.3934 × 10{sup}`−6` | ≤ 10{sup}`−4` |
-| energy ledger, 100 um seed, 40 substeps a period, every term over sum\|dU\| | 6.3776 × 10{sup}`−9` | 6.0520 × 10{sup}`−9` | ≤ 10{sup}`−7` |
-| order: field, observed between 20 and 40 substeps a period (2 expected, floor 1.7) | 0.53962 | same | ≤ 1 |
-| order: particle energy, observed between 20 and 40 (2 expected, floor 1.7) | 0.42791 | same | ≤ 1 |
-| ballistic: max\|dgamma\| (B does no work) | 0 | same | ≤ 10{sup}`−12` |
-| ballistic: \|emit_x out/in - 1\| (ramp handoff) | 9.7567 × 10{sup}`−11` | 9.7574 × 10{sup}`−11` | ≤ 10{sup}`−6` |
-| handoff: \|<x>_out - <x>_in\| (dark) | 1.9339 × 10{sup}`−9` | same | ≤ 10{sup}`−7` |
-| handoff: \|<px>_out - <px>_in\| (dark, gamma*beta units) | 3.6359 × 10{sup}`−14` | 3.6426 × 10{sup}`−14` | ≤ 10{sup}`−6` |
-| ramp: 0 runs the default of 2 periods, diag byte-identical (0 = yes) | 0 | same | ≤ 0.5 |
-| fc measured vs closed form, planar (h=1): \|ratio-1\| | 5.8900 × 10{sup}`−4` | same | ≤ 5 × 10{sup}`−3` |
-| fc measured vs closed form, helical (h=1): \|ratio-1\| | 5.9429 × 10{sup}`−4` | same | ≤ 5 × 10{sup}`−3` |
-| fc measured vs closed form, planar_h3 (h=3): \|ratio-1\| | 7.0499 × 10{sup}`−4` | same | ≤ 5 × 10{sup}`−3` |
-| convergence: \|fc(30)/fc(20) - 1\| | 5.7766 × 10{sup}`−6` | same | ≤ 5 × 10{sup}`−4` |
-| gain curve: \|ln(P_unavg/P_avg)\| at segment exit | 2.7062 × 10{sup}`−3` | same | ≤ 0.2 |
-| sandwich: ledger rows confined to the unaveraged segment (0 = yes) | 0 | same | ≤ 0.5 |
-| sandwich: ledger max\|d(E+U)\| / sum\|dU\| on the middle segment | 1.2633 × 10{sup}`−4` | same | ≤ 10{sup}`−3` |
-| sandwich: frames on against off, final beam and field identical to the bit (5 frames inside the unaveraged segment) (0 = yes) | 0 | same | ≤ 0.5 |
-| sandwich: frames landed inside the unaveraged segment (5 expected) | 0 | same | ≤ 0.5 |
-| sandwich: \|ln(P_mixed/P_averaged)\| at exit | 1.0471 × 10{sup}`−3` | same | ≤ 5 × 10{sup}`−2` |
-| sandwich: wake on the unaveraged segment refused (0 = yes) | 0 | same | ≤ 0.5 |
-| thread invariance: 1-thread vs 8-thread TD run byte-identical (0 = yes) | 0 | same | ≤ 0.5 |
-| TD ledger: max\|d(E_beam+U_window+U_escaped-U_spont+E_rad)\| / turnover | 4.7412 × 10{sup}`−13` | 4.4850 × 10{sup}`−13` | ≤ 10{sup}`−3` |
-| twin: worst transverse row | 9.9829 × 10{sup}`−7` | same | ≤ 10{sup}`−5` |
-| twin: worst transverse momentum row | 7.6421 × 10{sup}`−6` | 7.1084 × 10{sup}`−6` | ≤ 10{sup}`−4` |
-| twin: worst energy row | 2.1291 × 10{sup}`−6` | same | ≤ 10{sup}`−4` |
-| twin: worst phase row | 1.0218 × 10{sup}`−5` | same | ≤ 10{sup}`−3` |
-| twin: worst phasor row | 7.5838 × 10{sup}`−8` | 8.0665 × 10{sup}`−8` | ≤ 10{sup}`−5` |
-| twin: worst ledger row, its energy against the FP64 step's | 1.5560 × 10{sup}`−5` | 1.5561 × 10{sup}`−5` | ≤ 10{sup}`−4` |
-| twin: worst field row, after every substep of the record step | 5.9147 × 10{sup}`−6` | 5.9778 × 10{sup}`−6` | ≤ 5 × 10{sup}`−5` |
-| twin: the FP64 stream is identical with it on against off (0 = yes) | 0 | same | ≤ 0.5 |
-| twin: the ledger is identical with it on against off (0 = yes) | 0 | same | ≤ 0.5 |
-| twin: freerun refused in the unaveraged mode (0 = yes) | 0 | same | ≤ 0.5 |
-| spectral: TD ledger on the sandwich, max\|d(E_beam+U_field+U_escaped-U_spont+E_rad)\| / turnover | 1.1801 × 10{sup}`−11` | 1.1023 × 10{sup}`−11` | ≤ 10{sup}`−4` |
-| spectral: ledger rows confined to the unaveraged segment (0 = yes) | 0 | same | ≤ 0.5 |
-| spectral: \|ln(P_spectral/P_slices)\| at exit, unaveraged sandwich | 3.6431 × 10{sup}`−2` | same | ≤ 5 × 10{sup}`−2` |
-| spectral twin: worst transverse row | 9.3288 × 10{sup}`−7` | same | ≤ 10{sup}`−5` |
-| spectral twin: worst transverse momentum row | 5.8301 × 10{sup}`−6` | 5.9352 × 10{sup}`−6` | ≤ 10{sup}`−4` |
-| spectral twin: worst energy row | 1.8783 × 10{sup}`−5` | same | ≤ 10{sup}`−4` |
-| spectral twin: worst phase row | 3.6094 × 10{sup}`−6` | same | ≤ 10{sup}`−3` |
-| spectral twin: worst phasor row | 6.2970 × 10{sup}`−8` | 6.5590 × 10{sup}`−8` | ≤ 10{sup}`−5` |
-| spectral twin: worst ledger row, its energy against the FP64 step's | 8.2516 × 10{sup}`−2` | same | ≤ 0.25 |
-| spectral twin: worst field row, after the substeps and the remainder pass | 7.7831 × 10{sup}`−6` | 7.7397 × 10{sup}`−6` | ≤ 5 × 10{sup}`−5` |
-| spectral twin: the FP64 stream is identical with it on against off (0 = yes) | 0 | same | ≤ 0.5 |
-| spectral twin: the ledger is identical with it on against off (0 = yes) | 0 | same | ≤ 0.5 |
-| spectral: a field coarser than the slice with the unaveraged mode refused (0 = yes) | 0 | same | ≤ 0.5 |
-| exit power against the current, unaveraged: the response at steps of 1e-9 to 1e-7 against that at 1e-6, \|ratio - 1\| | 3.2677 × 10{sup}`−3` | 1.0413 × 10{sup}`−2` | ≤ 3 × 10{sup}`−2` |
-| exit power against the current, unaveraged: the change of the power at steps of 1e-12 to 1e-10 against the response times the step, \|dP/P - r eps\| | 1.2982 × 10{sup}`−12` | 3.1986 × 10{sup}`−13` | ≤ 10{sup}`−11` |
-| exit power against the current, averaged: the response at steps of 1e-9 to 1e-7 against that at 1e-6, \|ratio - 1\| | 4.4168 × 10{sup}`−3` | 4.4154 × 10{sup}`−3` | ≤ 3 × 10{sup}`−2` |
-| exit power against the current, averaged: the change of the power at steps of 1e-12 to 1e-10 against the response times the step, \|dP/P - r eps\| | 5.0854 × 10{sup}`−13` | 5.0815 × 10{sup}`−13` | ≤ 10{sup}`−11` |
+The section checks the unaveraged model ([](#sec-unaveraged)) by its own conservation laws and by closed forms, with no run of Genesis4. The energy ledger ([](#sec-ledger)) is checked in a steady state and in a time-dependent window, the order of the splitting of a substep by a refinement on a fixed grid, the ends of a segment by a run without a seed, and the coupling factor, which the averaged model takes as an input, by the measurement of [](#sec-fcmeas). A whole segment and a line of averaged and unaveraged segments are compared with the averaged model, the single-precision twin of the step is compared with the step, the checks of the mixed line are repeated under the spectral propagator, and the response of the exit power to the current is measured in both models. The probes are the undulators `tests/bmad/unavg_probe_*.bmad` with $a_w = 0.84853$ and a period of 15 mm at $\gamma_0 = 11357.82$. Unless a part states otherwise, a probe is run in a steady state of 3000 A at a wavelength of 0.1 nm on a grid of 129 points, with 20 substeps per period and $\sin^2$ ramps of two periods at each end. The script is `tests/scripts/check_unaveraged.py`.
+
+(val-levels-unaveraged-ledger)=
+#### The energy ledger in a steady state
+
+The helical probe of 20 periods (`unavg_probe_helical_b.bmad`) is run with a seed, and the ledger file of the run is read, to which a row is written at the end of each record step. The turnover $\sum|dU|$ is the sum of the absolute changes of the energy $U$ of the field from one row of the ledger to the next. The sum of the first two terms of the ledger, $E_{\mathrm{beam}} + U$, is conserved to first order in the substep, and the sum of Eq. [](#eq-ledger) with every term is conserved to rounding ([](#sec-ledger)). The seed has a waist of 400 µm at powers of 100 MW and of 10 kW, and a waist of 100 µm at 100 MW. The seed of the smaller waist diffracts appreciably within a substep, and that of the larger waist does not. The ledger also contains the sum of the kicks of each record step, which is a second evaluation of the change of the energy of the beam.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| energy ledger: max\|d(E_beam+U_field)\| / sum\|dU\| | 1.2717 × 10{sup}`−5` | 1.2718 × 10{sup}`−5` | ≤ 10{sup}`−4` | 1 |
+| energy ledger, every term: max\|d(E_beam+U_field+U_escaped-U_spont+E_rad)\| / sum\|dU\| | 5.5314 × 10{sup}`−8` | 5.3811 × 10{sup}`−8` | ≤ 10{sup}`−6` | 2 |
+| ledger internal: \|dE_kick - dE_beam\| / max\|dE\| | 3.3614 × 10{sup}`−10` | 5.6119 × 10{sup}`−10` | ≤ 10{sup}`−8` | 3 |
+| energy ledger at a 10 kW seed, every term over sum\|dU\| | 8.4550 × 10{sup}`−7` | 8.9247 × 10{sup}`−7` | ≤ 10{sup}`−5` | 4 |
+| ledger internal at a 10 kW seed: \|dE_kick - dE_beam\| / max\|dE\| | 3.5556 × 10{sup}`−6` | 3.7426 × 10{sup}`−6` | ≤ 10{sup}`−4` | 5 |
+| energy ledger at a 10 kW seed with radiation damping on, every term over sum\|dU\| | 5.4505 × 10{sup}`−6` | same | ≤ 10{sup}`−4` | 6 |
+| energy ledger, 100 um seed, 20 substeps a period: max\|d(E_beam+U_field)\| / sum\|dU\| | 1.2819 × 10{sup}`−5` | same | ≤ 10{sup}`−4` | 7 |
+| energy ledger, 100 um seed, 20 substeps a period, every term over sum\|dU\| | 3.4537 × 10{sup}`−9` | 3.8374 × 10{sup}`−9` | ≤ 10{sup}`−7` | 8 |
+| energy ledger, 100 um seed, 40 substeps a period: max\|d(E_beam+U_field)\| / sum\|dU\| | 6.3930 × 10{sup}`−6` | 6.3934 × 10{sup}`−6` | ≤ 10{sup}`−4` | 7 |
+| energy ledger, 100 um seed, 40 substeps a period, every term over sum\|dU\| | 6.3776 × 10{sup}`−9` | 6.0520 × 10{sup}`−9` | ≤ 10{sup}`−7` | 8 |
+
+1. The value is the largest deviation of $E_{\mathrm{beam}} + U$ from its value in the first row of the ledger, divided by the turnover, for the seed of 100 MW with a waist of 400 µm. The kick and the source are dual terms of one wave equation ([](#sec-unavg-kick)), so that the coherent exchange of energy cancels in this sum and the energy $U_{\mathrm{sp}}$ of the deposits remains, which is of first order in the substep. The bound of $10^{-4}$ admits that energy at 20 substeps per period.
+2. The value is the largest deviation of the sum of Eq. [](#eq-ledger) from its value in the first row of the ledger, divided by the turnover, for the seed of 100 MW with a waist of 400 µm. The sum is conserved to rounding, and the rounding is that of the energy of the field, which is larger than the turnover of this probe by several orders of magnitude. The bound is $10^{-6}$.
+3. The value is the largest absolute difference between the sum of the kicks of a record step, less the change of $E_{\mathrm{rad}}$, and the change of $E_{\mathrm{beam}}$ over the step, divided by the largest absolute change of $E_{\mathrm{beam}}$ in a record step, for the seed of 100 MW with a waist of 400 µm. The step adds the sum of its kicks to the stored $p_z$ by Eq. [](#eq-unavgenergy) and the ledger forms $\gamma_j - \gamma_0$ from $p_z$, so that the two evaluations differ by the rounding of $p_z$. A kick that was omitted or counted twice would give a value of order one. The bound is $10^{-8}$.
+4. The value is the largest deviation of the sum of Eq. [](#eq-ledger) from its value in the first row of the ledger, divided by the turnover, for a seed of 10 kW with a waist of 400 µm. The turnover is proportional to the power of the seed, so that the rounding of the energy of a particle is a larger fraction of it than at 100 MW. The bound of $10^{-5}$ requires that the step and the ledger form the change of the energy from $p_z$, since a change that is formed through $\gamma$ is rounded at the last digit of $\gamma$ and exceeds the bound ([](#val-energy-change)).
+5. The value is the largest absolute difference between the sum of the kicks of a record step, less the change of $E_{\mathrm{rad}}$, and the change of $E_{\mathrm{beam}}$ over the step, divided by the largest absolute change of $E_{\mathrm{beam}}$ in a record step, for a seed of 10 kW with a waist of 400 µm. A kick at this power is smaller than at 100 MW in proportion to the square root of the power, so that the rounding of $p_z$ is a larger fraction of the change. The bound is $10^{-4}$, which a change of the energy that is formed through $\gamma$ exceeds ([](#val-energy-change)).
+6. The value is the largest deviation of the sum of Eq. [](#eq-ledger) from its value in the first row of the ledger, divided by the turnover, for a seed of 10 kW with a waist of 400 µm and with `bmad.radiation_damping_on`. The radiated energy $E_{\mathrm{rad}}$ is then larger than the turnover by many orders of magnitude, and the sum is conserved at the level of the bound only where the loss is added to $p_z$ in the form of the step ([](#sec-unavg-energy)). The bound is $10^{-4}$.
+7. The value is the largest deviation of $E_{\mathrm{beam}} + U$ from its value in the first row of the ledger, divided by the turnover, for the seed of 100 MW with a waist of 100 µm at the number of substeps per period that the name of the check states. The source is added to the plane of the record from which the kick was evaluated, before the diffraction ([](#sec-unavg-kick)). A source that is added after the diffraction leaves in this sum a term of first order in the diffraction phase of a substep, which exceeds the bound of $10^{-4}$ for this seed.
+8. The value is the largest deviation of the sum of Eq. [](#eq-ledger) from its value in the first row of the ledger, divided by the turnover, for the seed of 100 MW with a waist of 100 µm at the number of substeps per period that the name of the check states. The sum is conserved to rounding at either number of substeps. The bound is $10^{-7}$.
+
+(val-levels-unaveraged-order)=
+#### The order of the splitting of a substep
+
+The helical probe of 20 periods is run with the seed of 100 MW and a waist of 100 µm at 20, 40, 80 and 160 substeps per period, with the lattice, the beam and the transverse grid unchanged. The error of a run is its difference from the run at 160 substeps per period. For the field it is the norm of the difference of the complex fields of the final dumps, divided by the norm of the field of the reference, and for the particles it is the largest absolute difference of the energy of a particle of the final dumps. The observed order $p$ is the logarithm to the base 2 of the ratio of the error at 20 substeps per period to the error at 40. The errors at 80 substeps per period are printed and are not compared.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| order: field, observed between 20 and 40 substeps a period (2 expected, floor 1.7) | 0.53962 | same | ≤ 1 | 1 |
+| order: particle energy, observed between 20 and 40 (2 expected, floor 1.7) | 0.42791 | same | ≤ 1 | 1 |
+
+1. The value is $1.7/p$ for the quantity that the name of the check states, and the bound of 1 requires an observed order of at least 1.7. The record of the step is the field at the midpoint of a substep, and the scheme is of second order only with the transport of the record by half a substep at the entrance and at the exit of the segment ([](#sec-unavg-kick)). Without the two transports the order is one for a seed that diffracts. A negative $p$, which an error that increases with the number of substeps would give, also satisfies the criterion.
+
+(val-levels-unaveraged-ends)=
+#### A run without a seed and the ends of a segment
+
+The planar probe of 20 periods (`unavg_probe_planar_b.bmad`) is run without a seed, and the particles of the initial dump are compared with those of the final dump. The beamlets of the load have no noise and no bunching, so that the field remains at the level of rounding and the particles are subject to the magnetic push alone. With the $\sin^2$ ramps the oscillation vanishes at the ends of the segment, where the transverse momentum of the unaveraged model is equal to that of the averaged model.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| ballistic: max\|dgamma\| (B does no work) | 0 | same | ≤ 10{sup}`−12` | 1 |
+| ballistic: \|emit_x out/in - 1\| (ramp handoff) | 9.7567 × 10{sup}`−11` | 9.7574 × 10{sup}`−11` | ≤ 10{sup}`−6` | 2 |
+| handoff: \|<x>_out - <x>_in\| (dark) | 1.9339 × 10{sup}`−9` | same | ≤ 10{sup}`−7` | 3 |
+| handoff: \|<px>_out - <px>_in\| (dark, gamma*beta units) | 3.6359 × 10{sup}`−14` | 3.6426 × 10{sup}`−14` | ≤ 10{sup}`−6` | 4 |
+| ramp: 0 runs the default of 2 periods, diag byte-identical (0 = yes) | 0 | same | ≤ 0.5 | 5 |
+
+1. The value is the largest absolute change of $\gamma$ of a particle between the two dumps, divided by $\gamma_0$. A magnetic field does no work, and the step changes $\gamma$ only by the kick of the radiation, which is absent in this run. The bound is $10^{-12}$.
+2. The value is $|\epsilon_x^{\mathrm{out}}/\epsilon_x^{\mathrm{in}} - 1|$, where $\epsilon_x$ is the rms emittance of $x$ and $p_x$ over the particles of a dump. The emittance is conserved where the fourth-order Runge-Kutta method of the push, which is not symplectic, introduces no error at this level and where the ramps return the oscillation to zero at the exit. The bound is $10^{-6}$.
+3. The value is the absolute change of the mean of $x$ over the particles between the two dumps, in meters. A segment that begins with the full field, which `run.unaveraged_ramp_periods = -1` selects, starts the oscillation about a wrong mean momentum, and the centroid is then displaced by an amount of order $\sqrt2\,a_w L/\gamma_0$ over the length $L$. The bound of $10^{-7}$ m is smaller than that displacement of this probe by more than two orders of magnitude.
+4. The value is the absolute change of the mean of $p_x$ over the particles between the two dumps, in units of $m_ec$. A segment that ended in the full field after a number of periods that is not whole would leave the momentum of the oscillation, of order $a_w$ in these units, in the mean. The probe has a whole number of periods, for which that momentum vanishes at the exit without a ramp as well, so that the check of the centroid is the one that detects a segment without ramps. The bound is $10^{-6}$.
+5. The value is 0 where the diagnostic file of the same run with `run.unaveraged_ramp_periods = 0` is identical, byte for byte, to that of the run with ramps of two periods, and 1 otherwise. The value 0 of the key selects the default of two periods, and only the value $-1$ selects a segment without ramps.
+
+(val-levels-unaveraged-coupling)=
+#### The coupling factor compared with the closed forms
+
+The coupling factor is measured by Eq. [](#eq-fcmeas) with a pair of probes of 12 and of 20 periods, which have identical ramps of two periods, and a seed of 1 kW with a waist of 400 µm in the small-signal regime ([](#sec-fcmeas)). The phasor of the energy modulation of a probe is formed from its initial and its final dump, and the difference of the two phasors is that of a length of 0.12 m of the full field. The grid has an odd number of points, so that a cell is centered on the axis, where the beam is, and the bilinear interpolation returns the envelope of the seed on the axis. The unaveraged model calls no routine of the averaged coupling, so that the closed forms are measured and not assumed.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| fc measured vs closed form, planar (h=1): \|ratio-1\| | 5.8900 × 10{sup}`−4` | same | ≤ 5 × 10{sup}`−3` | 1 |
+| fc measured vs closed form, helical (h=1): \|ratio-1\| | 5.9429 × 10{sup}`−4` | same | ≤ 5 × 10{sup}`−3` | 1 |
+| fc measured vs closed form, planar_h3 (h=3): \|ratio-1\| | 7.0499 × 10{sup}`−4` | same | ≤ 5 × 10{sup}`−3` | 1 |
+| convergence: \|fc(30)/fc(20) - 1\| | 5.7766 × 10{sup}`−6` | same | ≤ 5 × 10{sup}`−4` | 2 |
+
+1. The value is $|f_c^{\mathrm{meas}}/f_c - 1|$ for the undulator and the harmonic $h$ that the name of the check states. The closed form is $f_c = a_w$ for the helical undulator and $f_c = a_w\,|J_{(h-1)/2}(\xi) - J_{(h+1)/2}(\xi)|$ with $\xi = (h/2)\,a_w^2/(1+a_w^2)$ for the planar one (Eq. [](#eq-fc)). The probe of the third harmonic is the planar pair with a field of one third of the wavelength, and the load has no noise at that harmonic, because the beamlets of 8 particles cancel every harmonic below the eighth. The bound is $5\times10^{-3}$.
+2. The value is $|f_c(30)/f_c(20) - 1|$ for the coupling factor of the planar undulator measured at 30 and at 20 substeps per period. The lower limit of 10 substeps per period of `run.unaveraged_steps_per_period` rests on this convergence ([](#sec-unavg-step)). The factor at 10 substeps per period is printed and is not compared. The bound is $5\times10^{-4}$.
+
+(val-levels-unaveraged-mixed)=
+#### A segment and a mixed line compared with the averaged model
+
+A whole segment of the Benchmark1-SASE line (`aramis_1seg.bmad`, 266 periods) is run in both models from the same generated beam, in a steady state of 3000 A with a seed of 5 kW on a grid of 128 points. The line `unavg_sandwich.bmad` contains an averaged segment, an unaveraged segment and an averaged segment of 0.6 m each, separated by pipes of 0.21 m, so that the beam and the field pass from one model to the other at boundaries inside a line. The unaveraged segment extends from 0.81 m to 1.41 m. The line is run with the beam and the seed of the whole segment, and the same line with its middle segment averaged is the reference for the exit power.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| gain curve: \|ln(P_unavg/P_avg)\| at segment exit | 2.7062 × 10{sup}`−3` | same | ≤ 0.2 | 1 |
+| sandwich: ledger rows confined to the unaveraged segment (0 = yes) | 0 | same | ≤ 0.5 | 2 |
+| sandwich: ledger max\|d(E+U)\| / sum\|dU\| on the middle segment | 1.2633 × 10{sup}`−4` | same | ≤ 10{sup}`−3` | 3 |
+| sandwich: frames on against off, final beam and field identical to the bit (5 frames inside the unaveraged segment) (0 = yes) | 0 | same | ≤ 0.5 | 4 |
+| sandwich: frames landed inside the unaveraged segment (5 expected) | 0 | same | ≤ 0.5 | 5 |
+| sandwich: \|ln(P_mixed/P_averaged)\| at exit | 1.0471 × 10{sup}`−3` | same | ≤ 5 × 10{sup}`−2` | 6 |
+| sandwich: wake on the unaveraged segment refused (0 = yes) | 0 | same | ≤ 0.5 | 7 |
+
+1. The value is $|\ln(P_{\mathrm{u}}/P_{\mathrm{a}})|$ for the powers of the unaveraged and of the averaged run at the exit of the segment. The two models are not expected to agree exactly, because the ramps of the unaveraged model shorten the length over which the field of the undulator is coupled to the beam ([](#sec-unavg-step)). The bound is 0.2.
+2. The value is 0 where the position of every row of the ledger file lies between 0.81 m and 1.41 m, and 1 otherwise. A row of the ledger is written at a record of an unaveraged segment and at no record of an averaged segment or of a pipe.
+3. The value is the largest deviation of $E_{\mathrm{beam}} + U$ from its value in the first row of the ledger of the mixed line, divided by the turnover $\sum|dU|$ of the rows. The sum of these two terms is conserved to the energy of the deposits over the unaveraged segment ([](#sec-ledger)). The bound is $10^{-3}$.
+4. The value is 0 where every dataset of the final beam and of the final field of the mixed line with `run.dump_at_comb` and `run.comb_ds_save = 0.1` is equal, in every bit, to the dataset of the same name of the run without frames, and 1 otherwise. The datasets of the group `meta` are not compared. The record inside an unaveraged segment is the field at the midpoint of a substep, and a frame is transported back by half a substep on a copy of the record ([](#sec-unavg-kick)), so that the writing of a frame does not change the run.
+5. The value is the absolute difference between 5 and the number of frames whose position lies strictly inside the unaveraged segment, and the bound of 0.5 requires that the number is 5. The comparison of the run with frames and the run without them therefore includes frames that were written inside that segment.
+6. The value is $|\ln(P_{\mathrm{m}}/P_{\mathrm{a}})|$ for the exit powers of the mixed line and of the same line with its three segments averaged. The two runs differ in the model of one segment, with its ramps. The bound is 0.05.
+7. The value is 0 where the run of the mixed line with a short-range wake of Bmad on the unaveraged segment ends with a nonzero exit status and prints `ELEMENT SR WAKES ARE NOT SUPPORTED IN THE UNAVERAGED MODE`, and 1 otherwise. A wake would remove energy from the beam by a channel for which the ledger has no term ([](#sec-ledger)).
+
+(val-levels-unaveraged-window)=
+#### The time-dependent window
+
+The segment of the Benchmark1-SASE line is run in the unaveraged model in a time-dependent window of 8 slices of one wavelength, with shot noise and a seed of 10 kW, on a grid of 64 points. A record step of the segment is three periods, so that the field slips by three slices in a step. The run sets `run.step_slip_max = 0`, which permits that step for a beam with noise, since the checks of this part are identities and not levels of the power.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| thread invariance: 1-thread vs 8-thread TD run byte-identical (0 = yes) | 0 | same | ≤ 0.5 | 1 |
+| TD ledger: max\|d(E_beam+U_window+U_escaped-U_spont+E_rad)\| / turnover | 4.7412 × 10{sup}`−13` | 4.4850 × 10{sup}`−13` | ≤ 10{sup}`−3` | 2 |
+
+1. The value is 0 where the diagnostic file and the ledger file of the run at 1 thread are identical, byte for byte, to those of the run at 8 threads, and 1 otherwise. Each slice has private state and the sum of the energies is taken in a fixed order ([](#sec-unaveraged)), so that the result does not depend on the number of threads.
+2. The value is the largest deviation of the sum of Eq. [](#eq-ledger) from its value in the first row of the ledger of the run at 1 thread, divided by the turnover. The turnover is here the sum of the absolute changes of $U$ from one row to the next and of the final absolute values of $U_{\mathrm{esc}}$, $U_{\mathrm{sp}}$ and $E_{\mathrm{rad}}$. The window is an open system, and the sum is conserved because the energy that the slippage transports out of the window is added to $U_{\mathrm{esc}}$ ([](#sec-ledger)). The bound is $10^{-3}$.
+
+(val-levels-unaveraged-twin)=
+#### The single-precision twin of the step
+
+With `run.fp32_check = "lockstep"` a single-precision twin of the step advances every substep of a record step from the state that the step received, and its differences from the FP64 step are written at the end of the record step to the file `<out_root>.fp32.txt`, each as the largest over the slices. A device without double precision executes such a form of the step, and the twin measures on the CPU how far the form departs from the FP64 step. The segment of the Benchmark1-SASE line is run in the steady state of the comparison of the gain, in which a record step contains 60 substeps. Each of the first seven values of this part is the largest of a column of the file over the record steps of the run.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| twin: worst transverse row | 9.9829 × 10{sup}`−7` | same | ≤ 10{sup}`−5` | 1 |
+| twin: worst transverse momentum row | 7.6421 × 10{sup}`−6` | 7.1084 × 10{sup}`−6` | ≤ 10{sup}`−4` | 2 |
+| twin: worst energy row | 2.1291 × 10{sup}`−6` | same | ≤ 10{sup}`−4` | 3 |
+| twin: worst phase row | 1.0218 × 10{sup}`−5` | same | ≤ 10{sup}`−3` | 4 |
+| twin: worst phasor row | 7.5838 × 10{sup}`−8` | 8.0665 × 10{sup}`−8` | ≤ 10{sup}`−5` | 5 |
+| twin: worst ledger row, its energy against the FP64 step's | 1.5560 × 10{sup}`−5` | 1.5561 × 10{sup}`−5` | ≤ 10{sup}`−4` | 6 |
+| twin: worst field row, after every substep of the record step | 5.9147 × 10{sup}`−6` | 5.9778 × 10{sup}`−6` | ≤ 5 × 10{sup}`−5` | 7 |
+| twin: the FP64 stream is identical with it on against off (0 = yes) | 0 | same | ≤ 0.5 | 8 |
+| twin: the ledger is identical with it on against off (0 = yes) | 0 | same | ≤ 0.5 | 9 |
+| twin: freerun refused in the unaveraged mode (0 = yes) | 0 | same | ≤ 0.5 | 10 |
+
+1. The value is the larger of the columns of $x$ and of $y$. A column is the largest absolute difference of the coordinate of a particle between the twin and the FP64 step, divided by the largest absolute value of that coordinate in the slice. The bound is $10^{-5}$.
+2. The value is the larger of the columns of $p_x$ and of $p_y$, which are formed as the columns of the coordinates are. In a row of the unaveraged model the transverse momentum contains the oscillation in the undulator, and the difference is taken particle by particle, so that it includes an offset that the particles of a slice have in common. The bound is $10^{-4}$.
+3. The value is the column of the energy, which is the largest absolute difference of the energy of a particle between the twin and the FP64 step, in units of the reference momentum, divided by the largest $|p_z|$ of the slice. The twin of the unaveraged model stores the energy as an offset from the reference energy, because the kick of a substep can be smaller than the spacing of single-precision numbers at $\gamma$. The bound is $10^{-4}$.
+4. The value is the column of the phase, which is the largest absolute difference of the phase $\theta$ of a particle between the twin and the FP64 step, in radians. In the unaveraged model the rate of the lag is the difference of two numbers that each exceed one by a quantity of order $1/\gamma^2$ (Eq. [](#eq-unavgrate)), which at the energy of these runs is smaller than the spacing of single-precision numbers at one, so that the difference formed as it is written vanishes. The twin forms the rate without that difference. The bound is $10^{-3}$ rad.
+5. The value is the column of the phasor, which is the absolute difference between the sums $\sum_j w_j e^{-i\theta_j}$ of the twin and of the FP64 step over the particles of a slice, divided by the sum of the weights. With that divisor the column is the error of the bunching factor. The bound is $10^{-5}$.
+6. The value is the column of the ledger, which is the absolute difference between the energy that the kicks of the twin transfer to the particles of a slice in a record step and the same energy of the FP64 step, divided by the sum of the absolute energies of the kicks of the twin. The divisor is that turnover and not the net energy of the step, in which the gains and the losses of the particles nearly cancel. The bound is $10^{-4}$.
+7. The value is the column of the field. The twin keeps a single-precision record of the field of each slice, which it advances at every substep by a pair of transforms with the rounded propagator and by the addition of the source. The column is the norm of the difference between that record and the FP64 field at the end of the record step, divided by the norm of the FP64 field. The particles of the twin interpolate the FP64 field throughout, so that the column measures the arithmetic of the field alone. The bound is $5\times10^{-5}$.
+8. The value is 0 where the diagnostic file of the run with the twin is identical, byte for byte, to that of the same run without it, and 1 otherwise. The twin is an instrument, and the FP64 run that it observes must not depend on it.
+9. The value is 0 where the ledger file of the run with the twin is identical, byte for byte, to that of the same run without it, and 1 otherwise.
+10. The value is 0 where the run with `run.fp32_check = "freerun"` ends with a nonzero exit status and prints `DOES NOT COVER THE UNAVERAGED MODE`, and 1 otherwise. A free run carries a single-precision state from one step to the next, and the twin of the unaveraged model, which is formed again from the FP64 state at every record step, has no such state.
+
+(val-levels-unaveraged-spectral)=
+#### The mixed line under the spectral propagator
+
+The mixed line is run in the time-dependent window of 8 slices under `field.propagator = "spectral"` with `field.n_wavelength = 1`, at 8 threads ([](#spectral-unaveraged)). The substeps of a record step diffract each slice at $k_0$, and the remainder of the kernel at $k_0 + \kappa$ and the ramp are applied once in a record step to the window and its pad. A record step of this line is one period, so that the field slips by one slice in a step. The same run under the slice propagator is the reference for the exit power, and the same run with the single-precision twin gives the rows of the twin. The file of the twin contains the 120 record steps of the three segments, and the 80 rows of the two averaged segments are written by the twin of the averaged model ([](#val-levels-fp32-lockstep)). Each value of a column of the twin in this part is the largest over all 120 rows.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| spectral: TD ledger on the sandwich, max\|d(E_beam+U_field+U_escaped-U_spont+E_rad)\| / turnover | 1.1801 × 10{sup}`−11` | 1.1023 × 10{sup}`−11` | ≤ 10{sup}`−4` | 1 |
+| spectral: ledger rows confined to the unaveraged segment (0 = yes) | 0 | same | ≤ 0.5 | 2 |
+| spectral: \|ln(P_spectral/P_slices)\| at exit, unaveraged sandwich | 3.6431 × 10{sup}`−2` | same | ≤ 5 × 10{sup}`−2` | 3 |
+| spectral twin: worst transverse row | 9.3288 × 10{sup}`−7` | same | ≤ 10{sup}`−5` | 4 |
+| spectral twin: worst transverse momentum row | 5.8301 × 10{sup}`−6` | 5.9352 × 10{sup}`−6` | ≤ 10{sup}`−4` | 5 |
+| spectral twin: worst energy row | 1.8783 × 10{sup}`−5` | same | ≤ 10{sup}`−4` | 6 |
+| spectral twin: worst phase row | 3.6094 × 10{sup}`−6` | same | ≤ 10{sup}`−3` | 7 |
+| spectral twin: worst phasor row | 6.2970 × 10{sup}`−8` | 6.5590 × 10{sup}`−8` | ≤ 10{sup}`−5` | 8 |
+| spectral twin: worst ledger row, its energy against the FP64 step's | 8.2516 × 10{sup}`−2` | same | ≤ 0.25 | 9 |
+| spectral twin: worst field row, after the substeps and the remainder pass | 7.7831 × 10{sup}`−6` | 7.7397 × 10{sup}`−6` | ≤ 5 × 10{sup}`−5` | 10 |
+| spectral twin: the FP64 stream is identical with it on against off (0 = yes) | 0 | same | ≤ 0.5 | 11 |
+| spectral twin: the ledger is identical with it on against off (0 = yes) | 0 | same | ≤ 0.5 | 12 |
+| spectral: a field coarser than the slice with the unaveraged mode refused (0 = yes) | 0 | same | ≤ 0.5 | 13 |
+
+1. The value is the largest deviation of the sum of Eq. [](#eq-ledger) from its value in the first row of the ledger, divided by the turnover, which is the sum of the absolute changes of $U$ from one row to the next and of the final absolute values of $U_{\mathrm{esc}}$, $U_{\mathrm{sp}}$ and $E_{\mathrm{rad}}$. Under the spectral propagator $U$ includes the energy of the planes of the pad and $U_{\mathrm{esc}}$ is the energy that the absorbing layer has removed ([](#sec-ledger)), because the light between the head of the window and its next crossing is in the pad. The bound is $10^{-4}$.
+2. The value is 0 where the position of every row of the ledger file lies between 0.81 m and 1.41 m, and 1 otherwise. A row of the ledger is written at a record of an unaveraged segment and at no record of an averaged segment or of a pipe.
+3. The value is $|\ln(P_{\mathrm{sp}}/P_{\mathrm{sl}})|$, where each power is the sum over the slices of the last record of the diagnostic file, for the mixed line under the spectral propagator and under the slice propagator. The bound is 0.05.
+4. The value is the larger of the columns of $x$ and of $y$. A column is the largest absolute difference of the coordinate of a particle between the twin and the FP64 step, divided by the largest absolute value of that coordinate in the slice. The bound is $10^{-5}$.
+5. The value is the larger of the columns of $p_x$ and of $p_y$, which are formed as the columns of the coordinates are. In a row of the unaveraged model the transverse momentum contains the oscillation in the undulator, and the difference is taken particle by particle, so that it includes an offset that the particles of a slice have in common. The bound is $10^{-4}$.
+6. The value is the column of the energy, which is the largest absolute difference of the energy of a particle between the twin and the FP64 step, in units of the reference momentum, divided by the largest $|p_z|$ of the slice. The twin of the unaveraged model stores the energy as an offset from the reference energy, because the kick of a substep can be smaller than the spacing of single-precision numbers at $\gamma$. The bound is $10^{-4}$.
+7. The value is the column of the phase, which is the largest absolute difference of the phase $\theta$ of a particle between the twin and the FP64 step, in radians. In the unaveraged model the rate of the lag is the difference of two numbers that each exceed one by a quantity of order $1/\gamma^2$ (Eq. [](#eq-unavgrate)), which at the energy of these runs is smaller than the spacing of single-precision numbers at one, so that the difference formed as it is written vanishes. The twin forms the rate without that difference. The bound is $10^{-3}$ rad.
+8. The value is the column of the phasor, which is the absolute difference between the sums $\sum_j w_j e^{-i\theta_j}$ of the twin and of the FP64 step over the particles of a slice, divided by the sum of the weights. With that divisor the column is the error of the bunching factor. The bound is $10^{-5}$.
+9. The value is the largest of the eighth column of the file of the twin. In the 40 rows of the unaveraged segment it is the column of the ledger, and in the rows of the averaged segments it is the column of the source of the twin of the averaged model. The column of the ledger is divided by the sum of the absolute energies of the kicks of a slice in a record step, which can be almost zero in a window that starts from noise. The bound of 0.25 is three times the value of the first run of the check.
+10. The value is the largest of the column of the field. In the rows of the unaveraged segment the single-precision record of the twin has received the remainder of the kernel after its substeps, and the column is formed after the FP64 pass of the remainder and before the slip. The rows of the averaged segments contain the column of the field of the twin of the averaged model. The bound is $5\times10^{-5}$.
+11. The value is 0 where the diagnostic file of the run with the twin is identical, byte for byte, to that of the same run without it, and 1 otherwise. The twin is an instrument, and the FP64 run that it observes must not depend on it.
+12. The value is 0 where the ledger file of the run with the twin is identical, byte for byte, to that of the same run without it, and 1 otherwise.
+13. The value is 0 where the run of the mixed line with `field.n_wavelength = 2` ends with a nonzero exit status and prints `WHICH THE UNAVERAGED MODE DOES NOT COVER`, and 1 otherwise. The source of the unaveraged model resolves structure within a slice, so that a field with planes that are coarser than the slices is refused with it. The window of this run has 32 slices, so that a field of two slices to a plane has more than the 8 planes below which a stated sampling is refused, and that refusal does not precede this one.
+
+(val-levels-unaveraged-response)=
+#### The response of the exit power to the current
+
+The segment of the Benchmark1-SASE line is run in the steady state of the comparison of the gain at 3000 A and at that current changed by the relative steps $\epsilon$ of $10^{-12}$ to $10^{-6}$, of both signs, in the unaveraged model and in the averaged model. The central difference is $d(\epsilon) = [P(+\epsilon) - P(-\epsilon)]/2P(0)$ for the exit power $P$, and the reference response is $r = d(10^{-6})/10^{-6}$. A change of the current changes the charge of every particle and nothing else at the start of the run, so that the exit power of a run whose rounding errors are proportional to its quantities changes by $r\epsilon$. The unaveraged push forms the rate of the lag by Eq. [](#eq-unavgrate) and the averaged push forms the rate of the phase by Eq. [](#eq-thetarate). A rate that is formed as a difference of numbers near one has a rounding error that does not decrease with the step, and it fails both checks ([](#val-phase-rate)).
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| exit power against the current, unaveraged: the response at steps of 1e-9 to 1e-7 against that at 1e-6, \|ratio - 1\| | 3.2677 × 10{sup}`−3` | 1.0413 × 10{sup}`−2` | ≤ 3 × 10{sup}`−2` | 1 |
+| exit power against the current, unaveraged: the change of the power at steps of 1e-12 to 1e-10 against the response times the step, \|dP/P - r eps\| | 1.2982 × 10{sup}`−12` | 3.1986 × 10{sup}`−13` | ≤ 10{sup}`−11` | 2 |
+| exit power against the current, averaged: the response at steps of 1e-9 to 1e-7 against that at 1e-6, \|ratio - 1\| | 4.4168 × 10{sup}`−3` | 4.4154 × 10{sup}`−3` | ≤ 3 × 10{sup}`−2` | 1 |
+| exit power against the current, averaged: the change of the power at steps of 1e-12 to 1e-10 against the response times the step, \|dP/P - r eps\| | 5.0854 × 10{sup}`−13` | 5.0815 × 10{sup}`−13` | ≤ 10{sup}`−11` | 2 |
+
+1. The value is the largest of $|d(\epsilon)/(r\epsilon) - 1|$ over the steps $10^{-9}$, $10^{-8}$ and $10^{-7}$, for the model that the name of the check states. The bound is 0.03.
+2. The value is the largest of $|d(\epsilon) - r\epsilon|$ over the steps $10^{-12}$, $10^{-11}$ and $10^{-10}$, for the model that the name of the check states. At these steps the change of the power is comparable to the rounding that remains in the exit power of a run, and the bound of $10^{-11}$ is ten times the larger of the levels of that rounding on the two builds.
 
 (val-levels-spontaneous)=
 ### `spontaneous`
