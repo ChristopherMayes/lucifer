@@ -2166,27 +2166,49 @@ A frame that was written inside an undulator holds the coordinates that the trac
 (val-levels-fft-plan)=
 ### `fft-plan`
 
-| Check | Debug | Production | Bound |
-|---|---:|---:|---|
-| wisdom twice: stats arrays that differ | 0 | same | = 0 |
-| the plan in use is wisdom or estimate |  | same | holds |
-| estimate: the stats file names estimate |  | same | holds |
-| wisdom against estimate: stats arrays that differ | 21 | same | ≥ 1 |
-| wisdom against estimate: window energy | 9.5978 × 10{sup}`−16` | 7.6783 × 10{sup}`−16` | ≤ 10{sup}`−10` |
-| measure: the stats file names measure |  | same | holds |
-| measure against estimate: window energy within 1e-10 |  | same | holds |
-| 127-point grid under wisdom: the plan in use is estimate |  | same | holds |
-| 127-point grid under wisdom: the warning line |  | same | holds |
-| 127-point grid under wisdom: the resolved input file names estimate |  | same | holds |
-| 127-point grid: stats arrays that differ from estimate | 0 | same | = 0 |
-| wisdom at 1 and 8 threads: stats arrays that differ | 0 | same | = 0 |
-| wisdom file: --fft-wisdom 127 measures the plan and writes one file |  | same | holds |
-| wisdom file: the plan in use is wisdom_file |  | same | holds |
-| wisdom file: the resolved input file names wisdom_file |  | same | holds |
-| wisdom file twice: stats arrays that differ | 0 | same | = 0 |
-| wisdom file against estimate: window energy within 1e-10 |  | same | holds |
-| wisdom file: a second --fft-wisdom 127 measures nothing and leaves the bytes |  | same | holds |
-| wisdom file turned off: stats arrays that differ from estimate | 0 | same | = 0 |
+The section checks the plan of the transverse transform under each value of `run.fft_plan`: that the plan in use is the one that the stats file and the resolved input file name, that a run under the recorded plan or under the estimated plan is reproduced to the bit, and that a wisdom file ([](#ug-cache)) is written, read and turned off as the key `run.fft_wisdom_file` states. The probe is a time-dependent run of eight slices on a 128-point grid at eight threads, with shot noise from a fixed seed. Every run but those of the wisdom file has neither a home directory nor a cache directory in its environment, so that no wisdom file of the computer reaches it. Two runs are compared in one of two ways. The count of the arrays that differ is the number of arrays of the stats file that differ in any byte between the two runs or that one file lacks, apart from the groups `params`, `meta` and `timing` and the array `setup/fft_plan`. The difference of the energy is the largest difference of the energy of the field in the window, `field/total/energy`, along the line, divided by the largest energy of the second run.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| wisdom twice: stats arrays that differ | 0 | same | = 0 | 1 |
+| the plan in use is wisdom or estimate |  | same | holds | 2 |
+| estimate: the stats file names estimate |  | same | holds | 3 |
+| wisdom against estimate: stats arrays that differ | 21 | same | ≥ 1 | 4 |
+| wisdom against estimate: window energy | 9.5978 × 10{sup}`−16` | 7.6783 × 10{sup}`−16` | ≤ 10{sup}`−10` | 5 |
+| measure: the stats file names measure |  | same | holds | 6 |
+| measure against estimate: window energy within 1e-10 |  | same | holds | 7 |
+| 127-point grid under wisdom: the plan in use is estimate |  | same | holds | 8 |
+| 127-point grid under wisdom: the warning line |  | same | holds | 9 |
+| 127-point grid under wisdom: the resolved input file names estimate |  | same | holds | 10 |
+| 127-point grid: stats arrays that differ from estimate | 0 | same | = 0 | 11 |
+| wisdom at 1 and 8 threads: stats arrays that differ | 0 | same | = 0 | 12 |
+| wisdom file: --fft-wisdom 127 measures the plan and writes one file |  | same | holds | 13 |
+| wisdom file: the plan in use is wisdom_file |  | same | holds | 14 |
+| wisdom file: the resolved input file names wisdom_file |  | same | holds | 15 |
+| wisdom file twice: stats arrays that differ | 0 | same | = 0 | 16 |
+| wisdom file against estimate: window energy within 1e-10 |  | same | holds | 17 |
+| wisdom file: a second --fft-wisdom 127 measures nothing and leaves the bytes |  | same | holds | 18 |
+| wisdom file turned off: stats arrays that differ from estimate | 0 | same | = 0 | 19 |
+
+1. The probe is run twice under `wisdom`, and the value is the count of the arrays that differ. The count is required to be zero, since each run makes its plan from the text that the source records, with no timing, and one plan gives one rounding.
+2. The stats file of the first run under `wisdom` names the plan in use in `setup/fft_plan`. The name is required to be `wisdom`, where the FFTW of the build accepts the recorded text, or `estimate`, where it does not. The name `wisdom_file` is excluded, since no wisdom file reaches the run.
+3. The stats file of the run under `estimate` is required to name `estimate` as the plan in use.
+4. The value is the count of the arrays that differ between the run under `wisdom` and the run under `estimate`. The check is made where the plan in use under `wisdom` is the recorded one, and the count is required to be at least one. Two plans of one transform differ in the last bit of their output, so a count of zero would show that the recorded plan was not the plan of the run.
+5. The value is the difference of the energy between the run under `wisdom` and the run under `estimate`. The bound of 1e-10 admits the difference of rounding between two plans of one transform and no difference of the result.
+6. The stats file of the run under `measure` is required to name `measure` as the plan in use.
+7. The difference of the energy between the run under `measure` and the run under `estimate` is required to be within 1e-10. The difference is printed and is not recorded as a value, since FFTW measures the plan in the run itself and the plan of one run can differ from that of the next.
+8. The recorded text contains the plans of the grids whose number of points is a power of two from 32 to 2048, and a grid of 127 points is therefore a size without a recorded plan. The stats file of the run under `wisdom` on that grid is required to name `estimate` as the plan in use.
+9. The printout of the run under `wisdom` on the grid of 127 points is required to contain the warning line which states that `fft_plan = wisdom` has no plan for a transform of 127 by 127 points.
+10. The resolved input file of the run under `wisdom` on the grid of 127 points is required to give `fft_plan` as `estimate` and to mark the value as derived, so that the file names the plan that ran.
+11. The value is the count of the arrays that differ between the run under `wisdom` and the run under `estimate`, both on the grid of 127 points. The count is required to be zero, since both runs make the estimated plan, which is a function of the transform alone.
+12. The value is the count of the arrays that differ between the run under `wisdom` at eight threads and the same run at one thread. The count is required to be zero. Every thread makes its plans from the same text, so the plan of a thread depends neither on the number of threads nor on the thread that planned first.
+13. `lucifer --fft-wisdom 127` is run with `XDG_CACHE_HOME` set to a directory that the script makes. The printout is required to report the plan of 127 by 127 points as measured, and the directory `lucifer` of that cache directory is required to contain one wisdom file, which is not empty.
+14. Two runs under `wisdom` on the grid of 127 points are made with the cache directory of the script in their environment. The stats file of the first is required to name `wisdom_file` as the plan in use, the name of a plan that is made from a wisdom file where the recorded text has none.
+15. The resolved input file of the first run that plans from the wisdom file is required to give `fft_plan` as `wisdom_file` and to mark the value as derived.
+16. The value is the count of the arrays that differ between the two runs that plan from the wisdom file. The count is required to be zero, since each run makes its plan from the text of the file, with no timing.
+17. The difference of the energy between the first run that plans from the wisdom file and the run under `estimate` on the same grid is required to be within 1e-10. The difference is printed and is not recorded as a value, since the file is measured in each run of the script and its plan can differ from one measurement to the next.
+18. `lucifer --fft-wisdom 127` is run a second time with the same cache directory. The printout is required to report the plan of 127 by 127 points as in the file already, and the bytes of the file are required to be those that the first command wrote.
+19. The value is the count of the arrays that differ between a run under `wisdom` on the grid of 127 points with `run.fft_wisdom_file` set to an empty string, made with the cache directory of the script in its environment, and the run under `estimate` on that grid. The count is required to be zero, since an empty value of the key names no file and the plan is then the estimated one.
 
 (val-levels-harmonics)=
 ### `harmonics`
