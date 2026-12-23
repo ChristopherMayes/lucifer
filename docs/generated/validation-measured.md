@@ -1640,86 +1640,192 @@ Both models apply `bmad.radiation_damping_on` and `bmad.radiation_fluctuations_o
 (val-levels-undulator-spectrum)=
 ### `undulator-spectrum`
 
-| Check | Debug | Production | Bound |
-|---|---:|---:|---|
-| FLASH1, 165 periods: planes that differ from the constant times conj(S), over the largest | 1.1991 × 10{sup}`−9` | same | ≤ 10{sup}`−7` |
-| FLASH1, 165 periods: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 7.7166 × 10{sup}`−5` | same | ≤ 10{sup}`−3` |
-| FLASH1, 165 periods: FWHM of the fundamental peak over 0.8859/N | 1.0000 | same | 0.999 to 1.001 |
-| FLASH1, 165 periods: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 7.4416 × 10{sup}`−8` | same | ≤ 10{sup}`−6` |
-| FLASH1, 165 periods: largest difference from sinc^2 over four lobes | 1.2374 × 10{sup}`−5` | same | ≤ 5 × 10{sup}`−4` |
-| FLASH1, 165 periods: on-axis spectral intensity at the maximum over the closed form | 1.0000 | same | 0.999 to 1.001 |
-| FLASH1, 165 periods: frequency of the maximum at each transverse wavenumber less -x, in units of the FWHM, at its largest | 2.9020 × 10{sup}`−4` | same | ≤ 2 × 10{sup}`−3` |
-| FLASH1, 165 periods: frequency of the maximum at the widest wavenumber within x = 0.14, less the resonance, in units of the FWHM | 5.2044 | same | 4.9 to 5.5 |
-| FLASH1, 165 periods: spectral intensity at the maximum of each transverse wavenumber over the spectrum of the deposited source, less 1 | 2.4048 × 10{sup}`−7` | same | ≤ 10{sup}`−5` |
-| FLASH1, 165 periods: the formula's factor at the widest wavenumber along x, over the model's | 0.34306 | same | 0.335 to 0.351 |
-| FLASH1, 165 periods: the formula's factor at the widest wavenumber along y, over the model's | 1.0470 | same | 1.03 to 1.065 |
-| Delta, 100 periods: planes that differ from the constant times conj(S), over the largest | 7.2363 × 10{sup}`−10` | same | ≤ 10{sup}`−7` |
-| Delta, 100 periods: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 2.8999 × 10{sup}`−5` | same | ≤ 10{sup}`−3` |
-| Delta, 100 periods: FWHM of the fundamental peak over 0.8859/N | 1.0000 | same | 0.999 to 1.001 |
-| Delta, 100 periods: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 2.7310 × 10{sup}`−8` | same | ≤ 10{sup}`−6` |
-| Delta, 100 periods: largest difference from sinc^2 over four lobes | 3.3414 × 10{sup}`−5` | same | ≤ 5 × 10{sup}`−4` |
-| Delta, 100 periods: on-axis spectral intensity at the maximum over the closed form | 1.0000 | same | 0.999 to 1.001 |
-| Delta, 100 periods: frequency of the maximum at each transverse wavenumber less -x, in units of the FWHM, at its largest | 1.3206 × 10{sup}`−4` | same | ≤ 2 × 10{sup}`−3` |
-| Delta, 100 periods: frequency of the maximum at the widest wavenumber within x = 0.2, less the resonance, in units of the FWHM | 7.9429 | same | 7.6 to 8.3 |
-| Delta, 100 periods: spectral intensity at the maximum of each transverse wavenumber over the spectrum of the deposited source, less 1 | 6.2045 × 10{sup}`−8` | same | ≤ 10{sup}`−5` |
-| Delta, 100 periods: the formula's factor at the widest wavenumber along x, over the model's | 0.38378 | same | 0.375 to 0.393 |
-| Delta, 100 periods: the formula's factor at the widest wavenumber along y, over the model's | 0.38378 | same | 0.375 to 0.393 |
-| FLASH1, 55 periods: planes that differ from the constant times conj(S), over the largest | 3.9431 × 10{sup}`−10` | same | ≤ 10{sup}`−7` |
-| FLASH1, 55 periods: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 2.5653 × 10{sup}`−5` | same | ≤ 10{sup}`−3` |
-| FLASH1, 55 periods: FWHM of the fundamental peak over 0.8859/N | 1.0001 | same | 0.999 to 1.001 |
-| FLASH1, 55 periods: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 8.2613 × 10{sup}`−9` | same | ≤ 10{sup}`−6` |
-| FLASH1, 55 periods: largest difference from sinc^2 over four lobes | 1.1108 × 10{sup}`−4` | same | ≤ 5 × 10{sup}`−4` |
-| FLASH1, 55 periods: on-axis spectral intensity at the maximum over the closed form | 1.0000 | same | 0.999 to 1.001 |
-| FLASH1: FWHM of the fundamental peak at 55 periods over that at 165 | 3.0004 | same | 2.99 to 3.01 |
-| FLASH1, emittance 1.5 um: planes that differ from the constant times conj(S), over the largest | 2.0931 × 10{sup}`−4` | same | ≤ 3 × 10{sup}`−3` |
-| FLASH1, emittance 1.5 um: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 0.26511 | same | ≤ 1 |
-| FLASH1, emittance 1.5 um: FWHM of the fundamental peak over 0.8859/N | 1.0079 | same | 0.8 to 1.2 |
-| FLASH1, emittance 1.5 um: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 1.6294 × 10{sup}`−2` | same | ≤ 0.3 |
-| FLASH1, emittance 1.5 um: largest difference from sinc^2 over four lobes | 1.7203 × 10{sup}`−2` | same | ≤ 0.4 |
-| FLASH1, emittance 1.5 um: on-axis spectral intensity at the maximum over the closed form | 1.0020 | same | 0.99 to 1.01 |
-| FLASH1, energy spread 6e-4: planes that differ from the constant times conj(S), over the largest | 6.5587 × 10{sup}`−4` | same | ≤ 3 × 10{sup}`−3` |
-| FLASH1, energy spread 6e-4: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 0.27668 | same | ≤ 1 |
-| FLASH1, energy spread 6e-4: FWHM of the fundamental peak over 0.8859/N | 0.94681 | same | 0.8 to 1.2 |
-| FLASH1, energy spread 6e-4: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 5.9676 × 10{sup}`−2` | same | ≤ 0.3 |
-| FLASH1, energy spread 6e-4: largest difference from sinc^2 over four lobes | 9.7423 × 10{sup}`−2` | same | ≤ 0.4 |
-| FLASH1, energy spread 6e-4: on-axis spectral intensity at the maximum over the closed form | 1.0012 | same | 0.99 to 1.01 |
-| FLASH1, window of 65 wavelengths: planes that differ from the constant times conj(S), over the largest | 1.1991 × 10{sup}`−9` | same | ≤ 10{sup}`−7` |
-| FLASH1, window of 65 wavelengths: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 7.7166 × 10{sup}`−5` | same | ≤ 10{sup}`−3` |
-| FLASH1, window of 65 wavelengths: FWHM of the fundamental peak over 0.8859/N | 1.0000 | same | 0.999 to 1.001 |
-| FLASH1, window of 65 wavelengths: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 7.4416 × 10{sup}`−8` | same | ≤ 10{sup}`−6` |
-| FLASH1, window of 65 wavelengths: largest difference from sinc^2 over four lobes | 1.2374 × 10{sup}`−5` | same | ≤ 5 × 10{sup}`−4` |
-| FLASH1, window of 65 wavelengths: on-axis spectral intensity at the maximum over the closed form | 1.0000 | same | 0.999 to 1.001 |
-| FLASH1, slices of 3 wavelengths: FWHM of the fundamental peak over 0.8859/N | 1.0001 | same | 0.999 to 1.001 |
-| FLASH1, slices of 3 wavelengths: on-axis spectral intensity at the maximum over the closed form | 1.0000 | same | 0.999 to 1.001 |
-| FLASH1, emittance 1.5 um: frequency of the maximum at each transverse wavenumber less -x, in units of the FWHM, at its largest | 2.0080 | same | ≤ 4 |
-| FLASH1, emittance 1.5 um: frequency of the maximum at the widest wavenumber within x = 0.14, less the resonance, in units of the FWHM | 5.3758 | same | 3 to 8 |
-| FLASH1, source filter on: planes that differ from the constant times conj(S), over the largest | 2.0931 × 10{sup}`−4` | same | ≤ 3 × 10{sup}`−3` |
-| FLASH1, source filter on: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 0.26511 | same | ≤ 1 |
-| FLASH1, source filter on: FWHM of the fundamental peak over 0.8859/N | 1.0079 | same | 0.8 to 1.2 |
-| FLASH1, source filter on: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 1.6294 × 10{sup}`−2` | same | ≤ 0.3 |
-| FLASH1, source filter on: largest difference from sinc^2 over four lobes | 1.7203 × 10{sup}`−2` | same | ≤ 0.4 |
-| FLASH1, source filter on: on-axis spectral intensity at the maximum over the closed form | 1.0020 | same | 0.99 to 1.01 |
-| FLASH1, source filter on: frequency of the maximum at each transverse wavenumber less -x, in units of the FWHM, at its largest | 0.40120 | same | ≤ 1.5 |
-| FLASH1, source filter on: energy at an angle over the filter off, less 1, at its largest inside 0.8 of the edge | 2.1482 × 10{sup}`−2` | same | ≤ 0.1 |
-| FLASH1, source filter on: energy at an angle over the filter off, at its largest outside 1.2 of the edge | 2.7839 × 10{sup}`−5` | same | ≤ 10{sup}`−3` |
-| FLASH1, 55 periods, field.propagator = spectral: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 2.5495 × 10{sup}`−5` | same | ≤ 10{sup}`−3` |
-| FLASH1, 55 periods, field.propagator = spectral: FWHM of the fundamental peak over 0.8859/N | 1.0187 | same | 0.96 to 1.04 |
-| FLASH1, 55 periods, field.propagator = spectral: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 3.4292 × 10{sup}`−4` | same | ≤ 2 × 10{sup}`−3` |
-| FLASH1, 55 periods, field.propagator = spectral: largest difference from sinc^2 over four lobes | 1.5389 × 10{sup}`−2` | same | ≤ 4 × 10{sup}`−2` |
-| FLASH1, 55 periods, field.propagator = spectral: on-axis spectral intensity at the maximum over the closed form | 0.96396 | same | 0.94 to 1.06 |
-| FLASH1, 55 periods, field.propagator = spectral: frequency of the maximum at each transverse wavenumber less the resonance, in units of the FWHM, at its largest | 3.1625 × 10{sup}`−2` | same | ≤ 0.1 |
-| FLASH1, 55 periods, field.propagator = spectral: frequency of the maximum at the widest wavenumber within x = 0.08, less -x, in units of the FWHM | −0.46165 | same | −0.55 to −0.38 |
-| FLASH1, 55 periods, unaveraged: FWHM of the fundamental peak over 0.8859/N | 1.0433 | same | 1.03 to 1.06 |
-| FLASH1, 55 periods, unaveraged: largest difference from sinc^2 over four lobes | 3.8118 × 10{sup}`−2` | same | ≤ 8 × 10{sup}`−2` |
-| FLASH1, 55 periods, unaveraged: on-axis spectral intensity at the maximum over the closed form | 0.93941 | same | 0.92 to 0.96 |
-| FLASH1, 55 periods, unaveraged: frequency of the maximum at each transverse wavenumber less -x, in units of the FWHM, at its largest | 1.7825 × 10{sup}`−2` | same | ≤ 6 × 10{sup}`−2` |
-| FLASH1, 55 periods, unaveraged: frequency of the maximum at the widest wavenumber within x = 0.14, less the resonance, in units of the FWHM | 1.7527 | same | 1.6 to 1.9 |
-| FLASH1, 55 periods, unaveraged: spectral intensity at the maximum of each transverse wavenumber over the spectrum of the deposited source, less 1 | 1.0225 × 10{sup}`−2` | same | ≤ 3 × 10{sup}`−2` |
-| FLASH1, 55 periods, unaveraged: the formula's factor at the widest wavenumber along x, over the model's | 0.34661 | same | 0.335 to 0.36 |
-| FLASH1, 55 periods, unaveraged: the formula's factor at the widest wavenumber along y, over the model's | 1.0497 | same | 1.03 to 1.07 |
-| a bunch: planes that differ from the constant times the sum of conj(S), over the largest | 1.1632 × 10{sup}`−6` | same | ≤ 10{sup}`−4` |
-| a bunch: energy on the axis over one electron's times the electrons, mean of 8 seeds | 0.96515 | same | 0.85 to 1.15 |
-| a bunch: the same, the seeds' standard deviation | 0.12225 | same | ≤ 0.3 |
+The section compares the spontaneous radiation of one undulator with the closed forms of undulator radiation ([](#und-formulas)), which `tests/scripts/undulator_radiation.py` evaluates. No other code enters a comparison. Two undulators are run: the planar undulator of FLASH1, `tests/bmad/und_flash1.bmad`, at 165 periods and at 55, and the helical Delta undulator, `tests/bmad/und_delta.bmad`, at 100 periods ([](#tab-und-undulators)). Except in the last part, a run loads one slice of 62 electrons with shot noise in a longer window, at a current far below that required for gain, and the script reads the planes of the pulse that the slice radiated ([](#tab-und-runs)). In the notes, the on-axis spectrum is the squared magnitude of the Fourier sum, over the planes of the pulse, of the sum of each plane over the cells of the grid, as a function of the frequency $\nu$ relative to the carrier of the run ([](#und-on-axis)). The spectrum at a transverse wavenumber is the same sum of the component of the field at that wavenumber along one transverse axis, at zero wavenumber along the other, and the frequency of its maximum is measured from that of the maximum at zero wavenumber. $N$ is the number of periods, $x$ is the quantity of Eq. [](#eq-und-x), and a width is the full width at half maximum of the fundamental peak. $S_j$ is the sum of Eq. [](#eq-und-s) over the particles of the loaded slice after period $j$, computed from the bunching and the charge that the statistics file records. The run of 55 periods on the device is recorded in [](#val-levels-device). The script is `tests/scripts/check_undulator_spectrum.py`.
+
+(val-levels-undulator-spectrum-one-slice)=
+#### One slice of negligible size and energy spread
+
+The three runs are of 165 periods of the FLASH1 undulator, of the 100 periods of the Delta undulator and of 55 periods of the FLASH1 undulator. The loaded slice has a normalized emittance of $10^{-14}$ m and a relative energy spread of $10^{-6}$, for which the change of $S$ along the undulator is negligible, and the source filter is off. The bounds of this part were set from the values that the two builds measured.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| FLASH1, 165 periods: planes that differ from the constant times conj(S), over the largest | 1.1991 × 10{sup}`−9` | same | ≤ 10{sup}`−7` | 1 |
+| FLASH1, 165 periods: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 7.7166 × 10{sup}`−5` | same | ≤ 10{sup}`−3` | 2 |
+| FLASH1, 165 periods: FWHM of the fundamental peak over 0.8859/N | 1.0000 | same | 0.999 to 1.001 | 3 |
+| FLASH1, 165 periods: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 7.4416 × 10{sup}`−8` | same | ≤ 10{sup}`−6` | 4 |
+| FLASH1, 165 periods: largest difference from sinc^2 over four lobes | 1.2374 × 10{sup}`−5` | same | ≤ 5 × 10{sup}`−4` | 5 |
+| FLASH1, 165 periods: on-axis spectral intensity at the maximum over the closed form | 1.0000 | same | 0.999 to 1.001 | 6 |
+| FLASH1, 165 periods: frequency of the maximum at each transverse wavenumber less -x, in units of the FWHM, at its largest | 2.9020 × 10{sup}`−4` | same | ≤ 2 × 10{sup}`−3` | 7 |
+| FLASH1, 165 periods: frequency of the maximum at the widest wavenumber within x = 0.14, less the resonance, in units of the FWHM | 5.2044 | same | 4.9 to 5.5 | 8 |
+| FLASH1, 165 periods: spectral intensity at the maximum of each transverse wavenumber over the spectrum of the deposited source, less 1 | 2.4048 × 10{sup}`−7` | same | ≤ 10{sup}`−5` | 9 |
+| FLASH1, 165 periods: the formula's factor at the widest wavenumber along x, over the model's | 0.34306 | same | 0.335 to 0.351 | 10 |
+| FLASH1, 165 periods: the formula's factor at the widest wavenumber along y, over the model's | 1.0470 | same | 1.03 to 1.065 | 10 |
+| Delta, 100 periods: planes that differ from the constant times conj(S), over the largest | 7.2363 × 10{sup}`−10` | same | ≤ 10{sup}`−7` | 1 |
+| Delta, 100 periods: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 2.8999 × 10{sup}`−5` | same | ≤ 10{sup}`−3` | 2 |
+| Delta, 100 periods: FWHM of the fundamental peak over 0.8859/N | 1.0000 | same | 0.999 to 1.001 | 3 |
+| Delta, 100 periods: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 2.7310 × 10{sup}`−8` | same | ≤ 10{sup}`−6` | 4 |
+| Delta, 100 periods: largest difference from sinc^2 over four lobes | 3.3414 × 10{sup}`−5` | same | ≤ 5 × 10{sup}`−4` | 5 |
+| Delta, 100 periods: on-axis spectral intensity at the maximum over the closed form | 1.0000 | same | 0.999 to 1.001 | 6 |
+| Delta, 100 periods: frequency of the maximum at each transverse wavenumber less -x, in units of the FWHM, at its largest | 1.3206 × 10{sup}`−4` | same | ≤ 2 × 10{sup}`−3` | 7 |
+| Delta, 100 periods: frequency of the maximum at the widest wavenumber within x = 0.2, less the resonance, in units of the FWHM | 7.9429 | same | 7.6 to 8.3 | 8 |
+| Delta, 100 periods: spectral intensity at the maximum of each transverse wavenumber over the spectrum of the deposited source, less 1 | 6.2045 × 10{sup}`−8` | same | ≤ 10{sup}`−5` | 9 |
+| Delta, 100 periods: the formula's factor at the widest wavenumber along x, over the model's | 0.38378 | same | 0.375 to 0.393 | 10 |
+| Delta, 100 periods: the formula's factor at the widest wavenumber along y, over the model's | 0.38378 | same | 0.375 to 0.393 | 10 |
+| FLASH1, 55 periods: planes that differ from the constant times conj(S), over the largest | 3.9431 × 10{sup}`−10` | same | ≤ 10{sup}`−7` | 1 |
+| FLASH1, 55 periods: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 2.5653 × 10{sup}`−5` | same | ≤ 10{sup}`−3` | 2 |
+| FLASH1, 55 periods: FWHM of the fundamental peak over 0.8859/N | 1.0001 | same | 0.999 to 1.001 | 3 |
+| FLASH1, 55 periods: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 8.2613 × 10{sup}`−9` | same | ≤ 10{sup}`−6` | 4 |
+| FLASH1, 55 periods: largest difference from sinc^2 over four lobes | 1.1108 × 10{sup}`−4` | same | ≤ 5 × 10{sup}`−4` | 5 |
+| FLASH1, 55 periods: on-axis spectral intensity at the maximum over the closed form | 1.0000 | same | 0.999 to 1.001 | 6 |
+| FLASH1: FWHM of the fundamental peak at 55 periods over that at 165 | 3.0004 | same | 2.99 to 3.01 | 11 |
+
+1. The value is the largest magnitude, over the planes of the pulse, of the difference between the sum of a plane over the cells of the grid and $\kappa S_j^*$ of Eq. [](#eq-und-plane), divided by the largest magnitude of such a sum. The constant $\kappa$ is fitted by least squares over the planes, and $S_j^*$ is placed at the plane into which the slice radiated in period $j$. The sum of a plane is its component of zero transverse wavenumber, which free propagation leaves unchanged, and a slice of negligible size and energy spread deposits a source proportional to $S^*$ in each period ([](#und-emitter)).
+2. The value is the magnitude of the difference between the frequency of the maximum of the on-axis spectrum and the fundamental frequency of Eq. [](#eq-und-resonance) on the axis, evaluated from the field, the period and the energy that the lattice states, in units of $0.8859/N$. The maximum is sought within $0.5/N$ of the carrier of the run.
+3. The value is the full width at half maximum of the fundamental peak of the on-axis spectrum, found by bisection on each side of its maximum, divided by $0.8859/N$, the width of Eq. [](#eq-und-line). A pulse of $N$ equal planes has this width. The row therefore shows that the field advances by one plane in each period, that every period deposits the same source, and that no part of the pulse is lost at the ends of the undulator or of the window ([](#und-on-axis)).
+4. The value is the largest of the on-axis spectrum at the three frequencies that lie $m/N$ above that of its maximum, $m = 1, 2, 3$, divided by the maximum. Eq. [](#eq-und-line) has zeros at these frequencies, and so has the spectrum of $N$ equal planes, Eq. [](#eq-und-sampled).
+5. The value is the largest magnitude of the difference between the on-axis spectrum, divided by its maximum, and $\mathrm{sinc}^2(\pi N\nu)$ of Eq. [](#eq-und-line) centered on the maximum, at 801 frequencies within $4/N$ of the maximum. The spectrum of $N$ equal planes one wavelength apart is Eq. [](#eq-und-sampled), which exceeds Eq. [](#eq-und-line) by $\sin^2(\pi N\nu)/3N^2$ to lowest order. That difference is at most $1.1 \times 10^{-4}$ in the shortest undulator of the runs, of 55 periods, and the bound is above it.
+6. The value is the spectral intensity on the axis at the maximum of the peak, computed from the field of the pulse by Eq. [](#eq-und-level), divided by the closed form. The closed form is $W_1(0)$ of Eq. [](#eq-und-planar) for the planar undulator, or of Eq. [](#eq-und-helical) for the helical one, multiplied by the squared magnitude of the Fourier sum of $S_j^*$ at the frequency of the maximum ([](#und-level)). The ratio is 1 where the source of the model contains the coupling factor, the wavelength and the energy in the combination of the closed form.
+7. The value is the largest magnitude of the difference between the frequency of the maximum of the spectrum at a transverse wavenumber and $-x$ of Eq. [](#eq-und-envelope), in units of $0.8859/N$, over the non-negative wavenumbers of the grid along each transverse axis for which $x$ is at most 0.14 for the FLASH1 undulator and at most 0.20 for the Delta undulator. The kernel of the default propagator advances the phase of such a component by $2\pi x$ from one plane of the pulse to the next, which displaces the peak by $-x$ ([](#und-angle)).
+8. The value is the frequency of the maximum of the spectrum at the widest transverse wavenumber of the comparison along the transverse axis $x$, less the resonance of undulator radiation at that wavenumber, Eq. [](#eq-und-nux), in units of $0.8859/N$. Eq. [](#eq-und-envelope) lies above the resonance by $x^2$ to second order, and the row records this distance, which the default propagator does not remove ([](#und-angle)). The range contains the difference of the two equations at that wavenumber, which is 5.2 widths at $x = 0.139$ for 165 periods of the FLASH1 undulator, 1.7 widths for 55 periods, and 7.9 widths at $x = 0.195$ for the Delta undulator.
+9. The value is the largest magnitude of $q - 1$ over the transverse wavenumbers at which the frequency of the maximum is compared with Eq. [](#eq-und-envelope). The quotient $q$ is the maximum of the spectrum at a transverse wavenumber divided by the energy that the slice deposits at that wavenumber in one period, each relative to its value at zero wavenumber. The deposited energy is the mean over the $N$ planes of the pulse of the squared magnitude of the transverse transform of a plane, which free propagation leaves unchanged. The quotient is 1 where the model applies no factor that depends on the angle of emission ([](#und-factor)).
+10. The value is the angular factor of undulator radiation divided by the quotient $q$ of the preceding row, both at the widest transverse wavenumber of the comparison along the transverse axis that the name states. The factor is $W_1(\theta)$ of Eq. [](#eq-und-jackson) at the angle of the resonance of that wavenumber, per unit area of transverse wavenumber and relative to its value on the axis. Since $q$ is 1 to the bound of that row, this row records the factor that the model does not apply, and the range brackets the value of the formula: 0.34 along $x$, the plane of the oscillation, and 1.05 along $y$ for the FLASH1 undulator, and 0.38 along either axis for the Delta undulator ([](#ex-und-factor)).
+11. The value is the width of the fundamental peak at 55 periods of the FLASH1 undulator divided by that at 165 periods, which is 3 for a width proportional to $1/N$. Each of the two widths is compared with $0.8859/N$ to one part in a thousand by a row of its own, and the range of this row follows from those two.
+
+(val-levels-undulator-spectrum-beam)=
+#### The emittance, the energy spread, the window and the slices
+
+The runs are of 165 periods of the FLASH1 undulator with one change each: the normalized emittance of FLASH1, 1.5 µm, its relative energy spread, $6 \times 10^{-4}$, a window of 65 wavelengths, which is shorter than the slippage of 165 wavelengths, and slices of three wavelengths. With the emittance or the energy spread each beamlet radiates a peak that is displaced by its own detuning, and the sum over the beamlets with the phases of the shot noise is one realization of a random function ([](#und-beam)). The run in the short window, whose planes leave the window and are assembled into the pulse file from the bank, is compared with the bounds of the run in the window of 257 wavelengths ([](#und-window)).
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| FLASH1, emittance 1.5 um: planes that differ from the constant times conj(S), over the largest | 2.0931 × 10{sup}`−4` | same | ≤ 3 × 10{sup}`−3` | 1 |
+| FLASH1, emittance 1.5 um: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 0.26511 | same | ≤ 1 | 2 |
+| FLASH1, emittance 1.5 um: FWHM of the fundamental peak over 0.8859/N | 1.0079 | same | 0.8 to 1.2 | 3 |
+| FLASH1, emittance 1.5 um: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 1.6294 × 10{sup}`−2` | same | ≤ 0.3 | 4 |
+| FLASH1, emittance 1.5 um: largest difference from sinc^2 over four lobes | 1.7203 × 10{sup}`−2` | same | ≤ 0.4 | 5 |
+| FLASH1, emittance 1.5 um: on-axis spectral intensity at the maximum over the closed form | 1.0020 | same | 0.99 to 1.01 | 6 |
+| FLASH1, energy spread 6e-4: planes that differ from the constant times conj(S), over the largest | 6.5587 × 10{sup}`−4` | same | ≤ 3 × 10{sup}`−3` | 1 |
+| FLASH1, energy spread 6e-4: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 0.27668 | same | ≤ 1 | 2 |
+| FLASH1, energy spread 6e-4: FWHM of the fundamental peak over 0.8859/N | 0.94681 | same | 0.8 to 1.2 | 3 |
+| FLASH1, energy spread 6e-4: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 5.9676 × 10{sup}`−2` | same | ≤ 0.3 | 4 |
+| FLASH1, energy spread 6e-4: largest difference from sinc^2 over four lobes | 9.7423 × 10{sup}`−2` | same | ≤ 0.4 | 5 |
+| FLASH1, energy spread 6e-4: on-axis spectral intensity at the maximum over the closed form | 1.0012 | same | 0.99 to 1.01 | 6 |
+| FLASH1, window of 65 wavelengths: planes that differ from the constant times conj(S), over the largest | 1.1991 × 10{sup}`−9` | same | ≤ 10{sup}`−7` | 7 |
+| FLASH1, window of 65 wavelengths: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 7.7166 × 10{sup}`−5` | same | ≤ 10{sup}`−3` | 8 |
+| FLASH1, window of 65 wavelengths: FWHM of the fundamental peak over 0.8859/N | 1.0000 | same | 0.999 to 1.001 | 9 |
+| FLASH1, window of 65 wavelengths: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 7.4416 × 10{sup}`−8` | same | ≤ 10{sup}`−6` | 10 |
+| FLASH1, window of 65 wavelengths: largest difference from sinc^2 over four lobes | 1.2374 × 10{sup}`−5` | same | ≤ 5 × 10{sup}`−4` | 11 |
+| FLASH1, window of 65 wavelengths: on-axis spectral intensity at the maximum over the closed form | 1.0000 | same | 0.999 to 1.001 | 12 |
+| FLASH1, slices of 3 wavelengths: FWHM of the fundamental peak over 0.8859/N | 1.0001 | same | 0.999 to 1.001 | 13 |
+| FLASH1, slices of 3 wavelengths: on-axis spectral intensity at the maximum over the closed form | 1.0000 | same | 0.999 to 1.001 | 14 |
+| FLASH1, emittance 1.5 um: frequency of the maximum at each transverse wavenumber less -x, in units of the FWHM, at its largest | 2.0080 | same | ≤ 4 | 15 |
+| FLASH1, emittance 1.5 um: frequency of the maximum at the widest wavenumber within x = 0.14, less the resonance, in units of the FWHM | 5.3758 | same | 3 to 8 | 16 |
+
+1. The value is the largest magnitude, over the planes of the pulse, of the difference between the sum of a plane over the cells of the grid and $\kappa S_j^*$ of Eq. [](#eq-und-plane), divided by the largest magnitude of such a sum. The constant $\kappa$ is fitted by least squares over the planes, and $S_j^*$ is placed at the plane into which the slice radiated in period $j$. The coupling of Eq. [](#eq-source) depends on the energy and on the transverse position of a particle, which the bunching of the statistics file does not contain, and the bound admits the variation of the coupling over the particles of this beam ([](#und-beam)).
+2. The value is the magnitude of the difference between the frequency of the maximum of the on-axis spectrum and the fundamental frequency of Eq. [](#eq-und-resonance) on the axis, evaluated from the field, the period and the energy that the lattice states, in units of $0.8859/N$. The maximum is sought within $0.5/N$ of the carrier of the run. The maximum of the spectrum of this beam is displaced by a fraction of a width that the seed determines ([](#und-beam)). The interval of the search extends to 0.56 widths on each side of the carrier, at which the fundamental of the lattice lies, so that a value above the bound of one width does not occur.
+3. The value is the full width at half maximum of the fundamental peak of the on-axis spectrum, found by bisection on each side of its maximum, divided by $0.8859/N$, the width of Eq. [](#eq-und-line). The peak of this beam is one realization of a random function, whose width differs from that of Eq. [](#eq-und-line) by an amount that the seed determines, and the range is correspondingly wide ([](#und-beam)).
+4. The value is the largest of the on-axis spectrum at the three frequencies that lie $m/N$ above that of its maximum, $m = 1, 2, 3$, divided by the maximum. Eq. [](#eq-und-line) has zeros at these frequencies. The zeros of the spectrum of this beam are filled to a level that the seed determines, and the bound is correspondingly wide ([](#und-beam)).
+5. The value is the largest magnitude of the difference between the on-axis spectrum, divided by its maximum, and $\mathrm{sinc}^2(\pi N\nu)$ of Eq. [](#eq-und-line) centered on the maximum, at 801 frequencies within $4/N$ of the maximum. The spectrum of this beam is one realization of a random function, and the bound is correspondingly wide ([](#und-beam)).
+6. The value is the spectral intensity on the axis at the maximum of the peak, computed from the field of the pulse by Eq. [](#eq-und-level), divided by the closed form. The closed form is $W_1(0)$ of Eq. [](#eq-und-planar) for the planar undulator, or of Eq. [](#eq-und-helical) for the helical one, multiplied by the squared magnitude of the Fourier sum of $S_j^*$ at the frequency of the maximum ([](#und-level)). The Fourier sum contains the change of $S_j$ along the undulator, so that the ratio remains 1 for this beam, and the range admits the variation of the coupling over its particles ([](#und-beam)).
+7. The value is the largest magnitude, over the planes of the pulse, of the difference between the sum of a plane over the cells of the grid and $\kappa S_j^*$ of Eq. [](#eq-und-plane), divided by the largest magnitude of such a sum. The constant $\kappa$ is fitted by least squares over the planes, and $S_j^*$ is placed at the plane into which the slice radiated in period $j$. The sum of a plane is its component of zero transverse wavenumber, which free propagation leaves unchanged, and a slice of negligible size and energy spread deposits a source proportional to $S^*$ in each period ([](#und-emitter)).
+8. The value is the magnitude of the difference between the frequency of the maximum of the on-axis spectrum and the fundamental frequency of Eq. [](#eq-und-resonance) on the axis, evaluated from the field, the period and the energy that the lattice states, in units of $0.8859/N$. The maximum is sought within $0.5/N$ of the carrier of the run.
+9. The value is the full width at half maximum of the fundamental peak of the on-axis spectrum, found by bisection on each side of its maximum, divided by $0.8859/N$, the width of Eq. [](#eq-und-line). A pulse of $N$ equal planes has this width. The row therefore shows that the field advances by one plane in each period, that every period deposits the same source, and that no part of the pulse is lost at the ends of the undulator or of the window ([](#und-on-axis)).
+10. The value is the largest of the on-axis spectrum at the three frequencies that lie $m/N$ above that of its maximum, $m = 1, 2, 3$, divided by the maximum. Eq. [](#eq-und-line) has zeros at these frequencies, and so has the spectrum of $N$ equal planes, Eq. [](#eq-und-sampled).
+11. The value is the largest magnitude of the difference between the on-axis spectrum, divided by its maximum, and $\mathrm{sinc}^2(\pi N\nu)$ of Eq. [](#eq-und-line) centered on the maximum, at 801 frequencies within $4/N$ of the maximum. The spectrum of $N$ equal planes one wavelength apart is Eq. [](#eq-und-sampled), which exceeds Eq. [](#eq-und-line) by $\sin^2(\pi N\nu)/3N^2$ to lowest order. That difference is at most $1.1 \times 10^{-4}$ in the shortest undulator of the runs, of 55 periods, and the bound is above it.
+12. The value is the spectral intensity on the axis at the maximum of the peak, computed from the field of the pulse by Eq. [](#eq-und-level), divided by the closed form. The closed form is $W_1(0)$ of Eq. [](#eq-und-planar) for the planar undulator, or of Eq. [](#eq-und-helical) for the helical one, multiplied by the squared magnitude of the Fourier sum of $S_j^*$ at the frequency of the maximum ([](#und-level)). The ratio is 1 where the source of the model contains the coupling factor, the wavelength and the energy in the combination of the closed form.
+13. The value is the full width at half maximum of the fundamental peak of the on-axis spectrum, found by bisection on each side of its maximum, divided by $0.8859/N$, the width of Eq. [](#eq-und-line). With slices of three wavelengths the field advances by one plane in three periods, each plane receives the source of three periods, and the pulse is sampled every three wavelengths, which leaves the width of the peak unchanged ([](#und-window)).
+14. The value is the spectral intensity on the axis at the maximum of the peak, computed from the field of the pulse by Eq. [](#eq-und-level), divided by $W_1(0)$ of Eq. [](#eq-und-planar) multiplied by the squared magnitude of the sum of $S_j$ over the 165 periods. At the maximum the Fourier sum over the planes reduces to their sum, to which each period contributes its source whatever the length of a slice, so that the ratio is 1 as for slices of one wavelength ([](#und-window)).
+15. The value is the largest magnitude of the difference between the frequency of the maximum of the spectrum at a transverse wavenumber and $-x$ of Eq. [](#eq-und-envelope), in units of $0.8859/N$, over the non-negative wavenumbers of the grid along each transverse axis for which $x$ is at most 0.14. The kernel of the default propagator advances the phase of such a component by $2\pi x$ from one plane of the pulse to the next, which displaces the peak by $-x$ ([](#und-angle)). The maximum of the spectrum of this beam is displaced at each wavenumber by an amount that the seed determines ([](#und-beam)), and the bound is correspondingly wide.
+16. The value is the frequency of the maximum of the spectrum at the widest transverse wavenumber of the comparison along the transverse axis $x$, less the resonance of undulator radiation at that wavenumber, Eq. [](#eq-und-nux), in units of $0.8859/N$. Eq. [](#eq-und-envelope) lies above the resonance by $x^2$ to second order, and the row records this distance, which the default propagator does not remove ([](#und-angle)). The maximum of the spectrum of this beam is displaced at each wavenumber by an amount that the seed determines ([](#und-beam)), and the range is correspondingly wide about the difference of the two equations at that wavenumber, which is 5.2 widths at $x = 0.139$.
+
+(val-levels-undulator-spectrum-source-filter)=
+#### The source filter
+
+The run is that of the emittance of FLASH1 with `run.source_filter = true`, and it is compared with the run of the same beam and the same seed with the filter off. The shot noise of a beam of this size radiates into every transverse wavenumber of the grid. The edge of the filter is the angle that the run derives and records as `setup/filter_edge` in its statistics file ([](#sec-source-filter)). The first six rows compare the on-axis spectrum with the bounds of the run with the filter off.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| FLASH1, source filter on: planes that differ from the constant times conj(S), over the largest | 2.0931 × 10{sup}`−4` | same | ≤ 3 × 10{sup}`−3` | 1 |
+| FLASH1, source filter on: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 0.26511 | same | ≤ 1 | 2 |
+| FLASH1, source filter on: FWHM of the fundamental peak over 0.8859/N | 1.0079 | same | 0.8 to 1.2 | 3 |
+| FLASH1, source filter on: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 1.6294 × 10{sup}`−2` | same | ≤ 0.3 | 4 |
+| FLASH1, source filter on: largest difference from sinc^2 over four lobes | 1.7203 × 10{sup}`−2` | same | ≤ 0.4 | 5 |
+| FLASH1, source filter on: on-axis spectral intensity at the maximum over the closed form | 1.0020 | same | 0.99 to 1.01 | 6 |
+| FLASH1, source filter on: frequency of the maximum at each transverse wavenumber less -x, in units of the FWHM, at its largest | 0.40120 | same | ≤ 1.5 | 7 |
+| FLASH1, source filter on: energy at an angle over the filter off, less 1, at its largest inside 0.8 of the edge | 2.1482 × 10{sup}`−2` | same | ≤ 0.1 | 8 |
+| FLASH1, source filter on: energy at an angle over the filter off, at its largest outside 1.2 of the edge | 2.7839 × 10{sup}`−5` | same | ≤ 10{sup}`−3` | 9 |
+
+1. The value is the largest magnitude, over the planes of the pulse, of the difference between the sum of a plane over the cells of the grid and $\kappa S_j^*$ of Eq. [](#eq-und-plane), divided by the largest magnitude of such a sum. The constant $\kappa$ is fitted by least squares over the planes, and $S_j^*$ is placed at the plane into which the slice radiated in period $j$. The coupling of Eq. [](#eq-source) depends on the energy and on the transverse position of a particle, which the bunching of the statistics file does not contain, and the bound admits the variation of the coupling over the particles of this beam ([](#und-beam)).
+2. The value is the magnitude of the difference between the frequency of the maximum of the on-axis spectrum and the fundamental frequency of Eq. [](#eq-und-resonance) on the axis, evaluated from the field, the period and the energy that the lattice states, in units of $0.8859/N$. The maximum is sought within $0.5/N$ of the carrier of the run. The maximum of the spectrum of this beam is displaced by a fraction of a width that the seed determines ([](#und-beam)). The interval of the search extends to 0.56 widths on each side of the carrier, at which the fundamental of the lattice lies, so that a value above the bound of one width does not occur.
+3. The value is the full width at half maximum of the fundamental peak of the on-axis spectrum, found by bisection on each side of its maximum, divided by $0.8859/N$, the width of Eq. [](#eq-und-line). The peak of this beam is one realization of a random function, whose width differs from that of Eq. [](#eq-und-line) by an amount that the seed determines, and the range is correspondingly wide ([](#und-beam)).
+4. The value is the largest of the on-axis spectrum at the three frequencies that lie $m/N$ above that of its maximum, $m = 1, 2, 3$, divided by the maximum. Eq. [](#eq-und-line) has zeros at these frequencies. The zeros of the spectrum of this beam are filled to a level that the seed determines, and the bound is correspondingly wide ([](#und-beam)).
+5. The value is the largest magnitude of the difference between the on-axis spectrum, divided by its maximum, and $\mathrm{sinc}^2(\pi N\nu)$ of Eq. [](#eq-und-line) centered on the maximum, at 801 frequencies within $4/N$ of the maximum. The spectrum of this beam is one realization of a random function, and the bound is correspondingly wide ([](#und-beam)).
+6. The value is the spectral intensity on the axis at the maximum of the peak, computed from the field of the pulse by Eq. [](#eq-und-level), divided by the closed form. The closed form is $W_1(0)$ of Eq. [](#eq-und-planar) for the planar undulator, or of Eq. [](#eq-und-helical) for the helical one, multiplied by the squared magnitude of the Fourier sum of $S_j^*$ at the frequency of the maximum ([](#und-level)). The Fourier sum contains the change of $S_j$ along the undulator, so that the ratio remains 1 for this beam, and the range admits the variation of the coupling over its particles ([](#und-beam)).
+7. The value is the largest magnitude of the difference between the frequency of the maximum of the spectrum at a transverse wavenumber and $-x$ of Eq. [](#eq-und-envelope), in units of $0.8859/N$, over the non-negative wavenumbers of the grid along each transverse axis for which $x$ is at most one half of its value at the edge of the filter, beyond which the filter removes the source. The kernel of the default propagator advances the phase of such a component by $2\pi x$ from one plane of the pulse to the next, which displaces the peak by $-x$ ([](#und-angle)). The maximum of the spectrum of this beam is displaced at each wavenumber by an amount that the seed determines ([](#und-beam)), and the bound is correspondingly wide.
+8. The value is the largest magnitude of $r - 1$ over the transverse wavenumbers along either transverse axis whose angle $k_\perp/k_0$ is below 0.8 of the edge of the filter. The ratio $r$ is the energy at a transverse wavenumber, summed over the $N$ planes of the pulse, in the run with the filter on divided by that in the run with the filter off. The filter multiplies the transform of the source by the sigmoid of Eq. [](#eq-sigmoid), which is close to 1 below the edge.
+9. The value is the largest of the ratio $r$ of the preceding row over the transverse wavenumbers along either transverse axis whose angle is above 1.2 of the edge of the filter, where the sigmoid of Eq. [](#eq-sigmoid) is close to zero.
+
+(val-levels-undulator-spectrum-spectral)=
+#### The spectral propagator
+
+The run is that of 55 periods of the FLASH1 undulator with `field.propagator = "spectral"`, which applies to each frequency of the pulse the kernel of its own wavenumber ([](#und-angle)). The bounds of the rows of the on-axis spectrum were set from the values that the two builds measured.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| FLASH1, 55 periods, field.propagator = spectral: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 2.5495 × 10{sup}`−5` | same | ≤ 10{sup}`−3` | 1 |
+| FLASH1, 55 periods, field.propagator = spectral: FWHM of the fundamental peak over 0.8859/N | 1.0187 | same | 0.96 to 1.04 | 2 |
+| FLASH1, 55 periods, field.propagator = spectral: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 3.4292 × 10{sup}`−4` | same | ≤ 2 × 10{sup}`−3` | 3 |
+| FLASH1, 55 periods, field.propagator = spectral: largest difference from sinc^2 over four lobes | 1.5389 × 10{sup}`−2` | same | ≤ 4 × 10{sup}`−2` | 4 |
+| FLASH1, 55 periods, field.propagator = spectral: on-axis spectral intensity at the maximum over the closed form | 0.96396 | same | 0.94 to 1.06 | 5 |
+| FLASH1, 55 periods, field.propagator = spectral: frequency of the maximum at each transverse wavenumber less the resonance, in units of the FWHM, at its largest | 3.1625 × 10{sup}`−2` | same | ≤ 0.1 | 6 |
+| FLASH1, 55 periods, field.propagator = spectral: frequency of the maximum at the widest wavenumber within x = 0.08, less -x, in units of the FWHM | −0.46165 | same | −0.55 to −0.38 | 7 |
+
+1. The value is the magnitude of the difference between the frequency of the maximum of the on-axis spectrum and the fundamental frequency of Eq. [](#eq-und-resonance) on the axis, evaluated from the field, the period and the energy that the lattice states, in units of $0.8859/N$. The maximum is sought within $0.5/N$ of the carrier of the run.
+2. The value is the full width at half maximum of the fundamental peak of the on-axis spectrum, found by bisection on each side of its maximum, divided by $0.8859/N$, the width of Eq. [](#eq-und-line).
+3. The value is the largest of the on-axis spectrum at the three frequencies that lie $m/N$ above that of its maximum, $m = 1, 2, 3$, divided by the maximum. Eq. [](#eq-und-line) has zeros at these frequencies.
+4. The value is the largest magnitude of the difference between the on-axis spectrum, divided by its maximum, and $\mathrm{sinc}^2(\pi N\nu)$ of Eq. [](#eq-und-line) centered on the maximum, at 801 frequencies within $4/N$ of the maximum.
+5. The value is the spectral intensity on the axis at the maximum of the peak, computed from the field of the pulse by Eq. [](#eq-und-level), divided by the closed form. The closed form is $W_1(0)$ of Eq. [](#eq-und-planar) for the planar undulator, or of Eq. [](#eq-und-helical) for the helical one, multiplied by the squared magnitude of the Fourier sum of $S_j^*$ at the frequency of the maximum ([](#und-level)).
+6. The value is the largest magnitude of the difference between the frequency of the maximum of the spectrum at a transverse wavenumber and the resonance of undulator radiation at that wavenumber, Eq. [](#eq-und-nux), in units of $0.8859/N$, over the non-negative wavenumbers of the grid along each transverse axis for which $x$ is at most 0.08. The spectral propagator applies to each frequency the kernel of its own wavenumber, so that the displacement of the peak satisfies Eq. [](#eq-und-nux) ([](#und-angle)).
+7. The value is the frequency of the maximum of the spectrum at the widest transverse wavenumber of the comparison along the transverse axis $x$, plus $x$ of Eq. [](#eq-und-x), in units of $0.8859/N$. It is the distance of the run from Eq. [](#eq-und-envelope), which the default propagator gives. The resonance lies below that equation by $x^2$ to second order, which is 0.44 widths at $x = 0.077$ for 55 periods, and the range brackets this distance.
+
+(val-levels-undulator-spectrum-unaveraged)=
+#### The unaveraged model
+
+The run is that of 55 periods of the FLASH1 undulator with `fel_method = unaveraged` on the undulator. In this model the field of the undulator rises over two periods at the entrance of the element and falls over two periods at its exit, and the periods of these ramps radiate less than the others ([](#und-unaveraged)). The ranges and the bounds of this part were set about the values that the two builds measured.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| FLASH1, 55 periods, unaveraged: FWHM of the fundamental peak over 0.8859/N | 1.0433 | same | 1.03 to 1.06 | 1 |
+| FLASH1, 55 periods, unaveraged: largest difference from sinc^2 over four lobes | 3.8118 × 10{sup}`−2` | same | ≤ 8 × 10{sup}`−2` | 2 |
+| FLASH1, 55 periods, unaveraged: on-axis spectral intensity at the maximum over the closed form | 0.93941 | same | 0.92 to 0.96 | 3 |
+| FLASH1, 55 periods, unaveraged: frequency of the maximum at each transverse wavenumber less -x, in units of the FWHM, at its largest | 1.7825 × 10{sup}`−2` | same | ≤ 6 × 10{sup}`−2` | 4 |
+| FLASH1, 55 periods, unaveraged: frequency of the maximum at the widest wavenumber within x = 0.14, less the resonance, in units of the FWHM | 1.7527 | same | 1.6 to 1.9 | 5 |
+| FLASH1, 55 periods, unaveraged: spectral intensity at the maximum of each transverse wavenumber over the spectrum of the deposited source, less 1 | 1.0225 × 10{sup}`−2` | same | ≤ 3 × 10{sup}`−2` | 6 |
+| FLASH1, 55 periods, unaveraged: the formula's factor at the widest wavenumber along x, over the model's | 0.34661 | same | 0.335 to 0.36 | 7 |
+| FLASH1, 55 periods, unaveraged: the formula's factor at the widest wavenumber along y, over the model's | 1.0497 | same | 1.03 to 1.07 | 7 |
+
+1. The value is the full width at half maximum of the fundamental peak of the on-axis spectrum, found by bisection on each side of its maximum, divided by $0.8859/N$, the width of Eq. [](#eq-und-line). The periods of the two ramps radiate less than the others, so that the peak is wider than that of $N$ equal planes ([](#und-unaveraged)).
+2. The value is the largest magnitude of the difference between the on-axis spectrum, divided by its maximum, and $\mathrm{sinc}^2(\pi N\nu)$ of Eq. [](#eq-und-line) centered on the maximum, at 801 frequencies within $4/N$ of the maximum. The planes that the periods of the ramps radiate are lower than the others, so that the spectrum departs from Eq. [](#eq-und-line) ([](#und-unaveraged)).
+3. The value is the spectral intensity on the axis at the maximum of the peak, computed from the field of the pulse by Eq. [](#eq-und-level), divided by $W_1(0)$ of Eq. [](#eq-und-planar) multiplied by the squared magnitude of $N$ times the mean of $S$ over the records of the run after the first. The unaveraged model records $S$ at every step, and $N$ times its mean over the undulator takes the place of the sum over the periods. The periods of the ramps radiate less than the others, so that the ratio is below 1 ([](#und-unaveraged)).
+4. The value is the largest magnitude of the difference between the frequency of the maximum of the spectrum at a transverse wavenumber and $-x$ of Eq. [](#eq-und-envelope), in units of $0.8859/N$, over the non-negative wavenumbers of the grid along each transverse axis for which $x$ is at most 0.14 for the FLASH1 undulator and at most 0.20 for the Delta undulator. The kernel of the default propagator advances the phase of such a component by $2\pi x$ from one plane of the pulse to the next, which displaces the peak by $-x$ ([](#und-angle)).
+5. The value is the frequency of the maximum of the spectrum at the widest transverse wavenumber of the comparison along the transverse axis $x$, less the resonance of undulator radiation at that wavenumber, Eq. [](#eq-und-nux), in units of $0.8859/N$. Eq. [](#eq-und-envelope) lies above the resonance by $x^2$ to second order, and the row records this distance, which the default propagator does not remove ([](#und-angle)). The range contains the difference of the two equations at that wavenumber, which is 5.2 widths at $x = 0.139$ for 165 periods of the FLASH1 undulator, 1.7 widths for 55 periods, and 7.9 widths at $x = 0.195$ for the Delta undulator.
+6. The value is the largest magnitude of $q - 1$ over the transverse wavenumbers at which the frequency of the maximum is compared with Eq. [](#eq-und-envelope). The quotient $q$ is the maximum of the spectrum at a transverse wavenumber divided by the energy that the slice deposits at that wavenumber in one period, each relative to its value at zero wavenumber. The deposited energy is the mean over the $N$ planes of the pulse of the squared magnitude of the transverse transform of a plane, which free propagation leaves unchanged. The quotient is 1 where the model applies no factor that depends on the angle of emission ([](#und-factor)).
+7. The value is the angular factor of undulator radiation divided by the quotient $q$ of the preceding row, both at the widest transverse wavenumber of the comparison along the transverse axis that the name states. The factor is $W_1(\theta)$ of Eq. [](#eq-und-jackson) at the angle of the resonance of that wavenumber, per unit area of transverse wavenumber and relative to its value on the axis. Since $q$ is 1 to the bound of that row, this row records the factor that the model does not apply, and the range brackets the value of the formula: 0.34 along $x$, the plane of the oscillation, and 1.05 along $y$ for the FLASH1 undulator, and 0.38 along either axis for the Delta undulator ([](#ex-und-factor)).
+
+(val-levels-undulator-spectrum-bunch)=
+#### A bunch of 1024 slices
+
+Eight runs of 55 periods of the FLASH1 undulator load a bunch of 1024 slices, each of 62 electrons in 8 beamlets with shot noise, at the seeds 1000 to 1007, on a grid of 32 points in a window of 1088 wavelengths. Each plane of the pulse then contains the radiation of up to 55 slices ([](#und-bunch)).
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| a bunch: planes that differ from the constant times the sum of conj(S), over the largest | 1.1632 × 10{sup}`−6` | same | ≤ 10{sup}`−4` | 1 |
+| a bunch: energy on the axis over one electron's times the electrons, mean of 8 seeds | 0.96515 | same | 0.85 to 1.15 | 2 |
+| a bunch: the same, the seeds' standard deviation | 0.12225 | same | ≤ 0.3 | 3 |
+
+1. The value is the largest, over the eight runs, of the largest magnitude of the difference between the sum of a plane over the cells of the grid and $\kappa$ multiplied by the sum of $S_j^*$ over the slices and the periods that radiated into that plane, divided by the largest magnitude of such a sum of a plane. The constant $\kappa$ is fitted by least squares in each run. The row shows that Eq. [](#eq-und-plane) holds for the sum over the slices, so that the spectrum of a run is that of the shot noise that was loaded.
+2. The value is the mean over the eight seeds of the energy that a run radiates on the axis per unit solid angle, divided by that of one electron, $W_1(0)\,N$ in the units of Eq. [](#eq-und-level), multiplied by the number of electrons of the bunch. By Parseval's theorem the energy of a run is the sum over the planes of the pulse of the squared magnitude of the sum of a plane over the cells of the grid. The ratio is 1 where the mean of $|S|^2$ in a slice is equal to the number of its electrons ([](#val-levels-shot-noise)). The half width of the range, 0.15, exceeds the standard error of the mean at the standard deviation that the next row admits, $0.3/\sqrt{8} = 0.11$.
+3. The value is the standard deviation, over the eight seeds, of the ratio of the preceding row.
 
 (val-levels-element-offsets)=
 ### `element-offsets`
