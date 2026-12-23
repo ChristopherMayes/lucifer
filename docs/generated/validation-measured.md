@@ -1152,46 +1152,155 @@ The section compares the spectral propagator, `field.propagator = "spectral"` ([
 (val-levels-fp32-lockstep)=
 ### `fp32-lockstep`
 
-| Check | Debug | Production | Bound |
-|---|---:|---:|---|
-| lockstep steady worst_pz | 1.8379 × 10{sup}`−7` | same | ≤ 2 × 10{sup}`−6` |
-| lockstep steady worst_theta | 9.1457 × 10{sup}`−6` | same | ≤ 3 × 10{sup}`−4` |
-| lockstep steady worst_phasor | 7.4542 × 10{sup}`−8` | 7.4142 × 10{sup}`−8` | ≤ 3 × 10{sup}`−5` |
-| lockstep steady worst_source | 1.2882 × 10{sup}`−5` | 1.2886 × 10{sup}`−5` | ≤ 10{sup}`−4` |
-| lockstep steady worst_field | 1.2882 × 10{sup}`−5` | 1.2888 × 10{sup}`−5` | ≤ 10{sup}`−4` |
-| lockstep steady guard ulps | 6754.8 | same | ≥ 256 |
-| bucket renormalization round trip [ulp] | 1.0000 | same | ≤ 1.5 |
-| FP64 diag byte-identical, instrument on vs off |  | same | holds |
-| mutation moves worst_theta | 1.1598 × 10{sup}`−4` | same | ≥ 9.1457 × 10{sup}`−5` |
-| mutation moves worst_source | 3.9082 × 10{sup}`−4` | 3.9081 × 10{sup}`−4` | ≥ 6.441 × 10{sup}`−5` (debug), ≥ 6.443 × 10{sup}`−5` (production) |
-| freerun compounds past lockstep (phasor) | 1.0447 × 10{sup}`−6` | 1.1537 × 10{sup}`−6` | ≥ 7.4542 × 10{sup}`−8` (debug), ≥ 7.4142 × 10{sup}`−8` (production) |
-| freerun end-to-end power divergence recorded | 6.3411 × 10{sup}`−4` | 5.9040 × 10{sup}`−4` | 0 to 10{sup}`−2` |
-| lockstep TD worst_pz | 2.1134 × 10{sup}`−7` | same | ≤ 2 × 10{sup}`−6` |
-| lockstep TD worst_theta | 9.7099 × 10{sup}`−6` | same | ≤ 3 × 10{sup}`−4` |
-| lockstep TD worst_phasor | 1.5256 × 10{sup}`−7` | 1.4949 × 10{sup}`−7` | ≤ 3 × 10{sup}`−5` |
-| lockstep TD worst_source | 5.2298 × 10{sup}`−6` | 5.2313 × 10{sup}`−6` | ≤ 10{sup}`−4` |
-| lockstep TD worst_field | 5.2362 × 10{sup}`−6` | 5.2380 × 10{sup}`−6` | ≤ 10{sup}`−4` |
-| lockstep TD guard ulps | 5247.0 | same | ≥ 256 |
-| instrument stream byte-identical, 1 vs 8 threads |  | same | holds |
-| wake with the instrument refused |  | same | holds |
-| spectral lockstep steady worst_pz | 1.8379 × 10{sup}`−7` | same | ≤ 2 × 10{sup}`−6` |
-| spectral lockstep steady worst_theta | 9.1457 × 10{sup}`−6` | same | ≤ 3 × 10{sup}`−4` |
-| spectral lockstep steady worst_phasor | 7.4542 × 10{sup}`−8` | 7.4142 × 10{sup}`−8` | ≤ 3 × 10{sup}`−5` |
-| spectral lockstep steady worst_source | 1.2882 × 10{sup}`−5` | 1.2886 × 10{sup}`−5` | ≤ 10{sup}`−4` |
-| spectral lockstep steady worst_field | 1.2883 × 10{sup}`−5` | 1.2888 × 10{sup}`−5` | ≤ 10{sup}`−4` |
-| spectral lockstep steady guard ulps | 6754.8 | same | ≥ 256 |
-| spectral FP64 diag byte-identical, instrument on vs off |  | same | holds |
-| spectral mutation moves worst_source | 3.9082 × 10{sup}`−4` | 3.9081 × 10{sup}`−4` | ≥ 6.441 × 10{sup}`−5` (debug), ≥ 6.443 × 10{sup}`−5` (production) |
-| spectral mutation moves worst_field | 3.9082 × 10{sup}`−4` | 3.9080 × 10{sup}`−4` | ≥ 6.4415 × 10{sup}`−5` (debug), ≥ 6.444 × 10{sup}`−5` (production) |
-| spectral lockstep TD worst_pz | 2.0962 × 10{sup}`−7` | same | ≤ 2 × 10{sup}`−6` |
-| spectral lockstep TD worst_theta | 9.5209 × 10{sup}`−6` | same | ≤ 3 × 10{sup}`−4` |
-| spectral lockstep TD worst_phasor | 1.3705 × 10{sup}`−7` | 1.3431 × 10{sup}`−7` | ≤ 3 × 10{sup}`−5` |
-| spectral lockstep TD worst_source | 5.1266 × 10{sup}`−6` | 5.1087 × 10{sup}`−6` | ≤ 10{sup}`−4` |
-| spectral lockstep TD worst_field | 5.1384 × 10{sup}`−6` | 5.1226 × 10{sup}`−6` | ≤ 10{sup}`−4` |
-| spectral lockstep TD guard ulps | 5247.0 | same | ≥ 256 |
-| spectral instrument stream byte-identical, 1 vs 8 threads |  | same | holds |
-| freerun under the spectral propagator refused |  | same | holds |
-| a field coarser than the slices with the twin refused |  | same | holds |
+The section checks the single-precision twin of the averaged FEL step, which the key `run.fp32_check` runs beside the double-precision step on the CPU (`src/fel_fp32_mod.f90`). The twin advances every slice in single precision from the state that the double-precision step received, and the program writes the largest difference of each quantity at every step, and the worst of the run, to `<out_root>.fp32.txt`. The checks compare the differences of one step with fixed ceilings, in a steady state and on a time-dependent window, under the slice propagator and under the spectral propagator. They require that the double-precision results of a run be unchanged by the twin, that the levels respond to an error introduced into the twin, and that configurations outside the scope of the twin be refused. Every run is one helical undulator segment of 3.99 m of the Benchmark1-SASE line at a wavelength of 0.1 nm, with 1024 macroparticles per slice in beamlets of 8, a transverse grid of 64 points and the source filter off, at 4 threads unless a part states otherwise. The script is `tests/scripts/check_fp32.py`.
+
+(val-levels-fp32-lockstep-steady)=
+#### The levels of one step in a steady state
+
+The run is a steady state, one slice with a current of 3000 A and a seed of 5 kW, under `run.fp32_check = "lockstep"`. In this mode the single-precision state of the twin is formed again from the double-precision state before every step, so that each level is the error of one step, and an erroneous expression of the twin appears as a large level at the first step. The segment is traversed in 89 steps of three undulator periods. The transverse coordinates are advanced in double precision and enter the twin rounded, and their columns of the file are not checked.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| lockstep steady worst_pz | 1.8379 × 10{sup}`−7` | same | ≤ 2 × 10{sup}`−6` | 1 |
+| lockstep steady worst_theta | 9.1457 × 10{sup}`−6` | same | ≤ 3 × 10{sup}`−4` | 2 |
+| lockstep steady worst_phasor | 7.4542 × 10{sup}`−8` | 7.4142 × 10{sup}`−8` | ≤ 3 × 10{sup}`−5` | 3 |
+| lockstep steady worst_source | 1.2882 × 10{sup}`−5` | 1.2886 × 10{sup}`−5` | ≤ 10{sup}`−4` | 4 |
+| lockstep steady worst_field | 1.2882 × 10{sup}`−5` | 1.2888 × 10{sup}`−5` | ≤ 10{sup}`−4` | 5 |
+| lockstep steady guard ulps | 6754.8 | same | ≥ 256 | 6 |
+| bucket renormalization round trip [ulp] | 1.0000 | same | ≤ 1.5 | 7 |
+
+1. The value is the largest difference between the relative momentum deviation $p_z = (p - p_0)/p_0$ of a particle after one step of the twin and after the double-precision step, divided by the largest $|p_z|$ of the slice. It is the worst over the slices and over the steps of the run. The twin integrates the energy as the offset $\gamma - \gamma_0$ and converts it to $p_z$ at the end of the step. The value is compared with a ceiling that was fixed when the check was written.
+2. The value is the largest difference, in radians, between the ponderomotive phase of a particle after one step of the twin and after the double-precision step. It is the worst over the slices and over the steps of the run. Both phases are measured from the reference phase of the slice, which is evaluated once in double precision, so that the twin integrates a small residual. The difference is absolute and is divided by no scale. The value is compared with a ceiling that was fixed when the check was written.
+3. The value is the modulus of the difference between the source phasor $\sum_j w_j f_j e^{-i\theta_j}$ of a slice after one step of the twin and after the double-precision step, divided by $\sum_j w_j f_j$, where $w_j$ is the weight of a macroparticle, $\theta_j$ its phase and $f_j$ the ratio of the undulator parameter at its position to that on the axis. It is the worst over the slices and over the steps of the run. With this normalization the value is the error of the bunching factor. The value is compared with a ceiling that was fixed when the check was written.
+4. The value is the Euclidean norm, over the transverse grid, of the difference between the source of a slice deposited in single precision and that deposited in double precision, multiplied by the factor of two with which the source enters the field and divided by the norm of the double-precision field after the step. It is the worst over the slices and over the steps of the run. Both deposits take the particles after the double-precision step, rounded for the single-precision deposit, so that the value is the error of the deposit alone. The value is compared with a ceiling that was fixed when the check was written.
+5. The value is the Euclidean norm, over the transverse grid, of the difference between the field record of the twin and the double-precision field of a slice after one step, divided by the norm of the latter. It is the worst over the slices and over the steps of the run. The record of the twin is rounded from the double-precision record before the step and is advanced with the single-precision transforms of FFTW, with the rounded factors of the double-precision propagator and with the single-precision source. The value is compared with a ceiling that was fixed when the check was written.
+6. The value is the guard of the residual ([](#perf-fp32-twin)). For each slice and step it is the median, over the particles, of the magnitude of the increment of the residual phase in the step, in units of the spacing of single-precision numbers at the largest residual phase of the slice, and the value is the smallest over the slices and over the steps of the run. An increment below one such unit is lost in the rounding, and the bunching then does not develop in single precision. The program refuses a run whose guard is below 32, and the check requires 256.
+7. The value is the largest change of a single-precision residual under a shift by $\beta$ times the spacing of the slices followed by the opposite shift (`fel_fp32_renorm`), the operation that refers a residual to the reference of another slice. It is taken over 4097 residuals evenly spaced across one slice, in units of the spacing of single-precision numbers at the magnitude of the shift. Each of the two subtractions is rounded once, the first by at most one such unit and the second by at most half of one, so that 1.5 units bound the round trip of a correct operation.
+
+(val-levels-fp32-lockstep-instrument)=
+#### The effect of the twin on the run, and its response to an error
+
+The steady state of the first part is run twice more, once without the twin and once with the twin and `run.fp32_mutate = true`. That key exists for this check. It rounds the longitudinal residual that the twin integrates, and the residual phase that its deposit reads, to 256 spacings of the single-precision number, which removes eight bits of the mantissa. The two rows of the mutation show that the levels of the phase and of the source respond to an error of the twin.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| FP64 diag byte-identical, instrument on vs off |  | same | holds | 1 |
+| mutation moves worst_theta | 1.1598 × 10{sup}`−4` | same | ≥ 9.1457 × 10{sup}`−5` | 2 |
+| mutation moves worst_source | 3.9082 × 10{sup}`−4` | 3.9081 × 10{sup}`−4` | ≥ 6.441 × 10{sup}`−5` (debug), ≥ 6.443 × 10{sup}`−5` (production) | 3 |
+
+1. The assertion is that the diagnostic file `<out_root>.diag.txt` of the run with the twin is identical, byte for byte, to that of the same run without it. The twin reads the double-precision state and writes none of it, so that the double-precision results of a run must not depend on the instrument.
+2. The value is the worst difference of the phase, defined as in the rows of the lockstep levels, in the run with `run.fp32_mutate = true`. It must reach ten times the level of the run without the mutation. It is not required to exceed the ceiling of the phase.
+3. The value is the worst difference of the source, defined as in the rows of the lockstep levels, in the run with `run.fp32_mutate = true`. It must reach five times the level of the run without the mutation. It is not required to exceed the ceiling of the source.
+
+(val-levels-fp32-lockstep-freerun)=
+#### The divergence accumulated over the segment
+
+The steady state is run with `run.fp32_check = "freerun"`. The twin then retains its longitudinal residuals, its momenta and its field record from one step to the next. Its deposit enters its own field and its particles read that field, so that the twin is a complete single-precision run beside the double-precision run. The transverse coordinates are taken from the double-precision run at every step in this mode also. The program admits the mode on a window of one slice alone, since the twin does not slip its field.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| freerun compounds past lockstep (phasor) | 1.0447 × 10{sup}`−6` | 1.1537 × 10{sup}`−6` | ≥ 7.4542 × 10{sup}`−8` (debug), ≥ 7.4142 × 10{sup}`−8` (production) | 1 |
+| freerun end-to-end power divergence recorded | 6.3411 × 10{sup}`−4` | 5.9040 × 10{sup}`−4` | 0 to 10{sup}`−2` | 2 |
+
+1. The value is the worst difference of the source phasor, defined as in the rows of the lockstep levels, in the run in the freerun mode. It must exceed the level of the lockstep run of the first part. A twin that retains its state accumulates the error of every step, so that a level equal to that of the lockstep run would show that the state had not been retained.
+2. The value is the relative difference between the power of the single-precision field and that of the double-precision field after the last step of the run in the freerun mode, where the power is the sum of the squared modulus of the field over the transverse grid. The segment is in the regime of exponential gain. The value must be positive, since a difference of zero would show that the twin had not run on a state of its own, and it must not exceed $10^{-2}$.
+
+(val-levels-fp32-lockstep-window)=
+#### The levels of one step on a time-dependent window
+
+The window contains 8 slices of 3 wavelengths with a uniform current of 2000 A, no seed and shot noise by the method `"first_order"`. The run is made under `run.fp32_check = "lockstep"` at 8 threads. The levels are those of the first part, and the worst is taken over the 8 slices as well as over the steps. The run is repeated at 1 thread.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| lockstep TD worst_pz | 2.1134 × 10{sup}`−7` | same | ≤ 2 × 10{sup}`−6` | 1 |
+| lockstep TD worst_theta | 9.7099 × 10{sup}`−6` | same | ≤ 3 × 10{sup}`−4` | 2 |
+| lockstep TD worst_phasor | 1.5256 × 10{sup}`−7` | 1.4949 × 10{sup}`−7` | ≤ 3 × 10{sup}`−5` | 3 |
+| lockstep TD worst_source | 5.2298 × 10{sup}`−6` | 5.2313 × 10{sup}`−6` | ≤ 10{sup}`−4` | 4 |
+| lockstep TD worst_field | 5.2362 × 10{sup}`−6` | 5.2380 × 10{sup}`−6` | ≤ 10{sup}`−4` | 5 |
+| lockstep TD guard ulps | 5247.0 | same | ≥ 256 | 6 |
+| instrument stream byte-identical, 1 vs 8 threads |  | same | holds | 7 |
+
+1. The value is the largest difference between the relative momentum deviation $p_z = (p - p_0)/p_0$ of a particle after one step of the twin and after the double-precision step, divided by the largest $|p_z|$ of the slice. It is the worst over the slices and over the steps of the run. The twin integrates the energy as the offset $\gamma - \gamma_0$ and converts it to $p_z$ at the end of the step. The value is compared with a ceiling that was fixed when the check was written.
+2. The value is the largest difference, in radians, between the ponderomotive phase of a particle after one step of the twin and after the double-precision step. It is the worst over the slices and over the steps of the run. Both phases are measured from the reference phase of the slice, which is evaluated once in double precision, so that the twin integrates a small residual. The difference is absolute and is divided by no scale. The value is compared with a ceiling that was fixed when the check was written.
+3. The value is the modulus of the difference between the source phasor $\sum_j w_j f_j e^{-i\theta_j}$ of a slice after one step of the twin and after the double-precision step, divided by $\sum_j w_j f_j$, where $w_j$ is the weight of a macroparticle, $\theta_j$ its phase and $f_j$ the ratio of the undulator parameter at its position to that on the axis. It is the worst over the slices and over the steps of the run. With this normalization the value is the error of the bunching factor. The value is compared with a ceiling that was fixed when the check was written.
+4. The value is the Euclidean norm, over the transverse grid, of the difference between the source of a slice deposited in single precision and that deposited in double precision, multiplied by the factor of two with which the source enters the field and divided by the norm of the double-precision field after the step. It is the worst over the slices and over the steps of the run. Both deposits take the particles after the double-precision step, rounded for the single-precision deposit, so that the value is the error of the deposit alone. The value is compared with a ceiling that was fixed when the check was written.
+5. The value is the Euclidean norm, over the transverse grid, of the difference between the field record of the twin and the double-precision field of a slice after one step, divided by the norm of the latter. It is the worst over the slices and over the steps of the run. The record of the twin is rounded from the double-precision record before the step and is advanced with the single-precision transforms of FFTW, with the rounded factors of the double-precision propagator and with the single-precision source. The value is compared with a ceiling that was fixed when the check was written.
+6. The value is the guard of the residual ([](#perf-fp32-twin)). For each slice and step it is the median, over the particles, of the magnitude of the increment of the residual phase in the step, in units of the spacing of single-precision numbers at the largest residual phase of the slice, and the value is the smallest over the slices and over the steps of the run. An increment below one such unit is lost in the rounding, and the bunching then does not develop in single precision. The program refuses a run whose guard is below 32, and the check requires 256.
+7. The assertion is that the file `<out_root>.fp32.txt` of the run at 8 threads is identical, byte for byte, to that of the same run at 1 thread. The twin of a slice writes to the state and to the row of that slice alone, and the reduction over the slices is serial, so that the record of the instrument must not depend on the number of threads.
+
+(val-levels-fp32-lockstep-wake)=
+#### The refusal of a wake
+
+The twin on the CPU repeats the advance of the fundamental in one polarization without collective effects. At the first step with the twin, `fel_track_und_step` refuses harmonic members of the field set, a second polarization, the coherent source model, a wake and the space charge. The steady state is run here with the resistive-wall wake of the chamber, and the section does not run the other four refusals.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| wake with the instrument refused |  | same | holds | 1 |
+
+1. The assertion is that the run with the twin and `wake.on = true` ends with a nonzero status and prints `FP32_CHECK DOES NOT COVER WAKES`. The levels of a twin without the wake would describe a step other than the step of the run.
+
+(val-levels-fp32-lockstep-spectral-steady)=
+#### The steady state under the spectral propagator
+
+The steady state of the first part is run with `field.propagator = "spectral"` ([](#spectral-what-changes)). The record of the twin then takes the kernel pass of the propagator in single precision, in the order of the double-precision pass: the transverse transform of every plane, the transform along $\tau$ with factors rounded from the double-precision table, and the inverse transforms, followed by the deposit of each slice (`fel_fp32_spectral_pass`, `fel_spectral_twin_close`). The rows of the source and of the field are read after the double-precision kernel pass and deposit and before the slip. A window of one slice has no pad, and its transform along $\tau$ has length one. The levels and the ceilings are those of the first part. The run is repeated without the twin and with `run.fp32_mutate = true`.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| spectral lockstep steady worst_pz | 1.8379 × 10{sup}`−7` | same | ≤ 2 × 10{sup}`−6` | 1 |
+| spectral lockstep steady worst_theta | 9.1457 × 10{sup}`−6` | same | ≤ 3 × 10{sup}`−4` | 2 |
+| spectral lockstep steady worst_phasor | 7.4542 × 10{sup}`−8` | 7.4142 × 10{sup}`−8` | ≤ 3 × 10{sup}`−5` | 3 |
+| spectral lockstep steady worst_source | 1.2882 × 10{sup}`−5` | 1.2886 × 10{sup}`−5` | ≤ 10{sup}`−4` | 4 |
+| spectral lockstep steady worst_field | 1.2883 × 10{sup}`−5` | 1.2888 × 10{sup}`−5` | ≤ 10{sup}`−4` | 5 |
+| spectral lockstep steady guard ulps | 6754.8 | same | ≥ 256 | 6 |
+| spectral FP64 diag byte-identical, instrument on vs off |  | same | holds | 7 |
+| spectral mutation moves worst_source | 3.9082 × 10{sup}`−4` | 3.9081 × 10{sup}`−4` | ≥ 6.441 × 10{sup}`−5` (debug), ≥ 6.443 × 10{sup}`−5` (production) | 8 |
+| spectral mutation moves worst_field | 3.9082 × 10{sup}`−4` | 3.9080 × 10{sup}`−4` | ≥ 6.4415 × 10{sup}`−5` (debug), ≥ 6.444 × 10{sup}`−5` (production) | 9 |
+
+1. The value is the largest difference between the relative momentum deviation $p_z = (p - p_0)/p_0$ of a particle after one step of the twin and after the double-precision step, divided by the largest $|p_z|$ of the slice. It is the worst over the slices and over the steps of the run. The twin integrates the energy as the offset $\gamma - \gamma_0$ and converts it to $p_z$ at the end of the step. The value is compared with a ceiling that was fixed when the check was written.
+2. The value is the largest difference, in radians, between the ponderomotive phase of a particle after one step of the twin and after the double-precision step. It is the worst over the slices and over the steps of the run. Both phases are measured from the reference phase of the slice, which is evaluated once in double precision, so that the twin integrates a small residual. The difference is absolute and is divided by no scale. The value is compared with a ceiling that was fixed when the check was written.
+3. The value is the modulus of the difference between the source phasor $\sum_j w_j f_j e^{-i\theta_j}$ of a slice after one step of the twin and after the double-precision step, divided by $\sum_j w_j f_j$, where $w_j$ is the weight of a macroparticle, $\theta_j$ its phase and $f_j$ the ratio of the undulator parameter at its position to that on the axis. It is the worst over the slices and over the steps of the run. With this normalization the value is the error of the bunching factor. The value is compared with a ceiling that was fixed when the check was written.
+4. The value is the Euclidean norm, over the transverse grid, of the difference between the source of a slice deposited in single precision and that deposited in double precision, multiplied by the factor of two with which the source enters the field and divided by the norm of the double-precision field after the step. It is the worst over the slices and over the steps of the run. Both deposits take the particles after the double-precision step, rounded for the single-precision deposit, so that the value is the error of the deposit alone. The value is compared with a ceiling that was fixed when the check was written.
+5. The value is the Euclidean norm, over the transverse grid, of the difference between the field record of the twin and the double-precision field of a slice after one step, divided by the norm of the latter. It is the worst over the slices and over the steps of the run. The record of the twin is rounded from the double-precision record before the step and is advanced with the single-precision transforms of FFTW, with the rounded factors of the double-precision propagator and with the single-precision source. The value is compared with a ceiling that was fixed when the check was written.
+6. The value is the guard of the residual ([](#perf-fp32-twin)). For each slice and step it is the median, over the particles, of the magnitude of the increment of the residual phase in the step, in units of the spacing of single-precision numbers at the largest residual phase of the slice, and the value is the smallest over the slices and over the steps of the run. An increment below one such unit is lost in the rounding, and the bunching then does not develop in single precision. The program refuses a run whose guard is below 32, and the check requires 256.
+7. The assertion is that the diagnostic file `<out_root>.diag.txt` of the run with the twin is identical, byte for byte, to that of the same run without it. The twin reads the double-precision state and writes none of it, so that the double-precision results of a run must not depend on the instrument.
+8. The value is the worst difference of the source, defined as in the rows of the lockstep levels, in the run with `run.fp32_mutate = true`. It must reach five times the level of the run without the mutation. It is not required to exceed the ceiling of the source.
+9. The value is the worst difference of the field, defined as in the rows of the lockstep levels, in the run with `run.fp32_mutate = true`. It must reach five times the level of the run without the mutation. It is not required to exceed the ceiling of the field.
+
+(val-levels-fp32-lockstep-spectral-window)=
+#### The time-dependent window under the spectral propagator
+
+The window of 8 slices is run under the spectral propagator with `field.n_wavelength = 3`, so that a plane of the field is a slice of the window and the rows of the twin are compared slice by slice. The record of the twin contains the planes of the window and those of the pad, all rounded from the double-precision record before the step. The run is made at 8 threads and repeated at 1 thread.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| spectral lockstep TD worst_pz | 2.0962 × 10{sup}`−7` | same | ≤ 2 × 10{sup}`−6` | 1 |
+| spectral lockstep TD worst_theta | 9.5209 × 10{sup}`−6` | same | ≤ 3 × 10{sup}`−4` | 2 |
+| spectral lockstep TD worst_phasor | 1.3705 × 10{sup}`−7` | 1.3431 × 10{sup}`−7` | ≤ 3 × 10{sup}`−5` | 3 |
+| spectral lockstep TD worst_source | 5.1266 × 10{sup}`−6` | 5.1087 × 10{sup}`−6` | ≤ 10{sup}`−4` | 4 |
+| spectral lockstep TD worst_field | 5.1384 × 10{sup}`−6` | 5.1226 × 10{sup}`−6` | ≤ 10{sup}`−4` | 5 |
+| spectral lockstep TD guard ulps | 5247.0 | same | ≥ 256 | 6 |
+| spectral instrument stream byte-identical, 1 vs 8 threads |  | same | holds | 7 |
+
+1. The value is the largest difference between the relative momentum deviation $p_z = (p - p_0)/p_0$ of a particle after one step of the twin and after the double-precision step, divided by the largest $|p_z|$ of the slice. It is the worst over the slices and over the steps of the run. The twin integrates the energy as the offset $\gamma - \gamma_0$ and converts it to $p_z$ at the end of the step. The value is compared with a ceiling that was fixed when the check was written.
+2. The value is the largest difference, in radians, between the ponderomotive phase of a particle after one step of the twin and after the double-precision step. It is the worst over the slices and over the steps of the run. Both phases are measured from the reference phase of the slice, which is evaluated once in double precision, so that the twin integrates a small residual. The difference is absolute and is divided by no scale. The value is compared with a ceiling that was fixed when the check was written.
+3. The value is the modulus of the difference between the source phasor $\sum_j w_j f_j e^{-i\theta_j}$ of a slice after one step of the twin and after the double-precision step, divided by $\sum_j w_j f_j$, where $w_j$ is the weight of a macroparticle, $\theta_j$ its phase and $f_j$ the ratio of the undulator parameter at its position to that on the axis. It is the worst over the slices and over the steps of the run. With this normalization the value is the error of the bunching factor. The value is compared with a ceiling that was fixed when the check was written.
+4. The value is the Euclidean norm, over the transverse grid, of the difference between the source of a slice deposited in single precision and that deposited in double precision, multiplied by the factor of two with which the source enters the field and divided by the norm of the double-precision field after the step. It is the worst over the slices and over the steps of the run. Both deposits take the particles after the double-precision step, rounded for the single-precision deposit, so that the value is the error of the deposit alone. The value is compared with a ceiling that was fixed when the check was written.
+5. The value is the Euclidean norm, over the transverse grid, of the difference between the field record of the twin and the double-precision field of a slice after one step, divided by the norm of the latter. It is the worst over the slices and over the steps of the run. The record of the twin is rounded from the double-precision record before the step and is advanced with the single-precision transforms of FFTW, with the rounded factors of the double-precision propagator and with the single-precision source. The value is compared with a ceiling that was fixed when the check was written.
+6. The value is the guard of the residual ([](#perf-fp32-twin)). For each slice and step it is the median, over the particles, of the magnitude of the increment of the residual phase in the step, in units of the spacing of single-precision numbers at the largest residual phase of the slice, and the value is the smallest over the slices and over the steps of the run. An increment below one such unit is lost in the rounding, and the bunching then does not develop in single precision. The program refuses a run whose guard is below 32, and the check requires 256.
+7. The assertion is that the file `<out_root>.fp32.txt` of the run at 8 threads is identical, byte for byte, to that of the same run at 1 thread. The twin of a slice writes to the state and to the row of that slice alone, and the reduction over the slices is serial, so that the record of the instrument must not depend on the number of threads.
+
+(val-levels-fp32-lockstep-spectral-refusals)=
+#### The refusals under the spectral propagator
+
+Under the spectral propagator and without the device, `fel_setup_mod` refuses two configurations of the twin before the run begins.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| freerun under the spectral propagator refused |  | same | holds | 1 |
+| a field coarser than the slices with the twin refused |  | same | holds | 2 |
+
+1. The assertion is that the steady state with `run.fp32_check = "freerun"` under the spectral propagator ends with a nonzero status and a message that contains `DOES NOT COVER FP32_CHECK = "freerun"`. The freerun mode is restricted to a window of one slice, which has neither a pad nor a slip, so that such a run would measure the slice propagator.
+2. The assertion is that a lockstep run on a window of 48 slices of 3 wavelengths with `field.n_wavelength = 6`, one plane of the field for two slices, ends with a nonzero status and a message that contains `WHICH THE FP32 CHECK'S CPU TWIN DOES NOT COVER`. The rows of the twin are read slice by slice, which requires one plane of the field per slice. The window has 24 planes, more than the 8 that a stated `field.n_wavelength` must leave, so that the refusal of too few planes does not precede this one.
 
 (val-levels-device)=
 ### `device`
