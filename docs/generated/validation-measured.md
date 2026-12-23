@@ -1594,20 +1594,48 @@ The chamber wake ([](#sec-wakes)) is applied on the device in the averaged mode:
 (val-levels-spontaneous)=
 ### `spontaneous`
 
-| Check | Debug | Production | Bound |
-|---|---:|---:|---|
-| Bmad runge_kutta + radiation vs analytic, \|ratio - 1\| | 1.0496 × 10{sup}`−4` | same | 0 to 5 × 10{sup}`−3` |
-| Bmad runge_kutta, radiation OFF: \|d gamma\| (integrator conserves) | 0 | same | 0 to 10{sup}`−9` |
-| averaged mode: beam debit / analytic (KMR does NOT charge the beam) | 4.4153 × 10{sup}`−4` | same | 0 to 2 × 10{sup}`−2` |
-| unaveraged: captured fraction of the analytic rate at the reference grid | 3.3163 × 10{sup}`−2` | same | 10{sup}`−2` to 8 × 10{sup}`−2` |
-| unaveraged: acceptance SCALING, measured/predicted ratio over 16x solid angle | 1.0788 | same | 0.5 to 2 |
-| damping: averaged mode vs analytic, \|ratio - 1\| | 4.4381 × 10{sup}`−4` | same | 0 to 5 × 10{sup}`−3` |
-| damping: unaveraged mode vs the ramp+capture composite, \|ratio - 1\| | 2.1046 × 10{sup}`−6` | same | 0 to 2 × 10{sup}`−2` |
-| fluctuations: averaged sigma growth vs analytic, \|ratio - 1\| | 1.3468 × 10{sup}`−2` | same | 0 to 5 × 10{sup}`−2` |
-| fluctuations: unaveraged sigma growth vs analytic, \|ratio - 1\| | 1.7894 × 10{sup}`−2` | same | 0 to 5 × 10{sup}`−2` |
-| fluctuations: FEL form vs Bmad runge_kutta+fluctuations, \|ln ratio\| | 0.13485 | same | 0 to 0.25 |
-| fluctuations: 1-thread vs 8-thread byte-identical (0 = yes) | 0 | same | 0 to 0.5 |
-| ledger: max\|d(E+U+U_esc-U_spont+E_rad)\| / turnover, radiation on | 1.3261 × 10{sup}`−14` | 1.2780 × 10{sup}`−14` | 0 to 10{sup}`−3` |
+The section checks the loss of energy of the beam to spontaneous emission in the two FEL models against the classical rate $d\gamma/ds = \tfrac23 r_e\gamma^2 k_u^2 a_w^2$ ([](#sec-spontaneous)), and the radiation damping and the quantum fluctuations of Bmad in both models, with no run of Genesis4. The helical undulator of `tests/bmad/spont_probe.bmad`, of 40 periods and a length of 0.60 m, is tracked from one beam in a window of 24 slices, with shot noise and without a seed, by the `runge_kutta` tracking of Bmad (`spont_probe_rk.bmad`, under `run.reference_run`), by the averaged model and by the unaveraged model. The loss $\Delta\gamma$ of a run is the decrease of the mean energy from the first record of the diagnostic file to the last, averaged over the slices, in units of $m_ec^2$. The classical loss is $\Delta\gamma_{\mathrm{cl}} = \tfrac23 r_e\gamma_0^2 k_u^2 a_w^2 L$ over the length $L$. The script is `tests/scripts/check_spontaneous.py`.
+
+(val-levels-spontaneous-loss)=
+#### The loss of energy to spontaneous emission
+
+The `runge_kutta` tracking of Bmad with `bmad.radiation_damping_on` contains no FEL model and no grid, and it is the independent evaluation of the classical rate. With the radiation switches off, the averaged model takes no energy from the beam for its spontaneous emission. The unaveraged model takes the energy of that part of the emission which the grid represents, namely the angles up to $\theta_{\max} = \lambda/(2\,\Delta x)$, which is a small fraction of the classical rate.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| Bmad runge_kutta + radiation vs analytic, \|ratio - 1\| | 1.0496 × 10{sup}`−4` | same | 0 to 5 × 10{sup}`−3` | 1 |
+| Bmad runge_kutta, radiation OFF: \|d gamma\| (integrator conserves) | 0 | same | 0 to 10{sup}`−9` | 2 |
+| averaged mode: beam debit / analytic (KMR does NOT charge the beam) | 4.4153 × 10{sup}`−4` | same | 0 to 2 × 10{sup}`−2` | 3 |
+| unaveraged: captured fraction of the analytic rate at the reference grid | 3.3163 × 10{sup}`−2` | same | 10{sup}`−2` to 8 × 10{sup}`−2` | 4 |
+| unaveraged: acceptance SCALING, measured/predicted ratio over 16x solid angle | 1.0788 | same | 0.5 to 2 | 5 |
+
+1. The value is $|\Delta\gamma/\Delta\gamma_{\mathrm{cl}} - 1|$ for the loss under the `runge_kutta` tracking of Bmad with `bmad.radiation_damping_on`. The bound is $5\times10^{-3}$.
+2. The value is the absolute loss, in units of $m_ec^2$, under the `runge_kutta` tracking of Bmad with the radiation off. The integrator must not change the mean energy of the beam, and the bound is $10^{-9}$.
+3. The value is the ratio of the absolute loss in the averaged model, with the radiation switches off, to the classical loss. A step of the averaged model adds its source to the field and kicks the particles with the field alone, so that the energy of the spontaneous emission is not taken from the beam ([](#sec-spontaneous)). The loss is therefore held near zero, with a bound of 0.02.
+4. The value is the ratio of the loss in the unaveraged model at the reference grid of 256 points, with the radiation switches off, to the classical loss. The beam loses the energy of the emission within the angle $\theta_{\max}$ that the grid represents. The value is held to the range from 0.01 to 0.08, and the script prints beside it the fraction of the angular distribution of a dipole inside $\theta_{\max}$, which is not compared.
+5. The value is the ratio of the measured to the predicted increase of the loss in the unaveraged model from a grid of 64 points to a grid of 256 points at a fixed half width, between which the solid angle that the grid represents increases by a factor of about 16. The predicted increase is the ratio of the fractions of the angular distribution of a dipole, $(1+u^2)/(1+u)^4$ with $u = \gamma^2\theta^2/(1+a_w^2)$, inside the angles $\theta_{\max}$ of the two grids. That distribution is exact for $a_w \ll 1$ and approximate at the $a_w$ of this undulator. The value is held to the range from 0.5 to 2.
+
+(val-levels-spontaneous-switches)=
+#### The radiation switches of Bmad in the two models
+
+Both models apply `bmad.radiation_damping_on` and `bmad.radiation_fluctuations_on` in their own step ([](#sec-spontaneous)). The loss with the damping on is compared with the classical loss. The growth of the energy spread with the fluctuations on is compared with the variance of quantum diffusion and with the `runge_kutta` tracking of Bmad. The runs with fluctuations start from a beam with a relative momentum spread of $10^{-12}$, so that the rms spread $\sigma_\gamma$ at the exit, averaged over the slices and in units of $m_ec^2$, is the growth itself.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| damping: averaged mode vs analytic, \|ratio - 1\| | 4.4381 × 10{sup}`−4` | same | 0 to 5 × 10{sup}`−3` | 1 |
+| damping: unaveraged mode vs the ramp+capture composite, \|ratio - 1\| | 2.1046 × 10{sup}`−6` | same | 0 to 2 × 10{sup}`−2` | 2 |
+| fluctuations: averaged sigma growth vs analytic, \|ratio - 1\| | 1.3468 × 10{sup}`−2` | same | 0 to 5 × 10{sup}`−2` | 3 |
+| fluctuations: unaveraged sigma growth vs analytic, \|ratio - 1\| | 1.7894 × 10{sup}`−2` | same | 0 to 5 × 10{sup}`−2` | 3 |
+| fluctuations: FEL form vs Bmad runge_kutta+fluctuations, \|ln ratio\| | 0.13485 | same | 0 to 0.25 | 4 |
+| fluctuations: 1-thread vs 8-thread byte-identical (0 = yes) | 0 | same | 0 to 0.5 | 5 |
+| ledger: max\|d(E+U+U_esc-U_spont+E_rad)\| / turnover, radiation on | 1.3261 × 10{sup}`−14` | 1.2780 × 10{sup}`−14` | 0 to 10{sup}`−3` | 6 |
+
+1. The value is $|\Delta\gamma/\Delta\gamma_{\mathrm{cl}} - 1|$ for the loss in the averaged model with `bmad.radiation_damping_on`. The model takes almost no energy from the beam without the switch, so that its loss with the switch is the classical loss. The bound is $5\times10^{-3}$.
+2. The value is $|\Delta\gamma/\Delta\gamma_{\mathrm{c}} - 1|$ for the loss in the unaveraged model with `bmad.radiation_damping_on`, where $\Delta\gamma_{\mathrm{c}}$ is the sum of two terms. The first is the classical loss multiplied by $1 - \tfrac54\,l_{\mathrm{ramp}}/L$, which is the integral of the square of the envelope for the $\sin^2$ ramps of two periods at each end. The second is the loss that the same model has at the reference grid without the switch, as it is measured for the check of the fraction that the grid represents. The bound is 0.02.
+3. The value is $|\sigma_\gamma/\sigma_{\mathrm{qd}} - 1|$ for the model that the name of the check states, with `bmad.radiation_fluctuations_on`. The reference is the variance of quantum diffusion, $\sigma_{\mathrm{qd}}^2 = 1.015\times10^{-27}\,k_u^3 a_w^2 F(a_w)\gamma_0^4 L$ with $k_u$ in $\mathrm{m}^{-1}$ and $L$ in meters, and with the fit $F(a_w) = 1.42\,a_w + 1/(1 + 1.5\,a_w + 0.95\,a_w^2)$ for a helical undulator. The bound is 0.05.
+4. The value is $|\ln(\sigma_\gamma^{\mathrm{av}}/\sigma_\gamma^{\mathrm{rk}})|$, where the two spreads are those of the averaged model and of the `runge_kutta` tracking of Bmad, each with `bmad.radiation_fluctuations_on`. The fluctuations of Bmad are an independent implementation, and its variance differs from the fit of Genesis4 by the conventions of the two references. The bound of 0.25 admits that difference.
+5. The value is 0 where the diagnostic file and the ledger of the unaveraged model with both switches on, at a grid of 128 points, are identical, byte for byte, at 1 thread and at 8 threads, and 1 otherwise. One random number is drawn for each beamlet, serially and in a fixed order of the slices, so that the result does not depend on the number of threads.
+6. The value is the largest deviation of the sum $E_{\mathrm{beam}} + U + U_{\mathrm{esc}} - U_{\mathrm{sp}} + E_{\mathrm{rad}}$ of the ledger ([](#sec-ledger)) from its value at the first record, divided by the turnover, in the unaveraged model with both switches on at the reference grid. The turnover is the sum of the absolute changes of $U$ from one record to the next and of the final absolute values of $U_{\mathrm{esc}}$, $U_{\mathrm{sp}}$ and $E_{\mathrm{rad}}$. The term $E_{\mathrm{rad}}$ is the sum of the losses that were applied to the particles, so that the sum is conserved with the radiation on. The bound is $10^{-3}$.
 
 (val-levels-undulator-spectrum)=
 ### `undulator-spectrum`
