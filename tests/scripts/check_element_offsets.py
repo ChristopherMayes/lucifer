@@ -9,24 +9,28 @@ particles is tracked through each with the radiation off, a dark run with a quie
 start and no shot noise, so the orbits are the magnetic optics alone, four ways:
 
   bs   Bmad's own bmad_standard, track_a_wiggler. The averaged FEL mode's transverse
-       maps are this routine's, flattened per step, so the two must agree to
-       roundoff on what each attribute does.
+       maps are this routine's, flattened per step, so the two must agree on what
+       each attribute does to the step discretization of the octupole term.
   rk   Bmad's own runge_kutta through the planar field, the physics reference. The
        exit orbit carries the undulation, which the averaged mode leaves out and the
-       hard-edged unaveraged run carries differently, so the comparison is made on
+       ramped unaveraged run ends without, so the comparison is made on
        differences: what the attribute changes at the exit, particle by particle.
   avg  The averaged FEL mode, whose maps take the offset, the kx strengths and the
        half kicks at the faces as track_a_wiggler does.
-  uv   The unaveraged FEL mode with the hard-edged field, so that its field is the
-       runge_kutta field: the vector potential of Bmad's planar model with kx, about
-       the offset axis, with the kicks as a uniform field over the element.
+  uv   The unaveraged FEL mode with its default ramps of two periods at each end. Its
+       field is the vector potential of Bmad's planar model with kx, about the offset
+       axis, under the envelope of the ramps, with the kicks as a uniform field over
+       the element.
 
 For each attribute and each tracker, d = exit(attribute) - exit(none) per particle,
-in x, y, px and py. The checks hold max |d_avg - d_bs| / max |d_bs| near roundoff,
-and max |d_uv - d_rk| / max |d_rk| and max |d_avg - d_rk| / max |d_rk| at the model
-level. The kick's d_rk itself is checked against the kick: px moves by hkick and x by
-L hkick / 2. Two refusals are matched on their messages, kx on a helical element and
-a pitched element.
+in x, y, px and py. The checks hold max |d_avg - d_bs| / max |d_bs| at the level of
+the octupole term, and max |d_avg - d_rk| / max |d_rk| and max |d_uv - f d_rk| /
+max |d_rk| at the model level, where f = 1 - 5 l_ramp / (4 L) is the share of the
+focusing integral that the ramps leave. The kicks of the two FEL modes are checked
+against the attribute: px moves by hkick and x by L hkick / 2. What Bmad's own two
+trackers give for a kick is printed and not held. All the attributes together are held
+to the sum of the three cases. Two refusals are matched on their messages, kx on a
+helical element and a pitched element.
 
 Run by the validation suite. Exits nonzero on failure.
 """
@@ -40,7 +44,7 @@ import sys
 
 import numpy as np
 
-from checkrec import record
+from checkrec import group, purpose, record
 from lucifer.beam import read_slices
 from lucifer.flat import to_toml as to_groups
 
@@ -95,22 +99,115 @@ TRACKERS = {
     "uv": ("UNDS[fel_method] = unaveraged\n", ""),
 }
 
+# The paragraphs and the statements that the page of levels takes from this script. A
+# statement says what a value is, what it is compared with and the reason for the bound
+# where one is known.
 
-def check(name, value, bound, note=""):
+PURPOSE = (
+    "The section checks the attributes `x_offset`, `y_offset`, `kx`, `hkick` and `vkick` of an FEL "
+    "element ([](#sec-element)) against the tracking of Bmad, with no run of Genesis4. The planar "
+    "undulator of `tests/bmad/offset_probe.bmad`, of 40 periods and a length $L$ of 0.60 m, has in "
+    "turn no attribute, the two offsets, a `kx` of $2k_u$, the two kicks, and all of them together. A "
+    "beam of 256 particles without shot noise and without a seed is tracked through each case in four "
+    "ways: by `bmad_standard` and by `runge_kutta` of Bmad, under `run.reference_run`, by the averaged "
+    "model and by the unaveraged model with its default ramps. Every comparison is of the change $d$ "
+    "that an attribute produces in the coordinates $x$, $y$, $p_x/p_0$ and $p_y/p_0$ of each particle "
+    "at the exit, relative to the case without an attribute, because the orbit at the exit of "
+    "`runge_kutta` contains the oscillation in the undulator, which the averaged model omits. The "
+    "bounds were set after a first measurement without bounds. The script is "
+    "`tests/scripts/check_element_offsets.py`.")
+
+FOCUSING_PURPOSE = (
+    "An offset of the element displaces the axis about which both models focus, and a `kx` divides "
+    "the focusing between the two transverse planes. For two trackers the changes $d$ are compared "
+    "separately in the pair of positions and in the pair of momenta, as the largest difference over "
+    "the particles divided by the largest $|d|$ of the reference, and the value of a check is the "
+    "larger of the two ratios.")
+AVERAGED_BS = (
+    "The value is $\\max|d_{\\mathrm{av}} - d_{\\mathrm{bs}}|/\\max|d_{\\mathrm{bs}}|$ between the "
+    "averaged model and `bmad_standard`, for the attribute that the name of the check states. The "
+    "transverse map of the averaged model is that of `track_a_wiggler`, applied at each step "
+    "([](#sec-undbmad)), so that the two differ only through the discretization of the octupole term "
+    "over the steps. The bound is $10^{-4}$ for the offsets and $2\\times10^{-5}$ for the `kx`.")
+AVERAGED_RK = (
+    "The value is $\\max|d_{\\mathrm{av}} - d_{\\mathrm{rk}}|/\\max|d_{\\mathrm{rk}}|$ between the "
+    "averaged model and `runge_kutta` of Bmad, which integrates the field of the planar model in 400 "
+    "steps. The difference is that between the map of a periodic undulator and the integration of its "
+    "field. The bound is $3\\times10^{-3}$ for the offsets and $2\\times10^{-2}$ for the `kx`.")
+UNAVERAGED_RK = (
+    "The value is $\\max|d_{\\mathrm{un}} - f\\,d_{\\mathrm{rk}}|/\\max|d_{\\mathrm{rk}}|$ between the "
+    "unaveraged model and `runge_kutta` of Bmad, with $f = 1 - \\tfrac54\\,l_{\\mathrm{ramp}}/L$. The "
+    "$\\sin^2$ ramps of two periods at each end of the unaveraged element reduce the integral of its "
+    "focusing to the fraction $f$ of that of the field without ramps, which `runge_kutta` integrates. "
+    "The script prints the value without the factor beside it. The bound is $3\\times10^{-3}$ for the "
+    "offsets and $2\\times10^{-2}$ for the `kx`.")
+
+KICKS_PURPOSE = (
+    "The kicks `hkick` and `vkick` are the changes of $p_x/p_0$ and $p_y/p_0$ over the element. The "
+    "averaged model applies half of a kick at each face of the element, and the unaveraged model "
+    "integrates it as a uniform field over the length. Each model, `avg` for the averaged and `uv` "
+    "for the unaveraged one, is compared with the attribute itself through the mean change, over the "
+    "particles, of a momentum and of a position at the exit. The script prints the same ratios for "
+    "`bmad_standard` and for `runge_kutta` of Bmad and does not check them.")
+KICK_PX = (
+    "The value is $|\\langle d_{p_x}\\rangle/h_{\\mathrm{kick}} - 1|$, where $\\langle d_{p_x}\\rangle$ "
+    "is the mean change of $p_x/p_0$ at the exit. The horizontal plane of the planar element has no "
+    "focusing, so that the change is equal to the kick. The bound is $10^{-12}$ for the averaged model "
+    "and $10^{-9}$ for the unaveraged model.")
+KICK_X = (
+    "The value is $|\\langle d_x\\rangle/(L\\,h_{\\mathrm{kick}}/2) - 1|$, where $\\langle d_x\\rangle$ "
+    "is the mean change of $x$ at the exit. In a plane without focusing the displacement at the exit "
+    "is $L\\,h_{\\mathrm{kick}}/2$, both for half of the kick at each face and for a uniform "
+    "deflection over the length. The bound is $10^{-10}$ for the averaged model and $10^{-7}$ for the "
+    "unaveraged model.")
+KICK_PY = (
+    "The value is $|\\langle d_{p_y}\\rangle/v_{\\mathrm{kick}} - 1|$, where $\\langle d_{p_y}\\rangle$ "
+    "is the mean change of $p_y/p_0$ at the exit. The vertical plane has the natural focusing of the "
+    "planar element, which changes the momentum at the exit slightly, and the bound of "
+    "$2\\times10^{-4}$ admits that change in both models.")
+KICK_Y = (
+    "The value is $|\\langle d_y\\rangle/(L\\,v_{\\mathrm{kick}}/2) - 1|$, where $\\langle d_y\\rangle$ "
+    "is the mean change of $y$ at the exit. The vertical plane has the natural focusing of the planar "
+    "element, which changes the displacement at the exit slightly, and the bound of $2\\times10^{-4}$ "
+    "admits that change in both models.")
+
+COMPOSITION_PURPOSE = (
+    "With the offsets, the `kx` and the kicks on the element together, the change of the orbit at the "
+    "exit is compared with the sum of the changes of the three separate cases, in each model.")
+COMPOSITION = (
+    "The value is formed from the change $d_{\\mathrm{all}}$ with all attributes and the sum $s$ of "
+    "the changes of the three separate cases, in the model that the name of the check states. It is "
+    "the larger, over the pair of positions and the pair of momenta, of $\\max|d_{\\mathrm{all}} - "
+    "s|/\\max|s|$, multiplied by the ratio of the largest element of $|s|$ to the largest element of "
+    "$|d_{\\mathrm{all}}|$ over all four coordinates. The bound is 0.05.")
+
+REFUSALS_PURPOSE = (
+    "A `kx` on a helical element and a pitch of an FEL element are refused at setup "
+    "([](#sec-element)).")
+REFUSE_KX = (
+    "The check passes where the output of a run of the helical undulator of `spont_probe.bmad` with "
+    "`kx = 100` contains the message `KX ON A HELICAL FEL ELEMENT HAS NO MEANING`. The exit status of "
+    "the run is not examined.")
+REFUSE_PITCH = (
+    "The check passes where the output of a run of the probe with an `x_pitch` of $10^{-6}$ contains "
+    "the message `A PITCHED FEL ELEMENT IS NOT CARRIED`. The exit status of the run is not examined.")
+
+
+def check(name, value, bound, note="", why=None):
     """One-sided: value <= bound."""
     global FAILED
     ok = value <= bound
     print(f"--- {name}: {value:.4e} (check <= {bound:.2e}) {note} {'ok' if ok else '** FAIL **'}")
-    record(name, value, bound, "max", ok)
+    record(name, value, bound, "max", ok, why)
     if not ok:
         FAILED = True
 
 
-def check_message(name, text, needle):
+def check_message(name, text, needle, why=None):
     global FAILED
     ok = needle in text
     print(f"--- {name}: {'matched' if ok else '** FAIL **'}")
-    record(name, None, None, "bool", ok)
+    record(name, None, None, "bool", ok, why)
     if not ok:
         FAILED = True
         print(text[-1500:])
@@ -175,62 +272,70 @@ def main():
             out = max(out, num / den)
         return out
 
-    # The focusing attributes, offset and kx: the averaged mode against the map it was
-    # flattened from, then both modes against Bmad's integrator. The unaveraged field's
-    # sin^2 ramps hold the focusing integral at (1 - 5 l_ramp / 4 L) of the hard-edged
-    # one (manual sec-unaveraged), and the comparison takes that factor; the raw
-    # ratio is printed beside it.
-    f_ramp = 1 - 1.25 * L_RAMP / L_UND
-    for case in ("offset", "kx"):
-        print(f"--- {case}: max |d_rk| x,y {np.abs(d[('rk', case)][0:2]).max():.3e} m, "
-              f"px,py {np.abs(d[('rk', case)][2:4]).max():.3e} rad")
-        check(f"{case}: averaged against bmad_standard, max |d_avg - d_bs| / max |d_bs|",
-              rel(d[("avg", case)], d[("bs", case)]), BOUNDS["avg_bs"][case])
-        check(f"{case}: averaged against runge_kutta, max |d_avg - d_rk| / max |d_rk|",
-              rel(d[("avg", case)], d[("rk", case)]), BOUNDS["avg_rk"][case])
-        check(f"{case}: unaveraged against runge_kutta with the ramp factor, "
-              f"max |d_uv - f d_rk| / max |d_rk|",
-              rel(d[("uv", case)], d[("rk", case)], f_ramp), BOUNDS["uv_rk"][case],
-              note=f"(f = {f_ramp:.4f}; without it {rel(d[('uv', case)], d[('rk', case)]):.3e})")
+    purpose(PURPOSE)
+    with group("focusing", "The offsets and the transverse wavenumber", FOCUSING_PURPOSE):
+        # The focusing attributes, offset and kx: the averaged mode against the map it was
+        # flattened from, then both modes against Bmad's integrator. The unaveraged field's
+        # sin^2 ramps hold the focusing integral at (1 - 5 l_ramp / 4 L) of the hard-edged
+        # one (manual sec-unaveraged), and the comparison takes that factor; the raw
+        # ratio is printed beside it.
+        f_ramp = 1 - 1.25 * L_RAMP / L_UND
+        for case in ("offset", "kx"):
+            print(f"--- {case}: max |d_rk| x,y {np.abs(d[('rk', case)][0:2]).max():.3e} m, "
+                  f"px,py {np.abs(d[('rk', case)][2:4]).max():.3e} rad")
+            check(f"{case}: averaged against bmad_standard, max |d_avg - d_bs| / max |d_bs|",
+                  rel(d[("avg", case)], d[("bs", case)]), BOUNDS["avg_bs"][case], why=AVERAGED_BS)
+            check(f"{case}: averaged against runge_kutta, max |d_avg - d_rk| / max |d_rk|",
+                  rel(d[("avg", case)], d[("rk", case)]), BOUNDS["avg_rk"][case], why=AVERAGED_RK)
+            check(f"{case}: unaveraged against runge_kutta with the ramp factor, "
+                  f"max |d_uv - f d_rk| / max |d_rk|",
+                  rel(d[("uv", case)], d[("rk", case)], f_ramp), BOUNDS["uv_rk"][case],
+                  note=f"(f = {f_ramp:.4f}; without it {rel(d[('uv', case)], d[('rk', case)]):.3e})",
+                  why=UNAVERAGED_RK)
 
-    # The kicks, against the attribute itself: px by hkick and x by L hkick / 2, and the
-    # same in y, in both FEL modes. The y plane carries the natural focusing, so its two
-    # move by a part in 1e4 from the drift values. Bmad's own two trackers are printed
-    # for the record and not held. At release 20261122-0 both give the kick, 1.0000 in
-    # each ratio. At 20261023-0 bmad_standard applied a wiggler's kick twice, once
-    # through offset_particle and once through the kick folded into its multipoles, and
-    # runge_kutta's planar field carried no kick.
-    for tr in ("avg", "uv"):
-        dk = d[(tr, "kick")]
-        check(f"kick: {tr} |d_px / hkick - 1|", abs(dk[2].mean() / HKICK - 1), BOUNDS["kick"][tr][0])
-        check(f"kick: {tr} |d_x / (L hkick / 2) - 1|", abs(dk[0].mean() / (L_UND * HKICK / 2) - 1),
-              BOUNDS["kick"][tr][1])
-        check(f"kick: {tr} |d_py / vkick - 1|", abs(dk[3].mean() / VKICK - 1), BOUNDS["kick"][tr][2])
-        check(f"kick: {tr} |d_y / (L vkick / 2) - 1|", abs(dk[1].mean() / (L_UND * VKICK / 2) - 1),
-              BOUNDS["kick"][tr][3])
-    for tr in ("bs", "rk"):
-        dk = d[(tr, "kick")]
-        print(f"--- kick: Bmad's {tr}, for the record: d_px / hkick {dk[2].mean() / HKICK:.4f}, "
-              f"d_x / (L hkick / 2) {dk[0].mean() / (L_UND * HKICK / 2):.4f}")
+    with group("kicks", "The kicks", KICKS_PURPOSE):
+        # The kicks, against the attribute itself: px by hkick and x by L hkick / 2, and the
+        # same in y, in both FEL modes. The y plane carries the natural focusing, so its two
+        # move by a part in 1e4 from the drift values. Bmad's own two trackers are printed
+        # for the record and not held. At release 20261122-0 both give the kick, 1.0000 in
+        # each ratio. At 20261023-0 bmad_standard applied a wiggler's kick twice, once
+        # through offset_particle and once through the kick folded into its multipoles, and
+        # runge_kutta's planar field carried no kick.
+        for tr in ("avg", "uv"):
+            dk = d[(tr, "kick")]
+            check(f"kick: {tr} |d_px / hkick - 1|", abs(dk[2].mean() / HKICK - 1), BOUNDS["kick"][tr][0],
+                  why=KICK_PX)
+            check(f"kick: {tr} |d_x / (L hkick / 2) - 1|", abs(dk[0].mean() / (L_UND * HKICK / 2) - 1),
+                  BOUNDS["kick"][tr][1], why=KICK_X)
+            check(f"kick: {tr} |d_py / vkick - 1|", abs(dk[3].mean() / VKICK - 1), BOUNDS["kick"][tr][2],
+                  why=KICK_PY)
+            check(f"kick: {tr} |d_y / (L vkick / 2) - 1|", abs(dk[1].mean() / (L_UND * VKICK / 2) - 1),
+                  BOUNDS["kick"][tr][3], why=KICK_Y)
+        for tr in ("bs", "rk"):
+            dk = d[(tr, "kick")]
+            print(f"--- kick: Bmad's {tr}, for the record: d_px / hkick {dk[2].mean() / HKICK:.4f}, "
+                  f"d_x / (L hkick / 2) {dk[0].mean() / (L_UND * HKICK / 2):.4f}")
 
-    # All three at once compose: d_all against the sum of the three, in both modes.
-    for tr in ("avg", "uv"):
-        s3 = d[(tr, "offset")] + d[(tr, "kx")] + d[(tr, "kick")]
-        check(f"all: {tr} max |d_all - (d_offset + d_kx + d_kick)| / max |d_all|",
-              rel(d[(tr, "all")], s3) * np.abs(s3).max() / np.abs(d[(tr, "all")]).max(),
-              BOUNDS["all"][tr])
+    with group("composition", "All the attributes together", COMPOSITION_PURPOSE):
+        # All three at once compose: d_all against the sum of the three, in both modes.
+        for tr in ("avg", "uv"):
+            s3 = d[(tr, "offset")] + d[(tr, "kx")] + d[(tr, "kick")]
+            check(f"all: {tr} max |d_all - (d_offset + d_kx + d_kick)| / max |d_all|",
+                  rel(d[(tr, "all")], s3) * np.abs(s3).max() / np.abs(d[(tr, "all")]).max(),
+                  BOUNDS["all"][tr], why=COMPOSITION)
 
-    # Refusals: kx on a helical element, and a pitched element.
-    (wd / "op_helical_kx.bmad").write_text("call, file = spont_probe.bmad\nUNDS[kx] = 100\n")
-    r = run(exe, wd, "op_helical_kx", NML.format(lat="op_helical_kx.bmad", root="op_helical_kx", extra=""),
-            expect_fail=True)
-    check_message("refusal: kx on a helical element", r.stdout + r.stderr,
-                  "KX ON A HELICAL FEL ELEMENT HAS NO MEANING")
-    (wd / "op_pitch.bmad").write_text("call, file = offset_probe.bmad\nUNDS[x_pitch] = 1e-6\n")
-    r = run(exe, wd, "op_pitch", NML.format(lat="op_pitch.bmad", root="op_pitch", extra=""),
-            expect_fail=True)
-    check_message("refusal: a pitched element", r.stdout + r.stderr,
-                  "A PITCHED FEL ELEMENT IS NOT CARRIED")
+    with group("refusals", "The refusals", REFUSALS_PURPOSE):
+        # Refusals: kx on a helical element, and a pitched element.
+        (wd / "op_helical_kx.bmad").write_text("call, file = spont_probe.bmad\nUNDS[kx] = 100\n")
+        r = run(exe, wd, "op_helical_kx", NML.format(lat="op_helical_kx.bmad", root="op_helical_kx", extra=""),
+                expect_fail=True)
+        check_message("refusal: kx on a helical element", r.stdout + r.stderr,
+                      "KX ON A HELICAL FEL ELEMENT HAS NO MEANING", why=REFUSE_KX)
+        (wd / "op_pitch.bmad").write_text("call, file = offset_probe.bmad\nUNDS[x_pitch] = 1e-6\n")
+        r = run(exe, wd, "op_pitch", NML.format(lat="op_pitch.bmad", root="op_pitch", extra=""),
+                expect_fail=True)
+        check_message("refusal: a pitched element", r.stdout + r.stderr,
+                      "A PITCHED FEL ELEMENT IS NOT CARRIED", why=REFUSE_PITCH)
 
     if FAILED:
         print("FAIL: element-offsets checks")
