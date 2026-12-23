@@ -1720,35 +1720,108 @@ The chamber wake ([](#sec-wakes)) is applied on the device in the averaged mode:
 (val-levels-two-polarization)=
 ### `two-polarization`
 
-| Check | Debug | Production | Bound |
-|---|---:|---:|---|
-| rotation, averaged: power \|x-run - y-run\| / max, all records | 4.9113 × 10{sup}`−15` | 3.8199 × 10{sup}`−15` | ≤ 10{sup}`−8` |
-| rotation, averaged: beam-size swap identity at exit | 0 | same | ≤ 10{sup}`−8` |
-| rotation, unaveraged: power \|x-run - y-run\| / max, all records | 3.3445 × 10{sup}`−11` | 3.3462 × 10{sup}`−11` | ≤ 10{sup}`−5` |
-| rotation, unaveraged: beam-size swap identity at exit | 2.2204 × 10{sup}`−16` | same | ≤ 10{sup}`−8` |
-| crossed, averaged: x-field gain ISOLATION through the y set, \|ln(Px/P_drift)\| | 1.7764 × 10{sup}`−15` | 1.5543 × 10{sup}`−15` | ≤ 5 × 10{sup}`−2` |
-| crossed, averaged: afterburner floor, Px/Py (y must light up) | 7266.6 | same | ≤ 1.28 × 10{sup}`4` |
-| crossed, averaged: the y plane's share outside the split, (outside at exit - the x plane's own) / Py | 0.15294 | same | ≤ 0.5 |
-| crossed, unaveraged: x-field gain ISOLATION through the y set, \|ln(Px/P_drift)\| | 3.7000 × 10{sup}`−7` | same | ≤ 5 × 10{sup}`−2` |
-| crossed, unaveraged: afterburner floor, Px/Py (y must light up) | 9360.9 | same | ≤ 1.28 × 10{sup}`4` |
-| crossed, unaveraged: the y plane's share outside the split, (outside at exit - the x plane's own) / Py | 0.15504 | same | ≤ 0.5 |
-| crossed: averaged vs unaveraged y-power, \|ln ratio\| (priced) | 0.25311 | same | ≤ 0.5 |
-| crossed: unaveraged TD ledger closure, both components | 3.9095 × 10{sup}`−12` | 3.8357 × 10{sup}`−12` | ≤ 10{sup}`−3` |
-| crossed: the escaped file carries both polarizations (0 = yes) | 0 | same | ≤ 0.5 |
-| crossed: the pulse file carries both polarizations (0 = yes) | 0 | same | ≤ 0.5 |
-| crossed: the escaped file's params come per polarization, one row per plane (0 = yes) | 0 | same | ≤ 0.5 |
-| crossed: the pulse's lucifer/pulse rows equal the escaped file's, both polarizations (0 = yes) | 0 | same | ≤ 0.5 |
-| crossed: the stated pulse and escaped files vs on disk, both polarizations, rel | 2.5231 × 10{sup}`−3` | same | ≤ 10{sup}`−2` |
-| crossed: 1-thread vs 8-thread byte-identical (0 = yes) | 0 | same | ≤ 0.5 |
-| helical re-anchor: vector vs scalar path, shot-noise power | 1.5636 × 10{sup}`−14` | 1.5959 × 10{sup}`−14` | ≤ 10{sup}`−12` |
-| handedness, averaged: the pair (1, +i) reproduces the scalar seed's energy modulation | 0 | same | ≤ 10{sup}`−6` |
-| handedness, averaged: the pair (1, -i) leaves the beam unmodulated | 3.6014 × 10{sup}`−6` | same | ≤ 10{sup}`−2` |
-| handedness, unaveraged: the pair (1, +i) reproduces the scalar seed's energy modulation | 3.1320 × 10{sup}`−9` | same | ≤ 10{sup}`−6` |
-| handedness, unaveraged: the pair (1, -i) leaves the beam unmodulated | 1.0053 × 10{sup}`−3` | same | ≤ 10{sup}`−2` |
-| refusal: tilt on helical (0 = yes) | 0 | same | ≤ 0.5 |
-| refusal: tilt with transcribed maps (0 = yes) | 0 | same | ≤ 0.5 |
-| import: the restart without the seed's polarization runs as the one with it (0 = yes) | 0 | same | ≤ 0.5 |
-| import: the y plane is carried to the end (Py/Px floor) | 1.0000 | same | ≤ 1000 |
+The section checks the radiation field of two polarization components, $(\hat E_x, \hat E_y)$ ([](#sec-vector)), by symmetries and by identities of the program, with no reference file and no run of Genesis4. The lines of `tests/bmad/crossed_probe.bmad` consist of two planar undulators of 40 periods with a drift between them, a round beam and no quadrupole. Both undulators are untilted in the first line and at a `tilt` of $\pi/2$ in the second, and the third line, the crossed undulator, has the first untilted and the second tilted. The helical undulator of `tests/bmad/spont_probe.bmad` is used for the handedness of the helical polarization vector and for a field of two components that is read from a file. A check whose name states a model is made in the averaged and in the unaveraged model. The script is `tests/scripts/check_two_polarization.py`.
+
+(val-levels-two-polarization-rotation)=
+#### The rotation of the line by a quarter turn
+
+A line whose two undulators are tilted by $\pi/2$ is the image of the untilted line under the exchange of $x$ and $y$. The untilted line is run with the beam as it is generated and a seed polarized in $x$. The tilted line is run with the same beam after the exchange of its two transverse planes, which `beam.swap_beam_xy` performs, and with a seed polarized in $y$ (`field.seed_polarization`). The exchange is applied to the generated beam because the generator draws the two planes in sequence, so that a beam generated for the tilted line is not the image of the other. Both runs are of a steady state at 3000 A.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| rotation, averaged: power \|x-run - y-run\| / max, all records | 4.9113 × 10{sup}`−15` | 3.8199 × 10{sup}`−15` | ≤ 10{sup}`−8` | 1 |
+| rotation, averaged: beam-size swap identity at exit | 0 | same | ≤ 10{sup}`−8` | 2 |
+| rotation, unaveraged: power \|x-run - y-run\| / max, all records | 3.3445 × 10{sup}`−11` | 3.3462 × 10{sup}`−11` | ≤ 10{sup}`−5` | 3 |
+| rotation, unaveraged: beam-size swap identity at exit | 2.2204 × 10{sup}`−16` | same | ≤ 10{sup}`−8` | 2 |
+
+1. The value is the largest difference of the power between the two runs, over the records of the diagnostic file, divided by the largest power of the untilted run. In the averaged model the two runs differ only through the value of $\cos(\pi/2)$ in floating point, which is $6\times10^{-17}$ and not zero, so that the two powers agree to rounding. The bound of $10^{-8}$ lies above that level.
+2. The value is the largest relative difference, at the last record, between the rms size of the beam in $x$ in one of the two runs and the rms size in $y$ in the other, for both assignments of the runs. The bound is $10^{-8}$.
+3. The value is the largest difference of the power between the two runs, over the records of the diagnostic file, divided by the largest power of the untilted run. In the unaveraged model the untilted run has one component of the field, into which the transverse momentum along the direction of the oscillation alone is deposited. The tilted run has two components, and the transverse momentum in the other plane, which is that of the betatron motion, is deposited into the second. The bound of $10^{-5}$ admits this radiation.
+
+(val-levels-two-polarization-crossed)=
+#### The crossed undulator in a steady state
+
+The crossed line consists of an untilted undulator, a drift and an undulator at a `tilt` of $\pi/2$. A seed of 10 kW that is polarized in $x$ bunches the beam in the first undulator. The second undulator radiates from that bunching into the component $\hat E_y$, since the bunching is longitudinal and does not depend on the polarization. The runs are of a steady state at 3000 A, in each model. The reference of the component $\hat E_x$ is the line in which a drift of the same length replaces the second undulator.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| crossed, averaged: x-field gain ISOLATION through the y set, \|ln(Px/P_drift)\| | 1.7764 × 10{sup}`−15` | 1.5543 × 10{sup}`−15` | ≤ 5 × 10{sup}`−2` | 1 |
+| crossed, averaged: afterburner floor, Px/Py (y must light up) | 7266.6 | same | ≤ 1.28 × 10{sup}`4` | 2 |
+| crossed, averaged: the y plane's share outside the split, (outside at exit - the x plane's own) / Py | 0.15294 | same | ≤ 0.5 | 3 |
+| crossed, unaveraged: x-field gain ISOLATION through the y set, \|ln(Px/P_drift)\| | 3.7000 × 10{sup}`−7` | same | ≤ 5 × 10{sup}`−2` | 1 |
+| crossed, unaveraged: afterburner floor, Px/Py (y must light up) | 9360.9 | same | ≤ 1.28 × 10{sup}`4` | 2 |
+| crossed, unaveraged: the y plane's share outside the split, (outside at exit - the x plane's own) / Py | 0.15504 | same | ≤ 0.5 | 3 |
+| crossed: averaged vs unaveraged y-power, \|ln ratio\| (priced) | 0.25311 | same | ≤ 0.5 | 4 |
+
+1. The value is $|\ln(P_x/P_{\mathrm{drift}})|$, where $P_x$ is the power of the component $\hat E_x$ in the final dump of the field of the crossed line, and $P_{\mathrm{drift}}$ is the power in the final dump of the line in which a drift of 0.60 m replaces the tilted undulator. The tilted undulator must not couple to $\hat E_x$, so that this component is diffracted over its length and is not amplified. The bound is 0.05.
+2. The value is the ratio $P_x/P_y$ of the powers of the two components in the final dump of the field of the crossed line. The component $\hat E_y$ is radiated by the bunching that the seed produced in the first undulator. A component $\hat E_y$ without power gives a value far above the bound, since the script then divides by $10^{-300}$ W. The bound is $1.28\times10^{4}$.
+3. The value is the fraction of the power of the component $\hat E_y$ that lies outside the split angle of the statistics file, `field/total/split_angle`, at the exit of the line. The power outside the angle, the total power less `field/total/power_inside_angle`, is taken at the exit and reduced by its value at the entrance of the tilted undulator, where the field is the component $\hat E_x$ alone, and the difference is divided by the power of $\hat E_y$ at the exit. A division of the power that was evaluated on $\hat E_x$ alone would place the whole of $\hat E_y$ outside the angle and give 1, and the bound is 0.5.
+4. The value is $|\ln(P_y^{\mathrm{av}}/P_y^{\mathrm{un}})|$, where the two powers are those of the component $\hat E_y$ in the final dumps of the field of the crossed line in the averaged and in the unaveraged model. The bound is 0.5.
+
+(val-levels-two-polarization-crossed-window)=
+#### The crossed undulator in a window with slippage
+
+The crossed line is run in the unaveraged model in a window of 8 slices of one wavelength, with shot noise and with `run.keep_escaped_field` and `run.write_escaped`, so that the field leaves the window by slippage and the run writes the file of the pulse and the file of the escaped field. The checks are of the energy ledger with two components, of the two components in those files, of the size of the files as the statistics file states it, and of the independence of the result of the number of threads.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| crossed: unaveraged TD ledger closure, both components | 3.9095 × 10{sup}`−12` | 3.8357 × 10{sup}`−12` | ≤ 10{sup}`−3` | 1 |
+| crossed: the escaped file carries both polarizations (0 = yes) | 0 | same | ≤ 0.5 | 2 |
+| crossed: the pulse file carries both polarizations (0 = yes) | 0 | same | ≤ 0.5 | 2 |
+| crossed: the escaped file's params come per polarization, one row per plane (0 = yes) | 0 | same | ≤ 0.5 | 3 |
+| crossed: the pulse's lucifer/pulse rows equal the escaped file's, both polarizations (0 = yes) | 0 | same | ≤ 0.5 | 4 |
+| crossed: the stated pulse and escaped files vs on disk, both polarizations, rel | 2.5231 × 10{sup}`−3` | same | ≤ 10{sup}`−2` | 5 |
+| crossed: 1-thread vs 8-thread byte-identical (0 = yes) | 0 | same | ≤ 0.5 | 6 |
+
+1. The value is the largest deviation of the sum $E_{\mathrm{beam}} + U + U_{\mathrm{esc}} - U_{\mathrm{sp}} + E_{\mathrm{rad}}$ of the ledger ([](#sec-ledger)) from its value at the first record, divided by the turnover. The turnover is the sum of the absolute changes of $U$ from one record to the next and of the final absolute values of $U_{\mathrm{esc}}$, $U_{\mathrm{sp}}$ and $E_{\mathrm{rad}}$. The kick and the deposit of the unaveraged model are duals in each component of the field separately, so that the sum is conserved with two components as it is with one. The bound is $10^{-3}$.
+2. The value is 0 where the file that the name of the check states, `<out_root>-escaped.wf.h5` or `<out_root>-pulse.wf.h5` of the run with slippage, has the components `x` and `y` of its field record, and 1 otherwise. The bound of 0.5 separates the two values.
+3. The value is 0 where the group `lucifer/escaped` of the file of the escaped field contains the datasets `wavefrontParams` and `wavefrontParamsY`, each with one row of 25 values for each entry of `zTransmit`, and 1 otherwise. The second dataset contains the parameters of the component $\hat E_y$ of each plane.
+4. The value is 0 where the datasets `zTransmit`, `wavefrontParams` and `wavefrontParamsY` of the group `lucifer/pulse` of the pulse file are equal, element by element, to those of the group `lucifer/escaped` of the file of the escaped field, and 1 otherwise. A plane without power has no moments, its row is NaN in both files, and two such rows are counted as equal.
+5. The value is the relative difference between the number of bytes that the statistics file states for the pulse and the escaped field of the fundamental, `setup/bank_bytes_h1`, which the run writes before it tracks, and the sum of the sizes of the two files on disk. The stated number counts 16 bytes for each grid point of each component of each plane and the rows of the group of the program. It does not count the headers and the chunk index of HDF5, which amount to tens of kilobytes, and the bound of $10^{-2}$ admits them.
+6. The value is 0 where the diagnostic file and the ledger of the run with slippage at 8 threads are identical, byte for byte, with those of a run at 1 thread that differs only in that it does not write the file of the escaped field, and 1 otherwise.
+
+(val-levels-two-polarization-helical)=
+#### The two representations and the handedness of a helical undulator
+
+A helical element radiates the circular polarization that rotates with the electron. The scalar envelope represents it as one complex amplitude, and the field of two components as the pair $(1, +i)/\sqrt2$ ([](#sec-vector)). The first check compares the two representations in a run from shot noise through the helical undulator of `spont_probe.bmad`. The others drive a beam of 3 A and of a relative momentum spread of $10^{-12}$ with a seed of 1 GW, whose waist of 1 cm makes it uniform over the grid, in three forms of the same intensity: the scalar envelope and the pairs $(1, +i)/\sqrt2$ and $(1, -i)/\sqrt2$. They compare the rms energy spread at the exit, which is the modulation by the seed, in each model. A total power does not distinguish the two circular polarizations, and the modulation of the energy does.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| helical re-anchor: vector vs scalar path, shot-noise power | 1.5636 × 10{sup}`−14` | 1.5959 × 10{sup}`−14` | ≤ 10{sup}`−12` | 1 |
+| handedness, averaged: the pair (1, +i) reproduces the scalar seed's energy modulation | 0 | same | ≤ 10{sup}`−6` | 2 |
+| handedness, averaged: the pair (1, -i) leaves the beam unmodulated | 3.6014 × 10{sup}`−6` | same | ≤ 10{sup}`−2` | 3 |
+| handedness, unaveraged: the pair (1, +i) reproduces the scalar seed's energy modulation | 3.1320 × 10{sup}`−9` | same | ≤ 10{sup}`−6` | 2 |
+| handedness, unaveraged: the pair (1, -i) leaves the beam unmodulated | 1.0053 × 10{sup}`−3` | same | ≤ 10{sup}`−2` | 3 |
+
+1. The value is the largest difference of the power between two runs from shot noise in a window of 8 slices, over the records and the slices of the diagnostic file, divided by the largest power of the run with the scalar envelope. Both runs have a seed of $10^{-30}$ W. In the second run the seed is polarized in $y$, which allocates the second component and has no other effect. The two runs evaluate the same radiation with arithmetic in a different order, and the bound of $10^{-12}$ is the constant `TOL_HEL` of the script.
+2. The value is the relative difference between the rms energy spread at the exit of the run that is driven by the pair $(1, +i)/\sqrt2$ and that of the run that is driven by the scalar envelope, both read from the last record of the diagnostic file. The pair that rotates with the electron must drive the beam as the scalar envelope does. The bound is $10^{-6}$.
+3. The value is the ratio of the rms energy spread at the exit of the run that is driven by the pair $(1, -i)/\sqrt2$ to that of the run that is driven by the scalar envelope. The pair that rotates against the electron acts on it at the beat of the two rotations, which averages to zero over whole periods. The unaveraged model retains a remainder from the ramps at the ends of the undulator, and the averaged model contains no beat. The bound is $10^{-2}$ in both models.
+
+(val-levels-two-polarization-refusals)=
+#### The refusals of a tilt
+
+A `tilt` is refused on a helical element and together with the transverse maps that were transcribed from Genesis4 ([](#sec-element)).
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| refusal: tilt on helical (0 = yes) | 0 | same | ≤ 0.5 | 1 |
+| refusal: tilt with transcribed maps (0 = yes) | 0 | same | ≤ 0.5 | 2 |
+
+1. The value is 0 where the run of the helical undulator of `spont_probe.bmad` with a `tilt` of 0.3 rad ends with a nonzero status and its output contains `TILT ON A HELICAL FEL ELEMENT`, and 1 otherwise.
+2. The value is 0 where the run of the crossed line with `run.transport_model = "genesis"` ends with a nonzero status and its output contains `KNOW NO TILT`, and 1 otherwise.
+
+(val-levels-two-polarization-import)=
+#### A field of two components read from a file
+
+A field that is read from `field.file` and has the component $\hat E_y$ determines the components of the run, whether or not the input file states the polarization of the seed. A run of the helical undulator in a window of 8 slices, with a seed polarized in $y$, writes its initial beam and field under `run.load_only`. Two runs restart from those files with `beam.load_mode = "keep"`, the first without `field.seed_polarization` and the second with it.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| import: the restart without the seed's polarization runs as the one with it (0 = yes) | 0 | same | ≤ 0.5 | 1 |
+| import: the y plane is carried to the end (Py/Px floor) | 1.0000 | same | ≤ 1000 | 2 |
+
+1. The value is 0 where the diagnostic file of the restart that states no polarization of the seed is identical, byte for byte, with that of the restart that states `field.seed_polarization = "y"`, and 1 otherwise.
+2. The value is the ratio $P_x/P_y$ of the powers of the two components in the final dump of the field of the restart that states no polarization of the seed. A final dump without the component $\hat E_y$ has no power in $y$, and the value is then far above the bound of $10^{3}$.
 
 (val-levels-beam-format)=
 ### `beam-format`
