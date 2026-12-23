@@ -761,11 +761,11 @@ The recorded text was measured on 2026-11-14 with fftw 3.3.11 on the computer of
 (val-solve-rounding)=
 ## The rounding of the field solve
 
-*Every keystone measures the levels of this section again, on both builds ([](#val-levels-fft-plan)).*
+*No check of the validation suite belongs to this section alone. The levels of every section were recorded with the rounding that it describes.*
 
-Between its transforms the averaged field solve multiplies a plane by the step's propagator, divides it by the transform's points and adds the source. Those passes are `src/fel_field_solve_mod.f90`, and the rounding of each operation there is fixed by the source: every complex product is written out in its real and imaginary parts, each product is rounded before it is added or subtracted, and the file is compiled with `-ffp-contract=off`, so the compiler forms no fused multiply-add. The compiled passes hold none, by a disassembly of the release build of 2026-11-15.
+The averaged field solve multiplies a plane by the propagator of the step, divides it by the number of points of the transform and adds the source. The module [`fel_field_solve_mod`](generated/api.md#api-fel-field-solve-mod) contains these passes, and its header states how the source determines the rounding of each of their operations ([](diagnostics.md#sec-numerics)). The digits of the averaged solve therefore do not depend on the choice of the compiler between a fused operation and two separate ones.
 
-Before that day the same statements were complex array expressions in `fel_track_mod.f90`, which is compiled at `-O3` with contraction on. There the compiler multiplies two complex arrays with separate instructions or with fused ones, and which it chooses changed with the statements around the expression, so an edit to the routine that left its arithmetic alone could move the last bit of a run. Seven forms of one edit each moved a different case, by parts in $10^{16}$ of the window energy. With the rounding written in the source, the digits of the averaged solve belong to the source and no longer to the compiler's choice. They moved once with that change, at rounding level, and the levels of [](#val-levels-fft-plan) and of every other section were recorded after it.
+No check examines the instructions of the compiled file. The checks of [](#val-levels-fft-plan) establish that two runs of one build give the same bytes, and the keystone establishes that an edit which leaves the arithmetic unchanged reproduces the recorded digits. The absence of a fused operation from the compiled passes was established once, by a disassembly. The changelog records it under 2026-12-22, with the changes of the last bit that an edit caused before the passes were written in this form, and it records the change of the passes under 2026-11-15.
 
 (val-rounding-kept)=
 ### Statements of rounding kept from the physics manual
