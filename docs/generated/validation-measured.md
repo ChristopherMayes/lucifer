@@ -2009,23 +2009,82 @@ A frame that was written inside an undulator holds the coordinates that the trac
 (val-levels-phasing)=
 ### `phasing`
 
-| Check | Debug | Production | Bound |
-|---|---:|---:|---|
-| re-anchor baseline: gap scan flat (rad, span) | 1.5115 × 10{sup}`−3` | same | ≤ 5 × 10{sup}`−3` |
-| z_offset knob vs -2pi delta/(2 gamma^2 lambda) | 1.4742 × 10{sup}`−3` | same | ≤ 5 × 10{sup}`−3` |
-| cross-mode identity: absolute gap scan == knob scan | 1.1808 × 10{sup}`−3` | same | ≤ 5 × 10{sup}`−3` |
-| our z_offset curve == Genesis PHASESHIFTER curve | 2.3593 × 10{sup}`−8` | same | ≤ 10{sup}`−6` |
-| exit power vs phi: our knob == Genesis shifter (max rel) | 1.2634 × 10{sup}`−8` | same | ≤ 10{sup}`−6` |
-| chicane, relative mode: geometric fraction dropped (flat, rad span) | 7.7670 × 10{sup}`−6` | 7.1358 × 10{sup}`−6` | ≤ 5 × 10{sup}`−3` |
-| chicane, absolute mode vs independent geometry (rad) | 6.8281 × 10{sup}`−4` | 6.6948 × 10{sup}`−4` | ≤ 2 × 10{sup}`−3` |
-| 2D trace vs the small-angle closed form | 6.4361 × 10{sup}`−8` | same | ≤ 10{sup}`−6` |
-| unaveraged ledger closure across the chicane | 1.5587 × 10{sup}`−13` | 1.5087 × 10{sup}`−13` | ≤ 10{sup}`−4` |
-| extra banked slices == floor(delay/lambda), three delays | 0 | same | ≤ 0.5 |
-| TD chicane 1 vs 8 threads byte/dataset-identical | 0 | same | ≤ 0.5 |
-| refusal non-closed-bump break |  | same | holds |
-| refusal bend under genesis-model interludes |  | same | holds |
-| refusal z_offset exceeding the break |  | same | holds |
-| refusal z_offset on the first element |  | same | holds |
+The section checks the phase of the beam relative to the field between two undulator segments ([](#sec-phasing)): its dependence on the gap between the segments, on the displacement `z_offset` of the second undulator and on the mode of time tracking of Bmad, and the delay of a chicane. The line is two helical undulators of 30 periods of 15 mm at the energy and the wavelength of the Benchmark1-SASE line, in a steady state with a seed of 10 MW unless a part states otherwise. The quantity that is compared is the bunching phase of the diagnostic file at a record of the second undulator. Genesis4 is run for the comparison with its `PHASESHIFTER` element. The script is `tests/scripts/check_phasing.py`.
+
+(val-levels-phasing-scan)=
+#### The gap and the displacement of the second undulator
+
+Three scans of six points are made under the interlude model of Genesis4, with `run.transport_model = "genesis"`. In the first the gap of 0.30 m is lengthened by $k/8$ of $2\gamma^2\lambda$, $k = 0, \dots, 5$, in the relative mode of time tracking. In the second the gap is fixed and the second undulator is displaced by the same lengths through its `z_offset`. The third repeats the first with `bmad_com[absolute_time_tracking] = T` in the lattice. The bunching phase is read at the first record at or beyond $z = 0.76$ m, and each scan is reduced to the differences from its first point. In the scan of `z_offset` that record is the end of the first integration step of the second undulator. In the two scans of the gap it is the end of that step for $k \le 3$ and the end of the gap, at the entrance of the second undulator, for $k = 4$ and 5, whose gap ends beyond 0.76 m.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| re-anchor baseline: gap scan flat (rad, span) | 1.5115 × 10{sup}`−3` | same | ≤ 5 × 10{sup}`−3` | 1 |
+| z_offset knob vs -2pi delta/(2 gamma^2 lambda) | 1.4742 × 10{sup}`−3` | same | ≤ 5 × 10{sup}`−3` | 2 |
+| cross-mode identity: absolute gap scan == knob scan | 1.1808 × 10{sup}`−3` | same | ≤ 5 × 10{sup}`−3` | 3 |
+
+1. The value is the range, in radians, of the bunching phase over the scan of the gap in the relative mode. In that mode each segment begins at the phase of resonance, so that the phase does not follow the gap. The range contains a slow trend with the length of the gap and the change of the record at which the phase is read.
+2. The value is the largest deviation, in radians, of the bunching phase over the scan of `z_offset` from $-2\pi\delta/(2\gamma^2\lambda)$, where $\delta$ is the displacement, after the differences of the scan of the gap in the relative mode have been subtracted point by point. The slope is the rate at which a drift slips the beam relative to the light, and no parameter is fitted.
+3. The value is the largest difference, in radians, between the bunching phase of the scan of the gap in the absolute mode and that of the scan of `z_offset` in the relative mode, point by point. In the absolute mode the phase of the carrier is retained across the break, so that a longer gap must shift the phase as the displacement of the undulator by the same length does.
+
+(val-levels-phasing-phase-shifter)=
+#### The phase shifter of Genesis4
+
+Genesis4 writes the initial beam and the initial field of the line once, and both codes begin from these dumps, which `tests/scripts/convert_genesis.py` converts to openPMD for Lucifer. Genesis4 then scans the phase $\phi = 2\pi k/8$, $k = 0, \dots, 5$, of a `PHASESHIFTER` element of length 15 mm at the middle of the break, and Lucifer scans `z_offset` at $\delta = \phi\,2\gamma^2\lambda/2\pi$. The element has a finite length because Genesis4 applies no phase for an element of zero length. The start is shared because beams that the two codes load independently differ by their loads, which would then be what the rows measure.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| our z_offset curve == Genesis PHASESHIFTER curve | 2.3593 × 10{sup}`−8` | same | ≤ 10{sup}`−6` | 1 |
+| exit power vs phi: our knob == Genesis shifter (max rel) | 1.2634 × 10{sup}`−8` | same | ≤ 10{sup}`−6` | 2 |
+
+1. The value is the largest difference, in radians, between the bunching phase of Lucifer and that of Genesis4 over the six points, each as its difference from the first point and each one integration step into the second undulator. The row thereby compares the sign of the displacement with that of the element of Genesis4, $\theta \to \theta - \phi$.
+2. The value is the largest relative difference, over the six points, between the power at the exit of the line in Lucifer and in Genesis4. The exit power depends on the phase at which the beam enters the second undulator, so that the row shows that the displacement acts on the interaction as the phase shifter of Genesis4 does, and not on the recorded phase alone.
+
+(val-levels-phasing-chicane)=
+#### A chicane between the segments
+
+A closed bump of four sector bends of 50 mm, with drifts of 25 mm between them, stands between the two undulators and is tracked by Bmad. The bend angle is scanned over six values from 1 mrad, in steps that lengthen the path of the beam by about an eighth of a wavelength. The delay of the beam relative to the light, which is the arc less the chord, is computed by the script from a trace of the reference orbit in two dimensions, independently of the floor coordinates that the program uses. The bunching phase is read at the first record at or beyond $z = 0.83$ m, inside the second undulator.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| chicane, relative mode: geometric fraction dropped (flat, rad span) | 7.7670 × 10{sup}`−6` | 7.1358 × 10{sup}`−6` | ≤ 5 × 10{sup}`−3` | 1 |
+| chicane, absolute mode vs independent geometry (rad) | 6.8281 × 10{sup}`−4` | 6.6948 × 10{sup}`−4` | ≤ 2 × 10{sup}`−3` | 2 |
+| 2D trace vs the small-angle closed form | 6.4361 × 10{sup}`−8` | same | ≤ 10{sup}`−6` | 3 |
+| unaveraged ledger closure across the chicane | 1.5587 × 10{sup}`−13` | 1.5087 × 10{sup}`−13` | ≤ 10{sup}`−4` | 4 |
+
+1. The value is the range, in radians, of the bunching phase over the scan of the bend angle in the relative mode. In that mode the fraction of a wavelength of the delay is omitted, so that the phase does not follow the angle. The bound is that of the scan of the gap.
+2. The value is the largest difference, in radians, between the bunching phase over the scan in the absolute mode and $-2\pi$ times the delay of the trace in wavelengths, each as its difference from the first point. The delay at the first angle is 583 wavelengths, and the row compares its change over the scan.
+3. The value is the largest relative difference, over the six angles, between the delay of the trace and the small-angle form $\theta^2(2L_b/3 + L_d)$, where $L_b$ is the length of a bend and $L_d$ that of a drift between two bends. The two are independent derivations of one delay. The small-angle form is the term of lowest order in the angle, its relative error is of second order, and $\theta^2$ is $10^{-6}$ at these angles, which is the bound.
+4. The value is the largest change, over the records of a run in which both undulators are unaveraged and the chicane is at its first angle, of the sum $E_{\mathrm{beam}} + U + U_{\mathrm{esc}} - U_{\mathrm{sp}} + E_{\mathrm{rad}}$ of the energy ledger ([](#sec-ledger)), relative to the sum of the largest magnitudes of $E_{\mathrm{beam}}$ and of $U$. The ledger has a row for each record inside an unaveraged element, so that the check shows that the sum is the same after the chicane as before it.
+
+(val-levels-phasing-chicane-slices)=
+#### The slices that a chicane sends to the bank
+
+The chicane is run time-dependent in the relative mode, in a window of 16 slices of one wavelength with a seed of 1 MW and `run.keep_escaped_field` on, at bend angles whose delay by the small-angle form is 3.5, 6.5 and 10.5 wavelengths. A second lattice replaces the bump by a straight pipe of the same arc length, so that the two runs differ in the delay alone. Each delay lies at the middle of the interval between two integers, because at an integer the difference between the trace and the small-angle form would decide the count.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| extra banked slices == floor(delay/lambda), three delays | 0 | same | ≤ 0.5 | 1 |
+| TD chicane 1 vs 8 threads byte/dataset-identical | 0 | same | ≤ 0.5 | 2 |
+
+1. The value is the largest difference, over the three angles, between the number of slices that the run with the chicane sends to the bank in excess of the run with the straight pipe and $\lfloor \mathrm{delay}/\lambda \rfloor$ of the trace. The number of banked slices is the number of rows of the group `lucifer/pulse` of the pulse file. The bound of 0.5 admits the equality alone.
+2. The value is 0 where the run at 3.5 wavelengths of delay gives, with 4 threads and with 8 threads, diagnostic files that are identical byte for byte and final fields whose every dataset is equal value for value, and 1 otherwise. The name of the row states one thread where the script runs four. The bound of 0.5 admits the identity alone.
+
+(val-levels-phasing-refusals)=
+#### The lattices that are refused
+
+Each row is a run that must end with a nonzero exit status and with the named words in its output ([](#sec-phasing)).
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| refusal non-closed-bump break |  | same | holds | 1 |
+| refusal bend under genesis-model interludes |  | same | holds | 2 |
+| refusal z_offset exceeding the break |  | same | holds | 3 |
+| refusal z_offset on the first element |  | same | holds | 4 |
+
+1. A break of three of the four bends, which is not a closed bump, must be refused with the words `NOT A CLOSED BUMP`, since the light would leave the axis of the next undulator.
+2. The chicane under `run.interlude_model = "genesis"` must be refused with the words `GENESIS-MODEL INTERLUDE`, since the drifts and the quadrupoles of that model cannot represent a bend.
+3. A `z_offset` of 0.35 m on the second undulator, behind a break of 0.30 m, must be refused with the words `EXCEEDS ITS UPSTREAM BREAK`.
+4. A `z_offset` on the first undulator of the line, which has no break upstream of it, must be refused with the words `NO UPSTREAM BREAK`.
 
 (val-levels-coherent-source)=
 ### `coherent-source`
