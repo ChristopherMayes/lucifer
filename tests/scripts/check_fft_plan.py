@@ -52,7 +52,7 @@ import sys
 import h5py
 import numpy as np
 
-from checkrec import record
+from checkrec import purpose, record
 
 from lucifer.flat import to_toml
 
@@ -61,6 +61,113 @@ FAILED = False
 # under the recorded plan and under the estimated one differs by 9.6e-16 of itself.
 RTOL = 1e-10
 SKIP = ("params", "meta", "timing", "setup/fft_plan")
+
+PURPOSE = (
+    "The section checks the plan of the transverse transform under each value of `run.fft_plan`: "
+    "that the plan in use is the one that the stats file and the resolved input file name, that a "
+    "run under the recorded plan or under the estimated plan is reproduced to the bit, and that a "
+    "wisdom file ([](#ug-cache)) is written, read and turned off as the key "
+    "`run.fft_wisdom_file` states. The probe is a time-dependent run of eight slices on a "
+    "128-point grid at eight threads, with shot noise from a fixed seed. Every run but those of "
+    "the wisdom file has neither a home directory nor a cache directory in its environment, so "
+    "that no wisdom file of the computer reaches it. Two runs are compared in one of two ways. The "
+    "count of the arrays that differ is the number of arrays of the stats file that differ in any "
+    "byte between the two runs or that one file lacks, apart from the groups `params`, `meta` and "
+    "`timing` and the array `setup/fft_plan`. The difference of the energy is the largest "
+    "difference of the energy of the field in the window, `field/total/energy`, along the line, "
+    "divided by the largest energy of the second run.")
+
+W_TWICE = (
+    "The probe is run twice under `wisdom`, and the value is the count of the arrays that differ. "
+    "The count is required to be zero, since each run makes its plan from the text that the "
+    "source records, with no timing, and one plan gives one rounding.")
+W_USED = (
+    "The stats file of the first run under `wisdom` names the plan in use in `setup/fft_plan`. "
+    "The name is required to be `wisdom`, where the FFTW of the build accepts the recorded text, "
+    "or `estimate`, where it does not. The name `wisdom_file` is excluded, since no wisdom file "
+    "reaches the run.")
+W_EST_NAME = "The stats file of the run under `estimate` is required to name `estimate` as the plan in use."
+W_DIFFER = (
+    "The value is the count of the arrays that differ between the run under `wisdom` and the run "
+    "under `estimate`. "
+    "The check is made where the plan in use under `wisdom` is the recorded one, and the count is "
+    "required to be at least one. Two plans of one transform differ in the last bit of their "
+    "output, so a count of zero would show that the recorded plan was not the plan of the run.")
+W_ENERGY = (
+    "The value is the difference of the energy between the run under `wisdom` and the run under "
+    "`estimate`. "
+    "The bound of 1e-10 admits the difference of rounding between two plans of one transform and "
+    "no difference of the result.")
+W_NOPLAN = (
+    "The value is the count of the arrays that differ between the run under `wisdom` and the run "
+    "under `estimate`. "
+    "The check is made where the FFTW of the build gives no plan from the recorded text, so that "
+    "the plan in use under `wisdom` is the estimated one. The count is required to be zero, since "
+    "the two runs then make the same plan.")
+W_MEAS_NAME = "The stats file of the run under `measure` is required to name `measure` as the plan in use."
+W_MEAS_ENERGY = (
+    "The difference of the energy between the run under `measure` and the run under `estimate` is "
+    "required to be within 1e-10. "
+    "The difference is printed and is not recorded as a value, since FFTW measures the plan in "
+    "the run itself and the plan of one run can differ from that of the next.")
+W_127_PLAN = (
+    "The recorded text contains the plans of the grids whose number of points is a power of two "
+    "from 32 to 2048, and a grid of 127 points is therefore a size without a recorded plan. The "
+    "stats file of the run under `wisdom` on that grid is required to name `estimate` as the plan "
+    "in use.")
+W_127_WARN = (
+    "The printout of the run under `wisdom` on the grid of 127 points is required to contain the "
+    "warning line which states that `fft_plan = wisdom` has no plan for a transform of 127 by "
+    "127 points.")
+W_127_RESOLVED = (
+    "The resolved input file of the run under `wisdom` on the grid of 127 points is required to "
+    "give `fft_plan` as `estimate` and to mark the value as derived, so that the file names the "
+    "plan that ran.")
+W_127_SAME = (
+    "The value is the count of the arrays that differ between the run under `wisdom` and the run "
+    "under `estimate`, both on the grid of 127 points. "
+    "The count is required to be zero, since both runs make the estimated plan, which is a "
+    "function of the transform alone.")
+W_THREADS = (
+    "The value is the count of the arrays that differ between the run under `wisdom` at eight "
+    "threads and the same run at one thread. "
+    "The count is required to be zero. Every thread makes its plans from the same text, so the "
+    "plan of a thread depends neither on the number of threads nor on the thread that planned "
+    "first.")
+W_FILE_MADE = (
+    "`lucifer --fft-wisdom 127` is run with `XDG_CACHE_HOME` set to a directory that the script "
+    "makes. The printout is required to report the plan of 127 by 127 points as measured, and "
+    "the directory `lucifer` of that cache directory is required to contain one wisdom file, "
+    "which is not empty.")
+W_FILE_PLAN = (
+    "Two runs under `wisdom` on the grid of 127 points are made with the cache directory of the "
+    "script in their environment. The stats file of the first is required to name `wisdom_file` "
+    "as the plan in use, the name of a plan that is made from a wisdom file where the recorded "
+    "text has none.")
+W_FILE_RESOLVED = (
+    "The resolved input file of the first run that plans from the wisdom file is required to "
+    "give `fft_plan` as `wisdom_file` and to mark the value as derived.")
+W_FILE_TWICE = (
+    "The value is the count of the arrays that differ between the two runs that plan from the "
+    "wisdom file. "
+    "The count is required to be zero, since each run makes its plan from the text of the file, "
+    "with no timing.")
+W_FILE_ENERGY = (
+    "The difference of the energy between the first run that plans from the wisdom file and the "
+    "run under `estimate` on the same grid is required to be within 1e-10. "
+    "The difference is printed and is not recorded as a value, since the file is measured in "
+    "each run of the script and its plan can differ from one measurement to the next.")
+W_FILE_SECOND = (
+    "`lucifer --fft-wisdom 127` is run a second time with the same cache directory. The printout "
+    "is required to report the plan of 127 by 127 points as in the file already, and the bytes "
+    "of the file are required to be those that the first command wrote.")
+W_FILE_OFF = (
+    "The value is the count of the arrays that differ between a run under `wisdom` on the grid "
+    "of 127 points with `run.fft_wisdom_file` set to an empty string, made with the cache "
+    "directory of the script in its environment, and the run under `estimate` on that grid. "
+    "The count is required to be zero, since an empty value of the key names no file and the "
+    "plan is then the estimated one.")
+
 
 FLAT = """! flat keys; routed into the input file's tables by lucifer.flat.to_toml
   lattice = "crossed_probe.bmad"
@@ -89,20 +196,20 @@ FLAT = """! flat keys; routed into the input file's tables by lucifer.flat.to_to
 """
 
 
-def check(name, value, bound, kind="max"):
+def check(name, value, bound, kind="max", why=None):
     """Print and record one check of a number against its bound."""
     global FAILED
     ok = {"max": value <= bound, "min": value >= bound, "equal": value == bound}[kind]
     print(f"--- {name}: {value:.3e} ({kind} {bound:.0e}) {'ok' if ok else '** FAIL **'}")
-    record(name, value, bound, kind, ok)
+    record(name, value, bound, kind, ok, why=why)
     FAILED = FAILED or not ok
 
 
-def check_true(name, ok, note=""):
+def check_true(name, ok, note="", why=None):
     """Print and record one check that has no number."""
     global FAILED
     print(f"--- {name}: {note} {'ok' if ok else '** FAIL **'}")
-    record(name, None, None, "bool", ok)
+    record(name, None, None, "bool", ok, why=why)
     FAILED = FAILED or not ok
 
 
@@ -164,46 +271,56 @@ def main():
     args = ap.parse_args()
     exe = pathlib.Path(args.exe).resolve()
     wd = pathlib.Path(args.workdir).resolve()
+    purpose(PURPOSE)
 
     # 1. The default plan, twice.
     run(exe, wd, "fp_w1", "wisdom")
     run(exe, wd, "fp_w2", "wisdom")
-    check("wisdom twice: stats arrays that differ", differing(wd, "fp_w1", "fp_w2"), 0, "equal")
+    check("wisdom twice: stats arrays that differ", differing(wd, "fp_w1", "fp_w2"), 0, "equal",
+          why=W_TWICE)
     used = plan_in_use(wd, "fp_w1")
     print(f"--- the plan in use under wisdom on a 128-point grid: {used}")
-    check_true("the plan in use is wisdom or estimate", used in ("wisdom", "estimate"), used)
+    check_true("the plan in use is wisdom or estimate", used in ("wisdom", "estimate"), used,
+               why=W_USED)
 
     # 2. The estimated plan.
     run(exe, wd, "fp_e", "estimate")
-    check_true("estimate: the stats file names estimate", plan_in_use(wd, "fp_e") == "estimate")
+    check_true("estimate: the stats file names estimate", plan_in_use(wd, "fp_e") == "estimate",
+               why=W_EST_NAME)
     if used == "wisdom":
-        check("wisdom against estimate: stats arrays that differ", differing(wd, "fp_w1", "fp_e"), 1, "min")
-        check("wisdom against estimate: window energy", energy_difference(wd, "fp_w1", "fp_e"), RTOL)
+        check("wisdom against estimate: stats arrays that differ", differing(wd, "fp_w1", "fp_e"), 1, "min",
+              why=W_DIFFER)
+        check("wisdom against estimate: window energy", energy_difference(wd, "fp_w1", "fp_e"), RTOL,
+              why=W_ENERGY)
     else:
         check("wisdom without a plan: stats arrays that differ from estimate",
-              differing(wd, "fp_w1", "fp_e"), 0, "equal")
+              differing(wd, "fp_w1", "fp_e"), 0, "equal", why=W_NOPLAN)
 
     # 3. A plan measured in the run.
     run(exe, wd, "fp_m", "measure")
-    check_true("measure: the stats file names measure", plan_in_use(wd, "fp_m") == "measure")
+    check_true("measure: the stats file names measure", plan_in_use(wd, "fp_m") == "measure",
+               why=W_MEAS_NAME)
     d_m = energy_difference(wd, "fp_m", "fp_e")
-    check_true(f"measure against estimate: window energy within {RTOL:.0e}", d_m <= RTOL, f"{d_m:.3e}")
+    check_true(f"measure against estimate: window energy within {RTOL:.0e}", d_m <= RTOL, f"{d_m:.3e}",
+               why=W_MEAS_ENERGY)
 
     # 4. A size the recorded text does not hold.
     out = run(exe, wd, "fp_w127", "wisdom", grid=127)
     run(exe, wd, "fp_e127", "estimate", grid=127)
     check_true("127-point grid under wisdom: the plan in use is estimate",
-               plan_in_use(wd, "fp_w127") == "estimate")
+               plan_in_use(wd, "fp_w127") == "estimate", why=W_127_PLAN)
     check_true("127-point grid under wisdom: the warning line",
-               "! fft_plan = wisdom has no plan for a 127 by 127 transform" in out)
+               "! fft_plan = wisdom has no plan for a 127 by 127 transform" in out, why=W_127_WARN)
     check_true("127-point grid under wisdom: the resolved input file names estimate",
-               'fft_plan = "estimate"   # derived' in (wd / "fp_w127.resolved.toml").read_text())
+               'fft_plan = "estimate"   # derived' in (wd / "fp_w127.resolved.toml").read_text(),
+               why=W_127_RESOLVED)
     check("127-point grid: stats arrays that differ from estimate",
-          differing(wd, "fp_w127", "fp_e127"), 0, "equal")
+          differing(wd, "fp_w127", "fp_e127"), 0, "equal", why=W_127_SAME)
 
     # 5. One thread and eight.
     run(exe, wd, "fp_w1t", "wisdom", threads="1")
-    check("wisdom at 1 and 8 threads: stats arrays that differ", differing(wd, "fp_w1", "fp_w1t"), 0, "equal")
+    check("wisdom at 1 and 8 threads: stats arrays that differ", differing(wd, "fp_w1", "fp_w1t"), 0, "equal",
+          why=W_THREADS)
 
     # 6. A wisdom file, in a cache directory of this script's own.
     cache = wd / "cache"
@@ -220,22 +337,26 @@ def main():
 
     out_1, bytes_1 = make_file()
     check_true("wisdom file: --fft-wisdom 127 measures the plan and writes one file",
-               "127 by 127: measured" in out_1 and len(bytes_1) > 0)
+               "127 by 127: measured" in out_1 and len(bytes_1) > 0, why=W_FILE_MADE)
     run(exe, wd, "fp_f1", "wisdom", grid=127, env=env_c)
     run(exe, wd, "fp_f2", "wisdom", grid=127, env=env_c)
     check_true("wisdom file: the plan in use is wisdom_file", plan_in_use(wd, "fp_f1") == "wisdom_file",
-               plan_in_use(wd, "fp_f1"))
+               plan_in_use(wd, "fp_f1"), why=W_FILE_PLAN)
     check_true("wisdom file: the resolved input file names wisdom_file",
-               'fft_plan = "wisdom_file"   # derived' in (wd / "fp_f1.resolved.toml").read_text())
-    check("wisdom file twice: stats arrays that differ", differing(wd, "fp_f1", "fp_f2"), 0, "equal")
+               'fft_plan = "wisdom_file"   # derived' in (wd / "fp_f1.resolved.toml").read_text(),
+               why=W_FILE_RESOLVED)
+    check("wisdom file twice: stats arrays that differ", differing(wd, "fp_f1", "fp_f2"), 0, "equal",
+          why=W_FILE_TWICE)
     d_f = energy_difference(wd, "fp_f1", "fp_e127")
-    check_true(f"wisdom file against estimate: window energy within {RTOL:.0e}", d_f <= RTOL, f"{d_f:.3e}")
+    check_true(f"wisdom file against estimate: window energy within {RTOL:.0e}", d_f <= RTOL, f"{d_f:.3e}",
+               why=W_FILE_ENERGY)
     out_2, bytes_2 = make_file()
     check_true("wisdom file: a second --fft-wisdom 127 measures nothing and leaves the bytes",
-               "127 by 127: in the file already" in out_2 and bytes_2 == bytes_1)
+               "127 by 127: in the file already" in out_2 and bytes_2 == bytes_1,
+               why=W_FILE_SECOND)
     run(exe, wd, "fp_f0", "wisdom", grid=127, env=env_c, extra='  fft_wisdom_file = ""\n')
     check("wisdom file turned off: stats arrays that differ from estimate",
-          differing(wd, "fp_f0", "fp_e127"), 0, "equal")
+          differing(wd, "fp_f0", "fp_e127"), 0, "equal", why=W_FILE_OFF)
 
     # The field solve's seconds on a 256-point grid, for a reader of the log.
     for plan in ("estimate", "measure", "wisdom"):
