@@ -10,6 +10,91 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-22 Changed: the sections of `docs/validation.md` on the unaveraged model, on the
+  single-precision twins, on the plan of the transverse transform and on the program's own
+  identities take their text from their check scripts. `check_unaveraged.py`, `check_fp32.py`,
+  `check_program.py`, `check_fft_plan.py`, `check_examples.py` and `check_tao_lattices.py` state for
+  each of their 231 checks what its value is, or what it asserts, and what it is compared with, and
+  the reason for its bound where the script has one. The scripts hold 158 statements for them, since
+  checks that differ in a case, a count or a build share one. Three of the scripts record their
+  checks in 30 parts, each with a title and a paragraph on its runs, and
+  `docs/generated/validation-measured.md` gives each part a heading and a label of its own.
+  Docstrings and comments that the code contradicted are corrected in three of the scripts. The
+  comment of `check_fp32.py` on its ceilings said that they are three times the levels, and the
+  levels lie 7.8 to 400 times under them. The six sections of `docs/validation.md` on these checks
+  are shortened from 7590 words to 3190. Each says what its checks establish together and what they
+  do not cover, and a section whose table is in parts lists them. The method of the two twins is
+  that of the headers of the modules `fel_fp32_mod` and `fel_unaveraged_mod`, to which the sections
+  link. One page takes the facts of method that it lacked: `docs/reading-output.md` states what a
+  continuation rebuilds at setup and which totals of a run begin at zero in it. No name, level,
+  bound or verdict of a check moved. The numbers that the sections gave from one measurement, and
+  that no earlier entry, no record of the manual and no header of the source holds, are recorded
+  here as the sections gave them, each with the days between which its section was written. The
+  section on the plan of the transform, which was written on 2026-11-14, gave none.
+  - The unaveraged mode, 2026-08-18 to 2026-12-18. In the refinement of the substep on a fixed grid,
+    with a seed of 100 um waist, the field differed from that of 160 substeps a period by 2.0e-8,
+    2.9e-9 and 6.8e-10 at 20, 40 and 80 substeps a period, and the energies of the particles by 6.0,
+    0.38 and 0.024 eV. On the program before 2026-12-15 the response of the exit power to the
+    current at a step of 1e-9 was 1.9e3 times that at a step of 1e-6, whose sign was wrong. With the
+    source of the deposit divided by $u_s$, the sum of the energy of the beam and of the field
+    closed 65 times closer than with the division by $\gamma$ of Genesis4. Three mutations of the
+    source each failed the check written for it. The sign of the kick reversed failed the ledger at
+    2.0 and the comparison of the gain at 0.69, and the checks of the coupling factor passed. An
+    entry without a ramp, `run.unaveraged_ramp_periods = -1`, failed the check of the orbit at
+    3.2e-5 m, which was 19 standard deviations of the beam of the probe. With the flag of the exit
+    omitted the run was refused at the first element of the seam. Without the jump of the phase at
+    the ends of a segment, the logarithm of the power in the six segments of the Benchmark1-SASE
+    line deviated from that of the averaged mode by 0.0000, +0.08, +0.005, +0.02, +0.01 and +0.13. A
+    compensation applied continuously within the ramp changed the gain of the first segment by
+    -0.9%, and the change doubled with the length of the ramp. At the default ramps of two periods
+    the power was lower by about 2% in $\ln P$ for each segment of 266 periods of that line. The
+    day, the build and the number of the runs of that last measurement were not recorded.
+  - The program's own identities, 2026-08-23 to 2026-10-22. The run of a line in two parts, the
+    second from the final files of the first, differed from the run of the whole line by 3e-13,
+    which is the level of the writing and reading of a dump. In the restart across the slice
+    migration a beam migrated and lost particles through three undulators. The checkpoint at the end
+    of the first pipe followed the loss of 6.3e-17 C and carried a residual of 2.00004 wavelengths.
+    The three later events of migration had margins of 4.6e-4, 1.8e-3 and 3.6e-3 rad, and the phase
+    errors that the continuation had propagated to them were 3.1e-13 to 7.3e-13 rad. After the
+    checkpoint both runs made 1308 moves, their escaped energies agreed within 3e-26 J of 6.0e-13 J,
+    and the field and the energies agreed at 6.6e-13 and 1.5e-13. In the restart across a
+    short-range wake of a Bmad element the fields, the energies and the phases agreed at 2.2e-12,
+    5.2e-13 and 3.8e-13. In the time-dependent restart of two averaged undulators with a pipe
+    between them, at four wavelengths a slice, the dump at the pipe carried a residual of 2.00004
+    wavelengths, and the restart agreed with the continuous run at 1.2e-13 in the phase and at
+    1.0e-12 in the energy and in the rows of the power. A restart from the same dump without the
+    residual differed by 5.2e-7 in the phases and by 1.2e-5 in the energies at the exit. With a pipe
+    longer by 5 cm the residual was 3.8e-5 wavelengths, and the restart without it agreed at
+    2.0e-12. The increment of the escaped energy of the continuous run past the pipe agreed with the
+    total of the restart to six digits. In the checkpoint before the unaveraged segment, loaded as
+    an initialization, every $z$ was displaced by up to 1.7e-9 m.
+  - The rounding of the field solve, written on 2026-11-15. A disassembly of the release build of
+    2026-11-15 found no fused multiply-add in the compiled passes of `src/fel_field_solve_mod.f90`.
+    Before the passes were written in that file, seven forms of one edit of `fel_track_mod.f90` each
+    moved a different case of the validation suite, by parts in 1e16 of the window energy.
+  - The single-precision twin of the averaged advance, 2026-09-02 to 2026-11-08. The first run of
+    the instrument, with a static reference of the longitudinal residual, was refused by the guard
+    at 28 ulps, against its floor of 32. The section named a steady state of 2048 particles over 57
+    m, through saturation, and a window of 96 slices of 2048 particles over the full line as the
+    runs of its levels, where `check_fp32.py` runs one segment of 3.99 m at 1024 particles and a
+    window of 8 slices. In the `freerun` mode on that steady state, on the production build on an
+    Apple M3 Max, the largest differences from the double-precision run were 1.8e0 in `pz`,
+    relative, 3.3e1 rad in theta, 2.1e-1 of the full charge in the phasor, 4.0e-2 in the source and
+    1.3e0 in the field, the guard read 2.2e3 ulps, and the debug build agreed. At the exit of that
+    run, in deep saturation, the bunching of the `freerun` twin differed by 3.6e-2 on a bunching of
+    0.185. At the exit of one segment of 3.99 m, in exponential gain, the bunching differed by
+    2.9e-8. The rows of the transverse coordinates in lockstep read about 6e-8, the relative spacing
+    of single precision. The section compared the field row with published figures of 2.2e-7 to
+    4.0e-7 for a single-precision transform alone and named no source for them.
+  - The single-precision twin of the unaveraged advance, 2026-09-10 to 2026-11-08. The levels of the
+    section were of the Benchmark1-SASE segment at 2048 macroparticles on a grid of 128 points, on
+    an Apple M3 Max. The guard of the residual of the lag, which a run holds at or above 32 ulps a
+    substep, read 8.8e5. The phase row of 1.7 rad under the naive difference of the slippage rate,
+    which the entry of 2026-09-10 records, is a factor of 170,000 above the level of the row.
+    Without the factor of 2 of the source of a substep the field row read 1.3e-2, a factor of 2200
+    above its level. The rows of the mixed line under the spectral propagator, which the entry of
+    2026-11-08 records, were the largest over 120 record steps, 80 of which the twin of the averaged
+    advance writes on the two averaged segments of that line.
 - 2026-12-22 Changed: the sections of `docs/validation.md` on the radiation field and on the
   collective effects take their text from their check scripts. `check_collective.py`,
   `check_seam_wake.py`, `check_two_polarization.py`, `check_harmonics.py`, `check_phasing.py`,
