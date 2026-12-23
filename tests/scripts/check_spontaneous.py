@@ -29,9 +29,10 @@ The analytic rate is the classical result dgamma/ds = (2/3) r_e gamma^2 ku^2 aw^
 
 The physics check on (4) is the scaling. Only the grid's angular acceptance varies
 (ngrid at fixed box), and the captured loss must track the acceptance the way undulator
-radiation does. The absolute normalization is compared against a dipole-limit estimate
-of the angular distribution, which is good only to a factor of a few at aw ~ 1. The
-shape is therefore checked tightly and the magnitude loosely.
+radiation does. A dipole-limit estimate of the angular distribution is good only to a
+factor of a few at aw ~ 1 in its absolute normalization. The scaling is therefore held
+to the estimate's within a factor of two, and the magnitude to a fixed range of 1 to 8
+percent of the analytic rate, with the estimate printed beside it.
 
 Then, with Bmad's switches on: damping in both FEL modes (5), fluctuations against the
 analytic variance and against runge_kutta (6), 1 against 8 threads with fluctuations on,
@@ -51,7 +52,7 @@ import sys
 
 import numpy as np
 
-from checkrec import record
+from checkrec import group, purpose, record
 from lucifer.flat import to_toml as to_groups
 
 import pool
@@ -116,14 +117,112 @@ WRAP = """call, file = spont_probe.bmad
 wiggler::*[FEL_METHOD] = unaveraged
 """
 
+# The paragraphs and the statements that the page of levels takes from this script. A
+# statement says what a value is, what it is compared with and the reason for the bound
+# where one is known.
 
-def check(name, value, lo, hi, note=""):
+PURPOSE = (
+    "The section checks the loss of energy of the beam to spontaneous emission in the two FEL models "
+    "against the classical rate $d\\gamma/ds = \\tfrac23 r_e\\gamma^2 k_u^2 a_w^2$ "
+    "([](#sec-spontaneous)), and the radiation damping and the quantum fluctuations of Bmad in both "
+    "models, with no run of Genesis4. The helical undulator of `tests/bmad/spont_probe.bmad`, of 40 "
+    "periods and a length of 0.60 m, is tracked from one beam in a window of 24 slices, with shot "
+    "noise and without a seed, by the `runge_kutta` tracking of Bmad (`spont_probe_rk.bmad`, under "
+    "`run.reference_run`), by the averaged model and by the unaveraged model. The loss $\\Delta\\gamma$ "
+    "of a run is the decrease of the mean energy from the first record of the diagnostic file to the "
+    "last, averaged over the slices, in units of $m_ec^2$. The classical loss is "
+    "$\\Delta\\gamma_{\\mathrm{cl}} = \\tfrac23 r_e\\gamma_0^2 k_u^2 a_w^2 L$ over the length $L$. The "
+    "script is `tests/scripts/check_spontaneous.py`.")
+
+LOSS_PURPOSE = (
+    "The `runge_kutta` tracking of Bmad with `bmad.radiation_damping_on` contains no FEL model and no "
+    "grid, and it is the independent evaluation of the classical rate. With the radiation switches "
+    "off, the averaged model takes no energy from the beam for its spontaneous emission. The "
+    "unaveraged model takes the energy of that part of the emission which the grid represents, namely "
+    "the angles up to $\\theta_{\\max} = \\lambda/(2\\,\\Delta x)$, which is a small fraction of the "
+    "classical rate.")
+RK_RATE = (
+    "The value is $|\\Delta\\gamma/\\Delta\\gamma_{\\mathrm{cl}} - 1|$ for the loss under the "
+    "`runge_kutta` tracking of Bmad with `bmad.radiation_damping_on`. The bound is $5\\times10^{-3}$.")
+RK_OFF = (
+    "The value is the absolute loss, in units of $m_ec^2$, under the `runge_kutta` tracking of Bmad "
+    "with the radiation off. The integrator must not change the mean energy of the beam, and the "
+    "bound is $10^{-9}$.")
+AVERAGED_ZERO = (
+    "The value is the ratio of the absolute loss in the averaged model, with the radiation switches "
+    "off, to the classical loss. A step of the averaged model adds its source to the field and kicks "
+    "the particles with the field alone, so that the energy of the spontaneous emission is not taken "
+    "from the beam ([](#sec-spontaneous)). The loss is therefore held near zero, with a bound of 0.02.")
+CAPTURED = (
+    "The value is the ratio of the loss in the unaveraged model at the reference grid of 256 points, "
+    "with the radiation switches off, to the classical loss. The beam loses the energy of the "
+    "emission within the angle $\\theta_{\\max}$ that the grid represents. The value is held to the "
+    "range from 0.01 to 0.08, and the script prints beside it the fraction of the angular "
+    "distribution of a dipole inside $\\theta_{\\max}$, which is not compared.")
+SCALING = (
+    "The value is the ratio of the measured to the predicted increase of the loss in the unaveraged "
+    "model from a grid of 64 points to a grid of 256 points at a fixed half width, between which the "
+    "solid angle that the grid represents increases by a factor of about 16. The predicted increase "
+    "is the ratio of the fractions of the angular distribution of a dipole, $(1+u^2)/(1+u)^4$ with "
+    "$u = \\gamma^2\\theta^2/(1+a_w^2)$, inside the angles $\\theta_{\\max}$ of the two grids. That "
+    "distribution is exact for $a_w \\ll 1$ and approximate at the $a_w$ of this undulator. The value "
+    "is held to the range from 0.5 to 2.")
+
+SWITCHES_PURPOSE = (
+    "Both models apply `bmad.radiation_damping_on` and `bmad.radiation_fluctuations_on` in their own "
+    "step ([](#sec-spontaneous)). The loss with the damping on is compared with the classical loss. "
+    "The growth of the energy spread with the fluctuations on is compared with the variance of quantum "
+    "diffusion and with the `runge_kutta` tracking of Bmad. The runs with fluctuations start from a "
+    "beam with a relative momentum spread of $10^{-12}$, so that the rms spread $\\sigma_\\gamma$ at "
+    "the exit, averaged over the slices and in units of $m_ec^2$, is the growth itself.")
+DAMPING_AVERAGED = (
+    "The value is $|\\Delta\\gamma/\\Delta\\gamma_{\\mathrm{cl}} - 1|$ for the loss in the averaged "
+    "model with `bmad.radiation_damping_on`. The model takes almost no energy from the beam without "
+    "the switch, so that its loss with the switch is the classical loss. The bound is "
+    "$5\\times10^{-3}$.")
+DAMPING_UNAVERAGED = (
+    "The value is $|\\Delta\\gamma/\\Delta\\gamma_{\\mathrm{c}} - 1|$ for the loss in the unaveraged "
+    "model with `bmad.radiation_damping_on`, where $\\Delta\\gamma_{\\mathrm{c}}$ is the sum of two "
+    "terms. The first is the classical loss multiplied by $1 - \\tfrac54\\,l_{\\mathrm{ramp}}/L$, "
+    "which is the integral of the square of the envelope for the $\\sin^2$ ramps of two periods at "
+    "each end. The second is the loss that the same model has at the reference grid without the "
+    "switch, as it is measured for the check of the fraction that the grid represents. The bound is "
+    "0.02.")
+FLUCTUATIONS = (
+    "The value is $|\\sigma_\\gamma/\\sigma_{\\mathrm{qd}} - 1|$ for the model that the name of the "
+    "check states, with `bmad.radiation_fluctuations_on`. The reference is the variance of quantum "
+    "diffusion, $\\sigma_{\\mathrm{qd}}^2 = 1.015\\times10^{-27}\\,k_u^3 a_w^2 F(a_w)\\gamma_0^4 L$ "
+    "with $k_u$ in $\\mathrm{m}^{-1}$ and $L$ in meters, and with the fit "
+    "$F(a_w) = 1.42\\,a_w + 1/(1 + 1.5\\,a_w + 0.95\\,a_w^2)$ for a helical undulator. The bound "
+    "is 0.05.")
+FLUCTUATIONS_RK = (
+    "The value is $|\\ln(\\sigma_\\gamma^{\\mathrm{av}}/\\sigma_\\gamma^{\\mathrm{rk}})|$, where the "
+    "two spreads are those of the averaged model and of the `runge_kutta` tracking of Bmad, each with "
+    "`bmad.radiation_fluctuations_on`. The fluctuations of Bmad are an independent implementation, "
+    "and its variance differs from the fit of Genesis4 by the conventions of the two references. The "
+    "bound of 0.25 admits that difference.")
+THREADS = (
+    "The value is 0 where the diagnostic file and the ledger of the unaveraged model with both "
+    "switches on, at a grid of 128 points, are identical, byte for byte, at 1 thread and at 8 "
+    "threads, and 1 otherwise. One random number is drawn for each beamlet, serially and in a fixed "
+    "order of the slices, so that the result does not depend on the number of threads.")
+LEDGER = (
+    "The value is the largest deviation of the sum $E_{\\mathrm{beam}} + U + U_{\\mathrm{esc}} - "
+    "U_{\\mathrm{sp}} + E_{\\mathrm{rad}}$ of the ledger ([](#sec-ledger)) from its value at the first "
+    "record, divided by the turnover, in the unaveraged model with both switches on at the reference "
+    "grid. The turnover is the sum of the absolute changes of $U$ from one record to the next and of "
+    "the final absolute values of $U_{\\mathrm{esc}}$, $U_{\\mathrm{sp}}$ and $E_{\\mathrm{rad}}$. The "
+    "term $E_{\\mathrm{rad}}$ is the sum of the losses that were applied to the particles, so that "
+    "the sum is conserved with the radiation on. The bound is $10^{-3}$.")
+
+
+def check(name, value, lo, hi, note="", why=None):
     """Two-sided: lo <= value <= hi."""
     global FAILED
     ok = lo <= value <= hi
     print(f"--- {name}: {value:.4e} (check {lo:.2e} .. {hi:.2e}) {note} "
           f"{'ok' if ok else '** FAIL **'}")
-    record(name, value, [lo, hi], "range", ok)
+    record(name, value, [lo, hi], "range", ok, why)
     if not ok:
         FAILED = True
 
@@ -191,7 +290,7 @@ def main():
     # afterwards, so the pool runs them all. The checks read in order.
     #
     # Four threads a job rather than eight. At eight, sixteen CPUs give two workers and
-    # the thirteen jobs run two at a time. Neither number is physics, since thread-count
+    # the fourteen jobs run two at a time. Neither number is physics, since thread-count
     # independence is itself one of the checks below. The pair is chosen to fill the
     # machine.
     jobs = [
@@ -229,90 +328,93 @@ def main():
                     cold(NML.format(lat=lat, root=root, ngrid=NGRID_REF, extra=extra))))
     pool.run_all(jobs, threads_per_job=4)
 
-    l_rk, l_rk0 = loss(wd, "sp_rk"), loss(wd, "sp_rk0")
-    check("Bmad runge_kutta + radiation vs analytic, |ratio - 1|",
-          abs(l_rk / analytic - 1), 0.0, 5e-3,
-          note="(independent implementation of the same physics)")
-    check("Bmad runge_kutta, radiation OFF: |d gamma| (integrator conserves)",
-          abs(l_rk0), 0.0, 1e-9)
+    purpose(PURPOSE)
+    with group("loss", "The loss of energy to spontaneous emission", LOSS_PURPOSE):
+        l_rk, l_rk0 = loss(wd, "sp_rk"), loss(wd, "sp_rk0")
+        check("Bmad runge_kutta + radiation vs analytic, |ratio - 1|",
+              abs(l_rk / analytic - 1), 0.0, 5e-3,
+              note="(independent implementation of the same physics)", why=RK_RATE)
+        check("Bmad runge_kutta, radiation OFF: |d gamma| (integrator conserves)",
+              abs(l_rk0), 0.0, 1e-9, why=RK_OFF)
 
-    # 3. The averaged mode: a known, documented zero.
-    f_avg = abs(loss(wd, "sp_avg")) / analytic
-    check("averaged mode: beam debit / analytic (KMR does NOT charge the beam)",
-          f_avg, 0.0, 2e-2, note="(model property; Genesis has &sponrad for it)")
+        # 3. The averaged mode: a known, documented zero.
+        f_avg = abs(loss(wd, "sp_avg")) / analytic
+        check("averaged mode: beam debit / analytic (KMR does NOT charge the beam)",
+              f_avg, 0.0, 2e-2, note="(model property; Genesis has &sponrad for it)", why=AVERAGED_ZERO)
 
-    # 4. The unaveraged mode: grid-acceptance-limited, and it must scale that way.
-    print("--- unaveraged mode, grid angular-acceptance scan (box fixed):")
-    meas, pred = {}, {}
-    for ngrid in NGRID_SCAN:
-        root = f"sp_uv{ngrid}"
-        theta, u = acceptance(ngrid)
-        meas[ngrid] = loss(wd, root)
-        pred[ngrid] = dipole_fraction(u) * analytic
-        print(f"      ngrid {ngrid:4d}: theta_max {theta:.3e} rad (gamma*theta "
-              f"{GAMMA0*theta:.3f}), captured {meas[ngrid]:.3e} = "
-              f"{100*meas[ngrid]/analytic:5.2f}% of analytic "
-              f"(dipole estimate {100*pred[ngrid]/analytic:5.2f}%)")
+        # 4. The unaveraged mode: grid-acceptance-limited, and it must scale that way.
+        print("--- unaveraged mode, grid angular-acceptance scan (box fixed):")
+        meas, pred = {}, {}
+        for ngrid in NGRID_SCAN:
+            root = f"sp_uv{ngrid}"
+            theta, u = acceptance(ngrid)
+            meas[ngrid] = loss(wd, root)
+            pred[ngrid] = dipole_fraction(u) * analytic
+            print(f"      ngrid {ngrid:4d}: theta_max {theta:.3e} rad (gamma*theta "
+                  f"{GAMMA0*theta:.3f}), captured {meas[ngrid]:.3e} = "
+                  f"{100*meas[ngrid]/analytic:5.2f}% of analytic "
+                  f"(dipole estimate {100*pred[ngrid]/analytic:5.2f}%)")
 
-    check("unaveraged: captured fraction of the analytic rate at the reference grid",
-          meas[NGRID_REF] / analytic, 1e-2, 8e-2,
-          note="(only what the SVEA grid can hold)")
-    # The shape test: a 16x range in captured solid angle.
-    r_meas = meas[NGRID_REF] / meas[NGRID_SCAN[0]]
-    r_pred = pred[NGRID_REF] / pred[NGRID_SCAN[0]]
-    check("unaveraged: acceptance SCALING, measured/predicted ratio over 16x solid angle",
-          r_meas / r_pred, 0.5, 2.0,
-          note=f"(measured {r_meas:.2f}x vs predicted {r_pred:.2f}x)")
+        check("unaveraged: captured fraction of the analytic rate at the reference grid",
+              meas[NGRID_REF] / analytic, 1e-2, 8e-2,
+              note="(only what the SVEA grid can hold)", why=CAPTURED)
+        # The shape test: a 16x range in captured solid angle.
+        r_meas = meas[NGRID_REF] / meas[NGRID_SCAN[0]]
+        r_pred = pred[NGRID_REF] / pred[NGRID_SCAN[0]]
+        check("unaveraged: acceptance SCALING, measured/predicted ratio over 16x solid angle",
+              r_meas / r_pred, 0.5, 2.0,
+              note=f"(measured {r_meas:.2f}x vs predicted {r_pred:.2f}x)", why=SCALING)
 
-    # 5. Damping on: both FEL modes honor bmad.radiation_damping_on.
-    #    Averaged: the full analytic rate, since its native debit is about 0.
-    #    Unaveraged: the composite prediction. The explicit term integrates the ramp
-    #    envelope, int g^2 ds = L - 2*(5/8)*l_ramp for the sin^2 ramps, and the
-    #    grid-captured self-field work of step (4) adds on top
-    #    (validation.md, val-spontaneous-emission-the-two).
-    print("--- bmad.radiation_damping_on, both FEL modes:")
-    check("damping: averaged mode vs analytic, |ratio - 1|",
-          abs(loss(wd, "sp_avg_d") / analytic - 1), 0.0, 5e-3)
-    l_ramp = 2 * LAMBDA_U                       # unaveraged_ramp_periods default 2
-    composite = (1 - 2 * (5 / 8) * l_ramp / L_UND) + meas[NGRID_REF] / analytic
-    check("damping: unaveraged mode vs the ramp+capture composite, |ratio - 1|",
-          abs(loss(wd, "sp_uv_d") / (composite * analytic) - 1), 0.0, 2e-2,
-          note=f"(composite = {composite:.4f} of analytic)")
+    with group("switches", "The radiation switches of Bmad in the two models", SWITCHES_PURPOSE):
+        # 5. Damping on: both FEL modes honor bmad.radiation_damping_on.
+        #    Averaged: the full analytic rate, since its native debit is about 0.
+        #    Unaveraged: the composite prediction. The explicit term integrates the ramp
+        #    envelope, int g^2 ds = L - 2*(5/8)*l_ramp for the sin^2 ramps, and the
+        #    grid-captured self-field work of step (4) adds on top
+        #    (validation.md, val-spontaneous-emission-the-two).
+        print("--- bmad.radiation_damping_on, both FEL modes:")
+        check("damping: averaged mode vs analytic, |ratio - 1|",
+              abs(loss(wd, "sp_avg_d") / analytic - 1), 0.0, 5e-3, why=DAMPING_AVERAGED)
+        l_ramp = 2 * LAMBDA_U                       # unaveraged_ramp_periods default 2
+        composite = (1 - 2 * (5 / 8) * l_ramp / L_UND) + meas[NGRID_REF] / analytic
+        check("damping: unaveraged mode vs the ramp+capture composite, |ratio - 1|",
+              abs(loss(wd, "sp_uv_d") / (composite * analytic) - 1), 0.0, 2e-2,
+              note=f"(composite = {composite:.4f} of analytic)", why=DAMPING_UNAVERAGED)
 
-    # 6. Fluctuations on: the Genesis/Saldin variance 1.015e-27 ku^3 aw^2 F(aw) g0^4
-    #    per meter. Genesis reaches it with uniform*sqrt(3) draws, and Lucifer's are
-    #    Gaussian. The beam is cold (see cold()). The FEL modes must sit on the analytic
-    #    form. Bmad's own runge_kutta with fluctuations is the independent
-    #    cross-reference. It sits 11% below the fit form, the spread between the two
-    #    references' conventions, and the check holds that as a |ln| level.
-    print("--- bmad.radiation_fluctuations_on (cold beam):")
-    f_aw = 1.42 * AW + 1 / (1 + 1.5 * AW + 0.95 * AW**2)      # helical fit
-    sig_an = np.sqrt(1.015e-27 * ku**3 * AW**2 * f_aw * GAMMA0**4 * L_UND)
-    sig = {r: sigma_gamma(wd, r) for r in ("sp_avg_f", "sp_uv_f", "sp_rk_f")}
-    check("fluctuations: averaged sigma growth vs analytic, |ratio - 1|",
-          abs(sig["sp_avg_f"] / sig_an - 1), 0.0, 5e-2)
-    check("fluctuations: unaveraged sigma growth vs analytic, |ratio - 1|",
-          abs(sig["sp_uv_f"] / sig_an - 1), 0.0, 5e-2)
-    check("fluctuations: FEL form vs Bmad runge_kutta+fluctuations, |ln ratio|",
-          abs(np.log(sig["sp_avg_f"] / sig["sp_rk_f"])), 0.0, 0.25,
-          note="(measured 0.13: the two references' F-convention spread)")
+        # 6. Fluctuations on: the Genesis/Saldin variance 1.015e-27 ku^3 aw^2 F(aw) g0^4
+        #    per meter. Genesis reaches it with uniform*sqrt(3) draws, and Lucifer's are
+        #    Gaussian. The beam is cold (see cold()). The FEL modes must sit on the analytic
+        #    form. Bmad's own runge_kutta with fluctuations is the independent
+        #    cross-reference. It sits 11% below the fit form, the spread between the two
+        #    references' conventions, and the check holds that as a |ln| level.
+        print("--- bmad.radiation_fluctuations_on (cold beam):")
+        f_aw = 1.42 * AW + 1 / (1 + 1.5 * AW + 0.95 * AW**2)      # helical fit
+        sig_an = np.sqrt(1.015e-27 * ku**3 * AW**2 * f_aw * GAMMA0**4 * L_UND)
+        sig = {r: sigma_gamma(wd, r) for r in ("sp_avg_f", "sp_uv_f", "sp_rk_f")}
+        check("fluctuations: averaged sigma growth vs analytic, |ratio - 1|",
+              abs(sig["sp_avg_f"] / sig_an - 1), 0.0, 5e-2, why=FLUCTUATIONS)
+        check("fluctuations: unaveraged sigma growth vs analytic, |ratio - 1|",
+              abs(sig["sp_uv_f"] / sig_an - 1), 0.0, 5e-2, why=FLUCTUATIONS)
+        check("fluctuations: FEL form vs Bmad runge_kutta+fluctuations, |ln ratio|",
+              abs(np.log(sig["sp_avg_f"] / sig["sp_rk_f"])), 0.0, 0.25,
+              note="(measured 0.13: the two references' F-convention spread)", why=FLUCTUATIONS_RK)
 
-    # 7. Determinism with fluctuations on: draws are serial in fixed slice order from
-    #    the one seeded stream, so 1 vs 8 threads must be byte-identical, at NGRID_PAIR.
-    same = all((wd / f"sp_uv_f1{s}").read_bytes() == (wd / f"sp_uv_f8{s}").read_bytes()
-               for s in (".diag.txt", ".ledger.txt"))
-    check("fluctuations: 1-thread vs 8-thread byte-identical (0 = yes)",
-          0.0 if same else 1.0, 0.0, 0.5)
+        # 7. Determinism with fluctuations on: draws are serial in fixed slice order from
+        #    the one seeded stream, so 1 vs 8 threads must be byte-identical, at NGRID_PAIR.
+        same = all((wd / f"sp_uv_f1{s}").read_bytes() == (wd / f"sp_uv_f8{s}").read_bytes()
+                   for s in (".diag.txt", ".ledger.txt"))
+        check("fluctuations: 1-thread vs 8-thread byte-identical (0 = yes)",
+              0.0 if same else 1.0, 0.0, 0.5, why=THREADS)
 
-    # 8. The ledger closes with the E_radiated column (radiation on, time-dependent,
-    #    unaveraged):
-    #    E_beam + U_window + U_escaped - U_spont + E_radiated = const, actual drawn sums,
-    #    at the reference grid.
-    led = np.loadtxt(wd / "sp_uv_fd.ledger.txt")
-    etot = led[:, 1] + led[:, 2] + led[:, 4] - led[:, 5] + led[:, 6]
-    turn = np.abs(np.diff(led[:, 2])).sum() + abs(led[-1, 4]) + abs(led[-1, 5]) + abs(led[-1, 6])
-    check("ledger: max|d(E+U+U_esc-U_spont+E_rad)| / turnover, radiation on",
-          np.abs(etot - etot[0]).max() / max(turn, 1e-300), 0.0, 1e-3)
+        # 8. The ledger closes with the E_radiated column (radiation on, time-dependent,
+        #    unaveraged):
+        #    E_beam + U_window + U_escaped - U_spont + E_radiated = const, actual drawn sums,
+        #    at the reference grid.
+        led = np.loadtxt(wd / "sp_uv_fd.ledger.txt")
+        etot = led[:, 1] + led[:, 2] + led[:, 4] - led[:, 5] + led[:, 6]
+        turn = np.abs(np.diff(led[:, 2])).sum() + abs(led[-1, 4]) + abs(led[-1, 5]) + abs(led[-1, 6])
+        check("ledger: max|d(E+U+U_esc-U_spont+E_rad)| / turnover, radiation on",
+              np.abs(etot - etot[0]).max() / max(turn, 1e-300), 0.0, 1e-3, why=LEDGER)
 
     if FAILED:
         print("spontaneous checks: FAIL")
