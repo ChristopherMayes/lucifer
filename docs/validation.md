@@ -557,25 +557,18 @@ The averaged push converts $\gamma$ to $p_z$ as before. The form of Eq. [](#eq-u
 
 *Every keystone measures the levels of this section again, on both builds ([](#val-levels-two-polarization)).*
 
-The radiation carries (Ex, Ey) when any FEL element is tilted (`UNDY: UNDX, tilt = pi/2` is a y-planar undulator, standard Bmad, no new attribute), when the seed is y-polarized (`seed_polarization = 'y'`), or when the field read from `field.file` carries both planes. Otherwise Ey is never allocated and the single-component path runs untouched (every tier bit-for-bit, the compatibility keystone). The third condition was once missing. The state was decided at lattice setup from the first two. A restart from a y-polarized field under an input file that stated no seed polarization then allocated one plane in the stats and the device and wrote past it at the first record. An imported field now decides its own planes, and the refusals that depend on the state are made again after the import. The check restarts a y-seeded helical run with and without the seed's polarization and holds the two diag files byte identical. Kick and deposit act through each element's polarization 2-vector (planar: (cos t, sin t), helical (1,+i)/sqrt2). The unaveraged mode needs no polarization code at all, since its real per-particle currents work against and deposit into their own components. One openPMD dump holds both polarizations as components x and y of its mesh record, and the [stats file](glossary.md#gl-statistics-file) carries field/total, field/x and field/y under the same dataset names.
+The field of two polarization components is described in [](#sec-vector). No reference code and no reference file enters its checks: each is a symmetry of the model or an identity between two runs of the program. The checks of `tests/scripts/check_two_polarization.py` are in six parts:
 
-The helical handedness is checked with seeds of both circular polarizations, since a total power cannot tell them apart and the dark-start comparison of the scalar and vector paths never could. A cold, nearly chargeless beam through the helical probe is driven by a uniform seed three ways: as the scalar envelope, as the pair (1, +i)/sqrt2 and as the pair (1, -i)/sqrt2 of the same total intensity. Each runs in the averaged mode and the unaveraged one. In each mode the co-rotating pair reproduces the scalar seed's rms energy modulation, and the counter-rotating pair leaves a small residue of it. The residue is smaller in the averaged mode, which carries no beat between the two rotations, than in the unaveraged mode, where the beat averages to nothing over whole periods and the ramps leave that much. The levels are in [](#val-levels-two-polarization). The averaged vector once carried (1, -i), so the two modes selected opposite handedness from one field. A seed that drove the averaged element left the unaveraged one unmodulated, and a mixed two-plane line radiated the two elements into opposite circular polarizations. The unaveraged mode's Lorentz force, which needs no vector, is the authority the averaged vector follows.
+- the rotation of a line of two undulators by a quarter turn, in both models ([](#val-levels-two-polarization-rotation)),
+- the crossed undulator in a steady state, whose second segment radiates into the component $\hat E_y$ from the bunching of the first ([](#val-levels-two-polarization-crossed)),
+- the crossed undulator in a window with slippage: the energy ledger over both components, the files of the pulse and of the escaped field, and the number of threads ([](#val-levels-two-polarization-crossed-window)),
+- the two representations of the field of a helical undulator and the handedness of its polarization vector ([](#val-levels-two-polarization-helical)),
+- the refusals of a `tilt` ([](#val-levels-two-polarization-refusals)),
+- a field of two components that is read from a file ([](#val-levels-two-polarization-import)).
 
-check_two_polarization.py, in the validation suite, measures these by symmetries and physics, never against reference files, and the levels are in [](#val-levels-two-polarization):
+Together the parts establish that the second component is the image of the first under the rotation, that a tilted undulator neither amplifies nor absorbs the component perpendicular to its own, and that the two components are coupled through the bunching of the beam alone. The part on the helical undulator establishes that the polarization vector of the averaged model selects the circular polarization that the Lorentz force of the unaveraged model selects. It compares the modulation of the energy by seeds of both circular polarizations, because the total power is the same for the two and a comparison of powers cannot distinguish them.
 
-- the rotation identity in both modes: an all-y line fed the swapped beam equals the all-x line,
-- the beam-size swap identity,
-- the crossed undulator: the x field's gain isolation through the y set, and the y field lighting up from carried-over bunching,
-- the averaged against the unaveraged crossed y-power,
-- the unaveraged time-dependent ledger over both components,
-- 1 against 8 threads on the crossed time-dependent run,
-- the helical re-anchor, vector against scalar path on shot-noise power.
-
-Tilt on a helical element and tilt with the transcribed maps are refused.
-
-The rotation identity uses the `swap_beam_xy` check switch (the RNG draws its planes sequentially, so the generated beam itself is never swap-symmetric).
-
-The helical re-anchor, which rotates the reference polarization basis and must return the same field, closes at the level in [](#val-levels-two-polarization).
+The checks contain no comparison with another code and none with a closed form of the radiated power. The power of the component $\hat E_y$ of the crossed undulator is required to be present, and the two models are compared in it within a wide bound. A planar undulator at a `tilt` other than a quarter turn is not checked. Harmonics with two components are refused ([](#val-levels-harmonics-refusals)), so that no check of a harmonic has a second component. The crossed undulator on the [device](glossary.md#gl-device) is recorded in [](#val-levels-device).
 
 (val-harmonic-fields-and-the)=
 ## Harmonic fields and the openPMD wavefront
