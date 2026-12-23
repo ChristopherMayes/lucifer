@@ -920,29 +920,105 @@ The section checks slice migration, `run.migrate` ([](#sec-migration)), on beams
 (val-levels-collective)=
 ### `collective`
 
-| Check | Debug | Production | Bound |
-|---|---:|---:|---|
-| collective energy bookkeeping | 4.3597 × 10{sup}`−5` | same | ≤ 5.1303 × 10{sup}`−2` |
-| collective sigma_energy invariance under uniform kicks | 2.5007 × 10{sup}`−7` | same | ≤ 5.1100 × 10{sup}`−3` |
-| stale-wake structure: eloss blocks | 49 | same | ≥ 2 |
-| stale-wake structure: blocks changed |  | same | holds |
-| drop-only stride: strides that dropped and moved nothing | 2 | same | ≥ 1 |
-| drop-only stride: strides that moved | 0 | same | ≤ 0 |
-| drop-only stride: eloss blocks refreshed |  | same | holds |
-| charge representation, space charge on: one particle split 16 ways | 1.3931 × 10{sup}`−14` | 9.1620 × 10{sup}`−15` | ≤ 10{sup}`−12` |
-| charge representation, space charge on: every particle split | 1.2815 × 10{sup}`−13` | 1.2182 × 10{sup}`−13` | ≤ 10{sup}`−12` |
-| charge representation, space charge off: one particle split 16 ways | 1.3072 × 10{sup}`−14` | 7.0036 × 10{sup}`−15` | ≤ 10{sup}`−12` |
-| charge representation, space charge off: every particle split | 1.2992 × 10{sup}`−13` | 1.1136 × 10{sup}`−13` | ≤ 10{sup}`−12` |
-| long-range kernel at zero width | 9.9106 × 10{sup}`−4` | same | ≤ 5 × 10{sup}`−2` |
-| short-range with no radial scale: refused |  | same | holds |
-| nphi outside its domain: refused at setup |  | same | holds |
-| ngrid outside its domain: refused at setup |  | same | holds |
-| a collapsed slice on a grid with a scale: lone particle dE | 0 | same | ≤ 10{sup}`−6` |
-| a collapsed slice on a grid with a scale: lone particle dsigma | 0 | same | ≤ 10{sup}`−6` |
-| a collapsed slice on a grid with a scale: zero-charge slice dE | 0 | same | ≤ 10{sup}`−6` |
-| a collapsed slice on a grid with a scale: zero-charge slice dsigma | 0 | same | ≤ 10{sup}`−6` |
-| a collapsed slice on a grid with a scale: colocated pair dsigma | 1.0887 × 10{sup}`6` | same | ≥ 10{sup}`−3` |
-| a collapsed slice on a grid with a scale: colocated pair dE against its dsigma | 1.1338 × 10{sup}`4` | same | ≤ 5.4433 × 10{sup}`4` |
+The section checks the collective terms of the averaged model, the chamber wake of `wake.on` and the space charge ([](#sec-wakes), [](#sec-spacecharge)), in runs that are compared with one another or with a closed form. No run of Genesis4 is involved, and the comparison of the two terms with Genesis4 is in the tiers ([](#val-levels-tiers)). The beam is a uniform beam of 8 slices of 3 wavelengths at 1 Å with the resistive-wall, geometric and roughness kernels on, and the beams of the later parts are its dump with one slice edited. The script is `tests/scripts/check_collective.py`.
+
+(val-levels-collective-energy)=
+#### The energy of a cold beam under the wake
+
+A cold beam with no seed and no shot noise is tracked through one undulator. The wake is then the only term that changes the energy of a slice, and the change between two records is determined by the rate of energy loss that the run writes to `<out_root>.wake.txt`.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| collective energy bookkeeping | 4.3597 × 10{sup}`−5` | same | ≤ 5.1303 × 10{sup}`−2` | 1 |
+| collective sigma_energy invariance under uniform kicks | 2.5007 × 10{sup}`−7` | same | ≤ 5.1100 × 10{sup}`−3` | 2 |
+
+1. The value is the largest difference, in electron volts and over the slices and the pairs of consecutive records, between the change of the mean energy of a slice and the product of its rate of energy loss with the distance between the two records. The bound is $10^{-6}$ of the largest such product plus $10^{-7}\,m_ec^2$, which is the resolution to which the diagnostic file prints the energy.
+2. The value is the largest change, in electron volts and over the slices and the pairs of consecutive records, of the rms energy spread of a slice. The wake gives every particle of a slice the same kick, which displaces the mean and leaves the spread unchanged. The bound is $10^{-8}\,m_ec^2$.
+
+(val-levels-collective-stale-wake)=
+#### The wake under slice migration
+
+The wake is the convolution of its kernels with the current of the window, and the convolution must be evaluated again wherever slice migration changes that current. Each evaluation appends a block of rates of energy loss, with its position, to `<out_root>.wake.txt`, and the checks read that record. The run is of a beam with a large energy spread through the whole line with `run.migrate` on.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| stale-wake structure: eloss blocks | 49 | same | ≥ 2 | 1 |
+| stale-wake structure: blocks changed |  | same | holds | 2 |
+
+1. The value is the number of blocks in the record of the wake of the run with the large energy spread. A run that evaluated the convolution once would write one block.
+2. At least one later block of that record must differ from the first, so that the convolution is shown to have followed the current.
+
+(val-levels-collective-drop-only)=
+#### A pass of the migration that only drops charge
+
+A particle that leaves the window changes the current as a move between slices does. A cold beam at one hundredth of the charge is confined to the head slice by an edit of its dump and is detuned by 0.6 percent, so that it leaves the window through its head within two undulators and enters no other slice. The checks read the record of the migration and the record of the wake of that run.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| drop-only stride: strides that dropped and moved nothing | 2 | same | ≥ 1 | 1 |
+| drop-only stride: strides that moved | 0 | same | ≤ 0 | 2 |
+| drop-only stride: eloss blocks refreshed |  | same | holds | 3 |
+
+1. The value is the number of passes of the migration, in the run of the beam confined to the head slice, that dropped charge from the window and moved no particle to another slice. At least one such pass is required, since it is the state that the check is built to reach.
+2. The value is the number of passes of the migration in that run that moved a particle to another slice, which must be zero for the run to test a pass that only drops charge.
+3. The record of the wake of that run must hold one block for each pass of the migration beyond its first block, and each later block must differ from the first. A convolution that was evaluated again only after a move would leave the wake of the charge that has left the window.
+
+(val-levels-collective-charge)=
+#### The division of a particle into copies
+
+A particle that is replaced by coincident copies whose charges sum to its own describes the same distribution of charge, so that every field of the beam and every kick on it must be unchanged. The short-range solve centers its radial grid and its azimuthal basis on the centroid of a slice. With a centroid that is not weighted by the charge, the division of one particle displaces that origin. A seeded beam is tracked through one undulator from its own dump, from the dump with its first particle divided into 16 copies, and from the dump with every particle divided into 2, with the space charge on (`space_charge.nz = 2`, `space_charge.nphi = 1`) and off. The division of every particle leaves an unweighted centroid in place and is the control, as is the run with the space charge off.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| charge representation, space charge on: one particle split 16 ways | 1.3931 × 10{sup}`−14` | 9.1620 × 10{sup}`−15` | ≤ 10{sup}`−12` | 1 |
+| charge representation, space charge on: every particle split | 1.2815 × 10{sup}`−13` | 1.2182 × 10{sup}`−13` | ≤ 10{sup}`−12` | 1 |
+| charge representation, space charge off: one particle split 16 ways | 1.3072 × 10{sup}`−14` | 7.0036 × 10{sup}`−15` | ≤ 10{sup}`−12` | 1 |
+| charge representation, space charge off: every particle split | 1.2992 × 10{sup}`−13` | 1.1136 × 10{sup}`−13` | ≤ 10{sup}`−12` | 1 |
+
+1. The value is the largest difference from the run of the undivided dump, over the records and over eight columns of the diagnostic file, each relative to the largest magnitude of its column over that run. The columns are the power, the intensity on the axis, the bunching, the mean and the spread of the energy, the two beam sizes and the current. The effective number of macroparticles and the phase of the bunching are left out, since the first is changed by the division and the second is an angle that wraps.
+
+(val-levels-collective-long-range)=
+#### The long-range term for a slice of one particle
+
+The long-range term of the space charge takes from a source slice of transverse area $A$ at the boosted separation $d$ the kernel $(1 - |d|/\sqrt{d^2 + A})/A$, whose limit as $A$ vanishes is $1/2d^2$, the field of a point charge. Slice migration reaches that limit when it leaves one particle in a slice. The first slice of the dump is reduced to one particle with the charge of the slice, and the run has no seed, no wake and no short-range solve, so that the mean energy of a slice changes through the long-range term alone.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| long-range kernel at zero width | 9.9106 × 10{sup}`−4` | same | ≤ 5 × 10{sup}`−2` | 1 |
+
+1. The value is the largest relative difference, over the three slices nearest the slice of one particle, between the change of the mean energy of a slice that is due to that particle and the work of the field of a point charge, $q/(4\pi\varepsilon_0 d^2)$, over the length of the run. Here $d$ is the separation of the slices multiplied by $\gamma_z = \gamma/\sqrt{1 + a_w^2}$. The contribution of the particle is the difference from the same run with the charge of that particle set to zero.
+
+(val-levels-collective-refusals)=
+#### The solves that are refused
+
+The grid of the short-range solve requires a radial scale. `space_charge.rmax` is a lower limit of it, and a slice whose charge is at one transverse point provides none. The field of such a slice has no limit as the grid contracts onto it, so that the solve is refused where it has no scale. The first slice of the dump is reduced to one particle at the centroid of the slice for the first check, and the other two are of the unedited dump.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| short-range with no radial scale: refused |  | same | holds | 1 |
+| nphi outside its domain: refused at setup |  | same | holds | 2 |
+| ngrid outside its domain: refused at setup |  | same | holds | 2 |
+
+1. The run of the slice of one particle with `space_charge.rmax = 0` must end with a nonzero status and the message `NO RADIAL SCALE`.
+2. A run with `space_charge.nphi = -1`, or with `space_charge.ngrid = 1`, must end with a nonzero status, and its output must contain the name of the key. The input reader refuses the first from the bound of the key, and setup refuses the second.
+
+(val-levels-collective-collapsed)=
+#### The short-range solve on a slice at one transverse point
+
+With a radial scale stated, `space_charge.rmax = 250e-6`, the solve must act correctly on a slice whose charge is at one transverse point. The first slice of the dump is reduced to one particle, to two particles, or to four particles of zero charge, at the centroid of the slice and with its mean transverse momentum, and each particle keeps its own phase. The runs have no seed and no wake.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| a collapsed slice on a grid with a scale: lone particle dE | 0 | same | ≤ 10{sup}`−6` | 1 |
+| a collapsed slice on a grid with a scale: lone particle dsigma | 0 | same | ≤ 10{sup}`−6` | 1 |
+| a collapsed slice on a grid with a scale: zero-charge slice dE | 0 | same | ≤ 10{sup}`−6` | 1 |
+| a collapsed slice on a grid with a scale: zero-charge slice dsigma | 0 | same | ≤ 10{sup}`−6` | 1 |
+| a collapsed slice on a grid with a scale: colocated pair dsigma | 1.0887 × 10{sup}`6` | same | ≥ 10{sup}`−3` | 2 |
+| a collapsed slice on a grid with a scale: colocated pair dE against its dsigma | 1.1338 × 10{sup}`4` | same | ≤ 5.4433 × 10{sup}`4` | 3 |
+
+1. The values are the changes, in electron volts over one undulator, of the mean energy (`dE`) and of the rms energy spread (`dsigma`) of the reduced slice, each as the difference between the run with the solve on and the same run with `bmad.csr_and_space_charge_on` off. A single particle is subject to its own field alone, whose harmonic sum cancels, and a slice of no charge has no source, so that neither value may exceed $10^{-6}$ eV.
+2. The value is the change of the rms energy spread of the slice of two particles, in electron volts and as the difference between the run with the solve on and the run with it off. Two particles at one transverse point and at different phases repel each other, so that a spread of at least $10^{-3}$ eV must appear.
+3. The value is the change of the mean energy of the slice of two particles, taken as the spread of the same slice is taken, and the bound is 0.05 of that spread. The force between the two particles is equal and opposite, so that the mean is displaced only through the change of their phases within the step. A force that was common to the two would displace the mean and open no spread.
 
 (val-levels-source-filter)=
 ### `source-filter`

@@ -54,7 +54,7 @@ import sys
 import h5py
 import numpy as np
 
-from checkrec import record
+from checkrec import group, purpose, record
 from lucifer.flat import to_toml as to_groups
 
 M_ELECTRON = 0.51099895069e6
@@ -92,6 +92,132 @@ BASE = """! flat keys; routed into the input file's tables by lucifer.flat.to_to
   write_diag = T
 {extra}&end
 """
+
+PURPOSE = (
+    "The section checks the collective terms of the averaged model, the chamber wake of `wake.on` "
+    "and the space charge ([](#sec-wakes), [](#sec-spacecharge)), in runs that are compared with "
+    "one another or with a closed form. No run of Genesis4 is involved, and the comparison of the "
+    "two terms with Genesis4 is in the tiers ([](#val-levels-tiers)). The beam is a uniform beam "
+    "of 8 slices of 3 wavelengths at 1 Å with the resistive-wall, geometric and roughness kernels "
+    "on, and the beams of the later parts are its dump with one slice edited. The script is "
+    "`tests/scripts/check_collective.py`.")
+
+ENERGY_PURPOSE = (
+    "A cold beam with no seed and no shot noise is tracked through one undulator. The wake is then "
+    "the only term that changes the energy of a slice, and the change between two records is "
+    "determined by the rate of energy loss that the run writes to `<out_root>.wake.txt`.")
+WHY_BOOKKEEPING = (
+    "The value is the largest difference, in electron volts and over the slices and the pairs of "
+    "consecutive records, between the change of the mean energy of a slice and the product of its "
+    "rate of energy loss with the distance between the two records. The bound is $10^{-6}$ of the "
+    "largest such product plus $10^{-7}\\,m_ec^2$, which is the resolution to which the "
+    "diagnostic file prints the energy.")
+WHY_SPREAD = (
+    "The value is the largest change, in electron volts and over the slices and the pairs of "
+    "consecutive records, of the rms energy spread of a slice. The wake gives every particle of a "
+    "slice the same kick, which displaces the mean and leaves the spread unchanged. The bound is "
+    "$10^{-8}\\,m_ec^2$.")
+
+STALE_PURPOSE = (
+    "The wake is the convolution of its kernels with the current of the window, and the "
+    "convolution must be evaluated again wherever slice migration changes that current. Each "
+    "evaluation appends a block of rates of energy loss, with its position, to "
+    "`<out_root>.wake.txt`, and the checks read that record. The run is of a beam with a large "
+    "energy spread through the whole line with `run.migrate` on.")
+DROP_PURPOSE = (
+    "A particle that leaves the window changes the current as a move between slices does. A cold "
+    "beam at one hundredth of the charge is confined to the head slice by an edit of its dump and "
+    "is detuned by 0.6 percent, so that it leaves the window through its head within two "
+    "undulators and enters no other slice. The checks read the record of the migration and the "
+    "record of the wake of that run.")
+WHY_BLOCKS = (
+    "The value is the number of blocks in the record of the wake of the run with the large energy "
+    "spread. A run that evaluated the convolution once would write one block.")
+WHY_CHANGED = (
+    "At least one later block of that record must differ from the first, so that the convolution "
+    "is shown to have followed the current.")
+WHY_DROP_ONLY = (
+    "The value is the number of passes of the migration, in the run of the beam confined to the "
+    "head slice, that dropped charge from the window and moved no particle to another slice. At "
+    "least one such pass is required, since it is the state that the check is built to reach.")
+WHY_DROP_MOVED = (
+    "The value is the number of passes of the migration in that run that moved a particle to "
+    "another slice, which must be zero for the run to test a pass that only drops charge.")
+WHY_DROP_REFRESHED = (
+    "The record of the wake of that run must hold one block for each pass of the migration beyond "
+    "its first block, and each later block must differ from the first. A convolution that was "
+    "evaluated again only after a move would leave the wake of the charge that has left the "
+    "window.")
+
+CHARGE_PURPOSE = (
+    "A particle that is replaced by coincident copies whose charges sum to its own describes the "
+    "same distribution of charge, so that every field of the beam and every kick on it must be "
+    "unchanged. The short-range solve centers its radial grid and its azimuthal basis on the "
+    "centroid of a slice. With a centroid that is not weighted by the charge, the division of one "
+    "particle displaces that origin. A seeded beam is tracked through one undulator from its own "
+    "dump, from the dump with its first particle divided into 16 copies, and from the dump with "
+    "every particle divided into 2, with the space charge on (`space_charge.nz = 2`, "
+    "`space_charge.nphi = 1`) and off. The division of every particle leaves an unweighted "
+    "centroid in place and is the control, as is the run with the space charge off.")
+WHY_CHARGE = (
+    "The value is the largest difference from the run of the undivided dump, over the records and "
+    "over eight columns of the diagnostic file, each relative to the largest magnitude of its "
+    "column over that run. The columns are the power, the intensity on the axis, the bunching, "
+    "the mean and the spread of the energy, the two beam sizes and the current. The effective "
+    "number of macroparticles and the phase of the bunching are left out, since the first is "
+    "changed by the division and the second is an angle that wraps.")
+
+LONGRANGE_PURPOSE = (
+    "The long-range term of the space charge takes from a source slice of transverse area $A$ at "
+    "the boosted separation $d$ the kernel $(1 - |d|/\\sqrt{d^2 + A})/A$, whose limit as $A$ "
+    "vanishes is $1/2d^2$, the field of a point charge. Slice migration reaches that limit when it "
+    "leaves one particle in a slice. The first slice of the dump is reduced to one particle with "
+    "the charge of the slice, and the run has no seed, no wake and no short-range solve, so that "
+    "the mean energy of a slice changes through the long-range term alone.")
+WHY_LONGRANGE = (
+    "The value is the largest relative difference, over the three slices nearest the slice of one "
+    "particle, between the change of the mean energy of a slice that is due to that particle and "
+    "the work of the field of a point charge, $q/(4\\pi\\varepsilon_0 d^2)$, over the length of "
+    "the run. Here $d$ is the separation of the slices multiplied by $\\gamma_z = \\gamma/\\sqrt{1 "
+    "+ a_w^2}$. The contribution of the particle is the difference from the same run with the "
+    "charge of that particle set to zero.")
+
+REFUSED_PURPOSE = (
+    "The grid of the short-range solve requires a radial scale. `space_charge.rmax` is a lower "
+    "limit of it, and a slice whose charge is at one transverse point provides none. The field of "
+    "such a slice has no limit as the grid contracts onto it, so that the solve is refused where "
+    "it has no scale. The first slice of the dump is reduced to one particle at the centroid of "
+    "the slice for the first check, and the other two are of the unedited dump.")
+COLLAPSED_PURPOSE = (
+    "With a radial scale stated, `space_charge.rmax = 250e-6`, the solve must act correctly on a "
+    "slice whose charge is at one transverse point. The first slice of the dump is reduced to one "
+    "particle, to two particles, or to four particles of zero charge, at the centroid of the "
+    "slice and with its mean transverse momentum, and each particle keeps its own phase. The runs "
+    "have no seed and no wake.")
+WHY_NOSCALE = (
+    "The run of the slice of one particle with `space_charge.rmax = 0` must end with a nonzero "
+    "status and the message `NO RADIAL SCALE`.")
+WHY_DOMAIN = (
+    "A run with `space_charge.nphi = -1`, or with `space_charge.ngrid = 1`, must end with a "
+    "nonzero status, and its output must contain the name of the key. The input reader refuses "
+    "the first from the bound of the key, and setup refuses the second.")
+WHY_NOFORCE = (
+    "The values are the changes, in electron volts over one undulator, of the mean energy (`dE`) "
+    "and of the rms energy spread (`dsigma`) of the reduced slice, each as the difference between "
+    "the run with the solve on and the same run with `bmad.csr_and_space_charge_on` off. A single "
+    "particle is subject to its own field alone, whose harmonic sum cancels, and a slice of no "
+    "charge has no source, so that neither value may exceed $10^{-6}$ eV.")
+WHY_PAIR_SPREAD = (
+    "The value is the change of the rms energy spread of the slice of two particles, in electron "
+    "volts and as the difference between the run with the solve on and the run with it off. Two "
+    "particles at one transverse point and at different phases repel each other, so that a spread "
+    "of at least $10^{-3}$ eV must appear.")
+WHY_PAIR_MEAN = (
+    "The value is the change of the mean energy of the slice of two particles, taken as the "
+    "spread of the same slice is taken, and the bound is 0.05 of that spread. The force between "
+    "the two particles is equal and opposite, so that the mean is displaced only through the "
+    "change of their phases within the step. A force that was common to the two would displace "
+    "the mean and open no spread.")
 
 
 def run(exe, wd, name, text):
@@ -349,6 +475,7 @@ def main():
     wd = pathlib.Path(a.workdir)
     exe = pathlib.Path(a.exe).resolve()
     ok = True
+    purpose(PURPOSE)
 
     # 1. Energy bookkeeping on a cold dark beam, one segment.
     run(exe, wd, "colle.toml", BASE.format(lat="aramis_1seg.bmad", root="colle",
@@ -369,14 +496,16 @@ def main():
     ok = ok and e_ok
     print(f"--- collective energy bookkeeping: max |d<E> - eloss*dz| = {err:.2e} eV"
           f" against kicks of {scale:.2e} eV  {'ok' if e_ok else 'FAIL'}")
-    record("collective energy bookkeeping", err, 1e-6 * scale + 1e-7 * M_ELECTRON, "max", e_ok)
-    s_dev = np.abs(np.diff(se, axis=0)).max()
-    s_ok = s_dev < 1e-8 * M_ELECTRON
-    ok = ok and s_ok
-    print(f"--- collective sigma_energy invariance under uniform kicks: {s_dev:.2e} eV  "
-          f"{'ok' if s_ok else 'FAIL'}")
-    record("collective sigma_energy invariance under uniform kicks", s_dev, 1e-8 * M_ELECTRON,
-           "max", s_ok)
+    with group("energy", "The energy of a cold beam under the wake", ENERGY_PURPOSE):
+        record("collective energy bookkeeping", err, 1e-6 * scale + 1e-7 * M_ELECTRON, "max", e_ok,
+               why=WHY_BOOKKEEPING)
+        s_dev = np.abs(np.diff(se, axis=0)).max()
+        s_ok = s_dev < 1e-8 * M_ELECTRON
+        ok = ok and s_ok
+        print(f"--- collective sigma_energy invariance under uniform kicks: {s_dev:.2e} eV  "
+              f"{'ok' if s_ok else 'FAIL'}")
+        record("collective sigma_energy invariance under uniform kicks", s_dev, 1e-8 * M_ELECTRON,
+               "max", s_ok, why=WHY_SPREAD)
 
     # 2. Stale-wake structure: heavy migration must force recomputes that change eloss.
     run(exe, wd, "collm.toml", BASE.format(lat="aramis.bmad", root="collm",
@@ -390,8 +519,10 @@ def main():
           f"changed = {changed}  {'ok' if m_ok else 'FAIL'}")
 
     # A verdict of several terms is recorded one term at a time, each with its own result.
-    record("stale-wake structure: eloss blocks", len(blocks), 2, "min", len(blocks) > 1)
-    record("stale-wake structure: blocks changed", None, None, "bool", changed)
+    with group("stale-wake", "The wake under slice migration", STALE_PURPOSE):
+        record("stale-wake structure: eloss blocks", len(blocks), 2, "min", len(blocks) > 1,
+               why=WHY_BLOCKS)
+        record("stale-wake structure: blocks changed", None, None, "bool", changed, why=WHY_CHANGED)
 
     # 3. A stride that only drops. The source run writes the initial state at the detuned
     # wavelength, the dump is cut to its head slice, and the cut beam is loaded back with
@@ -423,10 +554,13 @@ def main():
     print(f"--- drop-only stride: {n_head} particles in the head slice, {len(drop_only)} stride(s) "
           f"dropped and moved nothing, {len(with_moves)} moved; {len(blocks_d)} eloss blocks "
           f"for {len(events)} stride(s), refreshed = {refreshed}  {'ok' if d_ok else 'FAIL'}")
-    record("drop-only stride: strides that dropped and moved nothing", len(drop_only), 1, "min",
-           len(drop_only) >= 1)
-    record("drop-only stride: strides that moved", len(with_moves), 0, "max", not with_moves)
-    record("drop-only stride: eloss blocks refreshed", None, None, "bool", refreshed)
+    with group("drop-only", "A pass of the migration that only drops charge", DROP_PURPOSE):
+        record("drop-only stride: strides that dropped and moved nothing", len(drop_only), 1, "min",
+               len(drop_only) >= 1, why=WHY_DROP_ONLY)
+        record("drop-only stride: strides that moved", len(with_moves), 0, "max", not with_moves,
+               why=WHY_DROP_MOVED)
+        record("drop-only stride: eloss blocks refreshed", None, None, "bool", refreshed,
+               why=WHY_DROP_REFRESHED)
 
     # 4. The charge representation. Replacing a particle by colocated copies whose
     # charges sum to the original's is the same physical beam described with more
@@ -451,35 +585,36 @@ def main():
     split_particles(wd / "collsc_src-initial.beam.h5", wd / "collsc_all.beam.h5", 2)
     load = ('  beam.file = "{f}"\n  field.file = "collsc_src-initial.wf.h5"\n'
             '  load_mode = "keep"\n')
-    for tag, extra in (("on", sc_on), ("off", "")):
-        base_run = f"collsc_{tag}"
-        for name, f in (("ref", "collsc_src-initial.beam.h5"), ("sel", "collsc_sel.beam.h5"),
-                        ("all", "collsc_all.beam.h5")):
-            run(exe, wd, f"{base_run}_{name}.toml",
-                seeded.format(lat="collsc.bmad", root=f"{base_run}_{name}",
-                              sig_pz="8.804506566858e-08", extra=load.format(f=f) + extra))
-        ref = np.loadtxt(wd / f"{base_run}_ref.diag.txt")
-        # The physical columns: power, on-axis intensity, bunching, the energy moments,
-        # the beam sizes and the current. n_eff counts macroparticles and is meant to
-        # move, and the bunching phase is an angle that wraps, so a difference across the
-        # wrap says nothing that the bunching magnitude beside it does not say better.
-        cols = [2, 3, 4, 6, 7, 8, 9, 10]
-        # Each column against its own range over the run, so a quantity that passes
-        # through zero is not compared against zero.
-        scale = np.maximum(np.abs(ref).max(axis=0), 1e-30)
-        worst = {}
-        for name in ("sel", "all"):
-            d = np.loadtxt(wd / f"{base_run}_{name}.diag.txt")
-            worst[name] = float(np.max(np.abs(d[:, cols] - ref[:, cols]) / scale[cols]))
-        s_ok = worst["sel"] < 1e-12 and worst["all"] < 1e-12
-        ok = ok and s_ok
-        print(f"--- charge representation, space charge {tag}: one particle split 16 ways "
-              f"{worst['sel']:.2e}, every particle split {worst['all']:.2e} "
-              f"(tol 1e-12)  {'ok' if s_ok else 'FAIL'}")
-        record(f"charge representation, space charge {tag}: one particle split 16 ways",
-               worst["sel"], 1e-12, "max", worst["sel"] < 1e-12)
-        record(f"charge representation, space charge {tag}: every particle split",
-               worst["all"], 1e-12, "max", worst["all"] < 1e-12)
+    with group("charge", "The division of a particle into copies", CHARGE_PURPOSE):
+        for tag, extra in (("on", sc_on), ("off", "")):
+            base_run = f"collsc_{tag}"
+            for name, f in (("ref", "collsc_src-initial.beam.h5"), ("sel", "collsc_sel.beam.h5"),
+                            ("all", "collsc_all.beam.h5")):
+                run(exe, wd, f"{base_run}_{name}.toml",
+                    seeded.format(lat="collsc.bmad", root=f"{base_run}_{name}",
+                                  sig_pz="8.804506566858e-08", extra=load.format(f=f) + extra))
+            ref = np.loadtxt(wd / f"{base_run}_ref.diag.txt")
+            # The physical columns: power, on-axis intensity, bunching, the energy moments,
+            # the beam sizes and the current. n_eff counts macroparticles and is meant to
+            # move, and the bunching phase is an angle that wraps, so a difference across the
+            # wrap says nothing that the bunching magnitude beside it does not say better.
+            cols = [2, 3, 4, 6, 7, 8, 9, 10]
+            # Each column against its own range over the run, so a quantity that passes
+            # through zero is not compared against zero.
+            scale = np.maximum(np.abs(ref).max(axis=0), 1e-30)
+            worst = {}
+            for name in ("sel", "all"):
+                d = np.loadtxt(wd / f"{base_run}_{name}.diag.txt")
+                worst[name] = float(np.max(np.abs(d[:, cols] - ref[:, cols]) / scale[cols]))
+            s_ok = worst["sel"] < 1e-12 and worst["all"] < 1e-12
+            ok = ok and s_ok
+            print(f"--- charge representation, space charge {tag}: one particle split 16 ways "
+                  f"{worst['sel']:.2e}, every particle split {worst['all']:.2e} "
+                  f"(tol 1e-12)  {'ok' if s_ok else 'FAIL'}")
+            record(f"charge representation, space charge {tag}: one particle split 16 ways",
+                   worst["sel"], 1e-12, "max", worst["sel"] < 1e-12, why=WHY_CHARGE)
+            record(f"charge representation, space charge {tag}: every particle split",
+                   worst["all"], 1e-12, "max", worst["all"] < 1e-12, why=WHY_CHARGE)
 
     # 5. The long-range kernel at a vanishing source width, against the closed form it
     # becomes there. A source slice contributes (1 - |d|/sqrt(d^2 + A)) / A with A its
@@ -528,7 +663,8 @@ def main():
     print(f"--- long-range kernel at zero width: a slice migration left one particle in, "
           f"its field on the three nearest slices against q / 4 pi eps0 d^2, worst "
           f"{worst:.2e} (tol 5e-2)  {'ok' if p_ok else 'FAIL'}")
-    record("long-range kernel at zero width", worst, 5e-2, "max", p_ok)
+    with group("long-range", "The long-range term for a slice of one particle", LONGRANGE_PURPOSE):
+        record("long-range kernel at zero width", worst, 5e-2, "max", p_ok, why=WHY_LONGRANGE)
 
     # 6. What the short-range solve does with the states a run can reach. Its grid needs a
     # radial scale, and a slice whose charge sits at one transverse point offers none. The
@@ -563,27 +699,30 @@ def main():
 
     # No radial scale to work from, and the solve says so rather than crashing or
     # returning a zero. The same beam with a scale stated runs.
-    r = sc_run("collpc_r0", "collpc_one.beam.h5", "  space_charge.rmax = 0\n", expect_fail=True)
-    refused = r.returncode != 0 and "NO RADIAL SCALE" in (r.stdout + r.stderr)
-    r_ok = refused
-    print(f"--- short-range with no radial scale: refused (exit {r.returncode})  "
-          f"{'ok' if r_ok else 'FAIL'}")
-    record("short-range with no radial scale: refused", None, None, "bool", refused)
+    with group("refusals", "The solves that are refused", REFUSED_PURPOSE):
+        r = sc_run("collpc_r0", "collpc_one.beam.h5", "  space_charge.rmax = 0\n", expect_fail=True)
+        refused = r.returncode != 0 and "NO RADIAL SCALE" in (r.stdout + r.stderr)
+        r_ok = refused
+        print(f"--- short-range with no radial scale: refused (exit {r.returncode})  "
+              f"{'ok' if r_ok else 'FAIL'}")
+        record("short-range with no radial scale: refused", None, None, "bool", refused,
+               why=WHY_NOSCALE)
 
-    # The configuration domains, refused where they are stated.
-    for tag, extra, phrase in (
-            ("collpc_nphi", "  space_charge.rmax = 250e-6\n  space_charge.nphi = -1\n",
-             "NPHI"),
-            ("collpc_ngrid", "  space_charge.rmax = 250e-6\n  space_charge.ngrid = 1\n",
-             "NGRID")):
-        r = sc_run(tag, "collsc_src-initial.beam.h5", extra, expect_fail=True)
-        # A negative nphi is refused by the input reader, from the schema's bound, and a
-        # one-point radial grid at setup; the key's name is in both messages.
-        got = r.returncode != 0 and phrase in (r.stdout + r.stderr).upper()
-        r_ok = r_ok and got
-        print(f"--- {phrase.lower()} outside its domain: refused at setup  "
-              f"{'ok' if got else 'FAIL'}")
-        record(f"{phrase.lower()} outside its domain: refused at setup", None, None, "bool", got)
+        # The configuration domains, refused where they are stated.
+        for tag, extra, phrase in (
+                ("collpc_nphi", "  space_charge.rmax = 250e-6\n  space_charge.nphi = -1\n",
+                 "NPHI"),
+                ("collpc_ngrid", "  space_charge.rmax = 250e-6\n  space_charge.ngrid = 1\n",
+                 "NGRID")):
+            r = sc_run(tag, "collsc_src-initial.beam.h5", extra, expect_fail=True)
+            # A negative nphi is refused by the input reader, from the schema's bound, and a
+            # one-point radial grid at setup; the key's name is in both messages.
+            got = r.returncode != 0 and phrase in (r.stdout + r.stderr).upper()
+            r_ok = r_ok and got
+            print(f"--- {phrase.lower()} outside its domain: refused at setup  "
+                  f"{'ok' if got else 'FAIL'}")
+            record(f"{phrase.lower()} outside its domain: refused at setup", None, None, "bool",
+                   got, why=WHY_DOMAIN)
 
     # Each case against itself with the solve off, so what is compared is this term's own
     # work and not the radiation the dark beam exchanges with its field either way.
@@ -614,18 +753,20 @@ def main():
           f"particle dE {d_one:.1e} eV and dsigma {s_one:.1e} eV, zero-charge slice dE "
           f"{d_nq:.1e} eV, colocated pair dsigma {s_two:.3e} eV against its mean "
           f"{d_two:.1e} eV  {'ok' if c_ok else 'FAIL'}")
-    record("a collapsed slice on a grid with a scale: lone particle dE", d_one, 1e-6, "max",
-           d_one < 1e-6)
-    record("a collapsed slice on a grid with a scale: lone particle dsigma", s_one, 1e-6, "max",
-           s_one < 1e-6)
-    record("a collapsed slice on a grid with a scale: zero-charge slice dE", d_nq, 1e-6, "max",
-           d_nq < 1e-6)
-    record("a collapsed slice on a grid with a scale: zero-charge slice dsigma", s_nq, 1e-6, "max",
-           s_nq < 1e-6)
-    record("a collapsed slice on a grid with a scale: colocated pair dsigma", s_two, 1e-3, "min",
-           s_two > 1e-3)
-    record("a collapsed slice on a grid with a scale: colocated pair dE against its dsigma", d_two,
-           5e-2 * s_two, "max", d_two < 5e-2 * s_two)
+    with group("collapsed", "The short-range solve on a slice at one transverse point",
+               COLLAPSED_PURPOSE):
+        record("a collapsed slice on a grid with a scale: lone particle dE", d_one, 1e-6, "max",
+               d_one < 1e-6, why=WHY_NOFORCE)
+        record("a collapsed slice on a grid with a scale: lone particle dsigma", s_one, 1e-6, "max",
+               s_one < 1e-6, why=WHY_NOFORCE)
+        record("a collapsed slice on a grid with a scale: zero-charge slice dE", d_nq, 1e-6, "max",
+               d_nq < 1e-6, why=WHY_NOFORCE)
+        record("a collapsed slice on a grid with a scale: zero-charge slice dsigma", s_nq, 1e-6,
+               "max", s_nq < 1e-6, why=WHY_NOFORCE)
+        record("a collapsed slice on a grid with a scale: colocated pair dsigma", s_two, 1e-3,
+               "min", s_two > 1e-3, why=WHY_PAIR_SPREAD)
+        record("a collapsed slice on a grid with a scale: colocated pair dE against its dsigma",
+               d_two, 5e-2 * s_two, "max", d_two < 5e-2 * s_two, why=WHY_PAIR_MEAN)
 
     print("collective checks:", "PASS" if ok else "FAIL")
     return 0 if ok else 1
