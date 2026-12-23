@@ -2584,123 +2584,315 @@ The section checks that the examples of the tree agree with what the manual stat
 (val-levels-program-structure)=
 ### `program-structure`
 
-| Check | Debug | Production | Bound |
-|---|---:|---:|---|
-| library run with no input file == input-file run (diag byte, dumps dataset) |  | same | holds |
-| re-entrant: twice in one process bit-identical (pass 2 == pass 1) |  | same | holds |
-| an FEL segment written as an undulator runs as the wiggler, lattice/key apart |  | same | holds |
-| a library error RETURNS (no beginning Twiss -> err to the program, exit 2) |  | same | holds |
-| a key in the wrong table is refused, naming the table it belongs in |  | same | holds |
-| a key no table has is refused, naming the table's keys |  | same | holds |
-| a string longer than its component is refused, 61 characters in track_end |  | same | holds |
-| a list longer than its array is refused, 41 dump_beam_at entries |  | same | holds |
-| a list entry longer than an element is refused, 61 characters in dump_field_at |  | same | holds |
-| every key with a set of names has a refusal check here |  | same | holds |
-| a name outside the set is refused with the set, beam.load_mode = "all" |  | same | holds |
-| a name outside the set is refused with the set, beam.shot_noise_method = "second_order" |  | same | holds |
-| a name outside the set is refused with the set, beam.z_distribution = "gauss" |  | same | holds |
-| a name outside the set is refused with the set, field.propagator = "spectra" |  | same | holds |
-| a name outside the set is refused with the set, field.seed_polarization = "z" |  | same | holds |
-| a name outside the set is refused with the set, run.device = "metl" |  | same | holds |
-| a name outside the set is refused with the set, run.fft_plan = "patient" |  | same | holds |
-| a name outside the set is refused with the set, run.fp32_check = "on" |  | same | holds |
-| a name outside the set is refused with the set, run.interlude_model = "bamd" |  | same | holds |
-| a name outside the set is refused with the set, run.source_model = "deposits" |  | same | holds |
-| a name outside the set is refused with the set, run.transport_model = "genesys" |  | same | holds |
-| a name outside the set is refused with the set, space_charge.model = "mine" |  | same | holds |
-| a name outside the set is refused with the set, wake.material = "FE" |  | same | holds |
-| a name outside the set is refused with the set, wake.model = "mine" |  | same | holds |
-| --version and meta/lucifer_version carry the version CMake wrote |  | same | holds |
-| run.out_root, run.ran_seed and beam.n_particle overridden: root, echo and params/ follow |  | same | holds |
-| a key no table has on the command line is refused (run.wake_on=true) |  | same | holds |
-| a key in the wrong table on the command line is refused (beam.lambda0=1e-10) |  | same | holds |
-| the current stated in the window table on the command line is refused (window.current=3000) |  | same | holds |
-| a value outside its bounds on the command line is refused (beam.n_particle=-5) |  | same | holds |
-| an argument without = on the command line is refused (beam.n_particle) |  | same | holds |
-| a key without its table on the command line is refused (n_particle=512) |  | same | holds |
-| -V prints what --version prints |  | same | holds |
-| -h prints what --help prints |  | same | holds |
-| no argument, in an empty directory, prints the summary of use, runs nothing and exits with 2 |  | same | holds |
-| no argument, in a directory holding lucifer.toml, prints the summary of use, runs nothing and exits with 2 |  | same | holds |
-| an Input from the models runs through lucifer.run and echoes every set key |  | same | holds |
-| an override through lucifer.run lands in params/ and names the new root |  | same | holds |
-| a refusal through lucifer.run raises LuciferError with the program's message |  | same | holds |
-| the page's run example: an input file read, varied, run, and read back from its echo |  | same | holds |
-| the page's scan example: three runs through overrides, each with its own root |  | same | holds |
-| the page's refusal example: LuciferError carries the program's message |  | same | holds |
-| the page's stats example: units and inputs as the page states them |  | same | holds |
-| the page's beam example: the final dump read into slices |  | same | holds |
-| the page's field example: the pulse holds the window and the banked planes, alone |  | same | holds |
-| the page's dumps example: the final dumps read on first access, one slice from its patch |  | same | holds |
-| the page's compare example: four lettered blocks with their differences, the runs named by their stems |  | same | holds |
-| dumps: the stats file lists every file the run wrote, and only those |  | same | holds |
-| dumps: the keys are the writers' names, each frame by its record |  | same | holds |
-| dumps: the mapping lists every key with its size and reads no file until asked |  | same | holds |
-| dumps: one slice read from its patch is those rows of the whole dump |  | same | holds |
-| dumps: an archive with its dumps restores them, and they load |  | same | holds |
-| dumps: a temporary run's files live as long as its Result, loaded at the run when asked |  | same | holds |
-| Lucifer: an input file run in a temporary directory, its lattice by an absolute path |  | same | holds |
-| Lucifer: archived, restored from the archive with its input and output, and plotted |  | same | holds |
-| Lucifer: an input file run in its own directory without a temporary one |  | same | holds |
-| plot: power and bunching on two axes, the file's units with their prefix, the layout under them |  | same | holds |
-| plot: a component of a dataset on the element-end axis, in its unit |  | same | holds |
-| summary: every panel and the layout, written to PNG |  | same | holds |
-| plot: a dataset the file does not have is refused, naming the group's datasets |  | same | holds |
-| the record axis: s non-decreasing, every repeat at an element boundary |  | same | holds |
-| comb > 0: rows == every-record rows at the comb positions (subset) |  | same | holds |
-| comb < 0: the rows are exactly the element ends |  | same | holds |
-| nrec exact in every mode (sized once, never grown) |  | same | holds |
-| windowed [start, D] finals == full run's dumps at D |  | same | holds |
-| windowed [after D, end] from A's dumps == full run's finals (composition) |  | same | holds |
-| the dump at the pipe carries a residual of half a slice (0.3 m pipe) |  | same | holds |
-| continuation carrying the residual == continuous, half a slice: field, phase, energy, weight, power at 31 frames |  | same | holds |
-| a continuation from the dump with the residual stripped is refused, half a slice, and the message names slippageResidual |  | same | holds |
-| escaped energy: the continuous run's increment past the pipe == the restart's total, half a slice |  | same | holds |
-| the dump at the pipe carries a residual near zero (0.35 m pipe) |  | same | holds |
-| continuation carrying the residual == continuous, near zero: field, phase, energy, weight, power at 31 frames |  | same | holds |
-| a continuation from the dump with the residual stripped is refused, near zero, and the message names slippageResidual |  | same | holds |
-| escaped energy: the continuous run's increment past the pipe == the restart's total, near zero |  | same | holds |
-| a residual of 7 wavelengths at 4 a slice is refused, and the message names slippageResidual |  | same | holds |
-| migration alone: the checkpoint follows actual moves and drops and carries a residual |  | same | holds |
-| migration alone: every later decision clears its margin by 100x the propagated phase error |  | same | holds |
-| migration alone: identity of ids, populations and membership at every frame, field and energy at the floor |  | same | holds |
-| migration alone: every later migration event matches, position and moves exactly, dropped charge at the floor |  | same | holds |
-| migration alone: since the checkpoint, moves exact, dropped charge and escaped energy at the floor |  | same | holds |
-| with the chamber wake: the checkpoint follows actual moves and drops and carries a residual |  | same | holds |
-| with the chamber wake: every later decision clears its margin by 100x the propagated phase error |  | same | holds |
-| with the chamber wake: identity of ids, populations and membership at every frame, field and energy at the floor |  | same | holds |
-| with the chamber wake: every later migration event matches, position and moves exactly, dropped charge at the floor |  | same | holds |
-| with the chamber wake: since the checkpoint, moves exact, dropped charge and escaped energy at the floor |  | same | holds |
-| the restart rebuilds the wake table in force at the checkpoint from the surviving charge |  | same | holds |
-| the wake refreshes after every later move or drop: events by count and position, then block by block |  | same | holds |
-| boundary sensitivity: a phase shift below the smallest recorded margin flips no decision, one above flips one |  | same | holds |
-| the wake on the element itself acts once, and the passage that applies it is read from the run |  | same | holds |
-| a checkpoint before the wake, restarting at PW: the kick is neither omitted nor applied twice |  | same | holds |
-| a checkpoint after the wake, restarting at UND2: the kick is neither omitted nor applied twice |  | same | holds |
-| the wake-off history restarted from its own checkpoint reproduces itself (on the element itself) |  | same | holds |
-| the wake resolved through a split lord acts once, and the passage that applies it is read from the run |  | same | holds |
-| a checkpoint before the wake, restarting at PW#1: the kick is neither omitted nor applied twice |  | same | holds |
-| a checkpoint after the wake, restarting at MK: the kick is neither omitted nor applied twice |  | same | holds |
-| the wake-off history restarted from its own checkpoint reproduces itself (resolved through a split lord) |  | same | holds |
-| both unaveraged-boundary checkpoints carry a residual off a whole-slice boundary, and the prepared inputs initialized as before |  | same | holds |
-| the checkpoint group rides the boundary dumps and the element-end frames, and no interior frame |  | same | holds |
-| continuation after the segment: field and particles at the floor through the averaged segment |  | same | holds |
-| continuation before the segment: phi0, every z, the residual, the records and the field are the checkpoint's bit for bit before any conversion or advance |  | same | holds |
-| continuation before the segment: field and particles at the floor through the unaveraged segment and the averaged one after it |  | same | holds |
-| one checkpoint loaded both ways: the initialization folds the records with phi0 and the residual at zero, the continuation restores both exactly, so the declaration controls the loading |  | same | holds |
-| a continuation from a frame inside the unaveraged segment is refused, no group |  | same | holds |
-| and as an initialization it is refused for where it was taken, this mode having written it |  | same | holds |
-| a continuation from a frame inside an averaged undulator is refused, no group |  | same | holds |
-| an undulator cut by a superimposed marker is refused at setup, so no sliced endpoint inside one is ever dumped |  | same | holds |
-| a checkpoint with a member removed is refused |  | same | holds |
-| a checkpoint with the group removed is refused |  | same | holds |
-| a checkpoint whose field file lacks the residual is refused |  | same | holds |
-| a beam frame and a field frame from two positions are refused |  | same | holds |
-| a checkpoint whose coordinates are permuted against its records is refused |  | same | holds |
-| a checkpoint of a version this tracker does not know is refused |  | same | holds |
-| a continuation point one element past the checkpoint's is refused |  | same | holds |
-| lattice/fel_method names each element's fel_method on a line of both methods, and tracking_method is Bmad's |  | same | holds |
-| no committed file cites the design repository's findings |  | same | holds |
+This section checks properties of the program that do not depend on the physics of a run. The tracker called as a library gives the run of the program, an input that the program cannot apply is refused with a message that names the fault, the command line and the Python package give the program's results and messages unchanged, the records of a stats file follow `run.comb_ds_save`, and a run that is stopped at an element boundary and continued from its dumps reproduces the run that was not stopped. No row records a number. Each row is an assertion, and a tolerance that belongs to an assertion is given in its note. Genesis4 is not run.
+
+(val-levels-program-structure-library)=
+#### The tracker called as a library
+
+The program `lucifer_smoke_test` fills the input structures in its own code, reads no input file, and calls the tracker twice in one process on a lattice of one helical undulator in steady state. The program `lucifer` runs the same configuration from an input file. The transverse grid of the configuration has 63 points, so these rows also run a grid with an odd number of points.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| library run with no input file == input-file run (diag byte, dumps dataset) |  | same | holds | 1 |
+| re-entrant: twice in one process bit-identical (pass 2 == pass 1) |  | same | holds | 2 |
+| an FEL segment written as an undulator runs as the wiggler, lattice/key apart |  | same | holds | 3 |
+| a library error RETURNS (no beginning Twiss -> err to the program, exit 2) |  | same | holds | 4 |
+
+1. The diagnostic text file of the first pass of `lucifer_smoke_test` is compared byte for byte, and the final dumps of its beam and of its field dataset by dataset outside `meta/` and `timing/`, with those of the run of `lucifer` from the input file of the same configuration. The row passes when every byte and every dataset is equal, since the program is the library preceded by the reader of the input file.
+2. The second pass of `lucifer_smoke_test` is compared with the first: the diagnostic text file byte for byte, and the final dumps and the stats file dataset by dataset outside `meta/` and `timing/`, which contain the date of the run and its timers. Equality shows that the tracker keeps no state from one call to the next.
+3. The run from the input file is repeated on a lattice whose segment is written with Bmad's key `undulator` in place of `wiggler`. The row passes when the diagnostic text file is equal byte for byte, every dataset of the dumps and of the stats file is equal except `lattice/key`, and `lattice/key` names `Undulator` where that of the first run names `Wiggler`. Bmad gives the undulator the attributes and the tracking of the wiggler, so the two lattices describe one run.
+4. `lucifer_smoke_test` is run on the lattice with its beginning Twiss functions removed. The row passes when the program exits with status 2, prints the line that it prints only after the library has returned an error, and the output contains `NO BEGINNING TWISS`. The status and the line belong to the calling program, so they show that the library returned the error to its caller and did not stop the process.
+
+(val-levels-program-structure-input-refusals)=
+#### The refusals of the input file
+
+With one exception, which compares this script with the schema, each row runs `lucifer` on an input that the reader of the input file must refuse, and passes when the exit status is not zero and the output contains the text that names the fault. Without the refusal the run would proceed on a default value, or on a shortened value, that the user did not state.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| a key in the wrong table is refused, naming the table it belongs in |  | same | holds | 1 |
+| a key no table has is refused, naming the table's keys |  | same | holds | 2 |
+| a string longer than its component is refused, 61 characters in track_end |  | same | holds | 3 |
+| a list longer than its array is refused, 41 dump_beam_at entries |  | same | holds | 4 |
+| a list entry longer than an element is refused, 61 characters in dump_field_at |  | same | holds | 5 |
+| every key with a set of names has a refusal check here |  | same | holds | 6 |
+| a name outside the set is refused with the set, beam.load_mode = "all" |  | same | holds | 7 |
+| a name outside the set is refused with the set, beam.shot_noise_method = "second_order" |  | same | holds | 7 |
+| a name outside the set is refused with the set, beam.z_distribution = "gauss" |  | same | holds | 7 |
+| a name outside the set is refused with the set, field.propagator = "spectra" |  | same | holds | 7 |
+| a name outside the set is refused with the set, field.seed_polarization = "z" |  | same | holds | 7 |
+| a name outside the set is refused with the set, run.device = "metl" |  | same | holds | 7 |
+| a name outside the set is refused with the set, run.fft_plan = "patient" |  | same | holds | 7 |
+| a name outside the set is refused with the set, run.fp32_check = "on" |  | same | holds | 7 |
+| a name outside the set is refused with the set, run.interlude_model = "bamd" |  | same | holds | 7 |
+| a name outside the set is refused with the set, run.source_model = "deposits" |  | same | holds | 7 |
+| a name outside the set is refused with the set, run.transport_model = "genesys" |  | same | holds | 7 |
+| a name outside the set is refused with the set, space_charge.model = "mine" |  | same | holds | 7 |
+| a name outside the set is refused with the set, wake.material = "FE" |  | same | holds | 7 |
+| a name outside the set is refused with the set, wake.model = "mine" |  | same | holds | 7 |
+
+1. The input file states `lambda0` in the table `[beam]`. The message must say that `lambda0` is not a key of `[beam]` and that it belongs in `[field]`.
+2. The input file states `wake_on` in the table `[run]`, and no table has a key of that name. The message must say that `wake_on` is not a key of `[run]` and must continue with the keys of that table, of which the check matches the first.
+3. `run.track_end` is set on the command line to a string of 61 characters, one more than the 60 characters of the component that receives it. The message must give both numbers. Without the refusal the string would be cut to the length of the component, and the run would use a name that the user did not write.
+4. `run.dump_beam_at` is set on the command line to a list of 41 entries, one more than the 40 elements of the array that receives it. The message must give both numbers. Without the refusal the entries beyond the array would be omitted without notice.
+5. The second entry of `run.dump_field_at` is set on the command line to a string of 61 characters, one more than the 60 characters of an element of the array. The message must name the entry and give both numbers.
+6. The keys for which this script has a value outside the set of names are compared with the keys to which the schema of the input file, `python/lucifer/schema.json`, gives a set of names. The row passes when the two lists are equal, so that a key that gains a set of names in the key table of `src/fel_schema_mod.f90` fails here until it has a row below.
+7. The key is set on the command line to a value outside its set of names. The message must state the table, the key and the value, and must list the set as the schema gives it, followed by the words `IN ANY CASE` where the key accepts either case, so that the program is compared with the key table and not with a list kept in this script. The output must not contain `DOES NOT COVER`, the words with which the program says that one setting does not cover another, since a misspelled name is refused as a name before any such message quotes it.
+
+(val-levels-program-structure-command-line)=
+#### The version and the command line
+
+The rows of this part run `lucifer` with an option, with keys set on the command line after the input file, and with no argument.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| --version and meta/lucifer_version carry the version CMake wrote |  | same | holds | 1 |
+| run.out_root, run.ran_seed and beam.n_particle overridden: root, echo and params/ follow |  | same | holds | 2 |
+| a key no table has on the command line is refused (run.wake_on=true) |  | same | holds | 3 |
+| a key in the wrong table on the command line is refused (beam.lambda0=1e-10) |  | same | holds | 3 |
+| the current stated in the window table on the command line is refused (window.current=3000) |  | same | holds | 3 |
+| a value outside its bounds on the command line is refused (beam.n_particle=-5) |  | same | holds | 3 |
+| an argument without = on the command line is refused (beam.n_particle) |  | same | holds | 3 |
+| a key without its table on the command line is refused (n_particle=512) |  | same | holds | 3 |
+| -V prints what --version prints |  | same | holds | 4 |
+| -h prints what --help prints |  | same | holds | 4 |
+| no argument, in an empty directory, prints the summary of use, runs nothing and exits with 2 |  | same | holds | 5 |
+| no argument, in a directory holding lucifer.toml, prints the summary of use, runs nothing and exits with 2 |  | same | holds | 5 |
+
+1. The version that `cmake/LuciferVersion.cmake` writes into `generated/fel_version_mod.f90` of the build directory is compared with the version that `lucifer --version` prints and with `meta/lucifer_version` of the stats file of a run. The row passes when the three strings are equal, `--version` exits with status zero, and its output consists of three lines: the version of Lucifer, the version of Bmad and the device backend.
+2. Three keys are set on the command line after the input file: `run.out_root`, `beam.n_particle` and `run.ran_seed`. The row passes when the run writes its stats file under the new root and none under the root of the input file, `params/` contains the two numbers with the origin `command line` while `beam.current` keeps the origin `input file`, and the input echo in `meta/input_echo` contains the three values.
+3. The argument in the name of the row follows the input file on the command line. The row passes when the exit status is not zero, the output contains the text that names the fault, and no stats file is written. An argument that the program cannot apply therefore stops the run and is not passed over.
+4. The output of the short option is compared with the output of the long option. The row passes when both exit with status zero and the two outputs are equal and not empty.
+5. `lucifer` is run with no argument in the directory that the name of the row states. The row passes when the exit status is 2, the output begins with the name and the version of the program, contains the usage line and the reference to `lucifer --help`, and the directory contains no HDF5 file afterwards. The program reads only an input file that the command line names, so a directory that contains `lucifer.toml` receives the same summary and no run.
+
+(val-levels-program-structure-package)=
+#### The Python package
+
+The rows of this part run the program through the Python package `python/lucifer`. An input is built from the models of the package, and `lucifer.run` writes it and runs it on the lattice of the library rows.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| an Input from the models runs through lucifer.run and echoes every set key |  | same | holds | 1 |
+| an override through lucifer.run lands in params/ and names the new root |  | same | holds | 2 |
+| a refusal through lucifer.run raises LuciferError with the program's message |  | same | holds | 3 |
+
+1. An `Input` is built from the keys of the library configuration, with `beam.n_particle`, `field.harmonics` and `run.dump_beam_at` set through the models, and `lucifer.run` runs it. The row passes when the run returns status zero under the stated root, every key that the `Input` sets has the same value in the `Input` read from `meta/input_echo`, and the list of files of the result contains the stats file and at least five files. The echo is the resolved input file, which also contains the values that setup derived, so the comparison is made over the keys that were set.
+2. `lucifer.run` is given two overrides, `run.out_root` and `run.ran_seed`. The row passes when the result names the new root and `params/run/ran_seed` of its stats file contains the new seed.
+3. `lucifer.run` is given the override `beam.n_particle=-5`, which the program refuses. The row passes when `LuciferError` is raised with an exit status that is not zero and its message contains the text of the program, `n_particle = -5 IS OUTSIDE ITS RANGE`.
+
+(val-levels-program-structure-python-page)=
+#### The examples of the page on the Python package
+
+The code blocks of `docs/python.md` that run the program are regions of this script, which `tests/scripts/check_python_page.py` compares with the page byte for byte. The regions are executed here, in a directory of their own that contains the input file of the library configuration, and the first eight rows assert what the page says of each example. The rows on the dumps, on the object `Lucifer` and on the plots use further runs of the same input, which the page does not show.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| the page's run example: an input file read, varied, run, and read back from its echo |  | same | holds | 1 |
+| the page's scan example: three runs through overrides, each with its own root |  | same | holds | 2 |
+| the page's refusal example: LuciferError carries the program's message |  | same | holds | 3 |
+| the page's stats example: units and inputs as the page states them |  | same | holds | 4 |
+| the page's beam example: the final dump read into slices |  | same | holds | 5 |
+| the page's field example: the pulse holds the window and the banked planes, alone |  | same | holds | 6 |
+| the page's dumps example: the final dumps read on first access, one slice from its patch |  | same | holds | 7 |
+| the page's compare example: four lettered blocks with their differences, the runs named by their stems |  | same | holds | 8 |
+| dumps: the stats file lists every file the run wrote, and only those |  | same | holds | 9 |
+| dumps: the keys are the writers' names, each frame by its record |  | same | holds | 10 |
+| dumps: the mapping lists every key with its size and reads no file until asked |  | same | holds | 11 |
+| dumps: one slice read from its patch is those rows of the whole dump |  | same | holds | 12 |
+| dumps: an archive with its dumps restores them, and they load |  | same | holds | 13 |
+| dumps: a temporary run's files live as long as its Result, loaded at the run when asked |  | same | holds | 14 |
+| Lucifer: an input file run in a temporary directory, its lattice by an absolute path |  | same | holds | 15 |
+| Lucifer: archived, restored from the archive with its input and output, and plotted |  | same | holds | 16 |
+| Lucifer: an input file run in its own directory without a temporary one |  | same | holds | 17 |
+| plot: power and bunching on two axes, the file's units with their prefix, the layout under them |  | same | holds | 18 |
+| plot: a component of a dataset on the element-end axis, in its unit |  | same | holds | 19 |
+| summary: every panel and the layout, written to PNG |  | same | holds | 20 |
+| plot: a dataset the file does not have is refused, naming the group's datasets |  | same | holds | 21 |
+
+1. The example reads the input file, sets `beam.n_particle` and `run.out_root`, and runs. The row passes when the result names the root `n1024`, the stats file exists, `field/total/power` has two dimensions, and the `Input` read from the echo contains the two values that were set.
+2. The example makes three runs through overrides of `beam.n_particle` and `run.out_root`. The row passes when the three stats files exist and `params/beam/n_particle` of the last one is 2048.
+3. The example runs with the override `beam.n_particle=-5` and prints the message of the `LuciferError` that is raised. The row passes when the printed text contains `n_particle = -5 IS OUTSIDE ITS RANGE`.
+4. The example reads nine members of a stats file through `lucifer.stats.read_stats`. The row passes when the unit of `beam/slice/t` is `s` and `params/run/ran_seed` is 777, the seed of the input file. The other seven members are read and are not compared.
+5. The example reads the final dump of the beam into slices with `lucifer.beam.read_slices`. The row passes when the count of the first slice and the length of its $x$ coordinates are both 1024, the number of particles of the run.
+6. A time-dependent run of the same input has a bunch of 5 slices in a window of 6, and the slippage of its segment transmits the seed out of the window, so that the run writes a pulse file. The row passes when the pulse read by `lucifer.field.read_pulse` has the number of window slices of the stats file, a number of planes equal to the slices of the window plus the banked planes, and 25 parameters for each banked plane, and when the field files of the run are the final field and the pulse alone.
+7. The example reads the final dumps of the last run of the object through the mappings of its output. The row passes when the beam contains 1024 particles, the field is a `Wavefront`, slice 0 read from its patch contains 1024 particles, and the mapping reports the final dump as the only dump that is loaded.
+8. The example draws `lucifer.plot.compare` for two runs on one lattice. The row passes when the figure has four blocks with the letters (a) to (d) and nine axes, and its legend names the two runs by the stems of their stats files.
+9. A time-dependent run writes every kind of dump: the initial state, the beam and the field at the end of the undulator, a frame at every record, the pulse and the escaped field. The HDF5 files that the result lists, which it reads from the stats file, are compared with the HDF5 files of the run in the directory. The row passes when the two sets are equal.
+10. The keys of the mappings of the beam files and of the field files of that run are compared with the expected lists: `initial`, `at1-UND`, `final` and the number of each record for its frame, with `escaped` and `pulse` added for the field. The row passes when both lists are equal in content and in order.
+11. The row passes when the mapping of the beam dumps of that run reports no dump as loaded before one is requested, and its printed form contains the words `on disk` and the name of the first frame. The sizes and the other keys of the printed form are not compared.
+12. Slice 2 of the final dump of the beam is read from its particle patch alone and is compared with the corresponding rows of the whole dump in nine records: `x`, `px`, `y`, `py`, `z`, `pz`, `t`, `weight` and `id`. The row passes when the number of particles is that of the slice and every record is equal.
+13. The object is archived with its dumps and is restored from the archive. The row passes when the restored object lists the final dump of the beam and of the field, and the restored beam contains 1024 particles.
+14. A run in a temporary directory is requested to load every dump at the run. The row passes when the result reports the final beam and the final field as loaded, the directory exists after the object that made the run is deleted, and the directory no longer exists after the result is deleted.
+15. The object `Lucifer` runs an input file in a temporary directory. The row passes when the run finished without error in a directory under the temporary directory of the system, the input file that the object wrote names the lattice by its absolute path, and the stats file exists.
+16. The object is archived without its dumps and is restored from the archive. The row passes when the restored object has `beam.n_particle` of 1024 in its input, names the archive as its stats file, is marked as finished, and returns a figure from its plot.
+17. The object is constructed with `use_temp_dir=False`. The row passes when the run finished in the directory of the input file and wrote its stats file there.
+18. `lucifer.plot.plot` draws `field/total/power` and `beam/slice/bunching` of one run on two axes. The row passes when the labels are $P$ in MW, $|b|$ without a unit and $s$ in m, which are the names and the units of the file with the prefix that the values take, the layout axis contains one element, and the PNG file of the figure is not empty.
+19. `lucifer.plot.plot` draws `beam/bunch/twiss/norm_emit[x]`, one component of a dataset on the axis of the element ends. The row passes when the label of the axis is the normalized emittance in $x$ in nm rad.
+20. `lucifer.plot.summary` is drawn for one run and written to a PNG file. The row passes when the figure has the number of axes that follows from the content of the stats file, 14 with one more for a second field component and one more for harmonics, and the image is higher than it is wide.
+21. The plot is requested for `field/total/powr`, a dataset that the stats file does not contain. The row passes when `PlotError` is raised and its message says that the file has no such dataset and lists the datasets of `field/total`, among them `power`.
+
+(val-levels-program-structure-comb)=
+#### The comb of records
+
+The library configuration is run three times: without the key `run.comb_ds_save`, which keeps every record, with a comb of 0.05 m, and with a comb of $-1$ m. The undulator of 0.45 m is integrated in 30 steps of one period each.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| the record axis: s non-decreasing, every repeat at an element boundary |  | same | holds | 1 |
+| comb > 0: rows == every-record rows at the comb positions (subset) |  | same | holds | 2 |
+| comb < 0: the rows are exactly the element ends |  | same | holds | 3 |
+| nrec exact in every mode (sized once, never grown) |  | same | holds | 4 |
+
+1. The path length $s$ of the run that keeps every record must not decrease from one record to the next, and two consecutive records with equal $s$ must belong to two different elements. The comparisons of this script match the records of two runs by $s$, which is valid only while no value of $s$ is repeated inside one element.
+2. The records of the run with a comb of 0.05 m are compared with the records at the same $s$ of the run that keeps every record. The row passes when every $s$ of the first run is an $s$ of the second, the power and the bunching of every slice are equal there, the last record of both runs is at the same $s$, and consecutive records of the first run before the last are at least 0.05 m apart. The comb selects records and does not change them.
+3. The row passes when every record of the run with a negative comb is marked as an element end, the number of records and their $s$ are those of the element ends of the run that keeps every record, and the power of every slice is equal there. A stats file has one axis of records and marks the element ends on it, so the records of the element ends remain under a negative comb, with which Bmad's `ds_save` keeps no comb.
+4. The number of records of the run that keeps every record must be 31, the 30 steps and the initial record, and that of the run with a negative comb must equal the number of element ends of the first run. The arrays of a stats file are given their length once, before the walk, by the rule that the walk follows, so a wrong count would leave a dataset with unused or missing records. The run with a positive comb is not counted in this row.
+
+(val-levels-program-structure-window)=
+#### The tracking window
+
+A lattice of two undulators with a pipe `D` between them is run in steady state three times: whole, with dumps at `D`, then from the start to `D`, and then from the second undulator to the end as a continuation from the final dumps of the second run. The schedule of a run, which includes the slippage and the phase between the segments, is computed on the whole lattice whatever `run.track_start` and `run.track_end` select.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| windowed [start, D] finals == full run's dumps at D |  | same | holds | 1 |
+| windowed [after D, end] from A's dumps == full run's finals (composition) |  | same | holds | 2 |
+
+1. The final dumps of the beam and of the field of the run from the start to `D` are compared dataset by dataset with the dumps of the whole run at `D`. The row passes when every dataset is equal, since both files are written from the same state in memory.
+2. The final beam and field of the run from the second undulator to the end are compared with those of the whole run. The value is the largest difference in the energy, the phase, the transverse coordinates and momenta and the weight of the particles and in the field, each relative to the largest magnitude of its quantity, and the row passes when the value does not exceed $10^{-10}$. The state of the continued run passes through the dump format once more than that of the whole run, a packing and an unpacking of every coordinate, so the difference is the rounding of that conversion and is not zero.
+
+(val-levels-program-structure-residual)=
+#### A continuation across a slippage residual
+
+The rows of the tracking window run in steady state, where the field record is not rotated by slippage. The rows of this part are time dependent, with four wavelengths in a slice. A dump of the field has the attribute `slippageResidual`, the slippage in wavelengths that the record has accumulated and not yet rotated, and a continuation takes it from the file. Two undulators with a pipe between them are run whole and as a continuation from the dumps at the pipe, once with a pipe of 0.30 m, which leaves a residual near half a slice, and once with a pipe of 0.35 m, which leaves a residual near zero. The beam and the field of the runs that are compared are imported from files, and the imported field increases from slice to slice, so that a rotation of the record at a different step changes the result.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| the dump at the pipe carries a residual of half a slice (0.3 m pipe) |  | same | holds | 1 |
+| continuation carrying the residual == continuous, half a slice: field, phase, energy, weight, power at 31 frames |  | same | holds | 2 |
+| a continuation from the dump with the residual stripped is refused, half a slice, and the message names slippageResidual |  | same | holds | 3 |
+| escaped energy: the continuous run's increment past the pipe == the restart's total, half a slice |  | same | holds | 4 |
+| the dump at the pipe carries a residual near zero (0.35 m pipe) |  | same | holds | 5 |
+| continuation carrying the residual == continuous, near zero: field, phase, energy, weight, power at 31 frames |  | same | holds | 2 |
+| a continuation from the dump with the residual stripped is refused, near zero, and the message names slippageResidual |  | same | holds | 3 |
+| escaped energy: the continuous run's increment past the pipe == the restart's total, near zero |  | same | holds | 4 |
+| a residual of 7 wavelengths at 4 a slice is refused, and the message names slippageResidual |  | same | holds | 6 |
+
+1. The attribute `slippageResidual` of the field dump at the pipe of 0.30 m must have a magnitude between 0.5 and 3.2 wavelengths. The upper limit is 0.8 of the four wavelengths of a slice, the accumulated slippage at which the record is rotated by one slice. A value in the range shows that the dump was written with a part of a slice accumulated.
+2. The continuation from the dumps at the pipe is compared with the whole run at every frame that the two share. The value is the largest difference of the field, of the time, the momentum and the weight of the particles matched by id, and of the power of every slice in the stats file, each relative to the largest magnitude of its quantity. The row passes when the value does not exceed $10^{-10}$ and the ids and the populations of the slices are identical. The bound admits the rounding of one passage through the dump format.
+3. The attribute `slippageResidual` is removed from a copy of the field dump, and a continuation is started from the copy. The row passes when the exit status is not zero and the output contains `NO slippageResidual`. The residual is a part of the state of the field, and a continuation that started it at zero would rotate the record at other steps than the run that it continues.
+4. The escaped energy `run/escaped_energy_h1` of the whole run, less that of a run that stops at the pipe, is compared with the escaped energy of the continuation, whose sum starts at zero. The row passes when the two differ by at most $10^{-5}$ of the escaped energy of the whole run.
+5. The attribute `slippageResidual` of the field dump at the pipe of 0.35 m must have a magnitude below $10^{-3}$ wavelengths, since the slippage accumulated at the end of that pipe is a whole number of slices.
+6. The attribute `slippageResidual` of a copy of the field dump is set to 7 wavelengths, and a run is started from the copy at the second undulator. The row passes when the exit status is not zero and the output contains `slippageResidual`. The magnitude of a residual that the program writes remains below the four wavelengths of a slice, since the record is rotated at 0.8 of a slice, so the value is refused and is not read as absent.
+
+(val-levels-program-structure-migration)=
+#### A continuation across migration and the chamber wake
+
+A beam of large energy spread, with `run.migrate` set, moves particles between slices and drops particles through three undulators with two pipes between them. The run is made whole and as a continuation from the dumps at the end of the first pipe, at $s = 0.75$ m, once with migration alone and once with the chamber wake added. Migration computes the destination of a particle from its whole phase, which the dump folds into the time of the file, so a decision is the same after a restart unless a particle lies nearer to a slice boundary than the error of its reconstructed phase. The migration file records the smallest such distance at each event, which is called the margin below.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| migration alone: the checkpoint follows actual moves and drops and carries a residual |  | same | holds | 1 |
+| migration alone: every later decision clears its margin by 100x the propagated phase error |  | same | holds | 2 |
+| migration alone: identity of ids, populations and membership at every frame, field and energy at the floor |  | same | holds | 3 |
+| migration alone: every later migration event matches, position and moves exactly, dropped charge at the floor |  | same | holds | 4 |
+| migration alone: since the checkpoint, moves exact, dropped charge and escaped energy at the floor |  | same | holds | 5 |
+| with the chamber wake: the checkpoint follows actual moves and drops and carries a residual |  | same | holds | 1 |
+| with the chamber wake: every later decision clears its margin by 100x the propagated phase error |  | same | holds | 2 |
+| with the chamber wake: identity of ids, populations and membership at every frame, field and energy at the floor |  | same | holds | 3 |
+| with the chamber wake: every later migration event matches, position and moves exactly, dropped charge at the floor |  | same | holds | 4 |
+| with the chamber wake: since the checkpoint, moves exact, dropped charge and escaped energy at the floor |  | same | holds | 5 |
+| the restart rebuilds the wake table in force at the checkpoint from the surviving charge |  | same | holds | 6 |
+| the wake refreshes after every later move or drop: events by count and position, then block by block |  | same | holds | 7 |
+| boundary sensitivity: a phase shift below the smallest recorded margin flips no decision, one above flips one |  | same | holds | 8 |
+
+1. The row passes when the migration file of the whole run records at least one event up to the checkpoint, the moves and the dropped charge of those events both sum to more than zero, and the attribute `slippageResidual` of the field dump at the checkpoint has a magnitude between 0.5 and 3.2 wavelengths of the four in a slice. The continuation then starts from a state that migration and slippage have both changed.
+2. For each migration event of the continuation, the margin that the migration file records is compared with the largest difference of phase, by id, between the continuation and the whole run at the last frame before the event. The row passes when the continuation and the part of the whole run after the checkpoint each record three events, one at the end of each element, and every margin exceeds 100 times that difference of phase.
+3. The continuation is compared with the whole run at every frame that the two share. The row passes when the ids, the populations of the slices and the slice of every particle are identical, and the field and the momentum differ by at most $10^{-10}$ of their largest magnitudes. Identity is required in place of a tolerance, since one particle in another slice changes the current from which a wake is computed, and one dropped particle changes the charge.
+4. The events in the migration file of the continuation are compared with the events of the whole run after the checkpoint. The row passes when the positions and the numbers of moves are equal and the dropped charge of each event agrees within $10^{-10}$ of its value.
+5. The totals of the whole run, less those of a run that stops at the checkpoint, are compared with the totals of the continuation, which start at zero. The row passes when the numbers of moves are equal, and the dropped charge and the escaped energy `run/escaped_energy_h1` each agree within $10^{-10}$ of their value.
+6. With the chamber wake on, the first block of the wake file of the continuation is compared with the block of the whole run that is in force at the checkpoint. The row passes when the largest difference of the energy loss does not exceed $10^{-10}$ of its largest magnitude. The continuation computes the table from the charge of the slices that it loads, so the row shows that the dump contains what the table depends on.
+7. The later blocks of the wake file of the continuation are compared with the blocks of the whole run after the checkpoint. The row passes when the whole run has three such blocks, the positions of the blocks of the two runs are equal, and the energy loss of each block differs by at most $10^{-10}$ of its largest magnitude. The table is computed again after each event that moves or drops particles.
+8. In the case of migration alone, every phase of the checkpoint is shifted, in the time records and in the reference phase of the checkpoint group alike, by 0.9 and by 1.1 of the smallest margin that the later events record. The row passes when the continuation with the smaller shift has the ids, the populations and the slice of every particle of the whole run at every frame, and the continuation with the larger shift does not. The row shows that the recorded margin is the shift at which a decision changes. It shows nothing about the agreement of a continuation with the whole run.
+
+(val-levels-program-structure-element-wake)=
+#### A continuation across an element wake of Bmad
+
+A short-range longitudinal wake of Bmad on the pipe between two undulators is applied once in each passage of the whole window through the element. A continuation from a checkpoint before the element must apply the kick, and a continuation from a checkpoint after it must not apply the kick a second time. The rows are recorded for a wake on the pipe itself and for a pipe that a superimposed marker divides, so that the wake belongs to a lord. In each case the line is run whole with the wake and without it from one initial state. The change of the momenta that the wake causes is the scale of the comparison, since a kick that is omitted or applied twice changes that effect by a quantity of order one, which the total momentum of the beam would conceal.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| the wake on the element itself acts once, and the passage that applies it is read from the run |  | same | holds | 1 |
+| a checkpoint before the wake, restarting at PW: the kick is neither omitted nor applied twice |  | same | holds | 2 |
+| a checkpoint after the wake, restarting at UND2: the kick is neither omitted nor applied twice |  | same | holds | 2 |
+| the wake-off history restarted from its own checkpoint reproduces itself (on the element itself) |  | same | holds | 3 |
+| the wake resolved through a split lord acts once, and the passage that applies it is read from the run |  | same | holds | 1 |
+| a checkpoint before the wake, restarting at PW#1: the kick is neither omitted nor applied twice |  | same | holds | 2 |
+| a checkpoint after the wake, restarting at MK: the kick is neither omitted nor applied twice |  | same | holds | 2 |
+| the wake-off history restarted from its own checkpoint reproduces itself (resolved through a split lord) |  | same | holds | 3 |
+
+1. The frames of the run with the wake are compared with those of the run without it in the order of $s$, and the first frame at which the momenta differ by more than $10^{-12}$ of their largest magnitude names the element that applies the kick. The row passes when the difference at that frame exceeds $10^{-6}$. The element is read from the runs and is not assumed, since for a wake on a lord the element is one of the slaves of the lord. That the kick is applied once is shown by the two rows that follow, and not by this one.
+2. A continuation with the wake is started from the dump before or after the element that applies the kick, as the name of the row states, and is compared with the whole run with the wake at every shared frame. The row passes when the ids, the populations and the slice of every particle are identical, the wake changes the momenta by more than $10^{-6}$ of their magnitude, the continuation reproduces that change, taken as the difference from the run without the wake, within $10^{-6}$ of it, and the field, the momentum and the phase agree within $10^{-10}$, the phase in radians.
+3. The run without the wake is continued from its own dump at the end of the first undulator and is compared with the whole run without the wake. The row passes when the largest difference of the momenta over the shared frames does not exceed $10^{-10}$ of their magnitude, which shows that a continuation reproduces the run that serves as the reference of the two rows above.
+
+(val-levels-program-structure-unaveraged-boundary)=
+#### A continuation across the boundary of an unaveraged segment
+
+A line of an averaged undulator, a pipe, an unaveraged undulator, a pipe and an averaged undulator is run whole, time dependent with four wavelengths in a slice, and is continued from the dumps at the two boundaries of the unaveraged segment. The conversions that the unaveraged model makes at its entrance and at its exit do not persist beyond the segment, so a dump at an element boundary contains the field on its plane and the particles in the coordinates of the averaged model. A dump at such a boundary also contains the checkpoint group, with the reference phase and the $z$ of every particle as the tracker has them. A continuation, which `run.continuation` declares, restores both from the group. The standard records fold the reference phase into the time of each particle, and a phase rebuilt from them differs from that of the tracker in its last bits, a difference that the gain of the segment amplifies.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| both unaveraged-boundary checkpoints carry a residual off a whole-slice boundary, and the prepared inputs initialized as before |  | same | holds | 1 |
+| the checkpoint group rides the boundary dumps and the element-end frames, and no interior frame |  | same | holds | 2 |
+| continuation after the segment: field and particles at the floor through the averaged segment |  | same | holds | 3 |
+| continuation before the segment: phi0, every z, the residual, the records and the field are the checkpoint's bit for bit before any conversion or advance |  | same | holds | 4 |
+| continuation before the segment: field and particles at the floor through the unaveraged segment and the averaged one after it |  | same | holds | 5 |
+| one checkpoint loaded both ways: the initialization folds the records with phi0 and the residual at zero, the continuation restores both exactly, so the declaration controls the loading |  | same | holds | 6 |
+| a continuation from a frame inside the unaveraged segment is refused, no group |  | same | holds | 7 |
+| and as an initialization it is refused for where it was taken, this mode having written it |  | same | holds | 8 |
+| a continuation from a frame inside an averaged undulator is refused, no group |  | same | holds | 7 |
+| an undulator cut by a superimposed marker is refused at setup, so no sliced endpoint inside one is ever dumped |  | same | holds | 9 |
+| a checkpoint with a member removed is refused |  | same | holds | 10 |
+| a checkpoint with the group removed is refused |  | same | holds | 10 |
+| a checkpoint whose field file lacks the residual is refused |  | same | holds | 10 |
+| a beam frame and a field frame from two positions are refused |  | same | holds | 10 |
+| a checkpoint whose coordinates are permuted against its records is refused |  | same | holds | 10 |
+| a checkpoint of a version this tracker does not know is refused |  | same | holds | 10 |
+| a continuation point one element past the checkpoint's is refused |  | same | holds | 11 |
+
+1. The attribute `slippageResidual` of the field dumps at the two boundaries of the unaveraged segment must each have a magnitude between 0.5 and 3.2 wavelengths of the four in a slice, so that both continuations start with a part of a slice accumulated. The row does not examine the files from which the whole run was started.
+2. The row passes when the beam dumps at the two boundaries contain the checkpoint group, six frames of the whole run contain it, which are the frame at the entry face and the frames at the five element ends, and the last frame inside the first averaged undulator and the last frame inside the unaveraged segment do not contain it.
+3. The continuation from the dumps at the exit of the unaveraged segment is compared with the whole run at every shared frame, through the pipe and the averaged undulator that follow. The row passes when the ids, the populations and the slice of every particle are identical and the field, the momentum and the phase agree within $10^{-10}$, the phase in radians.
+4. The first frame of the continuation from the dumps before the unaveraged segment is written before any conversion or step. The row passes when its checkpoint group has the reference phase, every $z$, the ids and the slice counts of the checkpoint, its residual is that of the checkpoint, its records of time, id, momentum, $x$ and $y$ are equal to those of the checkpoint, and its field differs from the field of the checkpoint by exactly zero. A difference at a later frame is then an effect of the tracking and not of the loading.
+5. The continuation from the dumps before the unaveraged segment is compared with the whole run at every shared frame, through the unaveraged segment, the pipe and the averaged undulator that follow. The row passes when the ids, the populations and the slice of every particle are identical and the field, the momentum and the phase agree within $10^{-10}$, the phase in radians.
+6. The checkpoint before the unaveraged segment is also loaded without `run.continuation`, as an initialization that stops after its initial dump. The row passes when the group of that dump has a reference phase of zero and values of $z$ that differ from those of the checkpoint, the residual of its field is zero, and the continuation of the row on the first frame restored the group and the residual exactly. The key `run.continuation`, and not the content of the files, therefore determines how a checkpoint is loaded.
+7. A continuation is started from a frame of the whole run that was written inside an undulator. The row passes when the exit status is not zero and the output contains `NO CHECKPOINT GROUP`. The group is written only at an element boundary outside every undulator or at the physical end of an undulator, so a frame from inside an element has none, and the refusal follows from its absence.
+8. The frame from inside the unaveraged segment is given to a run without `run.continuation`. The row passes when the exit status is not zero and the output contains `NOT A PLACE A RUN STARTS`. The refusal of an initialization refers to the position at which the frame was written and not to the model that wrote it.
+9. The first undulator of the line is divided by a superimposed marker, and a dump is requested at the end of its first part. The row passes when the exit status is not zero and the output contains `SUPER_SLAVE`. The parts of a divided undulator refer to their lord for the field model, and the lattice is refused at setup, so no run writes a frame at such an end.
+10. The files of the checkpoint before the unaveraged segment are altered or paired as the name of the row states, and a continuation is started from them. The row passes when the exit status is not zero and the output contains the text that names the condition. A continuation takes its state from a checkpoint only when the group is complete, of a known version and in agreement with the records, and when the beam file and the field file were written at one position and the field file has its residual.
+11. A continuation from the checkpoint before the unaveraged segment is started at the second pipe, one element beyond the element that follows the checkpoint. The row passes when the exit status is not zero and the output contains `CONTINUATION POINT DOES NOT FOLLOW`. The checkpoint group records the element that the checkpoint completed, and a run started at a later element would omit the element between.
+
+(val-levels-program-structure-method-column)=
+#### The method column of the lattice table
+
+The stats file of the whole run of the line with both models is read through `lucifer.stats.read_stats`, and its lattice table is compared with the lattice file.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| lattice/fel_method names each element's fel_method on a line of both methods, and tracking_method is Bmad's |  | same | holds | 1 |
+
+1. The row passes when `lattice/fel_method` contains `Averaged`, `Off`, `Unaveraged`, `Off` and `Averaged` for the five elements of the line and `Off` for its two ends, as the lattice file sets the attribute, `lattice/is_fel` is one exactly where the method is not `Off`, `lattice/tracking_method` contains `Bmad_Standard` for every element, and the attribute `fel_version` of the file is at least 1.2, the version that added the column. The model of an FEL segment is the attribute `fel_method` of its element, and the tracking method of the element remains Bmad's.
+
+(val-levels-program-structure-citations)=
+#### The citations of the distributed text
+
+Every file under the root of the repository that has one of the fourteen suffixes of source code, scripts, pages, lattices and input files is read, outside the directories `generated`, `_build`, `__pycache__` and `.pytest_cache`.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| no committed file cites the design repository's findings |  | same | holds | 1 |
+
+1. The lines that contain the name of the file of numbered findings of the design repository are collected, and the row passes when there is none. That file is not distributed with the program, so a reader of this tree cannot follow a reference to it.
 
 (val-levels-tao-lattices)=
 ### `tao-lattices`
