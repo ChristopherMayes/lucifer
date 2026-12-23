@@ -580,25 +580,20 @@ The helical re-anchor, which rotates the reference polarization basis and must r
 (val-harmonic-fields-and-the)=
 ## Harmonic fields and the openPMD wavefront
 
-*Every keystone measures the levels of this section again, on both builds ([](#val-levels-harmonics)). The other numbers of the text were written on 2026-08-20 and are kept as measured.*
+*Every keystone measures the levels of this section again, on both builds ([](#val-levels-harmonics)).*
 
-The walk carries an ordered set of radiation fields, Genesis4's `vector<Field*>` shape, with the fundamental always entry 1. A harmonic field h (`field.harmonics = [1, 3, ...]`) lives at wavelength lambda_1/h and enters the physics in exactly three places. Those are its coupling fc(h) (the Bessel factor, zero for every harmonic of a helical undulator), the harmonic ponderomotive phase h*theta in kick and deposit, and its own diffraction kernel and escape accounting. In V/m no other factor appears. Genesis4's per-field ks factors are its internal unit conversion, absorbed once. Harmonic fields start dark and grow from the beam's bunching, or import. Nonlinear harmonic generation is `examples/harmonics/`, where P3 grows from a dark start under a 200 MW fundamental over 4 m. The example's page carries the harmonic's exit power in its table of what the run measured ([](generated/examples/harmonics.md)). A single-entry set is the pre-harmonic walk bit for bit (the two-polarization overlay discipline again). Harmonics with two live polarizations, and with an unaveraged element, are refused, so unvalidated combinations refuse rather than guess.
+The members of the [field set](glossary.md#gl-field-set) at the harmonics are described in [](#sec-field-set), and the openPMD file of a radiation field in [](#sec-openpmd). The checks of `tests/scripts/check_harmonics.py` are in six parts:
 
-Dumps speak one format, openPMD, in both directions. A field dump is an openPMD EXT_Wavefront file (`.wf.h5`), both polarizations as complex components of one mesh record (h5py reads them as complex128 natively), one file per harmonic with photonEnergy identifying it, and a harmonic's file carrying `-h<h>`. The standard document is authoritative: the validation suite verifies every required attribute against its text independently of the writer. A file that is not openPMD is refused on import, with the conversion command in the message, and `tests/scripts/convert_genesis.py` converts either kind of file in either direction. The Python side of the round trip is openPMD-beamphysics's own `Wavefront.from_openpmd`/`write_openpmd`, exercised against the Fortran writer and reader on every run of the validation suite.
+- the powers of the fundamental and of the third harmonic along a planar undulator in a steady state, compared with Genesis4 from the particles and the fields of Genesis4 ([](#val-levels-harmonics-tier)),
+- the attributes of a written file, compared with the text of the `Wavefront` extension of openPMD, and its complex values ([](#val-levels-harmonics-wavefront-file)),
+- the readers and the writers of the file, which are the routines of Lucifer and the class `Wavefront` of openPMD-beamphysics ([](#val-levels-harmonics-readers)),
+- the ratio of the powers that one step deposits into the two members from a field of zero, compared with the sum over the particles ([](#val-levels-harmonics-deposit)),
+- a time-dependent run with a harmonic at two numbers of threads, and the sizes of its pulse files ([](#val-levels-harmonics-time-dependent)),
+- the combinations that are refused ([](#val-levels-harmonics-refusals)).
 
-One format rather than a choice of formats is a decision, and its consequence is one conversion step in the validation suite. The Genesis4 reference chains write their own dumps, and the validation suite converts them once per chain before the tiers read them. In return no writer in the physics code has to hold a second chart, no input file names a format, and every dump carries the per-particle weight.
+A harmonic enters the model through its coupling factor, through the phase $h\theta$ in the kick and in the deposit, and through its own diffraction. The deposit of one step tests the first two to rounding, without a reference code. The comparison with Genesis4 tests all three along an undulator, at the accuracy of a transcribed path. The second and the third part establish that a file of Lucifer satisfies the standard as its text is written, independently of the routine that writes the file, and that the two implementations of the format read the files of each other.
 
-check_harmonics.py, the validation suite's harmonics section, measures these, and the levels are in [](#val-levels-harmonics):
-
-- the planar steady-state tier against Genesis4, on the fundamental power and on the dark harmonic-3 growth,
-- the one-step dark deposit's P3/P1 against the exact Bessel sum,
-- the converter's Genesis4 view of a dump, in complex values,
-- the Fortran openPMD read-back and re-dump,
-- the Python Wavefront class's energy through its Genesis4 path, and its own openPMD read and round trip,
-- the Fortran reader on the Python writer's file,
-- 1 against 8 threads on a time-dependent harmonic run.
-
-Six refusals are matched by message: no anchor on the fundamental, an unaveraged element, two polarizations, the frequency domain, an import matching no field, and the Genesis format.
+The checks are of the third harmonic of a planar undulator alone. The third harmonic of the comparison with Genesis4 begins from a field of zero and a beam whose bunching at that harmonic cancels, so that both codes radiate it from the rounding of the phase that [](#val-phase-rate) describes, and the row compares the two codes in that radiation. The rows on a required attribute test its presence and not its value. The reader of the class `Wavefront` is compared with a copy that the same class wrote, the rows on the reader of Lucifer read the fundamental alone, and the row on the number of threads compares the final field of the third harmonic alone. No check of this section runs the example of harmonic generation from a strong fundamental, whose page is [](generated/examples/harmonics.md).
 
 (val-phasing-between-segments-measured)=
 ## Phasing between segments
