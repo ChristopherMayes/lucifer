@@ -1939,72 +1939,150 @@ A frame that was written inside an undulator holds the coordinates that the trac
 (val-levels-harmonics)=
 ### `harmonics`
 
-| Check | Debug | Production | Bound |
-|---|---:|---:|---|
-| z grids agree between the codes |  | same | holds |
-| tier P1 vs Genesis (planar SS) | 1.1920 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| tier P3 vs Genesis (dark start, growth) | 2.1789 × 10{sup}`−4` | same | ≤ 10{sup}`−3` |
-| h3both-final.wf.h5 root attribute openPMD |  | same | holds |
-| h3both-final.wf.h5 root attribute openPMDextension |  | same | holds |
-| h3both-final.wf.h5 root attribute basePath |  | same | holds |
-| h3both-final.wf.h5 root attribute meshesPath |  | same | holds |
-| h3both-final.wf.h5 root attribute iterationEncoding |  | same | holds |
-| h3both-final.wf.h5 root attribute iterationFormat |  | same | holds |
-| h3both-final.wf.h5 mesh attribute geometry |  | same | holds |
-| h3both-final.wf.h5 mesh attribute temporalDomain |  | same | holds |
-| h3both-final.wf.h5 mesh attribute spatialDomain |  | same | holds |
-| h3both-final.wf.h5 required mesh attribute axisLabels present |  | same | holds |
-| h3both-final.wf.h5 required mesh attribute gridSpacing present |  | same | holds |
-| h3both-final.wf.h5 required mesh attribute gridGlobalOffset present |  | same | holds |
-| h3both-final.wf.h5 required mesh attribute gridUnitSI present |  | same | holds |
-| h3both-final.wf.h5 required mesh attribute gridUnitDimension present |  | same | holds |
-| h3both-final.wf.h5 required mesh attribute unitDimension present |  | same | holds |
-| h3both-final.wf.h5 required mesh attribute timeOffset present |  | same | holds |
-| h3both-final.wf.h5 required mesh attribute photonEnergy present |  | same | holds |
-| h3both-final.wf.h5 required mesh attribute zCoordinate present |  | same | holds |
-| h3both-final.wf.h5 axisLabels |  | same | holds |
-| h3both-final.wf.h5 unitDimension |  | same | holds |
-| h3both-final.wf.h5 photonEnergy wavelength | 1.2925 × 10{sup}`−26` | same | ≤ 10{sup}`−16` |
-| h3both-final.wf.h5 component unitSI |  | same | holds |
-| the converter's Genesis view agrees complex-wise (h3both-final.wf.h5) | 2.7818 × 10{sup}`−16` | same | ≤ 10{sup}`−13` |
-| h3both-final-h3.wf.h5 root attribute openPMD |  | same | holds |
-| h3both-final-h3.wf.h5 root attribute openPMDextension |  | same | holds |
-| h3both-final-h3.wf.h5 root attribute basePath |  | same | holds |
-| h3both-final-h3.wf.h5 root attribute meshesPath |  | same | holds |
-| h3both-final-h3.wf.h5 root attribute iterationEncoding |  | same | holds |
-| h3both-final-h3.wf.h5 root attribute iterationFormat |  | same | holds |
-| h3both-final-h3.wf.h5 mesh attribute geometry |  | same | holds |
-| h3both-final-h3.wf.h5 mesh attribute temporalDomain |  | same | holds |
-| h3both-final-h3.wf.h5 mesh attribute spatialDomain |  | same | holds |
-| h3both-final-h3.wf.h5 required mesh attribute axisLabels present |  | same | holds |
-| h3both-final-h3.wf.h5 required mesh attribute gridSpacing present |  | same | holds |
-| h3both-final-h3.wf.h5 required mesh attribute gridGlobalOffset present |  | same | holds |
-| h3both-final-h3.wf.h5 required mesh attribute gridUnitSI present |  | same | holds |
-| h3both-final-h3.wf.h5 required mesh attribute gridUnitDimension present |  | same | holds |
-| h3both-final-h3.wf.h5 required mesh attribute unitDimension present |  | same | holds |
-| h3both-final-h3.wf.h5 required mesh attribute timeOffset present |  | same | holds |
-| h3both-final-h3.wf.h5 required mesh attribute photonEnergy present |  | same | holds |
-| h3both-final-h3.wf.h5 required mesh attribute zCoordinate present |  | same | holds |
-| h3both-final-h3.wf.h5 axisLabels |  | same | holds |
-| h3both-final-h3.wf.h5 unitDimension |  | same | holds |
-| h3both-final-h3.wf.h5 photonEnergy wavelength | 0 | same | ≤ 3.3333 × 10{sup}`−17` |
-| h3both-final-h3.wf.h5 component unitSI |  | same | holds |
-| the converter's Genesis view agrees complex-wise (h3both-final-h3.wf.h5) | 1.9693 × 10{sup}`−16` | 3.1138 × 10{sup}`−16` | ≤ 10{sup}`−13` |
-| Fortran openPMD read-back, re-dump dataset-identical | 0 | same | ≤ 0.5 |
-| Python Wavefront class energy (its Genesis path) | 1.1936 × 10{sup}`−12` | 1.1935 × 10{sup}`−12` | ≤ 10{sup}`−9` |
-| Python openPMD reader (vs Genesis dump) | 1.9693 × 10{sup}`−16` | 3.1138 × 10{sup}`−16` | ≤ 10{sup}`−13` |
-| Python openPMD write/read round trip exact | 0 | same | ≤ 0.5 |
-| Fortran reads the Python writer's file, re-dump identical | 0 | same | ≤ 0.5 |
-| one-step deposit P3/P1 vs the Bessel fc + h*theta sum | 2.2871 × 10{sup}`−14` | 1.6875 × 10{sup}`−14` | ≤ 10{sup}`−12` |
-| 1 vs 8 threads byte/dataset-identical | 0 | same | ≤ 0.5 |
-| bank bytes: h1's stated pulse file vs on disk, rel | 1.6024 × 10{sup}`−3` | same | ≤ 10{sup}`−2` |
-| bank bytes: h3's stated pulse file vs on disk, rel | 1.6024 × 10{sup}`−3` | same | ≤ 10{sup}`−2` |
-| refusal harmonics without the fundamental |  | same | holds |
-| refusal harmonics + unaveraged element |  | same | holds |
-| refusal harmonics + two polarizations |  | same | holds |
-| refusal frequency-domain openPMD import |  | same | holds |
-| refusal harmonic import matching no field |  | same | holds |
-| refusal Genesis-format harmonic import |  | same | holds |
+The section checks the harmonic members of the field set ([](#sec-field-set)) and the openPMD file of a radiation field ([](#sec-openpmd)). The runs are of a planar undulator with the energy, the wavelength of 0.1 nm and the rms undulator parameter of the Benchmark1-SASE line, in which the coupling of the third harmonic does not vanish, and their field set is `field.harmonics = [1, 3]`. Genesis4 is run once, in a steady state with a seed of 5 kW and a third harmonic that begins at zero. Its initial dumps of the beam and of the field, which `tests/scripts/convert_genesis.py` converts to openPMD, are the start of the runs of Lucifer that are compared with it. The other rows are identities of the files and of the deposit, and refusals. The script is `tests/scripts/check_harmonics.py`.
+
+(val-levels-harmonics-tier)=
+#### The fundamental and the third harmonic compared with Genesis4
+
+Genesis4 tracks a steady state through a planar undulator of 264 periods of 15 mm, in steps of three periods and on a grid of 256 points, with a seed of 5 kW at the fundamental and a third harmonic that begins at zero. Lucifer reads the initial dumps of that run and tracks the same particles and the same fields, with `run.transport_model = "genesis"` and without the source filter. The powers of the two members of the field set are compared at each record.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| z grids agree between the codes |  | same | holds | 1 |
+| tier P1 vs Genesis (planar SS) | 1.1920 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 2 |
+| tier P3 vs Genesis (dark start, growth) | 2.1789 × 10{sup}`−4` | same | ≤ 10{sup}`−3` | 3 |
+
+1. The positions of the records of the two codes, `Lattice/zplot` of Genesis4 and the positions of the stats file of Lucifer, must agree over the records that both runs have, within the tolerances of `numpy.allclose`, which are 1 nm and a relative $10^{-5}$. The script stops where they do not, since the two rows that follow compare the powers record by record.
+2. The value is the largest difference, over the records, between the power of the fundamental in Lucifer and in Genesis4, relative to the largest power of the fundamental in the run of Genesis4. Both codes begin from the same particles and the same field, and Lucifer keeps the expression of Genesis4 for the rate of the phase ([](#val-phase-rate)), so that the row compares the transcription with its source.
+3. The value is the largest difference between the power of the third harmonic in Lucifer and in Genesis4, over the records after the first eighth of the run, relative to the largest power of the third harmonic in the run of Genesis4. The first records are omitted because a field that begins at zero is there at the level of rounding. The bunching of the quiet beamlets of 8 particles cancels at the third harmonic, and [](#val-phase-rate) records that the harmonic of this run is radiated by the rounding of the phase under the expression of Genesis4 for its rate, which Lucifer keeps here.
+
+(val-levels-harmonics-wavefront-file)=
+#### The attributes and the values of a written file
+
+A second run of the same input writes its final fields, the fundamental in `h3both-final.wf.h5` and the third harmonic in `h3both-final-h3.wf.h5`. The script reads each file with h5py and compares its attributes with the text of the `Wavefront` extension of openPMD ([](#sec-openpmd)), independently of the routine that writes them. It then compares the complex values of the file with those of a copy that openPMD-beamphysics converts to the layout of Genesis4. Each row is recorded once for each of the two files.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| h3both-final.wf.h5 root attribute openPMD |  | same | holds | 1 |
+| h3both-final.wf.h5 root attribute openPMDextension |  | same | holds | 1 |
+| h3both-final.wf.h5 root attribute basePath |  | same | holds | 1 |
+| h3both-final.wf.h5 root attribute meshesPath |  | same | holds | 1 |
+| h3both-final.wf.h5 root attribute iterationEncoding |  | same | holds | 1 |
+| h3both-final.wf.h5 root attribute iterationFormat |  | same | holds | 1 |
+| h3both-final.wf.h5 mesh attribute geometry |  | same | holds | 2 |
+| h3both-final.wf.h5 mesh attribute temporalDomain |  | same | holds | 2 |
+| h3both-final.wf.h5 mesh attribute spatialDomain |  | same | holds | 2 |
+| h3both-final.wf.h5 required mesh attribute axisLabels present |  | same | holds | 3 |
+| h3both-final.wf.h5 required mesh attribute gridSpacing present |  | same | holds | 3 |
+| h3both-final.wf.h5 required mesh attribute gridGlobalOffset present |  | same | holds | 3 |
+| h3both-final.wf.h5 required mesh attribute gridUnitSI present |  | same | holds | 3 |
+| h3both-final.wf.h5 required mesh attribute gridUnitDimension present |  | same | holds | 3 |
+| h3both-final.wf.h5 required mesh attribute unitDimension present |  | same | holds | 3 |
+| h3both-final.wf.h5 required mesh attribute timeOffset present |  | same | holds | 3 |
+| h3both-final.wf.h5 required mesh attribute photonEnergy present |  | same | holds | 3 |
+| h3both-final.wf.h5 required mesh attribute zCoordinate present |  | same | holds | 3 |
+| h3both-final.wf.h5 axisLabels |  | same | holds | 4 |
+| h3both-final.wf.h5 unitDimension |  | same | holds | 5 |
+| h3both-final.wf.h5 photonEnergy wavelength | 1.2925 × 10{sup}`−26` | same | ≤ 10{sup}`−16` | 6 |
+| h3both-final.wf.h5 component unitSI |  | same | holds | 7 |
+| the converter's Genesis view agrees complex-wise (h3both-final.wf.h5) | 2.7818 × 10{sup}`−16` | same | ≤ 10{sup}`−13` | 8 |
+| h3both-final-h3.wf.h5 root attribute openPMD |  | same | holds | 1 |
+| h3both-final-h3.wf.h5 root attribute openPMDextension |  | same | holds | 1 |
+| h3both-final-h3.wf.h5 root attribute basePath |  | same | holds | 1 |
+| h3both-final-h3.wf.h5 root attribute meshesPath |  | same | holds | 1 |
+| h3both-final-h3.wf.h5 root attribute iterationEncoding |  | same | holds | 1 |
+| h3both-final-h3.wf.h5 root attribute iterationFormat |  | same | holds | 1 |
+| h3both-final-h3.wf.h5 mesh attribute geometry |  | same | holds | 2 |
+| h3both-final-h3.wf.h5 mesh attribute temporalDomain |  | same | holds | 2 |
+| h3both-final-h3.wf.h5 mesh attribute spatialDomain |  | same | holds | 2 |
+| h3both-final-h3.wf.h5 required mesh attribute axisLabels present |  | same | holds | 3 |
+| h3both-final-h3.wf.h5 required mesh attribute gridSpacing present |  | same | holds | 3 |
+| h3both-final-h3.wf.h5 required mesh attribute gridGlobalOffset present |  | same | holds | 3 |
+| h3both-final-h3.wf.h5 required mesh attribute gridUnitSI present |  | same | holds | 3 |
+| h3both-final-h3.wf.h5 required mesh attribute gridUnitDimension present |  | same | holds | 3 |
+| h3both-final-h3.wf.h5 required mesh attribute unitDimension present |  | same | holds | 3 |
+| h3both-final-h3.wf.h5 required mesh attribute timeOffset present |  | same | holds | 3 |
+| h3both-final-h3.wf.h5 required mesh attribute photonEnergy present |  | same | holds | 3 |
+| h3both-final-h3.wf.h5 required mesh attribute zCoordinate present |  | same | holds | 3 |
+| h3both-final-h3.wf.h5 axisLabels |  | same | holds | 4 |
+| h3both-final-h3.wf.h5 unitDimension |  | same | holds | 5 |
+| h3both-final-h3.wf.h5 photonEnergy wavelength | 0 | same | ≤ 3.3333 × 10{sup}`−17` | 6 |
+| h3both-final-h3.wf.h5 component unitSI |  | same | holds | 7 |
+| the converter's Genesis view agrees complex-wise (h3both-final-h3.wf.h5) | 1.9693 × 10{sup}`−16` | 3.1138 × 10{sup}`−16` | ≤ 10{sup}`−13` | 8 |
+
+1. The named attribute of the root of the file must have the value that openPMD and its extension prescribe: `openPMD` is `2.0.0`, `openPMDextension` is `Wavefront`, `basePath` and `iterationFormat` are `/data/%T/`, `meshesPath` is `meshes/` and `iterationEncoding` is `groupBased`.
+2. The named attribute of the mesh record `electricField` must have the value with which a field is written: `geometry` is `cartesian`, `temporalDomain` is `time` and `spatialDomain` is `r`.
+3. The mesh record `electricField` must have the named attribute, which the extension requires. The row tests the presence of the attribute and not its value.
+4. The attribute `axisLabels` of the mesh record must be `z`, `y`, `x`, which is the order in which the axes are stored.
+5. The attribute `unitDimension` of the mesh record must be $(1, 1, -3, -1, 0, 0, 0)$, the exponents of the seven base dimensions of openPMD for a field in V/m.
+6. The value is the difference, in metres, between the wavelength $hc/E$ that follows from the attribute `photonEnergy` and the wavelength of the member, which is 0.1 nm for the fundamental and a third of it for the third harmonic. The bound is $10^{-6}$ of that wavelength, which is also the relative tolerance with which `fel_import_harmonic_field` assigns a file to a member by its photon energy.
+7. The component `x` of the mesh record must have the attribute `unitSI` with the value 1, since the field is stored in V/m.
+8. The value is the largest modulus of the difference between two readings of the first slice of the file, relative to the largest modulus of the field. The first reading is the complex component `x` as h5py returns it. The second is the copy of the file that `tests/scripts/convert_genesis.py` writes in the layout of Genesis4 through openPMD-beamphysics, converted from the units of Genesis4 to V/m with the vacuum permeability of Bmad. The two readings differ by the rounding of the two conversions of units in double precision, which the bound of $10^{-13}$ admits.
+
+(val-levels-harmonics-readers)=
+#### The readers and the writers of the file
+
+The files of the second run are read and written again by the two implementations of the format, the routines of Lucifer and the class `Wavefront` of openPMD-beamphysics. A run of Lucifer with `run.load_only` and `run.write_initial` reads a field and writes it again without tracking. Each row requires that the field return unchanged, or to rounding where a conversion of units intervenes.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| Fortran openPMD read-back, re-dump dataset-identical | 0 | same | ≤ 0.5 | 1 |
+| Python Wavefront class energy (its Genesis path) | 1.1936 × 10{sup}`−12` | 1.1935 × 10{sup}`−12` | ≤ 10{sup}`−9` | 2 |
+| Python openPMD reader (vs Genesis dump) | 1.9693 × 10{sup}`−16` | 3.1138 × 10{sup}`−16` | ≤ 10{sup}`−13` | 3 |
+| Python openPMD write/read round trip exact | 0 | same | ≤ 0.5 | 4 |
+| Fortran reads the Python writer's file, re-dump identical | 0 | same | ≤ 0.5 | 5 |
+
+1. The value is 0 where every component of the field that Lucifer writes after it has read `h3both-final.wf.h5`, the fundamental of the second run, is equal value for value to the component of that file, and 1 otherwise. The bound of 0.5 admits the equality alone.
+2. The value is the relative difference between two evaluations of the energy of the fundamental at the exit. The first is the attribute `energy` of the class `Wavefront`, which reads the copy of the file in the layout of Genesis4 by its method `from_genesis4`. The second is $\sum|E|^2\,\Delta x^2/2Z_0$ of the same copy, which the script converts to V/m with the vacuum permeability of Bmad, multiplied by $\lambda/c$, the duration of the one slice of a steady state.
+3. The value is the largest modulus of the difference between the component `Ex` that the class `Wavefront` reads from the openPMD file of the third harmonic and the field of the copy of that file in the layout of Genesis4, relative to the largest modulus of the field. The class has the transverse axes in the order $(x, y)$ and the file stores them in the order $(y, x)$, so that the row tests the order of the axes in the reader of the class. The copy was written by the same class, and the bound is that of the comparison of the copy with the file.
+4. The value is 0 where the third harmonic, written by the method `write_openpmd` of the class and read again by `from_openpmd`, has the same component `Ex` value for value, no component `Ey` and the same wavelength, and 1 otherwise. The bound of 0.5 admits the equality alone.
+5. The value is 0 where the field that Lucifer writes, after it has read the fundamental as the class `Wavefront` wrote it again, is equal value for value to the field of the original file, and 1 otherwise. The class writes the third harmonic again as well, and that file is not read by this run. The bound of 0.5 admits the equality alone.
+
+(val-levels-harmonics-deposit)=
+#### The deposit of one step compared with its sum
+
+A steady-state run with a seed of 1 GW bunches a beam of 3000 A over 1.98 m of the undulator, so that its bunching at the third harmonic is far above rounding. The final field of that run is set to zero, and a further run tracks the bunched beam for one integration step of three periods from that field. The ratio of the powers of the two members at the end of the step is compared with the sum of the deposit, which the script evaluates from the particles. The factors common to the two members cancel in the ratio.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| one-step deposit P3/P1 vs the Bessel fc + h*theta sum | 2.2871 × 10{sup}`−14` | 1.6875 × 10{sup}`−14` | ≤ 10{sup}`−12` | 1 |
+
+1. The value is the relative difference between the ratio $P_3/P_1$ of the powers of the two members after one integration step from a field of zero and the same ratio computed from the particles of the final dump of that run. The script scatters $(\sin h\theta + i\cos h\theta)\sqrt{1 + k_u^2 y^2}/\gamma$ of each particle onto the grid with bilinear weights and multiplies the sum of the squared moduli by $|f_c(h)|^2$ of the closed form of a planar undulator. A field of zero remains zero under diffraction, so that the field after the step is the deposit alone and the difference is rounding, which the bound of $10^{-12}$ admits.
+
+(val-levels-harmonics-time-dependent)=
+#### A time-dependent run with a harmonic
+
+A time-dependent run of 8 slices of one wavelength, with the first-order shot noise, a seed of 10 kW and the members 1 and 3, is made with one thread and with 8 threads. A step of three periods slips the field by three slices, which `run.step_slip_max` refuses for a beam with noise, and the key is set to 0 because the rows are identities and not levels. The seed fills the window, so that light leaves it and each member keeps a pulse file.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| 1 vs 8 threads byte/dataset-identical | 0 | same | ≤ 0.5 | 1 |
+| bank bytes: h1's stated pulse file vs on disk, rel | 1.6024 × 10{sup}`−3` | same | ≤ 10{sup}`−2` | 2 |
+| bank bytes: h3's stated pulse file vs on disk, rel | 1.6024 × 10{sup}`−3` | same | ≤ 10{sup}`−2` | 2 |
+
+1. The value is 0 where the diagnostic files of the runs with one thread and with 8 threads are identical byte for byte and their final dumps of the third harmonic are equal value for value, and 1 otherwise. The final dumps of the fundamental are not compared. The bound of 0.5 admits the identity alone.
+2. The value is the relative difference between the bytes of the pulse file of the member that the run with 8 threads states in its stats file before it tracks, `setup/bank_bytes_h<h>`, and the size of that file on disk. The stated number counts the planes of the field, at 16 bytes for each point of the grid, and the rows of the group `lucifer/pulse`. The headers and the chunk index of HDF5, which amount to tens of kilobytes, are not counted, and the bound of $10^{-2}$ admits them.
+
+(val-levels-harmonics-refusals)=
+#### The combinations that are refused
+
+Each row is a run that must end with a nonzero exit status and with the named words in its output. The runs are the time-dependent run of the part before with one change, or an import of a beam and of a field as in the comparison with Genesis4, with changed field files.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| refusal harmonics without the fundamental |  | same | holds | 1 |
+| refusal harmonics + unaveraged element |  | same | holds | 2 |
+| refusal harmonics + two polarizations |  | same | holds | 3 |
+| refusal frequency-domain openPMD import |  | same | holds | 4 |
+| refusal harmonic import matching no field |  | same | holds | 5 |
+| refusal Genesis-format harmonic import |  | same | holds | 6 |
+
+1. A run with `field.harmonics = [3]` must be refused with the words `HARMONICS(1) MUST BE 1`, since the fundamental defines the ponderomotive phase and is always the first member ([](#sec-field-set)).
+2. A run with the members 1 and 3 on a lattice whose undulator has `fel_method = unaveraged` must be refused with the word `UNAVERAGED` in its output, since the unaveraged model has the envelope of the fundamental alone. The row matches that one word, which other messages of the program contain as well.
+3. A run with the members 1 and 3 and `field.seed_polarization = "y"`, which gives the run two polarizations, must be refused with the words `TWO LIVE POLARIZATIONS`.
+4. A copy of the fundamental of the second run whose attribute `temporalDomain` is changed to `frequency` must be refused as `field.file` with the words `ONLY THE time DOMAIN`.
+5. A run with `field.harmonics = [1, 5]` that is given the file of the third harmonic as the second entry of `field.file` must be refused with the words `MATCHES NO FIELD`, since the photon energy of the file is that of no member.
+6. A run with the members 1 and 3 that is given the third harmonic in the layout of Genesis4 as the second entry of `field.file` must be refused with the words `MUST BE openPMD`, since that layout has no photon energy by which the file could be assigned to a member.
 
 (val-levels-phasing)=
 ### `phasing`
