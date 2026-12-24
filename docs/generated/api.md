@@ -2292,6 +2292,36 @@ Output:
   err_flag -- logical: Set True if the backend refuses. False otherwise.
 ```
 
+(api-fel-device-moments)=
+### `fel_device_moments`
+
+*Subroutine* `(dev, beam, ff, bm, fm, ok)`
+
+```
+Routine to take the moments of a stats record on the device, in place of a readback of
+the particles and the field. The device reduces in single precision about each slice's
+mean, in its own coordinates (the phase and energy offsets), and this routine carries
+the results to Bmad's in double precision. z and p_z are smooth functions of the two
+offsets, and are taken to first order about the mean: the next order is smaller by the
+spread of gamma over gamma^3.
+
+The host arrays stay stale. Not for the unaveraged chart.
+```
+
+```
+Input:
+  dev    -- fel_device_struct: Resident, in the averaged chart.
+  beam   -- fel_beam_struct: For the weights, the counts and the chart's constants.
+  ff(:)  -- fel_field_struct: The field set, for the grid spacing.
+
+Output:
+  bm(:)     -- fel_beam_moment_struct: One a slice.
+  fm(:,:,:) -- fel_plane_moment_struct: One a plane, member and polarization, by the
+                 plane's index in the record.
+  ok        -- logical: False where the backend refuses or a deposit breached its
+                 bound. The caller then reads the state back.
+```
+
 (api-fel-device-field-energy-mark)=
 ### `fel_device_field_energy_mark`
 
@@ -7691,6 +7721,23 @@ Output:
   err_flag      -- logical: Set True on a wavefront_params error or record overflow.
 ```
 
+(api-fel-stats-record-moments)=
+### `fel_stats_record_moments`
+
+*Subroutine* `(stats, beam, ff, bm, fm, z_now, ix_ele, bdiag_arr, fpow, fonax, err_flag)`
+
+```
+Routine to take one per-record row from moments the device reduced (fel_device_moments):
+the row fel_stats_record takes with with_angles false, without the particles or the
+field. The arguments and the row are that routine's.
+```
+
+```
+Input:
+  bm(:)     -- fel_beam_moment_struct: One a slice.
+  fm(:,:,:) -- fel_plane_moment_struct: By plane of the record, member and polarization.
+```
+
 (api-fel-stats-element-end)=
 ### `fel_stats_element_end`
 
@@ -8913,6 +8960,28 @@ parses this row.
 The numbers come from the stats record just taken. When the comb keeps no records
 they come from the element-end row, which is filled before this is called. Between
 element ends in that mode the last element-end values are carried forward.
+```
+
+(api-moments-serve)=
+### `moments_serve`
+
+*Function* `(with_angles) result (serve)`
+
+```
+Routine to say whether the device's moments give the whole of the row due now. They do
+not where the row takes the field's angles, which need its transform, where a frame or
+the reduced field is written beside it, where a field plane spans several slices, in
+the unaveraged chart, or where run.device_stats asks for the host's.
+```
+
+(api-take-device-record)=
+### `take_device_record`
+
+*Subroutine* `(took)`
+
+```
+Routine to take one stats record from moments reduced on the device. took is False
+where the device gave none, and the caller reads the state back.
 ```
 
 (api-take-stats-record)=

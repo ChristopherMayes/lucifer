@@ -308,6 +308,24 @@ int luc_dev_unavg_remainder (int first, char *reason, int reason_len);
 int luc_dev_field_energy_mark (int which, char *reason, int reason_len);
 void luc_dev_field_energy (int which, double *u_window, double *u_pad);
 
+/* The moments of a stats record, reduced on the device in place of a readback of the
+ * state. luc_dev_moments encodes the two reductions, drains, and leaves the results for
+ * the two routines after it, which only copy and may be called from several threads.
+ * np(nslice) is the particles of each slice, and wscale scales the weights to near one.
+ *
+ * The beam's 52 floats: the means of (x, px, y, py, u, g), with u the phase off the
+ * slice's first particle [rad], whose ticks are u0, and g the energy offset, then sum w, 0; sum w (cos, sin) of
+ * the phase offset, 0, 0; and about those means, as sums over w: xx xpx xy xpy, pxpx pxy
+ * pxpy yy, ypy pypy uu gg, ux upx uy upy, gx gpx gy gpy; the first moments x px y py, u g,
+ * then ug, 0; the largest of x px y py, of -x -px -y -py, and of u g -u -g.
+ *
+ * The field's 5 floats: sum |E|^2 times 1, x, y, x^2, y^2 in cells from the center, and
+ * axis the center cell's value. */
+#define LUC_STAT_BEAM 13
+int luc_dev_moments (const int *np, float wscale, char *reason, int reason_len);
+void luc_dev_moments_beam (int is, float *m, int64_t *u0);
+void luc_dev_moments_field (int im, int ip, int is, float *m, float *axis);
+
 /* The element's banked spontaneous energy, sum over slices and substeps of
  * 4 sum|src|^2 scaled by the caller's factor, in FP64 over the per-threadgroup
  * partials in index order. Drains first. */
@@ -367,7 +385,8 @@ int luc_dev_tau_lines (void);
 #define LUC_DEV_PASS_UKICK  7   /* unaveraged: the radiation kick and its deposit */
 #define LUC_DEV_PASS_USPONT 8   /* unaveraged: the ledger's spontaneous reduction */
 #define LUC_DEV_PASS_TAU    9   /* spectral: the passes along tau, the kernel's and the slips' */
-#define LUC_DEV_PASS_N      10
+#define LUC_DEV_PASS_STAT   10  /* the moments of a stats record, beam and field */
+#define LUC_DEV_PASS_N      11
 
 /* Turn per-pass timing on or off. Legal only with nothing encoded, which the caller
  * arranges by calling it before the first step. Returns 0, or nonzero with 'reason'

@@ -97,6 +97,12 @@ physics alone, the check can fail, and everything the backend does not cover is 
    as check_undulator_spectrum.py holds the CPU's, and the planes of the device's pulse
    to the CPU's. See undulator_spectrum().
 
+17. The moments of a stats record, which the device reduces where the state is
+   (run.device_stats). Each input file runs with them and with the host's own from a
+   readback. The two runs must end in the same files bit for bit, their rows must agree
+   to a bound, and the rows must differ somewhere, since otherwise the device's were
+   never taken. See record_moments().
+
 The deposit accumulates in fixed point, so two device runs of one input file agree bit for
 bit, and checks 8, 9 and the unaveraged section assert that. Against the CPU the
 device is held to the ceilings, and the read-only proof compares FP64 outputs only.
@@ -489,6 +495,8 @@ def main():
     with group("wake", "The chamber wake on the device", WAKE_PURPOSE):
         wake(args, wd, exe)
     undulator_spectrum(args, wd, exe)
+    with group("record-moments", "The moments of a stats record on the device", MOMENT_PURPOSE):
+        record_moments(args, wd, exe)
 
     print("PASS" if not FAILED else "FAIL")
     return 1 if FAILED else 0
@@ -1676,6 +1684,121 @@ PRECISION_BITS_MIN = 24
 QUANT_SHIFT = -20          # a million times the quantum, where the row does not move
 QUANT_UNMOVED = 1.001      # the row may not move by even a part in a thousand there
 QUANT_REFUSED = -30        # one bit past the floor, where the run must be refused
+
+
+# The rows of a stats record from the device's moments against the host's from a readback.
+# Each entry of a row is taken over the largest of its kind along the line, and an entry of
+# a covariance over the two rms values it couples. The bounds are three times the largest
+# level measured over the three input files, on an Apple M1 Max.
+
+MOMENT_PURPOSE = (
+    'On the device the moments of a stats record are reduced in single precision where the state is '
+    '(`run.device_stats = "device"`), and with `"host"` they are taken in double precision from a '
+    'readback. The rows compare the two on the time-dependent window with unequal weights, on the '
+    'harmonics 1 and 3 and on two planes of polarization, with a record at every step. The function '
+    'is `record_moments` of `tests/scripts/check_device.py`.')
+MOMENT_CEIL = 1.1e-5
+MOMENT_BUNCHING_CEIL = 1.6e-7
+MOMENT_PHASE_CEIL = 6.1e-6
+MOMENT_ROWS = ("beam/slice/", "field/")
+
+
+def moment_level(name, a, b):
+    """The largest difference of two arrays of a stats file, each entry over its own kind."""
+    if not np.array_equal(np.isnan(a), np.isnan(b)):
+        return float("inf")
+    if name.endswith("/sigma") and a.shape[-1] in (16, 36):
+        m = int(round(a.shape[-1] ** 0.5))
+        rms = np.sqrt(np.nanmax(np.abs(a.reshape(-1, m, m)[:, range(m), range(m)]), axis=0, initial=0))
+        scale = np.outer(rms, rms).ravel()
+    elif name.endswith(("/centroid", "/rel_max", "/rel_min")):
+        scale = np.nanmax(np.abs(a).reshape(-1, a.shape[-1]), axis=0, initial=0)
+        # A centroid that symmetry holds at zero is judged by the beam's or the mode's extent.
+        scale = np.maximum(scale, 1e-6)
+    else:
+        scale = np.nanmax(np.abs(a), initial=0)
+    d = np.where(np.isnan(a), 0, np.abs(a - b))
+    return float(np.max(np.divide(d, scale, out=np.zeros_like(d), where=np.broadcast_to(scale, d.shape) > 0)))
+
+
+def record_moments(args, wd, exe):
+    """
+    The rows of a stats record from the device's moments against the host's.
+
+    The weights of the first input file are those the noise method `weight` draws, which
+    differ from particle to particle. split_weights would not do: the parts of a split
+    particle share its coordinates, so no moment moves where the weights are ignored.
+    """
+    print("== 17. the moments of a stats record on the device ==")
+    cases = (
+        ("a window with unequal weights", "devmw", BASE.format(root="{root}",
+            extra=TD_EXTRA.replace('"first_order"', '"weight"') + DEV + "{stats}")),
+        ("harmonics 1 and 3", "devmh", HARM_BASE.replace('lattice = "{lat}"', 'lattice = "dev_planar_mid.bmad"').format(
+            root="{root}", extra=DEV + "{stats}")),
+        ("two planes of polarization", "devmp", tp.ss(tp.NML).format(lat="devp_c.bmad", root="{root}",
+            extra=DEV + "{stats}")),
+    )
+    ks = 2 * np.pi / 1e-10
+    for what, stem, text in cases:
+        for stats in ("host", "device"):
+            r = run(exe, wd, f"{stem}_{stats}.in", text.replace("{root}", f"{stem}_{stats}").replace(
+                "{stats}", f'  run.device_stats = "{stats}"\n'), threads="8")
+            if r.returncode != 0:
+                print(f"FAIL: {stem}_{stats} exited {r.returncode}:\n{r.stdout[-2000:]}")
+                ok(f"record moments, {what}", "run failed", "exit 0", False)
+                return
+
+        finals = sorted(p.name.replace(f"{stem}_host", "") for p in wd.glob(f"{stem}_host-final*.h5"))
+        same = len(finals) >= 2 and all(file_arrays(wd / f"{stem}_host{f}") == file_arrays(wd / f"{stem}_device{f}")
+                                        for f in finals)
+        ok(f"record moments, {what}: the {len(finals)} final files", "identical" if same else "differ",
+           "every array identical", same,
+           why="The final beam and the final fields of the two runs, every array bit for bit. A record "
+               "observes the state and never changes it.")
+
+        with h5py.File(wd / f"{stem}_host.stats.h5") as h, h5py.File(wd / f"{stem}_device.stats.h5") as d:
+            arrays = {}
+            h.visititems(lambda n, o: arrays.__setitem__(n, (o[()], d[n][()]))
+                         if isinstance(o, h5py.Dataset) and not n.startswith(REPRO_SKIP) else None)
+        differ = {n for n, (a, b) in arrays.items() if np.asarray(a).tobytes() != np.asarray(b).tobytes()}
+        stray = sorted(n for n in differ if not n.startswith(MOMENT_ROWS))
+        ok(f"record moments, {what}: arrays outside the rows that differ", len(stray), "0", not stray,
+           num=len(stray), bound=0, kind="max",
+           why="The arrays of the stats file outside `beam/slice/` and `field/`, bit for bit. Those of an "
+               "element's end are among them, since its record takes the readback in both runs.")
+        ok(f"record moments, {what}: arrays of the rows that differ", len(differ) - len(stray), ">= 1",
+           len(differ) > len(stray), num=len(differ) - len(stray), bound=1, kind="min",
+           why="At least one differs in its last digits. With none the device's moments would not have been "
+               "taken, and the other checks would compare a readback with itself.")
+
+        levels = {n: moment_level(n, *(np.asarray(v, float) for v in arrays[n])) for n in differ
+                  if n not in stray and "bunching" not in n}
+        worst = max(levels, key=levels.get, default="none")
+        level = levels.get(worst, 0.0)
+        ok(f"record moments, {what}: largest difference of a row ({worst})", f"{level:.3e}",
+           f"<= {MOMENT_CEIL:.1e}", level <= MOMENT_CEIL, num=level, bound=MOMENT_CEIL, kind="max",
+           why="The largest difference over every array of the rows except the bunching, each entry over the "
+               "largest of its kind along the line.")
+        a, b = (np.asarray(v, float) for v in arrays["beam/slice/bunching"])
+        level = float(np.max(np.abs(a - b)))
+        ok(f"record moments, {what}: bunching", f"{level:.3e}", f"<= {MOMENT_BUNCHING_CEIL:.1e}",
+           level <= MOMENT_BUNCHING_CEIL, num=level, bound=MOMENT_BUNCHING_CEIL, kind="max",
+           why="The largest difference of the bunching factor, not divided by it, since a sum of cosines in "
+               "single precision has an error that does not fall with the sum.")
+        level = max(float(np.nanmax(np.abs(np.subtract(*arrays[f"beam/slice/{n}"])[..., 4]))) * ks
+                    for n in ("rel_max", "rel_min"))
+        ok(f"record moments, {what}: extremes of the phase [rad]", f"{level:.3e}", f"<= {MOMENT_PHASE_CEIL:.1e}",
+           level <= MOMENT_PHASE_CEIL, num=level, bound=MOMENT_PHASE_CEIL, kind="max",
+           why="The extremes of $z$ about the centroid, as a phase. A slice drifts by many radians along a "
+               "segment, and a kernel that rounds the whole phase to single precision fails here.")
+
+
+def file_arrays(path):
+    """Every dataset of an HDF5 file, by path, as raw bytes."""
+    out = {}
+    with h5py.File(path) as h:
+        h.visititems(lambda n, o: out.__setitem__(n, np.asarray(o[()]).tobytes()) if isinstance(o, h5py.Dataset) else None)
+    return out
 
 
 def precision(args, wd, exe):

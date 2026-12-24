@@ -132,6 +132,17 @@ void luc_dev_field_energy (int which, double *u_window, double *u_pad)
   *u_window = 0;
   *u_pad = 0;
 }
+int luc_dev_moments (const int *np, float wscale, char *reason, int reason_len)
+{
+  (void) np;  (void) wscale;
+  put_str (reason, reason_len, "no device backend in this build");
+  return 1;
+}
+void luc_dev_moments_beam (int is, float *m, int64_t *u0) { (void) is; (void) m; *u0 = 0; }
+void luc_dev_moments_field (int im, int ip, int is, float *m, float *axis)
+{
+  (void) im;  (void) ip;  (void) is;  (void) m;  (void) axis;
+}
 void luc_dev_download_g0 (int is, int n, float *g0) { (void) is; (void) n; (void) g0; }
 
 void luc_dev_sync (void) {}

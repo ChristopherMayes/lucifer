@@ -244,6 +244,9 @@ type fel_global_struct
   logical :: device_timing = .false.
   integer :: device_dep_mutate = 0     ! Shift the deposit's fixed-point scale, in bits.
   logical :: device_wake_mutate = .false.  ! Enlarge the device's wake decrement by 2^-4.
+  ! Where the moments of a stats record are taken on a device run: 'device', in single
+  ! precision where the state is, or 'host', in double precision from a readback of it.
+  character(16) :: device_stats = 'device'
   ! How the transverse transform is planned (wavefront_fft2_set_plan): 'wisdom', the
   ! measured plan the source records, the same in every run, 'estimate', FFTW's
   ! estimated plan, or 'measure', a plan measured in this run, which can differ from

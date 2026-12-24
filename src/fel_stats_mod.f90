@@ -74,6 +74,7 @@ use fel_track_mod, only: fel_slip_struct, fel_field_struct, fel_field_index, fel
                          fel_trial_again$
 use hdf5_interface
 use fel_h5_mod
+use fel_device_mod, only: fel_beam_moment_struct, fel_plane_moment_struct
 use fel_timer_mod, only: fel_timer_run_seconds, fel_timer_add_threads, fel_timer_add_part, fel_t_stats$, &
                          fel_tp_stats_field$, fel_tp_stats_reduce$
 use, intrinsic :: ieee_arithmetic
@@ -740,6 +741,140 @@ endif
 err_flag = any_err
 
 end subroutine fel_stats_record
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine fel_stats_record_moments (stats, beam, ff, bm, fm, z_now, ix_ele, bdiag_arr, fpow, fonax, err_flag)
+!
+! Routine to take one per-record row from moments the device reduced (fel_device_moments):
+! the row fel_stats_record takes with with_angles false, without the particles or the
+! field. The arguments and the row are that routine's.
+!
+! Input:
+!   bm(:)     -- fel_beam_moment_struct: One a slice.
+!   fm(:,:,:) -- fel_plane_moment_struct: By plane of the record, member and polarization.
+!-
+
+subroutine fel_stats_record_moments (stats, beam, ff, bm, fm, z_now, ix_ele, bdiag_arr, fpow, fonax, err_flag)
+
+type (fel_stats_struct) stats
+type (fel_beam_struct) beam
+type (fel_field_struct) ff(:)
+type (fel_beam_moment_struct) bm(:)
+type (fel_plane_moment_struct) fm(:,:,:)
+type (fel_slice_diag_struct) bdiag_arr(:)
+real(rp) z_now, fpow(:), fonax(:)
+integer ix_ele
+logical err_flag
+
+real(rp) beta0, nan, ws
+integer ir, is, i, io, ifld
+character(*), parameter :: r_name = 'fel_stats_record_moments'
+
+!
+
+err_flag = .true.
+if (stats%irec >= stats%nrec) then
+  call out_io (s_error$, r_name, 'MORE RECORDS THAN THE PRECOMPUTED COUNT. INTERNAL BUG.')
+  return
+endif
+stats%irec = stats%irec + 1
+ir = stats%irec
+stats%z(ir) = z_now
+do i = 1, min(size(ff), size(stats%f_escaped, 2))
+  stats%f_escaped(ir, i) = ff(i)%slip%u_escaped
+enddo
+stats%ix_ele(ir) = ix_ele
+beta0 = fel_p0_mc(beam) / sqrt(fel_p0_mc(beam)**2 + 1)
+nan = ieee_value(1.0_rp, ieee_quiet_nan)
+
+do is = 1, size(beam%slice)
+  ws = bm(is)%wsum
+  bdiag_arr(is) = fel_slice_diag_struct()
+  if (ws > 0) then
+    bdiag_arr(is)%mean_energy = bm(is)%mean_gamma * m_electron
+    bdiag_arr(is)%sigma_energy = bm(is)%sig_gamma * m_electron
+    bdiag_arr(is)%mean_x = bm(is)%mean(1);   bdiag_arr(is)%sigma_x = sqrt(max(0.0_rp, bm(is)%sig(1,1)))
+    bdiag_arr(is)%mean_y = bm(is)%mean(3);   bdiag_arr(is)%sigma_y = sqrt(max(0.0_rp, bm(is)%sig(3,3)))
+    bdiag_arr(is)%mean_px = bm(is)%mean(2);  bdiag_arr(is)%mean_py = bm(is)%mean(4)
+    bdiag_arr(is)%bunching = sqrt(bm(is)%b_re**2 + bm(is)%b_im**2)
+    bdiag_arr(is)%bunching_phase = atan2(bm(is)%b_im, bm(is)%b_re)
+    bdiag_arr(is)%n_eff = ws*ws / bm(is)%w2sum
+    bdiag_arr(is)%current = c_light * ws / beam%slice_spacing
+  endif
+
+  stats%b_centroid(:, is, ir) = bm(is)%mean
+  stats%b_sigma(:, is, ir) = reshape(bm(is)%sig, [36])
+  stats%charge_live(is, ir) = ws
+  stats%n_particle_live(is, ir) = beam%slice(is)%n
+  stats%t(is, ir) = z_now / c_light - bm(is)%mean(5) / (beta0 * c_light)
+  stats%sigma_t(is, ir) = sqrt(max(0.0_rp, bm(is)%sig(5,5))) / (beta0 * c_light)
+  stats%bunching(is, ir) = bdiag_arr(is)%bunching
+  stats%bunching_phase(is, ir) = bdiag_arr(is)%bunching_phase
+  if (beam%slice(is)%n > 0) then
+    stats%b_rel_max(1:6, is, ir) = bm(is)%vmax
+    stats%b_rel_min(1:6, is, ir) = bm(is)%vmin
+    stats%b_rel_max(7, is, ir) = -bm(is)%vmin(5) / (beta0 * c_light)
+    stats%b_rel_min(7, is, ir) = -bm(is)%vmax(5) / (beta0 * c_light)
+  else
+    stats%b_rel_max(:, is, ir) = nan
+    stats%b_rel_min(:, is, ir) = nan
+  endif
+
+  ifld = fel_field_index(ff(1)%slip, is, size(ff(1)%wf%Ex, 3))
+  call plane_row (ff(1)%wf, fm(ifld, 1, 1), stats%f_centroid(:, is, ir), stats%f_sigma(:, is, ir), &
+                  stats%f_energy(is, ir), stats%f_power(is, ir), stats%f_on_axis(is, ir))
+  stats%f_p_in(is, ir) = nan
+  stats%f_emit_x(is, ir) = nan;  stats%f_emit_y(is, ir) = nan
+  stats%f_angles_valid(is, ir) = 0
+  fpow(is) = stats%f_power(is, ir)
+  fonax(is) = stats%f_on_axis(is, ir)
+
+  if (allocated(ff(1)%wf%Ey)) then
+    call plane_row (ff(1)%wf, fm(ifld, 1, 2), stats%f2_centroid(:, is, ir), stats%f2_sigma(:, is, ir), &
+                    stats%f2_energy(is, ir), stats%f2_power(is, ir), stats%f2_on_axis(is, ir))
+    stats%f2_emit_x(is, ir) = nan;  stats%f2_emit_y(is, ir) = nan
+    fpow(is) = fpow(is) + stats%f2_power(is, ir)
+    fonax(is) = fonax(is) + stats%f2_on_axis(is, ir)
+  endif
+
+  do io = 2, size(ff)
+    ifld = fel_field_index(ff(io)%slip, is, size(ff(io)%wf%Ex, 3))
+    call plane_row (ff(io)%wf, fm(ifld, io, 1), stats%fh_centroid(:, is, ir, io-1), stats%fh_sigma(:, is, ir, io-1), &
+                    stats%fh_energy(is, ir, io-1), stats%fh_power(is, ir, io-1), stats%fh_on_axis(is, ir, io-1))
+    stats%fh_emit_x(is, ir, io-1) = nan;  stats%fh_emit_y(is, ir, io-1) = nan
+    stats%fh_angles_valid(is, ir, io-1) = 0
+  enddo
+enddo
+
+err_flag = .false.
+
+contains
+
+! The row of one plane, as wavefront_params_of_plane fills it without angles.
+
+subroutine plane_row (wf, f, cen, sig, energy, power, on_axis)
+
+type (wavefront_struct) wf
+type (fel_plane_moment_struct) f
+real(rp) cen(4), sig(16), energy, power, on_axis, s(4,4)
+
+!
+
+cen = [f%x, nan, f%y, nan]
+s = 0
+s(1,1) = f%xx;  s(3,3) = f%yy
+s(2,:) = nan;  s(:,2) = nan;  s(4,:) = nan;  s(:,4) = nan
+sig = reshape(s, [16])
+power = f%wsum * wf%dx**2 / (2 * (mu_0_vac * c_light))
+energy = power * beam%slice_spacing / c_light
+on_axis = f%axis2 / (2 * (mu_0_vac * c_light))
+
+end subroutine plane_row
+
+end subroutine fel_stats_record_moments
 
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
