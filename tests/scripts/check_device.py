@@ -97,6 +97,15 @@ physics alone, the check can fail, and everything the backend does not cover is 
    as check_undulator_spectrum.py holds the CPU's, and the planes of the device's pulse
    to the CPU's. See undulator_spectrum().
 
+17. The moments of a stats record, which the device reduces where the state is
+   (run.device_stats). Each of eight input files runs with them and with the host's own
+   from a readback: unequal weights, harmonics, two polarizations, the electrons load,
+   the chamber wake, a migrating window, and the spectral propagator with one slice a
+   plane and with several. The two runs must end in the same files bit for bit and their
+   rows must agree to a bound. The rows must also differ somewhere, since otherwise the
+   device's were never taken. With several slices a plane both runs read the state back
+   and nothing may differ. See record_moments().
+
 The deposit accumulates in fixed point, so two device runs of one input file agree bit for
 bit, and checks 8, 9 and the unaveraged section assert that. Against the CPU the
 device is held to the ceilings, and the read-only proof compares FP64 outputs only.
@@ -329,8 +338,9 @@ def ok(label, value, check, good, num=None, bound=None, kind="bool", why=None):
         FAILED = True
 
 
-def run(exe, wd, name, text, threads="4", expect_fail=False):
-    (wd / name).write_text(to_groups(text))
+def run(exe, wd, name, text, threads="4", expect_fail=False, beamlets=True):
+    # A load with one particle for every electron has no beamlets, and to_groups sizes them.
+    (wd / name).write_text(to_groups(text) if beamlets else to_toml(text))
     r = subprocess.run([exe, name], cwd=wd, capture_output=True, text=True,
                        env={"OMP_NUM_THREADS": threads, "PATH": "/usr/bin:/bin"})
     if expect_fail:
@@ -373,7 +383,8 @@ PURPOSE = (
     "`src/device/lucifer_metal.mm`). The device holds the phase of a particle as a 64-bit integer "
     "in units of $2\\pi/2^{32}$ and accumulates the source of a cell of the grid as an integer. The "
     "beam and the field are held on the device from the entry of an FEL element to its end and are "
-    "returned to the host at the positions of the records of the stats file. With "
+    "returned to the host there and at the records of the stats file that the device does not "
+    "reduce itself (`run.device_stats`). With "
     "`run.fp32_check` the device takes the role of the single-precision twin "
     "([](#val-levels-fp32-lockstep)): the double-precision step is made on the CPU as it is "
     "without the device, the device advances the same step from the same state, and the program "
@@ -384,8 +395,8 @@ PURPOSE = (
     "runs on the CPU. They cover the averaged model in a steady state and on a time-dependent "
     "window, the configurations that are refused, harmonic members and two polarizations of the "
     "field set ([](#sec-field-set)), slice migration, the reproducibility and the accuracy of the "
-    "deposit, the source filter, the unaveraged model, the spectral propagator, the chamber wake "
-    "and the spontaneous radiation of one undulator. Unless a part states otherwise, a run is one "
+    "deposit, the source filter, the unaveraged model, the spectral propagator, the chamber wake, "
+    "the spontaneous radiation of one undulator and the moments of a record of the stats file. Unless a part states otherwise, a run is one "
     "helical undulator segment of 3.99 m of the Benchmark1-SASE line at a wavelength of 0.1 nm, "
     "with 1024 macroparticles per slice in beamlets of 8, a transverse grid of 64 points and the "
     "source filter off, at 4 threads. The validation suite runs the section where the program "
@@ -711,6 +722,8 @@ def main():
         wake(args, wd, exe)
     with group("undulator-spectrum", "The spontaneous radiation of one undulator", G_UNDULATOR):
         undulator_spectrum(args, wd, exe)
+    with group("record-moments", "The moments of a stats record on the device", G_MOMENTS):
+        record_moments(args, wd, exe)
 
     print("PASS" if not FAILED else "FAIL")
     return 1 if FAILED else 0
@@ -2709,6 +2722,193 @@ W_HEADROOM = (
     'does not set `run.device_dep_mutate`.')
 
 
+# The moments of a stats record from the device against the host's from a readback
+# (section 17). Each entry of an array is taken over the largest of its kind along the
+# line, and an entry of a covariance over the two rms values it couples. The bounds are
+# three times the largest level measured over the input files and over both builds, on an
+# Apple M3 Max.
+
+MOMENT_CEIL = 1.5e-5
+MOMENT_BUNCHING_CEIL = 1.7e-7
+MOMENT_PHASE_CEIL = 4.1e-7
+MOMENT_ROWS = ("beam/slice/", "field/")
+
+G_MOMENTS = (
+    "The records of the stats file inside an FEL element are formed from the moments of the "
+    "particles and of the field. On the device they are reduced in single precision "
+    '(`run.device_stats = "device"`), or in double precision on the host after the state has been '
+    'read back (`"host"`). The part makes eight input files run under both values, at 8 threads '
+    "and with a record at every step, and compares the two stats files and the final dumps. The "
+    "window with unequal weights is "
+    'that of [](#val-levels-device-window) under `beam.shot_noise_method = "weight"`, whose '
+    "weights differ from one macroparticle to the next. The harmonics 1 and 3 are radiated by the "
+    "bunched beam of [](#val-levels-device-harmonics) in a planar segment of 1.98 m. The two "
+    "planes of polarization are those of [](#val-levels-device-two-polarization). The window of "
+    'the first case is also loaded with `beam.load_mode = "electrons"`, one particle for each '
+    "electron, and is run with the chamber wake of [](#val-levels-device-wake). The migrating "
+    "window is that of [](#val-levels-device-migration), on the whole of the Aramis line. The last "
+    'two cases have `field.propagator = "spectral"`, with one slice in a plane of the field on the '
+    "window of the first case and with several on that of [](#val-levels-device-spectral-coarse). "
+    "In the last case the state is read back at every record under both values. The function is "
+    "`record_moments` of `tests/scripts/check_device.py`.")
+W_MOMENT_FINALS = (
+    "The final dumps of the beam and of the field, or of the field alone where the run writes no "
+    "beam, must be identical in every array, bit for bit, in the two runs. A record observes the "
+    "state and must not change it.")
+W_MOMENT_STRAY = (
+    "The value is the number of arrays of the stats file outside the groups `beam/slice` and "
+    "`field` that differ in any bit between the two runs, with the exception of the resolved "
+    "parameters, the copy of the input, the time of the run and the timers. It must be zero. The "
+    "arrays of the end of an element are among those compared, since its record is formed on the "
+    "host in both runs.")
+W_MOMENT_TAKEN = (
+    "The value is the number of arrays of the groups `beam/slice` and `field` that differ in any "
+    "bit between the two runs. It must be at least one. If none differed, the moments of the "
+    "device would not have been taken, and the other rows of the case would compare two runs of "
+    "one kind.")
+W_MOMENT_READ_BACK = (
+    "The value is the number of arrays that differ in any bit between the two runs, and it must "
+    "be zero. A slice between two planes of the field reads an interpolation of them, which the "
+    "kernel of the field does not form, and the state is read back at every record under both "
+    "values of the key.")
+W_MOMENT_LEVEL = (
+    "The value is the largest difference between the two runs over every array of the groups "
+    "`beam/slice` and `field` other than the bunching, each divided by the largest magnitude of "
+    "its kind along the line. An entry of a covariance is divided by the product of the largest "
+    "rms values of its two coordinates, and an entry of a centroid or of an extreme by at least "
+    "$10^{-6}$ in its own unit, since a centroid can vanish by symmetry. The bound is three times "
+    "the largest value first measured over the cases.")
+W_MOMENT_BUNCHING = (
+    "The value is the largest modulus of the difference between the complex bunching factors "
+    "$b\\,e^{i\\phi}$ of the two runs, formed from `beam/slice/bunching` and "
+    "`beam/slice/bunching_phase`. It is not divided by the bunching, since the error of a sum of "
+    "cosines in single precision does not decrease with the sum. The bound is three times the "
+    "largest value first measured over the cases.")
+W_MOMENT_PHASE = (
+    "The value is the largest difference between the extremes of $z$ about the centroid of a "
+    "slice in the two runs, divided by the largest magnitude of such an extreme along the line. "
+    "The error of the device is about two spacings of single-precision numbers at that extent. "
+    "The phase of a slice drifts by many radians along a segment, and a kernel that rounded the "
+    "whole phase to single precision would exceed the bound, which is three times the largest "
+    "value first measured over the cases.")
+W_MOMENT_MOVES = (
+    "The value is the number of particles that the run with the moments of the device moved from "
+    "one slice to another. The kernel of the beam reads the number of particles of each slice, "
+    "which changes at every pass of the migration.")
+
+
+def moment_level(name, a, b):
+    """The largest difference of two arrays of a stats file, each entry over its own kind."""
+    if not np.array_equal(np.isnan(a), np.isnan(b)):
+        return float("inf")
+    if name.endswith("/sigma") and a.shape[-1] in (16, 36):
+        m = int(round(a.shape[-1] ** 0.5))
+        rms = np.sqrt(np.nanmax(np.abs(a.reshape(-1, m, m)[:, range(m), range(m)]), axis=0, initial=0))
+        scale = np.outer(rms, rms).ravel()
+    elif name.endswith(("/centroid", "/rel_max", "/rel_min")):
+        scale = np.nanmax(np.abs(a).reshape(-1, a.shape[-1]), axis=0, initial=0)
+        # A centroid that symmetry holds at zero is judged by the beam's or the mode's extent.
+        scale = np.maximum(scale, 1e-6)
+    else:
+        scale = np.nanmax(np.abs(a), initial=0)
+    d = np.where(np.isnan(a), 0, np.abs(a - b))
+    return float(np.max(np.divide(d, scale, out=np.zeros_like(d), where=np.broadcast_to(scale, d.shape) > 0)))
+
+
+def record_moments(args, wd, exe):
+    """
+    The rows of a stats record from the device's moments against the host's.
+
+    The weights of the first input file are those the noise method `weight` draws, which
+    differ from particle to particle. split_weights would not do. The parts of a split
+    particle share its coordinates, so no moment moves where the weights are ignored.
+    """
+    print("== 17. the moments of a stats record on the device ==")
+    td = BASE.replace("{extra}", "{case}" + DEV + "{{extra}}")
+    weight = TD_EXTRA.replace('"first_order"', '"weight"')
+    drop = ("beam.n_particle", "beamlet_size", "shot_noise", "beam.beamlet_min_electrons")
+    electrons = "".join(line for line in td.format(root="{root}", case=TD_EXTRA).splitlines(True)
+                        if not line.split("=")[0].strip().startswith(drop))
+    electrons = electrons.replace("{extra}", '  beam.load_mode = "electrons"\n{extra}')
+    migrating = cm.BASE.replace("&end\n", DEV + "{extra}&end\n").format(
+        lat="aramis.bmad", root="{root}", npart=1024, q="4.803322970853e-14", half="2.4e-9",
+        sig_pz="5.282703940115e-03", emit="4e-7", slen="4.8e-9", mig="T", extra="{extra}").replace(
+        "seed_power = 0\n", "seed_power = 1e4\n  seed_waist_size = 30e-6\n  shot_noise = T\n"
+        "  shot_noise_method = \"first_order\"\n  beam.beamlet_min_electrons = 0\n")
+    harmonics = HARM_BASE.format(lat="dev_planar_mid.bmad", root="{root}", extra=DEV + "{extra}")
+    planes = tp.ss(tp.NML).format(lat="devp_c.bmad", root="{root}", extra=DEV + "{extra}")
+    window = lambda case: td.format(root="{root}", case=case)
+    cases = (
+        ("a window with unequal weights", "devmw", window(weight)),
+        ("harmonics 1 and 3", "devmh", harmonics),
+        ("two planes of polarization", "devmp", planes),
+        ("the electrons load", "devme", electrons),
+        ("the chamber wake", "devmk", window(TD_EXTRA + WAKE)),
+        ("a migrating window", "devmg", migrating),
+        ("the spectral propagator, one slice a plane", "devms", window(TD_EXTRA + SPECTRAL + SP_PLANE)),
+        ("the spectral propagator, several slices a plane", "devmc", window(SP_COARSE_EXTRA + SPECTRAL)),
+    )
+    for what, stem, text in cases:
+        for stats in ("host", "device"):
+            run(exe, wd, f"{stem}_{stats}.in", text.format(root=f"{stem}_{stats}",
+                extra=f'  run.device_stats = "{stats}"\n'), threads="8",
+                beamlets=stem != "devme")
+
+        finals = sorted(p.name.replace(f"{stem}_host", "") for p in wd.glob(f"{stem}_host-final*.h5"))
+        same = len(finals) >= 1 and all(file_arrays(wd / f"{stem}_host{f}") == file_arrays(wd / f"{stem}_device{f}")
+                                        for f in finals)
+        ok(f"record moments, {what}: final dumps, {len(finals)}", "identical" if same else "differ",
+           "every array identical", same, why=W_MOMENT_FINALS)
+
+        with h5py.File(wd / f"{stem}_host.stats.h5") as h, h5py.File(wd / f"{stem}_device.stats.h5") as d:
+            arrays = {}
+            h.visititems(lambda n, o: arrays.__setitem__(n, (o[()], d[n][()]))
+                         if isinstance(o, h5py.Dataset) and not n.startswith(REPRO_SKIP) else None)
+        differ = {n for n, (a, b) in arrays.items() if np.asarray(a).tobytes() != np.asarray(b).tobytes()}
+        if stem == "devmc":
+            ok(f"record moments, {what}: arrays that differ", len(differ), "0", not differ,
+               num=len(differ), bound=0, kind="max", why=W_MOMENT_READ_BACK)
+            continue
+        stray = sorted(n for n in differ if not n.startswith(MOMENT_ROWS))
+        ok(f"record moments, {what}: arrays outside the rows that differ", len(stray), "0", not stray,
+           num=len(stray), bound=0, kind="max", why=W_MOMENT_STRAY)
+        ok(f"record moments, {what}: arrays of the rows that differ", len(differ) - len(stray), ">= 1",
+           len(differ) > len(stray), num=len(differ) - len(stray), bound=1, kind="min", why=W_MOMENT_TAKEN)
+
+        levels = {n: moment_level(n, *(np.asarray(v, float) for v in arrays[n])) for n in differ
+                  if n not in stray and "bunching" not in n}
+        worst = max(levels, key=levels.get, default="none")
+        level = levels.get(worst, 0.0)
+        print(f"--- the largest difference is in {worst}")
+        ok(f"record moments, {what}: largest difference of a row", f"{level:.3e}",
+           f"<= {MOMENT_CEIL:.1e}", level <= MOMENT_CEIL, num=level, bound=MOMENT_CEIL, kind="max",
+           why=W_MOMENT_LEVEL)
+        a, b = (arrays["beam/slice/bunching"][i] * np.exp(1j * arrays["beam/slice/bunching_phase"][i])
+                for i in (0, 1))
+        level = float(np.max(np.abs(a - b)))
+        ok(f"record moments, {what}: complex bunching factor", f"{level:.3e}", f"<= {MOMENT_BUNCHING_CEIL:.1e}",
+           level <= MOMENT_BUNCHING_CEIL, num=level, bound=MOMENT_BUNCHING_CEIL, kind="max",
+           why=W_MOMENT_BUNCHING)
+        pairs = [[x[..., 4] for x in arrays[f"beam/slice/{n}"]] for n in ("rel_max", "rel_min")]
+        extent = max(float(np.nanmax(np.abs(a))) for a, _ in pairs)
+        level = max(float(np.nanmax(np.abs(a - b))) for a, b in pairs) / extent
+        ok(f"record moments, {what}: extremes of z, relative to the extent", f"{level:.3e}",
+           f"<= {MOMENT_PHASE_CEIL:.1e}", level <= MOMENT_PHASE_CEIL, num=level, bound=MOMENT_PHASE_CEIL,
+           kind="max", why=W_MOMENT_PHASE)
+        if stem == "devmg":
+            moved = cm.read_migration_file(wd, "devmg_device")[0]
+            ok(f"record moments, {what}: particles moved", moved, "> 10000", moved > 10000,
+               num=moved, bound=10000, kind="min", why=W_MOMENT_MOVES)
+
+
+def file_arrays(path):
+    """Every dataset of an HDF5 file, by path, as raw bytes."""
+    out = {}
+    with h5py.File(path) as h:
+        h.visititems(lambda n, o: out.__setitem__(n, np.asarray(o[()]).tobytes()) if isinstance(o, h5py.Dataset) else None)
+    return out
+
+
 def precision(args, wd, exe):
     """
     What the fixed-point deposit costs in accuracy, which is nothing.
@@ -3148,7 +3348,9 @@ G_UNDULATOR = (
     '[](#val-levels-undulator-spectrum-one-slice) in a longer window, and '
     '[](#val-levels-undulator-spectrum) defines the on-axis spectrum, the width, $N$ and $S_j$ of '
     'the notes. The first six rows are the rows of the on-axis spectrum of that part, evaluated on '
-    'the pulse of the device, which is computed in single precision. The last row compares the '
+    'the pulse of the device, which is computed in single precision. The run has '
+    '`run.device_stats = "host"`, so that the bunching of the notes is reduced in double '
+    'precision. The last row compares the '
     'planes of the pulse of the device with those of the pulse of the CPU. The rows are recorded '
     'by `on_device` of `tests/scripts/check_undulator_spectrum.py`.')
 
@@ -3171,8 +3373,9 @@ G_GENESIS = (
     "run on the device, at 8 threads, with the members 1 and 3 of the field set. A step of "
     "Genesis4 slips the field by three slices on this window, and `run.step_slip_max` is set to 0, "
     "which admits such a step. The power of each member, summed over the slices, is compared "
-    "along the undulator with that of Genesis4. The script prints the two differences of the run "
-    "on the CPU and does not check them.")
+    "along the undulator with that of Genesis4. The device run has `run.device_stats = "
+    "\"host\"`, so that these powers are reduced in double precision. The script prints the two "
+    "differences of the run on the CPU and does not check them.")
 W_GENESIS = (
     "The value is the largest difference along the undulator between the power of a member in "
     "the run on the device and in the run of Genesis4, each summed over the slices of the "
@@ -3205,7 +3408,8 @@ def genesis_harmonics(args, wd, exe):
     imp = ch.NML_IMPORT.replace('transport_model = "genesis"', 'transport_model = "bmad"').replace(
         "{extra}&end", "  step_slip_max = 0\n{extra}&end")
     curves = {}
-    for tag, extra in (("cpu", ""), ("dev", DEV)):
+    # The levels were recorded with the powers of the device run reduced in double precision.
+    for tag, extra in (("cpu", ""), ("dev", DEV + '  run.device_stats = "host"\n')):
         name = f"devg_{tag}"
         (wd / (name + ".toml")).write_text(to_groups(imp.format(lat="dev_planar.bmad", root=name,
             beam="DEVG-initial.beam.h5", field="DEVG-initial.wf.h5", extra=extra)))

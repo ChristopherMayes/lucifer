@@ -80,7 +80,7 @@ busy_of () { value_of "$1" timing/device_busy; }
 steps_of () { value_of "$1" timing/device_steps; }
 pass_of () { value_of "$1" "timing/device_pass_$2" "timing/device_pass_$2_encoders"; }
 six_of () {
-  value_of "$1" timing/device_pass_{transverse,push,zero,deposit,filter,solve,quiver,kick,spont,tau} | \
+  value_of "$1" timing/device_pass_{transverse,push,zero,deposit,filter,solve,quiver,kick,spont,tau,moments} | \
     awk '{s = 0; for (i = 1; i <= NF; i++) s += $i; print s}'
 }
 # planes_of <log> prints the window's planes with the pad's, and lines_of <log> the

@@ -456,7 +456,9 @@ class Run:
         self.n_wavelength, self.n_loaded, self.n_particle = n_wavelength, n_loaded, n_particle
         self.seed, self.lines, self.extra, self.device = seed, lines, extra, device
         if device:
-            self.extra += '  device = "metal"\n'
+            # S_j is formed from the bunching of the stats file, which the levels were
+            # recorded with in double precision.
+            self.extra += '  device = "metal"\n  device_stats = "host"\n'
         self.u = ur.Undulator(und["e_tot"], und["b_max"], und["l_period"], n_period, und["helical"])
 
     def start(self, exe, wd, threads="4"):

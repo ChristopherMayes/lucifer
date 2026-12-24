@@ -1963,6 +1963,25 @@ luc_dev_unavg_par of lucifer_device.h field for field (all doubles, then the
 32-bit ints). Editing either mirror alone skews the layout silently.
 ```
 
+(api-fel-beam-moment-struct)=
+### `fel_beam_moment_struct`
+
+*Struct*
+
+```
+The moments of one slice for a stats record, in the units of the record. The device
+reduces them in its own coordinates and fel_device_moments converts them.
+```
+
+(api-fel-plane-moment-struct)=
+### `fel_plane_moment_struct`
+
+*Struct*
+
+```
+The intensity moments of one plane of the field for a stats record (fel_device_moments).
+```
+
 (api-fel-device-struct)=
 ### `fel_device_struct`
 
@@ -2290,6 +2309,40 @@ Input:
 
 Output:
   err_flag -- logical: Set True if the backend refuses. False otherwise.
+```
+
+(api-fel-device-moments)=
+### `fel_device_moments`
+
+*Subroutine* `(dev, beam, ff, bm, fm, ok)`
+
+```
+Routine to take the moments of a stats record on the device, in place of a readback of
+the particles and the field. The device reduces in single precision about each slice's
+mean, in its own coordinates (the phase and energy offsets). This routine converts the
+results to Bmad's coordinates in double precision. z and p_z are smooth functions of the
+two offsets, and are taken to first order about the mean. The next order is smaller by
+the spread of gamma over gamma^3.
+
+The bunching is a sum of cosines in single precision over the charge. Its error is up to
+1e-7 whatever the bunching is, so the phase of a bunching near that value or below it is
+not determined.
+
+Note: The host arrays stay stale. Not to be used with an unaveraged segment.
+```
+
+```
+Input:
+  dev    -- fel_device_struct: Resident, in the averaged chart.
+  beam   -- fel_beam_struct: The weights, the counts and the constants of the chart.
+  ff(:)  -- fel_field_struct: The field set, for the grid spacing.
+
+Output:
+  bm(:)     -- fel_beam_moment_struct: One a slice.
+  fm(:,:,:) -- fel_plane_moment_struct: One a plane, member and polarization, by the
+                 plane's index in the record.
+  ok        -- logical: False where the backend refuses or a deposit breached its
+                 bound. The caller then reads the state back.
 ```
 
 (api-fel-device-field-energy-mark)=
@@ -7712,6 +7765,35 @@ Output:
   err_flag      -- logical: Set True on a wavefront_params error or record overflow.
 ```
 
+(api-fel-stats-record-moments)=
+### `fel_stats_record_moments`
+
+*Subroutine* `(stats, beam, ff, bm, fm, z_now, ix_ele, bdiag_arr, fpow, fonax, err_flag)`
+
+```
+Routine to take one per-record row from moments that the device reduced
+(fel_device_moments). The row is that of fel_stats_record with with_angles false, and
+neither the particles nor the field are read.
+```
+
+```
+Input:
+  stats     -- fel_stats_struct: The series, with irec records taken.
+  beam      -- fel_beam_struct: The counts, the slice spacing and the reference energy.
+  ff(:)     -- fel_field_struct: The field set, for the grid spacing and the slippage.
+  bm(:)     -- fel_beam_moment_struct: One a slice.
+  fm(:,:,:) -- fel_plane_moment_struct: By plane of the record, member and polarization.
+  z_now     -- real(rp): The position of the record [m].
+  ix_ele    -- integer: The element of the record.
+
+Output:
+  stats        -- fel_stats_struct: With the row added.
+  bdiag_arr(:) -- fel_slice_diag_struct: The beam diagnostics of each slice.
+  fpow(:)      -- real(rp): The power of the fundamental each slice reads [W].
+  fonax(:)     -- real(rp): Its on-axis intensity [W/m^2].
+  err_flag     -- logical: Set True where the row would exceed the precomputed count.
+```
+
 (api-fel-stats-element-end)=
 ### `fel_stats_element_end`
 
@@ -8954,6 +9036,28 @@ parses this row.
 The numbers come from the stats record just taken. When the comb keeps no records
 they come from the element-end row, which is filled before this is called. Between
 element ends in that mode the last element-end values are carried forward.
+```
+
+(api-moments-serve)=
+### `moments_serve`
+
+*Function* `(with_angles) result (serve)`
+
+```
+Routine to say whether the device's moments give the whole of the row due now. They do
+not where the row takes the field's angles, which need its transform, where a frame or
+the reduced field is written beside it, where a field plane spans several slices, in
+the unaveraged chart, or where run.device_stats asks for the host's.
+```
+
+(api-take-device-record)=
+### `take_device_record`
+
+*Subroutine* `(took)`
+
+```
+Routine to take one stats record from moments reduced on the device. took is False
+where the device gave none, and the caller reads the state back.
 ```
 
 (api-take-stats-record)=
