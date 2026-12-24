@@ -1710,7 +1710,7 @@ The [field set](glossary.md#gl-field-set) is measured on the planar segment of t
 
 A second member costs the device 87% more wall clock and the CPU 57% more. A second plane costs the device 55% more and the CPU 35% more. The device pays the extra planes' transforms in full and the gather and deposit loops over members per particle. The CPU's field solve is already the smaller share, so the ratio narrows by a fifth and no more. The rows are walk time in a production build, min of two runs.
 
-The readback schedule is the other setting. The rows above read back at the element end only. `comb_ds_save = 0` (a stats row every step) pays a beam-and-field readback per step, the same trade the reference manual describes for `output_step`. The 96 x 8192 case is measured at that finest comb, with the readback's conversion loops first serial and then parallel over slices:
+The readback schedule is the other setting. The rows above read back at the element end only. With `run.device_stats = "host"`, `comb_ds_save = 0` (a stats row every step) pays a beam-and-field readback per step, the same trade the reference manual describes for `output_step`. The 96 x 8192 case is measured at that finest comb, with the readback's conversion loops first serial and then parallel over slices:
 
 *Measured 2026-09-12: Apple M3 Max, production build, gfortran 13.3 and the clang of 2025-06, kept as measured.*
 
@@ -1719,4 +1719,16 @@ The readback schedule is the other setting. The rows above read back at the elem
 | serial readback: 1.231 s | 0.425 s | 0.409 s | ~10 ms |
 | parallel readback: 0.897 s | 0.412 s | 0.181 s | ~7 ms |
 
-For calibration, the same input file is 0.303 s at `comb_ds_save = -1` and 4.41 s on the CPU at comb 0. The finest comb therefore costs the device path a factor of three and the CPU path a tenth. The parallelization recovered the conversion arithmetic and no more, and the thread scan says why. The readback share is 0.371 s at one thread, 0.195 at four and 0.185 at twelve, a memory-bandwidth plateau. What remains is the bytes, roughly 70 MB of FP32 transfers plus their FP64 stores per record, about 2 ms on this machine, and no thread count reduces bytes. That number is the input to the device-side moments question. Computing the per-slice stats reductions on the GPU would replace the megabytes with some fifty floats per slice, the only way under the plateau, at the cost of FP32 accumulation moving the stats digits. Whether that trade is taken is decided against this table. The analysis side (Twiss, emittance, the element-end bunch parameters) stays on the CPU in every variant.
+For calibration, the same input file is 0.303 s at `comb_ds_save = -1` and 4.41 s on the CPU at comb 0. The finest comb therefore costs the device path a factor of three and the CPU path a tenth. The parallelization recovered the conversion arithmetic and no more, and the thread scan says why. The readback share is 0.371 s at one thread, 0.195 at four and 0.185 at twelve, a memory-bandwidth plateau. What remains is the bytes, roughly 70 MB of FP32 transfers plus their FP64 stores per record, about 2 ms on this machine, and no thread count reduces bytes.
+
+Under `run.device_stats = "device"`, the default, the reductions of a record run on the GPU and some fifty floats per slice come back in place of the megabytes ([`run.device_stats`](input-reference.md#param-global-device-stats)). The same input file under both settings:
+
+*Measured 2026-12-24: Apple M1 Max, 8 threads, production build, gfortran 15.3 and clang 21.1 from conda-forge, the best walk of five.*
+
+| case | walk | stats | device busy |
+|---|---|---|---|
+| `comb_ds_save = -1` | 0.622 s | 0.041 s | 0.483 s |
+| `comb_ds_save = 0`, `"host"` | 1.435 s | 0.663 s | 0.480 s |
+| `comb_ds_save = 0`, `"device"` | 0.706 s | 0.046 s | 0.515 s |
+
+The 90 records add 0.81 s to the walk from the host and 0.08 s from the device. The price is the precision of the rows, which is FP32's. The analysis side (Twiss, emittance, the element-end bunch parameters) stays on the CPU under both settings.

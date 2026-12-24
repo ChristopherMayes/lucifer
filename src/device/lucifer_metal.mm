@@ -71,6 +71,8 @@ constant uint N = NG;
 
 // The spontaneous reduction's shape: threads a group, and groups a slice.
 #define SPONT_T 256u
+// Vectors of four a slice in the beam moments of a stats record.
+#define LUC_STAT_BEAM 13u
 
 // Ticks of phase: 2^32 per radiation period. The extraction takes the low 32
 // bits as a SIGNED fraction, so the working angle sits in [-pi, pi) where FP32
@@ -882,6 +884,125 @@ kernel void field_energy (const device float2* F [[buffer(0)]], device float* AC
     if (t == 0u) ACC[tg.y * ng.x + tg.x] = sh[0];
 }
 
+// ---------------- the stats record ----------------
+// The moments of a stats record, one threadgroup a slice or a plane. Every sum is reduced
+// in threadgroup memory over a fixed pairing, as field_energy's is, so two runs give one
+// answer. The host forms the row from them in FP64 (fel_device_moments).
+
+inline void reduce_sum (threadgroup float4* sh, uint t, thread float4& v){
+    sh[t] = v;
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+    for (uint s = SPONT_T / 2u; s > 0u; s >>= 1u) {
+        if (t < s) sh[t] += sh[t + s];
+        threadgroup_barrier(mem_flags::mem_threadgroup);
+    }
+    v = sh[0];
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+}
+
+inline void reduce_max (threadgroup float4* sh, uint t, thread float4& v){
+    sh[t] = v;
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+    for (uint s = SPONT_T / 2u; s > 0u; s >>= 1u) {
+        if (t < s) sh[t] = max(sh[t], sh[t + s]);
+        threadgroup_barrier(mem_flags::mem_threadgroup);
+    }
+    v = sh[0];
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+}
+
+struct StatPar { uint npart; float wscale; };
+
+// Two passes, as fel_stats_record takes them: the weighted mean, then the second moments
+// about it. The six coordinates are (x, px, y, py, phase [rad], energy offset), the phase
+// off the slice's first particle: a slice drifts many radians off its reference along a
+// segment, and the integer difference is exact where the float of the whole is not. The
+// first moments of the second pass are what the rounding of the mean left, and the host
+// takes them out. Weights are scaled to near one, since the square of an electron's
+// charge in coulombs is at the end of FP32's range.
+kernel void stat_beam (const device float* X [[buffer(0)]], const device float* PX [[buffer(1)]],
+                       const device float* Y [[buffer(2)]], const device float* PY [[buffer(3)]],
+                       const device long* U [[buffer(4)]], const device float* G [[buffer(5)]],
+                       const device float* W [[buffer(6)]], const device uint* NP [[buffer(7)]],
+                       device float4* OUT [[buffer(8)]], constant StatPar& P [[buffer(9)]],
+                       uint is [[threadgroup_position_in_grid]],
+                       uint t [[thread_index_in_threadgroup]]){
+    threadgroup float4 sh[SPONT_T];
+    const ulong o = (ulong) is * (ulong) P.npart;
+    const uint n = NP[is];
+    const long u0 = U[o];                               // Exact, so the offset stays small.
+    device float4* out = OUT + (ulong) is * LUC_STAT_BEAM;
+
+    float4 a = 0.0f, b = 0.0f, c = 0.0f;
+    for (uint i = t; i < n; i += SPONT_T) {
+        const ulong k = o + (ulong) i;
+        const float w = W[k] * P.wscale;
+        a += w * float4(X[k], PX[k], Y[k], PY[k]);
+        b += w * float4(float(U[k] - u0) * RAD_PER_TICK, G[k], 1.0f, 0.0f);
+        const float ph = phase_of(U[k]);
+        c += w * float4(cos(ph), sin(ph), 0.0f, 0.0f);
+    }
+    reduce_sum(sh, t, a);
+    reduce_sum(sh, t, b);
+    reduce_sum(sh, t, c);
+    const float winv = (b.z > 0.0f) ? 1.0f / b.z : 0.0f;
+    const float4 ma = a * winv;
+    const float2 mb = b.xy * winv;
+
+    float4 s0 = 0.0f, s1 = 0.0f, s2 = 0.0f, s3 = 0.0f, s4 = 0.0f, r0 = 0.0f, r1 = 0.0f;
+    float4 h0 = -INFINITY, h1 = -INFINITY, h2 = -INFINITY;
+    for (uint i = t; i < n; i += SPONT_T) {
+        const ulong k = o + (ulong) i;
+        const float w = W[k] * P.wscale;
+        const float4 v = float4(X[k], PX[k], Y[k], PY[k]) - ma;
+        const float2 q = float2(float(U[k] - u0) * RAD_PER_TICK, G[k]) - mb;
+        const float4 wv = w * v;
+        const float2 wq = w * q;
+        s0 += wv.x * v;                                 // xx  xpx  xy   xpy
+        s1 += float4(wv.y * v.yzw, wv.z * v.z);         // pxpx pxy pxpy yy
+        s2 += float4(wv.z * v.w, wv.w * v.w, wq * q);   // ypy pypy uu   gg
+        s3 += wq.x * v;                                 // ux  upx  uy   upy
+        s4 += wq.y * v;                                 // gx  gpx  gy   gpy
+        r0 += wv;
+        r1 += float4(wq, wq.x * q.y, 0.0f);             // residual u, g, then ug
+        h0 = max(h0, v);
+        h1 = max(h1, -v);
+        h2 = max(h2, float4(q, -q));
+    }
+    reduce_sum(sh, t, s0);  reduce_sum(sh, t, s1);  reduce_sum(sh, t, s2);
+    reduce_sum(sh, t, s3);  reduce_sum(sh, t, s4);
+    reduce_sum(sh, t, r0);  reduce_sum(sh, t, r1);
+    reduce_max(sh, t, h0);  reduce_max(sh, t, h1);  reduce_max(sh, t, h2);
+    if (t == 0u) {
+        out[0] = ma;  out[1] = float4(mb, b.z, 0.0f);  out[2] = c;
+        out[3] = s0;  out[4] = s1;  out[5] = s2;  out[6] = s3;  out[7] = s4;
+        out[8] = r0;  out[9] = r1;
+        out[10] = h0;  out[11] = h1;  out[12] = h2;
+    }
+}
+
+// The intensity moments of one plane, in cells from the grid's center.
+kernel void stat_field (const device float2* F [[buffer(0)]], const device uint* PL [[buffer(1)]],
+                        device float4* OUT [[buffer(2)]],
+                        uint ig [[threadgroup_position_in_grid]],
+                        uint t [[thread_index_in_threadgroup]]){
+    threadgroup float4 sh[SPONT_T];
+    const uint nn = N * N;
+    const ulong base = (ulong) PL[ig] * (ulong) nn;
+    const float shift = -0.5f * float(N - 1u);
+    float4 a = 0.0f, b = 0.0f;
+    for (uint i = t; i < nn; i += SPONT_T) {
+        const float2 e = F[base + (ulong) i];
+        const float w = e.x*e.x + e.y*e.y;
+        const float x = float(i % N) + shift, y = float(i / N) + shift;
+        a += w * float4(1.0f, x, y, x*x);
+        b.x += w * y*y;
+    }
+    reduce_sum(sh, t, a);
+    reduce_sum(sh, t, b);
+    if (t == 0u) { OUT[2u*ig] = a;  OUT[2u*ig + 1u] = b; }
+}
+
 // ---------------- the transform ----------------
 // Four-step Cooley-Tukey N = REGS x LANES, transcribed whole from
 // MetalEngine.mm (gpu/metal-engine, 4919b01): register DFTs with folded
@@ -1493,13 +1614,15 @@ struct Impl {
     // The field's energy per plane, two sets of partial sums (field_energy), for the
     // unaveraged ledger under the spectral propagator.
     id<MTLBuffer> bUE {nil};
+    // The stats record: particles a slice and planes in, moments a slice and a plane out.
+    id<MTLBuffer> bStN {nil}, bStP {nil}, bStB {nil}, bStF {nil};
     int nsub {0};
 
     id<MTLComputePipelineState> pTrk, pPush, pZero, pDep, pRow, pRowM, pCol, pColA;
     id<MTLComputePipelineState> pRowF, pColAF;   // the two that convert where they read
     id<MTLComputePipelineState> pRowAF;          // the unaveraged solve's first pass
     id<MTLComputePipelineState> pWShift, pWPhase;
-    id<MTLComputePipelineState> pUPush, pUKick, pUSpont, pUGsave, pUE;
+    id<MTLComputePipelineState> pUPush, pUKick, pUSpont, pUGsave, pUE, pStB, pStF;
     id<MTLComputePipelineState> pTau {nil};
 
     int64_t bytes {0};
@@ -1812,6 +1935,10 @@ int luc_dev_init (int nslice, int npart, int ngrid, int nfield, int npol,
         p->bBase = alloc((size_t) nfield * nslice * 8);
         p->bBaseDep = alloc((size_t) nfield * nslice * 8);
         p->bWake = alloc((size_t) nslice * 4);
+        p->bStN = alloc((size_t) nslice * 4);
+        p->bStP = alloc((size_t) nfield * npol * p->nplane * 4);
+        p->bStB = alloc((size_t) nslice * LUC_STAT_BEAM * 16);
+        p->bStF = alloc((size_t) nfield * npol * p->nplane * 2 * 16);
         p->bProbe = alloc(4096 * 8);
         p->bFault = alloc(4);
         if (p->bFault != nil) *((uint32_t *) [p->bFault contents]) = 0u;
@@ -1934,6 +2061,8 @@ int luc_dev_init (int nslice, int npart, int ngrid, int nfield, int npol,
         p->pUSpont = pso(@"unavg_spont");
         p->pUGsave = pso(@"unavg_gsave");
         p->pUE = pso(@"field_energy");
+        p->pStB = pso(@"stat_beam");
+        p->pStF = pso(@"stat_field");
         p->pTau = pso(@"tau_pass");
         if (!ok) {
             put_str(reason, reason_len, "compute pipeline creation failed");
@@ -2847,6 +2976,72 @@ void luc_dev_field_energy (int which, double *u_window, double *u_pad)
         if ((int) (j % (size_t) p->ntot) < p->nplane) *u_window += tot;
         else *u_pad += tot;
     }
+}
+
+int luc_dev_moments (const int *np, float wscale, char *reason, int reason_len)
+{
+    Impl *p = gImpl;
+    if (p == nullptr || p->bStB == nil || p->bStF == nil || p->bStN == nil || p->bStP == nil) {
+        put_str(reason, reason_len, "no moment slots were allocated for this run");
+        return 1;
+    }
+    @autoreleasepool {
+        // The inputs are host writes, so what is encoded completes first. The counts and
+        // the planes hold between two migrations, and only a change costs the drain.
+        uint32_t *n = (uint32_t *) [p->bStN contents];
+        bool moved = false;
+        for (int is = 0; is < p->nslice; is++) moved = moved || n[is] != (uint32_t) np[is];
+        if (moved) {
+            p->sync();
+            for (int is = 0; is < p->nslice; is++) n[is] = (uint32_t) np[is];
+            uint32_t *pl = (uint32_t *) [p->bStP contents];
+            size_t k = 0;
+            for (int im = 0; im < p->nfield; im++)
+                for (int ip = 0; ip < p->npol; ip++)
+                    for (int is = 0; is < p->nplane; is++) pl[k++] = (uint32_t) p->plane(im, ip, is);
+        }
+        const struct { uint32_t npart; float wscale; } sp = {(uint32_t) p->npart, wscale};
+        const MTLSize tg = MTLSizeMake((size_t) kSpontThreads, 1, 1);
+        id<MTLComputeCommandEncoder> e = p->pass(LUC_DEV_PASS_STAT);
+        [e setComputePipelineState:p->pStB];
+        [e setBuffer:p->bX offset:0 atIndex:0];
+        [e setBuffer:p->bPX offset:0 atIndex:1];
+        [e setBuffer:p->bY offset:0 atIndex:2];
+        [e setBuffer:p->bPY offset:0 atIndex:3];
+        [e setBuffer:p->bU offset:0 atIndex:4];
+        [e setBuffer:p->bG offset:0 atIndex:5];
+        [e setBuffer:p->bW offset:0 atIndex:6];
+        [e setBuffer:p->bStN offset:0 atIndex:7];
+        [e setBuffer:p->bStB offset:0 atIndex:8];
+        [e setBytes:&sp length:sizeof(sp) atIndex:9];
+        [e dispatchThreadgroups:MTLSizeMake((size_t) p->nslice, 1, 1) threadsPerThreadgroup:tg];
+        e = p->pass(LUC_DEV_PASS_STAT);
+        [e setComputePipelineState:p->pStF];
+        [e setBuffer:p->bField offset:0 atIndex:0];
+        [e setBuffer:p->bStP offset:0 atIndex:1];
+        [e setBuffer:p->bStF offset:0 atIndex:2];
+        [e dispatchThreadgroups:MTLSizeMake((size_t) p->nfield * p->npol * p->nplane, 1, 1)
+             threadsPerThreadgroup:tg];
+        p->sync();
+    }
+    return 0;
+}
+
+void luc_dev_moments_beam (int is, float *m, int64_t *u0)
+{
+    if (gImpl == nullptr) return;
+    *u0 = ((const int64_t *) [gImpl->bU contents])[(size_t) is * gImpl->npart];
+    memcpy(m, (const float *) [gImpl->bStB contents] + (size_t) is * LUC_STAT_BEAM * 4, LUC_STAT_BEAM * 16);
+}
+
+void luc_dev_moments_field (int im, int ip, int is, float *m, float *axis)
+{
+    Impl *p = gImpl;
+    if (p == nullptr) return;
+    const size_t k = ((size_t) im * p->npol + ip) * p->nplane + is;
+    memcpy(m, (const float *) [p->bStF contents] + k * 8, 5 * 4);
+    const size_t nn = (size_t) p->ngrid * p->ngrid, ic = (size_t) p->ngrid / 2;
+    memcpy(axis, (const float *) [p->bField contents] + 2 * (p->plane(im, ip, is) * nn + ic * p->ngrid + ic), 8);
 }
 
 void luc_dev_download_g0 (int is, int n, float *g0)

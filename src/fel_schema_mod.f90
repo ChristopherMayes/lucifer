@@ -200,6 +200,9 @@ call add ('run', 'device_dep_mutate', key_int$, '', 'deposit mutate', &
       'Shift the device deposit''s fixed-point scale, in bits. A check instrument.')
 call add ('run', 'device_wake_mutate', key_logical$, '', 'wake mutate', &
       'Enlarge the device''s chamber-wake decrement by 2^-4. A check instrument.')
+call add ('run', 'device_stats', key_string$, '', 'device stats', &
+      'Where a device run takes the moments of a stats record: device, or host from a readback.', &
+      allowed = [character(16) :: 'device', 'host'])
 call add ('run', 'fft_plan', key_string$, '', 'fft plan', &
       'The plan of the transverse transform: wisdom, the measured plan the source records; ' // &
       'estimate, FFTW''s estimated plan; or measure, a plan measured in this run. wisdom_file is ' // &
@@ -613,6 +616,7 @@ case ('run.device');                       call put (run%global%device)
 case ('run.device_timing');                run%global%device_timing = lv
 case ('run.device_dep_mutate');            run%global%device_dep_mutate = iv
 case ('run.device_wake_mutate');           run%global%device_wake_mutate = lv
+case ('run.device_stats');                 call put (run%global%device_stats)
 case ('run.fft_plan');                     call put (run%global%fft_plan)
 case ('run.fft_wisdom_file');              call put (run%global%fft_wisdom_file)
 case ('run.field_solve_loop_threads');     run%global%field_solve_loop_threads = iv
@@ -1065,6 +1069,7 @@ case ('run.device');                       sv = run%global%device
 case ('run.device_timing');                lv = run%global%device_timing
 case ('run.device_dep_mutate');            iv = run%global%device_dep_mutate
 case ('run.device_wake_mutate');           lv = run%global%device_wake_mutate
+case ('run.device_stats');                 sv = run%global%device_stats
 case ('run.fft_plan');                     sv = run%global%fft_plan
 case ('run.fft_wisdom_file');              sv = run%global%fft_wisdom_file
 case ('run.field_solve_loop_threads');     iv = run%global%field_solve_loop_threads

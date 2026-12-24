@@ -85,7 +85,7 @@ integer nslice, n_harm, ie, is, ih, istep
 integer(8) prog_count0, prog_count_last, prog_rate, stat_bytes
 real(rp) prog_power, prog_energy, prog_bunch
 logical prog_header_done
-logical write_diag, keep_escaped_field, migrate, migrate_check, any_unavg, two_pol, err
+logical write_diag, keep_escaped_field, migrate, migrate_check, any_unavg, two_pol, err, took_row
 logical spectral                 ! The spectral propagator.
 real(rp) slip_step, z_last_try
 character(400) out_root
@@ -458,10 +458,17 @@ do ie = run%i_start, run%i_end
         ! the diag rows and everything downstream read the refreshed FP64 arrays.
         ! Between rows the host state is stale. Off the device this does nothing.
 
-        call fel_device_readback (run%dev, fbeam, ffield)
-        if (run%dev%dep_breach) then;  err_flag = .true.;  return;  endif
-        call take_stats_record (istep == und%nstep)
+        ! A row that needs only moments takes them on the device, and the state stays there.
+
+        took_row = .false.
+        if (moments_serve(istep == und%nstep)) call take_device_record (took_row)
         if (err_flag) return
+        if (.not. took_row) then
+          call fel_device_readback (run%dev, fbeam, ffield)
+          if (run%dev%dep_breach) then;  err_flag = .true.;  return;  endif
+          call take_stats_record (istep == und%nstep)
+          if (err_flag) return
+        endif
         if (fel_mode(ie) == unaveraged$) call write_ledger_row ()
         call write_diag_rows()
       endif
@@ -1297,6 +1304,56 @@ write (line, '(f7.1, f10.3, 2x, a12, a9, 1x, a14, 1x, a14, f8.4, a8)') &
 call fel_print_line (trim(line))
 
 end subroutine progress_line
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Function moments_serve (with_angles) result (serve)
+!
+! Routine to say whether the device's moments give the whole of the row due now. They do
+! not where the row takes the field's angles, which need its transform, where a frame or
+! the reduced field is written beside it, where a field plane spans several slices, in
+! the unaveraged chart, or where run.device_stats asks for the host's.
+!-
+
+function moments_serve (with_angles) result (serve)
+
+logical with_angles, serve
+
+!
+
+serve = run%dev%resident .and. .not. run%dev%unavg .and. .not. with_angles .and. &
+        .not. run%global%dump_at_comb .and. stats%n_red == 0 .and. ffield(1)%n_per == 1 .and. &
+        run%global%device_stats /= 'host'
+
+end function moments_serve
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine take_device_record (took)
+!
+! Routine to take one stats record from moments reduced on the device. took is False
+! where the device gave none, and the caller reads the state back.
+!-
+
+subroutine take_device_record (took)
+
+type (fel_beam_moment_struct), allocatable :: bm(:)
+type (fel_plane_moment_struct), allocatable :: fm(:,:,:)
+logical took, serr
+
+!
+
+allocate (bm(size(fbeam%slice)), fm(size(ffield(1)%wf%Ex, 3), run%dev%nfield, run%dev%npol))
+call fel_device_moments (run%dev, fbeam, ffield, bm, fm, took)
+if (.not. took) return
+call fel_tic (fel_t_stats$)
+call fel_stats_record_moments (stats, fbeam, ffield, bm, fm, z_now, ie, bdiag_arr, fpow_arr, fonax_arr, serr)
+call fel_toc (fel_t_stats$)
+if (serr) err_flag = .true.
+
+end subroutine take_device_record
 
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------

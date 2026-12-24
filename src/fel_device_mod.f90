@@ -118,10 +118,10 @@ real(rp), parameter :: fel_dev_stage_loss$ = 0.17_rp / 16777216.0_rp   ! 0.17 * 
 ! The pass slots of lucifer_device.h, and their names for the report. The two mirrors
 ! move together, as the parameter struct's do.
 
-integer, parameter :: fel_dev_pass_n$ = 10
+integer, parameter :: fel_dev_pass_n$ = 11
 character(10), parameter :: fel_dev_pass_name$(fel_dev_pass_n$) = &
         [character(10):: 'transverse', 'push', 'zero', 'deposit', 'filter', 'solve', &
-                         'quiver', 'kick', 'spont', 'tau']
+                         'quiver', 'kick', 'spont', 'tau', 'moments']
 
 ! The bank slots the spectral propagator's crossed planes wait in on the device,
 ! LUC_DEV_BANK_SLOTS in lucifer_device.h. The two mirrors move together.
@@ -201,6 +201,23 @@ end type
 ! the staging arrays the transfers reuse. su0 holds the previous step's phase
 ! accumulators for the instrument's guard statistic.
 !-
+
+! The moments of one slice and of one plane for a stats record, as the device reduced them
+! and in the units of the record (fel_device_moments).
+
+type fel_beam_moment_struct
+  real(rp) :: mean(6) = 0, sig(6,6) = 0     ! Bmad coordinates.
+  real(rp) :: vmin(6) = 0, vmax(6) = 0      ! Extremes less the mean.
+  real(rp) :: wsum = 0, w2sum = 0           ! Of the host's weights [C, C^2].
+  real(rp) :: mean_gamma = 0, sig_gamma = 0
+  real(rp) :: b_re = 0, b_im = 0            ! sum w e^{i theta} / sum w.
+end type
+
+type fel_plane_moment_struct
+  real(rp) :: wsum = 0                      ! sum |E|^2 over the plane [(V/m)^2].
+  real(rp) :: x = 0, y = 0, xx = 0, yy = 0  ! Mean, and variance about it [m, m^2].
+  real(rp) :: axis2 = 0                     ! |E|^2 at the center cell.
+end type
 
 type fel_device_struct
   logical :: on = .false.               ! A backend is armed for this run.
@@ -427,6 +444,28 @@ interface
     import c_int, c_double
     integer(c_int), value :: which
     real(c_double) u_window, u_pad
+  end subroutine
+
+  function luc_dev_moments (np, wscale, reason, reason_len) bind(c, name = 'luc_dev_moments') result (ierr)
+    import c_int, c_char, c_float
+    integer(c_int) :: np(*)
+    real(c_float), value :: wscale
+    character(kind=c_char) :: reason(*)
+    integer(c_int), value :: reason_len
+    integer(c_int) ierr
+  end function
+
+  subroutine luc_dev_moments_beam (is, m, u0) bind(c, name = 'luc_dev_moments_beam')
+    import c_int, c_float, c_int64_t
+    integer(c_int), value :: is
+    real(c_float) :: m(*)
+    integer(c_int64_t) :: u0
+  end subroutine
+
+  subroutine luc_dev_moments_field (im, ip, is, m, axis) bind(c, name = 'luc_dev_moments_field')
+    import c_int, c_float
+    integer(c_int), value :: im, ip, is
+    real(c_float) :: m(*), axis(*)
   end subroutine
 
   subroutine luc_dev_download_g0 (is, n, g0) bind(c, name = 'luc_dev_download_g0')
@@ -1439,6 +1478,163 @@ if (luc_dev_unavg_remainder(int(ff(1)%slip%first, c_int), c_reason, 256) /= 0) t
 endif
 
 end subroutine fel_device_unavg_remainder
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine fel_device_moments (dev, beam, ff, bm, fm, ok)
+!
+! Routine to take the moments of a stats record on the device, in place of a readback of
+! the particles and the field. The device reduces in single precision about each slice's
+! mean, in its own coordinates (the phase and energy offsets), and this routine carries
+! the results to Bmad's in double precision. z and p_z are smooth functions of the two
+! offsets, and are taken to first order about the mean: the next order is smaller by the
+! spread of gamma over gamma^3.
+!
+! The host arrays stay stale. Not for the unaveraged chart.
+!
+! Input:
+!   dev    -- fel_device_struct: Resident, in the averaged chart.
+!   beam   -- fel_beam_struct: For the weights, the counts and the chart's constants.
+!   ff(:)  -- fel_field_struct: The field set, for the grid spacing.
+!
+! Output:
+!   bm(:)     -- fel_beam_moment_struct: One a slice.
+!   fm(:,:,:) -- fel_plane_moment_struct: One a plane, member and polarization, by the
+!                  plane's index in the record.
+!   ok        -- logical: False where the backend refuses or a deposit breached its
+!                  bound. The caller then reads the state back.
+!-
+
+subroutine fel_device_moments (dev, beam, ff, bm, fm, ok)
+
+type (fel_device_struct) dev
+type (fel_beam_struct) beam
+type (fel_field_struct) ff(:)
+type (fel_beam_moment_struct) bm(:)
+type (fel_plane_moment_struct) fm(:,:,:)
+logical ok
+
+real(rp) p0_mc, gamma0, ks, wmax
+integer(c_int), allocatable :: np(:)
+character(kind=c_char) c_reason(256)
+integer is, im, ip
+
+!
+
+p0_mc = fel_p0_mc(beam)
+gamma0 = fel_gamma0(beam)
+ks = twopi / beam%wavelength
+allocate (np(size(beam%slice)))
+
+! The weights do not change while the beam is resident. Their sums are the host's own.
+
+wmax = 0
+!$OMP parallel do reduction(max: wmax)
+do is = 1, size(beam%slice)
+  np(is) = beam%slice(is)%n
+  bm(is)%wsum = 0;  bm(is)%w2sum = 0
+  block
+    integer k
+    real(rp) w
+    do k = 1, beam%slice(is)%n
+      w = beam%slice(is)%weight(k)
+      bm(is)%wsum = bm(is)%wsum + w
+      bm(is)%w2sum = bm(is)%w2sum + w*w
+      wmax = max(wmax, w)
+    enddo
+  end block
+enddo
+!$OMP end parallel do
+
+ok = .false.
+if (wmax <= 0) return
+if (luc_dev_moments(np, real(1/wmax, c_float), c_reason, 256) /= 0) return
+if (luc_dev_dep_fault() /= 0) return
+ok = .true.
+
+!$OMP parallel do
+do is = 1, size(beam%slice)
+  block
+    real(c_float) m(52)
+    real(rp) wd, u, g, gam, p_mc, beta, dzdu, dzdg, dpdg, c(6,6), j(6), r(6), phi, lo(6), hi(6), zl
+    integer a, b
+    integer(c_int64_t) u0
+    call luc_dev_moments_beam (is-1, m, u0)
+    wd = m(7)
+    if (np(is) == 0 .or. wd <= 0) cycle
+    r = [real(m(33:36), rp), real(m(37:38), rp)] / wd        ! What the mean's rounding left.
+    u = real(u0, rp) * fel_dev_rad_per_tick$ + m(5) + r(5);  g = m(6) + r(6)
+    gam = gamma0 + g
+    p_mc = sqrt(gam**2 - 1)
+    beta = p_mc / gam
+    zl = dev%z_ref(is) + u / ks
+    dzdu = beta / ks
+    dzdg = zl / (gam**2 * p_mc)
+    dpdg = 1 / (beta * p0_mc)
+
+    bm(is)%mean = [real(m(1:4), rp) + r(1:4), beta * zl, (p_mc - p0_mc) / p0_mc]
+    bm(is)%mean_gamma = gam
+
+    c(1,1) = m(13);  c(1,2) = m(14);  c(1,3) = m(15);  c(1,4) = m(16)
+    c(2,2) = m(17);  c(2,3) = m(18);  c(2,4) = m(19);  c(3,3) = m(20)
+    c(3,4) = m(21);  c(4,4) = m(22);  c(5,5) = m(23);  c(6,6) = m(24)
+    c(1:4,5) = m(25:28);  c(1:4,6) = m(29:32);  c(5,6) = m(39)
+    do b = 1, 6
+      do a = 1, b
+        c(a,b) = c(a,b) / wd - r(a) * r(b)
+        c(b,a) = c(a,b)
+      enddo
+    enddo
+    bm(is)%sig_gamma = sqrt(max(0.0_rp, c(6,6)))
+
+    ! (u, g) to (z, pz): z takes a little of g, pz takes none of u.
+
+    c(:,5) = dzdu * c(:,5) + dzdg * c(:,6)
+    c(5,:) = dzdu * c(5,:) + dzdg * c(6,:)
+    c(:,6) = dpdg * c(:,6)
+    c(6,:) = dpdg * c(6,:)
+    bm(is)%sig = c
+
+    j = [1.0_rp, 1.0_rp, 1.0_rp, 1.0_rp, dzdu, dpdg]
+    hi = [real(m(41:44), rp), real(m(49:50), rp)] - r
+    lo = -[real(m(45:48), rp), real(m(51:52), rp)] - r
+    bm(is)%vmax = j * hi
+    bm(is)%vmin = j * lo
+
+    phi = modulo(beam%phi0 + ks * dev%z_ref(is), twopi)
+    bm(is)%b_re = (m(9) * cos(phi) - m(10) * sin(phi)) / wd
+    bm(is)%b_im = (m(9) * sin(phi) + m(10) * cos(phi)) / wd
+  end block
+enddo
+!$OMP end parallel do
+
+do im = 1, dev%nfield
+  do ip = 1, dev%npol
+    do is = 1, size(ff(im)%wf%Ex, 3)
+      block
+        real(c_float) m(5), axis(2)
+        real(rp) w
+        type (fel_plane_moment_struct) f
+        call luc_dev_moments_field (im-1, ip-1, is-1, m, axis)
+        f = fel_plane_moment_struct()
+        w = m(1)
+        f%wsum = w
+        f%axis2 = real(axis(1), rp)**2 + real(axis(2), rp)**2
+        if (w > 0) then
+          f%x = ff(im)%wf%dx * m(2) / w
+          f%y = ff(im)%wf%dx * m(3) / w
+          f%xx = ff(im)%wf%dx**2 * m(4) / w - f%x**2
+          f%yy = ff(im)%wf%dx**2 * m(5) / w - f%y**2
+        endif
+        fm(is, im, ip) = f
+      end block
+    enddo
+  enddo
+enddo
+
+end subroutine fel_device_moments
 
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------

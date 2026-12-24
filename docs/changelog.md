@@ -10,6 +10,24 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-24 Added: `run.device_stats` states where a device run takes the moments of a stats
+  record. Under `"device"`, the default, two kernels reduce them on the GPU in single precision,
+  `stat_beam` for the particles and `stat_field` for the field, and the state stays there. Under
+  `"host"` the state is read back at every record and the moments are taken in double precision,
+  as every device run did before. The final beam and the final fields of the two are identical
+  bit for bit. The rows differ by at most 3.4e-6 of the largest value along the line in the three
+  input files of the check, and the bunching by 5.4e-8. A record takes the readback under both
+  settings where it is the last of an element, where a frame or the reduced field is written
+  beside it, where a plane of the field spans several slices, and in an unaveraged segment. On 96
+  slices of 8192 particles with a record at every step the walk is 0.706 s in place of 1.435 s on an
+  Apple M1 Max (`docs/performance.md`). Section 17 of `check_device.py` compares the two settings.
+  Three mutations of the kernels each failed it: the phase of a particle rounded whole to single
+  precision, where the kernel takes its difference from the slice's first particle in integers,
+  at 2.4e-5 rad against a bound of 6.1e-6; the weights ignored, at 1.8e-1 against 1.1e-5; and the
+  center of the grid half a cell off, at 5.2e-1. The weights of its first input file are those of
+  the noise method `weight`, since a run with `split_weights` passed with the weights ignored: the
+  parts of a split particle share its coordinates. Under `run.device_timing` the two kernels have a
+  pass of their own, `moments`.
 - 2026-12-22 Changed: the sections of `docs/validation.md` on the unaveraged model, on the
   single-precision twins, on the plan of the transverse transform and on the program's own
   identities take their text from their check scripts. `check_unaveraged.py`, `check_fp32.py`,
