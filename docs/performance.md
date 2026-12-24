@@ -37,7 +37,13 @@ The table of the device ([](#perf-device)) is written by:
 ./tests/perf/device_table.sh
 ```
 
-Its four input files, `steady_1x8192.toml`, `sase_24x4096.toml`, `sase_96x8192.toml` and `floor_1x1024.toml`, stand beside the script. The GPU time of each pass of the transform along $\tau$ ([](#perf-device-tau)) is measured with:
+Its four input files, `steady_1x8192.toml`, `sase_24x4096.toml`, `sase_96x8192.toml` and `floor_1x1024.toml`, stand beside the script. The time that a stats record adds to a run on the device ([](#perf-device-records)) is measured with:
+
+```
+./tests/perf/device_records_table.sh
+```
+
+The GPU time of each pass of the transform along $\tau$ ([](#perf-device-tau)) is measured with:
 
 ```
 ./tests/perf/tau_pass_table.sh
@@ -1573,7 +1579,7 @@ The [field set](glossary.md#gl-field-set) is measured in the averaged mode on th
 
 A second member adds 87% to the wall clock of the device and 57% to that of the CPU. A second plane adds 55% to the wall clock of the device and 35% to that of the CPU. On the device the transforms of the added planes take their full time, and the gather and the deposit loop over the members for each particle. On the CPU the field solve is the smaller share of the step, so that the ratio falls by no more than a fifth. Each row is the walk of a production build, the least of two runs.
 
-The schedule of the readbacks is the other setting that was measured. The runs of the rows above read back at the element end only. With `run.comb_ds_save = 0`, a stats row at every step, the beam and the field are read back at every step, as the output of Genesis4 is evaluated at the steps that its `output_step` sets. The 96 x 8192 case is measured at that finest comb, with the conversion loops of the readback first serial and then parallel over slices ([`fel_device_readback`](generated/api.md#api-fel-device-readback)).
+The schedule of the readbacks is the other setting that was measured. The runs of the rows above read back at the element end only. With `run.comb_ds_save = 0`, a stats row at every step, and `run.device_stats = "host"`, the beam and the field are read back at every step, as the output of Genesis4 is evaluated at the steps that its `output_step` sets. The 96 x 8192 case is measured at that finest comb, with the conversion loops of the readback first serial and then parallel over slices ([`fel_device_readback`](generated/api.md#api-fel-device-readback)).
 
 *Measured 2026-09-12: Apple M3 Max, production build, gfortran 13.3 and the clang of 2025-06, kept as measured.*
 
@@ -1583,6 +1589,34 @@ The schedule of the readbacks is the other setting that was measured. The runs o
 | parallel readback: 0.897 s | 0.412 s | 0.181 s | ~7 ms |
 
 The same input file takes 0.303 s on the device at `run.comb_ds_save = -1` and 4.41 s on the CPU at comb 0. The finest comb therefore multiplies the walk of the device path by three and adds a tenth to the walk of the CPU path. The parallel loops removed the time of the conversion arithmetic and no more, as a scan of the number of threads shows. The readback takes 0.371 s at one thread, 0.195 s at four and 0.185 s at twelve, which is a plateau of the memory bandwidth. The time that remains is that of the bytes, roughly 70 MB of FP32 transfers and their FP64 stores per record, about 2 ms on this computer, and the number of threads does not change the number of bytes. The stats of a record are reduced on the host from the arrays that the readback returns, and the analysis (Twiss, emittance, the bunch parameters at the element end) is made on the CPU as well.
+
+(perf-device-records)=
+### The moments of a record on the device
+
+Under [`run.device_stats = "device"`](input-reference.md#param-global-device-stats), the default, the moments of a record are reduced on the GPU, and 53 numbers per slice and 7 per plane of the field are read in place of the particles and the field ([`fel_device_moments`](generated/api.md#api-fel-device-moments)). The table compares runs with no record inside the segment (`run.comb_ds_save = -1`) with runs that have a record at every step (`run.comb_ds_save = 0`) under the two values of the key. The input files are `sase_96x8192.toml` and `steady_1x8192.toml`, the latter with 1048576 particles, on one Aramis segment of 89 steps and a transverse grid of 256 points. The three runs of an input file are made in turn, five times, and each row is the run with the shortest walk. The stats column is the time of the records on the host, which excludes the readback.
+
+*Measured 2026-12-31: Apple M3 Max, 12 performance cores, production build, gfortran 15.3 and clang 21.1 from conda-forge, fftw 3.3.11, computer otherwise idle.*
+
+| slices x particles | records | walk | stats | device busy |
+|---|---|---|---|---|
+| 96 x 8192 | none in the segment | 0.340 s | 0.019 s | 0.258 s |
+| 96 x 8192 | every step, `"host"` | 0.911 s | 0.374 s | 0.256 s |
+| 96 x 8192 | every step, `"device"` | 0.410 s | 0.024 s | 0.276 s |
+| 1 x 1048576 | none in the segment | 0.200 s | 0.042 s | 0.096 s |
+| 1 x 1048576 | every step, `"host"` | 4.402 s | 3.620 s | 0.231 s |
+| 1 x 1048576 | every step, `"device"` | 0.643 s | 0.084 s | 0.427 s |
+
+The records of the segment add 0.57 s to the walk of the window under `"host"` and 0.07 s under `"device"`. For the single slice they add 4.2 s and 0.44 s. The loop of the records on the host is parallel over slices, so that a single slice is reduced by one thread, while the kernel of the device divides the particles of a slice among 256 threads.
+
+The first input file was measured on a second computer as well.
+
+*Measured 2026-12-24: Apple M1 Max, 8 threads, production build, gfortran 15.3 and clang 21.1 from conda-forge, the shortest walk of five.*
+
+| slices x particles | records | walk | stats | device busy |
+|---|---|---|---|---|
+| 96 x 8192 | none in the segment | 0.622 s | 0.041 s | 0.483 s |
+| 96 x 8192 | every step, `"host"` | 1.435 s | 0.663 s | 0.480 s |
+| 96 x 8192 | every step, `"device"` | 0.706 s | 0.046 s | 0.515 s |
 
 (perf-device-spectral)=
 ### The spectral propagator on the device

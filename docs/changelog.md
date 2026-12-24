@@ -10,6 +10,30 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-31 Added: `run.device_stats` selects where a run on the device takes the moments of a stats
+  record. Under `"device"`, the default, they are reduced on the GPU and the state stays there. Under
+  `"host"` the particles and the field are read back at every record, as in every device run before.
+  With a record at every step on an Apple M3 Max, the walk of 96 slices of 8192 particles is 0.410 s
+  in place of 0.911 s, and that of one slice of 1048576 particles 0.643 s in place of 4.402 s
+  ([](performance.md#perf-device-records)).
+  - The kernel `stat_beam` reduces the particles of a slice and `stat_field` a plane of the field, in
+    single precision. `fel_device_moments` converts the results to the coordinates of Bmad in double
+    precision, and `fel_stats_record_moments` writes the row.
+  - The final beam and the final field are identical, bit for bit, under the two values. The rows of
+    the stats file differ by at most 5.0e-6 of the largest value of their kind along the line.
+  - The error of the complex bunching factor is up to 1.1e-7 whatever the factor is, so that the
+    phase of a factor near that value is not determined. In a quiet steady state of 1048576
+    particles it differs by up to 0.34 rad. `"host"` removes this limit.
+  - The state is read back under both values for the last record of an element, for a record with a
+    frame or the reduced field beside it, for a field plane that spans several slices, and in an
+    unaveraged segment.
+  - Section 17 of `check_device.py` runs eight input files under both values. Three errors made in
+    the kernels each fail it: the whole phase of a particle rounded to single precision (1.5e-6 of
+    the extent of the slice, for a bound of 4.1e-7), the weights ignored (1.8e-1, for 1.5e-5), and
+    the center of the grid displaced by half a cell (8.0e-1, for 1.5e-5).
+  - The device runs that are compared with Genesis4 and with the closed form of the undulator
+    spectrum set `"host"`, and no recorded level changed.
+  - Under `run.device_timing` the two kernels have a pass of their own, `moments`.
 - 2026-12-30 Fixed: A flat bunch that the input file describes has the charge that the file states.
   With `beam.z_distribution = "GRID"` the loaded charge had been wrong for most bunches whose ends
   do not fall on ends of slices. In a window of 64 slices it was 33 percent too large for a bunch
