@@ -292,9 +292,9 @@ Recorded on 2026-08-12, before the manual separated its measurements from its ex
 
 ### The phase theta in the comparison
 
-*Every keystone prints the differences of the phase again and judges none of them. The numbers of the text were written on 2026-07-31 and are kept as measured.*
+*Every keystone prints the differences of the phase again and judges none of them.*
 
-The final per-particle theta difference is printed with max, rms and median but does not check the comparison. theta is a bucket phase. At saturation neighboring trajectories separate exponentially, so the worst-particle difference measures Lyapunov amplification and not implementation quality. `tier2_genesis` shows it: median 6.4e-14 rad against max 2.0e-5. Its collective effect is checked, through the bunching curve and the final field.
+`compare_fel.py` prints the largest difference of the phases $\theta$ of the particles at the exit, its rms value and its median, and no level contains them. The paragraphs over the table of the tiers give the reason ([](#val-levels-tiers)). The changelog records under 2026-12-26 the median and the maximum that `tier2_genesis` printed on 2026-07-31.
 
 (val-phase-rate)=
 ### The rate of the phase and the rounding of Genesis4
