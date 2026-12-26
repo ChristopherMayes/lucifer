@@ -1305,298 +1305,692 @@ Under the spectral propagator and without the device, `fel_setup_mod` refuses tw
 (val-levels-device)=
 ### `device`
 
-| Check | Debug | Production | Bound |
-|---|---:|---:|---|
-| device lockstep steady worst_x | 1.4742 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| device lockstep steady worst_px | 2.6274 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| device lockstep steady worst_y | 1.6628 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| device lockstep steady worst_py | 1.4070 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| device lockstep steady worst_pz | 1.3924 × 10{sup}`−7` | same | ≤ 1.3 × 10{sup}`−6` |
-| device lockstep steady worst_theta | 6.6186 × 10{sup}`−6` | same | ≤ 1.5 × 10{sup}`−4` |
-| device lockstep steady worst_phasor | 7.1121 × 10{sup}`−8` | same | ≤ 2.2 × 10{sup}`−5` |
-| device lockstep steady worst_source | 1.4695 × 10{sup}`−5` | same | ≤ 2.2 × 10{sup}`−4` |
-| device lockstep steady worst_field | 1.4694 × 10{sup}`−5` | same | ≤ 2.2 × 10{sup}`−4` |
-| device lockstep steady guard [ticks] | 8.8069 × 10{sup}`6` | same | ≥ 10{sup}`6` |
-| bucket wraps asserted exact on device |  | same | holds |
-| FP64 diag byte-identical, device twin on vs off |  | same | holds |
-| mutation moves worst_theta | 4.6867 × 10{sup}`−3` | same | ≥ 6.6186 × 10{sup}`−5` |
-| mutation moves worst_source | 7.7486 × 10{sup}`−4` | same | ≥ 7.3475 × 10{sup}`−5` |
-| device freerun compounds past lockstep (phasor) | 1.0290 × 10{sup}`−6` | same | ≥ 7.1121 × 10{sup}`−8` |
-| device freerun end-to-end power | 4.9853 × 10{sup}`−4` | same | 0 to 1.6 × 10{sup}`−3` |
-| device production exit power vs CPU | 4.9853 × 10{sup}`−4` | same | 0 to 1.6 × 10{sup}`−3` |
-| device lockstep TD worst_x | 2.7499 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| device lockstep TD worst_px | 2.6433 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| device lockstep TD worst_y | 2.4626 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| device lockstep TD worst_py | 2.3730 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| device lockstep TD worst_pz | 1.4008 × 10{sup}`−7` | same | ≤ 1.3 × 10{sup}`−6` |
-| device lockstep TD worst_theta | 6.8805 × 10{sup}`−6` | same | ≤ 1.5 × 10{sup}`−4` |
-| device lockstep TD worst_phasor | 9.9318 × 10{sup}`−8` | same | ≤ 2.2 × 10{sup}`−5` |
-| device lockstep TD worst_source | 6.2628 × 10{sup}`−6` | same | ≤ 2.2 × 10{sup}`−4` |
-| device lockstep TD worst_field | 6.2727 × 10{sup}`−6` | same | ≤ 2.2 × 10{sup}`−4` |
-| device lockstep TD guard [ticks] | 6.8411 × 10{sup}`6` | same | ≥ 10{sup}`6` |
-| TD FP64 diag byte-identical, device twin on vs off |  | same | holds |
-| device production TD window power vs CPU | 1.4862 × 10{sup}`−5` | same | ≤ 1.6 × 10{sup}`−3` |
-| refused: does not cover spontaneous radiation |  | same | holds |
-| refused: unrecognized device |  | same | holds |
-| refused: does not cover the escaped-field bank |  | same | holds |
-| refused: write_escaped, which asks for the bank |  | same | holds |
-| refused: unsupported grid, nearest size named |  | same | holds |
-| bank at its default: the device runs without it, records the key as false, writes no field file |  | same | holds |
-| harmonic lockstep worst_x | 1.1731 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| harmonic lockstep worst_px | 4.1970 × 10{sup}`−8` | same | ≤ 10{sup}`−6` |
-| harmonic lockstep worst_y | 1.8743 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| harmonic lockstep worst_py | 2.5511 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| harmonic lockstep worst_pz | 1.9202 × 10{sup}`−7` | same | ≤ 1.3 × 10{sup}`−6` |
-| harmonic lockstep worst_theta | 6.6187 × 10{sup}`−6` | same | ≤ 1.5 × 10{sup}`−4` |
-| harmonic lockstep worst_phasor | 1.2542 × 10{sup}`−7` | same | ≤ 2.2 × 10{sup}`−5` |
-| harmonic lockstep worst_source | 1.2337 × 10{sup}`−8` | same | ≤ 2.2 × 10{sup}`−4` |
-| harmonic lockstep worst_field | 1.9571 × 10{sup}`−7` | same | ≤ 2.2 × 10{sup}`−4` |
-| harmonic lockstep worst_phasor_h3 (per-member footer) | 8.7179 × 10{sup}`−8` | same | ≤ 6 × 10{sup}`−7` |
-| harmonic lockstep worst_source_h3 (per-member footer) | 3.4498 × 10{sup}`−9` | same | ≤ 8 × 10{sup}`−6` |
-| harmonic lockstep worst_field_h3 (per-member footer) | 3.4501 × 10{sup}`−9` | same | ≤ 8 × 10{sup}`−6` |
-| harmonic footer carries the fundamental too |  | same | holds |
-| harmonic FP64 diag byte-identical, device twin on vs off |  | same | holds |
-| harmonic mutation moves worst_theta | 4.7036 × 10{sup}`−3` | same | ≥ 6.6187 × 10{sup}`−5` |
-| harmonic mutation moves worst_source_h3 | 6.4856 × 10{sup}`−7` | same | ≥ 1.7249 × 10{sup}`−8` |
-| harmonic freerun compounds past lockstep (phasor) | 3.0833 × 10{sup}`−6` | same | ≥ 1.2542 × 10{sup}`−7` |
-| harmonic production P1 vs CPU (bunched beam) | 1.9372 × 10{sup}`−6` | same | ≤ 1.6 × 10{sup}`−3` |
-| harmonic production P3 vs CPU (bunched beam) | 6.0080 × 10{sup}`−4` | same | ≤ 1.8 × 10{sup}`−3` |
-| device one-step deposit P3/P1 vs the Bessel closed form | 1.8517 × 10{sup}`−6` | same | ≤ 1.3 × 10{sup}`−5` |
-| harmonic lockstep TD worst_x | 1.5143 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| harmonic lockstep TD worst_px | 4.3578 × 10{sup}`−8` | same | ≤ 10{sup}`−6` |
-| harmonic lockstep TD worst_y | 2.3809 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| harmonic lockstep TD worst_py | 3.5137 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| harmonic lockstep TD worst_pz | 1.6015 × 10{sup}`−7` | same | ≤ 1.3 × 10{sup}`−6` |
-| harmonic lockstep TD worst_theta | 7.1047 × 10{sup}`−6` | same | ≤ 1.5 × 10{sup}`−4` |
-| harmonic lockstep TD worst_phasor | 2.0782 × 10{sup}`−7` | same | ≤ 2.2 × 10{sup}`−5` |
-| harmonic lockstep TD worst_source | 4.6751 × 10{sup}`−6` | same | ≤ 2.2 × 10{sup}`−4` |
-| harmonic lockstep TD worst_field | 4.6751 × 10{sup}`−6` | same | ≤ 2.2 × 10{sup}`−4` |
-| harmonic lockstep TD worst_phasor_h3 | 2.0782 × 10{sup}`−7` | same | ≤ 6 × 10{sup}`−7` |
-| harmonic lockstep TD worst_source_h3 | 2.5907 × 10{sup}`−6` | same | ≤ 8 × 10{sup}`−6` |
-| harmonic lockstep TD worst_field_h3 | 2.5907 × 10{sup}`−6` | same | ≤ 8 × 10{sup}`−6` |
-| harmonic TD FP64 diag byte-identical, device twin on vs off |  | same | holds |
-| harmonic TD run records the escaped energy (CPU) |  | same | holds |
-| harmonic TD run records the escaped energy (device) |  | same | holds |
-| harmonic production TD escaped energy h1 vs CPU | 1.1437 × 10{sup}`−6` | same | ≤ 1.6 × 10{sup}`−3` |
-| harmonic production TD escaped energy h3 vs CPU | 1.2775 × 10{sup}`−5` | same | ≤ 1.8 × 10{sup}`−3` |
-| harmonic production TD window P1 vs CPU | 7.9024 × 10{sup}`−7` | same | ≤ 1.6 × 10{sup}`−3` |
-| harmonic production TD window P3 vs CPU (shot-noise b3) | 4.5180 × 10{sup}`−6` | same | ≤ 1.8 × 10{sup}`−3` |
-| device vs Genesis, TD planar with shot noise, P1 | 1.4734 × 10{sup}`−5` | same | ≤ 1.6 × 10{sup}`−3` |
-| device vs Genesis, TD planar with shot noise, P3 | 2.3199 × 10{sup}`−5` | same | ≤ 1.8 × 10{sup}`−3` |
-| device vs CPU, exit orbit with an x_offset, y_offset, kx and kick (all) | 1.0752 × 10{sup}`−5` | same | ≤ 5 × 10{sup}`−5` |
-| quiet-start dark harmonic: fundamental P1 vs CPU | 3.0363 × 10{sup}`−4` | same | ≤ 1.6 × 10{sup}`−3` |
-| two-plane lockstep worst_x | 1.4621 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| two-plane lockstep worst_px | 1.5119 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| two-plane lockstep worst_y | 1.4834 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| two-plane lockstep worst_py | 1.4484 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| two-plane lockstep worst_pz | 1.3326 × 10{sup}`−7` | same | ≤ 1.3 × 10{sup}`−6` |
-| two-plane lockstep worst_theta | 2.2768 × 10{sup}`−6` | same | ≤ 1.5 × 10{sup}`−4` |
-| two-plane lockstep worst_phasor | 1.6024 × 10{sup}`−8` | same | ≤ 2.2 × 10{sup}`−5` |
-| two-plane lockstep worst_source | 8.1884 × 10{sup}`−7` | same | ≤ 2.2 × 10{sup}`−4` |
-| two-plane lockstep worst_field | 8.3757 × 10{sup}`−7` | same | ≤ 2.2 × 10{sup}`−4` |
-| two-plane FP64 diag byte-identical, device twin on vs off |  | same | holds |
-| two-plane mutation moves worst_theta | 1.6319 × 10{sup}`−3` | same | ≥ 2.2768 × 10{sup}`−5` |
-| two-plane mutation moves worst_source | 1.4141 × 10{sup}`−4` | same | ≥ 4.0942 × 10{sup}`−6` |
-| crossed production Px vs CPU | 2.2759 × 10{sup}`−5` | same | ≤ 1.6 × 10{sup}`−3` |
-| crossed production Py vs CPU | 1.5352 × 10{sup}`−3` | same | ≤ 1.3 × 10{sup}`−2` |
-| crossed device: x-field isolation through the y set, \|ln(Px/P_drift)\| | 5.1262 × 10{sup}`−6` | same | ≤ 1.3 × 10{sup}`−5` |
-| crossed device: afterburner floor, Py/Px | 1.3783 × 10{sup}`−4` | same | ≥ 7.8125 × 10{sup}`−5` |
-| two-plane lockstep TD worst_x | 1.7052 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| two-plane lockstep TD worst_px | 1.9057 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| two-plane lockstep TD worst_y | 1.5865 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| two-plane lockstep TD worst_py | 1.4765 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| two-plane lockstep TD worst_pz | 1.5274 × 10{sup}`−7` | same | ≤ 1.3 × 10{sup}`−6` |
-| two-plane lockstep TD worst_theta | 2.5441 × 10{sup}`−6` | same | ≤ 1.5 × 10{sup}`−4` |
-| two-plane lockstep TD worst_phasor | 3.8046 × 10{sup}`−8` | same | ≤ 2.2 × 10{sup}`−5` |
-| two-plane lockstep TD worst_source | 3.7811 × 10{sup}`−6` | same | ≤ 2.2 × 10{sup}`−4` |
-| two-plane lockstep TD worst_field | 3.7811 × 10{sup}`−6` | same | ≤ 2.2 × 10{sup}`−4` |
-| two-plane TD FP64 diag byte-identical, device twin on vs off |  | same | holds |
-| crossed TD production Px vs CPU (slippage live) | 5.8304 × 10{sup}`−6` | same | ≤ 1.6 × 10{sup}`−3` |
-| crossed TD production Py vs CPU (slippage live) | 5.7454 × 10{sup}`−6` | same | ≤ 1.6 × 10{sup}`−3` |
-| migration on the device bites | 74054 | same | ≥ 10000 |
-| migration conservation on the device, worst violation | 1.6292 × 10{sup}`−14` | same | ≤ 10{sup}`−10` |
-| migration phase continuity on the device, worst deviation | 8.4108 × 10{sup}`−15` | 8.5280 × 10{sup}`−15` | ≤ 10{sup}`−10` |
-| migration window residency on the device | 0 | same | ≤ 0 |
-| heavy-migration window power, device vs CPU | 1.4503 × 10{sup}`−4` | same | ≤ 3 × 10{sup}`−3` |
-| a migrated slice outgrew the rectangle and the seam grew it |  | same | holds |
-| migrating lockstep worst_x | 2.8843 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| migrating lockstep worst_px | 2.6490 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| migrating lockstep worst_y | 2.8821 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| migrating lockstep worst_py | 2.6783 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| migrating lockstep worst_pz | 1.9179 × 10{sup}`−7` | same | ≤ 1.3 × 10{sup}`−6` |
-| migrating lockstep worst_theta | 7.4639 × 10{sup}`−6` | same | ≤ 1.5 × 10{sup}`−4` |
-| migrating lockstep worst_phasor | 1.9469 × 10{sup}`−7` | same | ≤ 2.2 × 10{sup}`−5` |
-| migrating lockstep worst_source | 8.9041 × 10{sup}`−6` | same | ≤ 2.2 × 10{sup}`−4` |
-| migrating lockstep worst_field | 8.9041 × 10{sup}`−6` | same | ≤ 2.2 × 10{sup}`−4` |
-| migrating FP64 diag byte-identical, device twin on vs off |  | same | holds |
-| migration no-op on the device: moves | 0 | same | ≤ 0 |
-| two migrate = F device runs, final beam z |  | same | holds |
-| migration no-op on the device: migrate T vs F final beam z |  | same | holds |
-| two runs bit for bit, the filter on: 191 arrays compared | 0 | same | ≤ 0 |
-| two runs bit for bit, the filter off: 187 arrays compared | 0 | same | ≤ 0 |
-| deposit accuracy, cancelling phases | 1.4695 × 10{sup}`−5` | same | ≤ 1.5372 × 10{sup}`−5` |
-| deposit quantum below the FP32 spacing of its bound, cancelling phases | 37 | same | ≥ 24 |
-| deposit accuracy, unequal weights | 1.4694 × 10{sup}`−5` | same | ≤ 1.5383 × 10{sup}`−5` |
-| deposit quantum below the FP32 spacing of its bound, unequal weights | 37 | same | ≥ 24 |
-| deposit accuracy, charge in few cells | 6.8948 × 10{sup}`−6` | same | ≤ 7.2335 × 10{sup}`−6` |
-| deposit quantum below the FP32 spacing of its bound, charge in few cells | 37 | same | ≥ 24 |
-| deposit accuracy, the largest load | 2.4523 × 10{sup}`−6` | same | ≤ 2.6323 × 10{sup}`−6` |
-| deposit quantum below the FP32 spacing of its bound, the largest load | 37 | same | ≥ 24 |
-| deposit accuracy, the performance load | 1.3200 × 10{sup}`−6` | same | ≤ 2.2 × 10{sup}`−4` |
-| deposit quantum below the FP32 spacing of its bound, the performance load | 37 | same | ≥ 24 |
-| the source row with the quantum 20 bits coarser | 1.4695 × 10{sup}`−5` | same | ≤ 1.4710 × 10{sup}`−5` |
-| refused: a quantum 30 bits coarser, one past the floor |  | same | holds |
-| refused: harmonics together with two live polarizations |  | same | holds |
-| source filter, device vs CPU window power | 1.9745 × 10{sup}`−5` | same | ≤ 10{sup}`−3` |
-| source filter on the device removes wide-angle power | 100.83 | same | ≥ 1.5 |
-| refused: source_filter_mutate on the device |  | same | holds |
-| unaveraged lockstep steady worst_x | 1.1317 × 10{sup}`−6` | same | ≤ 3.5 × 10{sup}`−6` |
-| unaveraged lockstep steady worst_px | 6.1522 × 10{sup}`−6` | same | ≤ 2.5 × 10{sup}`−5` |
-| unaveraged lockstep steady worst_y | 9.6089 × 10{sup}`−7` | same | ≤ 3 × 10{sup}`−6` |
-| unaveraged lockstep steady worst_py | 6.3779 × 10{sup}`−6` | same | ≤ 2.1 × 10{sup}`−5` |
-| unaveraged lockstep steady worst_pz | 2.1513 × 10{sup}`−6` | same | ≤ 6.5 × 10{sup}`−6` |
-| unaveraged lockstep steady worst_theta | 3.0516 × 10{sup}`−6` | same | ≤ 1.1 × 10{sup}`−5` |
-| unaveraged lockstep steady worst_phasor | 6.5318 × 10{sup}`−8` | same | ≤ 2.5 × 10{sup}`−7` |
-| unaveraged lockstep steady worst_source | 6.0830 × 10{sup}`−5` | same | ≤ 5 × 10{sup}`−3` |
-| unaveraged lockstep steady worst_field | 6.3149 × 10{sup}`−6` | 6.3144 × 10{sup}`−6` | ≤ 2 × 10{sup}`−5` |
-| unaveraged lockstep steady guard [ticks] | 3.1319 × 10{sup}`9` | same | ≥ 10{sup}`9` |
-| unaveraged FP64 diag byte-identical, device twin on vs off |  | same | holds |
-| unaveraged FP64 ledger byte-identical, device twin on vs off |  | same | holds |
-| unaveraged mutation moves worst_theta | 9.8003 × 10{sup}`−5` | same | ≥ 3.0516 × 10{sup}`−5` |
-| unaveraged mutation moves worst_phasor | 3.2596 × 10{sup}`−5` | same | ≥ 3.2659 × 10{sup}`−6` |
-| unaveraged mutation moves worst_field | 7.7099 × 10{sup}`−4` | 7.7100 × 10{sup}`−4` | ≥ 1.2630 × 10{sup}`−4` (debug), ≥ 1.2629 × 10{sup}`−4` (production) |
-| unaveraged production power vs CPU | 1.5405 × 10{sup}`−3` | 1.5430 × 10{sup}`−3` | ≤ 5 × 10{sup}`−3` |
-| unaveraged frames on the device, count against the CPU | 9 | same | = 9 |
-| unaveraged field frames on the device, count against the CPU | 9 | same | = 9 |
-| unaveraged frames on against off, final beam and field identical (device) |  | same | holds |
-| unaveraged frames on against off, final beam and field identical (CPU) |  | same | holds |
-| unaveraged frames on the device land at the CPU's own s | 0 | same | ≤ 10{sup}`−9` |
-| unaveraged frames on the device name the chart they hold |  | same | holds |
-| unaveraged frames on the device carry the quiver in px | 4.2044 × 10{sup}`5` | same | ≥ 10{sup}`4` |
-| unaveraged frame px mean, device against CPU | 1.8951 × 10{sup}`−7` | same | ≤ 10{sup}`−5` |
-| unaveraged lockstep TD worst_x | 1.1342 × 10{sup}`−6` | same | ≤ 3.5 × 10{sup}`−6` |
-| unaveraged lockstep TD worst_px | 8.2940 × 10{sup}`−6` | same | ≤ 2.5 × 10{sup}`−5` |
-| unaveraged lockstep TD worst_y | 9.6623 × 10{sup}`−7` | same | ≤ 3 × 10{sup}`−6` |
-| unaveraged lockstep TD worst_py | 6.8603 × 10{sup}`−6` | same | ≤ 2.1 × 10{sup}`−5` |
-| unaveraged lockstep TD worst_pz | 1.9040 × 10{sup}`−6` | same | ≤ 6.5 × 10{sup}`−6` |
-| unaveraged lockstep TD worst_theta | 3.1743 × 10{sup}`−6` | same | ≤ 1.1 × 10{sup}`−5` |
-| unaveraged lockstep TD worst_phasor | 8.2935 × 10{sup}`−8` | same | ≤ 2.5 × 10{sup}`−7` |
-| unaveraged lockstep TD worst_source | 1.7073 × 10{sup}`−3` | same | ≤ 5 × 10{sup}`−3` |
-| unaveraged lockstep TD worst_field | 6.0329 × 10{sup}`−6` | same | ≤ 2 × 10{sup}`−5` |
-| unaveraged TD FP64 diag byte-identical, device twin on vs off |  | same | holds |
-| unaveraged production TD window power vs CPU | 8.3359 × 10{sup}`−6` | same | ≤ 5 × 10{sup}`−3` |
-| two unaveraged device runs, diag and ledger identical |  | same | holds |
-| FP32 transform pair energy loss, unaveraged input file | 1.2829 × 10{sup}`−7` | 1.2854 × 10{sup}`−7` | 5 × 10{sup}`−8` to 4 × 10{sup}`−7` |
-| setup counts the transform pairs, unaveraged input file | [5340, 5340] | same | = [5340, 5340] |
-| setup's projection over measured loss, unaveraged input file | 0.94781 | 0.94599 | 0.5 to 2 |
-| FP32 transform pair energy loss, averaged input file | 1.2733 × 10{sup}`−7` | same | 5 × 10{sup}`−8` to 4 × 10{sup}`−7` |
-| setup counts the transform pairs, averaged input file | [89, 0] | same | = [89, 0] |
-| setup's projection over measured loss, averaged input file | 0.95495 | same | 0.5 to 2 |
-| two-plane unaveraged lockstep worst_x | 1.9377 × 10{sup}`−6` | same | ≤ 3.5 × 10{sup}`−6` |
-| two-plane unaveraged lockstep worst_px | 2.9026 × 10{sup}`−6` | same | ≤ 2.5 × 10{sup}`−5` |
-| two-plane unaveraged lockstep worst_y | 2.2475 × 10{sup}`−6` | same | ≤ 3 × 10{sup}`−6` |
-| two-plane unaveraged lockstep worst_py | 4.6603 × 10{sup}`−6` | same | ≤ 2.1 × 10{sup}`−5` |
-| two-plane unaveraged lockstep worst_pz | 4.9647 × 10{sup}`−7` | same | ≤ 6.5 × 10{sup}`−6` |
-| two-plane unaveraged lockstep worst_theta | 2.2081 × 10{sup}`−6` | same | ≤ 1.1 × 10{sup}`−5` |
-| two-plane unaveraged lockstep worst_phasor | 1.6885 × 10{sup}`−8` | same | ≤ 2.5 × 10{sup}`−7` |
-| two-plane unaveraged lockstep worst_source | 1.9581 × 10{sup}`−4` | same | ≤ 5 × 10{sup}`−3` |
-| two-plane unaveraged lockstep worst_field | 2.0265 × 10{sup}`−6` | 2.0378 × 10{sup}`−6` | ≤ 2 × 10{sup}`−5` |
-| two-plane unaveraged lockstep guard [ticks] | 1.1170 × 10{sup}`8` | same | ≥ 10{sup}`7` |
-| two-plane unaveraged FP64 diag byte-identical, device twin on vs off |  | same | holds |
-| two-plane unaveraged FP64 ledger byte-identical, device twin on vs off |  | same | holds |
-| two-plane unaveraged mutation moves worst_theta | 9.7362 × 10{sup}`−5` | same | ≥ 2.2081 × 10{sup}`−5` |
-| two-plane unaveraged mutation moves worst_phasor | 3.1476 × 10{sup}`−5` | same | ≥ 8.4425 × 10{sup}`−7` |
-| two-plane unaveraged mutation moves worst_field | 2.1729 × 10{sup}`−4` | 2.1730 × 10{sup}`−4` | ≥ 4.053 × 10{sup}`−5` (debug), ≥ 4.0756 × 10{sup}`−5` (production) |
-| two-plane unaveraged production power x vs CPU | 2.0171 × 10{sup}`−4` | 2.0141 × 10{sup}`−4` | ≤ 5 × 10{sup}`−3` |
-| two-plane unaveraged production power y vs CPU | 3.4768 × 10{sup}`−2` | 3.4826 × 10{sup}`−2` | ≤ 0.1 |
-| two-plane unaveraged frames on against off, final beam and field identical (device) |  | same | holds |
-| FP32 transform pair energy loss, two-plane input file | 1.2972 × 10{sup}`−7` | 1.2997 × 10{sup}`−7` | 5 × 10{sup}`−8` to 4 × 10{sup}`−7` |
-| unaveraged spectral lockstep worst_x | 7.1415 × 10{sup}`−7` | same | ≤ 2.8 × 10{sup}`−6` |
-| unaveraged spectral lockstep worst_px | 1.8827 × 10{sup}`−6` | same | ≤ 1.8 × 10{sup}`−5` |
-| unaveraged spectral lockstep worst_y | 9.3288 × 10{sup}`−7` | same | ≤ 2.8 × 10{sup}`−6` |
-| unaveraged spectral lockstep worst_py | 5.9352 × 10{sup}`−6` | same | ≤ 1.8 × 10{sup}`−5` |
-| unaveraged spectral lockstep worst_pz | 8.9248 × 10{sup}`−7` | same | ≤ 5.7 × 10{sup}`−5` |
-| unaveraged spectral lockstep worst_theta | 2.3338 × 10{sup}`−6` | same | ≤ 1.1 × 10{sup}`−5` |
-| unaveraged spectral lockstep worst_phasor | 5.0129 × 10{sup}`−8` | same | ≤ 2.1 × 10{sup}`−7` |
-| unaveraged spectral lockstep worst_source | 3.4974 × 10{sup}`−2` | same | ≤ 0.25 |
-| unaveraged spectral lockstep worst_field | 5.7267 × 10{sup}`−6` | same | ≤ 2.4 × 10{sup}`−5` |
-| unaveraged spectral lockstep guard [ticks] | 2.7017 × 10{sup}`6` | same | ≥ 9 × 10{sup}`5` |
-| unaveraged spectral mutation moves worst_theta | 1.6316 × 10{sup}`−3` | same | ≥ 2.3338 × 10{sup}`−5` |
-| unaveraged spectral mutation moves worst_phasor | 5.2402 × 10{sup}`−5` | same | ≥ 2.5064 × 10{sup}`−6` |
-| unaveraged spectral mutation moves worst_field | 1.6776 × 10{sup}`−3` | same | ≥ 1.1453 × 10{sup}`−4` |
-| unaveraged spectral FP64 diag byte-identical, device twin on vs off |  | same | holds |
-| unaveraged spectral FP64 ledger byte-identical, device twin on vs off |  | same | holds |
-| unaveraged spectral production exit power vs CPU | 1.8577 × 10{sup}`−5` | same | ≤ 5 × 10{sup}`−3` |
-| unaveraged spectral ledger on the device, closure over the turnover | 3.7452 × 10{sup}`−4` | same | ≤ 1.1 × 10{sup}`−3` |
-| unaveraged spectral pulse planes, device against CPU | 147 | same | = 147 |
-| two unaveraged spectral device runs, every stats array identical | 0 | same | = 0 |
-| handedness on the device: (1, +i) reproduces the scalar seed's energy modulation | 1.6046 × 10{sup}`−7` | same | ≤ 10{sup}`−5` |
-| handedness on the device: (1, -i) leaves the beam unmodulated | 1.0053 × 10{sup}`−3` | same | ≤ 10{sup}`−2` |
-| spectral lockstep steady worst_x | 1.4742 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| spectral lockstep steady worst_px | 2.6274 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| spectral lockstep steady worst_y | 1.6628 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| spectral lockstep steady worst_py | 1.4070 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| spectral lockstep steady worst_pz | 1.3924 × 10{sup}`−7` | same | ≤ 6.5 × 10{sup}`−7` |
-| spectral lockstep steady worst_theta | 6.6186 × 10{sup}`−6` | same | ≤ 2.9 × 10{sup}`−5` |
-| spectral lockstep steady worst_phasor | 7.1121 × 10{sup}`−8` | same | ≤ 3.8 × 10{sup}`−7` |
-| spectral lockstep steady worst_source | 1.4695 × 10{sup}`−5` | same | ≤ 3.8 × 10{sup}`−5` |
-| spectral lockstep steady worst_field | 1.4691 × 10{sup}`−5` | same | ≤ 3.8 × 10{sup}`−5` |
-| spectral lockstep steady guard [ticks] | 8.8069 × 10{sup}`6` | same | ≥ 10{sup}`6` |
-| spectral FP64 diag byte-identical, device twin on vs off |  | same | holds |
-| spectral mutation moves worst_theta | 4.6867 × 10{sup}`−3` | same | ≥ 6.6186 × 10{sup}`−5` |
-| spectral mutation moves worst_source | 7.7486 × 10{sup}`−4` | same | ≥ 7.3475 × 10{sup}`−5` |
-| spectral production exit power vs CPU | 4.9739 × 10{sup}`−4` | same | 0 to 1.6 × 10{sup}`−3` |
-| spectral lockstep TD worst_x | 2.7493 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| spectral lockstep TD worst_px | 2.6433 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| spectral lockstep TD worst_y | 2.4632 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| spectral lockstep TD worst_py | 2.3730 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| spectral lockstep TD worst_pz | 1.4134 × 10{sup}`−7` | same | ≤ 6.5 × 10{sup}`−7` |
-| spectral lockstep TD worst_theta | 6.8614 × 10{sup}`−6` | same | ≤ 2.9 × 10{sup}`−5` |
-| spectral lockstep TD worst_phasor | 9.7239 × 10{sup}`−8` | same | ≤ 3.8 × 10{sup}`−7` |
-| spectral lockstep TD worst_source | 6.2583 × 10{sup}`−6` | same | ≤ 3.8 × 10{sup}`−5` |
-| spectral lockstep TD worst_field | 6.2685 × 10{sup}`−6` | same | ≤ 3.8 × 10{sup}`−5` |
-| spectral lockstep TD guard [ticks] | 6.8411 × 10{sup}`6` | same | ≥ 10{sup}`6` |
-| spectral TD FP64 diag byte-identical, device twin on vs off |  | same | holds |
-| spectral production TD window power vs CPU | 1.7086 × 10{sup}`−5` | same | ≤ 1.6 × 10{sup}`−3` |
-| spectral bank: the device's ledger closes at the CPU's level | 4.0690 × 10{sup}`−7` | same | ≤ 1.2 × 10{sup}`−6` |
-| spectral bank: pulse planes, device against CPU | 97 | same | = 97 |
-| spectral bank: escaped energy, device against CPU | 4.0686 × 10{sup}`−7` | same | ≤ 1.2 × 10{sup}`−6` |
-| spectral coarse field: slices a plane, device against CPU | 6 | same | = 6 |
-| spectral coarse production window power vs CPU | 5.3394 × 10{sup}`−5` | same | ≤ 1.6 × 10{sup}`−3` |
-| spectral coarse production exit power per slice vs CPU, over the peak | 9.1168 × 10{sup}`−5` | same | ≤ 3 × 10{sup}`−4` |
-| two spectral device runs, every stats array identical | 0 | same | = 0 |
-| spectral harmonic lockstep worst_x | 1.1731 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| spectral harmonic lockstep worst_px | 4.1970 × 10{sup}`−8` | same | ≤ 10{sup}`−6` |
-| spectral harmonic lockstep worst_y | 1.8743 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| spectral harmonic lockstep worst_py | 2.5511 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| spectral harmonic lockstep worst_pz | 1.9202 × 10{sup}`−7` | same | ≤ 1.3 × 10{sup}`−6` |
-| spectral harmonic lockstep worst_theta | 6.6187 × 10{sup}`−6` | same | ≤ 1.5 × 10{sup}`−4` |
-| spectral harmonic lockstep worst_phasor | 1.2542 × 10{sup}`−7` | same | ≤ 2.2 × 10{sup}`−5` |
-| spectral harmonic lockstep worst_source | 1.2337 × 10{sup}`−8` | same | ≤ 2.2 × 10{sup}`−4` |
-| spectral harmonic lockstep worst_field | 1.9190 × 10{sup}`−7` | same | ≤ 2.2 × 10{sup}`−4` |
-| spectral harmonic lockstep worst_phasor_h3 (per-member footer) | 8.7179 × 10{sup}`−8` | same | ≤ 6 × 10{sup}`−7` |
-| spectral harmonic lockstep worst_source_h3 (per-member footer) | 3.4498 × 10{sup}`−9` | same | ≤ 8 × 10{sup}`−6` |
-| spectral harmonic lockstep worst_field_h3 (per-member footer) | 3.4502 × 10{sup}`−9` | same | ≤ 8 × 10{sup}`−6` |
-| spectral harmonic production P1 vs CPU | 1.1461 × 10{sup}`−6` | same | ≤ 1.6 × 10{sup}`−3` |
-| spectral harmonic production P3 vs CPU | 6.0147 × 10{sup}`−4` | same | ≤ 1.8 × 10{sup}`−3` |
-| spectral two-plane lockstep worst_x | 1.4621 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| spectral two-plane lockstep worst_px | 1.5119 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| spectral two-plane lockstep worst_y | 1.4834 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| spectral two-plane lockstep worst_py | 1.4484 × 10{sup}`−7` | same | ≤ 10{sup}`−6` |
-| spectral two-plane lockstep worst_pz | 1.3326 × 10{sup}`−7` | same | ≤ 1.3 × 10{sup}`−6` |
-| spectral two-plane lockstep worst_theta | 2.2768 × 10{sup}`−6` | same | ≤ 1.5 × 10{sup}`−4` |
-| spectral two-plane lockstep worst_phasor | 1.6024 × 10{sup}`−8` | same | ≤ 2.2 × 10{sup}`−5` |
-| spectral two-plane lockstep worst_source | 8.1884 × 10{sup}`−7` | same | ≤ 2.2 × 10{sup}`−4` |
-| spectral two-plane lockstep worst_field | 8.3706 × 10{sup}`−7` | same | ≤ 2.2 × 10{sup}`−4` |
-| spectral crossed production Px vs CPU | 2.2716 × 10{sup}`−5` | same | ≤ 1.6 × 10{sup}`−3` |
-| spectral crossed production Py vs CPU | 1.5353 × 10{sup}`−3` | same | ≤ 1.3 × 10{sup}`−2` |
-| undulator spectrum, FLASH1, 55 periods, run.device = metal: planes that differ from the constant times conj(S), over the largest | 1.3046 × 10{sup}`−6` | same | ≤ 4 × 10{sup}`−6` |
-| undulator spectrum, FLASH1, 55 periods, run.device = metal: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 2.1042 × 10{sup}`−5` | same | ≤ 10{sup}`−3` |
-| undulator spectrum, FLASH1, 55 periods, run.device = metal: FWHM of the fundamental peak over 0.8859/N | 1.0001 | same | 0.999 to 1.001 |
-| undulator spectrum, FLASH1, 55 periods, run.device = metal: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 7.8797 × 10{sup}`−9` | same | ≤ 10{sup}`−6` |
-| undulator spectrum, FLASH1, 55 periods, run.device = metal: largest difference from sinc^2 over four lobes | 1.1109 × 10{sup}`−4` | same | ≤ 5 × 10{sup}`−4` |
-| undulator spectrum, FLASH1, 55 periods, run.device = metal: on-axis spectral intensity at the maximum over the closed form | 1.0000 | same | 0.999 to 1.001 |
-| undulator spectrum, FLASH1, 55 periods, run.device = metal: planes that differ from the CPU's, over the largest | 2.6060 × 10{sup}`−4` | same | ≤ 8 × 10{sup}`−4` |
+The section checks the device backend, `run.device = "metal"`, which executes the FEL step on a GPU in single precision through Metal (`src/fel_device_mod.f90`, `src/device/lucifer_metal.mm`). The device holds the phase of a particle as a 64-bit integer in units of $2\pi/2^{32}$ and accumulates the source of a cell of the grid as an integer. The beam and the field are held on the device from the entry of an FEL element to its end and are returned to the host at the positions of the records of the stats file. With `run.fp32_check` the device takes the role of the single-precision twin ([](#val-levels-fp32-lockstep)): the double-precision step is made on the CPU as it is without the device, the device advances the same step from the same state, and the program writes the largest difference of each quantity to `<out_root>.fp32.txt`. The parts compare the differences of one step with fixed ceilings, require that the double-precision results of a run be unchanged by the device in the role of the twin and that the levels respond to an error introduced into the kernels, and compare runs that the device executes with the same runs on the CPU. They cover the averaged model in a steady state and on a time-dependent window, the configurations that are refused, harmonic members and two polarizations of the field set ([](#sec-field-set)), slice migration, the reproducibility and the accuracy of the deposit, the source filter, the unaveraged model, the spectral propagator, the chamber wake and the spontaneous radiation of one undulator. Unless a part states otherwise, a run is one helical undulator segment of 3.99 m of the Benchmark1-SASE line at a wavelength of 0.1 nm, with 1024 macroparticles per slice in beamlets of 8, a transverse grid of 64 points and the source filter off, at 4 threads. The validation suite runs the section where the program reports a usable device under `--version`, and omits it otherwise. The script is `tests/scripts/check_device.py`.
+
+(val-levels-device-steady)=
+#### The step of the device in a steady state
+
+The run is a steady state, one slice with a current of 3000 A and a seed of 5 kW, with `run.device = "metal"` and `run.fp32_check = "lockstep"`. In this mode the state of the device is formed again before every step from the double-precision state: the transverse coordinates and the energy offset $\gamma - \gamma_0$ of each particle are rounded to single precision, its phase is converted to an integer number of units of $2\pi/2^{32}$, measured from the mean position of its slice, and the field is rounded from the double-precision record. The device then executes the whole step, which consists of its transverse maps, the longitudinal push, the deposit of the source and the field solve, so that each level is the error of one step. The segment is traversed in 89 steps of at most three undulator periods. The notes of this part define the levels for every lockstep run of the section. Where the field set of a run has more than one member, the phasor of the member of harmonic number $h$ is evaluated at $h\theta_j$, and the levels of the phasor, of the source and of the field are the largest over the members. The steady state is run four more times. The first of these runs has neither the device nor the twin. The second is the lockstep run with `run.fp32_mutate = true`, a key that exists for checks of this kind. With the device it rounds the integer phase that is sent to the device to a multiple of 65536 units, multiplies the constant term of the detuning in the kernel of the push by $1 + 2^{-12}$, and rounds the phase that the kernel of the deposit reads to 256 spacings of the single-precision number. The third has `run.fp32_check = "freerun"`, in which the state is sent to the device at the first step alone and the device retains its particles and its field from one step to the next. The fourth has the device and no twin, so that the device executes the steps of the run and the double-precision step is not made.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| device lockstep steady worst_x | 1.4742 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| device lockstep steady worst_px | 2.6274 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| device lockstep steady worst_y | 1.6628 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| device lockstep steady worst_py | 1.4070 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| device lockstep steady worst_pz | 1.3924 × 10{sup}`−7` | same | ≤ 1.3 × 10{sup}`−6` | 2 |
+| device lockstep steady worst_theta | 6.6186 × 10{sup}`−6` | same | ≤ 1.5 × 10{sup}`−4` | 3 |
+| device lockstep steady worst_phasor | 7.1121 × 10{sup}`−8` | same | ≤ 2.2 × 10{sup}`−5` | 4 |
+| device lockstep steady worst_source | 1.4695 × 10{sup}`−5` | same | ≤ 2.2 × 10{sup}`−4` | 5 |
+| device lockstep steady worst_field | 1.4694 × 10{sup}`−5` | same | ≤ 2.2 × 10{sup}`−4` | 6 |
+| device lockstep steady guard [ticks] | 8.8069 × 10{sup}`6` | same | ≥ 10{sup}`6` | 7 |
+| bucket wraps asserted exact on device |  | same | holds | 8 |
+| FP64 diag byte-identical, device twin on vs off |  | same | holds | 9 |
+| mutation moves worst_theta | 4.6867 × 10{sup}`−3` | same | ≥ 6.6186 × 10{sup}`−5` | 10 |
+| mutation moves worst_source | 7.7486 × 10{sup}`−4` | same | ≥ 7.3475 × 10{sup}`−5` | 10 |
+| device freerun compounds past lockstep (phasor) | 1.0290 × 10{sup}`−6` | same | ≥ 7.1121 × 10{sup}`−8` | 11 |
+| device freerun end-to-end power | 4.9853 × 10{sup}`−4` | same | 0 to 1.6 × 10{sup}`−3` | 12 |
+| device production exit power vs CPU | 4.9853 × 10{sup}`−4` | same | 0 to 1.6 × 10{sup}`−3` | 13 |
+
+1. The value is the largest difference between a transverse coordinate of a particle, $x$, $p_x$, $y$ or $p_y$ as the row names it, after one step of the device and after the double-precision step, divided by the largest magnitude of that coordinate in the slice. It is the worst over the slices and over the steps of the run. The device advances these coordinates with its own single-precision maps. The twin on the CPU ([](#val-levels-fp32-lockstep-steady)) takes them from the double-precision step, and its four columns are not checked. The ceiling of the four rows was fixed when the check was written, above the first levels of the device.
+2. The value is the largest difference between the relative momentum deviation $p_z = (p - p_0)/p_0$ of a particle after one step of the device and after the double-precision step, divided by the largest $|p_z|$ of the slice. It is the worst over the slices and over the steps of the run. The device integrates the energy as the single-precision offset $\gamma - \gamma_0$, and the host converts the offset to $p_z$ in double precision. The ceiling is three times the level that the twin on the CPU gave for this quantity when the check was written.
+3. The value is the largest difference, in radians, between the ponderomotive phase of a particle after one step of the device and after the double-precision step. It is the worst over the slices and over the steps of the run. The device holds the phase as an integer number of units of $2\pi/2^{32}$, measured from a reference of the slice that the host holds in double precision, and the phase of the double-precision step is referred to the same reference. The difference is not divided by a scale. The ceiling is three times the level that the twin on the CPU gave for this quantity when the check was written.
+4. The value is the modulus of the difference between the source phasor $\sum_j w_j f_j e^{-i\theta_j}$ of a slice after one step of the device and after the double-precision step, divided by $\sum_j w_j f_j$, where $w_j$ is the weight of a macroparticle, $\theta_j$ its phase and $f_j$ the ratio of the undulator parameter at its position to that on the axis. Both sums are evaluated in double precision, each from the coordinates and the phases of its own step. It is the worst over the slices and over the steps of the run. With this normalization the value is the error of the bunching factor. The ceiling is three times the level that the twin on the CPU gave for this quantity when the check was written.
+5. The value is the Euclidean norm, over the transverse grid, of the difference between the source of a slice that the device deposited and the source deposited in double precision from the particles after the double-precision step, multiplied by the factor of two with which the source enters the field and divided by the norm of the double-precision field of the fundamental after the step. It is the worst over the slices and over the steps of the run. The device deposits the particles after its own push, so that the value contains the error of that push as well as the error of the deposit, where the row of the twin on the CPU contains the error of the deposit alone. The ceiling is three times the level that the twin on the CPU gave for this quantity when the check was written.
+6. The value is the Euclidean norm, over the transverse grid and the components of the polarization, of the difference between the field of a slice on the device and the double-precision field after one step, divided by the norm of the double-precision field of the fundamental. It is the worst over the slices and over the steps of the run. The field of the device is rounded from the double-precision record before the step and is advanced by the single-precision transforms of the device with its own source. The ceiling is three times the level that the twin on the CPU gave for this quantity when the check was written.
+7. For each slice and step the guard of the phase is the median, over the particles, of the magnitude of the increment that the integration of the step adds to the integer phase of a particle, in units of $2\pi/2^{32}$. The value is the smallest over the slices and over the steps of the run. The unit is the same for every particle, where the guard of the twin on the CPU is counted in spacings of single-precision numbers at the residual phase ([](#perf-fp32-twin)). An increment below one unit is lost in the rounding. The program refuses a run whose guard is below 32, and the check requires $10^{6}$.
+8. The assertion is that the file `<out_root>.fp32.txt` of the lockstep run contains the line `# device_wrap_exact T`. At its setup the program shifts 4096 integer phases on the device by the whole number of radiation periods of one slice spacing and then by the opposite amount (`luc_dev_wrap_check`). It requires that every integer return to its value and that the single-precision phase which the kernels extract from each integer be identical, bit for bit, before and after the first shift. A run in which the comparison fails is refused before the line is written, so that the line can state `T` alone and the row establishes that the comparison was made.
+9. The assertion is that the diagnostic file `<out_root>.diag.txt` of the lockstep run with the device in the role of the twin is identical, byte for byte, to that of the same run with neither the device nor the twin. The device receives a copy of the double-precision state and writes none of it, so that the double-precision results of a run must not depend on the instrument.
+10. The value is the worst difference of the quantity that the row names, the phase or the source, defined as in [](#val-levels-device-steady), in the run with `run.fp32_mutate = true`. It must reach ten times the level of the run without the mutation for the phase, and five times that level for the source. It is not required to exceed its ceiling.
+11. The value is the worst difference of the source phasor, defined as in [](#val-levels-device-steady), in the run in the freerun mode. It must exceed the level of the lockstep run of the same part. A device that retains its state accumulates the error of every step, so that a level equal to that of the lockstep run would show that the state had not been retained.
+12. The value is the relative difference between the power of the field on the device and that of the double-precision field after the last step of the run in the freerun mode, where the power is the sum of the squared modulus of the field over the transverse grid. The value must be positive, since a difference of zero would show that the device had not advanced a state of its own. The upper bound was fixed at approximately three times the first measurement of this difference.
+13. The value is the relative difference of the power at the exit of the segment, in the last record of the diagnostic file, between the run that the device executes without a twin and the run on the CPU. The value must be positive, since a difference of zero would show that the steps had been made on the CPU. The upper bound is that of the preceding row, since the run on the device and the twin in the freerun mode both retain the single-precision state over the segment.
+
+(val-levels-device-window)=
+#### The time-dependent window
+
+The window contains 8 slices of 3 wavelengths with a uniform current of 2000 A, no seed and shot noise by the method `"first_order"`. A step of three undulator periods slips the field by one slice, and the device then displaces its record of the field by one slice at every step. Three runs are made at 8 threads: under `run.fp32_check = "lockstep"` with the device in the role of the twin, with neither the device nor the twin, and with the device and no twin.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| device lockstep TD worst_x | 2.7499 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| device lockstep TD worst_px | 2.6433 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| device lockstep TD worst_y | 2.4626 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| device lockstep TD worst_py | 2.3730 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| device lockstep TD worst_pz | 1.4008 × 10{sup}`−7` | same | ≤ 1.3 × 10{sup}`−6` | 1 |
+| device lockstep TD worst_theta | 6.8805 × 10{sup}`−6` | same | ≤ 1.5 × 10{sup}`−4` | 1 |
+| device lockstep TD worst_phasor | 9.9318 × 10{sup}`−8` | same | ≤ 2.2 × 10{sup}`−5` | 1 |
+| device lockstep TD worst_source | 6.2628 × 10{sup}`−6` | same | ≤ 2.2 × 10{sup}`−4` | 1 |
+| device lockstep TD worst_field | 6.2727 × 10{sup}`−6` | same | ≤ 2.2 × 10{sup}`−4` | 1 |
+| device lockstep TD guard [ticks] | 6.8411 × 10{sup}`6` | same | ≥ 10{sup}`6` | 2 |
+| TD FP64 diag byte-identical, device twin on vs off |  | same | holds | 3 |
+| device production TD window power vs CPU | 1.4862 × 10{sup}`−5` | same | ≤ 1.6 × 10{sup}`−3` | 4 |
+
+1. The value is the level of the quantity that the row names, as [](#val-levels-device-steady) defines it, in the lockstep run of this part. The ceiling is that of the same quantity there.
+2. For each slice and step the guard of the phase is the median, over the particles, of the magnitude of the increment that the integration of the step adds to the integer phase of a particle, in units of $2\pi/2^{32}$. The value is the smallest over the slices and over the steps of the run. The unit is the same for every particle, where the guard of the twin on the CPU is counted in spacings of single-precision numbers at the residual phase ([](#perf-fp32-twin)). An increment below one unit is lost in the rounding. The program refuses a run whose guard is below 32, and the check requires $10^{6}$.
+3. The assertion is that the diagnostic file `<out_root>.diag.txt` of the lockstep run with the device in the role of the twin is identical, byte for byte, to that of the same run with neither the device nor the twin. The device receives a copy of the double-precision state and writes none of it, so that the double-precision results of a run must not depend on the instrument.
+4. The value is the relative difference of the power of the window at the last record of the diagnostic file, summed over the 8 slices, between the run that the device executes without a twin and the run on the CPU. The bound is the upper bound of the two end-to-end rows of [](#val-levels-device-steady).
+
+(val-levels-device-refusals)=
+#### Refusals, and the bank at its default
+
+Five runs of the steady state of [](#val-levels-device-steady) request the device with a configuration outside its scope, or a device that the program does not have. Each must end with an error, since the program does not replace a run that the device cannot make by a run on the CPU. A sixth run states `run.device = "metal"` and neither key of the escaped-field bank. The bank is on by default, and under the slice propagator the device does not form it, so that this run is made without the bank.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| refused: does not cover spontaneous radiation |  | same | holds | 1 |
+| refused: unrecognized device |  | same | holds | 2 |
+| refused: does not cover the escaped-field bank |  | same | holds | 3 |
+| refused: write_escaped, which asks for the bank |  | same | holds | 4 |
+| refused: unsupported grid, nearest size named |  | same | holds | 5 |
+| bank at its default: the device runs without it, records the key as false, writes no field file |  | same | holds | 6 |
+
+1. The assertion is that a run with the device and `bmad.radiation_damping_on = true` ends with a nonzero status and a message that contains `DOES NOT COVER SPONTANEOUS RADIATION`. The kernels of the device do not apply the radiation damping or the radiation fluctuations of Bmad, and `fel_setup_mod` refuses either of them with the device.
+2. The assertion is that a run with `run.device = "cuda"` ends with a nonzero status and a message that contains `device = "cuda" IS NOT ONE OF`. The table of the input keys admits the values `"off"` and `"metal"`, and a value outside its list is refused where the input file is read.
+3. The assertion is that a run with the device and `run.keep_escaped_field = true` ends with a nonzero status and a message that contains `DOES NOT COVER THE ESCAPED-FIELD BANK`. Under the slice propagator the device does not form the bank, and a bank that the input file requests is refused.
+4. The assertion is that a run with the device and `run.write_escaped = true` ends with a nonzero status and the message of the preceding row. The file of the escaped field is written from the bank, so that a request for the file is a request for the bank.
+5. The assertion is that a run with the device and `field.grid_n_pts = 65` ends with a nonzero status and a message that contains `nearest supported size is 64`. The field solver of the device transforms grids of 64, 128, 256, 512 and 1024 points, and its message names the nearest of these sizes.
+6. The assertion has three conditions for the run that states the device and neither key of the bank. The stats file contains `field/total/escaped_energy` and `field/total/pulse_energy`. It records `run.keep_escaped_field` as false with the origin `derived`. The run writes neither the file of the escaped field nor the pulse file. `fel_setup_mod` turns the bank off for a run on the device that states neither key.
+
+(val-levels-device-harmonics)=
+#### A third harmonic on a bunched beam
+
+The lattice is a planar undulator of 1.98 m with a period of 15 mm and an rms undulator parameter of 0.84853, traversed in 44 steps of three periods, and the field set has the members 1 and 3. A steady state of 3000 A with 8192 macroparticles and a seed of 1 GW bunches the beam over that length, so that its bunching at the third harmonic is far above rounding. The run is made five times: in lockstep with the device in the role of the twin, with neither the device nor the twin, with `run.fp32_mutate = true`, in the freerun mode, and with the device and no twin. A sixth run, on the device, tracks the beam at the exit of the run on the CPU for one step of three periods from the final field of that run with its values set to zero.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| harmonic lockstep worst_x | 1.1731 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| harmonic lockstep worst_px | 4.1970 × 10{sup}`−8` | same | ≤ 10{sup}`−6` | 1 |
+| harmonic lockstep worst_y | 1.8743 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| harmonic lockstep worst_py | 2.5511 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| harmonic lockstep worst_pz | 1.9202 × 10{sup}`−7` | same | ≤ 1.3 × 10{sup}`−6` | 1 |
+| harmonic lockstep worst_theta | 6.6187 × 10{sup}`−6` | same | ≤ 1.5 × 10{sup}`−4` | 1 |
+| harmonic lockstep worst_phasor | 1.2542 × 10{sup}`−7` | same | ≤ 2.2 × 10{sup}`−5` | 1 |
+| harmonic lockstep worst_source | 1.2337 × 10{sup}`−8` | same | ≤ 2.2 × 10{sup}`−4` | 1 |
+| harmonic lockstep worst_field | 1.9571 × 10{sup}`−7` | same | ≤ 2.2 × 10{sup}`−4` | 1 |
+| harmonic lockstep worst_phasor_h3 (per-member footer) | 8.7179 × 10{sup}`−8` | same | ≤ 6 × 10{sup}`−7` | 2 |
+| harmonic lockstep worst_source_h3 (per-member footer) | 3.4498 × 10{sup}`−9` | same | ≤ 8 × 10{sup}`−6` | 2 |
+| harmonic lockstep worst_field_h3 (per-member footer) | 3.4501 × 10{sup}`−9` | same | ≤ 8 × 10{sup}`−6` | 2 |
+| harmonic footer carries the fundamental too |  | same | holds | 3 |
+| harmonic FP64 diag byte-identical, device twin on vs off |  | same | holds | 4 |
+| harmonic mutation moves worst_theta | 4.7036 × 10{sup}`−3` | same | ≥ 6.6187 × 10{sup}`−5` | 5 |
+| harmonic mutation moves worst_source_h3 | 6.4856 × 10{sup}`−7` | same | ≥ 1.7249 × 10{sup}`−8` | 5 |
+| harmonic freerun compounds past lockstep (phasor) | 3.0833 × 10{sup}`−6` | same | ≥ 1.2542 × 10{sup}`−7` | 6 |
+| harmonic production P1 vs CPU (bunched beam) | 1.9372 × 10{sup}`−6` | same | ≤ 1.6 × 10{sup}`−3` | 7 |
+| harmonic production P3 vs CPU (bunched beam) | 6.0080 × 10{sup}`−4` | same | ≤ 1.8 × 10{sup}`−3` | 7 |
+| device one-step deposit P3/P1 vs the Bessel closed form | 1.8517 × 10{sup}`−6` | same | ≤ 1.3 × 10{sup}`−5` | 8 |
+
+1. The value is the level of the quantity that the row names, as [](#val-levels-device-steady) defines it, in the lockstep run of this part. The ceiling is that of the same quantity there.
+2. The value is the level of the phasor, of the source or of the field of the third harmonic alone in the lockstep run of this part. For a field set of more than one member the program writes the levels of each member to `<out_root>.fp32.txt` after those of the run. The phasor of the harmonic is evaluated at $3\theta_j$ and divided by $\sum_j w_j f_j$. Its source and its field are divided by the norm of the double-precision field of the fundamental, since the double-precision field of a harmonic that the beam does not yet radiate is of the order of rounding and provides no scale. The ceilings are three times the first levels on the time-dependent window of [](#val-levels-device-harmonics-window), where they were larger than in the steady state.
+3. The assertion is that the lines of the members in `<out_root>.fp32.txt` contain the line `worst_phasor_h1`. The program writes the levels of every member of the set, the fundamental included.
+4. The assertion is that the diagnostic file `<out_root>.diag.txt` of the lockstep run with the device in the role of the twin is identical, byte for byte, to that of the same run with neither the device nor the twin. The device receives a copy of the double-precision state and writes none of it, so that the double-precision results of a run must not depend on the instrument.
+5. The value is the worst difference of the phase, or of the source of the third harmonic, in the run with `run.fp32_mutate = true`, which [](#val-levels-device-steady) describes. It must reach ten times the level of the run without the mutation for the phase, and five times that level for the source of the harmonic. It is not required to exceed its ceiling.
+6. The value is the worst difference of the source phasor, defined as in [](#val-levels-device-steady), in the run in the freerun mode. It must exceed the level of the lockstep run of the same part. A device that retains its state accumulates the error of every step, so that a level equal to that of the lockstep run would show that the state had not been retained.
+7. The value is the relative difference of the power of a member of the field set at the exit, `field/total/power` or `field/harm3/total/power` of the stats file, between the run that the device executes without a twin and the run on the CPU. The bound of the fundamental is the upper bound of the end-to-end rows of [](#val-levels-device-steady). The bound of the third harmonic is three times the first measurement of its difference on this beam.
+8. The value is the relative difference between the ratio $P_3/P_1$ of the powers of the two members after one integration step of the device from a field of zero and the same ratio computed from the particles of the final dump of that run, as in [](#val-levels-harmonics-deposit). A field of zero remains zero under diffraction, so that the field after the step is the deposit alone. On the CPU the difference is rounding in double precision, and on the device it is the error of the single-precision deposit of the two members. The bound is three times the first measurement.
+
+(val-levels-device-harmonics-window)=
+#### A third harmonic on a time-dependent window
+
+The planar undulator of [](#val-levels-device-harmonics) has a length of 3.96 m here. The window contains 8 slices of one wavelength with 2048 macroparticles per slice and a charge of 8 fC, a seed of 10 kW and shot noise by the method `"first_order"`, and the field set has the members 1 and 3. A step of three periods slips the field by three slices, and `run.step_slip_max` is set to 0, which admits such a step. Three runs are made at 8 threads: in lockstep with the device in the role of the twin, with neither the device nor the twin, and with the device and no twin. A run on the device under the slice propagator keeps no bank ([](#val-levels-device-refusals)), and it records the energy that leaves the window in each member.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| harmonic lockstep TD worst_x | 1.5143 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| harmonic lockstep TD worst_px | 4.3578 × 10{sup}`−8` | same | ≤ 10{sup}`−6` | 1 |
+| harmonic lockstep TD worst_y | 2.3809 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| harmonic lockstep TD worst_py | 3.5137 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| harmonic lockstep TD worst_pz | 1.6015 × 10{sup}`−7` | same | ≤ 1.3 × 10{sup}`−6` | 1 |
+| harmonic lockstep TD worst_theta | 7.1047 × 10{sup}`−6` | same | ≤ 1.5 × 10{sup}`−4` | 1 |
+| harmonic lockstep TD worst_phasor | 2.0782 × 10{sup}`−7` | same | ≤ 2.2 × 10{sup}`−5` | 1 |
+| harmonic lockstep TD worst_source | 4.6751 × 10{sup}`−6` | same | ≤ 2.2 × 10{sup}`−4` | 1 |
+| harmonic lockstep TD worst_field | 4.6751 × 10{sup}`−6` | same | ≤ 2.2 × 10{sup}`−4` | 1 |
+| harmonic lockstep TD worst_phasor_h3 | 2.0782 × 10{sup}`−7` | same | ≤ 6 × 10{sup}`−7` | 2 |
+| harmonic lockstep TD worst_source_h3 | 2.5907 × 10{sup}`−6` | same | ≤ 8 × 10{sup}`−6` | 2 |
+| harmonic lockstep TD worst_field_h3 | 2.5907 × 10{sup}`−6` | same | ≤ 8 × 10{sup}`−6` | 2 |
+| harmonic TD FP64 diag byte-identical, device twin on vs off |  | same | holds | 3 |
+| harmonic TD run records the escaped energy (CPU) |  | same | holds | 4 |
+| harmonic TD run records the escaped energy (device) |  | same | holds | 4 |
+| harmonic production TD escaped energy h1 vs CPU | 1.1437 × 10{sup}`−6` | same | ≤ 1.6 × 10{sup}`−3` | 5 |
+| harmonic production TD escaped energy h3 vs CPU | 1.2775 × 10{sup}`−5` | same | ≤ 1.8 × 10{sup}`−3` | 5 |
+| harmonic production TD window P1 vs CPU | 7.9024 × 10{sup}`−7` | same | ≤ 1.6 × 10{sup}`−3` | 6 |
+| harmonic production TD window P3 vs CPU (shot-noise b3) | 4.5180 × 10{sup}`−6` | same | ≤ 1.8 × 10{sup}`−3` | 6 |
+
+1. The value is the level of the quantity that the row names, as [](#val-levels-device-steady) defines it, in the lockstep run of this part. The ceiling is that of the same quantity there.
+2. The value is the level of the phasor, of the source or of the field of the third harmonic alone in the lockstep run of this part. For a field set of more than one member the program writes the levels of each member to `<out_root>.fp32.txt` after those of the run. The phasor of the harmonic is evaluated at $3\theta_j$ and divided by $\sum_j w_j f_j$. Its source and its field are divided by the norm of the double-precision field of the fundamental, since the double-precision field of a harmonic that the beam does not yet radiate is of the order of rounding and provides no scale. The ceilings are three times the first levels on the time-dependent window of [](#val-levels-device-harmonics-window), where they were larger than in the steady state.
+3. The assertion is that the diagnostic file `<out_root>.diag.txt` of the lockstep run with the device in the role of the twin is identical, byte for byte, to that of the same run with neither the device nor the twin. The device receives a copy of the double-precision state and writes none of it, so that the double-precision results of a run must not depend on the instrument.
+4. The assertion is that the group `run` of the stats file of the run that the row names, on the CPU or on the device, contains `escaped_energy_h1` and `escaped_energy_h3`, the energy that the slippage carried out of the window in each member.
+5. The value is the relative difference of the escaped energy of a member, `run/escaped_energy_h<h>` of the stats file, between the run on the device and the run on the CPU. The energy of a plane that leaves the window is its power multiplied by the light time of one slice spacing, a spacing that is counted in wavelengths of the fundamental for every member. A light time formed from the wavelength of the member would give a third of the energy of the third harmonic. The energy of the run on the CPU must also be positive. The bounds are those of the powers of the two members in [](#val-levels-device-harmonics).
+6. The value is the relative difference of the power of a member of the field set at the last record of the stats file, summed over the 8 slices of the window, between the run on the device and the run on the CPU. With shot noise the bunching at the third harmonic is of the order of $1/\sqrt{N}$ for $N$ electrons in a slice, which is far above the ceiling of the phasor of the harmonic, so that the power of the harmonic is compared where the device resolves its bunching. The bounds are those of the powers of the two members in [](#val-levels-device-harmonics).
+
+(val-levels-device-genesis-harmonics)=
+#### A third harmonic on a time-dependent window, compared with Genesis4
+
+Genesis4 runs the planar undulator of 3.96 m of [](#val-levels-device-harmonics-window) on a window of 8 slices of one wavelength, with shot noise, a current of 3000 A, a seed of 5 kW, a third harmonic without a seed and a transverse grid of 64 points. Its initial particles and its initial field are converted to openPMD and are the start of a run on the CPU and of a run on the device, at 8 threads, with the members 1 and 3 of the field set. A step of Genesis4 slips the field by three slices on this window, and `run.step_slip_max` is set to 0, which admits such a step. The power of each member, summed over the slices, is compared along the undulator with that of Genesis4. The script prints the two differences of the run on the CPU and does not check them.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| device vs Genesis, TD planar with shot noise, P1 | 1.4734 × 10{sup}`−5` | same | ≤ 1.6 × 10{sup}`−3` | 1 |
+| device vs Genesis, TD planar with shot noise, P3 | 2.3199 × 10{sup}`−5` | same | ≤ 1.8 × 10{sup}`−3` | 1 |
+
+1. The value is the largest difference along the undulator between the power of a member in the run on the device and in the run of Genesis4, each summed over the slices of the window, divided by the largest power of that member in the run of Genesis4. For the third harmonic the first eighth of the records is omitted. The bounds are those of the comparison of the device with the CPU in [](#val-levels-device-harmonics), and no bound was derived for the comparison with Genesis4.
+
+(val-levels-device-element-offsets)=
+#### The offsets and kicks of an undulator element
+
+The lattice is the planar undulator of 40 periods of `tests/scripts/check_element_offsets.py` ([](#val-levels-element-offsets)) with an `x_offset`, a `y_offset`, a `kx`, an `hkick` and a `vkick` set on the element together. A beam of 256 macroparticles in beamlets of 4, without a seed and without shot noise, is tracked in the averaged model on a grid of 64 points, on the CPU and on the device.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| device vs CPU, exit orbit with an x_offset, y_offset, kx and kick (all) | 1.0752 × 10{sup}`−5` | same | ≤ 5 × 10{sup}`−5` | 1 |
+
+1. The value is the largest difference of a transverse position of a particle in the final dump between the run on the device and the run on the CPU, divided by the largest magnitude of a position in the run on the CPU, or the same ratio of the transverse momenta where that is the larger. The device applies the offsets, the focusing of `kx` and the kicks in its single-precision transverse maps. The bound is $5\times10^{-5}$.
+
+(val-levels-device-harmonic-floor)=
+#### The fundamental with a third harmonic and no shot noise
+
+A steady state of 3000 A with 2048 macroparticles and a seed of 5 kW is run on the planar undulator of 3.96 m with the members 1 and 3 of the field set and without shot noise, on the CPU and on the device. The check is of the fundamental alone. In a load without shot noise the bunching at the third harmonic arises from the response of the beam to the seed alone, and in this run it is far below the single-precision error of the phasor of the harmonic on the device, which [](#val-levels-device-harmonics) bounds for one step. The power of the third harmonic on the device is then that of this error and not that of the run on the CPU. The script prints the ratio of the two powers and does not check it.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| quiet-start dark harmonic: fundamental P1 vs CPU | 3.0363 × 10{sup}`−4` | same | ≤ 1.6 × 10{sup}`−3` | 1 |
+
+1. The value is the relative difference of the power of the fundamental at the exit, `field/total/power` of the stats file, between the run on the device and the run on the CPU. The bound is the upper bound of the end-to-end rows of [](#val-levels-device-steady).
+
+(val-levels-device-two-polarization)=
+#### Two polarizations in a steady state
+
+The crossed line of `tests/scripts/check_two_polarization.py` ([](#val-levels-two-polarization-crossed)) consists of a planar undulator of 0.60 m, a drift of 0.20 m and the same undulator at a `tilt` of $\pi/2$, and is traversed in steps of one undulator period. A steady state of 3000 A with 2048 macroparticles and a seed of 10 kW that is polarized in $x$ is run in the averaged model, with the components $\hat E_x$ and $\hat E_y$ of the field on the device. Four runs are made: in lockstep with the device in the role of the twin, with neither the device nor the twin, with `run.fp32_mutate = true`, and with the device and no twin. A fifth run, on the device, is of the line in which a drift of 0.60 m replaces the tilted undulator.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| two-plane lockstep worst_x | 1.4621 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| two-plane lockstep worst_px | 1.5119 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| two-plane lockstep worst_y | 1.4834 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| two-plane lockstep worst_py | 1.4484 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| two-plane lockstep worst_pz | 1.3326 × 10{sup}`−7` | same | ≤ 1.3 × 10{sup}`−6` | 1 |
+| two-plane lockstep worst_theta | 2.2768 × 10{sup}`−6` | same | ≤ 1.5 × 10{sup}`−4` | 1 |
+| two-plane lockstep worst_phasor | 1.6024 × 10{sup}`−8` | same | ≤ 2.2 × 10{sup}`−5` | 1 |
+| two-plane lockstep worst_source | 8.1884 × 10{sup}`−7` | same | ≤ 2.2 × 10{sup}`−4` | 1 |
+| two-plane lockstep worst_field | 8.3757 × 10{sup}`−7` | same | ≤ 2.2 × 10{sup}`−4` | 1 |
+| two-plane FP64 diag byte-identical, device twin on vs off |  | same | holds | 2 |
+| two-plane mutation moves worst_theta | 1.6319 × 10{sup}`−3` | same | ≥ 2.2768 × 10{sup}`−5` | 3 |
+| two-plane mutation moves worst_source | 1.4141 × 10{sup}`−4` | same | ≥ 4.0942 × 10{sup}`−6` | 3 |
+| crossed production Px vs CPU | 2.2759 × 10{sup}`−5` | same | ≤ 1.6 × 10{sup}`−3` | 4 |
+| crossed production Py vs CPU | 1.5352 × 10{sup}`−3` | same | ≤ 1.3 × 10{sup}`−2` | 4 |
+| crossed device: x-field isolation through the y set, \|ln(Px/P_drift)\| | 5.1262 × 10{sup}`−6` | same | ≤ 1.3 × 10{sup}`−5` | 5 |
+| crossed device: afterburner floor, Py/Px | 1.3783 × 10{sup}`−4` | same | ≥ 7.8125 × 10{sup}`−5` | 6 |
+
+1. The value is the level of the quantity that the row names, as [](#val-levels-device-steady) defines it, in the lockstep run of this part. The ceiling is that of the same quantity there.
+2. The assertion is that the diagnostic file `<out_root>.diag.txt` of the lockstep run with the device in the role of the twin is identical, byte for byte, to that of the same run with neither the device nor the twin. The device receives a copy of the double-precision state and writes none of it, so that the double-precision results of a run must not depend on the instrument.
+3. The value is the worst difference of the quantity that the row names, the phase or the source, defined as in [](#val-levels-device-steady), in the run with `run.fp32_mutate = true`. It must reach ten times the level of the run without the mutation for the phase, and five times that level for the source. It is not required to exceed its ceiling.
+4. The value is the relative difference of the power of one component of the field in the final dump, $\hat E_x$ or $\hat E_y$ as the row names it, between the run that the device executes without a twin and the run on the CPU. The bound of $\hat E_x$ is the upper bound of the end-to-end rows of [](#val-levels-device-steady). The bound of $\hat E_y$ is three times the first measurement of its difference.
+5. The value is $|\ln(P_x/P_{\mathrm{drift}})|$ on the device, where $P_x$ is the power of the component $\hat E_x$ in the final dump of the crossed line and $P_{\mathrm{drift}}$ is the power in the final dump of the line in which a drift of 0.60 m replaces the tilted undulator. The tilted undulator must not couple to $\hat E_x$, so that the two powers differ by the rounding of the single-precision step alone. The bound is three times the first measurement.
+6. The value is the ratio $P_y/P_x$ of the powers of the two components in the final dump of the crossed line on the device. The component $\hat E_y$ is radiated in the tilted undulator by the bunching that the seed produced in the first, and a component without power gives a ratio of zero. The bound is the reciprocal of the bound of the same check on the CPU, $1.28\times10^{4}$ ([](#val-levels-two-polarization-crossed)).
+
+(val-levels-device-two-polarization-window)=
+#### Two polarizations on a time-dependent window
+
+The crossed line of [](#val-levels-device-two-polarization) is run on a window of 8 slices of one wavelength with 2048 macroparticles per slice, a charge of 8 fC, a seed of 10 kW and shot noise by the method `"first_order"`. A step of one undulator period slips the two components of the field by one slice. Three runs are made at 8 threads: in lockstep with the device in the role of the twin, with neither the device nor the twin, and with the device and no twin.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| two-plane lockstep TD worst_x | 1.7052 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| two-plane lockstep TD worst_px | 1.9057 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| two-plane lockstep TD worst_y | 1.5865 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| two-plane lockstep TD worst_py | 1.4765 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| two-plane lockstep TD worst_pz | 1.5274 × 10{sup}`−7` | same | ≤ 1.3 × 10{sup}`−6` | 1 |
+| two-plane lockstep TD worst_theta | 2.5441 × 10{sup}`−6` | same | ≤ 1.5 × 10{sup}`−4` | 1 |
+| two-plane lockstep TD worst_phasor | 3.8046 × 10{sup}`−8` | same | ≤ 2.2 × 10{sup}`−5` | 1 |
+| two-plane lockstep TD worst_source | 3.7811 × 10{sup}`−6` | same | ≤ 2.2 × 10{sup}`−4` | 1 |
+| two-plane lockstep TD worst_field | 3.7811 × 10{sup}`−6` | same | ≤ 2.2 × 10{sup}`−4` | 1 |
+| two-plane TD FP64 diag byte-identical, device twin on vs off |  | same | holds | 2 |
+| crossed TD production Px vs CPU (slippage live) | 5.8304 × 10{sup}`−6` | same | ≤ 1.6 × 10{sup}`−3` | 3 |
+| crossed TD production Py vs CPU (slippage live) | 5.7454 × 10{sup}`−6` | same | ≤ 1.6 × 10{sup}`−3` | 3 |
+
+1. The value is the level of the quantity that the row names, as [](#val-levels-device-steady) defines it, in the lockstep run of this part. The ceiling is that of the same quantity there.
+2. The assertion is that the diagnostic file `<out_root>.diag.txt` of the lockstep run with the device in the role of the twin is identical, byte for byte, to that of the same run with neither the device nor the twin. The device receives a copy of the double-precision state and writes none of it, so that the double-precision results of a run must not depend on the instrument.
+3. The value is the relative difference of the power of one component of the field in the final dump, summed over the slices of the window, between the run that the device executes without a twin and the run on the CPU. The bound of both components is the upper bound of the end-to-end rows of [](#val-levels-device-steady).
+
+(val-levels-device-migration)=
+#### Slice migration
+
+Slice migration, `run.migrate` ([](#sec-migration)), is a pass on the host at the last step of an FEL element. Where the beam is resident on the device, the beam and the field are read back before the pass and the device is released, and the next element uploads the beam as the pass left it (`fel_device_release`). The first run is the run of large energy spread of [](#val-levels-migration): a beam with an rms energy spread of 60 in $\gamma$ through the line of `tests/bmad/aramis.bmad`, in 16 slices of 3 wavelengths with 1024 macroparticles per slice and `run.migrate_check` on. Here it has a seed of 10 kW and shot noise by the method `"first_order"`, so that no slice contains a field at the level of rounding, by whose norm the lockstep comparison would divide. It is made at 8 threads on the CPU, with the device as the run, and with the device as the single-precision twin under `run.fp32_check = "lockstep"`. The last three runs are of a beam of which no particle leaves its slice, with a relative energy spread of $9 \times 10^{-8}$, normalized emittances of $10^{-13}$ m, no seed and no shot noise, through the segment of `tests/bmad/aramis_1seg.bmad` in 4 slices of 256 macroparticles: two runs on the device with `run.migrate` off and one with it on.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| migration on the device bites | 74054 | same | ≥ 10000 | 1 |
+| migration conservation on the device, worst violation | 1.6292 × 10{sup}`−14` | same | ≤ 10{sup}`−10` | 2 |
+| migration phase continuity on the device, worst deviation | 8.4108 × 10{sup}`−15` | 8.5280 × 10{sup}`−15` | ≤ 10{sup}`−10` | 3 |
+| migration window residency on the device | 0 | same | ≤ 0 | 4 |
+| heavy-migration window power, device vs CPU | 1.4503 × 10{sup}`−4` | same | ≤ 3 × 10{sup}`−3` | 5 |
+| a migrated slice outgrew the rectangle and the seam grew it |  | same | holds | 6 |
+| migrating lockstep worst_x | 2.8843 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 7 |
+| migrating lockstep worst_px | 2.6490 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 7 |
+| migrating lockstep worst_y | 2.8821 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 7 |
+| migrating lockstep worst_py | 2.6783 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 7 |
+| migrating lockstep worst_pz | 1.9179 × 10{sup}`−7` | same | ≤ 1.3 × 10{sup}`−6` | 7 |
+| migrating lockstep worst_theta | 7.4639 × 10{sup}`−6` | same | ≤ 1.5 × 10{sup}`−4` | 7 |
+| migrating lockstep worst_phasor | 1.9469 × 10{sup}`−7` | same | ≤ 2.2 × 10{sup}`−5` | 7 |
+| migrating lockstep worst_source | 8.9041 × 10{sup}`−6` | same | ≤ 2.2 × 10{sup}`−4` | 7 |
+| migrating lockstep worst_field | 8.9041 × 10{sup}`−6` | same | ≤ 2.2 × 10{sup}`−4` | 7 |
+| migrating FP64 diag byte-identical, device twin on vs off |  | same | holds | 8 |
+| migration no-op on the device: moves | 0 | same | ≤ 0 | 9 |
+| two migrate = F device runs, final beam z |  | same | holds | 10 |
+| migration no-op on the device: migrate T vs F final beam z |  | same | holds | 11 |
+
+1. The value is the number of moves of a particle to another slice over the run on the device, from `<out_root>.migration.txt`. It must exceed 10000, and the charge of the particles that left the ends of the window must be greater than zero, so that the rows of this run are measured on a beam that migrates and loses charge.
+2. The value is the largest relative difference, over the diagnostic records of the run on the device, between the initial charge and the sum of the charge in the window and the charge dropped before the record, as in the row of conservation of [](#val-levels-migration). The pass is made on the host in double precision, on the beam that was read back from the device, so that the difference is the rounding of the sums, and the bound is that of the run on the CPU.
+3. The value is the largest deviation, over the passes of the same run, of the weighted phasor of the whole beam, $S = \sum w\,e^{i\theta}$, from $S_\text{before} = S_\text{after} + S_\text{dropped}$, divided by the sum of the weights, as `run.migrate_check` reports it. A move changes the phase of its particle by a multiple of $2\pi$ times the number of wavelengths of a slice, and a drop removes its own term, so that the deviation is rounding on the device run as on the CPU, and the bound is that of the run on the CPU.
+4. The value is the number of particles of the final dump of the run on the device whose phase lies outside the window of their slice, $[0, 2\pi n)$ for a slice of $n = 3$ wavelengths. The dump is written after the last pass, which must leave every particle inside its slice.
+5. The value is the relative difference of the power of the window at the last record of the diagnostic file, the sum over the 16 slices, between the run on the device and the run on the CPU.
+6. The statistics file of the run on the device must contain `run/device_particle_capacity`. The buffers of the particles on the device are allocated at setup for the largest number of particles in a slice, and the program records that quantity only where a slice has come to contain more particles and the buffers were enlarged (`fel_device_ensure_capacity`). The row shows that the run passes through the enlargement.
+7. The value is the level of the lockstep comparison in the quantity that the row names ([](#val-levels-device-steady)), on the migrating window with the device as twin. The state of the twin is uploaded before every step from the slices as the last pass left them, and its buffers are enlarged where a slice has grown. The bounds are those of that part.
+8. The diagnostic file `<out_root>.diag.txt` of the run with the device as twin must be identical, byte for byte, to that of the run on the CPU without a twin. The twin reads the state of the double-precision run and writes none of it, on a window that migrates as on one that does not.
+9. The value is the number of moves in the run on the device with `run.migrate` on of the beam of small energy spread. The pass must move no particle of that beam.
+10. The longitudinal positions $ct$ of the particles of the final dumps of the two runs on the device with `run.migrate` off must be identical, particle by particle. The deposit of the device accumulates in integers, so that two runs of one input file give the same beam, and the row that follows can require identity.
+11. The longitudinal positions $ct$ of the particles of the final dump of the run with `run.migrate` on must be identical, particle by particle, to those of the run with it off. With the key on, the beam is read back and the device is released before the pass at the last step of the element, and a pass that moves no particle must leave that beam unchanged.
+
+(val-levels-device-two-runs)=
+#### Two runs of one input file
+
+The time-dependent window of [](#val-levels-device-window), 8 slices of 1024 macroparticles with shot noise and slippage, is run twice with the device as the run, at 8 threads, with `run.source_filter` on and again with it off. The device accumulates the source in a fixed-point number of 64 bits. A sum of integers does not depend on the order in which the threads of the device reach a cell of the grid, whereas a sum of floating-point numbers does. The two settings of the filter differ in the pass that converts the accumulated source to a floating-point number: the first pass of the filter over the source where the filter is on, and the last pass of the field solve where it is off.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| two runs bit for bit, the filter on: 191 arrays compared | 0 | same | ≤ 0 | 1 |
+| two runs bit for bit, the filter off: 187 arrays compared | 0 | same | ≤ 0 | 1 |
+
+1. The value is the number of arrays of the statistics file that differ, as bytes, between the two runs of one input file. Every dataset is compared except the resolved parameters, the copy of the input, the time of the run and the timers, and the name of the row gives the number of arrays compared. The value must be zero, and the two files must contain the same arrays.
+
+(val-levels-device-deposit-accuracy)=
+#### The accuracy of the fixed-point deposit
+
+The device accumulates the source of a slice in fixed-point numbers of 64 bits, whose scale is a power of two chosen from a bound on the sum in one cell of the grid (`fel_device_dep_scale`). The part measures the error of that deposit in five steady states on the segment of [](#val-levels-device-steady), each with `beam.beamlet_size = 8` and with the device as the single-precision twin under `run.fp32_check = "lockstep"` at 4 threads. The first is the beam of that part, a quiet start in which the phasors of the 8 macroparticles of each beamlet sum to zero at the load. The second adds `beam.split_weights`, which replaces each macroparticle by two coincident copies with one third and two thirds of its weight. The third has normalized emittances of 4 nm, so that the charge falls in few cells of the grid. The fourth has 32768 macroparticles. The fifth has 131072, the largest load at which `docs/performance.md` gives the time of each pass of the device.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| deposit accuracy, cancelling phases | 1.4695 × 10{sup}`−5` | same | ≤ 1.5372 × 10{sup}`−5` | 1 |
+| deposit quantum below the FP32 spacing of its bound, cancelling phases | 37 | same | ≥ 24 | 2 |
+| deposit accuracy, unequal weights | 1.4694 × 10{sup}`−5` | same | ≤ 1.5383 × 10{sup}`−5` | 1 |
+| deposit quantum below the FP32 spacing of its bound, unequal weights | 37 | same | ≥ 24 | 2 |
+| deposit accuracy, charge in few cells | 6.8948 × 10{sup}`−6` | same | ≤ 7.2335 × 10{sup}`−6` | 1 |
+| deposit quantum below the FP32 spacing of its bound, charge in few cells | 37 | same | ≥ 24 | 2 |
+| deposit accuracy, the largest load | 2.4523 × 10{sup}`−6` | same | ≤ 2.6323 × 10{sup}`−6` | 1 |
+| deposit quantum below the FP32 spacing of its bound, the largest load | 37 | same | ≥ 24 | 2 |
+| deposit accuracy, the performance load | 1.3200 × 10{sup}`−6` | same | ≤ 2.2 × 10{sup}`−4` | 3 |
+| deposit quantum below the FP32 spacing of its bound, the performance load | 37 | same | ≥ 24 | 2 |
+
+1. The value is the level of the source of the lockstep comparison ([](#val-levels-device-steady)): the norm, over the grid, of the difference between the source that the device accumulated in fixed point and the source of the double-precision step from the same state, relative to the norm of the field. The bound is the smaller of the ceiling of the source in that part and 1.05 times the level recorded on the same input file for the former deposit of the device, which accumulated in single precision. The sum of that deposit depended on the order of the threads, and the factor 1.05 admits the variation of its level between runs.
+2. The value is `run/device_deposit_bits` of the statistics file: the number of bits by which the quantum of the fixed-point deposit lies below the spacing of single-precision numbers at the bound on the sum of one cell, as `fel_device_dep_scale` evaluates it for the run. The program refuses a run in which the value is below 8, and the check requires 24. The scale and the value are evaluated from the same bound, so that the value is the same in every run that does not set `run.device_dep_mutate`.
+3. The value is the level of the source of the lockstep comparison, as in the rows of the other four beams, for the beam of 131072 macroparticles. No level of the former deposit was recorded at this load, and the bound is the ceiling of the source of [](#val-levels-device-steady).
+
+(val-levels-device-deposit-quantum)=
+#### The quantum of the deposit
+
+The level of the source of the lockstep comparison contains the error of the phase, that of the single-precision arithmetic and the quantization of the fixed-point deposit together. The key `run.device_dep_mutate` shifts the scale of the deposit by a whole number of bits and changes nothing else, so that it changes the quantization alone. The first beam of [](#val-levels-device-deposit-accuracy) is run with the device as twin under `run.fp32_check = "lockstep"` at 4 threads, at the derived scale, with the quantum coarser by 20 bits, and with the quantum coarser by 30 bits.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| the source row with the quantum 20 bits coarser | 1.4695 × 10{sup}`−5` | same | ≤ 1.4710 × 10{sup}`−5` | 1 |
+| refused: a quantum 30 bits coarser, one past the floor |  | same | holds | 2 |
+
+1. The value is the level of the source in the run with `run.device_dep_mutate = -20`, in which the quantum of the deposit is $2^{20}$ times that of the derived scale. It must not exceed 1.001 times the level of the run at the derived scale. A level that the quantization determined would rise with the quantum. The comparison is one-sided, and a level below that of the derived scale passes.
+2. The run with `run.device_dep_mutate = -30` must end with an error whose message contains `CANNOT CARRY ITS BOUND AND ITS PRECISION`. `fel_device_dep_scale` refuses a scale whose quantum lies fewer than 8 bits below the spacing of single-precision numbers at the bound of the deposit. A shift of 29 bits leaves 8 such bits and a shift of 30 leaves 7.
+
+(val-levels-device-harmonics-two-planes)=
+#### Harmonics with two polarizations
+
+The steady state of the crossed line of [](#val-levels-device-two-polarization) is requested on the device with the members 1 and 3 of the field set.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| refused: harmonics together with two live polarizations |  | same | holds | 1 |
+
+1. The assertion is that the run ends with a nonzero status and a message that contains `TWO LIVE POLARIZATIONS`. The program refuses harmonic members together with two polarizations on the CPU and on the device alike (`fel_refuse_two_pol_combinations`).
+
+(val-levels-device-source-filter)=
+#### The source filter
+
+The time-dependent window of [](#val-levels-device-window) is run on a transverse grid of 256 points with `run.source_filter` on ([](#sec-source-filter)), on the device and on the CPU, and on the device with the filter off. The largest angle of the grid is 32 $\mu$rad at 256 points and 7.9 $\mu$rad at the 64 points of the other parts, so that the finer grid contains more of the emission at wide angles which the filter removes. The CPU multiplies the transform of the source by the filter inside the transform pair of the field solve. The device adds the source to the field in real space in the last pass of its solve, and it therefore filters the source in four passes of its own before the solve. A fourth run, on the grid of 64 points, requests `run.source_filter_mutate` with the device.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| source filter, device vs CPU window power | 1.9745 × 10{sup}`−5` | same | ≤ 10{sup}`−3` | 1 |
+| source filter on the device removes wide-angle power | 100.83 | same | ≥ 1.5 | 2 |
+| refused: source_filter_mutate on the device |  | same | holds | 3 |
+
+1. The value is the relative difference of the power of the window at the last record of the diagnostic file, summed over the 8 slices, between the run on the device and the run on the CPU, both with the filter on. The bound is $10^{-3}$.
+2. The value is the ratio of the power of the window at the last record in the run on the device with the filter off to that in the run on the device with the filter on. A filter without effect on the device would give a ratio of one, and the check requires 1.5.
+3. The assertion is that a run with the device, `run.source_filter = true` and `run.source_filter_mutate = true` ends with a nonzero status and a message that contains `DOES NOT COVER SOURCE_FILTER_MUTATE`. That key exists for the check of the filter on the CPU ([](#val-levels-source-filter)), and `fel_setup_mod` refuses it with the device.
+
+(val-levels-device-unaveraged-steady)=
+#### The unaveraged model in a steady state
+
+The segment of the Benchmark1-SASE line, a helical undulator of 3.99 m with a period of 15 mm and $a_w = 0.84853$ (`aramis_1seg.bmad`), is run with `fel_method = unaveraged` in a steady state of one slice. The beam has a current of 3000 A and 1024 macroparticles in beamlets of 8, the seed has a power of 5 kW and a waist of $30\ \mu\mathrm{m}$ at a wavelength of 0.1 nm, the grid has 64 points in each direction, the source filter is off, and the run is at 4 threads. It has 89 record steps of 60 substeps each ([](#sec-unavg-step)). With `run.device = "metal"` and `run.fp32_check = "lockstep"` the device takes the role of the single-precision twin of the step ([](#val-levels-unaveraged-twin)). At each record step the state that the double-precision step received is rounded to single precision and uploaded, and the device executes all the substeps of the record step with the kernels of a production run. Its differences from the double-precision step are formed after the last substep and are written to the file `<out_root>.fp32.txt`, each as the largest over the slices, and the device retains no state from one record step to the next. Each of the nine lockstep values of this part is the largest of a column of that file over the record steps. Three further runs complete the part: the same run on the CPU without the device, the lockstep run with `run.fp32_mutate = true`, and a production run, in which the device executes the step without a double-precision step beside it and the beam and the field remain on the device throughout the undulator. The bound of each of the nine is three times the value first measured in the runs of this check.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| unaveraged lockstep steady worst_x | 1.1317 × 10{sup}`−6` | same | ≤ 3.5 × 10{sup}`−6` | 1 |
+| unaveraged lockstep steady worst_px | 6.1522 × 10{sup}`−6` | same | ≤ 2.5 × 10{sup}`−5` | 2 |
+| unaveraged lockstep steady worst_y | 9.6089 × 10{sup}`−7` | same | ≤ 3 × 10{sup}`−6` | 1 |
+| unaveraged lockstep steady worst_py | 6.3779 × 10{sup}`−6` | same | ≤ 2.1 × 10{sup}`−5` | 2 |
+| unaveraged lockstep steady worst_pz | 2.1513 × 10{sup}`−6` | same | ≤ 6.5 × 10{sup}`−6` | 3 |
+| unaveraged lockstep steady worst_theta | 3.0516 × 10{sup}`−6` | same | ≤ 1.1 × 10{sup}`−5` | 4 |
+| unaveraged lockstep steady worst_phasor | 6.5318 × 10{sup}`−8` | same | ≤ 2.5 × 10{sup}`−7` | 5 |
+| unaveraged lockstep steady worst_source | 6.0830 × 10{sup}`−5` | same | ≤ 5 × 10{sup}`−3` | 6 |
+| unaveraged lockstep steady worst_field | 6.3149 × 10{sup}`−6` | 6.3144 × 10{sup}`−6` | ≤ 2 × 10{sup}`−5` | 7 |
+| unaveraged lockstep steady guard [ticks] | 3.1319 × 10{sup}`9` | same | ≥ 10{sup}`9` | 8 |
+| unaveraged FP64 diag byte-identical, device twin on vs off |  | same | holds | 9 |
+| unaveraged FP64 ledger byte-identical, device twin on vs off |  | same | holds | 9 |
+| unaveraged mutation moves worst_theta | 9.8003 × 10{sup}`−5` | same | ≥ 3.0516 × 10{sup}`−5` | 10 |
+| unaveraged mutation moves worst_phasor | 3.2596 × 10{sup}`−5` | same | ≥ 3.2659 × 10{sup}`−6` | 10 |
+| unaveraged mutation moves worst_field | 7.7099 × 10{sup}`−4` | 7.7100 × 10{sup}`−4` | ≥ 1.2630 × 10{sup}`−4` (debug), ≥ 1.2629 × 10{sup}`−4` (production) | 10 |
+| unaveraged production power vs CPU | 1.5405 × 10{sup}`−3` | 1.5430 × 10{sup}`−3` | ≤ 5 × 10{sup}`−3` | 11 |
+
+1. The value is the column of a transverse coordinate, $x$ or $y$, which is the largest absolute difference of the coordinate of a particle between the device and the double-precision step, divided by the largest absolute value of that coordinate in the slice. The device advances the transverse coordinates in single precision through every substep of the record step.
+2. The value is the column of a transverse momentum, $p_x$ or $p_y$, which is formed as the columns of the coordinates are, from the momentum in units of the reference momentum. In the unaveraged model the transverse momentum contains the oscillation in the undulator, and the difference is taken particle by particle, so that it includes an offset that the particles of a slice have in common.
+3. The value is the column of the energy, which is the largest absolute difference of the coordinate $p_z$ of a particle between the device and the double-precision step, divided by the largest $|p_z|$ of the slice. The device stores the energy of a particle as a single-precision offset $\gamma - \gamma_0$ from the reference energy, and its $p_z$ is formed on the host in double precision from that offset.
+4. The value is the column of the phase, which is the largest absolute difference of the phase $\theta = -k_s\tau$ of a particle between the device and the double-precision step, reduced to the interval from $-\pi$ to $\pi$, in radians. The device holds the lag $\tau$ of a particle as a 64-bit integer in ticks of $2\pi/2^{32}$ rad, measured from the mean lag of its slice, which the host keeps in double precision. Each half of the push of a substep adds to that integer the rounded increment of the lag, whose rate the kernel forms without the difference of two numbers near one that Eq. [](#eq-unavgrate) contains.
+5. The value is the column of the phasor, which is the absolute difference between the sums $\sum_j w_j e^{-i\theta_j}$ of the device and of the double-precision step over the particles of a slice, divided by the sum of the weights. With that divisor the column is the error of the bunching factor.
+6. The value is the column of the ledger, which in the unaveraged model replaces the column of the source ([](#val-levels-device-steady)). It is the absolute difference between the energy that the kicks of the device transfer to the particles of a slice in a record step and the same energy of the double-precision step. The device gives its energy as the weighted sum of the changes of the single-precision energy offsets over the record step. The divisor is the sum of the absolute energies of the kicks of the double-precision step, where the twin of the CPU divides by that sum of its own kicks ([](#val-levels-unaveraged-twin)).
+7. The value is the column of the field, which is the norm of the difference between the field of the device and the double-precision field of a slice after the last substep, divided by the norm of the latter. The device rounds the double-precision field at the start of the record step and advances it in every substep by a pair of single-precision transforms and by the addition of the source. Its particles interpolate that field, where those of the twin of the CPU interpolate the double-precision field ([](#val-levels-unaveraged-twin)), so that the columns of the device do not separate the error of the particles from that of the field.
+8. The value is the smallest, over the slices and the record steps, of the guard, which is the median over the particles of the absolute change of the 64-bit lag in a record step, in ticks of $2\pi/2^{32}$ rad. The program refuses a lockstep run whose guard is below 32 ticks. At the full field the lag advances by $a_w^2/(1 + a_w^2)$ of a wavelength in a period, which is $1.8\times10^9$ ticks. A record step contains three periods, of which two are a ramp of the field in the record steps at the ends of the undulator (`run.unaveraged_ramp_periods`), where the lag advances more slowly. The bound is $10^9$ ticks.
+9. The assertion is that the file that the row names, the diagnostic file or the ledger file, of the lockstep run is identical, byte for byte, to that of the same run on the CPU without the device and without a twin. The device in the role of the twin reads the double-precision state and writes none of it, so that the double-precision results of a run must not depend on it.
+10. The value is the column of the phase, of the phasor or of the field, defined as in the rows of the lockstep levels, in the lockstep run with `run.fp32_mutate = true`. With that key the lag that is uploaded to the device is truncated to a multiple of 65536 ticks, which is $9.6\times10^{-5}$ rad, and the kernel of the kick rounds the phase that it reads to 256 spacings of single-precision numbers. The value must reach 10 times the level of the run without the mutation for the phase, 50 times for the phasor and 20 times for the field. The other columns are not examined.
+11. The value is the relative difference of the power of the last record of the diagnostic file between the production run on the device and the run on the CPU. The bound of $5\times10^{-3}$ is three times the value first measured in this steady state. Each of the 5340 substeps of the run applies a pair of single-precision transforms to the field, and each pair removes a fraction of its energy ([](#val-levels-device-pair-loss)), which is one contribution to the difference.
+
+(val-levels-device-unaveraged-frames)=
+#### Frames of an unaveraged run
+
+The steady state of [](#val-levels-device-unaveraged-steady) is run with `run.comb_ds_save = 0.5` and `run.dump_at_comb = true`, as a production run on the device and on the CPU. A frame of the beam and a frame of the field are then written at the start of the line and at the positions of the comb, which are at intervals of 0.5 m within the undulator and at its end. In a production run the beam and the field are on the device within the undulator, and a frame is written from the state that is read back at a position of the comb. Each of the two runs is repeated with the comb and without the frames. A frame that is taken within an undulator of the unaveraged model contains the transverse momentum with the oscillation in the undulator, and the attribute `felMethod` of its group `lucifer/frame` names the model.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| unaveraged frames on the device, count against the CPU | 9 | same | = 9 | 1 |
+| unaveraged field frames on the device, count against the CPU | 9 | same | = 9 | 1 |
+| unaveraged frames on against off, final beam and field identical (device) |  | same | holds | 2 |
+| unaveraged frames on against off, final beam and field identical (CPU) |  | same | holds | 2 |
+| unaveraged frames on the device land at the CPU's own s | 0 | same | ≤ 10{sup}`−9` | 3 |
+| unaveraged frames on the device name the chart they hold |  | same | holds | 4 |
+| unaveraged frames on the device carry the quiver in px | 4.2044 × 10{sup}`5` | same | ≥ 10{sup}`4` | 5 |
+| unaveraged frame px mean, device against CPU | 1.8951 × 10{sup}`−7` | same | ≤ 10{sup}`−5` | 6 |
+
+1. The value is a number of frames of the device run, of the beam in one row and of the field in the other. The number of frames of the beam must equal that of the run on the CPU and must not be zero, and the number of frames of the field must equal the number of frames of the beam of the device run.
+2. The assertion is that every dataset of the final files of the beam and of the field of the run with frames is identical to that of the same run with the comb and without the frames, on the device in one row and on the CPU in the other. Within an undulator of the unaveraged model the record of the field is at the middle of a substep. A frame of the field is written from a copy that is propagated back by half a substep, and the record itself is not changed, so that the result of a run must not depend on its frames.
+3. The value is the largest absolute difference of the attribute `sPosition` between a frame of the beam of the device run and the corresponding frame of the run on the CPU, in meters. The bound is $10^{-9}$ m.
+4. The assertion is that every frame of the beam of the device run that has the attribute `felMethod` names the unaveraged model in it, and that at least one frame has the attribute. A frame that is taken outside an element with a model of the FEL, as the frame at the start of the line is, has no such attribute.
+5. The value is the largest absolute mean of the momentum $p_x$ over the particles of a frame, among the frames of the device run that have the attribute `felMethod`, in eV/$c$. The oscillation in the undulator is common to the particles of a slice, so that it appears in the mean of the momentum and not in its spread. Its amplitude in one transverse direction is $a_w m_e c$, which is $4.3\times10^5$ eV/$c$ in this undulator. The bound is $10^4$ eV/$c$.
+6. The value is the largest absolute difference of the mean of $p_x$ between a frame of the device run and the corresponding frame of the run on the CPU, over all the frames, divided by the largest absolute mean of a frame of the run on the CPU. The bound is $10^{-5}$.
+
+(val-levels-device-unaveraged-window)=
+#### The unaveraged model on the time-dependent window
+
+The undulator of [](#val-levels-device-unaveraged-steady) is run in a time-dependent window of 8 slices of 3 wavelengths each. The charge of $1.601\times10^{-14}$ C is a uniform current of 2000 A, with 1024 macroparticles in a slice, there is no seed, and the shot noise is that of `shot_noise_method = "first_order"`. The field slips through the window between the record steps. The runs are a lockstep run with the device in the role of the twin, the same run on the CPU, and a production run, all at 4 threads, and two further production runs, one at 4 threads and one at 8.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| unaveraged lockstep TD worst_x | 1.1342 × 10{sup}`−6` | same | ≤ 3.5 × 10{sup}`−6` | 1 |
+| unaveraged lockstep TD worst_px | 8.2940 × 10{sup}`−6` | same | ≤ 2.5 × 10{sup}`−5` | 1 |
+| unaveraged lockstep TD worst_y | 9.6623 × 10{sup}`−7` | same | ≤ 3 × 10{sup}`−6` | 1 |
+| unaveraged lockstep TD worst_py | 6.8603 × 10{sup}`−6` | same | ≤ 2.1 × 10{sup}`−5` | 1 |
+| unaveraged lockstep TD worst_pz | 1.9040 × 10{sup}`−6` | same | ≤ 6.5 × 10{sup}`−6` | 1 |
+| unaveraged lockstep TD worst_theta | 3.1743 × 10{sup}`−6` | same | ≤ 1.1 × 10{sup}`−5` | 1 |
+| unaveraged lockstep TD worst_phasor | 8.2935 × 10{sup}`−8` | same | ≤ 2.5 × 10{sup}`−7` | 1 |
+| unaveraged lockstep TD worst_source | 1.7073 × 10{sup}`−3` | same | ≤ 5 × 10{sup}`−3` | 1 |
+| unaveraged lockstep TD worst_field | 6.0329 × 10{sup}`−6` | same | ≤ 2 × 10{sup}`−5` | 1 |
+| unaveraged TD FP64 diag byte-identical, device twin on vs off |  | same | holds | 2 |
+| unaveraged production TD window power vs CPU | 8.3359 × 10{sup}`−6` | same | ≤ 5 × 10{sup}`−3` | 3 |
+| two unaveraged device runs, diag and ledger identical |  | same | holds | 4 |
+
+1. The value is one of the nine columns of the lockstep run of the window, defined as in [](#val-levels-device-unaveraged-steady), and is the largest over the 8 slices and over the record steps. The bounds are those of the steady state. The column of the ledger is divided by the sum of the absolute energies of the kicks of a slice in a record step, which can be small in a window that starts from noise.
+2. The assertion is that the file that the row names, the diagnostic file or the ledger file, of the lockstep run is identical, byte for byte, to that of the same run on the CPU without the device and without a twin. The device in the role of the twin reads the double-precision state and writes none of it, so that the double-precision results of a run must not depend on it.
+3. The value is the relative difference of the power of the window, which is the sum over the 8 slices of the last record of the diagnostic file, between the production run on the device and the run on the CPU. The bound of $5\times10^{-3}$ is that of the steady state.
+4. The assertion is that the diagnostic file and the ledger file of the production run at 8 threads are identical, byte for byte, to those of the production run at 4 threads. The deposit of the source accumulates in fixed point, and the kernel that sums the term of the spontaneous emission of the ledger adds in a fixed order without an atomic addition, so that neither depends on the order in which the threads of the device complete.
+
+(val-levels-device-pair-loss)=
+#### The energy lost in a pair of single-precision transforms
+
+The steady state of [](#val-levels-device-unaveraged-steady) is run on the device as a production run with the current reduced to $2.99792458\times10^{-12}$ A, at which the beam adds no appreciable energy to the field and the seed is acted on by diffraction alone. Each step of the field on the device applies a pair of single-precision transforms, a forward transform and its inverse, and the pair removes a small fraction of the energy of the field. The undulator is run with the unaveraged model, in which the 89 record steps of 60 substeps apply 5340 pairs, and with the averaged model (`aramis_1seg.bmad`), in which the 89 steps apply 89 pairs. At setup the program estimates the loss of a pair on a grid of $N$ points in each direction as $0.17\times2^{-24}\times2\log_2 N$, which is $1.2\times10^{-7}$ at $N = 64$, and writes the estimate to the stats file as `setup/device_pair_loss`.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| FP32 transform pair energy loss, unaveraged input file | 1.2829 × 10{sup}`−7` | 1.2854 × 10{sup}`−7` | 5 × 10{sup}`−8` to 4 × 10{sup}`−7` | 1 |
+| setup counts the transform pairs, unaveraged input file | [5340, 5340] | same | = [5340, 5340] | 2 |
+| setup's projection over measured loss, unaveraged input file | 0.94781 | 0.94599 | 0.5 to 2 | 3 |
+| FP32 transform pair energy loss, averaged input file | 1.2733 × 10{sup}`−7` | same | 5 × 10{sup}`−8` to 4 × 10{sup}`−7` | 1 |
+| setup counts the transform pairs, averaged input file | [89, 0] | same | = [89, 0] | 2 |
+| setup's projection over measured loss, averaged input file | 0.95495 | same | 0.5 to 2 | 3 |
+
+1. The value is $(P_0 - P_1)/(P_0 n)$, where $P_0$ and $P_1$ are the powers of the first and of the last record of the diagnostic file and $n$ is the number of pairs of transforms of the run, 5340 with the unaveraged model and 89 with the averaged model. The value must lie between $5\times10^{-8}$ and $4\times10^{-7}$.
+2. The value is the pair of counts `setup/n_fel_step` and `setup/n_unaveraged_substep` of the stats file. The first is the number of steps of the field of the run, in which a substep of the unaveraged model counts as a step, and the second is the number of the substeps among them. They must equal the numbers that follow from the input, 5340 and 5340 with the unaveraged model and 89 and 0 with the averaged model.
+3. The value is the ratio of the estimate `setup/device_pair_loss` to the loss of a pair that the same run measures. The rate of the estimate was fitted to the losses measured on four grids on one computer, and the ratio is therefore required to lie between 0.5 and 2.
+
+(val-levels-device-unaveraged-two-planes)=
+#### The unaveraged model with two polarizations
+
+The crossed line of `crossed_probe.bmad` is run with the unaveraged model in both of its undulators. The first is a planar undulator of 0.6 m with 40 periods that deflects in $x$, a drift of 0.2 m follows, and the second is the same undulator rotated by a quarter turn about the axis, so that it deflects in $y$. The beam, the seed and the grid are those of the steady state of [](#val-levels-device-unaveraged-steady), at 4 threads. The field has the two components $E_x$ and $E_y$, and each transverse component of the momentum of a particle exchanges energy with the corresponding component of the field. A record step is one period of 20 substeps, and the run has 80 record steps. The runs are a lockstep run with the device in the role of the twin, the same run on the CPU, the lockstep run with `run.fp32_mutate = true`, a production run, a production run with frames and its repetition without them, and a production run with the current reduced to $2.99792458\times10^{-12}$ A.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| two-plane unaveraged lockstep worst_x | 1.9377 × 10{sup}`−6` | same | ≤ 3.5 × 10{sup}`−6` | 1 |
+| two-plane unaveraged lockstep worst_px | 2.9026 × 10{sup}`−6` | same | ≤ 2.5 × 10{sup}`−5` | 1 |
+| two-plane unaveraged lockstep worst_y | 2.2475 × 10{sup}`−6` | same | ≤ 3 × 10{sup}`−6` | 1 |
+| two-plane unaveraged lockstep worst_py | 4.6603 × 10{sup}`−6` | same | ≤ 2.1 × 10{sup}`−5` | 1 |
+| two-plane unaveraged lockstep worst_pz | 4.9647 × 10{sup}`−7` | same | ≤ 6.5 × 10{sup}`−6` | 1 |
+| two-plane unaveraged lockstep worst_theta | 2.2081 × 10{sup}`−6` | same | ≤ 1.1 × 10{sup}`−5` | 1 |
+| two-plane unaveraged lockstep worst_phasor | 1.6885 × 10{sup}`−8` | same | ≤ 2.5 × 10{sup}`−7` | 1 |
+| two-plane unaveraged lockstep worst_source | 1.9581 × 10{sup}`−4` | same | ≤ 5 × 10{sup}`−3` | 1 |
+| two-plane unaveraged lockstep worst_field | 2.0265 × 10{sup}`−6` | 2.0378 × 10{sup}`−6` | ≤ 2 × 10{sup}`−5` | 1 |
+| two-plane unaveraged lockstep guard [ticks] | 1.1170 × 10{sup}`8` | same | ≥ 10{sup}`7` | 2 |
+| two-plane unaveraged FP64 diag byte-identical, device twin on vs off |  | same | holds | 3 |
+| two-plane unaveraged FP64 ledger byte-identical, device twin on vs off |  | same | holds | 3 |
+| two-plane unaveraged mutation moves worst_theta | 9.7362 × 10{sup}`−5` | same | ≥ 2.2081 × 10{sup}`−5` | 4 |
+| two-plane unaveraged mutation moves worst_phasor | 3.1476 × 10{sup}`−5` | same | ≥ 8.4425 × 10{sup}`−7` | 4 |
+| two-plane unaveraged mutation moves worst_field | 2.1729 × 10{sup}`−4` | 2.1730 × 10{sup}`−4` | ≥ 4.053 × 10{sup}`−5` (debug), ≥ 4.0756 × 10{sup}`−5` (production) | 4 |
+| two-plane unaveraged production power x vs CPU | 2.0171 × 10{sup}`−4` | 2.0141 × 10{sup}`−4` | ≤ 5 × 10{sup}`−3` | 5 |
+| two-plane unaveraged production power y vs CPU | 3.4768 × 10{sup}`−2` | 3.4826 × 10{sup}`−2` | ≤ 0.1 | 5 |
+| two-plane unaveraged frames on against off, final beam and field identical (device) |  | same | holds | 6 |
+| FP32 transform pair energy loss, two-plane input file | 1.2972 × 10{sup}`−7` | 1.2997 × 10{sup}`−7` | 5 × 10{sup}`−8` to 4 × 10{sup}`−7` | 7 |
+
+1. The value is one of the nine columns of the lockstep run of the crossed line, defined as in [](#val-levels-device-unaveraged-steady), and is the largest over the 80 record steps. The column of the field is formed from the norms over both components of the field, and the kicks of the column of the ledger contain both components. The bounds are those of the steady state with one component.
+2. The value is the guard of the lockstep run of the crossed line, defined as in [](#val-levels-device-unaveraged-steady). A record step of this line is one period, so that the record steps at the ends of an undulator lie within its ramps of two periods (`run.unaveraged_ramp_periods`), in which the lag advances more slowly than at the full field. The guard is therefore smaller than that of the steady state. The bound is $10^7$ ticks.
+3. The assertion is that the file that the row names, the diagnostic file or the ledger file, of the lockstep run is identical, byte for byte, to that of the same run on the CPU without the device and without a twin. The device in the role of the twin reads the double-precision state and writes none of it, so that the double-precision results of a run must not depend on it.
+4. The value is the column of the phase, of the phasor or of the field, defined as in the rows of the lockstep levels, in the lockstep run with `run.fp32_mutate = true`. With that key the lag that is uploaded to the device is truncated to a multiple of 65536 ticks, which is $9.6\times10^{-5}$ rad, and the kernel of the kick rounds the phase that it reads to 256 spacings of single-precision numbers. The value must reach 10 times the level of the run without the mutation for the phase, 50 times for the phasor and 20 times for the field. The other columns are not examined.
+5. The value is the relative difference of the power of one component of the final field, $E_x$ or $E_y$, between the production run on the device and the run on the CPU. The components are compared separately, because their sum would not show the absence of the weaker one. The bound of $E_x$ is that of the steady state, $5\times10^{-3}$. The power of $E_y$ arises in the second undulator alone and is a small fraction of that of $E_x$. Its bound is 0.1, and the power of the run on the CPU must be positive, where a component without field on the device would give the value 1.
+6. The assertion is that every dataset of the final files of the beam and of the field of the production run with `run.comb_ds_save = 0.5` and `run.dump_at_comb = true` is identical to that of the same run with the comb and without the frames. A frame of the field within an undulator is written from a copy of both components that is propagated back by half a substep ([](#val-levels-device-unaveraged-frames)).
+7. The value is $(P_0 - P_1)/(P_0 n)$ for the production run of the crossed line with the reduced current, where $P_0$ and $P_1$ are the powers of the initial and of the final field, each summed over both components, and $n$ is the count `setup/n_fel_step` of the run, which is 1600. The transforms act on each component separately, so that the fraction is that of one component, and the bounds are those of [](#val-levels-device-pair-loss).
+
+(val-levels-device-unaveraged-spectral)=
+#### The unaveraged model under the spectral propagator
+
+The line of `unavg_sandwich.bmad` consists of an undulator of the averaged model, a drift of 0.21 m, an undulator of the unaveraged model, the same drift and a second undulator of the averaged model. Each undulator is helical and 0.6 m long with 40 periods, and a record step is one period. The line is run in a time-dependent window of 8 slices of one wavelength with a charge of 8 fC, which is a current of 2998 A, 512 macroparticles in a slice, a seed of 10 kW and shot noise, under `field.propagator = "spectral"` with `field.n_wavelength = 1` ([](#spectral-unaveraged)), at 8 threads. In the unaveraged undulator the 20 substeps of a record step diffract each slice at $k_0$, and the remainder of the kernel and the ramp are applied once in a record step to the window and its pad. The runs are a lockstep run with the device in the role of the twin, the lockstep run with `run.fp32_mutate = true`, the same run on the CPU, a production run, and the production run repeated at 4 threads. The file `<out_root>.fp32.txt` of a lockstep run contains the 120 record steps of the three undulators, and in the 80 rows of the averaged undulators the device has the role of the twin of the averaged model ([](#val-levels-device-steady)). Each of the nine lockstep values of this part is the largest of a column over all 120 rows. In a production run the energy of the pad and the energy that the absorbing layer removes are formed from the field that the device holds, except at the last record step of the unaveraged undulator, where the host applies the remainder and the slip.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| unaveraged spectral lockstep worst_x | 7.1415 × 10{sup}`−7` | same | ≤ 2.8 × 10{sup}`−6` | 1 |
+| unaveraged spectral lockstep worst_px | 1.8827 × 10{sup}`−6` | same | ≤ 1.8 × 10{sup}`−5` | 1 |
+| unaveraged spectral lockstep worst_y | 9.3288 × 10{sup}`−7` | same | ≤ 2.8 × 10{sup}`−6` | 1 |
+| unaveraged spectral lockstep worst_py | 5.9352 × 10{sup}`−6` | same | ≤ 1.8 × 10{sup}`−5` | 1 |
+| unaveraged spectral lockstep worst_pz | 8.9248 × 10{sup}`−7` | same | ≤ 5.7 × 10{sup}`−5` | 1 |
+| unaveraged spectral lockstep worst_theta | 2.3338 × 10{sup}`−6` | same | ≤ 1.1 × 10{sup}`−5` | 1 |
+| unaveraged spectral lockstep worst_phasor | 5.0129 × 10{sup}`−8` | same | ≤ 2.1 × 10{sup}`−7` | 1 |
+| unaveraged spectral lockstep worst_source | 3.4974 × 10{sup}`−2` | same | ≤ 0.25 | 1 |
+| unaveraged spectral lockstep worst_field | 5.7267 × 10{sup}`−6` | same | ≤ 2.4 × 10{sup}`−5` | 1 |
+| unaveraged spectral lockstep guard [ticks] | 2.7017 × 10{sup}`6` | same | ≥ 9 × 10{sup}`5` | 2 |
+| unaveraged spectral mutation moves worst_theta | 1.6316 × 10{sup}`−3` | same | ≥ 2.3338 × 10{sup}`−5` | 3 |
+| unaveraged spectral mutation moves worst_phasor | 5.2402 × 10{sup}`−5` | same | ≥ 2.5064 × 10{sup}`−6` | 3 |
+| unaveraged spectral mutation moves worst_field | 1.6776 × 10{sup}`−3` | same | ≥ 1.1453 × 10{sup}`−4` | 3 |
+| unaveraged spectral FP64 diag byte-identical, device twin on vs off |  | same | holds | 4 |
+| unaveraged spectral FP64 ledger byte-identical, device twin on vs off |  | same | holds | 4 |
+| unaveraged spectral production exit power vs CPU | 1.8577 × 10{sup}`−5` | same | ≤ 5 × 10{sup}`−3` | 5 |
+| unaveraged spectral ledger on the device, closure over the turnover | 3.7452 × 10{sup}`−4` | same | ≤ 1.1 × 10{sup}`−3` | 6 |
+| unaveraged spectral pulse planes, device against CPU | 147 | same | = 147 | 7 |
+| two unaveraged spectral device runs, every stats array identical | 0 | same | = 0 | 8 |
+
+1. The value is one of the nine columns of the lockstep run of this part. In the 40 rows of the unaveraged undulator the columns are those of [](#val-levels-device-unaveraged-steady), formed after the substeps and before the pass of the remainder of the kernel, and in the other rows they are those of [](#val-levels-device-steady). Each bound is three times the level first measured for the twin of the CPU on the same line ([](#val-levels-unaveraged-spectral)). The divisor of the column of the ledger, the sum of the absolute energies of the kicks of a slice in a record step, can be almost zero in a window that starts from noise.
+2. The value is the smallest guard over the 120 rows of the lockstep run, in ticks of $2\pi/2^{32}$ rad. In the rows of the unaveraged undulator the guard is that of [](#val-levels-device-unaveraged-steady), and in the rows of the averaged undulators it is that of [](#val-levels-device-steady). The bound is $9\times10^5$ ticks.
+3. The value is the column of the phase, of the phasor or of the field of the lockstep run of this part with `run.fp32_mutate = true`, the largest over all 120 rows. It must reach a multiple of the level of the run without the mutation, which is 10 for the phase, 50 for the phasor and 20 for the field. The mutation of the unaveraged model is described in [](#val-levels-device-unaveraged-steady).
+4. The assertion is that the file that the row names, the diagnostic file or the ledger file, of the lockstep run is identical, byte for byte, to that of the same run on the CPU without the device and without a twin. The device in the role of the twin reads the double-precision state and writes none of it, so that the double-precision results of a run must not depend on it.
+5. The value is the relative difference of the power of the window, which is the sum over the 8 slices of the last record of the diagnostic file, between the production run on the device and the run on the CPU, both under the spectral propagator. The bound of $5\times10^{-3}$ is that of [](#val-levels-device-unaveraged-steady).
+6. The value is the largest deviation of the sum of Eq. [](#eq-ledger) from its value in the first row of the ledger file of the production run, divided by the turnover, which is the sum of the absolute changes of $U$ between successive rows and of the final $|U_{\mathrm{esc}}|$, $|U_{\mathrm{sp}}|$ and $|E_{\mathrm{rad}}|$. Under the spectral propagator $U$ includes the energy of the pad and $U_{\mathrm{esc}}$ is the energy that the absorbing layer has removed ([](#sec-ledger)). The pairs of single-precision transforms remove energy that no term of the ledger contains ([](#val-levels-device-pair-loss)), so that the sum is not conserved to rounding as on the CPU. The bound is $1.1\times10^{-3}$.
+7. The value is the number of planes of the dataset `data/1/meshes/electricField/x` of the pulse file `<out_root>-pulse.wf.h5` of the production run. It must equal the number of planes of the file of the run on the CPU, and it must exceed 8, the number of slices of the window, as it does where the file contains planes of the field that has left the window.
+8. The value is the number of datasets of the stats file of the production run at 8 threads whose bytes differ from those of the dataset of the same name of the production run at 4 threads. All the datasets are compared but those of the groups `params` and `timing` and the datasets `meta/input_echo` and `meta/timestamp`. The number must be zero, and the file must contain at least one dataset. A dataset that only the file of the run at 4 threads contains is not counted.
+
+(val-levels-device-handedness)=
+#### The circular polarization to which a helical undulator couples
+
+The helical undulator of `spont_probe.bmad`, 0.6 m long with 40 periods, is run with the unaveraged model in a steady state of one slice. The beam has a current of 3 A and a relative momentum spread of $10^{-12}$, and the seed has a power of 1 GW and a waist of 1 cm, which makes it uniform over the grid. A first run with `load_only = true` writes the beam and the field of the seed. Three production runs on the device then start from that beam with `load_mode = "keep"` and from one of three fields of the same intensity: the scalar envelope, and the fields of two components $(1, +i)/\sqrt2$ and $(1, -i)/\sqrt2$ times that envelope, which are the two circular polarizations. The rms energy spread at the exit is the modulation of the beam by the seed, and it distinguishes the two circular polarizations, which a total power does not. Both rows compare device runs with one another, and the same runs on the CPU are recorded in [](#val-levels-two-polarization-helical).
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| handedness on the device: (1, +i) reproduces the scalar seed's energy modulation | 1.6046 × 10{sup}`−7` | same | ≤ 10{sup}`−5` | 1 |
+| handedness on the device: (1, -i) leaves the beam unmodulated | 1.0053 × 10{sup}`−3` | same | ≤ 10{sup}`−2` | 2 |
+
+1. The value is the relative difference between the rms energy spread at the exit of the device run that is driven by the pair $(1, +i)/\sqrt2$ and that of the device run that is driven by the scalar envelope, both read from the last record of the diagnostic file. The pair that rotates with the electron must drive the beam as the scalar envelope does. The bound is $10^{-5}$, where that of the same comparison on the CPU is $10^{-6}$.
+2. The value is the ratio of the rms energy spread at the exit of the device run that is driven by the pair $(1, -i)/\sqrt2$ to that of the device run that is driven by the scalar envelope. The pair that rotates against the electron acts on it at the beat of the two rotations, which averages to zero over whole periods, and the unaveraged model retains a remainder from the ramps at the ends of the undulator. The bound is $10^{-2}$, which is that of the same comparison on the CPU.
+
+(val-levels-device-spectral-steady)=
+#### The spectral propagator in a steady state
+
+The run is a steady state on one helical undulator segment of 3.99 m of the Benchmark1-SASE line, `tests/bmad/aramis_1seg.bmad`: one slice with a current of 3000 A, 1024 macroparticles and a seed of 5 kW at a wavelength of 0.1 nm, on a transverse grid of 64 points with the source filter off. It is the steady state of [](#val-levels-device-steady) with `field.propagator = "spectral"` ([](#spectral-what-changes)). Four runs are made at 4 threads: with the device as the single-precision twin under `run.fp32_check = "lockstep"`, on the CPU without a twin, with the twin and `run.fp32_mutate = true`, and with the device as the run. Under this propagator the rows of the twin are evaluated after the kernel pass and the deposit of the double-precision step and before the record of either is slipped (`fel_spectral_step_field`, `fel_track_und_twin_close`). After the slip the slices at the tail of a window contain the remainder of a displaced field alone, and a difference divided by the norm of that remainder would not measure the error of the step.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| spectral lockstep steady worst_x | 1.4742 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| spectral lockstep steady worst_px | 2.6274 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| spectral lockstep steady worst_y | 1.6628 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| spectral lockstep steady worst_py | 1.4070 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| spectral lockstep steady worst_pz | 1.3924 × 10{sup}`−7` | same | ≤ 6.5 × 10{sup}`−7` | 1 |
+| spectral lockstep steady worst_theta | 6.6186 × 10{sup}`−6` | same | ≤ 2.9 × 10{sup}`−5` | 1 |
+| spectral lockstep steady worst_phasor | 7.1121 × 10{sup}`−8` | same | ≤ 3.8 × 10{sup}`−7` | 1 |
+| spectral lockstep steady worst_source | 1.4695 × 10{sup}`−5` | same | ≤ 3.8 × 10{sup}`−5` | 1 |
+| spectral lockstep steady worst_field | 1.4691 × 10{sup}`−5` | same | ≤ 3.8 × 10{sup}`−5` | 1 |
+| spectral lockstep steady guard [ticks] | 8.8069 × 10{sup}`6` | same | ≥ 10{sup}`6` | 2 |
+| spectral FP64 diag byte-identical, device twin on vs off |  | same | holds | 3 |
+| spectral mutation moves worst_theta | 4.6867 × 10{sup}`−3` | same | ≥ 6.6186 × 10{sup}`−5` | 4 |
+| spectral mutation moves worst_source | 7.7486 × 10{sup}`−4` | same | ≥ 7.3475 × 10{sup}`−5` | 4 |
+| spectral production exit power vs CPU | 4.9739 × 10{sup}`−4` | same | 0 to 1.6 × 10{sup}`−3` | 5 |
+
+1. The value is the level of the lockstep comparison in the quantity that the row names ([](#val-levels-device-steady)): the largest difference, over the slices and the steps, between the state after one step of the device and the state after the double-precision step from the same state. From `x` to `py` the bound is that of the slice propagator, since the twin on the CPU advances the transverse coordinates in double precision. From `pz` to `field` it is three times the level of the twin on the CPU under this propagator ([](#val-levels-fp32-lockstep-spectral-steady), [](#val-levels-fp32-lockstep-spectral-window)), the larger of the steady state and of the window, as the changelog records it under 2026-11-08.
+2. The value is the guard of the phase, which [](#val-levels-device-steady) defines: the smallest, over the slices and the steps of the run, of the median over the particles of the magnitude of the advance of the phase in one step, in ticks of $2\pi/2^{32}$. The bound is that of the slice propagator.
+3. The diagnostic file `<out_root>.diag.txt` of the run with the device as twin must be identical, byte for byte, to that of the run on the CPU without a twin under the same propagator. The twin reads the state of the double-precision run and writes none of it.
+4. The value is the level of the phase, or of the source, in the lockstep run with `run.fp32_mutate = true`. With this key the phase of a particle is rounded to 65536 ticks where it is uploaded (`fel_device_twin_begin`), the kernel of the push multiplies the constant $2 k_u/k_s$ of the rate of the phase by $1 + 2^{-12}$, and the kernel of the deposit rounds the phase that it reads to 256 spacings of a single-precision number. The level must reach ten times that of the run without the mutation for the phase and five times for the source. It is not required to exceed its ceiling.
+5. The value is the relative difference of the power of the slice at the last record of the diagnostic file between the run on the device and the run on the CPU, both under the spectral propagator. It must be positive, since the two files would agree in every digit only if the step had not been executed on the device, and it must not exceed the bound of the same comparison under the slice propagator ([](#val-levels-device-steady)).
+
+(val-levels-device-spectral-window)=
+#### The spectral propagator on the time-dependent window
+
+The window contains 8 slices of 3 wavelengths with a uniform current of 2000 A, no seed and shot noise by the method `"first_order"`, on the segment of the preceding part. It is the window of [](#val-levels-device-window) under the spectral propagator with `field.n_wavelength = 3`, so that a plane of the field is a slice of the window. The transforms along $\tau$ are taken over the planes of the window and of its pad, and the slippage is applied as the ramp ([](#spectral-bank)). Three runs are made at 8 threads: with the device as twin under `run.fp32_check = "lockstep"`, on the CPU without a twin, and with the device as the run. The rows of the twin are evaluated before the slip, as in [](#val-levels-device-spectral-steady).
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| spectral lockstep TD worst_x | 2.7493 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| spectral lockstep TD worst_px | 2.6433 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| spectral lockstep TD worst_y | 2.4632 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| spectral lockstep TD worst_py | 2.3730 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| spectral lockstep TD worst_pz | 1.4134 × 10{sup}`−7` | same | ≤ 6.5 × 10{sup}`−7` | 1 |
+| spectral lockstep TD worst_theta | 6.8614 × 10{sup}`−6` | same | ≤ 2.9 × 10{sup}`−5` | 1 |
+| spectral lockstep TD worst_phasor | 9.7239 × 10{sup}`−8` | same | ≤ 3.8 × 10{sup}`−7` | 1 |
+| spectral lockstep TD worst_source | 6.2583 × 10{sup}`−6` | same | ≤ 3.8 × 10{sup}`−5` | 1 |
+| spectral lockstep TD worst_field | 6.2685 × 10{sup}`−6` | same | ≤ 3.8 × 10{sup}`−5` | 1 |
+| spectral lockstep TD guard [ticks] | 6.8411 × 10{sup}`6` | same | ≥ 10{sup}`6` | 2 |
+| spectral TD FP64 diag byte-identical, device twin on vs off |  | same | holds | 3 |
+| spectral production TD window power vs CPU | 1.7086 × 10{sup}`−5` | same | ≤ 1.6 × 10{sup}`−3` | 4 |
+
+1. The value is the level of the lockstep comparison in the quantity that the row names ([](#val-levels-device-steady)): the largest difference, over the slices and the steps, between the state after one step of the device and the state after the double-precision step from the same state. From `x` to `py` the bound is that of the slice propagator, since the twin on the CPU advances the transverse coordinates in double precision. From `pz` to `field` it is three times the level of the twin on the CPU under this propagator ([](#val-levels-fp32-lockstep-spectral-steady), [](#val-levels-fp32-lockstep-spectral-window)), the larger of the steady state and of the window, as the changelog records it under 2026-11-08.
+2. The value is the guard of the phase, which [](#val-levels-device-steady) defines: the smallest, over the slices and the steps of the run, of the median over the particles of the magnitude of the advance of the phase in one step, in ticks of $2\pi/2^{32}$. The bound is that of the slice propagator.
+3. The diagnostic file `<out_root>.diag.txt` of the run with the device as twin must be identical, byte for byte, to that of the run on the CPU without a twin under the same propagator. The twin reads the state of the double-precision run and writes none of it.
+4. The value is the relative difference of the power of the window at the last record of the diagnostic file, the sum over the 8 slices, between the run on the device and the run on the CPU, both under the spectral propagator. The bound is that of the same comparison under the slice propagator ([](#val-levels-device-window)).
+
+(val-levels-device-spectral-bank)=
+#### The bank under the spectral propagator
+
+The window of the preceding part is run with a charge of $10^{-30}$ C in place of that of its beam and with a seed of 1 kW, under the spectral propagator with one plane of the field per slice, on the CPU and on the device at 8 threads. With no beam to exchange energy with the field, the energy of the field at the entrance of the segment is equal to the sum of the energy in the window at the exit and of the energy that the slippage carried out of the window, whose planes the bank receives ([](#spectral-bank)). The energy of a field file is the sum of $|E|^2$ over the cells of the grid and over the planes, multiplied by the area of a cell and by the light time of a plane and divided by $2 Z_0$. The closure of a run is $(U_\text{final} + U_\text{escaped})/U_\text{initial} - 1$, where $U_\text{initial}$ and $U_\text{final}$ are the energies of the field files written at the start and at the end of the run, and $U_\text{escaped}$ is `run/escaped_energy_h1` of the statistics file.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| spectral bank: the device's ledger closes at the CPU's level | 4.0690 × 10{sup}`−7` | same | ≤ 1.2 × 10{sup}`−6` | 1 |
+| spectral bank: pulse planes, device against CPU | 97 | same | = 97 | 2 |
+| spectral bank: escaped energy, device against CPU | 4.0686 × 10{sup}`−7` | same | ≤ 1.2 × 10{sup}`−6` | 3 |
+
+1. The value is the magnitude of the difference between the closure of the run on the device and the closure of the run on the CPU, where the closure is that of the paragraph of this part.
+2. The value is the number of planes of the pulse file of the run on the device. It must be equal to that of the run on the CPU and greater than 8, the number of planes of the window. The pulse file contains the planes of the window and the planes that the bank received, so that a number above 8 shows that planes were stored in the bank on the device.
+3. The value is the relative difference of the escaped energy, `run/escaped_energy_h1` of the statistics file, between the run on the device and the run on the CPU.
+
+(val-levels-device-spectral-coarse)=
+#### A field coarser than the slices
+
+The window contains 48 slices of 3 wavelengths with the current, the load and the shot noise of the window of 8 slices, under the spectral propagator with `field.n_wavelength` not set. The spacing of the planes of the field along $\tau$ is then derived at setup, and on this window a plane of the field spans several slices ([](#spectral-coarse)). On the device, as on the CPU, a slice takes its field from the two planes about it, and its source is distributed between the same two planes with the same weights. The run is made on the CPU and on the device at 8 threads.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| spectral coarse field: slices a plane, device against CPU | 6 | same | = 6 | 1 |
+| spectral coarse production window power vs CPU | 5.3394 × 10{sup}`−5` | same | ≤ 1.6 × 10{sup}`−3` | 2 |
+| spectral coarse production exit power per slice vs CPU, over the peak | 9.1168 × 10{sup}`−5` | same | ≤ 3 × 10{sup}`−4` | 3 |
+
+1. The value is the number of slices that a plane of the field spans, `setup/slices_per_plane` of the statistics file, in the run on the device. It must be equal to that of the run on the CPU and greater than one, so that the two rows that follow compare runs with a field coarser than the slices.
+2. The value is the relative difference of the power of the window at the last record of the diagnostic file, the sum over the 48 slices, between the run on the device and the run on the CPU. The bound is that of the window of 8 slices under the slice propagator ([](#val-levels-device-window)).
+3. The value is the largest magnitude, over the 48 slices, of the difference of the power of a slice at the last record between the run on the device and the run on the CPU, divided by the largest power of a slice of the run on the CPU. The power of a slice is evaluated from the field that the slice takes from its planes.
+
+(val-levels-device-spectral-two-runs)=
+#### Two runs under the spectral propagator
+
+The run of the window of 8 slices with the device as the run ([](#val-levels-device-spectral-window)) is made a second time at 8 threads, and the statistics files of the two runs are compared.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| two spectral device runs, every stats array identical | 0 | same | = 0 | 1 |
+
+1. The value is the number of arrays of the statistics file of the first run that differ, as bytes, from the array of the same name of the second run. Every dataset is compared except the resolved parameters, the copy of the input, the time of the run and the timers. The value must be zero, and the file must contain at least one array. The deposit of the device accumulates in integers, whose sum does not depend on the order in which the threads of the device reach a cell of the grid ([](#val-levels-device-two-runs)).
+
+(val-levels-device-spectral-harmonics)=
+#### A third harmonic under the spectral propagator
+
+The run is a steady state on a planar undulator of 1.98 m with a period of 15 mm, the lattice of `tests/scripts/check_harmonics.py` at that length, with the harmonics 1 and 3 in the field set, under the spectral propagator: one slice with a current of 3000 A, 8192 macroparticles and a seed of 1 GW at the fundamental. It is the first run of [](#val-levels-device-harmonics) under this propagator. Three runs are made at 4 threads: with the device as twin under `run.fp32_check = "lockstep"`, on the CPU without a twin, and with the device as the run.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| spectral harmonic lockstep worst_x | 1.1731 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| spectral harmonic lockstep worst_px | 4.1970 × 10{sup}`−8` | same | ≤ 10{sup}`−6` | 1 |
+| spectral harmonic lockstep worst_y | 1.8743 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| spectral harmonic lockstep worst_py | 2.5511 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| spectral harmonic lockstep worst_pz | 1.9202 × 10{sup}`−7` | same | ≤ 1.3 × 10{sup}`−6` | 1 |
+| spectral harmonic lockstep worst_theta | 6.6187 × 10{sup}`−6` | same | ≤ 1.5 × 10{sup}`−4` | 1 |
+| spectral harmonic lockstep worst_phasor | 1.2542 × 10{sup}`−7` | same | ≤ 2.2 × 10{sup}`−5` | 1 |
+| spectral harmonic lockstep worst_source | 1.2337 × 10{sup}`−8` | same | ≤ 2.2 × 10{sup}`−4` | 1 |
+| spectral harmonic lockstep worst_field | 1.9190 × 10{sup}`−7` | same | ≤ 2.2 × 10{sup}`−4` | 1 |
+| spectral harmonic lockstep worst_phasor_h3 (per-member footer) | 8.7179 × 10{sup}`−8` | same | ≤ 6 × 10{sup}`−7` | 2 |
+| spectral harmonic lockstep worst_source_h3 (per-member footer) | 3.4498 × 10{sup}`−9` | same | ≤ 8 × 10{sup}`−6` | 2 |
+| spectral harmonic lockstep worst_field_h3 (per-member footer) | 3.4502 × 10{sup}`−9` | same | ≤ 8 × 10{sup}`−6` | 2 |
+| spectral harmonic production P1 vs CPU | 1.1461 × 10{sup}`−6` | same | ≤ 1.6 × 10{sup}`−3` | 3 |
+| spectral harmonic production P3 vs CPU | 6.0147 × 10{sup}`−4` | same | ≤ 1.8 × 10{sup}`−3` | 3 |
+
+1. The value is the level of the lockstep comparison in the quantity that the row names ([](#val-levels-device-steady)), with the device as twin under the spectral propagator and the rows evaluated before the slip. With several members in the field set, the levels of the phasor, of the source and of the field are the largest over the members. The bounds are those of the slice propagator. The twin on the CPU refuses harmonic members of the field set and therefore gives no level from which a bound under this propagator could be taken.
+2. The value is the level of the phasor, of the source or of the field of the third harmonic alone, which the device writes for each member of the field set at the end of `<out_root>.fp32.txt` ([](#val-levels-device-harmonics)). The source and the field of a member are divided by the norm of the field of the fundamental. A file without the line fails the row. The bounds are those of the slice propagator.
+3. The value is the relative difference of the power of the fundamental, or of the third harmonic, at the exit, `field/total/power` or `field/harm3/total/power` of the statistics file, between the run on the device and the run on the CPU, both under the spectral propagator. The bounds are those of the same comparison under the slice propagator ([](#val-levels-device-harmonics)).
+
+(val-levels-device-spectral-two-planes)=
+#### Two polarizations under the spectral propagator
+
+The run is a steady state on the crossed undulator of `tests/bmad/crossed_probe.bmad`, a planar undulator of 0.60 m that deflects in $x$, a pipe of 0.20 m and the same undulator rotated by a quarter turn, with both polarization components of the field, under the spectral propagator: one slice with a current of 3000 A, 2048 macroparticles and a seed of 10 kW. It is the first run of [](#val-levels-device-two-polarization) under this propagator. Three runs are made at 4 threads: with the device as twin under `run.fp32_check = "lockstep"`, on the CPU without a twin, and with the device as the run.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| spectral two-plane lockstep worst_x | 1.4621 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| spectral two-plane lockstep worst_px | 1.5119 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| spectral two-plane lockstep worst_y | 1.4834 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| spectral two-plane lockstep worst_py | 1.4484 × 10{sup}`−7` | same | ≤ 10{sup}`−6` | 1 |
+| spectral two-plane lockstep worst_pz | 1.3326 × 10{sup}`−7` | same | ≤ 1.3 × 10{sup}`−6` | 1 |
+| spectral two-plane lockstep worst_theta | 2.2768 × 10{sup}`−6` | same | ≤ 1.5 × 10{sup}`−4` | 1 |
+| spectral two-plane lockstep worst_phasor | 1.6024 × 10{sup}`−8` | same | ≤ 2.2 × 10{sup}`−5` | 1 |
+| spectral two-plane lockstep worst_source | 8.1884 × 10{sup}`−7` | same | ≤ 2.2 × 10{sup}`−4` | 1 |
+| spectral two-plane lockstep worst_field | 8.3706 × 10{sup}`−7` | same | ≤ 2.2 × 10{sup}`−4` | 1 |
+| spectral crossed production Px vs CPU | 2.2716 × 10{sup}`−5` | same | ≤ 1.6 × 10{sup}`−3` | 2 |
+| spectral crossed production Py vs CPU | 1.5353 × 10{sup}`−3` | same | ≤ 1.3 × 10{sup}`−2` | 2 |
+
+1. The value is the level of the lockstep comparison in the quantity that the row names ([](#val-levels-device-steady)), with the device as twin under the spectral propagator and the rows evaluated before the slip. The level of the field is taken over both polarization components. The bounds are those of the slice propagator. The twin on the CPU refuses a second polarization and therefore gives no level from which a bound under this propagator could be taken.
+2. The value is the relative difference of the power in the component $E_x$, or $E_y$, of the final field file between the run on the device and the run on the CPU, both under the spectral propagator. The bounds are those of the same comparison under the slice propagator ([](#val-levels-device-two-polarization)).
 
 (val-levels-device-wake)=
 #### The chamber wake on the device
@@ -1625,17 +2019,40 @@ The chamber wake ([](#sec-wakes)) is applied on the device in the averaged mode:
 | migrating wake record: refreshed loss rates vs CPU | 3.6770 × 10{sup}`−4` | same | ≤ 1.2 × 10{sup}`−3` | 10 |
 | migrating wake window power, device vs CPU | 1.7940 × 10{sup}`−4` | same | ≤ 3 × 10{sup}`−3` | 11 |
 
-1. With the device as the single-precision twin, `run.fp32_check = "lockstep"`, the value is the largest difference over the run between the double-precision step and the step of the device, in the quantity that the row names ([](#val-fp32-lockstep)). The device executes the whole step with the decrement, and the bounds are those of the window without the wake: three times the levels recorded for the twin on the CPU from `pz` to `field`, and three times the first levels of the device from `x` to `py`.
+1. With the device as the single-precision twin, `run.fp32_check = "lockstep"`, the value is the largest difference over the run between the double-precision step and the step of the device, in the quantity that the row names ([](#val-levels-device-steady)). The device executes the whole step with the decrement, and the bounds are those of the window without the wake ([](#val-levels-device-window)).
 2. The diagnostic file of the double-precision run must be identical, byte for byte, with the device as twin and with no twin, since the twin reads the state of the run and does not change it.
 3. The same input file with the lockstep comparison and no device must end with an error whose message contains `FP32_CHECK DOES NOT COVER WAKES`. The twin on the CPU does not apply the decrement.
-4. The value is the relative difference of the power of the window at the exit between the device run and the CPU run. The bound is the end-to-end bound of the section, three times the difference of a single-precision run on the CPU from the double-precision run without a wake.
+4. The value is the relative difference of the power of the window at the exit between the device run and the CPU run. The bound is the upper bound of the end-to-end rows of [](#val-levels-device-steady).
 5. The value is the relative difference between the device and the CPU in the energy that the wake removes, which is the mean of $p_z$ at the exit with the wake less the mean without it. The quantity measures the addition that the kernel makes, and the bound is three times the level first measured.
 6. `run.device_wake_mutate` enlarges the decrement of the device by $2^{-4}$. The value is the relative excess of the energy removed over that of the CPU run, which must reach half of $2^{-4}$, so that a wrong decrement is shown to fail the preceding row.
 7. Two device runs of one input file are compared, as bytes, in every array of the statistics file other than the resolved parameters, the copy of the input, the time of the run and the timers. The value is the number of arrays that differ, which must be zero.
 8. The value is the same difference of the window power for the pair of runs under `field.propagator = "spectral"`. The push is the same kernel under both propagators, and the bound is the end-to-end bound of the section.
 9. On the window of heavy migration the loss rates are refreshed on the host after each pass of the slice migration. The value is the number of refreshes in the wake record of the device run, which must exceed one and must stand at the positions of the CPU run.
 10. The value is the largest difference of a refreshed loss rate between the device run and the CPU run, over the largest rate of the same refresh. The migration of a device run assigns to slices a beam that was read back from single precision, and a particle near a boundary can be assigned to the neighboring slice.
-11. The value is the relative difference of the power of the window at the exit between the two runs. The bound is that of the section for this window without the wake, three times the level first measured.
+11. The value is the relative difference of the power of the window at the exit between the two runs. The bound is that of the same window without the wake ([](#val-levels-device-migration)).
+
+(val-levels-device-undulator-spectrum)=
+#### The spontaneous radiation of one undulator
+
+One slice radiates in 55 periods of the planar undulator of FLASH1, the line `SEG55` of `tests/bmad/und_flash1.bmad`, at a wavelength of 13.7 nm. The slice has 62 electrons in 512 macroparticles with shot noise, a normalized emittance of $10^{-14}$ m and a relative energy spread of $10^{-6}$. The window is of 129 wavelengths, which contains the whole pulse, on a transverse grid of 128 points with the source filter off. The run is made on the device and on the CPU at 4 threads. It is the run of 55 periods of [](#val-levels-undulator-spectrum-one-slice) in a longer window, and [](#val-levels-undulator-spectrum) defines the on-axis spectrum, the width, $N$ and $S_j$ of the notes. The first six rows are the rows of the on-axis spectrum of that part, evaluated on the pulse of the device, which is computed in single precision. The last row compares the planes of the pulse of the device with those of the pulse of the CPU. The rows are recorded by `on_device` of `tests/scripts/check_undulator_spectrum.py`.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| undulator spectrum, FLASH1, 55 periods, run.device = metal: planes that differ from the constant times conj(S), over the largest | 1.3046 × 10{sup}`−6` | same | ≤ 4 × 10{sup}`−6` | 1 |
+| undulator spectrum, FLASH1, 55 periods, run.device = metal: frequency of the spectral maximum less the undulator's fundamental, in units of the peak's FWHM | 2.1042 × 10{sup}`−5` | same | ≤ 10{sup}`−3` | 2 |
+| undulator spectrum, FLASH1, 55 periods, run.device = metal: FWHM of the fundamental peak over 0.8859/N | 1.0001 | same | 0.999 to 1.001 | 3 |
+| undulator spectrum, FLASH1, 55 periods, run.device = metal: spectrum at the zeros nu = 1/N, 2/N and 3/N, over its maximum | 7.8797 × 10{sup}`−9` | same | ≤ 10{sup}`−6` | 4 |
+| undulator spectrum, FLASH1, 55 periods, run.device = metal: largest difference from sinc^2 over four lobes | 1.1109 × 10{sup}`−4` | same | ≤ 5 × 10{sup}`−4` | 5 |
+| undulator spectrum, FLASH1, 55 periods, run.device = metal: on-axis spectral intensity at the maximum over the closed form | 1.0000 | same | 0.999 to 1.001 | 6 |
+| undulator spectrum, FLASH1, 55 periods, run.device = metal: planes that differ from the CPU's, over the largest | 2.6060 × 10{sup}`−4` | same | ≤ 8 × 10{sup}`−4` | 7 |
+
+1. The value is the largest magnitude, over the planes of the pulse, of the difference between the sum of a plane over the cells of the grid and $\kappa S_j^*$ of Eq. [](#eq-und-plane), divided by the largest magnitude of such a sum. The constant $\kappa$ is fitted by least squares over the planes, and $S_j^*$ is placed at the plane into which the slice radiated in period $j$. A slice of negligible size and energy spread deposits a source proportional to $S^*$ in each period ([](#und-emitter)). The device computes in single precision, and the bound is three times the value that was first measured on it.
+2. The value is the magnitude of the difference between the frequency of the maximum of the on-axis spectrum and the fundamental frequency of Eq. [](#eq-und-resonance) on the axis, evaluated from the field, the period and the energy that the lattice states, in units of $0.8859/N$. The maximum is sought within $0.5/N$ of the carrier of the run. The bound is that of the same row of the runs on the CPU ([](#val-levels-undulator-spectrum-one-slice)).
+3. The value is the full width at half maximum of the fundamental peak of the on-axis spectrum, found by bisection on each side of its maximum, divided by $0.8859/N$, the width of Eq. [](#eq-und-line). A pulse of $N$ equal planes has this width. The row therefore shows that the field advances by one plane in each period, that every period deposits the same source, and that no part of the pulse is lost at the ends of the undulator or of the window ([](#und-on-axis)). The range is that of the same row of the runs on the CPU ([](#val-levels-undulator-spectrum-one-slice)).
+4. The value is the largest of the on-axis spectrum at the three frequencies that lie $m/N$ above that of its maximum, $m = 1, 2, 3$, divided by the maximum. Eq. [](#eq-und-line) has zeros at these frequencies, and so has the spectrum of $N$ equal planes, Eq. [](#eq-und-sampled). The bound is that of the same row of the runs on the CPU ([](#val-levels-undulator-spectrum-one-slice)).
+5. The value is the largest magnitude of the difference between the on-axis spectrum, divided by its maximum, and $\mathrm{sinc}^2(\pi N\nu)$ of Eq. [](#eq-und-line) centered on the maximum, at 801 frequencies within $4/N$ of the maximum. The spectrum of $N$ equal planes one wavelength apart is Eq. [](#eq-und-sampled), which exceeds Eq. [](#eq-und-line) by $\sin^2(\pi N\nu)/3N^2$ to lowest order. That difference is at most $1.1 \times 10^{-4}$ in the shortest undulator of the runs, of 55 periods, and the bound is above it. The bound is that of the same row of the runs on the CPU ([](#val-levels-undulator-spectrum-one-slice)).
+6. The value is the spectral intensity on the axis at the maximum of the peak, computed from the field of the pulse by Eq. [](#eq-und-level), divided by the closed form. The closed form is $W_1(0)$ of Eq. [](#eq-und-planar) for the planar undulator, or of Eq. [](#eq-und-helical) for the helical one, multiplied by the squared magnitude of the Fourier sum of $S_j^*$ at the frequency of the maximum ([](#und-level)). The ratio is 1 where the source of the model contains the coupling factor, the wavelength and the energy in the combination of the closed form. The range is that of the same row of the runs on the CPU ([](#val-levels-undulator-spectrum-one-slice)).
+7. The value is the largest magnitude, over the $N$ planes into which the slice radiated, of the difference between the sum of a plane over the cells of the grid in the run on the device and the same sum in the run on the CPU, divided by the largest magnitude of such a sum in the run on the CPU. The two runs load the same beam, so that the difference is that of the single-precision arithmetic of the device over the undulator. The bound is three times the value that was first measured.
 
 (val-levels-unaveraged)=
 ### `unaveraged`

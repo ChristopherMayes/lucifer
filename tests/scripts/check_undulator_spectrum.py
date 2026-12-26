@@ -738,11 +738,35 @@ def unaveraged(run, rec):
     with_angle(run, label, 0.14, b, rec, ANGLE)
 
 
+# The run on the device, which on_device() records in the section of check_device.py: the
+# statements of one slice of negligible size, each with the origin of its bound on the device.
+_AS_CPU = (" The {} is that of the same row of the runs on the CPU "
+           "([](#val-levels-undulator-spectrum-one-slice)).")
+DEVICE = dict(
+    emitter=_EMITTER + (
+        " A slice of negligible size and energy spread deposits a source proportional to $S^*$ in "
+        "each period ([](#und-emitter)). The device computes in single precision, and the bound is "
+        "three times the value that was first measured on it."),
+    peak=AXIS["peak"] + _AS_CPU.format("bound"),
+    width=AXIS["width"] + _AS_CPU.format("range"),
+    zeros=AXIS["zeros"] + _AS_CPU.format("bound"),
+    sinc=AXIS["sinc"] + _AS_CPU.format("bound"),
+    level=AXIS["level"] + _AS_CPU.format("range"),
+)
+DEVICE_PLANES = (
+    "The value is the largest magnitude, over the $N$ planes into which the slice radiated, of the "
+    "difference between the sum of a plane over the cells of the grid in the run on the device and "
+    "the same sum in the run on the CPU, divided by the largest magnitude of such a sum in the run "
+    "on the CPU. The two runs load the same beam, so that the difference is that of the "
+    "single-precision arithmetic of the device over the undulator. The bound is three times the "
+    "value that was first measured.")
+
+
 def on_device(exe, wd):
     """The 55-period undulator on the device and on the CPU, in a window that holds the
     whole pulse: the device's line and level as the CPU's are held, and the planes of the
     two pulses against each other. Called by check_device.py, in whose section the rows
-    are recorded, and they are recorded without a statement here. Returns whether it passed."""
+    are recorded, with the statements of DEVICE and DEVICE_PLANES. Returns whether it passed."""
     b = BOUNDS["device"]
     label = "undulator spectrum, FLASH1, 55 periods, run.device = metal"
     cpu = Run("us_dev_cpu", FLASH, 55, 129, lines="use, SEG55")
@@ -750,11 +774,11 @@ def on_device(exe, wd):
     for r in (cpu, run):
         r.start(exe, wd)
         r.read(wd, keep_planes=False)
-    on_axis(run, label, b, {}, {})
+    on_axis(run, label, b, {}, DEVICE)
     mine = run.a0[run.first_plane:run.first_plane + run.n_period]
     theirs = cpu.a0[cpu.first_plane:cpu.first_plane + cpu.n_period]
     check(f"{label}: planes that differ from the CPU's, over the largest",
-          float(np.abs(mine - theirs).max() / np.abs(theirs).max()), b["planes"])
+          float(np.abs(mine - theirs).max() / np.abs(theirs).max()), b["planes"], why=DEVICE_PLANES)
     return not FAILED
 
 
