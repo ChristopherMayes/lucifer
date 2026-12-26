@@ -3038,155 +3038,499 @@ The section checks that a lattice of Lucifer is a lattice that another program o
 (val-levels-diagnostics)=
 ### `diagnostics`
 
-| Check | Debug | Production | Bound |
-|---|---:|---:|---|
-| bmad-stats: the generic validator reports zero MUST failures | 0 | same | ≤ 0.5 |
-| stats: every dataset carries unit, label, description and axes | 0 | same | ≤ 0.5 |
-| stats: every dimension of every dataset labels itself | 0 | same | ≤ 0.5 |
-| stats: s is non-decreasing along the record axis | 0 | same | ≤ 0.5 |
-| stats: every repeated s straddles an element boundary | 0 | same | ≤ 0.5 |
-| stats: no attribute is near HDF5's 64 kB cap | 0 | same | ≤ 0.5 |
-| stats: meta/ holds its texts as datasets | 0 | same | ≤ 0.5 |
-| stats: n_lattice_files reports the wrapper's second file | 0 | same | ≤ 0.5 |
-| stats: the default file carries no machine-local values | 0 | same | ≤ 0.5 |
-| stats: t_slice is -ct_slice/c exactly (abs) | 0 | same | ≤ 10{sup}`−30` |
-| stats: z_slice is beta0*ct_slice | 2.2204 × 10{sup}`−16` | same | ≤ 10{sup}`−15` |
-| stats: the slice axis is the index | 0 | same | ≤ 0.5 |
-| envelope: position extremes vs the dump's particles, exactly (abs) | 0 | same | ≤ 10{sup}`−30` |
-| envelope: momentum extremes across the dump's unit round trip | 2.8860 × 10{sup}`−16` | 2.8178 × 10{sup}`−16` | ≤ 10{sup}`−12` |
-| envelope: the t entry is the z entry through -dz/(beta0 c), exactly (abs) | 0 | same | ≤ 10{sup}`−30` |
-| stats: at_element_end selects exactly the element ends | 0 | same | ≤ 0.5 |
-| stats: element-end arrays are aligned with the mask | 0 | same | ≤ 0.5 |
-| stats: every record sits inside the element ix_ele names | 0 | same | ≤ 0.5 |
-| stats: bunch_params reconstruction vs stored calc_bunch_params | 4.5121 × 10{sup}`−8` | same | ≤ 10{sup}`−6` |
-| stats: whole-window row vs the pooled-covariance identity | 0 | 9.0148 × 10{sup}`−13` | ≤ 10{sup}`−9` |
-| stats: the between-group term is load-bearing (0 = confirmed) | 0 | same | ≤ 0.5 |
-| stats: the element-end moments ARE the record's (abs) | 0 | same | ≤ 10{sup}`−30` |
-| stats: angle moments valid exactly where they were computed | 0 | same | ≤ 0.5 |
-| stats: theta moments are NaN where they were not computed | 0 | same | ≤ 0.5 |
-| stats: and finite where they were | 0 | same | ≤ 0.5 |
-| bank: banked slice energies vs ledger U_escaped, rel | 6.8834 × 10{sup}`−15` | same | ≤ 10{sup}`−12` |
-| pulse: pulse_energy vs window energy + escaped_energy, every record, max rel | 1.1825 × 10{sup}`−16` | 1.6093 × 10{sup}`−16` | ≤ 10{sup}`−12` |
-| pulse: escaped_energy at the exit vs the banked slices' energies, rel | 6.8834 × 10{sup}`−15` | same | ≤ 10{sup}`−12` |
-| pulse: escaped_energy at the exit vs the ledger's U_escaped, rel | 0 | same | ≤ 10{sup}`−12` |
-| pulse: the largest fall of pulse_energy between records, rel (the window falls) | 0 | same | ≤ 10{sup}`−12` |
-| pulse: run/exit_window_energy vs the last record's, rel | 0 | same | ≤ 10{sup}`−12` |
-| pulse: run/exit_pulse_energy vs the last record's pulse_energy, rel | 0 | same | ≤ 10{sup}`−12` |
-| pulse alone: a default run keeps the pulse file and no escaped file (0 = yes) | 0 | same | ≤ 0.5 |
-| pulse alone: the stats file lists the pulse and no escaped file (0 = yes) | 0 | same | ≤ 0.5 |
-| pulse alone: lucifer/pulse rows of dgp and dg vs dg's lucifer/escaped, max abs | 0 | same | ≤ 0 |
-| pulse alone: dgp's pulse identical to dg's (0 = yes) | 0 | same | ≤ 0.5 |
-| bank bytes: dg's stated pulse and escaped files vs on disk, rel | 1.5264 × 10{sup}`−3` | same | ≤ 10{sup}`−2` |
-| bank bytes: dgp's stated pulse file vs on disk, rel | 1.5908 × 10{sup}`−3` | same | ≤ 10{sup}`−2` |
-| bank bytes: dgp's stated peak vs its pulse alone, rel | 1.5908 × 10{sup}`−3` | same | ≤ 10{sup}`−2` |
-| window: dgw's derived window loses no light, escaped_energy max [J] | 0 | same | ≤ 0 |
-| window: dgw writes no escaped or pulse file (count) | 0 | same | ≤ 0 |
-| window: dgw's header states no bank (slices) | 0 | same | ≤ 0 |
-| window: dgw's headroom is the schedule's slippage, the two recorded sums equal (0 = yes) | 0 | same | ≤ 0.5 |
-| window: dgw's headroom slices are nint(slippage / n_wavelength) (count) | 0 | same | ≤ 0.5 |
-| window: dgw's chicanes contribute 0 rotations (count) | 0 | same | ≤ 0.5 |
-| window: dgc's derived window loses no light, escaped_energy max [J] | 0 | same | ≤ 0 |
-| window: dgc writes no escaped or pulse file (count) | 0 | same | ≤ 0 |
-| window: dgc's header states no bank (slices) | 0 | same | ≤ 0 |
-| window: dgc's headroom is the schedule's slippage, the two recorded sums equal (0 = yes) | 0 | same | ≤ 0.5 |
-| window: dgc's headroom slices are nint(slippage / n_wavelength) (count) | 0 | same | ≤ 0.5 |
-| window: dgc's chicanes contribute 3 rotations (count) | 0 | same | ≤ 0.5 |
-| bank: analytic vs FFT-propagated rms at exit, max rel | 9.2942 × 10{sup}`−3` | same | ≤ 2 × 10{sup}`−2` |
-| pulse: pooled sigma_xx analytic vs numerical routes, rel | 3.8823 × 10{sup}`−3` | same | ≤ 2 × 10{sup}`−2` |
-| thread invariance: stats/escaped/pulse data identical 1 vs 8 (0 = yes) | 0 | same | ≤ 0.5 |
-| bank blocks: stats/escaped/pulse data identical with blocks of 1, 5 and 1000 planes (0 = yes) | 0 | same | ≤ 0.5 |
-| bank blocks: dg banks an odd number of planes, so a plane is left in the middle (0 = yes) | 0 | same | ≤ 0.5 |
-| pulse file: each banked plane vs the escaped plane drifted to the exit by numpy, max rel | 7.2078 × 10{sup}`−16` | 7.4384 × 10{sup}`−16` | ≤ 10{sup}`−12` |
-| pulse file: the drift to the exit changes a plane, so the check above is not empty (0 = yes) | 0 | same | ≤ 0.5 |
-| empty head: the planes that left first are empty, the last rows of the mesh (0 = yes) | 0 | same | ≤ 0.5 |
-| empty head: those planes of the pulse and of the escaped file are zero, max abs [V/m] | 0 | same | ≤ 0 |
-| empty head: stats/escaped/pulse data identical with blocks of 1 and 1000 planes (0 = yes) | 0 | same | ≤ 0.5 |
-| zero-length wake: coords/s repeats where one CAN kick | 0 | same | ≤ 0.5 |
-| zero-length wake: and every repeat straddles an element boundary | 0 | same | ≤ 0.5 |
-| zero-length wake: s is still non-decreasing | 0 | same | ≤ 0.5 |
-| zero-length wake: one that CANNOT kick leaves the file unchanged (0 = yes) | 0 | same | ≤ 0.5 |
-| provenance: run.record_environment restores user and cwd | 0 | same | ≤ 0.5 |
-| refusal: unknown dump_beam_at element refused (0 = yes) | 0 | same | ≤ 0.5 |
-| refusal: write_escaped with keep_escaped_field = F refused (0 = yes) | 0 | same | ≤ 0.5 |
-| pre-run: particle-steps is the product of the two counts | 0 | same | ≤ 10{sup}`−12` |
-| pre-run: the walk is estimated before tracking and the machine named | 0 | same | ≤ 0.5 |
-| pre-run: 64 beamlets in a slice, under the 128 the printout warns below | 0 | same | ≤ 0.5 |
-| pre-run: the run counts its thin slices | 0 | same | ≤ 0.5 |
-| pre-run: the run records the walk's clock beside the estimate | 0 | same | ≤ 0.5 |
-| mode peak: the power inside the split angle is the same to 1e-12 at the element ends from the undulator's on (records short of 3) | 0 | same | ≤ 0.5 |
-| mode peak: run/z_mode_peak is the first of those records, the undulator's end (m) | 0 | same | ≤ 10{sup}`−9` |
-| step: a step of three slices from noise is refused, with the slippage in the message (0 = yes) | 0 | same | ≤ 0.5 |
-| step: the same input at a step of one period is accepted, its slippage in planes | 1.0000 | same | ≤ 1.05 |
-| step: a step that the lattice does not state is derived within the bound, its slippage in planes | 1.0000 | same | ≤ 1.05 |
-| step: the stats file says the slice set that step (0 = yes) | 0 | same | ≤ 0.5 |
-| step: a quiet load at three slices a step is accepted, with the warning (0 = yes) | 0 | same | ≤ 0.5 |
-| pre-run: load_only records the same setup and estimate as the run does | 0 | same | ≤ 0.5 |
-| pre-run: load_only tracks nothing (records) | 0 | same | ≤ 0.5 |
-| refusal: harmonic 5 on beamlets of 8 refused, naming the size that carries it | 0 | same | ≤ 0.5 |
-| frames: one beam frame per stats record | 0 | same | ≤ 0.5 |
-| frames: one field frame per stats record | 0 | same | ≤ 0.5 |
-| frames: setup's count matches the files written | 0 | same | ≤ 0.5 |
-| frames: a frame at an element end equals that element's own dump (0 = yes) | 0 | same | ≤ 0.5 |
-| frames: every label appears once in every frame | 0 | same | ≤ 0.5 |
-| frames: no label appears that the first frame did not carry | 0 | same | ≤ 0.5 |
-| frames: migration moved labels between slices, so the check has something to see | 0 | same | ≤ 0.5 |
-| frames: each frame names the element and s the stats row carries | 0 | same | ≤ 0.5 |
-| frames: an FEL frame carries aw, ku and the method (0 = yes) | 0 | same | ≤ 0.5 |
-| frames: the run is identical to the same run without them (0 = yes) | 0 | same | ≤ 0.5 |
-| frames: an unaveraged run writes them at all (exit 0) | 0 | same | ≤ 0.5 |
-| frames: the unaveraged run wrote a series | 0 | same | ≤ 0.5 |
-| frames: every unaveraged frame names its method | 0 | same | ≤ 0.5 |
-| frames: the series lands inside the undulator, not only at its ends | 0 | same | ≤ 0.5 |
-| frame vs row: per-slice bunching from the frame's particles | 4.6100 × 10{sup}`−15` | 3.6308 × 10{sup}`−15` | ≤ 2 × 10{sup}`−12` |
-| frame vs row: per-slice transverse centroid from the frame's particles, no conversion | 2.6258 × 10{sup}`−20` | same | ≤ 10{sup}`−14` |
-| frame vs row: per-slice power from the field frame | 6.0181 × 10{sup}`−16` | 5.2872 × 10{sup}`−16` | ≤ 10{sup}`−10` |
-| frame vs row: the transverse projection integrates to the record's power | 3.7447 × 10{sup}`−15` | 3.8581 × 10{sup}`−15` | ≤ 10{sup}`−10` |
-| frame vs row: the slice projection integrates to each slice's power | 4.1854 × 10{sup}`−15` | 4.2816 × 10{sup}`−15` | ≤ 10{sup}`−10` |
-| range: the beam frame's patch count is the range | 0 | same | ≤ 0.5 |
-| range: the field frame carries the range's slices | 0 | same | ≤ 0.5 |
-| range: the cut field's mesh starts at its first slice's z [m] | 0 | same | ≤ 10{sup}`−18` |
-| range: and its transverse origin is the whole window's [m] | 0 | same | ≤ 10{sup}`−18` |
-| refusal: a slice range outside the window refused (0 = yes) | 0 | same | ≤ 0.5 |
-| interlude: the knob at zero is the run that never named it (0 = yes) | 0 | same | ≤ 0.5 |
-| interlude: the pipe alone cut, exit power against the whole element | 4.5325 × 10{sup}`−14` | 4.8601 × 10{sup}`−14` | ≤ 10{sup}`−9` |
-| interlude: the pipe alone cut, exit sigma_x against the whole element | 0 | same | ≤ 10{sup}`−9` |
-| interlude: cut into pieces, exit power against the hand-split lattice of the same pieces, so the fringe difference the iterator buys is below notice here | 1.6747 × 10{sup}`−14` | 3.3675 × 10{sup}`−14` | ≤ 10{sup}`−9` |
-| interlude: cut into pieces, exit sigma_x against the hand-split lattice of the same pieces | 2.9803 × 10{sup}`−16` | same | ≤ 10{sup}`−9` |
-| interlude: rows strictly inside the quadrupole, whole (0 expected) | 0 | same | ≤ 0.5 |
-| interlude: rows strictly inside the quadrupole, cut (4 expected) | 0 | same | ≤ 0.5 |
-| interlude: rows strictly inside the pipe, cut (9 expected) | 0 | same | ≤ 0.5 |
-| interlude: at a step of 0.15 m the pipe alone is cut (1 row inside it, none inside the quadrupole) | 0 | same | ≤ 0.5 |
-| interlude: the stats file holds exactly the rows the diag carries | 0 | same | ≤ 0.5 |
-| interlude: the stats file records the step it ran at | 0 | same | ≤ 10{sup}`−12` |
-| interlude: one frame per stats row with the pieces on | 0 | same | ≤ 0.5 |
-| interlude: the frames carry the rows' own s | 0 | same | ≤ 10{sup}`−9` |
-| interlude: frames strictly inside the pipe (9 expected) | 0 | same | ≤ 0.5 |
-| interlude: setup records the pieces before the run tracks | 0 | same | ≤ 0.5 |
-| interlude: and none where nothing is cut | 0 | same | ≤ 0.5 |
-| interlude: a wake-carrying element is not cut | 0 | same | ≤ 0.5 |
-| interlude: and the elements without a wake still are | 0 | same | ≤ 0.5 |
-| interlude: the zero wake left the physics alone, so only the rows differ | 1.2651 × 10{sup}`−13` | 1.3834 × 10{sup}`−13` | ≤ 10{sup}`−9` |
-| interlude: refused with the transcribed Genesis interlude (0 = yes) | 0 | same | ≤ 0.5 |
-| interlude: with sr_wakes_on off the wake element is cut like any other | 0 | same | ≤ 0.5 |
-| interlude: and its physics is the whole-element run's | 0 | same | ≤ 10{sup}`−9` |
-| interlude: space charge on a seam interlude is refused (0 = yes) | 0 | same | ≤ 0.5 |
-| interlude: and Bmad's own centroid message never printed (0 = yes) | 0 | same | ≤ 0.5 |
-| thin kicker: a zero-length kicker kicks (1e-5 expected) | 8.0794 × 10{sup}`−5` | same | ≤ 10{sup}`−3` |
-| thin kicker: the same kick through a finite length agrees | 1.9074 × 10{sup}`−10` | same | ≤ 10{sup}`−3` |
-| thin kicker: it takes a record, and the zero-length pipe is still skipped | 0 | same | ≤ 0.5 |
-| frames: the particle sPosition is the frame's own [m] | 8.8818 × 10{sup}`−16` | 1.1102 × 10{sup}`−15` | ≤ 10{sup}`−12` |
-| frames: the particle timeOffset is the iteration's time [s] | 2.4815 × 10{sup}`−24` | 4.1359 × 10{sup}`−24` | ≤ 10{sup}`−18` |
-| pulse file: its z origin is 0, the window's tail [m] | 0 | same | ≤ 10{sup}`−18` |
-| escaped file: its z origin is the window length n_slice * dz [m] | 0 | same | ≤ 10{sup}`−18` |
-| both: unmoved by the interlude's drift [m] | 0 | same | ≤ 10{sup}`−18` |
-| escaped file: zTransmit falls along the mesh (0 = yes) | 0 | same | ≤ 0.5 |
-| escaped file: zCoordinate is NaN, since its planes left at their own positions (0 = yes) | 0 | same | ≤ 0.5 |
-| pulse file: Wavefront.from_openpmd puts its first slice at zmin 0 [m] | 0 | same | ≤ 10{sup}`−18` |
-| pulse file: its s_position is the final dump's, the exit plane [m] | 0 | same | ≤ 10{sup}`−18` |
-| pulse file: the live slices are the final field, slice by slice, rel | 0 | same | ≤ 10{sup}`−8` |
-| pulse file: plane n_slice + i carries the energy of escaped plane i, rel | 1.0103 × 10{sup}`−14` | 9.9920 × 10{sup}`−15` | ≤ 10{sup}`−8` |
-| pulse file: its copy in Genesis's layout reads back as the pulse, slice by slice, rel | 1.9759 × 10{sup}`−16` | 2.0210 × 10{sup}`−16` | ≤ 10{sup}`−12` |
-| pulse file: Genesis imports the copy and re-dumps the same slice count | 0 | same | ≤ 0.5 |
-| pulse file: Genesis's re-dump is the pulse, slice by slice, rel | 2.0210 × 10{sup}`−16` | 2.1921 × 10{sup}`−16` | ≤ 10{sup}`−12` |
-| pulse file: and its refposition is the pulse's z origin [m] | 0 | same | ≤ 10{sup}`−18` |
-| grid parity: the steady-state example's exit power at 255 against 256 points, \|rel\| | 1.1487 × 10{sup}`−2` | same | ≤ 3 × 10{sup}`−2` |
+The checks of this section examine the files that a run writes beside its result: the stats file, the frames and the dumps of the beam and of the field, the escaped file and the pulse file of the bank, and the quantities that setup records before the run tracks. No reference file is kept. Each check compares two routes to one quantity, or a file with the statement of its format, or the output of a run with the refusal or the count that the input requires. The value of every check is compared with an upper bound. A value that is a count of defects, a difference of two counts or a flag has the bound 0.5, so that the row passes for the value zero alone. The parts follow the order in which the script makes its checks, and the paragraph of each part states its runs.
+
+(val-levels-diagnostics-stats-file)=
+#### The stats file and the bmad-stats standard
+
+The stats file of the run `dg` is examined ([](#sec-stats)). `dg` is one undulator segment of 3.99 m of the Benchmark1-SASE line in the unaveraged model, at 8 threads: its lattice file calls `tests/bmad/aramis_1seg.bmad` and sets `fel_method`. The window contains 8 slices of one wavelength at 0.1 nm, each loaded with 512 macroparticles in beamlets of 8 with shot noise, and a seed of 10 kW is present. The run keeps the escaped field, writes the escaped file, and dumps the beam and the field at the end of the undulator. The integration step of the segment is three periods, which moves the field by three slices in a step. `run.step_slip_max` refuses that step for a beam with noise, and the runs of this section set the key to zero, since their rows test identities and not a level of the power. The first check applies the validator of the bmad-stats standard, `validate_bmad_stats.py`, which is written from the standard alone. The other checks examine what the validator cannot: the description that each dataset gives of itself, the record axis, the provenance in `meta/`, the coordinates of the slices, the extremes of the envelope, and the relation of the records to the elements of the lattice.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| bmad-stats: the generic validator reports zero MUST failures | 0 | same | ≤ 0.5 | 1 |
+| stats: every dataset carries unit, label, description and axes | 0 | same | ≤ 0.5 | 2 |
+| stats: every dimension of every dataset labels itself | 0 | same | ≤ 0.5 | 3 |
+| stats: s is non-decreasing along the record axis | 0 | same | ≤ 0.5 | 4 |
+| stats: every repeated s straddles an element boundary | 0 | same | ≤ 0.5 | 5 |
+| stats: no attribute is near HDF5's 64 kB cap | 0 | same | ≤ 0.5 | 6 |
+| stats: meta/ holds its texts as datasets | 0 | same | ≤ 0.5 | 7 |
+| stats: n_lattice_files reports the wrapper's second file | 0 | same | ≤ 0.5 | 8 |
+| stats: the default file carries no machine-local values | 0 | same | ≤ 0.5 | 9 |
+| stats: t_slice is -ct_slice/c exactly (abs) | 0 | same | ≤ 10{sup}`−30` | 10 |
+| stats: z_slice is beta0*ct_slice | 2.2204 × 10{sup}`−16` | same | ≤ 10{sup}`−15` | 11 |
+| stats: the slice axis is the index | 0 | same | ≤ 0.5 | 12 |
+| envelope: position extremes vs the dump's particles, exactly (abs) | 0 | same | ≤ 10{sup}`−30` | 13 |
+| envelope: momentum extremes across the dump's unit round trip | 2.8860 × 10{sup}`−16` | 2.8178 × 10{sup}`−16` | ≤ 10{sup}`−12` | 14 |
+| envelope: the t entry is the z entry through -dz/(beta0 c), exactly (abs) | 0 | same | ≤ 10{sup}`−30` | 15 |
+| stats: at_element_end selects exactly the element ends | 0 | same | ≤ 0.5 | 16 |
+| stats: element-end arrays are aligned with the mask | 0 | same | ≤ 0.5 | 17 |
+| stats: every record sits inside the element ix_ele names | 0 | same | ≤ 0.5 | 18 |
+
+1. The value is the number of failures that `validate_bmad_stats.validate` reports for the stats file among the requirements that the bmad-stats standard states with MUST. A file conforms to the standard when the number is zero.
+2. The value is the number of datasets of the stats file without a unit, a label or a description, added to the number of groups without a kind or a description. Every dataset is taken from the table of `lucifer.stats`, and none is addressed by its name. The row passes when the number is zero. The axes that the name of the row mentions are examined in the next row.
+3. The value is the number of defects that are found when every dimension of every dataset is labelled from the attribute `axes` alone: a dataset whose number of dimensions differs from the number of its named axes, an axis named twice, a name that is not a coordinate of the file, and a dimension whose length differs from that of its coordinate. A program that reads the file without knowledge of the names of its datasets depends on these properties. The row passes when the number is zero.
+4. The value is the number of pairs of consecutive records between which `coords/s` decreases. The record number is the axis of the file and the position is a variable on it, so that a position may be repeated and may not decrease. The row passes when the number is zero.
+5. The value is the number of pairs of consecutive records with equal `coords/s` and equal `coords/ix_ele`. Two records at one position are expected where an element of zero length is tracked, and they then belong to different elements. Two records at one position within one element would indicate a defect of the walk. The row passes when the number is zero. The lattice of `dg` contains no element of zero length, so that the row is satisfied here without a repeated position, and the part on elements of zero length makes the check on a lattice that has one.
+6. The value is the number of attributes of the stats file that are byte strings of more than 60000 bytes. HDF5 limits an attribute to 64 kB, and a text beyond the limit would be absent from the file. The threshold lies below 65495 bytes, the largest attribute that HDF5 writes. The row passes when the number is zero.
+7. The value is the number of attributes of the group `meta/` other than `kind` and `description`. The texts of the provenance, among them the echo of the input file and the text of the lattice file, are stored as datasets, to which the limit on the size of an attribute does not apply ([](#sec-meta)). The row passes when the number is zero.
+8. The value is the difference between `meta/n_lattice_files` and 2. The lattice file of `dg` calls a second file, and `meta/lattice_source` contains the text of the first alone, so that the count is the statement from which a reader learns that the stored text is not the whole lattice. The row passes when the count is 2.
+9. The value is the number of the following that are found in `meta/` of the stats file: the dataset `user`, the dataset `cwd`, and a directory in `lattice_file`. A run records the name of the user and the working directory only with `run.record_environment`, which `dg` does not set, and it records a path as the name of the file. The row passes when the number is zero, and no other value of the file is examined.
+10. The value is the largest magnitude of `t_slice + ct_slice/c` over the slices, in seconds. The grid of the slices is uniform in the time of arrival, so that the time of a slice is its `ct_slice` divided by the speed of light, without the reference velocity. The row passes when the value does not exceed $10^{-30}$ s. The times of the slices of this window are of the order of $10^{-18}$ s, so that the bound requires agreement to about one part in $10^{12}$ and not in every bit. A factor of the reference velocity, which differs from one by some parts in $10^{9}$, would exceed it.
+11. The value is the largest magnitude of `z_slice/(beta0 ct_slice) - 1` over the slices after the first, whose coordinate is zero, where `beta0` is formed in the script from `run/p0c` and the rest energy of the electron. The bound of $10^{-15}$ admits the rounding of two evaluations of `beta0`.
+12. The value is the difference between the length of the coordinate `slice` and `run/n_slice`. The positions `ct_slice`, `t_slice` and `z_slice` are variables on that axis. The row passes when the two are equal, and the values of the coordinate are not examined.
+13. The value is the largest difference, in metres, between the extremes of $x$ and $y$ in `beam/slice/rel_max` and `beam/slice/rel_min` at the record of the end of the undulator and the extremes of the particles of the dump at that element, each taken about the stored centroid of its slice. The dump contains the particles that the record examined and stores $x$ and $y$ unchanged, so that the two are equal in every bit. The bound of $10^{-30}$ m lies below the spacing of the numbers that are compared.
+14. The value is the largest difference between the stored extremes of $p_x$, $p_y$ and $p_z$ at that record and those of the particles of the dump, divided by the larger magnitude of the two stored extremes of the slice. The dump stores a momentum in its own unit, and the conversion from the reference momentum on writing and back on reading is not exact in every bit. The bound of $10^{-12}$ admits the rounding of that conversion.
+15. The value is the largest magnitude, in seconds, of the sum of the largest offset in time of a slice and its smallest offset in position divided by $\beta_0 c$, and of the same sum with the largest and the smallest exchanged, over the records and the slices with finite entries. The offset of a particle in time from the centroid is its offset in position divided by $-\beta_0 c$. The row passes when the value does not exceed $10^{-30}$ s, which for offsets of the order of $10^{-18}$ s is not agreement in every bit.
+16. The value is the difference between the number of records that `coords/at_element_end` selects and `run/n_element_end`. The row passes when the two numbers are equal, and the positions of the selected records are not compared with the ends of the elements.
+17. The value is the difference between the length of `beam/bunch/centroid` along its first axis and the number of records that the mask selects. An array that is written at the ends of elements alone has one row for each selected record. The row passes when the two are equal, and this array alone is examined.
+18. The value is the number of records whose `coords/s` lies outside the interval from `s_start` to `s_end` of the row of `lattice/` that `coords/ix_ele` names, with a margin of 1 nm. A plot of the layout joins the records to the elements through this index. The row passes when the number is zero.
+
+(val-levels-diagnostics-stats-moments)=
+#### The moments of the stats file by a second route
+
+The stats file of `dg` is read again. Four checks compare moments that the file stores at the end of the undulator with the same quantities formed by a second route: the Twiss parameters and the emittances of each slice by `bunch_params_from_stats.py`, the row of the whole window from the moments of the slices ([](#sec-pool)), and the moments of an element end from those of its record. Three further checks examine the places at which the angular moments of the field are stored as numbers.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| stats: bunch_params reconstruction vs stored calc_bunch_params | 4.5121 × 10{sup}`−8` | same | ≤ 10{sup}`−6` | 1 |
+| stats: whole-window row vs the pooled-covariance identity | 0 | 9.0148 × 10{sup}`−13` | ≤ 10{sup}`−9` | 2 |
+| stats: the between-group term is load-bearing (0 = confirmed) | 0 | same | ≤ 0.5 | 3 |
+| stats: the element-end moments ARE the record's (abs) | 0 | same | ≤ 10{sup}`−30` | 4 |
+| stats: angle moments valid exactly where they were computed | 0 | same | ≤ 0.5 | 5 |
+| stats: theta moments are NaN where they were not computed | 0 | same | ≤ 0.5 | 6 |
+| stats: and finite where they were | 0 | same | ≤ 0.5 | 7 |
+
+1. The value is the largest relative difference, over the slices at the end of the undulator, between the results of `calc_bunch_params` of Bmad that the file stores and the values that `bunch_params_from_stats.py` forms from the moments of the same record. The quantities are the Twiss parameters, the emittances, the sizes and the dispersion in the planes $x$, $y$ and $z$, and the three emittances of the normal modes, which are compared as sorted sets because Bmad does not order them by magnitude. The bound of $10^{-6}$ admits the difference between the eigenvalue routine of numpy and `mat_eigen` of Bmad, which enters the emittances of the normal modes alone.
+2. The value is the largest relative difference, over the entries, between the centroid and the sigma matrix of the whole window, `beam/bunch/centroid` and `beam/bunch/sigma`, and the same quantities assembled in the script from the moments and the live charge of the slices. The assembly adds to the sigma matrix of each slice the covariance of its centroid about the centroid of the window, displaces the longitudinal coordinate of slice $i$ by its velocity multiplied by $i - 1$ spacings of the slices, and applies the corresponding shear of $z$ by $p_z$. The row passes when the difference does not exceed $10^{-9}$.
+3. The value is 0 when the assembly of the preceding row without the covariance of the centroids of the slices differs from the stored sigma matrix by more than $10^{-3}$ in some entry, and 1 otherwise. Without that term the longitudinal variance would be that of one slice and not that of the window. The row shows that the preceding comparison detects the omission of the term.
+4. The value is the largest magnitude of the difference between `beam/slice/centroid` and `beam/slice/sigma` at the records that the mask of the element ends selects and `beam/slice_twiss/centroid` and `beam/slice_twiss/sigma`. The second pair is written from the first, so that the difference is expected to vanish. The row passes when it does not exceed $10^{-30}$ in the units of each entry.
+5. The value is the number of pairs of a record and a slice at which the flag `field/x/angle_moments_valid` differs from its expected value. The angular moments of the field are computed at the first record and at the ends of elements, in the slices whose power does not vanish, and the flag is expected at exactly those places. The row passes when the number is zero.
+6. The value is 0 when the angular centroid of `field/x/centroid` is NaN at every place where the flag is not set, and 1 otherwise. A moment that was not computed is stored as NaN, so that a reader can distinguish it from a value.
+7. The value is 0 when the angular centroid of `field/x/centroid` is finite at every place where the flag is set, and 1 otherwise.
+
+(val-levels-diagnostics-bank-energy)=
+#### The energy of the bank, of the ledger and of the pulse
+
+The escaped file, the ledger file and the stats file of `dg` are compared. The window of `dg` is fixed, so that light leaves it at its head. A plane that leaves is banked, `field/total/escaped_energy` is the energy that has left, and `field/total/pulse_energy` is the energy of the whole pulse. The energy of the banked planes is the sum of the column `energy` of the rows `wavefrontParams` of the escaped file, which is read with `lucifer.field.read_escaped`. The escaped energy of the ledger is taken from the last row of the ledger file, and the energy in the window is the sum of `field/total/energy` over the slices.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| bank: banked slice energies vs ledger U_escaped, rel | 6.8834 × 10{sup}`−15` | same | ≤ 10{sup}`−12` | 1 |
+| pulse: pulse_energy vs window energy + escaped_energy, every record, max rel | 1.1825 × 10{sup}`−16` | 1.6093 × 10{sup}`−16` | ≤ 10{sup}`−12` | 2 |
+| pulse: escaped_energy at the exit vs the banked slices' energies, rel | 6.8834 × 10{sup}`−15` | same | ≤ 10{sup}`−12` | 3 |
+| pulse: escaped_energy at the exit vs the ledger's U_escaped, rel | 0 | same | ≤ 10{sup}`−12` | 4 |
+| pulse: the largest fall of pulse_energy between records, rel (the window falls) | 0 | same | ≤ 10{sup}`−12` | 5 |
+| pulse: run/exit_window_energy vs the last record's, rel | 0 | same | ≤ 10{sup}`−12` | 6 |
+| pulse: run/exit_pulse_energy vs the last record's pulse_energy, rel | 0 | same | ≤ 10{sup}`−12` | 7 |
+
+1. The value is the relative difference between the energy of the banked planes and the escaped energy of the ledger. The first is formed from the moments of each plane when it is banked, and the second is accumulated by the ledger as planes leave the window, so that the two are independent. The row passes when the difference does not exceed $10^{-12}$.
+2. The value is the largest relative difference, over the records, between `pulse_energy` and the sum of the energy in the window and `escaped_energy`. The row passes when the difference does not exceed $10^{-12}$.
+3. The value is the relative difference between `escaped_energy` at the last record and the energy of the banked planes. The row passes when the difference does not exceed $10^{-12}$.
+4. The value is the relative difference between `escaped_energy` at the last record and the escaped energy of the ledger. The row passes when the difference does not exceed $10^{-12}$.
+5. The value is the largest relative decrease of `pulse_energy` from one record to the next, and zero where it never decreases. The energy in the window decreases where light leaves it, and the energy of the whole pulse does not, since the power of this seeded segment grows throughout the run. The row passes when the decrease does not exceed $10^{-12}$. If the energy in the window decreased at no record the row would distinguish nothing, and a further row would then be recorded as failed.
+6. The value is the relative difference between `run/exit_window_energy` and the energy in the window at the last record. The row passes when the difference does not exceed $10^{-12}$.
+7. The value is the relative difference between `run/exit_pulse_energy` and `pulse_energy` at the last record. The row passes when the difference does not exceed $10^{-12}$.
+
+(val-levels-diagnostics-pulse-alone)=
+#### The pulse file alone and the stated bytes of the bank
+
+The run `dgp` is `dg` without `run.write_escaped`. The banked planes are then written to the pulse file alone, whose group `lucifer/pulse` contains the rows that the escaped file holds in `lucifer/escaped`. The last three checks compare the bytes of the bank that the stats file states before the run tracks, `setup/bank_bytes_h1`, with the sizes of the files in the directory, through `bank_bytes.py`.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| pulse alone: a default run keeps the pulse file and no escaped file (0 = yes) | 0 | same | ≤ 0.5 | 1 |
+| pulse alone: the stats file lists the pulse and no escaped file (0 = yes) | 0 | same | ≤ 0.5 | 2 |
+| pulse alone: lucifer/pulse rows of dgp and dg vs dg's lucifer/escaped, max abs | 0 | same | ≤ 0 | 3 |
+| pulse alone: dgp's pulse identical to dg's (0 = yes) | 0 | same | ≤ 0.5 | 4 |
+| bank bytes: dg's stated pulse and escaped files vs on disk, rel | 1.5264 × 10{sup}`−3` | same | ≤ 10{sup}`−2` | 5 |
+| bank bytes: dgp's stated pulse file vs on disk, rel | 1.5908 × 10{sup}`−3` | same | ≤ 10{sup}`−2` | 6 |
+| bank bytes: dgp's stated peak vs its pulse alone, rel | 1.5908 × 10{sup}`−3` | same | ≤ 10{sup}`−2` | 7 |
+
+1. The value is 0 when `dgp-pulse.wf.h5` is the only pulse file or escaped file of `dgp` in the directory, and 1 otherwise.
+2. The value is 0 when the attribute `files` of the group `run` of the stats file of `dgp` lists the pulse file and no name that contains `escaped`, and 1 otherwise.
+3. The value is the largest magnitude of the difference between the datasets `zTransmit` and `wavefrontParams` of `lucifer/pulse`, in the pulse files of `dgp` and of `dg`, and those of `lucifer/escaped` in the escaped file of `dg`. NaN is taken as equal to NaN, since the row of an empty plane is NaN. The rows are required to be identical, and the bound is zero.
+4. The value is 0 when every dataset of the pulse file of `dgp` is equal to that of `dg`, and 1 otherwise. The escaped file is written beside the pulse file and does not alter it.
+5. The value is the relative difference between the bytes that the stats file of `dg` states for the bank of the fundamental and the sum of the sizes of its pulse file and its escaped file. The statement counts the planes, at 16 bytes for each point of the grid, and the rows of the group `lucifer/`, and it omits the headers and the chunk index of HDF5. The bound of $10^{-2}$, `TOLERANCE` of `bank_bytes.py`, admits that omission.
+6. The value is the relative difference between the bytes that the stats file of `dgp` states for the bank of the fundamental and the size of its pulse file. The bound of $10^{-2}$, `TOLERANCE` of `bank_bytes.py`, admits the headers and the chunk index of HDF5, which the statement omits.
+7. The value is the relative difference between the peak on disk that `bank_bytes.stated` returns for `dgp` and the size of its pulse file. The banked planes are written to the files that the run keeps and to no other, and the function returns the stated bytes of those files as the peak as well, so that the row repeats the comparison of the preceding one.
+
+(val-levels-diagnostics-derived-window)=
+#### A derived window, which no light leaves
+
+Two runs derive their window ([](#sec-window)). `dgw` is the segment of `dg` in the averaged model. `dgc` is a line of two undulators of 0.45 m with a chicane of four bends between them, whose delay is 3.5 wavelengths, tracked with the key `interlude_model` set to `bmad`. Neither run states `window_length`, and neither has a seed, since a seed would fill the slices ahead of the bunch and its light would leave the window. A derived window has slices ahead of the bunch for the whole slippage of the line, so that no light of the bunch leaves it. Both runs ask for the escaped file.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| window: dgw's derived window loses no light, escaped_energy max [J] | 0 | same | ≤ 0 | 1 |
+| window: dgw writes no escaped or pulse file (count) | 0 | same | ≤ 0 | 2 |
+| window: dgw's header states no bank (slices) | 0 | same | ≤ 0 | 3 |
+| window: dgw's headroom is the schedule's slippage, the two recorded sums equal (0 = yes) | 0 | same | ≤ 0.5 | 4 |
+| window: dgw's headroom slices are nint(slippage / n_wavelength) (count) | 0 | same | ≤ 0.5 | 5 |
+| window: dgw's chicanes contribute 0 rotations (count) | 0 | same | ≤ 0.5 | 6 |
+| window: dgc's derived window loses no light, escaped_energy max [J] | 0 | same | ≤ 0 | 1 |
+| window: dgc writes no escaped or pulse file (count) | 0 | same | ≤ 0 | 2 |
+| window: dgc's header states no bank (slices) | 0 | same | ≤ 0 | 3 |
+| window: dgc's headroom is the schedule's slippage, the two recorded sums equal (0 = yes) | 0 | same | ≤ 0.5 | 4 |
+| window: dgc's headroom slices are nint(slippage / n_wavelength) (count) | 0 | same | ≤ 0.5 | 5 |
+| window: dgc's chicanes contribute 3 rotations (count) | 0 | same | ≤ 0.5 | 6 |
+
+1. The value is the largest `field/total/escaped_energy` over the records, in joules. No light leaves a derived window, and the bound is zero.
+2. The value is the number of escaped files and pulse files of the run in the directory. Neither file is written when no plane is banked, and the bound is zero.
+3. The value is zero when `setup/` of the stats file contains no dataset `bank_bytes_h<h>`, and it is `setup/n_slice_leaving` otherwise. A run from which no light leaves states no bank before it tracks, and the bound is zero. The row reads the stats file, and the header that its name mentions is not examined.
+4. The value is 0 when `setup/slippage_wavelengths`, the slippage over the line that the schedule of the walk applies, is equal to `setup/headroom_wavelengths`, the slippage for which the derived window has slices ahead of the bunch, and 1 otherwise. Both are results of `fel_setup_slippage`, and equality in every bit is required.
+5. The value is the difference between `setup/n_slice_headroom` and the integer nearest to the headroom in wavelengths divided by the wavelengths of a slice, of which these runs have one. The row passes when the two are equal.
+6. The value is the difference between `setup/slippage_chicane` and the number of wavelengths that is expected of the chicanes of the line. The number is 0 for the line without a chicane and 3 for the chicane of `dgc`, the integer part of its delay of 3.5 wavelengths. The row passes when the two are equal.
+
+(val-levels-diagnostics-bank-propagation)=
+#### The banked planes at the exit by two routes
+
+The banked planes of `dg` are compared at the exit of the line by two routes. The analytic route applies the map of free space to the moments that each plane had when it was banked, over the distance $\Delta z$ from its position of transmission to the exit. The numerical route takes the moments of the banked planes of the pulse file, which the program has propagated to the exit with its transform. The pulse file is read with h5py alone.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| bank: analytic vs FFT-propagated rms at exit, max rel | 9.2942 × 10{sup}`−3` | same | ≤ 2 × 10{sup}`−2` | 1 |
+| pulse: pooled sigma_xx analytic vs numerical routes, rel | 3.8823 × 10{sup}`−3` | same | ≤ 2 × 10{sup}`−2` | 2 |
+
+1. The value is the largest relative difference of the rms sizes in $x$ and in $y$ between the two routes, over the banked planes whose summed intensity exceeds $10^{-6}$ of the largest. The analytic variance in $x$ is $\sigma_{11} + 2\Delta z\,\sigma_{21} + \Delta z^2 \sigma_{22}$. The numerical route differs from it because the transform is periodic: the light of a divergent plane that reaches the edge of the grid returns at the opposite edge. The row passes when the difference does not exceed $2 \times 10^{-2}$.
+2. The value is the relative difference between two evaluations of the variance in $x$ of the whole pulse, which `pool_wavefront` of `bunch_params_from_stats.py` forms from the planes of the window at the last record together with the banked planes. The banked planes enter the first evaluation with the moments of the analytic route and the second with the centroids and the variances of the numerical route, with energies proportional to the summed intensities of the planes at the same total. The row passes when the difference does not exceed $2 \times 10^{-2}$.
+
+(val-levels-diagnostics-threads)=
+#### The number of threads
+
+`dg` is run again at one thread, as `dg1`. The planes that leave the window are held in a block of as many planes as the run has threads, so that the two runs also differ in the size of that block.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| thread invariance: stats/escaped/pulse data identical 1 vs 8 (0 = yes) | 0 | same | ≤ 0.5 | 1 |
+
+1. The value is 0 when every dataset of the stats file, of the escaped file and of the pulse file of `dg1` is equal to that of `dg`, and 1 otherwise. The groups `meta/`, `params/`, `setup/` and `timing/` are excluded, since they contain the name of the output, the keys of the input, the time of the run and its clocks. The files are compared dataset by dataset, because the headers of HDF5 contain the time at which a file was created.
+
+(val-levels-diagnostics-bank-blocks)=
+#### The bank in blocks
+
+The planes that leave the window are held in a block of as many planes as the run has threads. When the block is full, the moments of its planes are computed, one plane in each thread, and the block is written (`fel_flush_bank`). After the walk the banked planes are read, propagated to the exit and exchanged into the order of the mesh, a block from each end of them at a time (`fel_finish_pulse`). The environment variable `LUCIFER_BANK_BLOCK` sets another number of planes. `dg` is repeated with blocks of 1 plane, of 5 planes, which leaves a part of a block at each end of the count, and of 1000 planes, which holds every plane until the walk has ended. In a further run, `dgd`, the bunch fills the tail half of the window and no seed is present, so that the planes that leave first are empty. `dgd` is repeated with blocks of 1 plane and of 1000 planes.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| bank blocks: stats/escaped/pulse data identical with blocks of 1, 5 and 1000 planes (0 = yes) | 0 | same | ≤ 0.5 | 1 |
+| bank blocks: dg banks an odd number of planes, so a plane is left in the middle (0 = yes) | 0 | same | ≤ 0.5 | 2 |
+| pulse file: each banked plane vs the escaped plane drifted to the exit by numpy, max rel | 7.2078 × 10{sup}`−16` | 7.4384 × 10{sup}`−16` | ≤ 10{sup}`−12` | 3 |
+| pulse file: the drift to the exit changes a plane, so the check above is not empty (0 = yes) | 0 | same | ≤ 0.5 | 4 |
+| empty head: the planes that left first are empty, the last rows of the mesh (0 = yes) | 0 | same | ≤ 0.5 | 5 |
+| empty head: those planes of the pulse and of the escaped file are zero, max abs [V/m] | 0 | same | ≤ 0 | 6 |
+| empty head: stats/escaped/pulse data identical with blocks of 1 and 1000 planes (0 = yes) | 0 | same | ≤ 0.5 | 7 |
+
+1. The value is 0 when every dataset of the stats file, of the escaped file and of the pulse file of each of the three runs is equal to that of `dg`, whose block has 8 planes, and 1 otherwise.
+2. The value is 0 when the number of banked planes of `dg` is odd, and 1 otherwise. With an odd number one plane remains in the middle of the exchange, so that this case of `fel_finish_pulse` is exercised.
+3. The value is the largest difference, relative to the peak magnitude of the plane, between a banked plane of the pulse file and the corresponding plane of the escaped file after the script has propagated it through free space from its position of transmission $z_t$ to the exit at $s$. The escaped file holds each plane as it left the window. The script uses the transform of numpy and the paraxial propagator $\exp[-i (s - z_t) \lambda k_\perp^2 / 4\pi]$, so that the place of each plane in the mesh, its position of transmission and its propagation are tested together. The row passes when the difference does not exceed $10^{-12}$.
+4. The value is 0 when the propagation changes some plane by more than 0.1 of its peak magnitude, and 1 otherwise. The preceding row could otherwise be satisfied by planes that were not propagated.
+5. The value is 0 when the rows of `lucifer/pulse/wavefrontParams` of `dgd` whose angular centroid is NaN number at least one, are the last rows of the dataset, and have a power of zero, and 1 otherwise. The mesh runs from the tail of the pulse, so that the planes that left first are its last planes.
+6. The value is the largest magnitude of the field, in V/m, in those planes of the pulse file and of the escaped file of `dgd`. An empty plane is written as zeros, and the bound is zero.
+7. The value is 0 when every dataset of the stats file, of the escaped file and of the pulse file of `dgd` is unchanged with blocks of 1 plane and of 1000 planes, and 1 otherwise. The empty planes are counted as they leave and are written when the first plane with light has left, and the size of the block is not to alter the result.
+
+(val-levels-diagnostics-zero-length-wake)=
+#### Elements of zero length with a wake
+
+The lattice is a helical undulator of 0.45 m in the averaged model among three pipes of zero length that have a short-range wake ([](#sec-seam)). The wake of the pipe `WKF`, which follows the undulator, has `scale_with_length = F`, so that its kick acts: the element is tracked and takes a record at the position at which the undulator ended. The wake of the two pipes `WKT`, at the ends of the line, has `scale_with_length = T`, so that its kick vanishes with the length, and the elements are omitted from the walk. The run `zlw` has this lattice, and the run `zlwn` the same lattice with pipes `WKT` without a wake. Both have the input of `dg` and run at 4 threads.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| zero-length wake: coords/s repeats where one CAN kick | 0 | same | ≤ 0.5 | 1 |
+| zero-length wake: and every repeat straddles an element boundary | 0 | same | ≤ 0.5 | 2 |
+| zero-length wake: s is still non-decreasing | 0 | same | ≤ 0.5 | 3 |
+| zero-length wake: one that CANNOT kick leaves the file unchanged (0 = yes) | 0 | same | ≤ 0.5 | 4 |
+
+1. The value is $1/n - 1$, where $n$ is the number of pairs of consecutive records of `zlw` with equal `coords/s`, and 0 where there is none. The record of `WKF` repeats the position of the end of the undulator. The value does not exceed the bound of 0.5 for any $n$, so that the row cannot fail. The number of the repeats and their elements are printed and not examined.
+2. The value is the number of pairs of consecutive records with equal `coords/s` and equal `coords/ix_ele`. Two records at one position are expected where an element of zero length is tracked, and they then belong to different elements. Two records at one position within one element would indicate a defect of the walk. The row passes when the number is zero.
+3. The value is the number of pairs of consecutive records between which `coords/s` decreases. The record number is the axis of the file and the position is a variable on it, so that a position may be repeated and may not decrease. The row passes when the number is zero.
+4. The value is 0 when every dataset of the stats file of `zlw` outside `meta/`, `params/`, `setup/` and `timing/` is equal to that of `zlwn`, and 1 otherwise. An element of zero length whose wake cannot act is omitted from the walk, so that the file is that of a lattice without the wake.
+
+(val-levels-diagnostics-environment)=
+#### The record of the environment
+
+`dg` is run with `run.record_environment`, at 2 threads, as `dgenv`.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| provenance: run.record_environment restores user and cwd | 0 | same | ≤ 0.5 | 1 |
+
+1. The value is the difference between 2 and the number of the datasets `user` and `cwd` that are found in `meta/` of the stats file of `dgenv`. The two are written only when the input asks for them, and the first part of the section shows their absence from a run that does not. The row passes when both are present.
+
+(val-levels-diagnostics-output-refusals)=
+#### Two refusals of a request for output
+
+Two inputs that differ from that of `dg` in one key are run at 4 threads, and each is required to be refused.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| refusal: unknown dump_beam_at element refused (0 = yes) | 0 | same | ≤ 0.5 | 1 |
+| refusal: write_escaped with keep_escaped_field = F refused (0 = yes) | 0 | same | ≤ 0.5 | 2 |
+
+1. The value is 0 when the run with a second entry `NO_SUCH_ELEMENT` in `dump_beam_at` ends with a nonzero status and its output contains that name, and 1 otherwise. An entry of the list that matches no element of the lattice is an error of the input.
+2. The value is 0 when the run with `write_escaped` and with `keep_escaped_field = F` ends with a nonzero status and prints `WRITE_ESCAPED = T KEEPS THE ESCAPED FILE`, and 1 otherwise. The escaped file is written from the bank, which that run does not keep.
+
+(val-levels-diagnostics-pre-run)=
+#### What a run records before and after it tracks
+
+The run `pre` is the segment of `dg` in the averaged model at 4 threads, with the source filter at its default and without a request for the escaped file or for a dump. Each slice is loaded with 512 macroparticles in beamlets of 8, which is 64 beamlets. The checks read from the stats file what the program records before and after it tracks: the counts of the work, the estimate of the time of the walk, the number of beamlets, the number of thin slices and the measured time of the walk.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| pre-run: particle-steps is the product of the two counts | 0 | same | ≤ 10{sup}`−12` | 1 |
+| pre-run: the walk is estimated before tracking and the machine named | 0 | same | ≤ 0.5 | 2 |
+| pre-run: 64 beamlets in a slice, under the 128 the printout warns below | 0 | same | ≤ 0.5 | 3 |
+| pre-run: the run counts its thin slices | 0 | same | ≤ 0.5 | 4 |
+| pre-run: the run records the walk's clock beside the estimate | 0 | same | ≤ 0.5 | 5 |
+
+1. The value is the relative difference between `setup/particle_steps` and the product of `setup/n_fel_step` and `setup/n_macroparticle`. The row passes when the difference does not exceed $10^{-12}$.
+2. The value is 0 when `timing/estimate_walk` is positive and `timing/estimate_machine` contains `M3 Max`, and 1 otherwise. The estimate is formed before the run tracks from rates that were measured on one computer, which the second dataset names. The row requires the presence of the estimate and of that name, and it does not judge the time.
+3. The value is the difference between `setup/beamlets_per_slice` and 64. The number is half of the 128 beamlets below which a slice is counted as thin. The row passes when the number is 64, and the warning of the printout that its name mentions is not examined.
+4. The value is 0 when `run/n_thin_slice` is positive, and 1 otherwise. A slice is counted as thin when, at the record of the mode peak, it has fewer than 128 beamlets or more than 0.1 of its power outside the split angle, so that the slices of this run are counted.
+5. The value is 0 when `timing/walk`, the measured time of the walk, is positive, and 1 otherwise. The time is recorded beside the estimate and is not compared with it.
+
+(val-levels-diagnostics-mode-peak)=
+#### The mode peak on a plateau
+
+The run `peak` is the segment of `pre` followed by a drift of 0.44 m, a quadrupole of 0.08 m and a drift of 0.24 m, without a seed, at 4 threads. The field is not amplified after the undulator, and its propagation through free space leaves its angular spectrum unchanged, so that the power inside the split angle is the same within rounding at the records of the element ends from the end of the undulator onward. The run starts from noise, because the mode power of a seeded run is largest at the entrance. `run/z_mode_peak` is the position of the first record whose mode power is within $10^{-12}$ of the largest, `peak_rel_tol` of `fel_stats_convergence`. The strict maximum among records that agree within rounding would be decided by the last bit.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| mode peak: the power inside the split angle is the same to 1e-12 at the element ends from the undulator's on (records short of 3) | 0 | same | ≤ 0.5 | 1 |
+| mode peak: run/z_mode_peak is the first of those records, the undulator's end (m) | 0 | same | ≤ 10{sup}`−9` | 2 |
+
+1. The value is the number by which the records of the plateau fall short of three. The plateau contains the records whose power inside the split angle, the sum of `field/total/power_inside_angle` over the slices, is within $10^{-12}$ of the largest. The end of the undulator and the ends of the elements after it are expected among them. The row passes when the plateau has at least three records. Their positions are printed and not examined.
+2. The value is the distance, in metres, between `run/z_mode_peak` and the position of the first record of the plateau, which the rule of the program selects. The row passes when the distance does not exceed 1 nm. The position is not compared with the end of the undulator, which the name of the row mentions.
+
+(val-levels-diagnostics-step-slip)=
+#### The step and the spacing of the slices
+
+The input of `pre` is run with `load_only` and without the line that sets `step_slip_max` to zero, so that `run.step_slip_max` has its default of 1.05, at 4 threads. The window has slices of one wavelength, and the step of the segment, three periods, moves the field by three slices in a step, for which the power of a start from noise is three times too large ([](#sec-element)). The step is one period in the lattice `step_one.bmad`, and `step_unset.bmad` states none. A run with `load_only` stops after its setup, which the stats file records.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| step: a step of three slices from noise is refused, with the slippage in the message (0 = yes) | 0 | same | ≤ 0.5 | 1 |
+| step: the same input at a step of one period is accepted, its slippage in planes | 1.0000 | same | ≤ 1.05 | 2 |
+| step: a step that the lattice does not state is derived within the bound, its slippage in planes | 1.0000 | same | ≤ 1.05 | 3 |
+| step: the stats file says the slice set that step (0 = yes) | 0 | same | ≤ 0.5 | 4 |
+| step: a quiet load at three slices a step is accepted, with the warning (0 = yes) | 0 | same | ≤ 0.5 | 5 |
+
+1. The value is 0 when the run at the step of three periods with shot noise ends with a nonzero status, its message `SLIPS THE FIELD BY ... PLANES` gives a number within 0.006 of 2.99, and the message contains `ds_step AT OR BELOW`, and 1 otherwise. The number 2.99 is the slippage of that step in planes of the field.
+2. The value is `setup/step_slip`, the slippage of one integration step in planes of the field, of the run at a step of one period, and it is 99 where the run is refused. The bound of 1.05 is the default of `run.step_slip_max`.
+3. The value is `setup/step_slip` of the run on the lattice that states no step, and it is 99 where the run is refused. A step that the lattice does not state is derived at setup within the bound of `run.step_slip_max`, whose default is 1.05.
+4. The value is 0 when `setup/step_from` of the run on the lattice that states no step is `slice`, and 1 otherwise. The dataset names what set the step of the first FEL element, and the value `slice` states that the bound on the slippage set it.
+5. The value is 0 when the run at the step of three periods with `shot_noise = F` ends with a status of zero and prints the warning `! step slippage / plane = 2.99, above 1.05`, and 1 otherwise. The bound refuses a stated step for a beam with noise alone, and a quiet load is accepted with a warning.
+
+(val-levels-diagnostics-load-only)=
+#### A run that stops after its setup, and a harmonic without shot noise
+
+The run `pre2` is `pre` with `load_only`, and the input `pre_h` is that of `pre` with `harmonics = 1, 5`. Both run at 4 threads.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| pre-run: load_only records the same setup and estimate as the run does | 0 | same | ≤ 0.5 | 1 |
+| pre-run: load_only tracks nothing (records) | 0 | same | ≤ 0.5 | 2 |
+| refusal: harmonic 5 on beamlets of 8 refused, naming the size that carries it | 0 | same | ≤ 0.5 | 3 |
+
+1. The value is 0 when every value of `setup/` of `pre2` is equal to that of `pre`, every value of `timing/` of `pre2` other than the clocks `init_beam` and `init_field` is equal to that of `pre`, and both files contain those two clocks, and 1 otherwise. A run with `load_only` performs the setup of the run and stops, so that it records the same setup and the same estimate.
+2. The value is `run/n_record` of `pre2`, the number of records of the stats file. A run with `load_only` tracks nothing, and the row passes when the number is zero.
+3. The value is 0 when the run with the fifth harmonic ends with a nonzero status and prints `BEAMLET_SIZE TO 11`, and 1 otherwise. A beamlet of $n$ macroparticles has shot noise at the harmonics up to $(n - 1)/2$, so that the fifth harmonic of a beam in beamlets of 8 would start from no noise. The message names 11, the smallest size that has noise at that harmonic.
+
+(val-levels-diagnostics-frames)=
+#### The frame series
+
+With `run.dump_at_comb` the program writes a frame of the beam and a frame of the field at every record of the stats file. The run is one segment of the Benchmark1-SASE line, the undulator `UND` of 3.99 m of `aramis_1seg.bmad`, in the averaged model, in a window of 8 slices of one wavelength at 0.1 nm, with 256 macroparticles per slice in beamlets of 8, shot noise, a seed of 10 kW, `run.comb_ds_save = 1.0`, the slice migration on and a dump of the beam at the end of `UND`, at 4 threads. The step of the segment is three periods, which slips the field by three slices, and `run.step_slip_max = 0` admits it. The comb places records inside the undulator as well as at its ends. A second run is the same input without the frames and without the dump. A third run is the input in the unaveraged model, through a lattice file that sets `fel_method = unaveraged` on every wiggler, without the migration and the dump and with `run.device = "off"`.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| frames: one beam frame per stats record | 0 | same | ≤ 0.5 | 1 |
+| frames: one field frame per stats record | 0 | same | ≤ 0.5 | 1 |
+| frames: setup's count matches the files written | 0 | same | ≤ 0.5 | 2 |
+| frames: a frame at an element end equals that element's own dump (0 = yes) | 0 | same | ≤ 0.5 | 3 |
+| frames: every label appears once in every frame | 0 | same | ≤ 0.5 | 4 |
+| frames: no label appears that the first frame did not carry | 0 | same | ≤ 0.5 | 5 |
+| frames: migration moved labels between slices, so the check has something to see | 0 | same | ≤ 0.5 | 6 |
+| frames: each frame names the element and s the stats row carries | 0 | same | ≤ 0.5 | 7 |
+| frames: an FEL frame carries aw, ku and the method (0 = yes) | 0 | same | ≤ 0.5 | 8 |
+| frames: the run is identical to the same run without them (0 = yes) | 0 | same | ≤ 0.5 | 9 |
+| frames: an unaveraged run writes them at all (exit 0) | 0 | same | ≤ 0.5 | 10 |
+| frames: the unaveraged run wrote a series | 0 | same | ≤ 0.5 | 11 |
+| frames: every unaveraged frame names its method | 0 | same | ≤ 0.5 | 12 |
+| frames: the series lands inside the undulator, not only at its ends | 0 | same | ≤ 0.5 | 13 |
+
+1. The value is the difference between the number of frames that the run wrote, the particle files `fr-<n>.beam.h5` or the field files `fr-<n>.wf.h5`, and the number of records of its stats file. One frame is written at every record, and the bound of 0.5 admits no difference.
+2. The value is the difference between `setup/n_frame` of the stats file, the number of frames that setup computes from the schedule of the records before the run tracks, and the number of particle frames that the run wrote. The bound of 0.5 admits no difference.
+3. The run also dumps the beam at the end of `UND` through `run.dump_beam_at`. The value is 0 when at least one particle frame of the series has the datasets of that dump, each identical in every value, outside the groups `meta`, `params`, `setup` and `timing`, and 1 otherwise, and the bound of 0.5 separates the two values. The frame at the end of an element and the dump of that element are written by one routine from one state. The criterion does not require that the matching frame be the one at the end of the element, and it compares no attribute.
+4. The value is the number of labels, the record `id` of the particles, that occur more than once within a frame, summed over the frames. A label identifies one macroparticle, and the bound of 0.5 admits no repetition.
+5. The value is the number of labels of the last frame that the first frame does not contain. The migration moves a macroparticle to another slice or removes it from the window. A label that the first frame does not contain would belong to a macroparticle that was created or labelled again during the run, and the bound of 0.5 admits none.
+6. The slice of a label is found from the numbers of particles of the patches of its frame. The value is 0 when at least one label is in different slices in the first frame and in the last, and 1 otherwise, and the bound of 0.5 separates the two values. The row shows that the migration acted in the run, without which the two rows on the labels would not test that a label follows its macroparticle.
+7. The value is the number of frames whose attribute `elementName` of the group `lucifer/frame` differs from the name of the element of the corresponding record of the stats file, or whose attribute `sPosition` differs from the position of that record by more than 1e-9 m. The bound of 0.5 admits no such frame.
+8. The value is 0 when the group `lucifer/frame` of the last frame, which lies at the end of the undulator, has the attributes `aw`, `ku`, `helical`, `tilt` and `felMethod`, and 1 otherwise, and the bound of 0.5 separates the two values. A reader of the frame forms the oscillation in the undulator from these attributes. The criterion is their presence, and their values are not compared.
+9. The value is 0 when the stats file of the run with frames and that of the second run, without frames, have the same datasets outside the groups `meta`, `params`, `setup` and `timing`, each identical in every value, and 1 otherwise, and the bound of 0.5 separates the two values. The writer of a field frame rotates the record of the field into the order of time and restores it, and the row shows that the run is unchanged by the writing. The dumps of the two runs are not compared.
+10. A frame inside an unaveraged segment is written in coordinates whose transverse momentum contains the oscillation in the undulator. The value is the exit status of the third run, in the unaveraged model, and the bound of 0.5 admits the status zero alone.
+11. The value is 0 when the run in the unaveraged model wrote more than one particle frame, and 1 otherwise, and the bound of 0.5 separates the two values.
+12. The value is the number of particle frames of the run in the unaveraged model, from the second frame on, whose attribute `felMethod` of the group `lucifer/frame` is not `Unaveraged`. The first frame lies at the beginning of the lattice, before the segment, and is not examined. The bound of 0.5 admits no such frame.
+13. The value is 0 when at least two particle frames of the first run name the element `UND` at a position strictly between 0 and 3.99 m, the ends of the undulator, and 1 otherwise, and the bound of 0.5 separates the two values. A comb that wrote frames at the ends of the elements alone would satisfy every other row of this part.
+
+(val-levels-diagnostics-frame-row)=
+#### A frame compared with its record of the stats file
+
+A frame and the record of the stats file at the same position are two outputs of one state of the run, and each quantity of the record can be formed again from the frame. The run is that of the frame series in the averaged model, without the migration and without the dump, with `run.dump_reduced = T`, at 4 threads. The particles of a frame are read with `lucifer.beam.read_slices` at the wavelength of 0.1 nm and the spacing of the slices of the run.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| frame vs row: per-slice bunching from the frame's particles | 4.6100 × 10{sup}`−15` | 3.6308 × 10{sup}`−15` | ≤ 2 × 10{sup}`−12` | 1 |
+| frame vs row: per-slice transverse centroid from the frame's particles, no conversion | 2.6258 × 10{sup}`−20` | same | ≤ 10{sup}`−14` | 2 |
+| frame vs row: per-slice power from the field frame | 6.0181 × 10{sup}`−16` | 5.2872 × 10{sup}`−16` | ≤ 10{sup}`−10` | 3 |
+| frame vs row: the transverse projection integrates to the record's power | 3.7447 × 10{sup}`−15` | 3.8581 × 10{sup}`−15` | ≤ 10{sup}`−10` | 4 |
+| frame vs row: the slice projection integrates to each slice's power | 4.1854 × 10{sup}`−15` | 4.2816 × 10{sup}`−15` | ≤ 10{sup}`−10` | 5 |
+
+1. The value is the largest absolute difference, over the slices of every particle frame, between the bunching formed here from the particles of the frame, the magnitude of the weighted mean of exp(i theta), and `beam/slice/bunching` of the corresponding record. The frame contains the coordinates of the tracker, so that the two numbers are the same sum over the same particles.
+2. The value is the largest absolute difference, over the slices of every particle frame, between the weighted means of x, px, y and py of the particles of the frame and the first four components of `beam/slice/centroid` of the corresponding record, with x and y in meters and px and py divided by the reference momentum. The frame contains the coordinates of the tracker, inside the undulator as at its ends, and no conversion is applied, so that the two differ by the rounding of a weighted mean, which the bound of 1e-14 admits.
+3. The value is the largest relative difference, over the slices of every field frame, between the power formed here from the field of the frame, the sum of |E|^2 over the transverse grid multiplied by the area of a cell and divided by 2 Z0, and `field/total/power` of the corresponding record. Z0 is the product of the permeability of free space and the speed of light, with the constants of Bmad.
+4. With `run.dump_reduced` the stats file contains projections of the intensity of the field. The value is the largest relative difference, over the records, between `field/x/reduced/xy_intensity` summed over the transverse grid and multiplied by the area of a cell, and `field/x/power` summed over the slices. Rule F16 of `docs/BMAD-STATS-EXT-FEL.md` states this identity. Both quantities are datasets of the stats file, and no frame is read.
+5. The value is the largest relative difference, over the records and the slices, between `field/x/reduced/slice_x_intensity` summed over x and multiplied by the area of a cell, and `field/x/power` of the slice. Rule F16 of `docs/BMAD-STATS-EXT-FEL.md` states this identity. Both quantities are datasets of the stats file, and no frame is read.
+
+(val-levels-diagnostics-slice-range)=
+#### A range of slices in the frames
+
+With `run.dump_slice_first` and `run.dump_slice_last` a frame contains the slices of the stated range alone. The input of the frame series is run in the averaged model, without the migration and without the dump, with the range of slices 3 to 5 of the 8 slices of the window, at 4 threads, and the last frame of the beam and the last frame of the field are examined. A further input states the range 4 to 99.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| range: the beam frame's patch count is the range | 0 | same | ≤ 0.5 | 1 |
+| range: the field frame carries the range's slices | 0 | same | ≤ 0.5 | 1 |
+| range: the cut field's mesh starts at its first slice's z [m] | 0 | same | ≤ 10{sup}`−18` | 2 |
+| range: and its transverse origin is the whole window's [m] | 0 | same | ≤ 10{sup}`−18` | 3 |
+| refusal: a slice range outside the window refused (0 = yes) | 0 | same | ≤ 0.5 | 4 |
+
+1. The value is the difference between the number of slices that the last frame contains, the particle patches of the beam frame or the planes of the mesh of the field frame, and 3, the number of slices of the range. The bound of 0.5 admits no difference.
+2. The value is the difference between the first component of `gridGlobalOffset` of the mesh of the last field frame and the same component of the last field frame of the frame series, which contains the whole window, increased by the spacing of the slices multiplied by `sliceFirst` - 1. A mesh whose origin did not follow the range would displace the field of the range from its slices in a reader of the openPMD standard, while the times of the particles of the range remain those of their slices.
+3. The value is the larger of the differences of the two transverse components of `gridGlobalOffset` between the same two field frames. The range selects slices and leaves the transverse grid unchanged.
+4. The input states the range of slices 4 to 99 in the window of 8 slices. The value is 0 when the exit status is not zero and the output contains `INSIDE THE WINDOW`, and 1 otherwise, and the bound of 0.5 separates the two values.
+
+(val-levels-diagnostics-interlude)=
+#### The steps of the interlude
+
+With `run.interlude_ds_step` an element between two FEL segments is divided into pieces, max(1, int(1.01 L / ds)) of them for an element of length L, so that records of the stats file and frames lie inside it. The lattice is an averaged undulator of 0.3 m, a quadrupole of 0.20 m with `k1 = 8` and full fringe fields, a pipe of 0.40 m and the same undulator again. The input is a steady state of 3000 A at 0.1 nm with 256 macroparticles in beamlets of 8, a seed of 5 kW, the source filter off and `run.comb_ds_save = 0.02`. The tracked runs are made at 8 threads, and each writes the diagnostic text file (`run.write_diag`), which has one row for each record of a steady state and whose last row gives the exit power and the exit rms size in x. At a step of 0.04 m the quadrupole is divided into 5 pieces and the pipe into 10, and at 0.15 m the pipe is divided into 2 and the quadrupole is tracked whole. The quadrupole lies from 0.3 to 0.5 m and the pipe from 0.5 to 0.9 m.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| interlude: the knob at zero is the run that never named it (0 = yes) | 0 | same | ≤ 0.5 | 1 |
+| interlude: the pipe alone cut, exit power against the whole element | 4.5325 × 10{sup}`−14` | 4.8601 × 10{sup}`−14` | ≤ 10{sup}`−9` | 2 |
+| interlude: the pipe alone cut, exit sigma_x against the whole element | 0 | same | ≤ 10{sup}`−9` | 2 |
+| interlude: cut into pieces, exit power against the hand-split lattice of the same pieces, so the fringe difference the iterator buys is below notice here | 1.6747 × 10{sup}`−14` | 3.3675 × 10{sup}`−14` | ≤ 10{sup}`−9` | 3 |
+| interlude: cut into pieces, exit sigma_x against the hand-split lattice of the same pieces | 2.9803 × 10{sup}`−16` | same | ≤ 10{sup}`−9` | 3 |
+| interlude: rows strictly inside the quadrupole, whole (0 expected) | 0 | same | ≤ 0.5 | 4 |
+| interlude: rows strictly inside the quadrupole, cut (4 expected) | 0 | same | ≤ 0.5 | 4 |
+| interlude: rows strictly inside the pipe, cut (9 expected) | 0 | same | ≤ 0.5 | 4 |
+| interlude: at a step of 0.15 m the pipe alone is cut (1 row inside it, none inside the quadrupole) | 0 | same | ≤ 0.5 | 5 |
+| interlude: the stats file holds exactly the rows the diag carries | 0 | same | ≤ 0.5 | 6 |
+| interlude: the stats file records the step it ran at | 0 | same | ≤ 10{sup}`−12` | 7 |
+| interlude: one frame per stats row with the pieces on | 0 | same | ≤ 0.5 | 8 |
+| interlude: the frames carry the rows' own s | 0 | same | ≤ 10{sup}`−9` | 9 |
+| interlude: frames strictly inside the pipe (9 expected) | 0 | same | ≤ 0.5 | 10 |
+| interlude: setup records the pieces before the run tracks | 0 | same | ≤ 0.5 | 11 |
+| interlude: and none where nothing is cut | 0 | same | ≤ 0.5 | 12 |
+| interlude: a wake-carrying element is not cut | 0 | same | ≤ 0.5 | 13 |
+| interlude: and the elements without a wake still are | 0 | same | ≤ 0.5 | 14 |
+| interlude: the zero wake left the physics alone, so only the rows differ | 1.2651 × 10{sup}`−13` | 1.3834 × 10{sup}`−13` | ≤ 10{sup}`−9` | 15 |
+| interlude: refused with the transcribed Genesis interlude (0 = yes) | 0 | same | ≤ 0.5 | 16 |
+| interlude: with sr_wakes_on off the wake element is cut like any other | 0 | same | ≤ 0.5 | 17 |
+| interlude: and its physics is the whole-element run's | 0 | same | ≤ 10{sup}`−9` | 18 |
+| interlude: space charge on a seam interlude is refused (0 = yes) | 0 | same | ≤ 0.5 | 19 |
+| interlude: and Bmad's own centroid message never printed (0 = yes) | 0 | same | ≤ 0.5 | 20 |
+
+1. The input is run without the key and with `run.interlude_ds_step = 0`. The value is 0 when the diagnostic text files of the two runs are identical in every byte, and 1 otherwise, and the bound of 0.5 separates the two values. Zero is the default of the key, under which every element between segments is tracked whole. The stats files of the two runs are not compared.
+2. The value is the relative difference of the exit power or of the exit rms size in x between the run at a step of 0.15 m, in which the pipe alone is divided, and the run in which every element is tracked whole. A pipe is a drift, whose map composes exactly, so that the division changes the result by rounding alone.
+3. The value is the relative difference of the exit power or of the exit rms size in x between the run at a step of 0.04 m and a run without the key on a lattice with 5 quadrupoles and 10 pipes of 0.04 m in their place. The divided quadrupole is not compared with the whole one, since the map of a quadrupole of Bmad does not compose exactly. `element_slice_iterator` of Bmad keeps the fringe fields at the two ends of the element, where each quadrupole of the divided lattice has its own pair, and the row shows that this difference lies below the bound.
+4. The value is the difference between the number of rows of the diagnostic text file whose position lies strictly inside the element, by more than 1e-9 m from each end, and the expected number: none inside the quadrupole in the run that tracks it whole, 4 inside the quadrupole of 5 pieces and 9 inside the pipe of 10 pieces. The bound of 0.5 admits no difference.
+5. The value is the sum of the difference between 1 and the number of rows strictly inside the pipe, and the number of rows strictly inside the quadrupole, in the run at a step of 0.15 m. The pipe of 0.40 m is divided into 2 pieces and the quadrupole of 0.20 m is not divided, and the bound of 0.5 admits neither a difference nor a row inside the quadrupole.
+6. The value is the difference between the number of records of `coords/s` of the stats file of the run at a step of 0.04 m and the number of rows of its diagnostic text file. Setup computes the number of records from the schedule before the run tracks, and the datasets of the stats file have that size, so that a difference would show that setup and the walk place a record differently. The bound of 0.5 admits no difference.
+7. The value is the difference between `params/run/interlude_ds_step` of the stats file of the run at a step of 0.04 m and 0.04.
+8. The run at a step of 0.04 m is repeated with `run.dump_at_comb`. The value is the difference between the number of particle frames of that run and the number of rows of the diagnostic text file of the run without frames. One frame is written at every record, and the bound of 0.5 admits no difference.
+9. The value is the largest difference between the attribute `sPosition` of the group `lucifer/frame` of a frame and the position of the row of the same index in the diagnostic text file of the run without frames.
+10. The value is the difference between the number of frames whose `sPosition` lies strictly inside the pipe, by more than 1e-9 m from each end, and 9, the number of the ends of pieces inside a pipe of 10 pieces. The bound of 0.5 admits no difference.
+11. The input at a step of 0.04 m is run with `run.load_only`, which stops the run after setup. The value is 0 when `setup/n_interlude_piece` of its stats file is 15, the 5 pieces of the quadrupole and the 10 of the pipe, and `setup/n_interlude_element` is 2, and 1 otherwise, and the bound of 0.5 separates the two values.
+12. The value is `setup/n_interlude_piece` of the stats file of a run with `run.load_only` and without the key. No element is divided, and the bound of 0.5 admits the value zero alone.
+13. The pipe is given a short-range wake of Bmad whose table is zero at every point, and the input is run at a step of 0.04 m. The value is the number of rows of the diagnostic text file strictly inside the pipe. Bmad applies the short-range wake of an element once in a passage, as one kick for the length of the element, and a divided element would receive one kick for each piece, so that the walk tracks an element with a wake whole. The bound of 0.5 admits no row.
+14. The value is the difference between the number of rows strictly inside the quadrupole and 4, in the run whose pipe has the wake of zero. The quadrupole has no wake and is divided into 5 pieces as before, and the bound of 0.5 admits no difference.
+15. The value is the relative difference of the exit power between the run whose pipe has the wake of zero and the run at a step of 0.04 m without a wake. The wake vanishes, so that the two runs differ in the division of the pipe alone, which changes the map of a drift by rounding.
+16. The input at a step of 0.04 m is run with `run.interlude_model = "genesis"`. The value is 0 when the exit status is not zero and the output contains `TRANSCRIPTION OF GENESIS`, and 1 otherwise, and the bound of 0.5 separates the two values. The transcribed interlude of Genesis4 advances by the element, and the key is refused with that model.
+17. The lattice whose pipe has the wake of zero is run at a step of 0.04 m with `bmad.sr_wakes_on = F`. The value is the difference between the number of rows strictly inside the pipe and 9. With the wakes off the walk applies no wake and divides the element, and setup, which computes the number of records, must make the same decision, since the stats file would otherwise receive more records than it has places for. The bound of 0.5 admits no difference.
+18. The value is the relative difference of the exit power between the run with `bmad.sr_wakes_on = F` and the run at a step of 0.04 m on the lattice without a wake. The quadrupole and the pipe are divided in both runs, so that the row compares two runs with the same pieces and not a run that tracks the elements whole.
+19. The pipe is given `space_charge_method = slice`, and the input sets `bmad.csr_and_space_charge_on`, `space_charge.nz = 1` and `space_charge.rmax`, without `run.interlude_ds_step`. The value is 0 when the exit status is not zero and the output contains `NOT AN FEL ELEMENT`, and 1 otherwise, and the bound of 0.5 separates the two values. An element between segments is tracked for the bunch of one slice at a time through `track1_bunch` of Bmad, whose space charge requires the centroid orbit of the whole beam, so that the method is refused on such an element.
+20. The value is 0 when the output of the same run does not contain `CENTROID MUST BE SUPPLIED`, the message with which Bmad returns a bunch untracked and sets no error, and 1 otherwise, and the bound of 0.5 separates the two values.
+
+(val-levels-diagnostics-thin-kicker)=
+#### A kicker of zero length
+
+The walk omits an element of zero length that Bmad tracks as the identity, and it tracks one that can act on the beam. The lattice of the interlude is run three times with an element `HK` between the quadrupole and the pipe: an `hkicker` of zero length with `kick = 1e-5`, an `hkicker` of 1e-6 m with the same kick, and a pipe of zero length. `run.interlude_ds_step` is not set. The mean of px divided by the reference momentum is read from `beam/slice/centroid` of the last record, at the exit of the line.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| thin kicker: a zero-length kicker kicks (1e-5 expected) | 8.0794 × 10{sup}`−5` | same | ≤ 10{sup}`−3` | 1 |
+| thin kicker: the same kick through a finite length agrees | 1.9074 × 10{sup}`−10` | same | ≤ 10{sup}`−3` | 2 |
+| thin kicker: it takes a record, and the zero-length pipe is still skipped | 0 | same | ≤ 0.5 | 3 |
+
+1. The value is the relative difference between 1e-5 and the kick measured here, the difference of the mean px between the run with the kicker of zero length and the run with the pipe of zero length. A walk that omitted every element of zero length without a wake would lose the kick with no message.
+2. The value is the difference of the mean px between the run with the kicker of zero length and the run with the kicker of 1e-6 m, divided by the kick of the kicker of zero length, which is the difference of its mean px from that of the run with the pipe of zero length.
+3. The value is the difference between 1 and the excess of the number of records of the stats file of the run with the kicker of zero length over that of the run with the pipe of zero length. The kicker is tracked and has a record, the pipe of zero length is omitted from the walk, and the bound of 0.5 admits no difference.
+
+(val-levels-diagnostics-frame-position)=
+#### The position and the time in the particle records of a frame
+
+The particle records of a frame state the position and the time of the frame. The frames are those of the run of the interlude at a step of 0.04 m with `run.dump_at_comb`, among which are frames at the ends of the pieces inside the quadrupole and the pipe.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| frames: the particle sPosition is the frame's own [m] | 8.8818 × 10{sup}`−16` | 1.1102 × 10{sup}`−15` | ≤ 10{sup}`−12` | 1 |
+| frames: the particle timeOffset is the iteration's time [s] | 2.4815 × 10{sup}`−24` | 4.1359 × 10{sup}`−24` | ≤ 10{sup}`−18` | 2 |
+
+1. The value is the largest difference, over the frames, between the record `sPosition` of the particles of the frame and the attribute `sPosition` of its group `lucifer/frame`. A writer that took the position from the upstream end of the element would give a frame inside an element the position of that end.
+2. The value is the largest difference, over the frames, between the record `timeOffset` of the particles of the frame and the attribute `time` of its iteration. A writer that took the time from the upstream end of the element would give a frame inside an element the time of entry into the element.
+
+(val-levels-diagnostics-refposition)=
+#### The origin of the pulse file and of the escaped file along the pulse
+
+The pulse file and the escaped file state the place of their first plane along the pulse in the first component of `gridGlobalOffset`, which Genesis4 names `refposition`: the reader of Genesis4 places slice i of a field file at `refposition` + (i - 1) `slicespacing`. The run is two averaged undulators of 0.45 m with a pipe of 0.40 m between them, in a window of 8 slices of one wavelength at 0.1 nm, with 512 macroparticles per slice in beamlets of 8, shot noise, a seed of 10 kW and `run.write_escaped`, at 8 threads. The field is drifted through the pipe before the files are written. The two files are read with h5py, the pulse file with `Wavefront.from_openpmd` of openPMD-beamphysics, and a copy of the pulse in the layout of Genesis4 with Genesis4 itself, which is a reader that shares no code with the program.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| pulse file: its z origin is 0, the window's tail [m] | 0 | same | ≤ 10{sup}`−18` | 1 |
+| escaped file: its z origin is the window length n_slice * dz [m] | 0 | same | ≤ 10{sup}`−18` | 2 |
+| both: unmoved by the interlude's drift [m] | 0 | same | ≤ 10{sup}`−18` | 3 |
+| escaped file: zTransmit falls along the mesh (0 = yes) | 0 | same | ≤ 0.5 | 4 |
+| escaped file: zCoordinate is NaN, since its planes left at their own positions (0 = yes) | 0 | same | ≤ 0.5 | 5 |
+| pulse file: Wavefront.from_openpmd puts its first slice at zmin 0 [m] | 0 | same | ≤ 10{sup}`−18` | 6 |
+| pulse file: its s_position is the final dump's, the exit plane [m] | 0 | same | ≤ 10{sup}`−18` | 7 |
+| pulse file: the live slices are the final field, slice by slice, rel | 0 | same | ≤ 10{sup}`−8` | 8 |
+| pulse file: plane n_slice + i carries the energy of escaped plane i, rel | 1.0103 × 10{sup}`−14` | 9.9920 × 10{sup}`−15` | ≤ 10{sup}`−8` | 9 |
+| pulse file: its copy in Genesis's layout reads back as the pulse, slice by slice, rel | 1.9759 × 10{sup}`−16` | 2.0210 × 10{sup}`−16` | ≤ 10{sup}`−12` | 10 |
+| pulse file: Genesis imports the copy and re-dumps the same slice count | 0 | same | ≤ 0.5 | 11 |
+| pulse file: Genesis's re-dump is the pulse, slice by slice, rel | 2.0210 × 10{sup}`−16` | 2.1921 × 10{sup}`−16` | ≤ 10{sup}`−12` | 12 |
+| pulse file: and its refposition is the pulse's z origin [m] | 0 | same | ≤ 10{sup}`−18` | 13 |
+
+1. The value is the magnitude of the first component of `gridGlobalOffset` of the mesh of the pulse file. The first plane of the pulse file is the tail of the window, whose coordinate within the pulse is zero.
+2. The value is the difference between the first component of `gridGlobalOffset` of the mesh of the escaped file and the length of the window, the spacing of the planes multiplied by the number of slices of the window, which is the number of planes of the pulse file less that of the escaped file. The first plane of the escaped file is the one just beyond the head of the window.
+3. The value is the larger of the differences of the two origins between this run and the first run of the section, one unaveraged segment with the same window and no element after it. The origin is a coordinate within the pulse and contains no position along the lattice, so that the drift through the pipe leaves it unchanged.
+4. The value is 0 when `lucifer/escaped/zTransmit` of the escaped file does not increase from one plane of the mesh to the next and its first value exceeds its last, and 1 otherwise, and the bound of 0.5 separates the two values. The planes of the escaped file are in order from the tail of the pulse to its head, so that the first plane left the window last and the plane farthest ahead left it first.
+5. The value is 0 when the attribute `zCoordinate` of the mesh of the escaped file is NaN, and 1 otherwise, and the bound of 0.5 separates the two values. Each plane of the escaped file left the window at its own position, so that the file has no single position along the lattice.
+6. The value is the magnitude of `zmin` of the `Wavefront` that `Wavefront.from_openpmd` of openPMD-beamphysics forms from the pulse file.
+7. The value is the difference between `s_position` of that `Wavefront` and the `zCoordinate` of the final dump of the field, as `fieldio.read_field` reads it. The pulse file is written at the exit of the line.
+8. The value is the largest difference between the first planes of the field of that `Wavefront`, as many as the window has slices, and the field of the final dump, divided by the largest magnitude of the final field. The first planes of the pulse file are the slices of the window at the exit.
+9. The value is the largest relative difference between the power of plane n_slice + i of the pulse, as openPMD-beamphysics reads it, and the power of plane i of the escaped file, over the planes whose power exceeds 1e-6 of the largest. Propagation in free space conserves the power of a plane, and the planes differ in power, so that agreement in order shows that the banked planes of the pulse are those of the escaped file in the same order.
+10. The pulse is written in the layout of Genesis4 by `fieldio.write_genesis` and read again by `fieldio.read_field`. The value is the largest difference between the field of the copy and the field of the pulse file, divided by the largest magnitude of the field. The writer and the reader use the constants of Bmad, with which the wavelength of the run was formed, so that the two differ by rounding alone.
+11. Genesis4 imports the copy with `&importfield`, which takes its time window from the `refposition`, the `slicecount` and the `slicespacing` of the file, and writes the field again with `&write` without tracking. The value is the difference between the number of slices of the file that Genesis4 writes and that of the pulse, and the bound of 0.5 admits no difference.
+12. The value is the largest difference between the field of the file that Genesis4 writes and the field of the pulse file, slice by slice, divided by the largest magnitude of the field. Genesis4 scales the field by the wavelength of the file on import and by its own on export, and the copy states the wavelength of the run, so that the two differ by rounding alone. The row is recorded where the two files have the same numbers of slices and of grid points.
+13. The value is the difference between the `refposition` of the file that Genesis4 writes and the first component of `gridGlobalOffset` of the pulse file. Genesis4 places every slice where the copy stated it.
+
+(val-levels-diagnostics-grid-parity)=
+#### The parity of the transverse grid
+
+On a transverse grid with an even number of points the axis lies between four cells. The bilinear interpolation of a field that is centred on the axis then gives, for a beam on the axis, a value that is low by the square of the cell divided by twice the square of the waist, and the deposit has the same deficit. With an odd number of points a cell lies on the axis. The input file of the example `steady_state` is run without its dumps and with beamlets of 8, at its 256 points and at 255 points with the half width of the grid multiplied by 254/255, which leaves the size of a cell unchanged, at 8 threads.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| grid parity: the steady-state example's exit power at 255 against 256 points, \|rel\| | 1.1487 × 10{sup}`−2` | same | ≤ 3 × 10{sup}`−2` | 1 |
+
+1. The value is the magnitude of the relative difference of the exit power, the sum of `field/total/power` over the slices of the last record, between the run at 255 points and the run at 256 points.
