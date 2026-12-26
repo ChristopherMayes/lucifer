@@ -10,6 +10,51 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-25 Changed: the five sections of `docs/validation.md` on the checks of
+  `check_diagnostics.py` take their text from the script. `check_diagnostics.py` states for each of
+  its 150 checks what its value is, or what it asserts, and what it is compared with, and the reason
+  for its bound where the script has one. The script holds 139 statements for them, since checks
+  that differ in a case or a count share one. It records its checks in 23 parts, each with a title
+  and a paragraph on its runs, and `docs/generated/validation-measured.md` gives each part a heading
+  and a label of its own. Four items of the docstring that the code contradicted are corrected, and
+  the docstring gains the four subjects that it lacked. The sections on the transverse grid, on the
+  bank in blocks, on the steps of the interlude, on the mode peak and on the step against the slice
+  are shortened from 3955 words to 3028. Each says what its checks establish together and what they
+  do not cover. Three of them close with a measurement that carries its day and its conditions, 1169
+  words together, and those records are unchanged. The sections on the wakes of Bmad elements, on
+  the unaveraged model and on the program's own identities link to the parts of the checks that they
+  cite. Three pages take the facts of method that they lacked. `docs/radiation-field.md` states by
+  how much the coupling of a beam on the axis is reduced on a grid of an even number of points, and
+  the share of the slippage that one piece of a divided element adds. The entry
+  `run.interlude_ds_step` of `docs/input-reference.md` states that an element under the wake of the
+  vacuum chamber is divided as any other. `docs/reading-output.md` names the two datasets of the
+  mode peak. Three statements of the sections that the script contradicts are corrected: the stats
+  file is not compared at the value zero of `run.interlude_ds_step`, the position of the mode peak
+  is not compared with a stated position, and the frames of a run in the unaveraged model are not
+  compared with the records of its stats file. No name, level, bound or verdict of a check moved.
+  The numbers that the sections gave from one measurement outside those records, and that no earlier
+  entry, no record of the manual and no header of the source holds, are recorded here as the
+  sections gave them, each with the days between which its section was written. The sections on the
+  steps of the interlude and on the mode peak gave none.
+  - The transverse grid and its parity, 2026-09-09 to 2026-11-08. In the LCLS example of 300 slices
+    of 4096 macroparticles on a grid of 128 points, the CPU and the device gave pulse energies of
+    253.674 uJ and 253.561 uJ at the exit, a relative difference of 4.5e-4. The section did not say
+    which of the two gave which energy. Against Genesis4 4.6.15 on an even grid the phase curve of
+    `check_phasing.py` differed from that of Genesis4 by 1.0e-6, at its bound of 1e-6. The section
+    gave the grids of that comparison as 64 and 256 points, and a comment of the script gives 128.
+  - The escaped-field bank in blocks, 2026-12-10. In the run of the check, one segment of the
+    Benchmark1-SASE line in the unaveraged model at 8 threads, 267 planes left the window.
+  - The step against the spacing of the slices, 2026-11-24. When `run.step_slip_max` was introduced,
+    24 of the 500 runs of more than one slice in the validation suite slipped the field by more than
+    1.05 planes a step with a beam that carries noise: thirteen of `check_diagnostics.py`, five of
+    `check_device.py`, and two each of `check_harmonics.py`, `check_spectral.py` and
+    `check_unaveraged.py`. They ran windows of one wavelength per slice at a step of three periods,
+    or a loaded pulse at 1.9 slices a step.
+  - The row of the whole window, 2026-08-23 to 2026-10-22. Without the shear of $(z, p_z)$ in the
+    transformation of the moments of a slice to the coordinate of the window, the terms cov$(v, z)$
+    of the sigma matrix of the whole window carried a relative error of 4e-6, where every other
+    entry carried 2e-13, and the decomposition of the window into normal modes was reported as
+    invalid.
 - 2026-12-22 Changed: the sections of `docs/validation.md` on the unaveraged model, on the
   single-precision twins, on the plan of the transverse transform and on the program's own
   identities take their text from their check scripts. `check_unaveraged.py`, `check_fp32.py`,
