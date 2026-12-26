@@ -181,9 +181,10 @@ DEV = '  run.device = "metal"\n'
 # precision over 40 periods. Measured first (validation.md, val-element-offsets).
 OFFSET_CEIL = 5e-5
 
-# The recorded ceilings. pz through field are three times the CPU twin's recorded
-# levels (validation.md, val-fp32-lockstep), absorbing that the device's sincos is not
-# libm and its fused ops round differently. x through py are three times the device's
+# The recorded ceilings. pz through field are three times the levels that the CPU twin
+# gave when the check was written (docs/changelog.md, 2026-09-02), absorbing that the
+# device's sincos is not libm and its fused ops round differently. The CPU twin's levels
+# of today are in docs/generated/validation-measured.md (val-levels-fp32-lockstep-steady). x through py are three times the device's
 # own first recorded levels (2.8e-7 worst, steady and time dependent, both builds),
 # since the CPU twin's transverse rows measured representation only and the device
 # runs its own FP32 maps. A level past its ceiling means the kernels' error changed.
@@ -717,7 +718,8 @@ def main():
 
 # The spectral propagator's own levels (section 14). The lockstep rows' ceilings are
 # three times the CPU twin's recorded levels under the propagator (check_fp32.py,
-# validation.md val-fp32-lockstep), the rule the ceilings above follow, taken over the
+# docs/generated/validation-measured.md, val-levels-fp32-lockstep-spectral-steady and
+# val-levels-fp32-lockstep-spectral-window), the rule the ceilings above follow, taken over the
 # steady state and the time-dependent window and over both builds: pz 2.2e-7, theta
 # 9.7e-6, phasor 1.3e-7, source 1.3e-5 and field 1.3e-5. The transverse rows keep the
 # device's own, since the CPU twin's transverse maps stay FP64 and measure representation
@@ -1910,7 +1912,8 @@ def unaveraged(args, wd, exe):
 
 # The sandwich probe's own ceilings under the propagator, on the device: three times the
 # CPU twin's recorded levels on the same input file under the propagator
-# (check_unaveraged.py, validation.md val-unaveraged-fp32), the rule the other device
+# (check_unaveraged.py, docs/generated/validation-measured.md,
+# val-levels-unaveraged-spectral), the rule the other device
 # ceilings follow, over both builds. The CPU twin reads the transverse pair at 9.3e-7, the
 # momentum pair at 5.9e-6, pz 1.9e-5, theta 3.6e-6, the phasor 6.7e-8, the ledger row
 # 8.3e-2 and the field 7.7e-6, its field row after the remainder pass where the device's
@@ -1918,7 +1921,8 @@ def unaveraged(args, wd, exe):
 # mode's: on this dark-start window a slice can turn over almost nothing. The ledger on
 # the device closes at 3.7e-4 of the turnover under the propagator and at 4.2e-4 under
 # the slice propagator, the FP32 transform pairs' own loss (validation.md,
-# val-device-unaveraged), where the CPU closes at 8e-9 and 1e-9.
+# val-device-unaveraged). The CPU's closure on this line is the row of check_unaveraged.py
+# (val-levels-unaveraged-spectral).
 USP_CEIL = {"x": 2.8e-6, "px": 1.8e-5, "y": 2.8e-6, "py": 1.8e-5, "pz": 5.7e-5,
             "theta": 1.1e-5, "phasor": 2.1e-7, "source": 2.5e-1, "field": 2.4e-5}
 USP_GUARD_FLOOR = 9e5
