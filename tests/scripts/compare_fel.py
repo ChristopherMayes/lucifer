@@ -8,14 +8,19 @@ Each tier has its own tolerance, sized to what the tier measures. The fundamenta
 constants set the floor of the comparison. The tracker uses Bmad's impedance,
 Z0 = mu_0*c = 376.7303..., and Genesis carries a truncated one, 376.73, which is 8.3e-7
 relative. That difference enters the coupling and compounds through gain. With Genesis's
-own constants transcribed, tier1 agreed at 2.8e-11 and tier2_genesis at 5.9e-8, as
-docs/validation.md records (val-validation-from-one-command). The tracker uses Bmad's
+own constants transcribed, tier1 and tier2_genesis agreed several orders of magnitude
+more closely, as docs/changelog.md records under 2026-12-26. The tracker uses Bmad's
 constants, so the tiers measure against the constants floor.
+
+What each tier compares, what its level is and the reason for its tolerance are stated
+below in PURPOSE and STATEMENT. With --results they are written to the results file, and
+report_validation.py writes them on docs/generated/validation-measured.md, PURPOSE as the
+paragraphs over the table of the tiers and each statement as a note under it.
 
 The steady-state tiers:
 
   tier1         One undulator segment and no interludes. This isolates the FEL core:
-                push, deposition and field solve. The final field differs by about 2e-6,
+                push, deposition and field solve. The level is that of the final field,
                 consistent with the impedance difference over one segment's growth.
 
   tier1_unavg   tier1 with the unaveraged dynamics. The model differs from Genesis's, so
@@ -23,16 +28,15 @@ The steady-state tiers:
                 check_unaveraged.py checks the mode itself.
 
   tier2_genesis The full 6-FODO line with the transcribed Genesis interlude model. The
-                difference is about 2e-5, the constants difference compounded through
-                full gain.
+                difference is the constants difference compounded through full gain.
 
   tier2_bmad    The full line with the seam. Bmad tracks the interludes, wavefront_drift
                 moves the field, and theta advances by the exact mapping from Bmad's z.
                 The transport model differs from Genesis's. Genesis samples the path
                 length term px^2+py^2 once at the middle of a quad (TrackBeam half step,
                 then the theta step, then the second half). Bmad integrates the term
-                exactly through the quad map. The difference is about 2e-3 rad of
-                bunching phase per quadrupole and about 1.3e-2 of power at saturation.
+                exactly through the quad map. The difference is a step of the bunching
+                phase at each quadrupole, which the gain amplifies.
                 This tier shows the seam works. Its tolerance brackets the model
                 difference to catch a regression, and tier2_genesis sizes the difference.
 
@@ -91,6 +95,7 @@ final field and particle dumps compare every slice. The power denominator is flo
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 
 import h5py
@@ -183,6 +188,146 @@ TOLERANCE = {
     "weight_split": 1.0e-10, "td1": 1.0e-4, "td2_genesis": 1.0e-3, "td2_bmad": 1.0e-1,
     "tdsase": 1.0e-3, "tdsc": 1.0e-3, "tdwk": 1.0e-4,
 }
+
+# The paragraphs over the table of the tiers on docs/generated/validation-measured.md: how
+# the two programs are started, what a level is, and the tolerances with the origin of a
+# level. They are text of the manual and hold no measured value.
+PURPOSE = (
+    "Each tier compares a run of Lucifer with a run of Genesis4 on the Aramis line of the example "
+    "Benchmark1-SASE of Genesis4, a helical undulator with a period of 15 mm at a radiation "
+    "wavelength of 0.1 nm. The tier `weight_split` is the exception and compares two runs of "
+    "Lucifer. Genesis4 writes the particles and the field with which its run begins, the validation "
+    "suite converts those two files to openPMD, and Lucifer begins from the converted files, so that "
+    "both programs start from the same state and the loading of a beam is not compared. Genesis4 "
+    "records once at the entrance and once after each integration step of three undulator periods, "
+    "and it traverses an element between two segments in one step. Lucifer records at the same "
+    "positions, and a tier fails where the numbers of records differ or a position differs by more "
+    "than 1 nm. Every run of Lucifer is made on one thread, with `run.transport_model = \"genesis\"`, "
+    "under which the transverse map of a segment and the rate of the phase are transcribed from "
+    "Genesis4, with the source filter off, as it is in these runs of Genesis4, and without the bank "
+    "of the escaped field.",
+    "The level of a tier is the largest of eight relative differences. The "
+    "first is the largest difference of the power over the records, and over the slices of a "
+    "time-dependent run, where each difference is divided by the power of Genesis4 at that record "
+    "and slice, or by $10^{-9}$ of the largest power of Genesis4 where the power is smaller than "
+    "that. The second is the largest difference of the bunching, divided by the largest bunching of "
+    "Genesis4. The third is the largest modulus of the difference of the complex field at the exit, "
+    "over the points of the grid and over the slices, divided by the largest modulus of the field of "
+    "Genesis4. The other five are the largest differences of $\\gamma$, $x$, $y$, $p_x$ and $p_y$ "
+    "over the particles at the exit, each divided by the largest magnitude of that coordinate in the "
+    "file of Genesis4. The particles are compared one by one, since neither program changes their "
+    "order. The difference of the phases $\\theta$ of the particles is printed with its maximum, its "
+    "rms value and its median, and it enters no level: near saturation the trajectories of "
+    "neighbouring particles in a bucket separate exponentially, so that the largest difference of "
+    "$\\theta$ measures that growth, and the effect of the phases is compared through the bunching "
+    "and the field.",
+    "A tier passes where its level does not exceed its tolerance. The script derives "
+    "no tolerance: each was set above the level that its tier gave, and the note of a tier states "
+    "the origin of its level. Where a note attributes a level to the constants, the origin is the "
+    "following. With the same models the two programs still hold different constants: Genesis4 holds "
+    "the impedance of free space as 376.73 $\\Omega$, which differs from $\\mu_0 c$ of Bmad by "
+    "$8.3\\times10^{-7}$ ([](#sec-numerics)). The difference enters the coupling of the beam to the "
+    "field and grows with the gain. When Lucifer held the constants of Genesis4, `tier1` and "
+    "`tier2_genesis` agreed several orders of magnitude more closely, as the changelog records under "
+    "2026-12-26."
+)
+
+# What each tier runs, the origin of its level and the reason for its tolerance, by the key
+# of the tier. Each is a note under the table of the tiers.
+STATEMENT = {
+    "tier1":
+        "The run is one undulator segment of 266 periods in a steady state, with a seed of 5 kW and a "
+        "beam without shot noise. It contains no element between segments, so that the tier compares "
+        "the averaged step alone: the push of the particles, the deposit of the source and the field "
+        "solve. The level is attributed to the constants. The tolerance has no derivation.",
+    "tier1_unavg":
+        "The segment of `tier1` is tracked with the unaveraged model, which the lattice file selects "
+        "with `fel_method = unaveraged`, and is compared with the same run of Genesis4, whose model "
+        "is averaged over the undulator period. The two models differ. The unaveraged model "
+        "integrates the motion within each period, the field of its undulator rises and falls over "
+        "end ramps of the form $\\sin^2$ where the undulator of Genesis4 begins and ends abruptly, "
+        "and its integrator has another structure. The level is therefore a difference of two models "
+        "and *not* the error of a transcription. The tier exists so that a change of the unaveraged "
+        "model with respect to Genesis4 moves a recorded digit, and the tolerance lies above the "
+        "level for that purpose and has no derivation. The model itself is checked by the section "
+        "[](#val-levels-unaveraged).",
+    "tier2_genesis":
+        "The run is the whole line of six FODO cells, with twelve undulator segments and twelve "
+        "quadrupoles, in a steady state from the seed of 5 kW through saturation. It is made with "
+        "`run.interlude_model = \"genesis\"`, under which a drift or a quadrupole between two "
+        "segments is one step that is transcribed from Genesis4 ([](#sec-interlude)). The level is "
+        "attributed to the constants, after the growth of their difference through the whole gain. "
+        "The tolerance has no derivation.",
+    "tier2_bmad":
+        "The run is that of `tier2_genesis` with `run.interlude_model = \"bmad\"`, the default, under "
+        "which Bmad tracks the elements between the segments and the phase of a particle advances by "
+        "the change of its coordinate $z$ in Bmad. Genesis4 evaluates the term of the path length in "
+        "a quadrupole once, at the middle of the element, where Bmad integrates it through the map of "
+        "the quadrupole ([](#sec-interlude)). The two models therefore differ by a step of the "
+        "bunching phase at each quadrupole, and the gain amplifies the difference. The level is this "
+        "difference of two models and *not* the error of a transcription: `tier2_genesis` differs "
+        "from this tier in the interlude model alone and gives the size of every other difference. "
+        "The tolerance lies above the level, so that a change of either model fails the tier, and it "
+        "has no derivation.",
+    "td1":
+        "The run is the segment of `tier1` on a time-dependent window of 32 slices of three "
+        "wavelengths, with a seed of 5 kW and a beam with shot noise. In addition to the averaged "
+        "step the tier compares the slippage of the field with respect to the beam: the accumulation "
+        "of the slippage over the steps, the threshold at which the field moves by one slice, the "
+        "rotation of the window, the zero field of the slice that enters the window and the slippage "
+        "of the last step of the lattice. The level is attributed to the constants. The tolerance "
+        "has no derivation.",
+    "td2_genesis":
+        "The run is the whole line on the window of `td1`, with `run.interlude_model = \"genesis\"`. "
+        "In addition to `td1` the tier compares the slippage and the phasing of the field in the "
+        "drifts and the quadrupoles between the segments. The level is attributed to the constants, "
+        "as for `tier2_genesis`. The tolerance has no derivation.",
+    "td2_bmad":
+        "The run is that of `td2_genesis` with `run.interlude_model = \"bmad\"`. The level is the "
+        "difference of the two interlude models that the note of `tier2_bmad` describes, with the "
+        "slippage of the field between its steps, and the tolerance is that of `tier2_bmad`.",
+    "tdsase":
+        "The run is the whole line on a window of 32 slices of three wavelengths, with no field at "
+        "the entrance and a beam with shot noise, so that all of the radiation grows from the noise. "
+        "It is made with `run.interlude_model = \"genesis\"`. Both programs track the same particles "
+        "from the same files, so that the tier compares the start-up from noise deterministically, "
+        "record by record and slice by slice, which no statistical check of the start-up does "
+        "([](#val-levels-sase-startup)). The level is attributed to the constants, as for "
+        "`td2_genesis`. The tolerance has no derivation.",
+    "tdsc":
+        "The run is the segment of `td1` with the space charge of Genesis4 on, both its short-range "
+        "and its long-range term. The lattice file sets `space_charge_method = slice` on the "
+        "undulator, and the input file sets the keys of `[space_charge]` to the values of the "
+        "namelist `efield` of the run of Genesis4. In its long-range term Genesis4 holds the "
+        "permittivity of free space as $8.85\\times10^{-12}$ F/m, which differs from that of Bmad by "
+        "$4.7\\times10^{-4}$ ([](#sec-numerics)). The level is attributed to that difference. The "
+        "tolerance has no derivation.",
+    "tdwk":
+        "The run is the segment of `td1` with the wakes of the vacuum chamber on: the resistive wall, "
+        "the geometric wake of the gap and the wake of the surface roughness, with the keys of "
+        "`[wake]` set to the values of the namelist `wake` of the run of Genesis4. The level is "
+        "attributed to the constants, since the impedance of free space enters the wakes. The "
+        "tolerance has no derivation.",
+    "weight_split":
+        "The run of `tier1` is made again with [`beam.split_weights`](#param-beam-split-weights), "
+        "under which each macroparticle is replaced by two macroparticles at its coordinates that "
+        "have one third and two thirds of its weight. The level is the largest of three differences "
+        "from the run of `tier1` itself: that of the power, each difference divided by the power of "
+        "`tier1` at its record, that of the bunching and that of the field at the exit, the last two "
+        "divided as for the other tiers. The particles are not compared. A collective quantity is "
+        "linear in the weights, so that the two runs must agree to the rounding of their sums, and "
+        "the tolerance is a bound on that rounding which has no derivation. The files of Genesis4 "
+        "hold no weights, so that every other tier has equal weights and would not reveal an error "
+        "in the use of the weights.",
+}
+
+
+def statement(text):
+    """A paragraph or a note as the page takes it: one line that ends with a full stop."""
+    text = " ".join(text.split())
+    if not text.endswith("."):
+        raise ValueError(f"a statement does not end with a full stop: {text[-60:]!r}")
+    return text
 
 
 def compare_tier(name, fortran_diag, genesis_out, fortran_fld, genesis_fld,
@@ -297,7 +442,7 @@ def main():
     # The unaveraged tier holds a model difference from Genesis: sin^2 end ramps against
     # Genesis's hard edges, no period averaging, and RK4 against RK4 of different
     # equations. check_unaveraged.py checks the mode against its own physics. This tier
-    # holds the mode's distance to Genesis so a drift shows. The difference is 6.9e-2.
+    # holds the mode's distance to Genesis so a drift shows.
     p.add_argument("--tol-tier1-unavg", type=float, default=TOLERANCE["tier1_unavg"])
     p.add_argument("--tol-tier2-genesis", type=float, default=TOLERANCE["tier2_genesis"])
     p.add_argument("--tol-tier2-bmad", type=float, default=TOLERANCE["tier2_bmad"])
@@ -310,7 +455,7 @@ def main():
     p.add_argument("--tol-tdsase", type=float, default=TOLERANCE["tdsase"])
     # The space-charge floor is Genesis's truncated epsilon_0 in longRange, 8.85e-12,
     # which is 4.7e-4 relative. The wake tier sits at the impedance floor.
-    # docs/validation.md (val-validation-from-one-command) records both levels.
+    # docs/generated/validation-measured.md (val-levels-tiers) records both levels.
     p.add_argument("--tol-tdsc", type=float, default=TOLERANCE["tdsc"])
     p.add_argument("--tol-tdwk", type=float, default=TOLERANCE["tdwk"])
     p.add_argument("--results", help="Append tier levels here for doc generation")
@@ -332,7 +477,7 @@ def main():
          f"{w}/tier1-final.wf.h5", f"{w}/Aramis1seg-final.fld.h5",
          f"{w}/tier1-final.beam.h5", f"{w}/Aramis1seg-final.par.h5",
          args.tol_tier1, 1),
-        ("tier1_unavg: one segment, unaveraged dynamics vs Genesis4 (priced model difference)",
+        ("tier1_unavg: one segment, unaveraged dynamics vs Genesis4 (a difference of two models)",
          f"{w}/tier1u.diag.txt", f"{w}/Aramis1seg.out.h5",
          f"{w}/tier1u-final.wf.h5", f"{w}/Aramis1seg-final.fld.h5",
          f"{w}/tier1u-final.beam.h5", f"{w}/Aramis1seg-final.par.h5",
@@ -379,36 +524,40 @@ def main():
          args.tol_tdwk, nslice_td),
     ):
         worst, ok = compare_tier(name, diag, out, ffld, gfld, fpar, gpar, tol, nsl)
-        results.append((name, worst, ok))
+        results.append((name, worst, ok, tol))
 
     worst, ok = compare_split(
         "weight_split: nonuniform weights must be invisible",
         f"{w}/tier1s.diag.txt", f"{w}/tier1.diag.txt",
         f"{w}/tier1s-final.wf.h5", f"{w}/tier1-final.wf.h5",
         args.tol_split)
-    results.append(("weight_split: nonuniform weights must be invisible", worst, ok))
+    results.append(("weight_split: nonuniform weights must be invisible", worst, ok, args.tol_split))
 
     print("=" * 78)
     print("Summary")
     print("=" * 78)
     all_ok = True
-    for name, worst, ok in results:
+    for name, worst, ok, _ in results:
         print(f"  {'pass' if ok else 'FAIL'}  {worst:.6e}  {name}")
         all_ok = all_ok and ok
     print()
     print("The tier2_bmad number is a measured transport model difference, not an error:")
     print("Genesis samples the quad path-length term at mid-element, Bmad integrates it")
     print("exactly. tier2_genesis proves it: same code, Genesis's interlude model, and")
-    print("the difference collapses by six orders of magnitude. See docs/validation.md.")
+    print("the difference falls by more than three orders of magnitude. See docs/validation.md.")
     print()
     # The results file feeds the generated pages. Levels are written at the six
     # significant figures the summary prints, so the generated table and the summary
-    # cannot disagree.
+    # cannot disagree. The line of a tier is followed by its tolerance and its statement,
+    # and the paragraphs over the table are written once.
     if args.results:
         with open(args.results, "a") as fh:
-            for name, worst, ok in results:
+            for name, worst, ok, tol in results:
                 key, _, desc = name.partition(":")
                 fh.write(f"tier|{key}|{worst:.6e}|{'pass' if ok else 'fail'}|{desc.strip()}\n")
+                fh.write("tiernote|" + json.dumps({"key": key, "tolerance": tol,
+                                                   "why": statement(STATEMENT[key])}) + "\n")
+            fh.write("tierpurpose|" + json.dumps({"text": [statement(t) for t in PURPOSE]}) + "\n")
 
     print("PASS" if all_ok else "FAIL")
     return 0 if all_ok else 1

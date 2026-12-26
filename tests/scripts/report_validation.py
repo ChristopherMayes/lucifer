@@ -20,8 +20,19 @@ The results files are written by run_fel_validation.sh --results, one record per
   build|<flavor>
   section|<name>|<outcome>[|<reason>]
   tier|<key>|<level>|<outcome>|<description>
+  tiernote|<json>
+  tierpurpose|<json>
   check|<json>
   purpose|<json>
+
+A tier line is one comparison of compare_fel.py. A tiernote line gives the tolerance of a
+tier and the statement of what the tier runs, of the origin of its level and of the reason
+for its tolerance, and the tierpurpose line gives the paragraphs on what every tier
+compares, as a list. The page gives the paragraphs over the table of the tiers, the
+tolerance in a column of its own and the statements as numbered notes under the table. The
+two builds must record the same tolerances, statements and paragraphs, and a difference is
+refused.
+A results file without these lines is written as a table of four columns.
 
 A check line is one check a section's script made, written by checkrec.record() with
 the section, the check's name, the value it measured, the bound it held the value to,
@@ -68,7 +79,8 @@ TIER_DIGITS = 7
 
 def read_results(path):
     """Parse one results file into {'build':…, 'sections':[…], 'tiers':[…], 'checks':[…]}."""
-    out = {"build": None, "sections": [], "tiers": [], "checks": [], "purposes": []}
+    out = {"build": None, "sections": [], "tiers": [], "checks": [], "purposes": [],
+           "tiernotes": {}, "tierpurpose": None}
     for line in Path(path).read_text().splitlines():
         if not line.strip():
             continue
@@ -93,6 +105,25 @@ def read_results(path):
                     raise SystemExit(f"{path}: a purpose record lacks {key!r}: {rest[:80]}")
             out["purposes"].append(row)
             continue
+        if kind in ("tiernote", "tierpurpose"):
+            try:
+                row = json.loads(rest)
+            except json.JSONDecodeError as exc:
+                raise SystemExit(f"{path}: a {kind} record is not JSON: {rest[:80]} ({exc})")
+            for key in (("key", "tolerance", "why") if kind == "tiernote" else ("text",)):
+                if key not in row:
+                    raise SystemExit(f"{path}: a {kind} record lacks {key!r}: {rest[:80]}")
+            if kind == "tierpurpose":
+                if out["tierpurpose"] is not None:
+                    raise SystemExit(f"{path}: the paragraphs of the tiers are recorded twice")
+                if not isinstance(row["text"], list):
+                    raise SystemExit(f"{path}: the paragraphs of the tiers are not a list")
+                out["tierpurpose"] = row["text"]
+            elif row["key"] in out["tiernotes"]:
+                raise SystemExit(f"{path}: the statement of the tier {row['key']!r} is recorded twice")
+            else:
+                out["tiernotes"][row["key"]] = row
+            continue
         f = rest.split("|")
         if kind == "build":
             out["build"] = f[0]
@@ -105,6 +136,10 @@ def read_results(path):
             raise SystemExit(f"{path}: unknown record kind {kind!r}")
     if out["build"] is None:
         raise SystemExit(f"{path}: no build record")
+    stray = [k for k in out["tiernotes"] if k not in {t["key"] for t in out["tiers"]}]
+    if stray:
+        raise SystemExit(f"{path}: a statement is recorded for {', '.join(stray)}, which is no tier "
+                         "of the file")
     if any(reason.startswith("not run: --no-sections") for _, _, reason in out["sections"]):
         raise SystemExit(
             f"{path}: this run took --no-sections and ran the refusals and the tiers alone, "
@@ -282,6 +317,15 @@ def main():
 
     plevel = {t["key"]: t["level"] for t in prod["tiers"]}
     poutcome = {t["key"]: t["outcome"] for t in prod["tiers"]}
+    if (dbg["tiernotes"], dbg["tierpurpose"]) != (prod["tiernotes"], prod["tierpurpose"]):
+        raise SystemExit("the tolerances, the statements or the paragraphs of the tiers differ "
+                         "between the builds")
+    tnotes = dbg["tiernotes"]
+    notes = []
+    for t in dbg["tiers"]:
+        why = tnotes.get(t["key"], {}).get("why")
+        if why and why not in notes:
+            notes.append(why)
 
     L = []
     L.append("---")
@@ -310,8 +354,19 @@ def main():
     L.append("physics moves, and the keystone regenerates this file and requires no diff. Each tier's")
     L.append("name links to its figure, the run over Genesis4 with the difference beneath each curve.")
     L.append("")
-    L.append("| Tier | What runs | Debug | Production |")
-    L.append("|---|---|---:|---:|")
+    L.append('Production levels read "same" where the two builds agree to every printed digit.')
+    L.append("Debug and production binaries are never bit-comparable to each other, so the")
+    L.append("columns are two independent records rather than a comparison.")
+    L.append("")
+    for text in dbg["tierpurpose"] or []:
+        L.append(text)
+        L.append("")
+    if tnotes:
+        L.append("| Tier | What runs | Debug | Production | Tolerance | Note |")
+        L.append("|---|---|---:|---:|---|---|")
+    else:
+        L.append("| Tier | What runs | Debug | Production |")
+        L.append("|---|---|---:|---:|")
     for t in dbg["tiers"]:
         k = t["key"]
         mark = "" if t["outcome"] == "pass" and poutcome[k] == "pass" else " (FAILING)"
@@ -319,12 +374,17 @@ def main():
         prod_cell = "same" if pval == dval else pval
         # The tier's name links to its figure on docs/validation.md, which includes
         # docs/generated/validation-figures.md, where the figure's label is.
-        L.append(f"| [`{k}`](#fig-{k.replace('_', '-')}) | {t['desc']} | {dval}{mark} | {prod_cell} |")
+        line = f"| [`{k}`](#fig-{k.replace('_', '-')}) | {t['desc']} | {dval}{mark} | {prod_cell} |"
+        if tnotes:
+            # The tolerance as a bound of the level, and the number of the note of the tier.
+            row = tnotes.get(k)
+            tol = f"≤{NBSP}{fmt(float(row['tolerance']), trim=True)}" if row else ""
+            line += f" {tol} | {notes.index(row['why']) + 1 if row else ''} |"
+        L.append(line)
     L.append("")
-    L.append('Production levels read "same" where the two builds agree to every printed digit.')
-    L.append("Debug and production binaries are never bit-comparable to each other, so the")
-    L.append("columns are two independent records rather than a comparison.")
-    L.append("")
+    if notes:
+        L.extend(f"{n}. {why}" for n, why in enumerate(notes, 1))
+        L.append("")
     L.append("## Check sections")
     L.append("")
     L.append(f"Every section below ran and passed on both builds, {len(dbg['sections'])} in all.")
