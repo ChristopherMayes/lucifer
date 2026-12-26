@@ -10,6 +10,91 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-25 Changed: the four sections of `docs/validation.md` on the device take their text from
+  `check_device.py`. The script states for each of the 290 checks that had no statement what its
+  value is, or what it asserts, what it is compared with, and the reason for its bound where the
+  script has one. A passing run records 130 statements for the 309 checks of the section, since
+  checks that differ in a quantity or in a case share one. The script records its checks in 32
+  parts, each with a title and a paragraph on its runs, and `docs/generated/validation-measured.md`
+  gives each part a heading and a label of its own. The seven checks of the spontaneous radiation of
+  one undulator take their statements from `check_undulator_spectrum.py`, which records them. Three
+  statements of the part on the chamber wake are reworded: the end-to-end bound of 1.6e-3 is three
+  times the 5.1e-4 that the device gave in the freerun mode on 2026-09-02, and the bound of 3e-3 on
+  the window of heavy migration is 7.5 times the 4.0e-4 first measured on 2026-09-04, where the
+  statements gave other origins. Comments of the script that the code or an earlier entry
+  contradicts are corrected. The sections on the Metal backend, on the chamber wake on the device,
+  on the spectral propagator on the device and on the unaveraged mode on the device are shortened
+  from 7214 words to 4253. Each lists its parts, says what its checks establish together and what
+  they do not cover, and keeps the facts of the method that no header of `fel_device_mod`, no entry
+  of `docs/input-reference.md` and no section of `docs/performance.md` states. The sections on the
+  transverse grid, on two polarizations, on the undulator spectrum, on the element offsets and on
+  the source filter link to the parts of the device that they cite. The paragraph of
+  `docs/performance.md` on the single-precision twin names the places that describe the twin and the
+  page that holds its levels. No name, level, bound or verdict of a check moved. Statements of the
+  sections that the source contradicts are removed. The SASE tier has had a grid of 256 points since
+  2026-11-08, which the device transforms, where the section gave 255 points that the device does
+  not. On the window of the checks the field slips by one slice in a step under the spectral
+  propagator. A substep of the unaveraged mode is nine dispatches with one polarization, and a
+  record step of 60 substeps is 541, where the section gave eight and 481. The shares of 34% and 57%
+  of the three kernels of that mode are shares of the five timed passes
+  ([](performance.md#perf-device-unaveraged)). The 5340 pairs of transforms of one segment remove
+  7.2e-4 of the energy of the field, which is less than half of the difference of the exit power
+  from that of the CPU. The numbers that the sections gave from one measurement, and that no earlier
+  entry, no record of the manual and no header of the source holds, are recorded here as the
+  sections gave them, each with the days between which its section was written.
+  - The Metal backend, 2026-09-02 to 2026-12-15. A bound of the deposit that takes the half width of
+    the grid on each axis, with no offset of the axis of the undulator and no rotation, is short by
+    about twelve percent, the factor of four and a half in the term of the roll-off being that of
+    the entry of 2026-09-09. The section did not name the input file. On the input file of
+    cancelling phases the level of the source of the lockstep comparison, relative to its value at
+    the derived scale, was 0.9998 with the quantum 22 bits coarser and 1.0555 at 29 bits, the
+    coarsest shift that the refusal admits, on 2026-12-15. A comment of `check_device.py` gives
+    1.0057 at 26 bits for the same series. With the source and the field of a harmonic member
+    divided by the norm of the field of that member, the two rows read 6 to 8 in a run without shot
+    noise whose end-to-end power agreed to 1e-3, on 2026-09-04. On the planar input file of the
+    steady-state tier with a third harmonic and without shot noise, at a grid of 64 points, the
+    power of the third harmonic on the device was 139 times that of the CPU on 2026-10-29. On
+    2026-12-25 the script printed a ratio of 2.8e8, with 7.7e-11 W on the CPU and 2.1e-2 W on the
+    device. In `examples/harmonics` on the device, at a grid of 256 points, the power of the third
+    harmonic rose by nine decades, as written on 2026-09-04, and agreed with that of the CPU to
+    4.6e-4 on 2026-10-29, where the entry of 2026-09-04 gives 4.7e-4. Two refusals were produced
+    once by hand on 2026-09-09, and no check repeats them. With the lower limit of $\gamma$ raised
+    above the beam, the run ended with a nonzero status, named the limit and the lowest $\gamma$
+    that was read back, and wrote no output file. With the scale of the deposit forced beyond the
+    range of single precision, the run was refused.
+  - The chamber wake on the device, 2026-11-13. On the time-dependent window of the checks, with the
+    three kernels of the wake, the mean loss rate was 1.9 keV/m. One step of 0.045 m lowered
+    $\gamma$ by 1.7e-4, which is 1400 spacings of a single-precision number at the energy spread
+    $\sigma_\gamma = 1.0$ of the beam, a spacing being $2^{-23}$ or 1.2e-7, so that one addition was
+    rounded by at most a part in 2800 of itself. In `examples/sase_wake` on the device one step
+    lowered $\gamma$ by 6.5e-3, and the energy removed over the line of 57 m was 7.29e-4 of the
+    momentum of the beam.
+  - The spectral propagator on the device, 2026-11-04. With the rows of the twin evaluated after the
+    slip, the slices at the tail of the window held two hundred times less field than before the
+    slip, and the row of the source, divided by the norm of that field, read 2.1e-3 where the row of
+    the slice propagator reads 6.3e-6, with equal numerators. The section did not name the window.
+  - The unaveraged mode on the device, 2026-09-10 to 2026-11-05. On the input files of the check the
+    scale of the deposit was $2^{26}$ ticks per V/m against a bound of 6.6e10 V/m, on 2026-09-10.
+    With a charge of 1e-30 C, one pair of single-precision transforms removed 1.273e-7 of the energy
+    of the field on a grid of 64 points, 1.295e-7 at 128, 1.499e-7 at 256 and 1.787e-7 at 512, on
+    2026-09-10. The estimate of `fel_device_mod`, 0.17 of the spacing of single-precision numbers
+    for each of the $2\log_2 N$ stages of a pair, is a fit to these four values and gives 1.22e-7 to
+    1.83e-7 over the four grids. The section named no computer. On the ledger input file of
+    `check_unaveraged.py` the exchange of energy of one record step was 1.1e-18 J, where the spacing
+    of single-precision numbers at the energy of the field, 3.3e-11 J, is 2.0e-18 J. The column of
+    the kicks agreed with the change of the energy of the beam to 2.8e-6 on the device, on
+    2026-09-10, and the section did not name the input file. On 2026-09-12 the propagator of the
+    second component of the field of a run with two polarizations requested a member that the buffer
+    of the kernels does not hold, and the component was returned as zero while the first component
+    and the total power were correct. On the line of averaged and unaveraged segments under the
+    slice propagator, on 2026-11-05, the row of the source read 3.7e-2 and the guard 2.7e6 ticks,
+    and the ledger of the device closed to 4.2e-4 of the energy that the record steps exchanged. The
+    section gave the closures of the CPU on that line as 8e-9 under the spectral propagator and 1e-9
+    under the slice propagator, and the row of `check_unaveraged.py` on its copy of the line under
+    the spectral propagator reads 1.2e-11 on the page of levels today. It gave the agreement of the
+    energies of the pad and of the absorbing layer between the device and the CPU as 3e-7 of the
+    energy that the layer removed, and did not define the measure.
+
 - 2026-12-25 Changed: the five sections of `docs/validation.md` on the checks of
   `check_diagnostics.py` take their text from the script. `check_diagnostics.py` states for each of
   its 150 checks what its value is, or what it asserts, and what it is compared with, and the reason
