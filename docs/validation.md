@@ -236,29 +236,15 @@ For an even number of points the axis lies between four points of the grid, and 
 (val-validation-from-one-command)=
 ## The measured levels of the tiers and of the checks
 
-*Every keystone writes the tables of levels again, on both builds, and they are a page of their own ([](generated/validation-measured.md)). The numbers of the table of attributions were written from 2026-08-01 to 2026-12-15 and are kept as measured.*
+*Every keystone writes the tables of levels again, on both builds, and they are a page of their own ([](generated/validation-measured.md)).*
 
-The validation suite runs Genesis4 six times (full line and single segment, steady state and time dependent, plus the collective tiers). It converts each chain's initial dumps to openPMD, which is the only format Lucifer reads, runs Lucifer for every tier and check, and prints the largest relative difference of each check. It fails if the genesis4 binary is missing, and likewise without openPMD-beamphysics installed in the validation environment, which performs the conversion. There is no comparison without either, so there is nothing to skip to. Genesis4 must be built with FFTW, since the validation suite runs with `fft_fieldsolver=true`. Lucifer transcribes the FFT solver, and Genesis4's default ADI solver is out of scope.
+The levels of the tiers and of the checks are recorded in [](generated/validation-measured.md). The table of the tiers ([](#val-levels-tiers)) gives the level of each tier on the two builds, its tolerance, and a note on what the tier runs, on the origin of its level and on the reason for its tolerance. The paragraphs over that table state how the two programs are started, where they record, and of which differences a level is the largest. The text is that of `tests/scripts/compare_fel.py`, which makes the comparison.
 
-Both codes start from the same Genesis4 `&write` dumps, so the initial state is bitwise identical and no [loader](glossary.md#gl-load) is reproduced. Genesis4 records diagnostics once at the start and once per integration step, with each [interlude](glossary.md#gl-interlude) element being a single step. Lucifer records at the same z positions (per slice, in time-window order, for the time-dependent tiers). The measured levels of the tiers and of the checks are recorded in [](generated/validation-measured.md).
+The validation suite runs Genesis4 eight times, in four chains. Seven of the runs are the references of the tiers, and the eighth is that of the section `source-filter` ([](#val-source-filter)). The first run of a chain writes the particles and the field with which the runs of the chain begin. The requirements of the suite are given in [](#dev-validation-env), and the settings that a run of Genesis4 needs for a comparison in [](genesis4.md).
 
-The table below says what the level of each tier means, which the digits cannot say on their own:
+Together the tiers establish the following. With the models that are transcribed from Genesis4, the averaged step, the slippage of the field, the step through the elements between two segments, the space charge and the wakes of the chamber reproduce Genesis4 along the whole line, from a seed and from noise, to within the difference of the constants of the two programs. The [interlude](glossary.md#gl-interlude) model of Bmad and the unaveraged model each differ from Genesis4 by a difference of models, and the size of each difference is held as a recorded level. A beam of unequal weights gives the result of the same beam with equal weights to rounding.
 
-| Tier | Attribution |
-|---|---|
-| `tier1` | The impedance-constant floor. With Genesis4's own constants transcribed it was 2.8e-11, which is what makes the floor an attribution rather than a guess |
-| `tier1_unavg` | A measured model difference (sin² ramps against hard edges, no averaging, integrator structure), dominated by the final-field phase. The power curve agrees at 6.2e-3 and per-particle gamma at 3.1e-8, and theta shows a near-constant offset of 5.6e-3 rad with 6.1e-4 rad rms about its mean |
-| `tier2_genesis` | The constants floor through full gain. With Genesis4's constants it was 5.9e-8 |
-| `tier2_bmad` | A measured transport model difference, located and measured below. The power curve is 1.3e-2 |
-| `weight_split` | Fortran against itself, so constants-independent |
-| `td1` | The constants floor |
-| `td2_genesis` | The constants floor |
-| `td2_bmad` | The tier2_bmad transport model difference with slippage interleaved |
-| `tdsase` | The constants floor. Exit total power agrees at 1.9e-6 |
-| `tdsc` | The epsilon_0-truncation floor of Genesis4's longRange, 8.85e-12 |
-| `tdwk` | The impedance floor |
-
-Particle ordering is preserved by both codes (no sorting happens without one4one), so the final dumps compare particle by particle, and not only statistically, in every tier.
+The tiers do not cover the following. Both programs start from the files of Genesis4, so that no tier compares a [loader](glossary.md#gl-load). Every tier is run on one line, with a helical undulator, at one wavelength, on one grid and on one [window](glossary.md#gl-window), with the FFT field solver of Genesis4 and on one thread. The equality of a run on one thread and on eight is a check of its own ([](#val-parallelism-openmp-over-slices)). No tier contains a harmonic, a planar undulator or the [source filter](glossary.md#gl-source-filter), which the sections `harmonics` ([](#val-levels-harmonics-tier)) and `source-filter` ([](#val-levels-source-filter-genesis4)) compare with Genesis4. No tolerance is derived. A tier whose level is attributed to the constants cannot detect an error that is smaller than that level, and the phases of the particles are printed and enter no level.
 
 (val-tiers-drawn)=
 ### Figures of the tiers
@@ -730,7 +716,7 @@ No check examines the instructions of the compiled file. The checks of [](#val-l
 
 Three magnitudes of amplified rounding stood in the physics manual. They were measured before the manual separated its measurements from its explanations, and they are kept here as they were stated. Their days, their builds and their computers were not recorded.
 
-- The transformation of the stored momentum to $\gamma$ and back at each step changes $\gamma$ by about one unit in the last place a step. With the constants of Genesis4 transcribed, the difference of `tier1` from Genesis4 was 2.5e-12 before the transformation was introduced and 2.8e-11 after it. The second number is the level of the table of [](#val-validation-from-one-command).
+- The transformation of the stored momentum to $\gamma$ and back at each step changes $\gamma$ by about one unit in the last place a step. With the constants of Genesis4 transcribed, the difference of `tier1` from Genesis4 was 2.5e-12 before the transformation was introduced and 2.8e-11 after it. The second number was the level of `tier1` at that time.
 - The evaluation of $a_w$ from the lattice attribute `b_max` and back changes $a_w$ by one unit in the last place, which grows to 3.4e-12 over the line.
 - The Fawley noise kick was moved from one source file to another, with its statements and the order of its random draws unchanged. The phases of the kicked particles changed by one to two units in the last place. Through 57 m of gain on the SASE example the difference grew to 1.2e-4 in the phase of the bunching and to 1.1e-9 in the power, and every recorded number held at the precision at which it was stated.
 
