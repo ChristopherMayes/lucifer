@@ -149,7 +149,7 @@ $$ (eq-interludetheta)
 
 The loss of energy to the wakes and the transverse map over the second half follow. Without space charge the slope does not depend on $\theta$ and $\gamma$ is constant, so that the Runge-Kutta method reduces to one evaluation of the slope. The difference $1 - 1/\beta_\parallel$ of that slope is formed by Eq. [](#eq-thetarate), or as it is written under `run.transport_model = "genesis"`. With space charge the Runge-Kutta method is applied in full, with $r=0$ and the $e_z$ of each particle.
 
-The model serves to measure the effect of the [seam](glossary.md#gl-seam) of Bmad. Bmad integrates the term of the path length through the map of a quadrupole, where this model evaluates it once. The transverse momentum of a particle changes across a quadrupole, so that the two evaluations differ. The difference is a step of the bunching phase at each quadrupole, of order $10^{-3}$ rad, which accumulates along a line and is amplified by the gain ([](validation.md#val-tier2-bmad)).
+The model serves to measure the effect of the [seam](glossary.md#gl-seam) of Bmad. Bmad integrates the term of the path length through the map of a quadrupole, where this model evaluates it once. The transverse momentum of a particle changes across a quadrupole, so that the two evaluations differ. The difference is a step of the bunching phase at each quadrupole, of order $10^{-3}$ rad, which accumulates along a line and is amplified by the gain ([](validation.md#val-tier2-bmad)). The changelog records the measured step under 2026-12-26.
 
 (sec-undbmad)=
 ### The transverse map of Bmad
