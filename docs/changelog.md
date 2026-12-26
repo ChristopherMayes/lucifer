@@ -10,6 +10,57 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-26 Changed: the table of the tiers of `docs/generated/validation-measured.md` gives the
+  tolerance of each tier and a note on it. `compare_fel.py` states for each of its 11 tiers what the
+  tier runs, the origin of its level and the reason for its tolerance. Three paragraphs over the
+  table state how the two programs are started from the same files, where they record, the eight
+  differences of which a level is the largest, and the origin of a level that a note attributes to
+  the constants. `report_validation.py` writes them from two new kinds of line of the results file,
+  `tiernote` and `tierpurpose`, and the line of a tier is unchanged. No tolerance of a tier has a
+  derivation, and the notes say so. No key, level or verdict of a tier moved. The description of
+  `tier1_unavg` reads "a difference of two models". The four passages of `docs/validation.md` on the
+  tiers, which are the sections on the levels of the tiers, on their figures and on the difference
+  of `tier2_bmad` and the passage on the phase $\theta$, are shortened from 1234 words to 1054 with
+  their headings. The table of attributions and the passages that the notes give are removed, and
+  the section on the levels says what the tiers establish together and what they do not cover. Two
+  statements of the passages that the source or the page of levels contradicts are removed. The
+  validation suite runs Genesis4 eight times in four chains, where the section gave six runs. The
+  level of `tier2_genesis` lies three and a half orders of magnitude under that of `tier2_bmad`,
+  where the section gave six, a ratio of the time when Lucifer held the constants of Genesis4. The
+  numbers that the passages gave from one measurement, and that no earlier entry and no record of
+  the manual holds, are recorded here as the passages gave them, each with its day. The passages
+  stated neither the computer nor the compiler.
+  - The levels of the tiers, 2026-08-01 to 2026-12-15. On 2026-08-01, with the constants of Genesis4
+    in place of those of Bmad, `tier1` agreed with Genesis4 at 2.8e-11 and `tier2_genesis` at
+    5.9e-8. The levels that the two tiers have with the constants of Bmad are attributed to the
+    constants on this ground, and [](validation.md#val-rounding-kept) holds the first of the two
+    numbers with its history. On 2026-08-12 the total power of `tdsase` at the exit agreed with
+    Genesis4 at 1.9e-6. On 2026-12-15 the power curve of `tier1_unavg` agreed at 6.2e-3 and $\gamma$
+    of its particles at 3.1e-8, and the phases $\theta$ of its particles had a nearly constant
+    offset of 5.6e-3 rad with an rms spread of 6.1e-4 rad about their mean. The level of that tier
+    was set by the phase of the field at the exit.
+  - The figures of the tiers, 2026-08-18. For `tier1_unavg` the second figure of
+    `plot_fel_compare.py` showed amplitudes of the two fields at the exit that the eye does not
+    distinguish, a phase offset of -0.03 rad on the axis, and a difference of 6.9e-2, the level of
+    the tier on that day, at the center of the beam, where the field had been radiated last. The
+    level of the tier is 6.1e-2 on the day of this entry.
+  - The difference of `tier2_bmad`, 2026-07-31. After the first quadrupole the bunching phase of the
+    run with the interlude model of Bmad differed from that of Genesis4 by a step of 2.1e-3 rad,
+    while the transverse sizes of the beam agreed to 2.5e-11. The estimate of the step was the
+    following. The term of the path length, `(px^2+py^2)/(2 gamma^2)`, contributes about 0.01 rad
+    across a quadrupole, and its value at the middle of the element differs from its integral by
+    about ten percent, which gives about 2e-3 rad a quadrupole. Through the gain and twelve
+    quadrupoles the power at saturation differed by 1.3e-2. With the constants of Genesis4, the
+    level of `tier2_genesis` of about 1e-8 was attributed to the rounding of the interlude step:
+    Genesis4 evaluates `ks*(1 - 1/beta_z)` for each particle, a difference of about 4e-9 with an
+    absolute rounding of about 1e-16, within its Runge-Kutta step, and Lucifer evaluated the same
+    expression and summed the step in another order. Multiplied by `ks*L`, the rounding is a phase
+    of the order of microradians for each particle and each interlude, which the gain amplifies.
+  - The phase $\theta$ in the comparison, 2026-07-31. For the difference of the phases of the
+    particles at the exit, `tier2_genesis` printed a median of 6.4e-14 rad and a maximum of 2.0e-5
+    rad. In the run of the validation suite of 2026-12-25 on the release build it printed a median
+    of 1.1e-5 rad and a maximum of 2.5e-3 rad.
+
 - 2026-12-25 Changed: the four sections of `docs/validation.md` on the device take their text from
   `check_device.py`. The script states for each of the 290 checks that had no statement what its
   value is, or what it asserts, what it is compared with, and the reason for its bound where the
