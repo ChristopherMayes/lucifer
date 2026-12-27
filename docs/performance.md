@@ -1271,9 +1271,9 @@ The gain is locality and call overhead, and not vectorization. The stage loops d
 After the interchange the mode's samples split 37.5% substep RK4, 21.4% FFT, 18.8% undulator field arithmetic, 18.7% the deposit's own transcendentals, 2.2% deposit weights.
 
 (perf-the-sincos-ceiling)=
-## The sincos ceiling
+## An inline sine and cosine in place of the call of libm
 
-The probe is an inline (sin, cos) pair with no libm call, Cody-Waite reduction and the fdlibm kernel polynomials, swapped into `fel_sincos.c` for the measurement and reverted. A first probe build recorded the argument range of that call site: $[-159.8, 19.0]$ on the 96-slice averaged configuration and $[-127.4, 17.1]$ on the unaveraged example. Both sit well inside the range a two-term Cody-Waite reduction handles. The probe run reproduces the reference exit power, pulse energy and bunching to every printed digit. The physics is the same, so the timing difference is the call.
+The probe of this section is an inline pair of a sine and a cosine with no call of libm, which uses the Cody-Waite reduction and the kernel polynomials of fdlibm. It was placed in `fel_sincos.c` for the measurement and was removed afterwards. A first build of the probe recorded the range of the argument at that call: $[-159.8, 19.0]$ in the averaged run of 96 slices and $[-127.4, 17.1]$ in the unaveraged example. Both ranges lie well inside the range in which a Cody-Waite reduction of two terms is valid. The run with the probe reproduces the exit power, the pulse energy and the bunching of the reference run to every printed digit, so that the difference of the two times is that of the call.
 
 *Measured 2026-09-02: Apple M3 Max, production build, gfortran 13.3 and the clang of 2025-06, kept as measured.*
 
@@ -1283,9 +1283,9 @@ The probe is an inline (sin, cos) pair with no libm call, Cody-Waite reduction a
 | 96 slices, 8192 particles, 12 threads | 41.375 s | 38.197 s | -7.7% |
 | unaveraged, 16384 particles, serial | 21.937 s | 21.848 s | -0.4% |
 
-The averaged rows bound the libm call from below at 3.2% of a run at 2048 particles per slice, against the 8.5% the sampler attributes to sin and cos. The polynomial is cheaper than the call and not free. The unaveraged row barely moves. That mode never reaches this file. Its own transcendentals were the undulator field's and the ramp envelope's intrinsics, which the hoist above removed instead.
+The rows of the averaged mode give 3.2% of a run at 2048 particles per slice as a lower bound on the time of the call of libm, where the sampler attributes 8.5% of the samples to the sine and the cosine. The inline polynomial takes a shorter time than the call, and that time does not vanish. The row of the unaveraged mode changes by 0.4%, since that mode did not call `fel_sincos`. Its transcendental functions were the intrinsics of the undulator field and of the envelope of the ramp, which the hoist removed ([](#perf-the-hoist-measured)).
 
-Neither probe build is a candidate implementation, and the audit rules the inline pair out. `tests/scripts/sincos_audit.c` sweeps it against libm:
+Neither build of the probe is a candidate for the program. `tests/scripts/sincos_audit.c` compares the inline pair with libm over ranges of the argument, and its result excludes the pair:
 
 *Measured 2026-09-02: Apple M3 Max, production build, gfortran 13.3 and the clang of 2025-06, kept as measured.*
 
@@ -1297,9 +1297,9 @@ Neither probe build is a candidate implementation, and the audit rules the inlin
 | $\lvert \theta \rvert < 10^6$ | 24 ulp | 34% |
 | $\lvert \theta \rvert < 10^8$ | 2681 ulp | 34% |
 
-The shim it would replace was admitted at one ulp on $2 \times 10^{-6}$ of arguments, 73 mismatches in a 44M-point sweep ([](validation.md#val-particle-path)). This candidate is six ulp on a third of them, five orders of magnitude more arguments and six times the error, so it cannot be recorded as a 1-ulp change. The error is the two-term reduction rather than the kernels. A reduction accurate enough to reach one ulp costs arithmetic that eats a 3.2% gain. The range is also not a constant. $\theta$ carries the common phase accumulating along the line, so a longer line moves toward the degradation with nothing to detect it.
+The routine that the inline pair would replace was accepted with a difference of one ulp on $2 \times 10^{-6}$ of the arguments, which was 73 differences in a sweep of 44M points ([](validation.md#val-particle-path)). The inline pair differs by six ulp on a third of the arguments, which is five orders of magnitude more arguments and six times the error, so that the replacement would *not* be a change at the level of 1 ulp. The error is that of the reduction of two terms and not that of the kernels. A reduction that is accurate to one ulp requires more arithmetic than the reduction of two terms, and the gain that was measured with the reduction of two terms is 3.2%. The range of the argument is also not a constant of the program. The phase $\theta$ contains the common phase that accumulates along the line, so that the arguments of a longer line extend toward the ranges of the table in which the error is larger, and no test of the program would detect the larger error.
 
-The version of this that could pay is a vectorized pair inside a loop that vectorizes, where one reduction amortizes over a whole vector. The averaged path has no such loop, for the reasons in the audit section below.
+A vector form of the pair, in which one reduction serves a whole vector, requires a loop that the compiler vectorizes. The averaged path has no such loop over the particles ([](#perf-the-vectorization-audit)).
 
 (perf-the-vectorization-audit)=
 ## The vectorization audit
