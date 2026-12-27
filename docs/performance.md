@@ -178,11 +178,11 @@ The pulse file, the escaped file that `run.write_escaped` adds, the final field,
 (perf-the-transform-length)=
 ## The transform length
 
-Every input file of the [validation suite](glossary.md#gl-validation-suite) and of the performance benchmark runs a power-of-two transverse grid, so one input file runs on the CPU and on the Metal field solver unchanged, and the derived count rounds up to one ([`field.grid_n_pts`](input-reference.md#param-wavefront-grid)). The transform of one plane is FFTW's, and what it takes depends on the plan FFTW makes for it as much as on its length.
+The [tiers](glossary.md#gl-tier) of the [validation suite](glossary.md#gl-validation-suite) and the input files of the performance benchmark run a transverse grid of 256 points. A derived number of points is rounded up to a power of two, so that one input file runs on the CPU and on the Metal field solver without change ([`field.grid_n_pts`](input-reference.md#param-wavefront-grid)). The transform of one plane is made by FFTW, and its time depends on the plan that FFTW makes for it as much as on its length.
 
-FFTW can plan a transform without timing anything (`FFTW_ESTIMATE`), or by timing candidate plans and keeping the fastest (`FFTW_MEASURE`, and `FFTW_PATIENT`, which tries more). The first gives the same plan in every run. The second gives a plan that can differ from one run to the next, and two plans differ in the last bit of every output, so a program that plans by timing does not repeat its digits. The program made the estimated plan until 2026-11-14. Its plan is now the one FFTW's planner found once at `FFTW_PATIENT`, recorded as FFTW's wisdom text in `src/wavefront_wisdom_mod.f90` and made from that text in every run, with no timing ([`run.fft_plan`](input-reference.md#param-global-fft-plan)). The record holds the square power-of-two grids from 32 to 2048 points. One in-place transform on one thread, as `util/make_fft_wisdom.py` timed it while writing the record:
+The plans that FFTW can make, and the reason for which a run makes its plan from a record, are described under [`run.fft_plan`](input-reference.md#param-global-fft-plan). Until 2026-11-14 the program made the plan that FFTW estimates without timing (`FFTW_ESTIMATE`). Since that day it makes the plan that the planner of FFTW found once at `FFTW_PATIENT`, which is recorded as the wisdom text of FFTW in `src/wavefront_wisdom_mod.f90` for the square grids whose number of points is a power of two from 32 to 2048. The table gives the time of one in-place transform on one thread, as `util/make_fft_wisdom.py` timed it when it wrote the record.
 
-*Measured 2026-11-14: Apple M3 Max, one thread, fftw 3.3.11 from conda-forge.*
+*Measured 2026-11-14: Apple M3 Max, one thread, fftw 3.3.11 from conda-forge, kept as measured.*
 
 | ngrid | estimated plan | recorded plan | ratio |
 |---|---|---|---|
@@ -194,11 +194,11 @@ FFTW can plan a transform without timing anything (`FFTW_ESTIMATE`), or by timin
 | 1024 | 38.1 ms | 6.42 ms | 5.9 |
 | 2048 | 132 ms | 35.0 ms | 3.8 |
 
-At 32 and 64 points the two plans are the same to the timing's spread, and a run on a 64-point grid gives the same bits under either. From 128 points up the estimated plan is the slower by a factor of 2.7 to 5.9. With twelve threads each transforming its own planes, as the field solve does, the 256-point transform takes 0.83 ms of thread time under the estimated plan and 0.38 ms under a measured one, a ratio of 2.2, the planes being a megabyte each and the threads sharing the memory.
+At 32 and 64 points the two plans take the same time within the spread of the timing, and a run on a grid of 64 points gives the same bits under either plan. From 128 points upward the estimated plan is slower by a factor of 2.7 to 5.9. With twelve threads that each transform their own planes, as in the field solve, the transform of 256 points takes 0.83 ms of thread time under the estimated plan and 0.38 ms under a measured plan, a ratio of 2.2. A plane of that grid occupies a megabyte, and the threads share the memory.
 
-The walk at each grid follows. The input file is the phases input file above, 96 slices of 2048 [macroparticles](glossary.md#gl-macroparticle) over the full line, 12 threads, production build, varying only `grid_n_pts`, three runs at each grid and the best taken. The last column is the walk over the grid points, and at the small grids the particle work, which does not move with the grid, is most of it. The grids 151, 255 and 257 are not in the record, so they run the estimated plan, and the run says so on a warning line.
+The second table gives the walk on each grid. The input file is the smaller of the two input files of the phases mode, with 96 slices of 2048 [macroparticles](glossary.md#gl-macroparticle) over the whole line, on 12 threads of a production build, and `grid_n_pts` alone is varied (`tests/run_perf_benchmark.sh --phases --grid-scan`). Each grid is run three times and the shortest walk is given. The column `seconds a point` is the walk divided by the number of points of the grid. On the small grids the greater part of the walk is the work on the particles, which does not depend on the grid. The record does not contain the grids of 151, 255 and 257 points, so that their runs make the estimated plan and state so in a warning.
 
-*Measured 2026-11-15: Apple M3 Max, 12 performance cores, production build, gfortran 15.3 and clang 21.1 from conda-forge, fftw 3.3.11 under `run.fft_plan = "wisdom"`.*
+*Measured 2026-11-15: Apple M3 Max, 12 performance cores, production build, gfortran 15.3 and clang 21.1 from conda-forge, fftw 3.3.11 under `run.fft_plan = "wisdom"`, kept as measured.*
 
 | ngrid | factors | plan in use | points | walk | seconds a point | walk, 2026-10-24 |
 |---|---|---|---|---|---|---|
@@ -208,13 +208,13 @@ The walk at each grid follows. The input file is the phases input file above, 96
 | 256 | 2^8 | recorded | 65536 | 20.291 s | 3.10e-4 | 32.308 s |
 | 257 | prime | estimated | 66049 | 57.328 s | 8.68e-4 | 53.614 s |
 
-The 256-point grid now runs in 62 percent of the walk of the 255-point one, where the two were within 0.3 percent of each other under the estimated plan. The three grids on the estimated plan read 1 to 7 percent longer than on 2026-10-24: the drain of the bank in the slippage phase added about 2 s a run on that day ([](#perf-the-bank)), and the solve's passes take less than they did. A prime is the slowest on either plan, since the transform falls back to its general algorithm.
+On 2026-11-15 the walk on the grid of 256 points takes 62 percent of the walk on the grid of 255 points, where the two were within 0.3 percent of each other under the estimated plan. The walks of the three grids on the estimated plan are 1 to 7 percent longer than on 2026-10-24. On 2026-11-15 the drain of the bank in the slippage phase added about 2 s to a run ([](#perf-the-bank)), and the passes of the solve took less time than on 2026-10-24. A grid whose number of points is prime is the slowest under either plan, since FFTW transforms a prime length by its general algorithm.
 
-The record serves the FFTW it was measured with. On another platform, and for a grid that is not a power of two, `lucifer --fft-wisdom` measures the plan once into a file of the machine, and a run plans from that file as it plans from the record ([`run.fft_wisdom_file`](input-reference.md#param-global-fft-wisdom-file)). The 127-point plan it measured here took 1.6 s to find.
+The record serves the FFTW with which it was measured. On another platform, and for a grid whose number of points is not a power of two, `lucifer --fft-wisdom` measures the plan once and writes it to a file of the computer, and a run plans from that file as it plans from the record ([`run.fft_wisdom_file`](input-reference.md#param-global-fft-wisdom-file)). The plan of 127 points that the command measured on the computer of these tables took 1.6 s to find.
 
-The [spectral propagator](glossary.md#gl-propagator)'s transforms along $\tau$ are one-dimensional, of the field's planes and the [pad](glossary.md#gl-pad)'s, and stay on FFTW's estimated plan. One in-place transform under each plan, timed through `util/make_fft_wisdom.py`'s binding, the call's own 0.1 µs included:
+The transforms of the [spectral propagator](glossary.md#gl-propagator) along $\tau$ are one-dimensional, over the planes of the field and of the [pad](glossary.md#gl-pad), and they are made with the plan that FFTW estimates ([`spectral_fft1_plan`](generated/api.md#api-spectral-fft1-plan)). The third table gives the time of one in-place transform under each plan, timed through the binding of `util/make_fft_wisdom.py`, with the 0.1 µs of the call included.
 
-*Measured 2026-11-15: Apple M3 Max, one thread, fftw 3.3.11 from conda-forge.*
+*Measured 2026-11-15: Apple M3 Max, one thread, fftw 3.3.11 from conda-forge, kept as measured.*
 
 | length | estimated plan | measured plan | ratio |
 |---|---|---|---|
@@ -230,9 +230,9 @@ The [spectral propagator](glossary.md#gl-propagator)'s transforms along $\tau$ a
 | 2048 | 5.91 µs | 5.50 µs | 1.07 |
 | 4228 | 51.3 µs | 54.1 µs | 0.95 |
 
-The validation suite's spectral section runs lengths 40 and 48, where the measured plan gains 2 and 7 percent of the transform, and the transform is one part of a pass that also gathers each line across the planes and scatters it back. No example runs the spectral propagator. The gain reaches a quarter to a third at 64 and 128 and a seventh at 1296, the 1280-plane window of [](#perf-device-tau), and a length is whatever the window and the pad make it, so a record in the source could not hold them. They are left on the estimate.
+The spectral section of the validation suite runs the lengths 40 and 48, at which the estimated plan takes 2 and 7 percent longer than the measured plan. The transform is one part of a pass that also gathers each line across the planes and scatters it back. No example runs the spectral propagator. The estimated plan takes a quarter to a third longer at the lengths 64 and 128, and a seventh longer at 1296, which is the length of the window of 1280 planes of [](#perf-device-tau) with its pad. The length of a transform is determined by the window and the pad of the run, so that a record in the source cannot contain every length, and these transforms are made with the estimated plan.
 
-The earlier version of this section assigned the longer solve at 256 points, against the 255 of the September record, to the FFTW library's handling of a power of two. That was the estimated plan: the same library transforms 256 points 2.2 times faster once its planner has timed the candidates. Genesis4 plans with `FFTW_MEASURE`, and the comparison against it on a 256-point grid is in [](#perf-flash1-cell).
+An earlier version of this section attributed the longer field solve on 256 points, with respect to the 255 points of the record of September 2026, to the treatment of a power of two by the FFTW library. The difference was that of the estimated plan: the same library transforms 256 points 2.2 times faster with a plan that its planner has found by timing. Genesis4 plans with `FFTW_MEASURE`, and the comparison with Genesis4 on a grid of 256 points is recorded in [](#perf-flash1-cell). The times of the particle push and of the field solve as a function of the number of particles, on the same grid, are recorded in [](#perf-particles-and-grid).
 
 (perf-particles-and-grid)=
 ## The push and the field solve as a function of the number of particles
