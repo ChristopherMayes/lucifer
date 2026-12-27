@@ -21,45 +21,47 @@ The tables were measured under two toolchains, and the line of conditions over e
 Where the line of conditions of a table says that the table is kept as measured, the table was measured before 2026-11-22 and keeps the conditions with which it was recorded. The number of threads, the version of the program or the input file may be absent from such a line.
 
 (perf-reproducing)=
-## Reproducing this
+## The recipe of each table
+
+The table of the phases ([](#perf-the-phase-profile)) and the series over the number of threads ([](#perf-thread-scaling)) are written by the phases mode of the performance benchmark:
 
 ```
 ./tests/run_perf_benchmark.sh --phases
 ```
 
-The phases mode needs no genesis4 and no MPI. It compares the code against itself, so it starts from Lucifer's own shot-noise [quiet start](glossary.md#gl-quiet-start) rather than an imported dump. It runs the profile at two slice counts, sweeps the thread count over the smaller one, and prints both tables. `--npart` sets the particles per slice, `--big-slices` the larger case, `--ngrid` the transverse grid, 256 by default, and `--no-sweep` leaves the sweep out. The particles-against-the-grid table is the same command at `--npart 512` and `--npart 8192`, and the transform-length table is `--grid-scan "128 151 255 256 257"`, which runs the small configuration at each grid three times and takes the best walk. The kept tables that state `ngrid` 255 were measured before the input files moved to power-of-two grids, and on this toolchain the two grids are within 0.3 percent of each other ([](#perf-the-transform-length)).
+The mode requires neither genesis4 nor MPI. Its runs begin from the [quiet start](glossary.md#gl-quiet-start) of Lucifer with shot noise, and from no imported file. The mode runs the profile at two numbers of slices, runs the smaller window at a series of numbers of threads, and prints both tables. `--npart` sets the number of particles per slice, `--big-slices` the number of slices of the larger window and `--ngrid` the transverse grid, which is 256 by default, and `--no-sweep` omits the series over the threads. The table of [](#perf-particles-and-grid) is written by the same command with `--npart 512` and with `--npart 8192`. The table of [](#perf-the-transform-length) is written with `--grid-scan "128 151 255 256 257"`, which runs the smaller window on each grid three times and takes the shortest walk. The kept tables that state an `ngrid` of 255 were measured before the input files were moved to grids of a power of two, and under the present toolchain the times on the two grids differ by less than 0.3 percent ([](#perf-the-transform-length)).
 
-The [device](glossary.md#gl-device) table runs as:
+The table of the device ([](#perf-device)) is written by:
 
 ```
 ./tests/perf/device_table.sh
 ```
 
-Its four input files are `steady_1x8192.toml`, `sase_24x4096.toml`, `sase_96x8192.toml` and `floor_1x1024.toml` beside it. The GPU time of each pass of the transform along $\tau$ ([](#perf-device-tau)) is measured with:
+Its four input files, `steady_1x8192.toml`, `sase_24x4096.toml`, `sase_96x8192.toml` and `floor_1x1024.toml`, stand beside the script. The GPU time of each pass of the transform along $\tau$ ([](#perf-device-tau)) is measured with:
 
 ```
 ./tests/perf/tau_pass_table.sh
 ```
 
-It runs the two SASE windows and `sase_1280x1024.toml` on the device with `run.device_timing = true`, three times each, and prints the run with the fewest busy seconds. The mixed line of averaged and unaveraged segments under the two propagators ([](#perf-device-unaveraged-spectral)) runs as:
+The script runs the two SASE windows and `sase_1280x1024.toml` on the device with `run.device_timing = true`, three times each, and prints the run with the fewest busy seconds. The line of averaged and unaveraged segments under the two propagators ([](#perf-device-unaveraged-spectral)) is run by:
 
 ```
 ./tests/perf/unavg_spectral_table.sh
 ```
 
-The comparison against Genesis4 on one FLASH1 cell ([](#perf-flash1-cell)) needs genesis4 and its MPI launcher, and runs as:
+The comparison with Genesis4 on one FLASH1 cell ([](#perf-flash1-cell)) requires genesis4 and its MPI launcher, and is run by:
 
 ```
 ./tests/perf/flash1_cell_table.sh
 ```
 
-The comparison of a Gaussian bunch with a uniform current in the electrons mode ([](#perf-thread-balance)) runs as:
+The comparison of a Gaussian bunch with a uniform current in the electrons mode ([](#perf-thread-balance)) is run by:
 
 ```
 ./tests/perf/thread_balance_table.sh
 ```
 
-It runs the two input files of `tests/perf/thread_balance/` at 1, 2, 4 and 8 threads and at the number of performance cores, three times each, and prints the fastest. `--scale` lengthens the bunch and the [window](glossary.md#gl-window) for a computer with more cores, and `--tsv` appends the rows to `docs/figures/thread-balance.tsv`. With `OMP_SCHEDULE=static` in the environment every loop over slices takes the static schedule. The rows of the node were made with `--threads "16 32 64 128" --scale 4`, with and without that variable, and those of its 300 slices with `--threads 128 --scale 1`.
+The script runs the two input files of `tests/perf/thread_balance/` at 1, 2, 4 and 8 threads and at the number of performance cores, three times each, and prints the fastest. `--scale` lengthens the bunch and the [window](glossary.md#gl-window) for a computer with more cores, and `--tsv` appends the rows to `docs/figures/thread-balance.tsv`. With `OMP_SCHEDULE=static` in the environment every loop over slices takes the static schedule. The rows of the node were made with `--threads "16 32 64 128" --scale 4`, with and without that variable, and those of its 300 slices with `--threads 128 --scale 1`.
 
 The phases that pass over the field planes are timed on a node of many cores ([](#perf-field-planes)) with:
 
@@ -67,9 +69,23 @@ The phases that pass over the field planes are timed on a node of many cores ([]
 ./tests/perf/node_field_table.sh
 ```
 
-It reads the sockets, the NUMA nodes and the third-level caches of the computer from `/sys`, binds one thread to a core, and runs the window of the phases mode with 1024 slices at several grids, placements of the threads and memory policies of `numactl`. Each run appends a row to a table: the wall times of `timing/` of the stats file, the times summed over the threads, the counters of `perf stat` in user mode and the page faults of the process. `--sets` selects the runs. The set `scaling` runs the window on two grids and the two bunches of `tests/perf/thread_balance/` at 16, 32, 64 and 128 threads, and is run once for each of two builds with `--exe`. The set `probe` compiles and runs `tests/perf/node_memory_probe.c`, and the set `profile` takes a sampling profile with `perf record` and the memory of the process by node with `numastat`. `tests/perf/node_field_row.py --print` prints a table.
+The script reads the sockets, the NUMA nodes and the third-level caches of the computer from `/sys`, binds one thread to a core, and runs the window of the phases mode with 1024 slices at several grids, placements of the threads and memory policies of `numactl`. Each run appends a row to a table: the wall times of `timing/` of the stats file, the times summed over the threads, the counters of `perf stat` in user mode and the page faults of the process. `--sets` selects the runs. The set `scaling` runs the window on two grids and the two bunches of `tests/perf/thread_balance/` at 16, 32, 64 and 128 threads, and is run once for each of two builds with `--exe`. The set `probe` compiles and runs `tests/perf/node_memory_probe.c`, and the set `profile` takes a sampling profile with `perf record` and the memory of the process by node with `numastat`. `tests/perf/node_field_row.py --print` prints a table.
 
-A loop over slices lasts as long as its slowest thread. `timing/field_solve_wait` of the stats file is the time of the slowest thread of the field solve less the mean of the threads, summed over the steps. On more than one thread, in a step that a stats record follows, a thread of the field solve also takes the passes of that record over the plane it has just solved, where a plane is 2 MB or less. `timing/stats_planes_kept` counts the planes whose passes were taken there. The environment variable `LUCIFER_STATS_PLANE_BYTES` sets another largest plane in bytes for a measurement, and 0 leaves every plane to the record. Their time is recorded with the stats record: summed over the threads in `timing/stats_and_diag_threads` and `timing/stats_field_threads`, and as its mean over the threads in the wall time `timing/stats_and_diag`, by which `timing/field_solve` is reduced. Where the environment variable `LUCIFER_THREAD_TIMES` names a file, the program writes to it one line for each step: the count of the step, the thread that took the tail slice of the [window](glossary.md#gl-window), and the microseconds of each thread in the loops of the field solve of that step, in their deposit, in their transforms and in the reductions that the thread takes for the stats record. It also writes the addresses of the two tables of the propagator, of the field record, of the two transform buffers of each thread and of the working buffer that the buffered solver of FFTW allocates in each transform, at the first step and at each later step at which an address has changed. At the first step it writes the plan of the transform as FFTW prints it and the thread that planned first. The script sets the variable for every run and keeps the file, with what `tests/perf/node_field_row.py --thread-times` reads from it: the wait, its division among the threads and among the NUMA nodes, the share of it in the thread of the tail slice, whose plane the slippage last zeroed, and the time of the slowest threads against the median of the threads in the deposit, in the transforms and in the other passes. On Linux each run also leaves what `/proc` states for each thread every five seconds, its processor, its user and system time, its page faults and its counts of the automatic NUMA balancing of the kernel, and the change of the counters of `/proc/vmstat` for that balancing over the run. Every 2.5 seconds it leaves the NUMA node that holds each page of those arrays, which the system call `move_pages` states, and the mappings of the program with their resident memory, their part in huge pages and their pages by node. The set `wait` runs the window at 64 and 128 threads and repeats the run at 64 threads under two settings of the allocator of the C library, with the memory bound to all nodes by `numactl`, which takes its pages out of the automatic NUMA balancing, and with no transparent huge pages. It then takes a profile by thread and symbol with `perf record`. FFTW allocates its planner and the twiddle tables of a transform size in the thread that plans first, and the plans of all threads read them there. The program plans in the main thread first, and the environment variable `LUCIFER_FFT_FIRST_THREAD` names another thread for a measurement. The set `owner` runs the window with the main thread planning first, then with a worker thread planning first at 4 to 128 threads, and takes profiles of both by thread and symbol, in cycles and in the fills of the first-level data cache by their source. The set `record` runs the window on the grids of `--grids` at 32, 64 and 128 threads with the passes of the stats record taken by the record and by the solving thread, in turn. The threads at work in the loops of the field solve and of the stats record over the slices are chosen by the program in a trial over the first steps ([](#perf-field-loop-threads)), while every other loop keeps the threads of the run. The keys `run.field_solve_loop_threads` and `run.stats_loop_threads` set the two numbers. The environment variable `LUCIFER_PLANE_THREADS` sets them for a measurement without a change of the input file: it holds one number for both loops, or two separated by a comma, that of the field solve first, where 0 is the choice of the program and a number at or above the threads of the run puts every thread to work. The threads at work are spread evenly over the threads of the run, and the others take no slice in those loops. Fewer threads are put to work under the static schedule that the program sets, and every thread stays at work under the dynamic schedule and under `OMP_SCHEDULE`. `timing/field_solve_loop_threads` and `timing/stats_loop_threads` record the threads at work at the end of the walk, `timing/field_solve_loop_threads_from` and `timing/stats_loop_threads_from` what set them, and `timing/field_solve_loop_trial` and `timing/stats_loop_trial` the numbers of threads that a trial timed, each with its shortest step. The wait of the field solve is counted from the mean of the threads at work. The set `loops` runs the window on the grids of `--grids` at 128 threads with those loops on 128, 64, 32 and 16 threads, against runs started at 64, 32 and 16 threads. The set `rule` runs it at 128, 64, 32 and 16 threads as the program chooses and at 128 threads with every thread at work, in alternation with the executable that `--exe-base` names.
+A loop over slices lasts as long as its slowest thread. `timing/field_solve_wait` of the stats file is the time of the slowest thread of the field solve less the mean of the threads, summed over the steps. On more than one thread, in a step that a stats record follows, a thread of the field solve also takes the passes of that record over the plane it has just solved, where a plane is 2 MB or less. `timing/stats_planes_kept` counts the planes whose passes were taken there. The environment variable `LUCIFER_STATS_PLANE_BYTES` sets another largest plane in bytes for a measurement, and 0 leaves every plane to the record. Their time is recorded with the stats record: summed over the threads in `timing/stats_and_diag_threads` and `timing/stats_field_threads`, and as its mean over the threads in the wall time `timing/stats_and_diag`, by which `timing/field_solve` is reduced.
+
+Where the environment variable `LUCIFER_THREAD_TIMES` names a file, the program writes to it one line for each step: the count of the step, the thread that took the tail slice of the [window](glossary.md#gl-window), and the microseconds of each thread in the loops of the field solve of that step, in their deposit, in their transforms and in the reductions that the thread takes for the stats record. It also writes the addresses of the two tables of the propagator, of the field record, of the two transform buffers of each thread and of the working buffer that the buffered solver of FFTW allocates in each transform, at the first step and at each later step at which an address has changed. At the first step it writes the plan of the transform as FFTW prints it and the thread that planned first.
+
+The script sets the variable for every run and keeps the file, with what `tests/perf/node_field_row.py --thread-times` reads from it: the wait, its division among the threads and among the NUMA nodes, the share of it in the thread of the tail slice, whose plane the slippage last zeroed, and the time of the slowest threads against the median of the threads in the deposit, in the transforms and in the other passes. On Linux each run also leaves what `/proc` states for each thread every five seconds, its processor, its user and system time, its page faults and its counts of the automatic NUMA balancing of the kernel, and the change of the counters of `/proc/vmstat` for that balancing over the run. Every 2.5 seconds it leaves the NUMA node that holds each page of those arrays, which the system call `move_pages` states, and the mappings of the program with their resident memory, their part in huge pages and their pages by node.
+
+The set `wait` runs the window at 64 and 128 threads and repeats the run at 64 threads under two settings of the allocator of the C library, with the memory bound to all nodes by `numactl`, which takes its pages out of the automatic NUMA balancing, and with no transparent huge pages. It then takes a profile by thread and symbol with `perf record`.
+
+FFTW allocates its planner and the twiddle tables of a transform size in the thread that plans first, and the plans of all threads read them there. The program plans in the main thread first, and the environment variable `LUCIFER_FFT_FIRST_THREAD` names another thread for a measurement. The set `owner` runs the window with the main thread planning first, then with a worker thread planning first at 4 to 128 threads, and takes profiles of both by thread and symbol, in cycles and in the fills of the first-level data cache by their source.
+
+The set `record` runs the window on the grids of `--grids` at 32, 64 and 128 threads with the passes of the stats record taken by the record and by the solving thread, in turn.
+
+The threads at work in the loops of the field solve and of the stats record over the slices are chosen by the program in a trial over the first steps ([](#perf-field-loop-threads)), while every other loop keeps the threads of the run. The keys `run.field_solve_loop_threads` and `run.stats_loop_threads` set the two numbers. The environment variable `LUCIFER_PLANE_THREADS` sets them for a measurement without a change of the input file: it holds one number for both loops, or two separated by a comma, that of the field solve first, where 0 is the choice of the program and a number at or above the threads of the run puts every thread to work. The threads at work are spread evenly over the threads of the run, and the others take no slice in those loops. Fewer threads are put to work under the static schedule that the program sets, and every thread stays at work under the dynamic schedule and under `OMP_SCHEDULE`. `timing/field_solve_loop_threads` and `timing/stats_loop_threads` record the threads at work at the end of the walk, `timing/field_solve_loop_threads_from` and `timing/stats_loop_threads_from` what set them, and `timing/field_solve_loop_trial` and `timing/stats_loop_trial` the numbers of threads that a trial timed, each with its shortest step. The wait of the field solve is counted from the mean of the threads at work.
+
+The set `loops` runs the window on the grids of `--grids` at 128 threads with those loops on 128, 64, 32 and 16 threads, against runs started at 64, 32 and 16 threads. The set `rule` runs it at 128, 64, 32 and 16 threads as the program chooses and at 128 threads with every thread at work, in alternation with the executable that `--exe-base` names.
 
 The time of a step of the averaged field solve in five forms of its transforms ([](#perf-solve-form)) is measured with:
 
@@ -77,42 +93,40 @@ The time of a step of the averaged field solve in five forms of its transforms (
 ./tests/perf/solve_form_table.sh
 ```
 
-It compiles `tests/perf/solve_form_probe.f90` with the compiler that `FC` names, against the FFTW under `FFTW_ROOT` or `CONDA_PREFIX`, and runs it on 256, 384 and 512 points at one thread and at the number of cores. The first run of a grid measures its plans and writes them to a wisdom file in the work directory, from which the runs of that grid at the other numbers of threads take them. The rows of the M3 Max were made with `--threads 12 --planes 96 --steps 40` and with `--threads 1 --planes 8 --steps 40`, and those of the node with `--threads "16 32 64 128" --planes 1024 --steps 8 --rounds 3`, run twice.
+The script compiles `tests/perf/solve_form_probe.f90` with the compiler that `FC` names, against the FFTW under `FFTW_ROOT` or `CONDA_PREFIX`, and runs it on 256, 384 and 512 points at one thread and at the number of cores. The first run of a grid measures its plans and writes them to a wisdom file in the work directory, from which the runs of that grid at the other numbers of threads take them. The rows of the M3 Max were made with `--threads 12 --planes 96 --steps 40` and with `--threads 1 --planes 8 --steps 40`, and those of the node with `--threads "16 32 64 128" --planes 1024 --steps 8 --rounds 3`, run twice.
 
-The record of the transform's plan and its table of one transform's time ([](#perf-the-transform-length)) are written by `util/make_fft_wisdom.py`, run in the build's environment.
+The record of the plan of the transform and the table of the time of one transform ([](#perf-the-transform-length)) are written by `util/make_fft_wisdom.py`, which is run in the environment of the build.
 
-The estimate-against-the-clock table reads `timing/walk` and `timing/estimate_walk` from the stats files of runs made one at a time:
+The table of the estimate and the measured walk ([](#perf-estimate)) is printed from `timing/walk` and `timing/estimate_walk` of the stats files of runs that are made one at a time:
 
 ```
 ./tests/scripts/estimate_vs_clock.py tier1=<stats file> tier1_unavg=<stats file> ...
 ```
 
-The sampling split is taken on macOS with:
+The sampling split ([](#perf-the-sampling-split) and [](#perf-the-sampling-split-unaveraged)) is taken on macOS with the profiler `sample` of the system:
 
 ```
 OMP_NUM_THREADS=12 build-release/bin/lucifer <input>.toml &
 sample $(pgrep -n lucifer) 15 1 -file prof.txt -mayDie
 ```
 
-The averaged input file is the 96-slice one the phases mode writes, and the unaveraged one is `tests/perf/unavg_sample.toml`, run at one thread and sampled for 20 s.
+The averaged input file is that of 96 slices which the phases mode writes. The unaveraged input file is `tests/perf/unavg_sample.toml`, which is run on one thread and sampled for 20 s. The split is read from the section `Sort by top of stack` of the output, which gives for each symbol the samples that were taken in the symbol itself and not in the routines that it calls. The call graph of the output is given for each thread, so that the samples of one routine are divided among the stacks of the threads.
 
-The frame-series table ([](#perf-frames-slab)) runs from `tests/perf/` as:
+The table of the [frame series](glossary.md#gl-frame) ([](#perf-frames-slab)) is measured from the directory `tests/perf/` with:
 
 ```
 OMP_NUM_THREADS=12 ../../build-release/bin/lucifer flash1_frames.toml 'run.track_end="UND##1"' run.out_root=<scratch>/f
 ```
 
-Its dumps line is the frames' cost, and the whole line is the same command without `run.track_end`. The frames of two builds are compared dataset by dataset with `h5py`, every dataset's bytes and every attribute but the beam file's `date`.
+The row `dumps` of the table of the phases is the time of the frames, and the run of the whole line is the same command without `run.track_end`. The frames of two builds are compared dataset by dataset with `h5py`, in the bytes of every dataset and in every attribute except `date` of the beam file.
 
-Read the `Sort by top of stack` section, which is exclusive cost per symbol. The call graph is per thread and fragments the same information across dozens of stacks.
-
-The vectorization audit runs as:
+The vectorization audit ([](#perf-the-vectorization-audit)) is run by:
 
 ```
 ./tests/scripts/vec_audit.sh
 ```
 
-It takes the compile command from the production build's own makefile, so the report always describes the binary that ships. Build production first.
+The script takes the compile command from the makefile of the production build, so that its report describes the binary of that build. The production build is therefore made first.
 
 (perf-the-phase-profile)=
 ## The phase profile
