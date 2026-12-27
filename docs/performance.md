@@ -1246,7 +1246,7 @@ Under the spectral propagator the mode pays what the averaged step pays for the 
 (perf-the-hoist-measured)=
 ## The hoist, measured
 
-The machine and build are the same, on one thread, and each entry is the median of five runs at 2048 particles and three at 16384. The change is bit-identical by construction and checked as such: the diag and [ledger](glossary.md#gl-ledger) files of the unaveraged example are byte-identical before and after at 1 and 8 threads.
+Two changes of 2026-09-02 to the unaveraged push were timed on the computer and the build of the preceding section, on one thread. Each entry of the two tables is the median of five runs at 2048 particles per slice and of three runs at 16384. The first change is the hoist ([](#perf-the-sampling-split-unaveraged)). It leaves every result identical in every bit, and this was checked: the diagnostics file and the [ledger](glossary.md#gl-ledger) file of the unaveraged example were identical in every byte before and after the change, on 1 and on 8 threads.
 
 *Measured 2026-09-02: Apple M3 Max, production build, gfortran 13.3 and the clang of 2025-06, kept as measured.*
 
@@ -1255,9 +1255,9 @@ The machine and build are the same, on one thread, and each entry is the median 
 | 2048 particles per slice | 5.293 s | 4.507 s | -14.8% |
 | 16384 particles per slice | 21.842 s | 15.806 s | -27.6% |
 
-The gain grows with the particle count because what it removes is per-particle and what remains at fixed count is the per-substep FFT.
+The reduction increases with the number of particles. The hoist removes a time that is proportional to the number of particles, and the transform of each substep takes a time that does not depend on that number.
 
-The loop order is the next lever after the hoist. The substep RK4 and the undulator field arithmetic were 63% of the mode's samples, four RK stages inside each particle of a `do ip` loop. The push runs stage-major: per stage, one loop over the slice's particles into per-particle stage arrays, then one loop for the RK4 combination. Per particle the operations, values and order are unchanged, so the results are byte-identical, checked the same way as the hoist.
+The second change is the order of the loops of the push. Before it, the Runge-Kutta steps of the substep and the arithmetic of the undulator field were 63% of the samples of the mode, with the four stages inside each particle of a `do ip` loop. Since the change the push is ordered by stage: for each stage one loop over the particles of the slice fills the arrays of that stage, and a last loop forms the Runge-Kutta combination (`unavg_push_all` of `src/fel_unaveraged_mod.f90`). For each particle the operations, the values and their order are unchanged, so that the results are identical in every byte, which was checked as for the hoist.
 
 *Measured 2026-09-02: Apple M3 Max, production build, gfortran 13.3 and the clang of 2025-06, kept as measured.*
 
@@ -1266,9 +1266,9 @@ The loop order is the next lever after the hoist. The substep RK4 and the undula
 | 2048 particles per slice | 4.577 s | 4.217 s | -7.9% |
 | 16384 particles per slice | 16.073 s | 13.189 s | -17.9% |
 
-The gain is locality and call overhead, and not vectorization. The stage loops do not vectorize, because each iteration calls `unavg_ode`. Inlining the field into the stage loop fails the identity check. The compiler fuses the inlined arithmetic differently from the called form, the results differ in the last bits, and a moved bit is a moved digit somewhere downstream. So the call stays. Vectorizing this loop needs an arithmetic core whose bits are fixed by its formulation rather than by fusion. That is the territory of the [FP32](glossary.md#gl-fp32) [twin](glossary.md#gl-twin), where the reference is measured divergence rather than identity.
+The reduction is attributed to the locality of the accesses to memory and to the time of the calls, and *not* to vectorization. The loops over the particles of a stage are not vectorized, because each iteration calls `unavg_ode`. A form in which the field was written into the loop of the stage was tried on that day and failed the check of identity: the compiler contracts the arithmetic of that form differently from the arithmetic of the called form, and the results differ in the last bits. The call was therefore kept.
 
-After the interchange the mode's samples split 37.5% substep RK4, 21.4% FFT, 18.8% undulator field arithmetic, 18.7% the deposit's own transcendentals, 2.2% deposit weights.
+After the change of the loop order the samples of the mode are divided as follows: 37.5% in the Runge-Kutta steps of the substep, 21.4% in the transform, 18.8% in the arithmetic of the undulator field, 18.7% in the transcendental functions of the deposit and 2.2% in the weights of the deposit.
 
 (perf-the-sincos-ceiling)=
 ## An inline sine and cosine in place of the call of libm
