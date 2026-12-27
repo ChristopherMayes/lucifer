@@ -1385,7 +1385,7 @@ Every row is inside a factor of two, and the table is `tests/scripts/estimate_vs
 (perf-frames)=
 ## The frame series, measured
 
-This section measures what a frame costs, on the same machine. The input file is the `sase` example, 96 slices of 2048 macroparticles at `ngrid` 255, one frame every 20 m.
+This section records the size of a frame of the series that [`run.dump_at_comb`](input-reference.md#param-global-dump-at-comb) writes, the time in which a field frame is read, and the time in which the frames of a run are written, on the computer of the tables above. The input file of the first two tables is that of the `sase` example, with 96 slices of 2048 macroparticles on a transverse grid of 255 points and one frame every 20 m.
 
 *Measured 2026-09-09: Apple M3 Max, production build, gfortran 13.3 and the clang of 2025-06, kept as measured.*
 
@@ -1394,9 +1394,9 @@ This section measures what a frame costs, on the same machine. The input file is
 | field frame, 96 x 255 x 255 complex128 | 95.3 MB | 1.02 kB per grid point |
 | beam frame, 196608 macroparticles | 12.8 MB | 68.2 B per macroparticle |
 
-The beam frame carries no overhead to trim. Its 68 bytes are six coordinates, the time the reference phase folds into, the time offset that places the particle's slice in the bunch, the reference momentum and the label. The uniform weight and the zero longitudinal position are constant records that cost nothing per particle. The field is seven times the beam and is where a series' bytes are.
+The 68 bytes of a macroparticle in the beam frame are the records that hold a value for each particle: the two transverse positions, the three components of the momentum, the total momentum relative to that of the reference, the time within the slice, the time offset that places the slice of the particle in the bunch, and the identifier of the particle ([](generated/layouts.md), [](reading-output.md)). The first eight are numbers of double precision and the identifier is an integer of four bytes. In this run the weight was the same for every macroparticle and the longitudinal position was zero, so that both were written as constant records, which occupy no bytes for each particle. The field frame is seven times as large as the beam frame.
 
-Compression does not pay on this data. The field is chunked one slice at a time with the shuffle filter:
+The second table gives the size of the field frame, and the time in which it is read, where the frame is compressed and where it is stored in single precision. The compressed field is written in chunks of one slice with the shuffle filter of HDF5.
 
 *Measured 2026-09-09: Apple M3 Max, production build, gfortran 13.3 and the clang of 2025-06, kept as measured.*
 
@@ -1407,9 +1407,9 @@ Compression does not pay on this data. The field is chunked one slice at a time 
 | gzip level 4 | 72.6 MB | 1.31x | 0.139 s |
 | float32 | 47.6 MB | 2.00x | |
 
-A saturated FEL field is not sparse. The wide-angle emission of the point [beamlets](glossary.md#gl-beamlet) fills the grid, and a float64 mantissa of a noise-like field is incompressible, so gzip buys 1.3 times for sixteen times the read. Storing the field as float32 halves it exactly and costs 5.9e-8 of relative accuracy. That is far below anything a picture or a moment needs and far above single-precision tracking's own floor. Neither is taken. The measurement is what a later decision is made against.
+The field of an FEL at saturation is *not* sparse. The emission of the point-like [beamlets](glossary.md#gl-beamlet) at wide angles occupies the whole grid, and the mantissa of a double-precision number of such a field is nearly random. Compression by gzip therefore reduces the size by a factor of 1.3 and lengthens the read by a factor of about sixteen. A field that is stored in single precision occupies exactly half the bytes and has a relative error of 5.9e-8. The program uses neither form: a field frame is written in double precision and without compression.
 
-Writing frames dominates a run at a movie-grade [comb](glossary.md#gl-comb), and the device readback does not. The input file is one undulator segment, 15 slices of 4096 at `ngrid` 256 on the Metal backend, with a comb of 0.1 m and 31 records:
+The third table gives the time of the frames in a run on the device. The input file is one undulator segment, with 15 slices of 4096 macroparticles on a transverse grid of 256 points on the Metal backend, a [comb](glossary.md#gl-comb) of 0.1 m and 31 records.
 
 *Measured 2026-09-09: Apple M3 Max, production build, gfortran 13.3 and the clang of 2025-06, kept as measured.*
 
@@ -1420,7 +1420,7 @@ Writing frames dominates a run at a movie-grade [comb](glossary.md#gl-comb), and
 | stats and diag | 0.027 s | 0.025 s |
 | device step | 0.001 s | 0.002 s |
 
-The readback is about 0.10 s either way, since it happens at every comb row whether or not a frame is written. It is the unaccounted remainder in both columns. With frames on it is a sixth of the walk and the file writing is two thirds. Moving the per-slice reductions onto the device would save readback the run is not spending its time in. A series that costs too much is answered by writing fewer slices, which `run.dump_slice_first` and `dump_slice_last` do, or fewer records, which the comb does.
+The state of the device is read back to the host at every position of the comb, whether a frame is written there or not ([`run.device`](input-reference.md#param-global-device)). The readback takes about 0.10 s in both runs and is the part of the walk for which the rows of the table do not account. With the frames on, the readback is a sixth of the walk and the writing of the files is two thirds of it. The number of slices of a frame is set by `run.dump_slice_first` and `run.dump_slice_last`, and the number of records by [`run.comb_ds_save`](input-reference.md#param-global-comb-ds-save). The time of a frame of a range of slices is recorded in the next section.
 
 (perf-frames-slab)=
 ### The time of a frame of a range of slices
