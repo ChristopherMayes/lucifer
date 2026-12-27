@@ -1149,9 +1149,9 @@ The program keeps its form. On neither computer does a form with a transform on 
 (perf-the-sampling-split)=
 ## The sampling split, averaged mode
 
-The configuration is 96 slices of 2048 particles per slice on 12 threads with the filter at its default, sampled for 12 s at 1 ms, 60512 samples. The table is exclusive cost, categorized by symbol. The `2026-11-14` column is the same measurement before the field solve worked in the thread's buffers, the `2026-10-24` column the same under FFTW's estimated plan, and the `2026-09-07` column the same under gfortran 13.3.
+The run of this section has 96 slices of 2048 particles on 12 threads, with the source filter at its default. A sampling profiler recorded the run for 12 s at intervals of 1 ms, which gave 60512 samples. Each sample is assigned to the routine in which the program was executing, exclusive of the routines that it calls, and the routines are grouped into the rows of the table. The column `2026-11-14` is the same measurement of the program before the field solve worked in the buffers of each thread, the column `2026-10-24` is the same measurement under the estimated plan of FFTW, and the column `2026-09-07` is the same measurement under gfortran 13.3.
 
-*Measured 2026-11-15: Apple M3 Max, 12 performance cores, production build, gfortran 15.3 and clang 21.1 from conda-forge, fftw 3.3.11 under `run.fft_plan = "wisdom"`.*
+*Measured 2026-11-15: Apple M3 Max, 12 performance cores, production build, gfortran 15.3 and clang 21.1 from conda-forge, fftw 3.3.11 under `run.fft_plan = "wisdom"`, kept as measured.*
 
 | | share | 2026-11-14 | 2026-10-24 | 2026-09-07 |
 |---|---|---|---|---|
@@ -1169,15 +1169,15 @@ The configuration is 96 slices of 2048 particles per slice on 12 threads with th
 | allocating and freeing the source array of `fel_field_step` | 0.0% | 2.0% | | |
 | everything else | 4.3% | 1.4% | 0.3% | 0.7% |
 
-On 2026-11-14 `wavefront_fft2` copied each plane into FFTW's buffer and back at every transform, and `fel_field_step` allocated its megabyte source array once a slice a step. The step now copies a plane in once and works in the buffer, and the copies that remain in `wavefront_fft2`, 0.5 percent, are the field's drift and the angular diagnostics, which were left as they are. The passes that replaced the copies carry the solve's arithmetic and one copy, 6.6 percent with the deposit.
+On 2026-11-14 `wavefront_fft2` copied each plane into the buffer of FFTW and back at every transform, and `fel_field_step` allocated its source array of one megabyte once for each slice at each step. In the program of 2026-11-15 the step copies a plane into the buffer once and works there ([`fel_field_solve_mod`](generated/api.md#api-fel-field-solve-mod)). The copies that remain in `wavefront_fft2`, 0.5 percent of the samples, are those of the drift of the field and of the angular diagnostics, which were not changed. The passes that replaced the copies contain the arithmetic of the solve and one copy, and take 6.6 percent of the samples with the deposit.
 
-The `memmove` and `madvise` samples that remain are FFTW's. The recorded plan of a 256-point transform is a buffered one: it copies rows into a buffer of its own, which it allocates and frees inside each transform. Part of what the row of 2026-11-14 assigned to the source array's allocation was this.
+The samples of `memmove` and `madvise` that remain belong to FFTW. The recorded plan of a 256-point transform uses the buffered solver of FFTW, which allocates a buffer of its own at the start of each transform and frees it at the end ([`wavefront_fft2_plan_buffers`](generated/api.md#api-wavefront-fft2-plan-buffers)). A part of the samples that the row of 2026-11-14 assigned to the allocation of the source array belonged to that buffer.
 
-The thread wait is 16.4 percent: on the day of this sample the slippage phase took the moments of the bank's planes and wrote them in one thread, 10.2 percent of this walk ([](#perf-the-bank)), and eleven threads waited meanwhile.
+The threads wait in 16.4 percent of the samples. On the day of this sample the slippage phase took the moments of the planes of the bank and wrote them in one thread, which was 10.2 percent of this walk ([](#perf-the-bank)), and eleven threads waited during that time.
 
-An estimate of the field solve near 10% of a run holds only at many more particles per slice, where the table above shows the balance reversing. At these parameters it is 55.5% by the phase timer and 41.5% in the transform alone by samples.
+At the parameters of this section the field solve is 55.5% of the walk by the phase timer, and the transform alone is 41.5% of the samples. An estimate that places the field solve near 10% of a run applies only at a number of particles per slice much larger than that of this run, since the share of the field solve decreases as that number increases ([](#perf-particles-and-grid)).
 
-`quad_mat2_calc` is Bmad's own quadrupole map, a sine and a cosine of one argument per particle per plane, which the compiler evaluates together through `cexp`. That call and the `exp` beneath it are most of the 6.0%. Since 2026-11-16 `fel_transverse_track_bmad` carries the matrix as a transcription and Bmad's routine is not called ([](#perf-flash1-cell)), and this table has not been measured again. The libm sin and cos are the deposit's phase factor and the ODE's, through `fel_sincos`.
+`quad_mat2_calc` is the quadrupole map of Bmad. It requires a sine and a cosine of one argument for each particle and each plane, which the compiler evaluates together through `cexp`. That call and the `exp` beneath it are most of the 6.0% of the row of the transverse maps. Since 2026-11-16 `fel_transverse_track_bmad` contains the matrix as a transcription and does not call the routine of Bmad ([`plane_mat2`](generated/api.md#api-plane-mat2), [](#perf-flash1-cell)), and this table has not been measured again. The sine and the cosine of libm are those of the phase factor of the deposit and of the ODE, which are evaluated through `fel_sincos`.
 
 (perf-flash1-cell)=
 ## One FLASH1 cell compared with Genesis4
