@@ -1304,9 +1304,9 @@ The version of this that could pay is a vectorized pair inside a loop that vecto
 (perf-the-vectorization-audit)=
 ## The vectorization audit
 
-The compiler is gfortran 15.3.0 from conda-forge at the production flags, which are `-O2` with per-file `-O3` on `fel_track_mod`, read from the production build's own `flags.make`. At `-O2` gfortran runs its vectorizer at the cheap cost model, and no `-march` is set, so the code runs on any arm64.
+The audit was made with gfortran 15.3.0 from conda-forge at the flags of the production build, which were read from the file `flags.make` of that build: `-O2`, with `-O3` for the file of `fel_track_mod`. At `-O2` gfortran applies its vectorizer with `-fvect-cost-model=very-cheap`. No `-march` is set, so that the program runs on any arm64 processor. The file `src/fel_field_solve_mod.f90`, which was added on 2026-11-15, is also compiled at `-O3`, with `-ffp-contract=off` ([`fel_field_solve_mod`](generated/api.md#api-fel-field-solve-mod)), and is not among the files of the audit.
 
-*Measured 2026-10-24: Apple M3 Max, 12 performance cores, production build, gfortran 15.3 and clang 21.1 from conda-forge, the toolchain the recorded digits belong to.*
+*Measured 2026-10-24: Apple M3 Max, 12 performance cores, production build, gfortran 15.3 and clang 21.1 from conda-forge, the toolchain the recorded digits belong to, kept as measured.*
 
 | file | vectorized | not vectorized |
 |---|---|---|
@@ -1314,9 +1314,9 @@ The compiler is gfortran 15.3.0 from conda-forge at the production flags, which 
 | `fel_unaveraged_mod.f90` | 12 | 77 |
 | `fel_collective_mod.f90` | 1 | 49 |
 
-None of the hot per-particle loops is among the vectorized. The compiler rejects every one of them for the same reason, `unsupported control flow in loop`. The audit's report gives each loop's line, which moves with every edit to the file, so the table names the loop by its routine:
+None of the loops over the particles in which a run spends most of its time is among the vectorized loops. The compiler rejects each of them with the same reason, `unsupported control flow in loop`. The report of the audit gives the line of each loop, which changes with every edit of the file, so that the table names each loop by its routine:
 
-*Measured 2026-10-24: Apple M3 Max, 12 performance cores, production build, gfortran 15.3 and clang 21.1 from conda-forge, the toolchain the recorded digits belong to.*
+*Measured 2026-10-24: Apple M3 Max, 12 performance cores, production build, gfortran 15.3 and clang 21.1 from conda-forge, the toolchain the recorded digits belong to, kept as measured.*
 
 | loop | routine | what blocks it |
 |---|---|---|
@@ -1326,9 +1326,9 @@ None of the hot per-particle loops is among the vectorized. The compiler rejects
 | the particle loop of the multi-harmonic twin | `fel_advance` | the same |
 | the deposit's particle loop | `fel_field_step` | `if (.not. on_grid) cycle`, and the report also names `statement clobbers memory: fel_grid_weights` |
 
-The aggregate reasons, most common first, are `vectorization is not profitable` (112 in `fel_track_mod`), `complicated access pattern` (33) and `unsupported control flow in loop` (31). The first is mostly short fixed-length loops over the 6-vector, which the compiler is right about. The second covers the loops in the table.
+The reasons that the compiler gives most often are `vectorization is not profitable` (112 in `fel_track_mod`), `complicated access pattern` (33) and `unsupported control flow in loop` (31). The first is given mostly for short loops of fixed length over the 6-vector. The third is the reason that is given for the loops of the table.
 
-One pattern accounts for all five. A per-particle loop calls a routine that the compiler does not inline, the routine carries a branch, and the branch ends the loop's chance of vectorizing. The deposit's `on_grid` guard is the clearest case: it is a mask written as a `cycle`.
+The five loops have one form. A loop over the particles calls a routine that the compiler does not inline, the routine contains a branch, and the compiler does not vectorize a loop that contains that branch. In the deposit the guard `on_grid` is a mask that is written as a `cycle`.
 
 The source as it stood on 2026-12-11 shows, for three of the five loops, why the loop has the form that the compiler rejects.
 
