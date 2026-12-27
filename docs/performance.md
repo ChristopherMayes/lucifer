@@ -1449,9 +1449,9 @@ The half-substep carries at an unaveraged segment's entry and exit, `unavg_field
 `fel_field_diffract_by` forms its phase table exp(K2 dz) for every slice, about a third of a slice's carry: 0.13 ms for the 128 by 128 table against 0.23 ms for the transform pair. Forming it once per loop was built and measured and is not taken. Every form of the routine that took the table from its caller recompiled the multiply of the record by the table with other roundings at -O3, fused complex multiply instructions where the build before used separate ones, and on a grid of 255 points the production build's `tier1_unavg` level moved from 6.984652e-02 to 6.984636e-02 with three more unaveraged rows, while a grid of 128 points gave the same bytes. The debug build held every digit. The routine is therefore unchanged, and a recorded digit stays where it was recorded.
 
 (perf-interlude-steps)=
-## The interlude's pieces, measured
+## The pieces of an interlude, measured
 
-`run.interlude_ds_step` cuts an interlude element into pieces so that stats rows and frames land along it ([](validation.md#val-interlude-steps)). What that costs is the field's drift rather than the beam's tracking, since a piece drifts every slice of the window where it tracks one bunch per slice. The line is three undulators of 0.6 m with two pipes of 0.6 m between them, with 32 slices of 512 macroparticles at `ngrid` 128, `comb_ds_save = 0.02`, 12 threads and a production build, best of three.
+[`run.interlude_ds_step`](input-reference.md#param-global-interlude-ds-step) divides an element between two [FEL segments](glossary.md#gl-fel-segment) into pieces, so that rows of the statistics and frames are written along it ([](validation.md#val-interlude-steps)). In each piece the beam of every slice is tracked and the field of every slice is propagated ([](between-segments.md#sec-seam)). This section records the time of a run as a function of the number of pieces. The line is three undulators of 0.6 m with two pipes of 0.6 m between them. The window has 32 slices of 512 macroparticles on a transverse grid of 128 points, with `comb_ds_save = 0.02`, on 12 threads with a production build, and each time is the smallest of three runs.
 
 *Measured 2026-09-10: Apple M3 Max, production build, gfortran 13.3 and the clang of 2025-06, kept as measured.*
 
@@ -1461,7 +1461,7 @@ The half-substep carries at an unaveraged segment's entry and exit, `unavg_field
 | 0.06 | 10 | 0.325 s | 2592 |
 | 0.02 | 30 | 0.427 s | 3680 |
 
-The run's own phase table at the two ends of that scan says where the time goes:
+The second table gives the times of the phases in the first and in the last run of the first table.
 
 *Measured 2026-09-10: Apple M3 Max, production build, gfortran 13.3 and the clang of 2025-06, kept as measured.*
 
@@ -1472,9 +1472,9 @@ The run's own phase table at the two ends of that scan says where the time goes:
 | stats and diag | 0.035 s | 0.055 s |
 | the FEL step | 0.240 s | 0.244 s |
 
-The FEL step is untouched, as it must be. The drift is 1.3% of the walk whole and 24% cut thirty ways. It dominates because it is one transform pair per slice per piece, where the seam's own tracking is one bunch per slice. The price is set by the window's slice count and the pieces per element. An input file that wants frames through a break pays for the field's diffraction rather than for the beam's transport. Rows cost the rest: 2016 to 3680 of them moves stats and diag by 0.020 s.
+The time of the FEL step is the same in the two runs to 0.004 s, as it must be, since the pieces lie outside the FEL elements. The propagation of the field through the interludes is 1.3% of the walk where the elements are whole and 24% where each is divided into thirty pieces. It makes one transform pair for each slice in each piece, where the tracking of the beam in a piece is that of one bunch for each slice. The additional time of a run with pieces is therefore determined by the number of slices of the window and by the number of pieces in an element, and the larger part of it is the diffraction of the field and *not* the transport of the beam. The increase of the rows from 2016 to 3680 adds 0.020 s to the statistics.
 
-Bmad's global `bmad.sr_wakes_on` chooses the interlude path for every element of a line at once. With it on, an element carrying a wake takes the serial whole-window path, and with it off every interlude takes the slice-parallel loop. On a 103-element line with 74 wake-carrying pipes at 12 threads, that one switch decides the path of the whole lattice.
+The switch `bmad.sr_wakes_on` of Bmad ([](input-reference.md#input-bmad)) selects the path of every element of a line that has a short-range wake. With the switch on, such an element is tracked as one bunch of the whole window ([](collective-effects.md#sec-seamwake)) on one thread, and it is *not* divided into pieces. With the switch off no wake acts (`fel_interlude_wake` of [`fel_struct`](generated/api.md#api-fel-struct)), and every interlude is tracked in the loop over the slices, which runs in threads. On a line of 103 elements, of which 74 are pipes with a wake, in a run of 12 threads, this one switch therefore selects between the two paths for the whole lattice.
 
 (perf-device)=
 ## The device, measured against the CPU
