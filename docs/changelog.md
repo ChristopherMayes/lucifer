@@ -10,6 +10,44 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-27 Changed: the introduction, the recipe and fifteen sections of `docs/performance.md` are
+  written in full sentences and state what was measured. They are the sections from
+  `perf-the-phase-profile` to `perf-particles-and-grid` and from `perf-the-sampling-split` to
+  `perf-interlude-steps`. No number of the page changed. Each of the 639 distinct numerals of the
+  old text and each line of its 23 tables stands in the new text, and the sections under
+  `perf-thread-scaling` and on the device are unchanged. The sentences that advised, or that said
+  what a later change could do, are restated as measurements or removed, and these sections say
+  computer for machine and name a time where they named a cost. The tables of these sections that
+  were measured since 2026-11-22 state the version of the program and their input files: the phase
+  profile and the FLASH1 cell are Lucifer at commit `b059a38`, and the two programs of the table of
+  the bank are `88fa16f` and `4df8396`. The line of conditions of every earlier table says `kept as
+  measured`, and the introduction states what the words mean. A fact of method that an explanation,
+  the input reference or a routine header holds is replaced by a link to it. The section on the push
+  and the field solve for three numbers of particles takes the label `perf-particles-and-grid`,
+  which `docs/validation.md` now cites, and seven headings are reworded, among them those of
+  `perf-reproducing`, `perf-estimate`, `perf-frames-slab` and `perf-the-sincos-ceiling`. Every label
+  is kept. The text of these sections goes from 12,987 words to 15,224. The statements that the
+  source contradicts are corrected, one item each.
+  - The introduction called the page the one timing measurement in the tree.
+    `docs/electrons-mode.md` and `docs/spectral-field.md` hold timings in their records. The
+    introduction says that no test judges a wall time and that the times of the page are measured by
+    hand.
+  - `perf-the-transform-length` said that every input file of the validation suite and of the
+    performance benchmark runs a transverse grid of a power of two. Seven files run 33, 63, 127, 129
+    or 255 points. The tiers and the input files of the benchmark run 256 points.
+  - `perf-estimate` said that the tiers turn the source filter off because Genesis4 carries none.
+    Genesis4 has the filter, and it is off in the runs of the tiers. The section said that the rate
+    of the push was fitted at 2048 particles in a slice, and the rate is one constant fitted over
+    runs of 512, 2048 and 8192 particles.
+  - `perf-frames` listed the 68 bytes of a macroparticle of a beam frame as ten records, which are
+    76 bytes. The records with a value for each particle are eight numbers of double precision and
+    an identifier of four bytes.
+  - `perf-the-vectorization-audit` said that the second of its three reasons is that of the loops of
+    its table, and it is the third since the measurement of 2026-10-24. It said that gfortran at
+    `-O2` applies the cheap model of its vectorizer, and gfortran 15.3.0 applies
+    `-fvect-cost-model=very-cheap`.
+  - `perf-the-sampling-split-unaveraged` said that the four factors of the undulator field are
+    evaluated once per stage. `unavg_field_quartet` evaluates them once for each stage of a push.
 - 2026-12-26 Changed: the table of the tiers of `docs/generated/validation-measured.md` gives the
   tolerance of each tier and a note on it. `compare_fel.py` states for each of its 11 tiers what the
   tier runs, the origin of its level and the reason for its tolerance. Three paragraphs over the
