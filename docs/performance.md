@@ -234,13 +234,12 @@ The validation suite's spectral section runs lengths 40 and 48, where the measur
 
 The earlier version of this section assigned the longer solve at 256 points, against the 255 of the September record, to the FFTW library's handling of a power of two. That was the estimated plan: the same library transforms 256 points 2.2 times faster once its planner has timed the candidates. Genesis4 plans with `FFTW_MEASURE`, and the comparison against it on a 256-point grid is in [](#perf-flash1-cell).
 
-## The particles against the grid
+(perf-particles-and-grid)=
+## The push and the field solve as a function of the number of particles
 
-The field solve and the particle push scale differently, so their ratio is a property of the configuration and not of the code. The machine and line are the same, at 96 slices and 12 threads.
+The time of the field solve and the time of the particle push depend differently on the sizes of a run, so that their ratio is a property of the input file and *not* of the program. The table gives both times for three numbers of particles per slice, on the computer and the line of [](#perf-the-phase-profile), with 96 slices on 12 threads. Each row is one run.
 
-Each row is one run at that count.
-
-*Measured 2026-11-15: Apple M3 Max, 12 performance cores, production build, gfortran 15.3 and clang 21.1 from conda-forge, fftw 3.3.11 under `run.fft_plan = "wisdom"`.*
+*Measured 2026-11-15: Apple M3 Max, 12 performance cores, production build, gfortran 15.3 and clang 21.1 from conda-forge, fftw 3.3.11 under `run.fft_plan = "wisdom"`, kept as measured.*
 
 | particles per slice | particle push | field solve | walk |
 |---|---|---|---|
@@ -248,11 +247,11 @@ Each row is one run at that count.
 | 2048 | 3.929 s, 19.2% | 11.324 s, 55.5% | 20.419 s |
 | 8192 | 16.294 s, 44.1% | 12.625 s, 34.2% | 36.922 s |
 
-The push is linear in the particles (1.035, 3.929, 16.294 for 512, 2048, 8192) and the field solve is nearly flat (11.276, 11.324, 12.625). Three FFTs of $256^2$ points per slice per step take the same time whatever the particle count deposited into the grid. The push and the solve are equal near 6200 particles per slice at `ngrid` 256. Under the estimated plan, on 2026-10-24, the solve was 25 s in all three rows and the two were equal past 8192.
+The time of the push is proportional to the number of particles (1.035 s, 3.929 s and 16.294 s for 512, 2048 and 8192 particles per slice), and the time of the field solve is nearly constant (11.276 s, 11.324 s and 12.625 s). The three transforms of $256^2$ points that a slice requires in each step take the same time for any number of particles that is deposited on the grid. The push and the field solve take equal times near 6200 particles per slice on the grid of 256 points. Under the estimated plan, on 2026-10-24, the field solve took 25 s in all three rows, and the two times were equal beyond 8192 particles per slice.
 
-That flatness also splits the field solve without a profiler. Fitting the 512 and 8192 points to $C + d \cdot n$ gives $C = 11.19$ s and $d = 1.76 \times 10^{-4}$ s per particle. The slope is the deposit. It was 2.15e-4 on 2026-10-24 and 2.16e-4 on 2026-11-14, under either plan, since the deposit is this code's own arithmetic. The deposit's loop is unchanged since then, and what changed is that it fills an array the thread keeps and no longer one allocated for the call. At 2048 particles per slice the fit predicts 11.19 s of transform and propagator plus 0.36 s of deposit, 11.55 s against the 11.324 s measured, a 2.0 percent residual on a two-point fit.
+Because the time of the transforms is constant, the field solve can be divided into its parts without a profiler. A fit of $C + d \cdot n$ to the rows of 512 and of 8192 particles gives $C = 11.19$ s and $d = 1.76 \times 10^{-4}$ s per particle. The slope $d$ is the time of the deposit. It was 2.15e-4 on 2026-10-24 and 2.16e-4 on 2026-11-14, under either plan, since the deposit contains no transform. The loop of the deposit is the same on the three days. In the program of 2026-11-15 the deposit fills an array that the thread keeps, where the earlier programs filled an array that was allocated for each call. At 2048 particles per slice the fit gives 11.19 s for the transforms and the propagator and 0.36 s for the deposit, 11.55 s where 11.324 s is measured, a residual of 2.0 percent for a fit to two points.
 
-[](validation.md#val-particle-path) measured a real 131-slice case where the particle path dominated at 8192 particles per slice while the field FFTs stayed constant. That is this table, and the two agree.
+[](validation.md#val-particle-path) records a case of 131 slices in which the particle path took the greater part of the run at 8192 particles per slice, while the time of the transforms of the field remained constant. The table of this section shows the same dependence.
 
 (perf-thread-scaling)=
 ## Thread scaling
