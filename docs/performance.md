@@ -1507,11 +1507,11 @@ The time of the FEL step is the same in the two runs to 0.004 s, as it must be, 
 The switch `bmad.sr_wakes_on` of Bmad ([](input-reference.md#input-bmad)) selects the path of every element of a line that has a short-range wake. With the switch on, such an element is tracked as one bunch of the whole window ([](collective-effects.md#sec-seamwake)) on one thread, and it is *not* divided into pieces. With the switch off no wake acts (`fel_interlude_wake` of [`fel_struct`](generated/api.md#api-fel-struct)), and every interlude is tracked in the loop over the slices, which runs in threads. On a line of 103 elements, of which 74 are pipes with a wake, in a run of 12 threads, this one switch therefore selects between the two paths for the whole lattice.
 
 (perf-device)=
-## The device, measured against the CPU
+## The device compared with the CPU
 
-The Metal backend ([](validation.md#val-device)) is run against the CPU path on the same input files: one 9 m Aramis segment of 89 steps at `ngrid` 256, with `comb_ds_save = -1` so both sides take stats at the element end only. The table gives walk seconds, best of three, on the M3 Max (12 performance cores for the CPU, production builds). The device-busy column is the backend's own command-buffer timestamps. The difference from its wall clock is the [host](glossary.md#gl-device) side of each step, dominated by the dispatch floor.
+The Metal backend ([](validation.md#val-device)) is compared with the CPU path on the same input files. Each input file is one Aramis undulator segment of 3.99 m in 89 steps, on a transverse grid of 256 points in the first three rows of the table and of 64 points in the last row, with `comb_ds_save = -1`, so that the CPU run and the device run both take the statistics at the end of the element alone. The table gives the walk in seconds, the shortest of three runs, on the M3 Max (12 performance cores for the CPU, production builds). The device-busy column is the sum of the times between the start and the end timestamps of the command buffers of the backend. The difference between the device wall clock and the device-busy seconds is the [host](glossary.md#gl-device) side of each step, dominated by the dispatch floor.
 
-*Measured 2026-11-15: Apple M3 Max, 12 performance cores, production build, gfortran 15.3 and clang 21.1 from conda-forge, fftw 3.3.11 under `run.fft_plan = "wisdom"`.*
+*Measured 2026-11-15: Apple M3 Max, 12 performance cores, production build, gfortran 15.3 and clang 21.1 from conda-forge, fftw 3.3.11 under `run.fft_plan = "wisdom"`, kept as measured.*
 
 | case | CPU, 12 threads | device wall | device busy | ratio | 2026-10-24 |
 |---|---|---|---|---|---|
@@ -1520,11 +1520,11 @@ The Metal backend ([](validation.md#val-device)) is run against the CPU path on 
 | SASE window, 96 x 8192 | 2.502 s | 0.346 s | 0.270 s | 7.2x | 9.1x |
 | dispatch floor: 1 x 1024, ngrid 64 | 0.029 s | 0.038 s | 0.013 s | 0.8x | 0.7x |
 
-The input files are `steady_1x8192.toml`, `sase_24x4096.toml`, `sase_96x8192.toml` and `floor_1x1024.toml` in `tests/perf/`, and `tests/perf/device_table.sh` prints the table. The last column is the ratio of 2026-10-24, when the CPU ran FFTW's estimated plan and its walks were 0.436, 0.758, 3.509 and 0.032 s. The device transforms on the GPU and makes no FFTW plan, so its seconds moved by the spread of the measurement and the ratios fell with the CPU's walks. The other tables of this section and of the sections on the device below were measured before 2026-11-14, and their CPU columns are under the estimated plan and the solve that copied each plane into and out of every transform.
+The input files are `steady_1x8192.toml`, `sase_24x4096.toml`, `sase_96x8192.toml` and `floor_1x1024.toml` in `tests/perf/`, and `tests/perf/device_table.sh` prints the table. The last column is the ratio of 2026-10-24, when the CPU ran the estimated plan of FFTW and its walks were 0.436, 0.758, 3.509 and 0.032 s. The device transforms on the GPU and makes no FFTW plan, so that its seconds changed by the spread of the measurement, and the ratios fell with the walks of the CPU. The other tables of this section and of the sections on the device below were measured before 2026-11-14, and their CPU columns are under the estimated plan and the solve that copied each plane into and out of every transform.
 
-The chamber wake adds one addition a particle to the push and no pass, and the device's busy seconds do not resolve it. The two SASE windows with the wake of the validation suite's wake tier on, by the same script on the same day as their rows without it:
+The chamber wake adds one addition for each particle to the push and adds no pass, and the device-busy seconds do not resolve it. The second table gives the two SASE windows with the wake of the wake tier of the validation suite on, measured by the same script on the same day as the columns without the wake.
 
-*Measured 2026-11-13: Apple M3 Max, 12 performance cores, production build, gfortran 15.3 and clang 21.1 from conda-forge.*
+*Measured 2026-11-13: Apple M3 Max, 12 performance cores, production build, gfortran 15.3 and clang 21.1 from conda-forge, kept as measured.*
 
 | case | device busy, wake off | device busy, wake on | device wall, wake off | device wall, wake on |
 |---|---|---|---|---|
