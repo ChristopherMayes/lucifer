@@ -20,6 +20,59 @@ of that history. The entries before that date describe that branch.
   With the entry a solve returns `hdf5` 2.3.1 in its nompi build and no MPI library for Linux and
   for macOS on arm64, with the same `bmad` 20261217.0 as before. No source file changed.
   `docs/developing.md` says that the file names five packages.
+- 2026-12-27 Changed: the six sections of `docs/performance.md` on the device, from `perf-device` to
+  `perf-device-unaveraged-spectral`, are brought into line as a record. Each of their 17 tables has
+  a line of conditions of its own, and every line says `kept as measured`. All 17 tables were
+  measured before 2026-11-22, and six of the lines, of 2026-10-29 to 2026-11-15, did not say so.
+  Every table of the page that was measured before 2026-11-22 is now marked, in 41 of the 66 lines
+  of conditions, and the introduction of the page says so. No number of a table changed and no table
+  was measured again. Each of the 93 lines of the tables stands, and of the 395 distinct numerals of
+  the old text one is absent, the 42,000 of a count that is corrected below. The other sections of
+  the page are unchanged but for that sentence of the introduction. A sentence that conformed is
+  unchanged, and the text of these sections goes from 5,849 words to 6,857. The words `cost`,
+  `price`, `pays`, `buys` and `cheap` leave the prose for the wall clock, the GPU time and the
+  number of operations that they stood for, `against` leaves it for `compared with`, and `machine`
+  reads `computer`. The heading of `perf-device` reads `The device compared with the CPU`. Six of
+  the seven tables of `perf-device-tau` are not of the transform along tau, and two subsections
+  receive headings and labels of their own: `perf-device-passes` for the time of each pass of a step
+  and `perf-device-fixed-point` for the time of the fixed-point deposit. The tables of the field set
+  and of the readback at `run.comb_ds_save = 0`, which are of the averaged mode and stood under
+  `perf-device-unaveraged-spectral`, now close the text of `perf-device`, the label that the header
+  of `fel_device_readback` cites for them. Every label is kept, and these two are new. Two passages
+  of `perf-device-tau` on a method are replaced by links, to `spectral-operations` of
+  `docs/spectral-field.md` for the step under the spectral propagator and to
+  `param-global-device-timing` of `docs/input-reference.md` for the encoder of each pass. Three
+  sentences of `perf-device-unaveraged-spectral` on what a reduction of the statistics on the GPU
+  would change are removed, and the section states that the statistics of a record are reduced on
+  the host. Three measurements that the prose gave without a day receive one: 2026-11-05 for the
+  times as a function of the number of lines in a threadgroup, 2026-09-09 for the arrays that
+  differed between two device runs, and 2026-09-12 for the run with a second polarization plane.
+  `perf-device-spectral` now says that since 2026-12-10 the planes that leave the window are drained
+  in blocks on all threads, and that its table, in which the wall clock of the device exceeds the
+  GPU time by the time of that drain, was not measured again. The statements that the source or the
+  page itself contradicts are corrected, one item each.
+  - `perf-device` said that each input file is one 9 m Aramis segment. The segment of
+    `tests/bmad/aramis_1seg.bmad` is 3.99 m long, in 89 steps. The section gave a transverse grid of
+    256 points for all four input files, and `tests/perf/floor_1x1024.toml` has 64 points, as the
+    last row of the table says.
+  - `perf-device-tau` said that the transform, the filter and the solve are two thirds of a step at
+    production loads. Its table gives two thirds of the six passes for the filter and the solve, at
+    the two smaller loads. The section said that the fixed-point deposit leaves every pass but the
+    deposit and the clear unmoved, and the filter is longer in both rows. It said that the deposit
+    makes two atomic additions a component, and the deposit makes the second only where the high
+    word of the accumulator changes. It gave the GPU time of a run of 89 steps, 4.79 s, as that of a
+    step.
+  - `perf-device-unaveraged` said that a substep is eight dispatches, that a segment has more than
+    42,000 and that the sample buffer of the timing is committed early many times. A substep is nine
+    dispatches, a record step of 60 substeps is 541 and the segment is 48,149. The 541 encoders of a
+    record step are fewer than the 2048 that the sample buffer holds, so that no command buffer is
+    committed early. The section said that the last row of its first table has sixteen times the
+    particles of the row above it and that the CPU takes the full factor. The two rows differ by a
+    factor of eight in the particles and of 3.4 in the time of the CPU. The 8 to 13 percent of the
+    spontaneous reduction are shares of the five passes.
+  - `perf-device-unaveraged-spectral` said that the manual of Genesis4 describes an exchange for
+    `output_step`, which the manual defines as the number of steps between two evaluations of the
+    output.
 - 2026-12-27 Changed: the section `perf-thread-scaling` of `docs/performance.md` and its seven
   subsections, from `perf-electrons` to `perf-solve-form`, state the conditions of each of their 34
   tables. Every table is governed by one line of conditions, its own or that of its section, and the
