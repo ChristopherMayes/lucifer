@@ -274,9 +274,9 @@ Because the time of the transforms is constant, the field solve can be divided i
 (perf-thread-scaling)=
 ## Thread scaling
 
-The configuration is 96 slices of 2048 particles per slice through the full line, on the same machine and build. The implied serial fraction inverts Amdahl's law, $f = (n/S - 1)/(n - 1)$, and bounds this configuration rather than the code.
+The run is 96 slices of 2048 particles per slice through the full line, on one computer and one build at 1, 2, 4, 8 and 12 threads. The implied serial fraction is that of Amdahl's law for a speedup $S$ on $n$ threads, $f = (n/S - 1)/(n - 1)$. It is a property of this run and *not* of the program.
 
-*Measured 2026-11-15: Apple M3 Max, 12 performance cores, production build, gfortran 15.3 and clang 21.1 from conda-forge, fftw 3.3.11 under `run.fft_plan = "wisdom"`.*
+*Measured 2026-11-15: Apple M3 Max, 12 performance cores, production build, gfortran 15.3 and clang 21.1 from conda-forge, fftw 3.3.11 under `run.fft_plan = "wisdom"`, kept as measured.*
 
 | threads | walk | speedup | efficiency | implied serial |
 |---|---|---|---|---|
@@ -286,15 +286,15 @@ The configuration is 96 slices of 2048 particles per slice through the full line
 | 8 | 26.9 s | 6.54 | 82% | 3.2% |
 | 12 | 20.4 s | 8.62 | 72% | 3.6% |
 
-The one-thread walk is 47 percent of the 372.3 s of 2026-10-24, and the twelve-thread speedup is 8.62x against 11.22x. The parallel part of the walk shrank with the transform while the serial part grew: the slippage phase, serial on that day, held the drain of the bank, 2.1 s of this run at every thread count, which is 1.2 percent of the one-thread walk and 10.2 percent of the twelve-thread one. Since 2026-12-10 the moments of the banked planes, which were 1.7 s of the 2.1 s, are taken on all threads ([](#perf-the-bank)), and this table was not measured again. The implied serial fraction is 3.2 to 5.7 percent over the sweep, and the estimate takes 3.55 percent, fitted over the whole sweep.
+The walk on one thread is 47 percent of the 372.3 s of 2026-10-24, and the speedup on twelve threads is 8.62x where it was 11.22x on that day. The parallel part of the walk became shorter with the transform, while the serial part became longer: the slippage phase, which was serial on the day of the table, contained the drain of the bank, 2.1 s of this run at every number of threads, which is 1.2 percent of the walk on one thread and 10.2 percent of the walk on twelve. Since 2026-12-10 the moments of the banked planes, which were 1.7 s of the 2.1 s, are taken on all threads ([](#perf-the-bank)), and this table was not measured again. The implied serial fraction is 3.2 to 5.7 percent over the sweep, and the estimate takes 3.55 percent, fitted over the whole sweep.
 
-[](validation.md#val-parallelism-openmp-over-slices) records 3.97x at 8 threads on 32 slices in a debug build and says that is the floor of the scaling rather than its ceiling. At 96 slices in a production build the same 8 threads give 6.54x, so the claim holds.
+[](validation.md#val-parallelism-openmp-over-slices) records a speedup of 3.97x at 8 threads on 32 slices in a debug build, and states that a run of more slices reaches a larger one. At 96 slices in a production build 8 threads give 6.54x, which agrees with that statement.
 
 The slippage phase with the drain of the bank was the largest serial phase of this record, and the other serial phases this page names account for 0.7% of the walk. Two parallel regions are spawned per integration step (1068 steps, so about 4300 region entries).
 
-A steady-state run gets nothing from threads. The parallelism is over slices, and a steady-state [window](glossary.md#gl-window) has one: the unaveraged example measured 21.94 s at 1 thread and 21.76 s at 12 on 2026-09-01, before the hoist and the interchange took the mode's step to 60 percent of itself.
+The walk of a steady-state run is not shortened by threads. The loops in threads are over the slices, and a steady-state [window](glossary.md#gl-window) has one slice: the unaveraged example took 21.94 s at 1 thread and 21.76 s at 12 on 2026-09-01, before the hoist and the interchange of the loops of the push ([](#perf-the-hoist-measured)) shortened the step of that mode to 60 percent of its time.
 
-The field-free drift is parallel over slices for the same reason. A time-dependent line makes one `wavefront_drift` call per field-free element. With that call's slice loop serial, a 590-slice, 256-point case took about 0.5 s per element on one core, the largest serial block of the walk.
+The drift of the field through a field-free element is likewise a loop over the slices in threads. A time-dependent line calls `wavefront_drift` once for each field-free element. Until 2026-08-20 the loop over the slices of that call was serial, and a run of 590 slices on 256 points took about 0.5 s for each element on one core, which was the largest serial block of its walk.
 
 (perf-electrons)=
 ### Every electron of the LCLS window, on 12 and on 128 cores
