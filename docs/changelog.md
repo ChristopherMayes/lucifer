@@ -10,6 +10,16 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-28 Fixed: `environment.yml` names `hdf5` in its nompi variant, with no version. The `bmad`
+  package of conda-forge in its nompi variant depends on `hdf5 >=2.3.0,<3.0a0` in any variant, and
+  the nompi build and the mpich build of `hdf5` 2.3.1 have the same build number, so the environment
+  that a solve returned held either. Until 2026-12-28 a solve for Linux returned the nompi build. On
+  that day it returned the mpich build with `mpich` 5.0.3, the CMake configuration of that `hdf5`
+  names the target `MPI::MPI_C`, and `find_package (HDF5)` in `CMakeLists.txt`, which looks for no
+  MPI, stopped the configure step of both builds of the Linux job with `the target was not found`.
+  With the entry a solve returns `hdf5` 2.3.1 in its nompi build and no MPI library for Linux and
+  for macOS on arm64, with the same `bmad` 20261217.0 as before. No source file changed.
+  `docs/developing.md` says that the file names five packages.
 - 2026-12-27 Changed: the section `perf-thread-scaling` of `docs/performance.md` and its seven
   subsections, from `perf-electrons` to `perf-solve-form`, state the conditions of each of their 34
   tables. Every table is governed by one line of conditions, its own or that of its section, and the
