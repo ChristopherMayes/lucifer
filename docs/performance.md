@@ -1669,11 +1669,11 @@ The result of the fixed-point deposit is recorded in [](validation.md#val-device
 (perf-device-precise)=
 ### Precise math functions on the device
 
-The kernels compile with safe arithmetic and precise single-precision math functions. Before macOS 15 one option, `fastMathEnabled = NO`, set both. From macOS 15 Metal sets them apart, as `mathMode` and `mathFloatingPointFunctions`, and the functions default to fast. Until 2026-10-29 the backend set `mathMode` alone, so on macOS 15 and later its sine and cosine were the fast ones, while a build against an older SDK compiled the precise ones. The backend now sets both, and two device runs of one input file still agree on every array ([](validation.md#val-device)).
+The kernels compile with safe arithmetic and precise single-precision math functions. Before macOS 15 one option, `fastMathEnabled = NO`, set both. From macOS 15 Metal sets them apart, as `mathMode` and `mathFloatingPointFunctions`, and the functions default to fast. Until 2026-10-29 the backend set `mathMode` alone, so on macOS 15 and later its sine and cosine were the fast ones, while a build with an older SDK compiled the precise ones. The backend now sets both, and two device runs of one input file still agree on every array ([](validation.md#val-device)).
 
-The cost is measured on the input file of the per-pass table: the full Aramis line, one slice, `ngrid` 256, `comb_ds_save = -1`, five runs of each build in alternation. The walk is the best of five and the busy time the median, both with the timing off. The per-pass seconds are medians with `run.device_timing` on.
+The time that the precise functions add is measured on the input file of the per-pass table of [](#perf-device-passes): the full Aramis line, one slice, a transverse grid of 256 points and `run.comb_ds_save = -1`, in five runs of each build in alternation. The walk is the best of five and the busy time the median, both with the timing off. The per-pass seconds are medians with `run.device_timing` on.
 
-*Measured 2026-10-29: Apple M3 Max, production build, gfortran 15.3 and clang 21.1 from conda-forge, with Spotlight indexing on the host throughout.*
+*Measured 2026-10-29: Apple M3 Max, production build, gfortran 15.3 and clang 21.1 from conda-forge, with Spotlight indexing on the host throughout, kept as measured.*
 
 | particles a slice | functions | walk | busy | transverse | push |
 |---|---|---|---|---|---|
