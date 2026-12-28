@@ -18,7 +18,7 @@ The tables of this page are also the measurements to which the rates of the [est
 
 The tables were measured under two toolchains, and the line of conditions over each table names its toolchain, its computer and its day. The tables that were measured again on 2026-10-24 were taken under gfortran 15.3 and clang 21.1 from conda-forge, the toolchain to which the [recorded digits](glossary.md#gl-level) of [](validation.md) have belonged since 2026-10-23. The tables kept from September 2026 were taken under gfortran 13.3 and the clang of 2025-06, and no later measurement has replaced them. Where a table of September is compared with a later one, the comparison is between two toolchains, and the text says so. The tables that were measured again on 2026-11-14 and 2026-11-15 were taken under the recorded plan of the transverse transform, `run.fft_plan = "wisdom"` ([](#perf-the-transform-length)). Every table of an earlier day was taken under the estimated plan of FFTW, the only plan that the program made until then, so that its times on a grid of a power of two are longer than those of the present program.
 
-Where the line of conditions of a table says that the table is kept as measured, the table was measured before 2026-11-22 and keeps the conditions with which it was recorded. The number of threads, the version of the program or the input file may be absent from such a line.
+The line of conditions of every table that was measured before 2026-11-22 says that the table is kept as measured. Such a table keeps the conditions with which it was recorded, and the number of threads, the version of the program or the input file may be absent from its line.
 
 (perf-reproducing)=
 ## The recipe of each table
