@@ -6,16 +6,19 @@
 #   cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DLUCIFER_BMAD_ROOT=$CONDA_PREFIX
 #   cmake --build build-release --parallel
 #
-# Each entry is a minimum. bmad is taken in its nompi variant, which carries HDF5 without
-# MPI, since Lucifer is shared memory and the reference runs single process. compilers is
-# conda-forge's current toolchain, gfortran and clang, the one the package itself was built
-# with. toml-f reads the input file. The validation environment is a different file,
-# tests/environment-validate.yml.
+# Each version is a minimum. bmad and hdf5 are taken in their nompi variants, since Lucifer
+# is shared memory and the reference runs single process. The bmad package depends on hdf5
+# in any variant, so the hdf5 entry names the one without MPI and holds no version. An hdf5
+# built with MPI names the target MPI::MPI_C in its CMake configuration, and Lucifer's
+# build, which looks for no MPI, stops at it. compilers is conda-forge's current toolchain,
+# gfortran and clang, the one the package itself was built with. toml-f reads the input
+# file. The validation environment is a different file, tests/environment-validate.yml.
 name: lucifer-build
 channels:
   - conda-forge
 dependencies:
   - bmad >=20261122.0 nompi_*
+  - hdf5 * nompi_*
   - toml-f >=0.5
   - compilers >=2.0
   - cmake >=3.20
