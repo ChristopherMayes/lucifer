@@ -301,7 +301,7 @@ The drift of the field through a field-free element is likewise a loop over the 
 
 The run is the example `lcls_electrons` ([](generated/examples/lcls_electrons.md)): the 30.8 pC window of LCLS loaded with `beam.load_mode = "electrons"` ([](electrons-mode.md)), 192,386,391 particles in 300 slices on a 128-point grid, 1254 steps over 132 m with 96 field-free elements between the segments. The runs gave the same exit power, pulse energy and bunching to every digit the program prints.
 
-*Measured 2026-11-21. Apple M3 Max: 12 threads, gfortran 15.3.0, with another program on the same cores for the first hour of the run. NERSC Perlmutter CPU node: two AMD EPYC 7763, 128 cores, 512 GB, 128 threads bound to cores and spread, gfortran 15.3.0 and Bmad from conda-forge, fftw 3.3.11 under `run.fft_plan = "wisdom"` with the plan measured on the node.*
+*Measured 2026-11-21. Apple M3 Max: 12 threads, gfortran 15.3.0, with another program on the same cores for the first hour of the run. NERSC Perlmutter CPU node: two AMD EPYC 7763, 128 cores, 512 GB, 128 threads bound to cores and spread, gfortran 15.3.0 and Bmad from conda-forge, fftw 3.3.11 under `run.fft_plan = "wisdom"` with the plan measured on the node, kept as measured.*
 
 | phase | M3 Max, 12 threads | Perlmutter, 128 threads, one branch | Perlmutter, 128 threads, a branch for each thread |
 |---|---|---|---|
@@ -312,7 +312,7 @@ The run is the example `lcls_electrons` ([](generated/examples/lcls_electrons.md
 | walk | 6704 s | 2623 s | 1519 s |
 | memory at the peak | 16.9 GB | 30.9 GB | 31.3 GB |
 
-The M3 Max run and the first node run had one branch of the lattice for all the threads of an interlude, and the second node run has a branch for each thread, which the next section measures. With it the node's walk is 4.4 times as fast as the M3 Max's, and the interludes are 9 percent of it.
+The M3 Max run and the first node run had one branch of the lattice for all the threads of an interlude, and the second node run has a branch for each thread, which the next section measures. With it the walk on the node is 4.4 times as fast as on the M3 Max, and the interludes are 9 percent of it.
 
 In the first node run the particle push, the statistics and the field solve are 3.8 to 5.6 times as fast as on the M3 Max, and the walk 2.6 times. The interludes are the exception: they take 3.3 times as long on 128 threads as on 12, and are 47 percent of that walk. In an interlude each thread converts one slice at a time to a Bmad bunch of 224 bytes per particle, tracks it through the element with `track1_bunch` and converts it back, 144 MB allocated and written per slice per element. In thread-seconds the push takes 2.4 times as much on the node as on the M3 Max and the interlude 35 times as much, so relative to the push the interlude takes 15 times as many thread-seconds on the node as on the M3 Max. That run was made with one branch for all the threads, and what limited it is measured below. The memory beyond the 13.1 GB of the particles is mostly those bunches, one per thread.
 
@@ -320,7 +320,7 @@ In the first node run the particle push, the statistics and the field solve are 
 
 An interlude takes each slice through Bmad's `track1_bunch`, one slice in each thread. Its time was measured by part on a line of one LCLS undulator and six of its breaks, 18 drifts and quadrupoles, with the same $1.9\times10^{8}$ electrons, on the same node. The parts are summed over the threads, and `timing/` of the stats file records them as `interlude_to_bunch`, `interlude_track` and `interlude_to_slice`.
 
-*Measured 2026-11-21 on the Perlmutter CPU node above.*
+*Measured 2026-11-21 on the Perlmutter CPU node above, kept as measured.*
 
 | threads | wall time, one branch | wall time, a branch for each thread | `track1_bunch`, one branch | `track1_bunch`, a branch each | to bunches | to slices |
 |---|---|---|---|---|---|---|
@@ -331,9 +331,9 @@ An interlude takes each slice through Bmad's `track1_bunch`, one slice in each t
 
 The last two columns are with a branch for each thread. With one branch for all the threads the thread time in `track1_bunch` rose with the number of threads, and from 64 to 128 threads the interlude did not get shorter. Bmad's `check_aperture_limit` sets `param%unstable_factor` to zero at each call, twice for every particle, and `param` was the one `lat_param_struct` of the lattice's branch, so every thread wrote one memory location for every particle. At 128 threads the processors retired 0.19 instructions per cycle, with no time in the kernel and six cache misses per particle, and 89 percent of the cycles were on three stores to the stack that follow those two calls. For that measurement each thread tracked through a copy of the element whose branch was its own, and the interlude took 25.6 s where it had taken 225 s.
 
-From Bmad 20261122-0 the same is done inside Bmad. `track1_bunch_hom` tracks with a `lat_param_struct` of the call's own, and `check_aperture_limit` writes the factor only where its value changes. Lucifer builds against that release at the earliest and hands `track1_bunch` the lattice's own element from every thread, with no copy of its own. The two columns of a branch for each thread above are the measurement of Lucifer's copies. The interlude was measured again on the node with Bmad's change in their place.
+From Bmad 20261122-0 the same is done inside Bmad. `track1_bunch_hom` tracks with a `lat_param_struct` of the call's own, and `check_aperture_limit` writes the factor only where its value changes. Lucifer requires that release at the earliest and hands `track1_bunch` the lattice's own element from every thread, with no copy of its own ([`track_fel_line`](generated/api.md#api-track-fel-line)). The two columns of a branch for each thread above are the measurement of Lucifer's copies. The interlude was measured again on the node with Bmad's change in their place.
 
-*Measured 2026-11-23 on the Perlmutter CPU node above: Lucifer at commit af47c37, which hands `track1_bunch` the lattice's own element, built in the same conda environment with its `bmad` package at 20261122.0. The line, the electrons and the binding of the threads are those of the table above.*
+*Measured 2026-11-23 on the Perlmutter CPU node above: Lucifer at commit `af47c37`, which hands `track1_bunch` the lattice's own element, built in the same conda environment with its `bmad` package at 20261122.0. The line, the electrons and the binding of the threads are those of the table above.*
 
 | threads | wall time | `track1_bunch` | to bunches | to slices |
 |---|---|---|---|---|
@@ -344,7 +344,7 @@ From Bmad 20261122-0 the same is done inside Bmad. `track1_bunch_hom` tracks wit
 
 The thread time in `track1_bunch` no longer rises as it did with one branch, where it was 22640 s at 128 threads. It is 5 to 9 percent above the time with Lucifer's copies at each number of threads, and the wall time of the interlude 2 to 7 percent above. The two conversions are the same to 3 percent. The release that carries Bmad's change also carries the quadrupole map with the exact kinematic terms, which adds work in every quadrupole of the line, so the 5 to 9 percent is not assigned to either change. The whole of `lcls_electrons` at 128 threads on that build took 136 s in its interludes, 1027 s in the particle push and 1578 s in its walk, where the run with the copies took 133 s, 974 s and 1519 s. The statistics, the field solve and the memory at the peak were not read from that run.
 
-*Measured 2026-11-23: Apple M3 Max, 12 cores, production build against Bmad 20261122-0, GNU Fortran 15.3.0. `examples/lcls_electrons` at a hundredth of its charge, `beam.bunch_charge=3.082369e-13`, which is $1.9\times10^{6}$ electrons. The three parts are summed over the threads, and where two values stand they are two runs.*
+*Measured 2026-11-23: Apple M3 Max, 12 cores, production build against Bmad 20261122-0, GNU Fortran 15.3.0. `examples/lcls_electrons` at a hundredth of its charge, `beam.bunch_charge=3.082369e-13`, which is $1.9\times10^{6}$ electrons. The program that hands `track1_bunch` the lattice's own element is Lucifer at commit `3af7284`, and the program with a copy for each thread is the commit before it, `76c1418`. The three parts are summed over the threads, and where two values stand they are two runs.*
 
 | threads | the element handed to `track1_bunch` | walk | `track1_bunch` | to bunches | to slices |
 |---|---|---|---|---|---|
