@@ -1533,6 +1533,29 @@ The chamber wake adds one addition for each particle to the push and adds no pas
 
 The CPU walks of the two windows were 1.063 and 3.870 s with the wake off and 1.059 and 3.874 s with it on. The differences are inside the spread of three runs.
 
+The [field set](glossary.md#gl-field-set) is measured in the averaged mode on the planar segment of the harmonics check (3.96 m, 88 steps), since a helical segment couples only the fundamental and a set has one member there. The window is the one of 96 slices and 8192 particles a slice of the first table, on a transverse grid of 256 points with `run.comb_ds_save = -1`.
+
+*Measured 2026-09-12: Apple M3 Max, production build, gfortran 13.3 and the clang of 2025-06, kept as measured.*
+
+| case | CPU, 12 threads | device wall | device busy | ratio |
+|---|---|---|---|---|
+| fundamental only | 3.344 s | 0.269 s | 0.185 s | 12.4x |
+| harmonics 1, 3 | 5.249 s | 0.503 s | 0.365 s | 10.4x |
+| two polarizations (tilt 0.3) | 4.502 s | 0.418 s | 0.296 s | 10.8x |
+
+A second member adds 87% to the wall clock of the device and 57% to that of the CPU. A second plane adds 55% to the wall clock of the device and 35% to that of the CPU. On the device the transforms of the added planes take their full time, and the gather and the deposit loop over the members for each particle. On the CPU the field solve is the smaller share of the step, so that the ratio falls by no more than a fifth. Each row is the walk of a production build, the least of two runs.
+
+The schedule of the readbacks is the other setting that was measured. The runs of the rows above read back at the element end only. With `run.comb_ds_save = 0`, a stats row at every step, the beam and the field are read back at every step, as the output of Genesis4 is evaluated at the steps that its `output_step` sets. The 96 x 8192 case is measured at that finest comb, with the conversion loops of the readback first serial and then parallel over slices ([`fel_device_readback`](generated/api.md#api-fel-device-readback)).
+
+*Measured 2026-09-12: Apple M3 Max, production build, gfortran 13.3 and the clang of 2025-06, kept as measured.*
+
+| comb = 0, walk | host stats | readback | per stats row |
+|---|---|---|---|
+| serial readback: 1.231 s | 0.425 s | 0.409 s | ~10 ms |
+| parallel readback: 0.897 s | 0.412 s | 0.181 s | ~7 ms |
+
+The same input file takes 0.303 s on the device at `run.comb_ds_save = -1` and 4.41 s on the CPU at comb 0. The finest comb therefore multiplies the walk of the device path by three and adds a tenth to the walk of the CPU path. The parallel loops removed the time of the conversion arithmetic and no more, as a scan of the number of threads shows. The readback takes 0.371 s at one thread, 0.195 s at four and 0.185 s at twelve, which is a plateau of the memory bandwidth. The time that remains is that of the bytes, roughly 70 MB of FP32 transfers and their FP64 stores per record, about 2 ms on this computer, and the number of threads does not change the number of bytes. The stats of a record are reduced on the host from the arrays that the readback returns, and the analysis (Twiss, emittance, the bunch parameters at the element end) is made on the CPU as well.
+
 (perf-device-spectral)=
 ### The spectral propagator on the device
 
@@ -1742,26 +1765,3 @@ The mixed line of the validation suite is an averaged segment, a pipe, an unaver
 | device | spectral | 0.156 s | 0.058 s |
 
 On the device the spectral propagator adds 14 percent to the GPU time of the run, which is the time of the remainder pass and of the slip pass, each made once a record step beside the passes of the 20 substeps ([`fel_device_unavg_remainder`](generated/api.md#api-fel-device-unavg-remainder)). It adds 33 percent to the walk, which is the time of the two passes that the host makes on the last record step of the segment and of the planes of the [pad](glossary.md#gl-pad) in every readback. On the CPU the spectral propagator adds 87 percent to the walk, since the two passes transform every line of the window and the pad through FFTW in FP64 and the record step of the run is short.
-
-The [field set](glossary.md#gl-field-set) is measured in the averaged mode on the planar segment of the harmonics check (3.96 m, 88 steps), since a helical segment couples only the fundamental and a set has one member there. The window is the 96 x 8192 one of [](#perf-device), on a transverse grid of 256 points with `run.comb_ds_save = -1`.
-
-*Measured 2026-09-12: Apple M3 Max, production build, gfortran 13.3 and the clang of 2025-06, kept as measured.*
-
-| case | CPU, 12 threads | device wall | device busy | ratio |
-|---|---|---|---|---|
-| fundamental only | 3.344 s | 0.269 s | 0.185 s | 12.4x |
-| harmonics 1, 3 | 5.249 s | 0.503 s | 0.365 s | 10.4x |
-| two polarizations (tilt 0.3) | 4.502 s | 0.418 s | 0.296 s | 10.8x |
-
-A second member adds 87% to the wall clock of the device and 57% to that of the CPU. A second plane adds 55% to the wall clock of the device and 35% to that of the CPU. On the device the transforms of the added planes take their full time, and the gather and the deposit loop over the members for each particle. On the CPU the field solve is the smaller share of the step, so that the ratio falls by no more than a fifth. Each row is the walk of a production build, the least of two runs.
-
-The schedule of the readbacks is the other setting that was measured. The runs of the rows above read back at the element end only. With `run.comb_ds_save = 0`, a stats row at every step, the beam and the field are read back at every step, as the output of Genesis4 is evaluated at the steps that its `output_step` sets. The 96 x 8192 case is measured at that finest comb, with the conversion loops of the readback first serial and then parallel over slices ([`fel_device_readback`](generated/api.md#api-fel-device-readback)).
-
-*Measured 2026-09-12: Apple M3 Max, production build, gfortran 13.3 and the clang of 2025-06, kept as measured.*
-
-| comb = 0, walk | host stats | readback | per stats row |
-|---|---|---|---|
-| serial readback: 1.231 s | 0.425 s | 0.409 s | ~10 ms |
-| parallel readback: 0.897 s | 0.412 s | 0.181 s | ~7 ms |
-
-The same input file takes 0.303 s on the device at `run.comb_ds_save = -1` and 4.41 s on the CPU at comb 0. The finest comb therefore multiplies the walk of the device path by three and adds a tenth to the walk of the CPU path. The parallel loops removed the time of the conversion arithmetic and no more, as a scan of the number of threads shows. The readback takes 0.371 s at one thread, 0.195 s at four and 0.185 s at twelve, which is a plateau of the memory bandwidth. The time that remains is that of the bytes, roughly 70 MB of FP32 transfers and their FP64 stores per record, about 2 ms on this computer, and the number of threads does not change the number of bytes. The stats of a record are reduced on the host from the arrays that the readback returns, and the analysis (Twiss, emittance, the bunch parameters at the element end) is made on the CPU as well.
