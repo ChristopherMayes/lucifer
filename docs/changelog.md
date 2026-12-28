@@ -10,6 +10,49 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-27 Changed: the section `perf-thread-scaling` of `docs/performance.md` and its seven
+  subsections, from `perf-electrons` to `perf-solve-form`, state the conditions of each of their 34
+  tables. Every table is governed by one line of conditions, its own or that of its section, and the
+  line says so. The lines of the tables that were measured since 2026-11-22 name the commit of
+  Lucifer of each program that was run, 20 commits in all, of which the page named three, with the
+  script and the variables of its runs. A commit is stated where a commit message gives the numbers
+  of the table, where the commit that recorded the table changed no file under `src`, or where the
+  tree of the commit is the tree that was built on the computer. Three programs are left without a
+  commit, since no record names one: the program after the change of `perf-thread-balance`, on both
+  computers, and the program before the change of the source filter in `perf-field-loop-threads`.
+  The three lines of 2026-11-15 and 2026-11-21 say `kept as measured`. No number of the page
+  changed. Each of the 1933 distinct numerals of the old text and each of the 457 lines of its
+  tables stands in the new text, and the other sections of the page are unchanged. A sentence that
+  conformed is unchanged, and the text of these sections goes from 27,710 words to 28,334. The word
+  `against` leaves the prose and the headings for `compared with` and `as a function of`, and stands
+  in a line of conditions only for a build against Bmad. Thirteen headings are reworded so that each
+  names what its subsection records and no two headings of the page are alike: three subsections
+  were headed `The change` and two `On the M3 Max`. Three paragraphs of more than 250 words are
+  divided. Every label is kept. A fact of method that a routine header, the input reference or
+  `docs/electrons-mode.md` holds is replaced by a link to it, in seven passages.
+  `perf-thread-scaling`, which dated from September 2026, is written in full sentences. The
+  statements that the source or the page itself contradicts are corrected, one item each.
+  - `perf-field-planes` said that `tests/perf/node_field_table.sh` makes every run of the section,
+    and the runs on the M3 Max are those of `tests/run_perf_benchmark.sh --phases`. Its line of
+    conditions said that the first two tables are of the program with the four records of thread
+    time, and the second table is that of `tests/perf/node_memory_probe.c`.
+  - `perf-field-solve-wait` said in its line of conditions that the program is the one after the
+    change of `perf-field-planes`. The two tables and the profiles are of the program in which the
+    main thread plans the transform first.
+  - `perf-stats-at-solve` said that the results are the same to the bit for the 21 runs of
+    `the_threads` in `tests/scripts/check_electron_load.py`, which makes 25 runs since 2026-12-08.
+    It said that the passes at one thread stand in the table of the M3 Max, which has no column of
+    the passes.
+  - `perf-field-loop-threads` said that the program sets the static schedule for slices of equal
+    numbers of particles, and `fel_slice_schedule` sets it for slices of nearly equal numbers. Two
+    of its lines of conditions named the table above and the same node, and subsections were put
+    before both after they were written. Each names its table by its heading.
+  - `perf-solve-form` said that the thread time of the field solve less its deposit and its
+    transforms is the time of the three passes and of the zeroing of the source array. The zeroing
+    is counted with the deposit, in `timing/field_solve_deposit_threads`.
+  - `perf-thread-balance` compared 604 s of thread time of the statistics at 128 threads with 392 s
+    without saying that the first is of the Gaussian bunch under the dynamic schedule and the second
+    of the uniform current under the static one. The sentence names the two bunches.
 - 2026-12-27 Changed: the introduction, the recipe and fifteen sections of `docs/performance.md` are
   written in full sentences and state what was measured. They are the sections from
   `perf-the-phase-profile` to `perf-particles-and-grid` and from `perf-the-sampling-split` to
