@@ -5,7 +5,7 @@ This example is an unseeded, time-dependent run: the field starts at zero (`fiel
     lucifer lucifer.toml
     python -m lucifer.plot sase.stats.h5
 
-The line is the Aramis line of [`../aramis.bmad`](../README.md#the-aramis-line), the lattice of the Benchmark1-SASE case of Genesis4: twelve helical undulator segments of 3.99 m with a period of 15 mm in a FODO channel of 57 m, resonant at 0.1 nm. The beam has an energy of 5.80 GeV, normalized emittances of 0.4 µm and an rms relative energy spread of 8.8e-5, with a uniform current of 3.0 kA over a window of 96 slices of 3 wavelengths.
+The line is the Aramis line of [`../aramis.bmad`](../README.md#the-aramis-line), the lattice of the Benchmark1-SASE case of Genesis 1.3 Version 4 (Genesis4): twelve helical undulator segments of 3.99 m with a period of 15 mm in a FODO channel of 57 m, resonant at 0.1 nm. The beam has an energy of 5.80 GeV, normalized emittances of 0.4 µm and an rms relative energy spread of 8.8e-5, with a uniform current of 3.0 kA over a window of 96 slices of 3 wavelengths.
 
 ## The choices of the input file
 
@@ -19,7 +19,7 @@ The line is the Aramis line of [`../aramis.bmad`](../README.md#the-aramis-line),
 
 The plot command writes the summary figure `sase.png`, which draws a thin gray line for each slice and the total of the window in bold. The power settles after the first segment and grows through the line, and at the exit it fluctuates from slice to slice, which is the fluctuation of SASE. The energy spread of a slice grows by a few percent over the line.
 
-The power of the window is a sawtooth along the line. The power grows in each undulator segment and falls in each break between segments, where radiation leaves the window at its head and a field of zero enters at its tail ([time dependence and slippage](../../docs/radiation-field.md#sec-slippage)). Genesis 1.3 Version 4 (Genesis4) shows the same sawtooth, as does any finite window. Saturation of every slice requires a window longer than the total slippage.
+The power of the window is a sawtooth along the line. The power grows in each undulator segment and falls in each break between segments, where radiation leaves the window at its head and a field of zero enters at its tail ([time dependence and slippage](../../docs/radiation-field.md#sec-slippage)). Genesis4 shows the same sawtooth, as does any finite window. Saturation of every slice requires a window longer than the total slippage.
 
 Most of the light of this run leaves the window, so the energy of the window and the energy of the whole pulse differ ([reading an output file](../../docs/reading-output.md)), and the summary figure draws both. `run.keep_escaped_field` is true by default, and the run writes the whole pulse at the exit as `sase-pulse.wf.h5`, an openPMD wavefront file of 1.34 GB that openpmd-beamphysics reads. The part `storage` of the header states that size before the tracking begins.
 
