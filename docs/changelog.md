@@ -10,6 +10,19 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-29 Added: `tests/scripts/check_explanations.py`, a page check that fails where an
+  explanation of the manual names the source of a measured number. It reads the sixteen pages tagged
+  `explanation`, each of the six that also hold a record above its heading `Measurements`. The name
+  of an example, of a tier or a section of the validation suite or of a case distributed with
+  Genesis4, written as a code string, stands only in a worked example, and the name of a facility or
+  of an FEL line stands only there or in a sentence that links a label of `docs/references.md`. A
+  name that is also a word of the input, as `unaveraged` is a value of `fel_method` and `device` a
+  key of the table `run`, is judged by the words beside it and by the code strings of its paragraph.
+  The script prints its one exception at every run, the figure of the growth of the pulse energy in
+  `docs/fel-physics.md`, which shows the run of the example `lcls`. It runs in the docs job and in
+  `examples/run_examples.sh`. The pages held 14 names, of which one failed: `docs/electrons-mode.md`
+  named the section `electron-load` of the validation suite in its scope, and now links the section
+  of `docs/validation.md` alone.
 - 2026-12-29 Changed: the README of `flash1`, the README of `saturation_demo` and
   `examples/README.md` are brought into line with the other READMEs of the examples, which are now
   all in one form. The three hold 6,815 words where they held 5,303. No value of
