@@ -228,7 +228,7 @@ which is $n/3.2$ at $a = 4$. Such a window keeps all of the threads at work only
 (el-scope)=
 ## Scope
 
-The [validation suite](glossary.md#gl-validation-suite) tests the mode in its `electron-load` section ([](validation.md#val-electron-load)): the number and the weights of the particles, the noise of [](#eq-electrons-noise) at the harmonics and between them, the independence of the slices, the refusals, the migration pass, the independence of a tracked Gaussian bunch of the number of threads and of the schedule, and the pulse energy after one undulator as a ratio to that of the weight load. For a bunch file it tests the numbers of electrons, the moments of the slices against those of the candidates, the noise, a chirped bunch, the comparison with the `one4one` import of Genesis4, and the pulse energy after one undulator against that of the described bunch.
+The [validation suite](glossary.md#gl-validation-suite) tests the mode ([](validation.md#val-electron-load)): the number and the weights of the particles, the noise of [](#eq-electrons-noise) at the harmonics and between them, the independence of the slices, the refusals, the migration pass, the independence of a tracked Gaussian bunch of the number of threads and of the schedule, and the pulse energy after one undulator as a ratio to that of the weight load. For a bunch file it tests the numbers of electrons, the moments of the slices against those of the candidates, the noise, a chirped bunch, the comparison with the `one4one` import of Genesis4, and the pulse energy after one undulator against that of the described bunch.
 
 A run is on one node, and its memory is that of [](#el-size).
 
