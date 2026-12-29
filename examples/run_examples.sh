@@ -499,6 +499,13 @@ if ! "$PYTHON" "$SCRIPT_DIR/../tests/scripts/check_page_kinds.py" --root "$LUCIF
   exit 1
 fi
 
+# And an explanation names a configuration only in a worked example, and a facility only
+# there or in a sentence that links a reference.
+if ! "$PYTHON" "$SCRIPT_DIR/../tests/scripts/check_explanations.py" --root "$LUCIFER_DIR"; then
+  echo " FAIL: an explanation names a configuration or a facility outside a worked example."
+  exit 1
+fi
+
 # And every image a page shows has its script, and an image a script drew by hand is not
 # older than the script and the files it was drawn from.
 if ! "$PYTHON" "$SCRIPT_DIR/../tests/scripts/check_figure_sources.py" --root "$LUCIFER_DIR"; then
