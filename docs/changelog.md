@@ -10,6 +10,60 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-29 Changed: the README of `flash1`, the README of `saturation_demo` and
+  `examples/README.md` are brought into line with the other READMEs of the examples, which are now
+  all in one form. The three hold 6,815 words where they held 5,303. No value of
+  `examples/measured.tsv` changed.
+  - `flash1`, 2,101 words before and 2,621 after, is a how-to guide in the form of the README of
+    `lcls`: the published parameters beside the values of the example, the choices of the input file
+    as a list by key, the published results beside the rows of the cards that are compared with
+    them, and two variations as commands, which were run as written on 2026-12-29. The input file
+    does not state `beam.beamlet_size`, and setup derives 4, so that a slice has 1024 beamlets and
+    the run tracks 832,136 macroparticles, where the README said a beamlet of 8, 512 beamlets and
+    862,392. In the run of the default seed 177 of the 351 slices are loaded with fewer than
+    `beam.n_particle` macroparticles and 79 of them contain none, where the README said 146 and 82.
+    The resonance at 13.7 nm requires 676 MeV at K = 1.23, and 686 MeV at the published K_rms = 0.9,
+    where the README and the header of `examples/flash1/flash1.bmad` gave 686 MeV for K = 1.23. The
+    header is corrected. With `field.grid_n_pts=0 field.grid_half_width=0` setup derives 128 points
+    over a half width of 961.8 µm, a cell of 15.15 µm where the stated grid has 15.75 µm. The pulse
+    energy is 39.283 µJ where the example has 39.239 µJ, and the power outside the split angle is
+    3.2e-4 of the power inside it where the example has 4.8e-4. The README said that the derived
+    grid is the stated one and gives the same ratio. Without the source filter the pulse energy is
+    41.425 µJ, 5.6 percent higher, and the power outside the split angle is 5.2e-2 of the power
+    inside it, where the README said nearly the same pulse energy. The statements of 2026-09-06 and
+    2026-09-07 on a changed setting, which were measured over four random seeds on a grid of 129
+    points with beamlets of eight, stay with their days.
+  - `saturation_demo`, 1,159 words before and 2,152 after, is a how-to guide followed by its record
+    under the heading `Measurements`. The guide states the five steps of `run.sh`, the files, the
+    choices of the four input files by key and what the report holds. The record opens with its
+    conditions: measured 2026-11-08 at commit `31e5d64` with gfortran 15.3 and clang 21.1, Bmad
+    20261023-0 and Genesis4 4.6.16 on an Apple M3 Max, 12 MPI ranks and 12 threads, and the
+    statements of 2026-08-19 named as such. The table of the exit powers and every number of the
+    README are kept as measured, and no run was made again. `sat-genesis.in` has neither
+    `&importbeam` nor `&importfield`, so that the timed run of Genesis4 generates its beam again
+    from the namelists and the default seed of the preparation run, and the two runs of Lucifer
+    alone read the converted dumps. The README said that the three runs start from identical dumps.
+    The agreement to 8% of the spontaneous loss with the classical rate was withdrawn on 2026-08-19,
+    the day it was written, and the README now says so. The run time of the whole script, about
+    twenty-five minutes, comes from `examples/README.md`.
+  - `examples/README.md`, 2,043 words before and 2,042 after, is a reference. Each row of its table
+    of the examples agrees with the README of the example. The column of run times is removed, since
+    each README states its own, and a debug build is said to take longer, where the text said
+    several times longer: three examples took 1.2 to 1.5 times as long on 2026-12-29. The section on
+    what a run writes is a link to `docs/command-line.md`. The commands that show the independence
+    of the result from the number of threads set `run.write_diag=true` and `run.out_root` on the
+    command line, and they were run as written. The row of the GPU backend names the unaveraged
+    method and the example `unaveraged`, which ran on the device. In the table of planned examples
+    the row of one-to-one tracking is removed, since `beam.load_mode = "electrons"` is that feature
+    and `lcls_electrons` its example, and `docs/index.md` no longer lists it as missing. The row of
+    misaligned undulators names a pitch alone, since the offsets of an FEL element are read and a
+    pitch is refused. The rows of `wake.model = 'bmad'` and `space_charge.model = 'bmad_slice'` name
+    a second model, since neither value is in the schema.
+  - The row `outside / inside, largest` of the card `mode and wide angle` is named `outside /
+    inside, mode peak`. `summary/wide_angle_ratio` is the ratio of the power outside the split angle
+    to the power inside it at the record of the mode peak, and the row was defined as the largest
+    ratio along the line. On `steady_state` the row is 7.16e-4 and the ratio at the exit is 3.58e-3.
+    The README of `sase` gives the name Genesis 1.3 Version 4 at its first mention of Genesis4.
 - 2026-12-28 Changed: the READMEs of the fifteen short examples that `examples/run_examples.sh` runs
   are written as how-to guides, in the form of the README of `sase`: `bmad_wake`, `chicane`,
   `coherent_source`, `crossed_undulator`, `frames`, `harmonics`, `import`, `migration`,
