@@ -10,33 +10,41 @@ tags: [how-to, record]
 
 The files of this example, with every lattice that they name, are in {download}`mixed_line.zip <../../downloads/mixed_line.zip>`, and all the examples are in {download}`lucifer-examples.zip <../../downloads/lucifer-examples.zip>`. Either unpacks to the directory `lucifer-examples`, and the commands of this page run in `lucifer-examples/mixed_line`, which in a clone of the repository is `examples/mixed_line`. `lucifer` is the program ([the installation guide](../../install.md)).
 
-The example runs in two commands, with Bmad only:
+This example runs the Aramis line with one undulator segment tracked by the unaveraged method and the other eleven by the averaged method, and then the same line with all twelve segments averaged. Its lattice is a model for a line whose segments are tracked by different methods. The example runs in two commands, with Bmad only:
 
     lucifer lucifer.toml
     lucifer lucifer_averaged.toml
     python -m lucifer.plot mixed_line.stats.h5
 
-The FEL method is an element attribute, so a line whose segments are tracked differently is a line of elements that differ. `mixed.bmad` calls `../aramis.bmad` for its parameters, defines `UNDU` as the same undulator carrying `fel_method = unaveraged`, and puts one `UNDU` in the third FODO cell. Eleven segments run the averaged default and the fifth runs unaveraged, integrating the real helical field with no period averaging (the manual's [unaveraged-mode section](../../unaveraged-mode.md#sec-unaveraged)).
+The line is the Aramis line of [`../aramis.bmad`](examples.md#ex-the-aramis-line), the lattice of the Benchmark1-SASE case of Genesis 1.3 Version 4 (Genesis4): twelve helical undulator segments of 3.99 m with a period of 15 mm in a FODO channel of 57 m, resonant at 0.1 nm. The beam has an energy of 5.80 GeV, normalized emittances of 0.4 µm and an rms relative energy spread of 8.8e-5, and each run is steady state: one slice with a current of 3.0 kA.
 
-The line is the Aramis line of [`../aramis.bmad`](examples.md#ex-the-aramis-line), the lattice of the Benchmark1-SASE case of Genesis4: twelve helical undulator segments of 3.99 m with a period of 15 mm in a FODO channel of 57 m, resonant at 0.1 nm. The beam has an energy of 5.80 GeV, normalized emittances of 0.4 µm and an rms relative energy spread of 8.8e-5, and each run is steady state: one slice with a current of 3.0 kA.
+## The choices of the input files
 
-`lucifer_averaged.toml` is the all-averaged twin, which overrides that one element back to the default. The two runs differ in one segment's method and in nothing else.
+- `lattice = "mixed.bmad"` names the mixed line. The FEL method is an attribute of an element, so a line whose segments are tracked differently is a line of elements that differ ([the method of a segment](../../fel-segment.md#ug-methods)). `mixed.bmad` calls `../aramis.bmad`, defines `UNDU` as the undulator `UND` with `fel_method = unaveraged`, and places one `UNDU` at the head of the third FODO cell. The fifth of the twelve segments is therefore unaveraged, at the default of 20 substeps in a period ([the unaveraged mode](../../unaveraged-mode.md#sec-unaveraged)).
+- `run.source_filter = false` stands in both input files. The source filter acts on the averaged segments alone ([the source filter](../../source-filter.md#sec-source-filter)). With the filter on it would act on eleven segments of one line and on twelve of the other, and the two runs would differ in more than the method of one segment.
+- `beam.current = 3000` with no `[window]` table states the steady state of one slice, and `field.seed_power = 5e3` with `field.seed_waist_size = 30e-6` states a seed of 5 kW with a waist of 30 µm.
+- The input files state no wake and no space charge. A run that combines an unaveraged segment with either is refused ([collective effects](../../collective-effects.md#sec-collective)).
+- `lucifer_averaged.toml` differs from `lucifer.toml` in two keys. `lattice = "mixed_averaged.bmad"` names a file that calls `mixed.bmad` and sets `UNDU[FEL_METHOD] = averaged`, and `run.out_root = "mixed_averaged"` names the files of the second run. The two runs therefore differ in the method of one segment and in nothing else.
 
-On this input, a seeded steady state, the two runs are bit-identical up to the first record inside `UNDU`, at z = 19.045 m, and differ from there. The measured quantities are in the table below, the exit power of each run and the step count that the one unaveraged segment adds among them.
+## What the runs show
 
-In the plot the log-power panel runs straight through the boundary at 19 to 23 m, with no step and no kink where the method changes, and saturation arrives at the same place on both lines. A difference of a few percent is not visible on a six-decade axis, which is why the table is the check and the plot is the sanity check.
+The plot command writes the summary figure `mixed_line.png` of the mixed run. On its logarithmic axis the power passes through the unaveraged segment, from 19 m to 23 m, with no step where the method changes.
 
-The two curves are bit-identical up to the method boundary, which is the check that the mixing itself is what differs. Through the unaveraged segment they separate by a few percent in ln P, and they stay within that at the exit. Two formulations of the same physics, sharing no approximation, hand the same beam and field back and forth across an element boundary.
+The power, the bunching and the mean energy of the two statistics files are identical in every bit up to the last record before `UNDU`, and they differ from the first record inside it, at s = 19.045 m. Through the unaveraged segment the two powers separate by a few percent in $\ln P$, and they remain within a few percent of each other to the exit. The power is largest at the end of the same segment in both runs. The two methods share no approximation ([the unaveraged mode](../../unaveraged-mode.md#sec-unaveraged)), and here the beam and the field pass from one to the other and back at the ends of an element.
 
-The cost is where the difference is spent. The one unaveraged segment takes most of the run's wall time at 20 substeps per period, and the eleven averaged segments share the rest. Per-element selection puts the expensive method in the segment where it is wanted and the cheap one everywhere else.
+On the page of the example the row `at the exit` of the card `power` gives the exit power of each run, and the row `FEL steps` of the card `run` shows that the one unaveraged segment has most of the steps of the mixed run. The part `timing` of the printout shows that it also has most of the run time. The mixed run also writes `mixed_line.ledger.txt`, the energy ledger of the unaveraged segment ([the energy ledger](../../unaveraged-mode.md#sec-ledger)).
 
-Collective effects are refused in a line with any unaveraged segment, so this example carries none, and the validation suite checks the refusal.
+Without the filter the power outside the split angle at the exit is about equal to the power inside it in both runs, and each printout ends with a note that the ratio is above 0.1. The power outside the angle is the emission at wide angles of beamlets that each occupy one point of the grid, which no physical beam produces ([convergence of an unseeded run](../../source-filter.md#sec-convergence)). The rows `exit power inside` and `exit power outside` of the card `mode and wide angle` give both parts for both runs, so that the difference between the two methods is read in the mode as well as in the total.
 
-The validation suite runs the same configuration as its sandwich check. There the mixed line must agree with the all-averaged line at the exit, the energy ledger rows must appear only inside the unaveraged segment, and a wake on that segment must be refused ([validation](../../validation.md)). This directory is the runnable version of that check.
+The validation suite runs a shorter line of the same kind, an unaveraged segment between two averaged ones, and requires that its exit power agree with that of the line with every segment averaged, that the rows of the ledger lie inside the unaveraged segment, and that a wake on that segment be refused ([a segment and a mixed line compared with the averaged model](../../generated/validation-measured.md#val-levels-unaveraged-mixed)).
 
-The run reports the split between the mode and the wide-angle emission of the point beamlets. That emission comes from macroparticles that occupy one grid point each, and no real beam radiates it ([SASE convergence](../../startup-noise.md)). At the exit the power outside the split angle is several times the power inside it in both runs, so most of each exit power is that emission. The table carries the exit power inside and outside the split for both runs, so the difference between them can be read in the mode as well as in the total. Both input files state `run.source_filter = false`, so the two FEL methods compare like for like. The filter reaches the averaged elements only and would filter eleven segments of one line and twelve of the other.
+## Draw one run over the other
 
-The run takes a few seconds, and the averaged twin about a second.
+    python -m lucifer.plot compare mixed_line.stats.h5 mixed_averaged.stats.h5
+
+The command writes `mixed_line-compare.png`, which draws the two runs on the same axes with their relative difference beneath each curve ([the comparison figure](../../python.md#python-compare)). The difference of the power vanishes up to 19 m and remains within a few percent from there to the exit.
+
+The mixed run takes a few seconds, and the all-averaged run about a second.
 
 ## The lattice and the beam
 
