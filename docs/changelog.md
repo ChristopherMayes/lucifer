@@ -10,6 +10,53 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-28 Changed: the READMEs of the examples `sase`, `lcls` and `lcls_electrons` are written as
+  how-to guides. Each states what the example runs, its commands, the line and the beam, the choices
+  of its input file under the heading `The choices of the input file`, what the run shows, and a
+  variation of the run as a command with its override. An explanation that a page of the manual
+  holds is replaced by a link to that page. A number that `examples/measured.tsv` records leaves the
+  README of `sase` and of `lcls`, which name the card and the row of the page that show it.
+  `tests/scripts/report_examples.py` heads the record of the page of an example `Measurements`,
+  where it wrote `Measured on this run`, on the eighteen pages that have one. Each of the eighteen
+  READMEs of the examples that `examples/run_examples.sh` runs ends with a link to its page, the
+  generator leaves that paragraph out of the page, and it stops on such a README that lacks the
+  link. The text of the other seventeen READMEs is otherwise unchanged. No row of
+  `examples/measured.tsv` changed.
+  - `sase`, 817 words before and 870 after, with four headings where it had none. The shot noise is
+    imposed by the default method `beam.shot_noise_method = "weight"`, where the README said
+    weighted Fawley loading. The flat current is stated by `beam.z_distribution = "GRID"`, where the
+    README named `distribution_type(3)`. The README gave the energy of the window as 59 pJ at its
+    largest and 34 pJ at the exit and the energy of the pulse as 845 pJ, values of October 2026,
+    where the record has 57.502 pJ and 1.5378 nJ. The power of the window grows in each undulator
+    segment and falls in each break, which the statistics file of the run shows and which the README
+    had stated for each drift. The two variations are `run.source_filter=false` and
+    `run.write_escaped=true`. A run of the first on 2026-12-28 gave an exit power of 1.781 GW where
+    the example gives 57.462 MW, a factor of 31, where the README said nearly two orders of
+    magnitude. A run of the second wrote `sase-bank-escaped.wf.h5` of 1.24 GB beside the pulse file
+    of 1.34 GB.
+  - `lcls`, 1758 words before and 1872 after. Its title names the FEL where it said machine. The
+    slippage of the line is 3879 wavelengths, 0.586 µm, so the window is 5.3 times the slippage. The
+    README gave 3762 wavelengths, which is the number of periods of the line, 0.57 µm and 5.4. The
+    row of the bunch charge states the 30.8 pC of the window, where it said that the charge was not
+    stated. The sentence that a run of the whole bunch would need tens of thousands of slices is
+    removed, since the 66000 wavelengths of the README are 974 slices at the spacing of the input
+    file. The mean energy loss at 100 m is 7.39 MeV in the run of 2026-12-26, 1.61 times the
+    published 4.6 MeV, and was 8.19 MeV on 2026-09-06, so the README says between one and a half and
+    two times where it said about twice. The statements on a changed setting, which are the sampling
+    of the window, the step, the load and the two ends of the emittance, were recorded on 2026-09-06
+    and 2026-09-07 with 4096 macroparticles in a slice in beamlets of eight, and the README now says
+    so. A run without the filter on 2026-12-28 gave 0.07 for the ratio of the power outside the
+    split angle to the power inside, where the example gives 6.14e-4.
+  - `lcls_electrons`, 728 words before and 1016 after. The example is run by hand, so its README
+    states its measurements itself, under the heading `Measurements` with their conditions: Lucifer
+    at commit `7af6d9f`, the release build, an Apple M3 Max with twelve threads, GNU Fortran 15.3.0,
+    2026-11-21, one realization at the default seed, kept as measured. The release of Bmad is not
+    recorded. Every line of its three tables is unchanged. The input file differs from that of
+    `lcls` in the lattice path, in `run.out_root` and in `beam.load_mode`, where the README said one
+    key. `beam.beamlet_min_electrons` is a fifth key that the mode refuses at a value other than its
+    default. The step is the `ds_step` of the lattice, which the README called derived. The 25
+    minutes and the 31.3 GB of the run on 128 cores are stated in words with a link to
+    `perf-electrons`, which holds them.
 - 2026-12-28 Fixed: `environment.yml` names `hdf5` in its nompi variant, with no version. The `bmad`
   package of conda-forge in its nompi variant depends on `hdf5 >=2.3.0,<3.0a0` in any variant, and
   the nompi build and the mpich build of `hdf5` 2.3.1 have the same build number, so the environment
