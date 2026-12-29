@@ -129,6 +129,11 @@ jobs:
       - name: Pages declare their kind
         run: python tests/scripts/check_page_kinds.py
 
+      # An explanation names no example, tier or section of the validation suite by a code
+      # string outside a worked example, and no facility without a link to a reference.
+      - name: Explanations name no source of a measured number
+        run: python tests/scripts/check_explanations.py
+
       # Every image a page shows is named in docs/figures/sources.tsv with the script that
       # draws it, and an image drawn by a hand-run script carries the hash of that script
       # and of the files it reads.
