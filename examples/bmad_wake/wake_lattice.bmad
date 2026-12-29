@@ -3,7 +3,8 @@
 ! 0.5 mm copper chamber (AC conductivity 5.813e7 S/m, relaxation 8.1 um), exported by
 ! wake.write_kernels and then converted: sign flipped to Bmad's
 ! positive-decelerating convention, self-slice unhalved, causal side z < 0, padded past
-! the window with zeros. Any run with wake.on regenerates the exported kernel.
+! the window with zeros. A run with wake.on and wake.write_kernels writes the exported
+! kernel again.
 !
 ! The undulators apply it through the FEL walk, one whole-window kick at mid-element,
 ! and the quads and pipes through Bmad's own track1_bunch. The drift slots are pipes,
