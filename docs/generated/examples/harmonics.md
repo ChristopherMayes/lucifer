@@ -10,20 +10,29 @@ tags: [how-to, record]
 
 The files of this example, with every lattice that they name, are in {download}`harmonics.zip <../../downloads/harmonics.zip>`, and all the examples are in {download}`lucifer-examples.zip <../../downloads/lucifer-examples.zip>`. Either unpacks to the directory `lucifer-examples`, and the commands of this page run in `lucifer-examples/harmonics`, which in a clone of the repository is `examples/harmonics`. `lucifer` is the program ([the installation guide](../../install.md)).
 
-The example runs in one command, with Bmad only:
+This example is a strongly seeded run in the steady state with two radiation fields, the fundamental at 1 Angstrom and its third harmonic at 1/3 Angstrom. Its input file is a model for a run that carries a harmonic. The example runs in one command, with Bmad only:
 
     lucifer lucifer.toml
     python -m lucifer.plot harmonics.stats.h5
 
-This is a strongly seeded steady-state run on a planar segment carrying two radiation fields (`field.harmonics = [1, 3]`): the fundamental at 1 Angstrom and a third harmonic at 1/3 Angstrom. The harmonic starts dark and grows from the bunching the fundamental drives. That is nonlinear harmonic generation, at three times the fundamental's growth rate, since P3 rides |b3|^2 and b3 grows as b1^3.
+The line is `harmonics.bmad`, one planar undulator segment of 3.96 m with the period of 15 mm and the rms undulator parameter of 0.849 of the Aramis line ([`../aramis.bmad`](examples.md#ex-the-aramis-line)), and the line has no quadrupole. The beam has an energy of 5.80 GeV, normalized emittances of 0.4 µm and an rms relative energy spread of 8.8e-5, and the run is steady state: one slice with a current of 3.0 kA.
 
-The segment is a planar undulator of 3.96 m with the period of 15 mm and the rms undulator parameter of 0.849 of the Aramis line ([`../aramis.bmad`](examples.md#ex-the-aramis-line)), and the line has no quadrupole. The beam has an energy of 5.80 GeV, normalized emittances of 0.4 µm and an rms relative energy spread of 8.8e-5, and the run is steady state: one slice with a current of 3.0 kA.
+## The choices of the input file
 
-The seed is 200 MW on 3.96 m of planar undulator at rms aw = 0.84853. Over the segment the fundamental gives up a small fraction of its seed power to the beam, and the third harmonic climbs from nothing through several decades. The measured quantities are in the table below. The exit power there is the fundamental's, and the harmonic's power along z is in the plot.
+- `field.harmonics = [1, 3]` states the field set: the fundamental and the third harmonic ([the field set and harmonic radiation](../../radiation-field.md#sec-field-set)). The harmonic has no seed and begins at zero.
+- `field.seed_power = 2e8` and `field.seed_waist_size = 30e-6` state the seed of the fundamental, 200 MW with a $1/e^2$ intensity radius of 30 µm.
+- In the lattice, `field_calc = planar_model` makes the segment planar. The coupling factor of a helical undulator vanishes for every harmonic above the fundamental, so a helical segment would radiate no third harmonic ([the coupling factor](../../averaged-model.md#sec-coupling)).
+- `run.source_filter = false` turns the source filter off, as does the run of the validation suite that is compared with Genesis 1.3 Version 4 (Genesis4).
+- The input file does not state `beam.beamlet_size`. The program derives it from the highest harmonic of the field set, and it is 8 here ([the size of a beamlet](../../shot-noise.md#shot-size)).
+- `beam.current = 3000` with no window states the steady state. `field.grid_n_pts = 128` and `field.grid_half_width = 2e-4` state the transverse grid, and `run.ran_seed = 12345` is the default seed.
 
-The summary figure's harmonic panel shows both curves on one log scale, and that figure is this example's page in the documentation. The harmonic's full wavefront_params live under `field/harm3/` in the stats file. Its dump carries `-h3` in the name, `harmonics-final-h3.wf.h5`, an openPMD EXT_Wavefront file with the photon energy identifying the harmonic.
+## What the run shows
 
-A helical undulator would give nothing here, since its coupling fc(h) vanishes for every harmonic (the manual's harmonic-radiation section). That is why this example is planar. The input file turns the source filter off, as the comparison against Genesis 1.3 Version 4 (Genesis4) requires. The validation suite's harmonics section runs the same configuration against Genesis4, on the fundamental's power and on the harmonic's growth, and against the exact Bessel deposit sum, at the levels in [](../../generated/validation-measured.md#val-levels-harmonics).
+The plot command writes the summary figure `harmonics.png`. Its harmonic panel shows the power of the fundamental and of the harmonic on one logarithmic scale. Over the segment the fundamental loses several percent of its seed power to the beam, and the third harmonic grows from zero. The harmonic is radiated by the bunching at the third harmonic that the fundamental produces in the beam, which is nonlinear harmonic generation: the bunching $b_3$ grows as $b_1^3$, and the power of the harmonic as $|b_3|^2$.
+
+On the page of the example, the row `at the exit` of the card `power` is the power of the fundamental, and the row `at the exit, harm3` is that of the harmonic. The statistics file holds the harmonic under `field/harm3/`, with the dataset names of the fundamental. The field of the harmonic at the exit is written as `harmonics-final-h3.wf.h5`, an openPMD wavefront file whose attribute `photonEnergy` is three times that of `harmonics-final.wf.h5`.
+
+The section `harmonics` of the validation suite compares a run on this undulator with Genesis4, in the power of the fundamental and of the harmonic, and compares the deposit into the two fields with the sum over the particles. The levels are in [the record of the validation suite](../../generated/validation-measured.md#val-levels-harmonics).
 
 The run takes about a second.
 
