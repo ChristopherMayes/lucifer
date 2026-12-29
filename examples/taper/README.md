@@ -16,3 +16,5 @@ The step is at z = 38.0 m, where the fourth FODO cell ends. The two gain curves 
 The run reports the split between the mode and the wide-angle emission of the point beamlets. That emission comes from macroparticles that occupy one grid point each, and no real beam radiates it ([SASE convergence](../../docs/startup-noise.md)). The table gives the power outside the split angle over the power inside it at the exit. On the tapered line it is well under a percent, so the exit power is the mode and the taper's gain is the mode's. With the filter off the same input file reports more power, the excess being that emission.
 
 The run takes about four seconds.
+
+The lattice, the beam and the measurements of this example are on [its page of the manual](../../docs/generated/examples/taper.md).

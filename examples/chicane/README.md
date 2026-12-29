@@ -16,3 +16,5 @@ The second segment amplifies or absorbs on a half-wavelength of geometry. A real
 The validation suite's phasing section checks the same physics. The re-anchor baseline is flat, and the z_offset knob sits on the analytic slope. The knob curve equals Genesis4's own PHASESHIFTER scan. The absolute-mode chicane ramp sits on the independent geometric prediction, and the unaveraged ledger closes across the chicane. The levels are in [](../../docs/generated/validation-measured.md#val-levels-phasing). Four refusals are asserted.
 
 Each run takes about a second.
+
+The lattice, the beam and the measurements of this example are on [its page of the manual](../../docs/generated/examples/chicane.md).

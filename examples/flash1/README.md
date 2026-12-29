@@ -79,3 +79,5 @@ On this input at the `ran_seed` default of 12345 the exit power summed over the 
 Leaving `grid_n_pts` and `grid_half_width` out of the input file derives a grid whose cell is within a few percent of the stated one. That run gave the same pulse energy to a part in a thousand and the same ratio, so the stated grid is the derived one. The derivation rounds the point count up to a power of two, so the same input file without a grid derives the count the input file states.
 
 The run takes about twenty seconds.
+
+The lattice, the beam and the measurements of this example are on [its page of the manual](../../docs/generated/examples/flash1.md).

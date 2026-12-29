@@ -77,3 +77,5 @@ The gain length is the one number the artifact biases, and it biases it upward. 
 The lattice carries the optics, so the beam is generated matched to the periodic solution in the `beginning` statement, which the run holds between 26.1 and 34.3 m over the line. There is no `gamma0` and no match transform.
 
 The run takes about two minutes, the longest of the examples that do not need Genesis4. A hard X-ray line is 132 m of undulator, and every integration step is taken over every slice of the window.
+
+The lattice, the beam and the measurements of this example are on [its page of the manual](../../docs/generated/examples/lcls.md).

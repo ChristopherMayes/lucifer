@@ -27,3 +27,5 @@ The validation suite runs the same configuration as its sandwich check. There th
 The run reports the split between the mode and the wide-angle emission of the point beamlets. That emission comes from macroparticles that occupy one grid point each, and no real beam radiates it ([SASE convergence](../../docs/startup-noise.md)). At the exit the power outside the split angle is several times the power inside it in both runs, so most of each exit power is that emission. The table carries the exit power inside and outside the split for both runs, so the difference between them can be read in the mode as well as in the total. Both input files state `run.source_filter = false`, so the two FEL methods compare like for like. The filter reaches the averaged elements only and would filter eleven segments of one line and twelve of the other.
 
 The run takes a few seconds, and the averaged twin about a second.
+
+The lattice, the beam and the measurements of this example are on [its page of the manual](../../docs/generated/examples/mixed_line.md).

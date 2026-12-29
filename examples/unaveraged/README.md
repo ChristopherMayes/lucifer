@@ -19,3 +19,5 @@ The run also writes `unaveraged.ledger.txt`: beam energy relative to the referen
 One segment sits in the lethargy regime, so the plot shows the two curves overlaid rather than a gain curve. The seed diffracts and exponential growth is only beginning at the exit. For the same comparison over a full line, with one segment unaveraged among eleven averaged ones, see `../mixed_line`.
 
 The run takes about five seconds, against under a second for the averaged twin.
+
+The lattice, the beam and the measurements of this example are on [its page of the manual](../../docs/generated/examples/unaveraged.md).

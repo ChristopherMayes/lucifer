@@ -16,3 +16,5 @@ The two `dump_*_at` lines write the beam and the field at the third undulator, `
 Read [reading an output file](../../docs/reading-output.md) for the stats file and the ten plot panels. The run reports the split between the mode and the wide-angle emission of the point beamlets. That emission comes from macroparticles that occupy one grid point each, and no real beam radiates it ([SASE convergence](../../docs/startup-noise.md)). The table gives the power outside the split angle over the power inside it, at the mode peak and at the exit. Both ratios are well under a percent, so the exit power is the mode. With the filter off the same input file reports more power at the exit and at the peak, and nearly half of that exit power is this emission.
 
 The run takes about five seconds.
+
+The lattice, the beam and the measurements of this example are on [its page of the manual](../../docs/generated/examples/steady_state.md).

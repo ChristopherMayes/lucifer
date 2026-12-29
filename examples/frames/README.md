@@ -19,3 +19,5 @@ Each file says where it was taken. `sPosition`, `elementName`, `phi0`, `sliceFir
 The slice range is what keeps the output small. The same input file over the whole window writes twice the bytes, and a run at one wavelength per slice with thousands of slices would write gigabytes a frame. [](../../docs/performance.md) measures a full-size frame at 95 MB and the cost of compression, which does not pay on this data.
 
 The run takes under a second.
+
+The lattice, the beam and the measurements of this example are on [its page of the manual](../../docs/generated/examples/frames.md).
