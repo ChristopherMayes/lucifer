@@ -10,20 +10,34 @@ tags: [how-to, record]
 
 The files of this example, with every lattice that they name, are in {download}`taper.zip <../../downloads/taper.zip>`, and all the examples are in {download}`lucifer-examples.zip <../../downloads/lucifer-examples.zip>`. Either unpacks to the directory `lucifer-examples`, and the commands of this page run in `lucifer-examples/taper`, which in a clone of the repository is `examples/taper`. `lucifer` is the program ([the installation guide](../../install.md)).
 
-The example runs in one command, with Bmad only:
+This example is the run of the example `steady_state` on a line whose last four undulator segments have a lower field. It shows how a taper is written: as elements of the lattice that differ. The example runs in one command, with Bmad only:
 
     lucifer lucifer.toml
     python -m lucifer.plot taper.stats.h5
 
-This is the `steady_state` run over `taper.bmad`: one slice of a 5.80 GeV beam with a current of 3.0 kA, at 0.1 nm. That lattice is the Aramis line of [`../aramis.bmad`](examples.md#ex-the-aramis-line) for the first four FODO cells, and the last two cells use a second undulator definition, `UND2`, whose `b_max`, and so `aw`, is 0.4% lower. A step-down taper re-matches the resonance to the beam the FEL has already decelerated, so the power keeps climbing past the point where the untapered line saturates and turns over.
+The line is `taper.bmad`. Its first four FODO cells are those of the Aramis line of [`../aramis.bmad`](examples.md#ex-the-aramis-line), and its last two cells have a second undulator element, `UND2`. The beam is one slice in the steady state, with an energy of 5.80 GeV and a current of 3.0 kA, and the radiation has the wavelength 0.1 nm.
 
-The FEL parameters are lattice attributes, so a heterogeneous line is a line of elements that differ. Each element carries its own `b_max`, `l_period` and `field_calc`, and the tracker derives each segment's `aw` from the element it is standing in. There is no per-segment namelist input and nothing to keep in step with the lattice.
+## The choices of the input file
 
-Against `../steady_state` with the same seed and the same starting state, the untapered `../aramis.bmad` saturates and then falls back, and `taper.bmad` is still climbing at the exit. The exit power and the peak power of each line are in the table below on its example's page. On the tapered line the peak sits at the exit.
+- `lattice = "taper.bmad"` names the tapered line. Apart from `run.out_root`, the other keys are those of `steady_state` without its two dump keys, so the two runs have the same seed and the same load.
+- In the lattice, `UND2: UND1, b_max = 0.99600 * ...` defines the second element with a `b_max`, and so an rms undulator parameter, that is lower by 0.4%. The line is `TAPERED: line = (4*FODO1, 2*FODO2)`, so the step is at $s = 38.0$ m, where the fourth cell ends.
+- The input file has no key for an undulator and none for a taper. Every parameter of a segment is an attribute of its element, and the program derives the undulator parameter of each segment from the `b_max` and the `l_period` of that element ([write an undulator as an FEL segment](../../fel-segment.md#ug-segment)).
 
-The step is at z = 38.0 m, where the fourth FODO cell ends. The two gain curves are bit-identical until the first record inside the first `UND2`, at z = 38.045 m. That is the check that the two runs differ in the taper and in nothing else. The exit power is an order of magnitude above the untapered exit and several times the untapered saturation peak.
+## What the run shows
 
-The run reports the split between the mode and the wide-angle emission of the point beamlets. That emission comes from macroparticles that occupy one grid point each, and no real beam radiates it ([SASE convergence](../../startup-noise.md)). The table gives the power outside the split angle over the power inside it at the exit. On the tapered line it is well under a percent, so the exit power is the mode and the taper's gain is the mode's. With the filter off the same input file reports more power, the excess being that emission.
+The plot command writes the summary figure `taper.png`. On the line without the taper the power saturates and then falls. The lower field of `UND2` restores the resonance for a beam that has lost energy to the radiation, so on the tapered line the power still grows at the exit. The largest power of the run is that of the end of the last undulator.
+
+On the page of the example, the card `power` gives the power at the exit and the largest power with its position, and the page of `steady_state` gives the same rows for the line without the taper. The exit power of the tapered line is an order of magnitude above the exit power of the other line and several times its largest power.
+
+The power of the two runs is identical in every bit at each record up to $s = 38.0$ m, and the first record that differs is the first one inside the first `UND2`, at $s = 38.045$ m. The two runs therefore differ in the taper alone.
+
+The result that the run prints separates the power of the mode from the emission at wide angles of beamlets that each occupy one point of the grid, which no physical beam produces ([convergence of an unseeded run](../../source-filter.md#sec-convergence)). Its rows `outside / inside` give the ratio of the power outside the split angle to the power inside it. At the exit the ratio is well under a percent, so the exit power is that of the mode.
+
+## Run without the source filter
+
+    lucifer lucifer.toml run.source_filter=false run.out_root=taper-unfiltered
+
+The keys are set on the command line after the input file ([a key set on the command line](../../command-line.md#ug-override)). Without the filter the same input file reports several percent more power at the exit, and the excess is the power outside the split angle.
 
 The run takes about four seconds.
 
