@@ -19,3 +19,5 @@ The transcribed `chamber_wake` applies the wake per integration step, and the Bm
 The run reports the split between the mode and the wide-angle emission of the point beamlets. That emission comes from macroparticles that occupy one grid point each, and no real beam radiates it ([SASE convergence](../../docs/startup-noise.md)). At the exit the power outside the split angle is a few percent of the power inside it in both runs, so the exit powers are the mode. With the filter off both input files reported far more power, nearly all of it that emission. The comparison between the two wake implementations is made on the beam's energy loss, which the split does not touch.
 
 Each run takes about half a minute.
+
+The lattice, the beam and the measurements of this example are on [its page of the manual](../../docs/generated/examples/bmad_wake.md).

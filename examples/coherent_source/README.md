@@ -18,3 +18,5 @@ The low-M deposit is the artifact the coherent source removes, and the source fi
 The refusals are part of the feature (the manual's coherent-source section). A per-slice Gaussianity test is sized against its own sampling significance, and a profile with real structure is refused. An offset, mismatched or tilted Gaussian beam passes, since the source centers and tilts with the beam's phasor-weighted moments. Harmonic fields, two live polarizations and the unaveraged mode are refused in v1. A dark start is refused, since the coherent model drops the spontaneous, spatially incoherent emission that SASE grows from, and its startup comes out far too low. Seed the field, as here, or use the default deposit.
 
 Plot any run with python -m lucifer.plot <root>.stats.h5.
+
+The lattice, the beam and the measurements of this example are on [its page of the manual](../../docs/generated/examples/coherent_source.md).

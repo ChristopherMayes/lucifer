@@ -29,3 +29,5 @@ Fluctuations barely move the exit numbers here, because at 1 Angstrom the quantu
 The run reports the split between the mode and the wide-angle emission of the point beamlets. That emission comes from macroparticles that occupy one grid point each, and no real beam radiates it ([SASE convergence](../../docs/startup-noise.md)). At the mode peak and at the exit the power outside the split angle is a small fraction of the power inside it, so the exit power is the mode. With the filter off the same input file reports about half of its exit power as that emission. The damping and fluctuation measurements are made on the beam's energy, which the split does not touch. The measured quantities of both input files, the energy spreads and the ratios among them, are in the table below.
 
 Each run takes about five seconds.
+
+The lattice, the beam and the measurements of this example are on [its page of the manual](../../docs/generated/examples/spontaneous.md).

@@ -24,8 +24,9 @@ Usage:
 
 Every relative link in a README is rewritten for the page's new depth, and any link form
 this script does not recognize is an error rather than a guess. A wrong rewrite would
-leave a dead link on the page with no message. The closing paragraph of a README that
-links its own page is left out of the page.
+leave a dead link on the page with no message. The README of an example that the runner
+runs ends with a paragraph that links its own page, for a reader on the forge, and the
+page leaves that paragraph out.
 """
 
 import argparse
@@ -87,16 +88,22 @@ def rewrite_links(text, names, where):
     return LINK.sub(sub, text)
 
 
-def strip_page_link(body, name):
+def strip_page_link(body, name, where, required):
     """Return the body of a README without its closing link to its own generated page.
 
-    A README may end with one paragraph that links ../../docs/generated/examples/<name>.md,
-    for a reader on the forge. The page is the target of that link, so it leaves the
-    paragraph out."""
+    The README of an example that the runner runs ends with one paragraph that links
+    ../../docs/generated/examples/<name>.md, for a reader on the forge. The page is the
+    target of that link, so it leaves the paragraph out. Where required, a README without
+    the paragraph is an error."""
     paragraphs = body.rstrip("\n").split("\n\n")
     target = f"](../../docs/generated/examples/{name}.md)"
     if target in paragraphs[-1] and "\n" not in paragraphs[-1].strip("\n"):
         return "\n\n".join(paragraphs[:-1]) + "\n"
+    if required:
+        raise SystemExit(f"{where}: the last paragraph does not link ../../docs/generated/examples/{name}.md, "
+                         "the page of the example")
+    if target in body:
+        raise SystemExit(f"{where}: the link to the page of the example is not the last paragraph")
     return body
 
 
@@ -935,8 +942,9 @@ def main():
             "## Where the numbers come from", "",
             "On the page of an example that the runner `examples/run_examples.sh` runs, the section "
             "\"Measurements\" is written from `examples/measured.tsv`, which the runner writes from the stats "
-            "file and the log of each run it makes. An example that is run by hand has no rows in the file, and its "
-            "README states its measurements itself. The keystone regenerates that file and these pages and "
+            "file and the log of each run it makes. The README of such an example ends with a link to its "
+            "page. An example that is run by hand has no rows in the file, and its README states its "
+            "measurements itself. The keystone regenerates that file and these pages and "
             "requires no diff, so a number on a page is the number the current binary gives. The section "
             "\"The lattice and the beam\" of each page is written from the same file, and its figure by "
             "`lucifer.plot.lattice` from the statistics file of the run.", "",
@@ -967,7 +975,7 @@ def main():
                  f"`{ARCHIVE_ROOT}`, and the commands of this page run in `{ARCHIVE_ROOT}/{d.name}`, which in a clone "
                  f"of the repository is `examples/{d.name}`. `lucifer` is the program "
                  "([the installation guide](../../install.md)).", ""]
-        body = strip_page_link(body, d.name)
+        body = strip_page_link(body, d.name, readme, d.name in record)
         page += [rewrite_links(body, names, readme).rstrip("\n"), ""]
         # Every lattice file the page shows, by the path the case names it with, from the
         # directory above examples/.

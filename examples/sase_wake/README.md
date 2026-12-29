@@ -18,3 +18,5 @@ The same resistive-wall kernel applied through Bmad's own wake machinery instead
 The run reports the split between the mode and the wide-angle emission of the point beamlets. That emission comes from macroparticles that occupy one grid point each, and no real beam radiates it ([SASE convergence](../../docs/startup-noise.md)). At the exit the power outside the split angle is about a percent of the power inside it, so the exit power is the mode. With the filter off the same input file reports far more power, nearly all of it that emission. The wake's effect is measured on the beam and on the energy panel, which the split does not touch.
 
 The run takes about half a minute.
+
+The lattice, the beam and the measurements of this example are on [its page of the manual](../../docs/generated/examples/sase_wake.md).

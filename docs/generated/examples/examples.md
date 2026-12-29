@@ -158,7 +158,7 @@ Run outputs are not committed. `.gitignore` in this directory covers them by ext
 
 ## Where the numbers come from
 
-On the page of an example that the runner `examples/run_examples.sh` runs, the section "Measurements" is written from `examples/measured.tsv`, which the runner writes from the stats file and the log of each run it makes. An example that is run by hand has no rows in the file, and its README states its measurements itself. The keystone regenerates that file and these pages and requires no diff, so a number on a page is the number the current binary gives. The section "The lattice and the beam" of each page is written from the same file, and its figure by `lucifer.plot.lattice` from the statistics file of the run.
+On the page of an example that the runner `examples/run_examples.sh` runs, the section "Measurements" is written from `examples/measured.tsv`, which the runner writes from the stats file and the log of each run it makes. The README of such an example ends with a link to its page. An example that is run by hand has no rows in the file, and its README states its measurements itself. The keystone regenerates that file and these pages and requires no diff, so a number on a page is the number the current binary gives. The section "The lattice and the beam" of each page is written from the same file, and its figure by `lucifer.plot.lattice` from the statistics file of the run.
 
 (ex-quantities)=
 ## The quantities of an example page

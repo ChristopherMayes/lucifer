@@ -29,3 +29,5 @@ Migration changes the physics and not only the bookkeeping. With migration off, 
 The run reports the split between the mode and the wide-angle emission of the point beamlets. That emission comes from macroparticles that occupy one grid point each, and no real beam radiates it ([SASE convergence](../../docs/startup-noise.md)). At the exit the power outside the split angle is a few percent of the power inside it in both runs, so both exit powers are the mode. With the filter off the same input files reported far more power, most of it that emission.
 
 Each run takes about a quarter of a minute.
+
+The lattice, the beam and the measurements of this example are on [its page of the manual](../../docs/generated/examples/migration.md).

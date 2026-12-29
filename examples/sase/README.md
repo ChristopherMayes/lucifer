@@ -22,3 +22,5 @@ Most of the light this run makes leaves the window. The window's field energy pe
 The run reports the split between the mode and the wide-angle emission of the point beamlets. That emission comes from macroparticles that occupy one grid point each, and no real beam radiates it ([SASE convergence](../../docs/startup-noise.md)). The filter is on by default and this input file runs with it. At the exit the power outside the split angle is a few percent of the power inside it, so the exit power is the mode. With the filter off the same input file reports far more power, nearly all of it that emission. Four times the macroparticles is not enough on this window without the filter. Leaving the grid out of the input file derives a coarser grid with half the points of this one. Two grids a factor of two apart in cell size then agree to within ten percent once the artifact is gone.
 
 The run takes about half a minute.
+
+The lattice, the beam and the measurements of this example are on [its page of the manual](../../docs/generated/examples/sase.md).

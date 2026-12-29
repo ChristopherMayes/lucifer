@@ -16,3 +16,5 @@ The summary figure's harmonic panel shows both curves on one log scale, and that
 A helical undulator would give nothing here, since its coupling fc(h) vanishes for every harmonic (the manual's harmonic-radiation section). That is why this example is planar. The input file turns the source filter off, as the comparison against Genesis 1.3 Version 4 (Genesis4) requires. The validation suite's harmonics section runs the same configuration against Genesis4, on the fundamental's power and on the harmonic's growth, and against the exact Bessel deposit sum, at the levels in [](../../docs/generated/validation-measured.md#val-levels-harmonics).
 
 The run takes about a second.
+
+The lattice, the beam and the measurements of this example are on [its page of the manual](../../docs/generated/examples/harmonics.md).

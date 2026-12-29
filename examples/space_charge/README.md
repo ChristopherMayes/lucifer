@@ -31,3 +31,5 @@ The master switch off while the elements still ask for `slice` is not refused, b
 The run reports the split between the mode and the wide-angle emission of the point beamlets. That emission comes from macroparticles that occupy one grid point each, and no real beam radiates it ([SASE convergence](../../docs/startup-noise.md)). At the exit the power outside the split angle is a fraction of a percent of the power inside it on the short-range input file, so its exit power is the mode, as is the control's. With the filter off both reported nearly half of their power as that emission. The long-range input files start dark, and what the filter leaves of their femtowatt fields is a few percent outside the mode, which is why the comparison there is made on the beam.
 
 Each run takes about seven seconds.
+
+The lattice, the beam and the measurements of this example are on [its page of the manual](../../docs/generated/examples/space_charge.md).
