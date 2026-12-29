@@ -8,24 +8,41 @@ tags: [how-to, record]
 
 The files of this example, with every lattice that they name, are in {download}`lcls_electrons.zip <../../downloads/lcls_electrons.zip>`, and all the examples are in {download}`lucifer-examples.zip <../../downloads/lucifer-examples.zip>`. Either unpacks to the directory `lucifer-examples`, and the commands of this page run in `lucifer-examples/lcls_electrons`, which in a clone of the repository is `examples/lcls_electrons`. `lucifer` is the program ([the installation guide](../../install.md)).
 
-The example runs in one command, with Bmad only, on a machine with 17 GB of memory free:
+The example tracks every electron of the window of `../lcls` as a particle of its own. It shows the memory and the run time that the electrons mode requires at the full charge of that window, and its result is compared below with that of the weight load of `../lcls`. The run needs Bmad alone and a computer with 17 GB of free memory:
 
     lucifer lucifer.toml
     python -m lucifer.plot lcls_electrons.stats.h5
 
-This is the window of `../lcls`, the 3 kA slab of the 13.6 GeV beam of LCLS at 1.5 Angstrom, loaded with `beam.load_mode = "electrons"` ([the electrons mode](../../electrons-mode.md)). The lattice is that example's, and the input file differs from it in one key: `load_mode` stands where `shot_noise` stood. The window holds 30.8 pC, and the run tracks each of its 192,386,391 electrons as a particle of its own through the 132 m line.
+The line and the beam are those of `../lcls`: the 33 planar undulator segments of LCLS over 132 m, and a slab of uniform current of 3 kA of the 13.6 GeV beam, resonant at 1.5 Angstrom. The window of 300 slices of 68 wavelengths contains 30.8 pC, which is 192,386,391 electrons, 641,000 in a slice on average. The example is run by hand, and `run_examples.sh` leaves it out, since the run takes over an hour on twelve cores.
 
-It is run by hand and not by `run_examples.sh`, since it takes over an hour on twelve cores. The numbers below are from the run of 2026-11-21 on an Apple M3 Max, twelve threads, GNU Fortran 15.3.0.
+## The choices of the input file
 
-## What the load is
+The input file is that of `../lcls` with three differences. It names the lattice of that example as `../lcls/lcls.bmad`, its `run.out_root` is `lcls_electrons`, and `beam.load_mode = "electrons"` stands where that file has `beam.shot_noise = true`.
 
-Each slice of 68 wavelengths holds 641,000 electrons on average, in a number drawn so that the window holds its charge exactly. Every electron has its own transverse coordinates, energy and phase. There are no beamlets, no quiet start and no imposed noise: the shot noise is the fluctuation of the electrons themselves. The mean bunching of a slice at the entrance is 1.14e-3, where independent phases give $\sqrt{\pi/4N}$ = 1.11e-3 for 641,000 electrons.
+- `beam.load_mode = "electrons"` selects the load of one particle for every electron. Every particle has transverse coordinates, an energy and a phase of its own, and the load has no beamlets and no imposed noise ([the load of the electrons mode](../../electrons-mode.md#el-load)).
+- The file states no `beam.n_particle`, `quiet_start`, `beamlet_size`, `beamlet_min_electrons` or `shot_noise_method`. A value other than the default in any of them is refused in this mode ([the keys of the mode](../../electrons-mode.md#el-keys)).
+- The file states no transverse grid, and the setup derives it as in `../lcls`. The integration step is the `ds_step` of the lattice of that example.
+- The file does not set `run.write_final_beam`, which is then false in this mode, since the beam file at the exit would contain every electron.
 
-The input file states no `beam.n_particle`, `quiet_start`, `beamlet_size` or `shot_noise_method`, and a value other than the default in any of them is refused in this mode. The grid and the step are derived as in `../lcls`.
+## What the run shows
 
-## What the run measures
+The run writes the statistics file `lcls_electrons.stats.h5`, the field at the exit `lcls_electrons-final.wf.h5` and the pulse `lcls_electrons-pulse.wf.h5`, as any run does, and no beam file ([the files of a run](../../command-line.md#ug-files)). The second command draws the summary of the run from the statistics file. The header of the printout states the number of particles as `macroparticles` and, in its `work` part, an estimate of the time of the walk. The closing block states the pulse energy at the exit as `exit pulse energy` and the ratio of the power outside the split angle to the power inside it as `outside / inside`, and its `timing` part gives the time of each phase ([the printout](../../printout.md#ug-output)).
 
-The example `../lcls` represents the same window with 2048 macroparticles per slice under the weight load, 614,400 in all. The two runs are one seed each.
+## Run with slice migration
+
+    lucifer lucifer.toml run.migrate=true run.out_root=lcls_electrons_migrate
+
+With `run.migrate = true` an electron is moved to the neighboring slice when its phase leaves its own slice. A particle of this load is one electron, so that the radiation that migration adds to a load of beamlets does not arise ([migration in the electrons mode](../../electrons-mode.md#el-migration)).
+
+## Measurements
+
+*Measured 2026-11-21 with Lucifer at commit `7af6d9f`, release build, on an Apple M3 Max: twelve threads, GNU Fortran 15.3.0, with another program on the same cores for the first hour of the run. The input file is that of the example with no key changed, and `run.ran_seed` is at its default of 12345, so that the run is one realization. The release of Bmad is not recorded. The column `../lcls` is the run of that example at the same commit, one realization at the same seed, as `examples/measured.tsv` recorded it. Kept as measured.*
+
+The mean bunching of a slice at the entrance is 1.14e-3, where independent phases give $\sqrt{\pi/4N}$ = 1.11e-3 for the 641,000 electrons of a slice.
+
+### Comparison with the weight load of `../lcls`
+
+The example `../lcls` represents the same window with 2048 macroparticles per slice under the weight load, 614,400 in all.
 
 | quantity | this run | `../lcls` |
 |---|---|---|
@@ -38,9 +55,9 @@ The example `../lcls` represents the same window with 2048 macroparticles per sl
 | mean energy change per electron at the exit | -9.48 MeV | -9.71 MeV |
 | power outside the split angle over the power inside | 2.3e-5 | 6.1e-4 |
 
-The gain length, the saturation point and the power at saturation agree to under one percent, and the pulse energy at the exit to 2.5 percent. The published values these compare with are in the README of `../lcls`. The last row is the one that differs: the power radiated at wide angles by the macroparticles of the weight load is 27 times that of the electrons, which are 313 times as many in a slice.
+The gain length, the saturation point and the power at saturation agree to better than one percent, and the pulse energy at the exit to 2.5 percent. The published values with which these numbers are compared are in the README of `../lcls`. The two runs differ in the last row: the power radiated at wide angles by the macroparticles of the weight load is 27 times that of the electrons, which are 313 times as numerous in a slice.
 
-## What the run takes
+### Memory and run time
 
 | | |
 |---|---|
@@ -52,13 +69,7 @@ The gain length, the saturation point and the power at saturation agree to under
 | field solve | 746 s, 11 percent |
 | interludes | 375 s, 6 percent |
 
-The memory beyond the particles is the field, the record of the run, and the Bmad bunch each thread makes of one slice at a time in an interlude, at 224 bytes per particle, so it grows with the number of threads. The program's estimate for this run alone on these cores is 99 minutes. On a node of 128 cores the same run takes 25 minutes and 31.3 GB, with the same result to every printed digit, and its phases are in [the performance page](../../performance.md#perf-electrons).
-
-The beam at the exit is not written: `run.write_final_beam` is off in this mode unless the input file sets it, since the file would hold every electron. The field and the pulse are written as in any run.
-
-## Migration
-
-`run.migrate = true` moves an electron to the neighboring slice when its phase leaves its own. With one electron per particle a move separates nothing, so the radiation that migration adds to a beamlet load ([slice migration](../../migration.md#sec-migration)) does not arise. The pass runs in threads.
+The memory beyond that of the particles is the memory of the field, of the record of the run and of the Bmad bunches of the interludes, of which each thread retains one, so that it increases with the number of threads ([the memory of the mode](../../electrons-mode.md#el-size)). The estimate of the program for this run alone on these cores is 99 minutes. On a node of 128 cores the same run is about four times as fast and requires nearly twice the memory, and it gives the same result to every printed digit ([the phases of both runs](../../performance.md#perf-electrons)).
 
 ## The input files
 
