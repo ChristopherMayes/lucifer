@@ -10,16 +10,30 @@ tags: [how-to, record]
 
 The files of this example, with every lattice that they name, are in {download}`crossed_undulator.zip <../../downloads/crossed_undulator.zip>`, and all the examples are in {download}`lucifer-examples.zip <../../downloads/lucifer-examples.zip>`. Either unpacks to the directory `lucifer-examples`, and the commands of this page run in `lucifer-examples/crossed_undulator`, which in a clone of the repository is `examples/crossed_undulator`. `lucifer` is the program ([the installation guide](../../install.md)).
 
-An x-planar undulator (0.6 m) seeds and microbunches the beam. The same undulator rotated a quarter turn, `UNDY: UNDX, tilt = pi/2`, follows after a short gap. The tilt is standard Bmad, and it is what states the polarization. Microbunching is longitudinal and blind to polarization, so the y set radiates orthogonally polarized light seeded by the bunching the x set built. The x field passes through the y set gaining nothing, and the validation suite holds that isolation at the level in [](../../generated/validation-measured.md#val-levels-two-polarization) (the manual's field-solver vector convention).
-
-Both undulators are planar, 0.6 m long, with the period of 15 mm and the rms undulator parameter of 0.849 of the Aramis line ([`../aramis.bmad`](examples.md#ex-the-aramis-line)), resonant at 0.1 nm, and the line has no quadrupole. The beam has an energy of 5.80 GeV, normalized emittances of 0.4 µm and an rms relative energy spread of 8.8e-5, and the run is steady state: one slice with a current of 3.0 kA.
+This example is a seeded run in the steady state through two planar undulators, of which the second is rotated by a quarter turn about the axis of the beam. The seed bunches the beam in the first undulator, and the second radiates from that bunching in the orthogonal polarization, since the bunching is longitudinal and does not depend on the polarization. The example runs in one command, with Bmad only:
 
     lucifer lucifer.toml
     python -m lucifer.plot crossed.stats.h5
 
-With a 1 MW x seed, a 0.6 m x-set, a 0.2 m gap and a 0.6 m y-set, P_x is flat through the y-set to five digits, while P_y climbs from nothing on the microbunching the x-set left behind. The measured quantities are in the table below, the total exit power and the power inside the split angle among them, and the plot carries P_y along z. The tilted undulator cannot amplify the orthogonal component. It only diffracts it. The summary figure shows this in its polarization panel, which is present only when a run carries two components, and that figure is this example's page in the documentation.
+The line is the line `CROSSED` of `crossed.bmad`: two planar undulators of 0.6 m with a pipe of 0.2 m between them. Both have the period of 15 mm and the rms undulator parameter of 0.849 of the Aramis line ([`../aramis.bmad`](examples.md#ex-the-aramis-line)) and are resonant at 0.1 nm, and the line has no quadrupole. The beam has an energy of 5.80 GeV, normalized emittances of 0.4 µm and an rms relative energy spread of 8.8e-5, and the run is steady state: one slice with a current of 3.0 kA.
 
-The outputs are `crossed-final.wf.h5`, an openPMD EXT_Wavefront file carrying both polarizations as the x and y components of one mesh record, and `crossed.stats.h5`, whose field group carries the total, the x component and a `field/y/` group. The run takes about a second.
+## The choices of the input file
+
+- `lattice = "run_lattice.bmad"` names a file of two statements: it calls `crossed.bmad` and selects the line `CROSSED` of that file with a `use` statement.
+- In the lattice, `UNDY: UNDX, tilt = pi / 2` defines the second undulator as the first with a tilt. The `tilt` is the attribute of Bmad, and it states the polarization of the segment: the input file has no key for it ([two polarizations](../../radiation-field.md#sec-vector)).
+- `field.seed_power = 1e6` and `field.seed_waist_size = 30e-6` state the seed, 1 MW with a $1/e^2$ intensity radius of 30 µm. Its polarization is the default, `field.seed_polarization = "x"`, which is that of the first undulator.
+- `beam.current = 3000` with no window states the steady state, and `beam.n_particle = 2048` with `beam.beamlet_size = 8` states the quiet load of the slice.
+- `field.grid_n_pts = 128` and `field.grid_half_width = 2e-4` state the transverse grid.
+
+## What the run shows
+
+The plot command writes the summary figure `crossed.png`. Its polarization panel, which is drawn only when a run has two components, shows the power of each. The power of the x component is constant through the second undulator to rounding, since the tilted undulator does not couple to that component, which is diffracted and not amplified. The power of the y component is zero up to the second undulator and grows in it.
+
+On the page of the example, the card `power` gives the total power at the exit and, in the row `at the exit, y`, the power of the y component, and the card `mode and wide angle` gives the power inside the split angle. The validation suite checks that the x component gains no power in the tilted undulator, at the level in [the record of the validation suite](../../generated/validation-measured.md#val-levels-two-polarization-crossed).
+
+The run writes `crossed-final.wf.h5`, an openPMD wavefront file that holds the two polarizations as the components `x` and `y` of one mesh record. In the statistics file `crossed.stats.h5` the group `field/total/` holds the sum of the two, and `field/x/` and `field/y/` hold the components.
+
+The run takes about a second.
 
 ## The lattice and the beam
 
