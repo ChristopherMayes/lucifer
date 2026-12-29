@@ -10,6 +10,120 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-28 Changed: the READMEs of the fifteen short examples that `examples/run_examples.sh` runs
+  are written as how-to guides, in the form of the README of `sase`: `bmad_wake`, `chicane`,
+  `coherent_source`, `crossed_undulator`, `frames`, `harmonics`, `import`, `migration`,
+  `mixed_line`, `sase_wake`, `space_charge`, `spontaneous`, `steady_state`, `taper` and
+  `unaveraged`. Each states what the example runs, its commands, the line and the beam, the choices
+  of its input files as a list by key, what the runs show by the cards and rows of its page and of
+  the printout, and a variation of the run as a command, which was run as written on 2026-12-28. A
+  README of several input files states by key what each differs in from `lucifer.toml`. Each README
+  had sent the reader to a table below, where its page has cards. The fifteen hold 12,207 words
+  where they held 8,512, and the lists of the choices, the names of the rows and the commands are
+  what was added. `examples/space_charge/lucifer_gate_off.toml` is renamed
+  `lucifer_switch_off.toml`, with the root `switch_off`, and its 80 rows of `examples/measured.tsv`
+  change in the name of the input file alone. No value of `examples/measured.tsv` changed.
+  `docs/reading-output.md` gave 59 pJ, 34 pJ and 845 pJ for the energies of `sase`, and it now names
+  the rows of the page of the example, which has 57.502 pJ in the window and 1.5378 nJ in the pulse.
+  - `steady_state`, 475 words before and 719 after. Without the source filter the run reports an
+    exit power of 774.6 MW, where the example has 875.8 MW, and a largest power of 1.523 GW, where
+    the example has 1.461 GW. The README said more power at the exit and at the peak. The power
+    outside the split angle at the exit is then 0.37 of the power inside it, about a quarter of the
+    exit power, where the README said nearly half. The README named a namelist as the input and
+    `init_beam_distribution` as the source of the bunch. The input is the TOML file, and the sample
+    mode generates no bunch.
+  - `taper`, 403 words before and 595 after. The largest power is at the end of the last undulator,
+    56.24 m, where the README put it at the exit. The power of the run and that of `steady_state`
+    are identical in every bit up to 38.0 m and first differ at 38.045 m, as the README said.
+    Without the source filter the exit power is 9.425 GW, where the example has 8.800 GW.
+  - `harmonics`, 372 words before and 549 after. The run of the validation suite that is compared
+    with Genesis4 has a seed of 5 kW and a grid of 256 points on this undulator, where the example
+    has 200 MW and 128, and the README called the two the same configuration. The sentence on a
+    growth rate of three times that of the fundamental is removed, since the fundamental loses power
+    over this segment.
+  - `crossed_undulator`, 339 words before and 537 after. The power of the x component is constant
+    through the tilted undulator to rounding, where the README said five digits. The seed is the
+    external field of `field.seed_power`, where the README said that the first undulator seeds.
+  - `chicane`, 414 words before and 663 after. In the relative mode of time tracking the two
+    lattices give exit powers of 199.391 MW and 199.401 MW, where the README said identical output.
+    The relative mode has no key in the input file, so the variation is the change of one line of
+    `chicane_base.bmad`. The link to the record of the validation suite had no text and has one.
+  - `mixed_line`, 666 words before and 893 after. The power outside the split angle at the exit is
+    1.04 and 1.03 of the power inside it in the two runs, where the README said several times. The
+    check of the validation suite is a line of three segments of 0.6 m, which the README called the
+    same configuration. The default of `fel_method` is `off`, where the README called the averaged
+    method the default. The comparison of the two runs is the command `python -m lucifer.plot
+    compare mixed_line.stats.h5 mixed_averaged.stats.h5`, since the plot command of the README draws
+    one run.
+  - `unaveraged`, 411 words before and 691 after. The unaveraged run takes about two seconds, where
+    the README said five. `lucifer_averaged.toml` differs from `lucifer.toml` in three keys,
+    `lattice`, `run.out_root` and `run.source_filter`, where the README called it the identical
+    configuration. `run.write_diag = true` of both files is stated. The comparison of the two runs
+    is the command `python -m lucifer.plot compare unaveraged.stats.h5 averaged.stats.h5`.
+  - `coherent_source`, 558 words before and 900 after. Its title is `The coherent source: a seeded
+    run with few macroparticles`, where it ended `converged results at a fraction of the particles`.
+    The coherent source with 512 macroparticles is 6.7% below the reference of 8192 at the exit and
+    17.5% below it in the largest power of the mode, where the deposit of 512 with the source filter
+    is 47% above the reference at the exit and 2.0% above it in the largest power of the mode. With
+    the filter, 358 MW of the 380 MW that the deposit of 512 has in excess of the reference at the
+    exit is inside the split angle. The README attributed the excess to emission at wide angles,
+    which holds without the filter: the deposit of 512 then reports 5.542 GW at the exit, 9.26 times
+    as much outside the split angle as inside it, where the reference reports 769.7 MW. The message
+    that the source filter is off for the coherent source is printed under `--verbose`.
+  - `spontaneous`, 683 words before and 959 after. The exit powers of the two runs differ by 8.5%,
+    where the README said that the fluctuations barely change the exit. The sentence that the FEL
+    extracts far more energy than the radiation is removed: over the line the classical loss is
+    0.749 MeV, and the beam of `steady_state` gives 0.293 MeV to the field. Without the source
+    filter a third of the exit power is outside the split angle, where the README said half. The
+    three rows of the table of the rate reproduce from the statistics files of 2026-12-28, and the
+    README now states the fit: over the first 20 m, divided by the fraction 47.88/57 of the line
+    that is undulator.
+  - `bmad_wake`, 527 words before and 799 after. The kernels are written where `wake.write_kernels`
+    names a file, which is given as a command. The README and the header of `wake_lattice.bmad` said
+    that any run with `wake.on` writes them, and both are corrected. Without the 16 slices at the
+    head of the window the energy changes of the slices of the two runs agree to 0.7% on average and
+    2.0% at worst, where the README gave 0.74% and 1.92%. Without the source filter the run reports
+    1.905 GW at the exit, where the example has 77.9 MW.
+  - `sase_wake`, 486 words before and 647 after. The smallest rate of energy loss is 1.95 keV/m,
+    where the README gave 1.94. The power outside the split angle at the exit is 2.2% of the power
+    inside it, where the README said about a percent. The pointer to `migration` for the effect of
+    such a loss is removed, since that example has no wake. Without the source filter the run
+    reports 1.775 GW at the exit, 93 times the 19.1 MW of the example.
+  - `space_charge`, 917 words before and 1314 after. The exit power of `lucifer_short_range.toml` is
+    851.4 MW, 2.8% below the 875.8 MW of `steady_state`, where the README said higher by about half
+    a percent. Without the source filter a quarter of that exit power is outside the split angle,
+    where the README said nearly half. The note that the elements state the method while the switch
+    is false is printed under `--verbose`. A method other than `slice` on an FEL element is refused,
+    where the README named `fft_3d` alone. The two terms are run alone as commands:
+    `space_charge.nz=0` gives the whole span of 39.47 MeV, and `space_charge.longrange=false` gives
+    a span of zero. The bunch ten times longer at the same peak current gives a span of 12.85 MeV,
+    0.33 of that.
+  - `import`, 790 words before and 1057 after. The window is 102 wavelengths, where the README said
+    a few hundred. The quiet floor of 2.6e-29 is removed, since it is a level of rounding and is
+    3.9e-28 in the present run. Neither input file sets `beam.write_genesis_dist`, which the README
+    described as if `lucifer_from_file.toml` did. The second file's `beam.resample.slice_width` is
+    stated. Without the source filter the two runs report 6.47 MW and 12.13 MW at the exit, where
+    the example has 74.0 kW and 71.4 kW.
+  - `migration`, 903 words before and 1121 after. The README concluded that the larger exit bunching
+    with migration on is a property of the beam. The run of `lucifer.toml` with
+    `beam.shot_noise=false`, which has neither noise nor a seed, exits with 43.9 MW and a bunching
+    of 0.0228, where `lucifer.toml` exits with 43.2 MW and 0.0249 and `lucifer_no_migrate.toml` with
+    21.5 MW and 0.0148. The larger exit power and bunching are therefore the radiation of the
+    beamlets that the passes separate, as `mig-beamlets` of `docs/migration.md` describes, and the
+    README gives that run as a command. At the seeds 12345 to 12348 the exit power is larger with
+    migration on at every seed, by factors of 2.01, 1.66, 1.27 and 1.03, where the README said that
+    the ratio falls on either side of one. The slices are loaded with 2953 A to 3069 A, where the
+    README said exactly 3000 A. The example writes no diag file, which the README cited.
+    `run.migrate_check` also compares the threaded pass with a serial pass bit for bit. With the
+    table `[wake]` of `sase_wake` the run moves 196,589 particles and drops 7.607 fC, where the
+    example moves 117,051 and drops 3.497 fC.
+  - `frames`, 568 words before and 763 after. The reductions of the field are those of the whole
+    window, where the README said that they are cut to the four slices of the frames. They are 1.77
+    MB beside 12.7 MB of field frames, a factor of 7, where the README said two hundred. The count
+    of distinct labels, 4591 in the README and 4284 in the present run, is stated in words. The
+    files of the run are 72.8 MB, of which the pulse file is 51.2 MB, where the README said some
+    tens of megabytes and did not name the pulse file. With `run.dump_slice_first=1
+    run.dump_slice_last=-1` the frames are 31.9 MB, where the example has 15.9 MB.
 - 2026-12-28 Changed: the READMEs of the examples `sase`, `lcls` and `lcls_electrons` are written as
   how-to guides. Each states what the example runs, its commands, the line and the beam, the choices
   of its input file under the heading `The choices of the input file`, what the run shows, and a
