@@ -605,8 +605,8 @@ DEFINE = {
         "exit power inside": "The power inside the split angle at the last record that has the split.",
         "exit power outside": "The power outside the split angle at the last record that has the split.",
         "last split at s": "The position of the last record that has the split, where it is not the last record.",
-        "outside / inside, largest": "The largest ratio along the line of the power outside the split angle to the "
-                                     "power inside it.",
+        "outside / inside, mode peak": "The ratio of the power outside the split angle to the power inside it at "
+                                       "the record of the mode peak.",
         "outside / inside, exit": "The ratio of the power outside the split angle to the power inside it at the exit.",
     },
     "beam energy": {
@@ -654,7 +654,7 @@ RESULT = (
                              ("exit power inside", "exit_power_inside", WATT),
                              ("exit power outside", "exit_power_outside", WATT),
                              ("last split at s", "exit_power_inside_s", METRE),
-                             ("outside / inside, largest", "wide_angle_ratio", ()),
+                             ("outside / inside, mode peak", "wide_angle_ratio", ()),
                              ("outside / inside, exit", "wide_angle_ratio_exit", ()))),
     ("beam energy", (("mean, start", "initial_energy", EV), ("mean, exit", "exit_energy", EV), ("mean, exit minus start", "energy_change", EV),
                      ("slice spread, start", "initial_sigma_energy", EV),

@@ -29,8 +29,8 @@ by column and a number a README once typed from a run comes from the run itself:
                                          angle at the last record that has the split, and
                                          exit_power_inside_s names that record's s when
                                          it is not the last
-  wide_angle_ratio, wide_angle_ratio_exit  outside over inside, the run's maximum and its
-                                         value at the exit, as the program reports them
+  wide_angle_ratio, wide_angle_ratio_exit  outside over inside at the record of the mode peak
+                                         and at the exit, as the program reports them
   mode_peak_inside, mode_peak_s          the inside power's maximum and where it sits, as
                                          the program reports them
   split_angle                            the angle the split is taken at

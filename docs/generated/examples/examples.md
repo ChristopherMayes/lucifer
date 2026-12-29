@@ -375,8 +375,8 @@ Each example page states its lattice and its beam, and what its run measured, in
 (q-mode-and-wide-angle-last-split-at-s)=
 **last split at s.** The position of the last record that has the split, where it is not the last record.
 
-(q-mode-and-wide-angle-outside-inside-largest)=
-**outside / inside, largest.** The largest ratio along the line of the power outside the split angle to the power inside it.
+(q-mode-and-wide-angle-outside-inside-mode-peak)=
+**outside / inside, mode peak.** The ratio of the power outside the split angle to the power inside it at the record of the mode peak.
 
 (q-mode-and-wide-angle-outside-inside-exit)=
 **outside / inside, exit.** The ratio of the power outside the split angle to the power inside it at the exit.
