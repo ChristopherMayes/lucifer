@@ -1,22 +1,35 @@
 # Frames: a run as a series along z
 
-The example runs in one command:
+This example writes the beam and the field as a series of frames along the line, inside the undulators as well as at the ends of the elements, and writes the reductions of the field into the statistics file. Its input file is a model for a run that is to be drawn or animated, and in which a particle is followed from one position to the next. The example runs in one command:
 
     lucifer lucifer.toml
 
-A run writes its beam and its field at element ends. A visualization wants them along z inside the undulators, and it wants to follow a particle from one to the next. This input file turns on the frame series and the field's reductions, and cuts both to four slices of the window ([reading the output](../../docs/reading-output.md)).
+The input file runs two segments of the Aramis line of [`../aramis.bmad`](../README.md#the-aramis-line), helical undulators of 3.99 m resonant at 0.1 nm, with a beam of 5.80 GeV and a uniform current of 3.0 kA. The window is 24 wavelengths long, which is 8 slices of 3 wavelengths.
 
-The input file runs two segments of the Aramis line of [`../aramis.bmad`](../README.md#the-aramis-line), helical undulators of 3.99 m resonant at 0.1 nm, with a beam of 5.80 GeV and a uniform current of 3.0 kA. It has a 1 m comb and a window of 24 wavelengths at 3 wavelengths per slice, which is 8 slices. Each frame carries four of them, indices 3 to 6. A frame of each kind is written at every record, and the record count is in the table below with the run's other measured quantities. A beam frame is a fraction of a megabyte, a field frame about a megabyte, and the statistics file with the reductions a couple of megabytes, so everything the run wrote comes to some tens of megabytes.
+## The choices of the input file
 
-The frame index is the statistics record index, so `frames-000006.beam.h5`, `frames-000006.wf.h5` and row 6 of `frames.stats.h5` are one position on the line. Frames land inside the undulators and not only at their ends, which is what riding the comb is for. At a 1 m comb on 8.74 m of line, six of the twelve fall strictly inside an undulator, two on an undulator's end, three in the break between the two, and one at the entry face.
+- `run.track_end = "UND##2"` ends the run at the end of the second undulator segment, at 8.74 m.
+- `run.comb_ds_save = 1.0` takes a record of the statistics once the beam has advanced by 1 m beyond the last record, and at every element end ([`run.comb_ds_save`](../../docs/input-reference.md#param-global-comb-ds-save)).
+- `run.dump_at_comb = true` writes a frame of the beam and a frame of the field at every record, as `frames-<record>.beam.h5` and `frames-<record>.wf.h5` ([`run.dump_at_comb`](../../docs/input-reference.md#param-global-dump-at-comb)).
+- `run.dump_slice_first = 3` and `run.dump_slice_last = 6` cut every frame to four of the eight slices of the window. The dumps at the exit and the reductions remain those of the whole window.
+- `run.dump_reduced = true` writes projections of the intensity of the field into the statistics file at every record ([`run.dump_reduced`](../../docs/input-reference.md#param-global-dump-reduced)).
+- `run.migrate = true` moves a particle to the slice into which its phase has drifted ([the transfer of a particle](../../docs/migration.md#sec-migration)), so that particles enter and leave the four slices of the frames.
 
-Each file says where it was taken. `sPosition`, `elementName`, `phi0`, `sliceFirst` and `sliceLast` are on every frame. An FEL frame adds `aw`, `ku`, `helical` and `tilt`, and `floorPosition` and `floorAngles` place it in the lab. The averaged mode integrates the quiver away, so a reader that wants the physical orbit rebuilds it from `aw`, `ku` and `s`.
+## What the run shows
 
-`run.migrate = true` is on so the labels have work to do. Every macroparticle carries a label, and the label follows the particle when migration moves it to a neighbouring slice. Across this series 4591 distinct labels appear in the four slices dumped, against 1024 per slice in any one frame. Particles cross into and out of the range as they slip, and a label that stops appearing has left it. The labels are what make the series trajectories rather than snapshots.
+The number of a frame is the number of its record in the statistics file, counted from one: `frames-000006.beam.h5`, `frames-000006.wf.h5` and the sixth row of `frames.stats.h5`, which has the index 5 in Python, are one position on the line. Half of the frames are inside an undulator, two are at the end of an undulator, three are at the element ends of the break between the segments, and one is at the entrance. The part `storage` of the header states the number of frames and their bytes before the tracking begins, and on the page of the example the row `records` of the card `run` gives the number of records.
 
-`run.dump_reduced = true` writes the field's intensity projections into the statistics file at every record: `xy_intensity`, `slice_x_intensity`, `slice_y_intensity` and the complex field on axis. They integrate back to `power` exactly and are two hundred times smaller than the field frames, so a picture of the run needs no field frame at all. The frames are here for the views that want the transverse profile of one slice at one position.
+Each file states where it was taken, in the attributes of its group `lucifer/frame` ([reading an output file](../../docs/reading-output.md)). `sPosition`, `elementName`, `phi0`, `sliceFirst` and `sliceLast` are on every frame, with `floorPosition` and `floorAngles` in the global coordinates of Bmad. A frame inside an undulator adds `aw`, `ku`, `helical` and `tilt`, from which a reader reconstructs the oscillation that the averaged model does not track.
 
-The slice range is what keeps the output small. The same input file over the whole window writes twice the bytes, and a run at one wavelength per slice with thousands of slices would write gigabytes a frame. [](../../docs/performance.md) measures a full-size frame at 95 MB and the cost of compression, which does not pay on this data.
+Every macroparticle has a label, the record `id` of openPMD, which it keeps when migration moves it to a neighboring slice. Over this series a few percent more distinct labels appear in the four slices of the frames than one frame has macroparticles. A label that no longer appears belongs to a particle that has left the range, and the labels join the frames into trajectories.
+
+The reductions are the datasets `xy_intensity`, `slice_x_intensity`, `slice_y_intensity`, `on_axis_field_re` and `on_axis_field_im` of the group `field/x/reduced` of the statistics file. The projections integrate to `power` at every record, so a figure of the run is drawn from them without a field frame. In this run they are several times smaller than the field frames, as the rows `frames` and `reductions` of the part `storage` state. The part `output` of the printout lists every file with its size, and the pulse file is the largest.
+
+## Write the whole window in each frame
+
+    lucifer lucifer.toml run.dump_slice_first=1 run.dump_slice_last=-1 run.out_root=frames-whole
+
+The keys are set on the command line after the input file ([a key set on the command line](../../docs/command-line.md#ug-override)), and the two values are the defaults. The frames of the whole window have twice the bytes of the frames of four slices. A window of thousands of slices has a field frame of gigabytes, which the range of slices avoids. The size of a field frame of the window of the example `sase`, of the order of a hundred megabytes, and the effect of compression, which reduces it by less than a third and lengthens the reading, are recorded in [the frame series, measured](../../docs/performance.md#perf-frames).
 
 The run takes under a second.
 
