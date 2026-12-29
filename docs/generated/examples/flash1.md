@@ -1,5 +1,5 @@
 ---
-title: "FLASH1 at 13.7 nm: a real machine at its published parameters"
+title: "FLASH1 at 13.7 nm: the FEL at its published parameters"
 short_title: "flash1"
 tags: [how-to, record]
 ---
@@ -10,16 +10,16 @@ tags: [how-to, record]
 
 The files of this example, with every lattice that they name, are in {download}`flash1.zip <../../downloads/flash1.zip>`, and all the examples are in {download}`lucifer-examples.zip <../../downloads/lucifer-examples.zip>`. Either unpacks to the directory `lucifer-examples`, and the commands of this page run in `lucifer-examples/flash1`, which in a clone of the repository is `examples/flash1`. `lucifer` is the program ([the installation guide](../../install.md)).
 
-The example runs in one command, with Bmad only:
+This example runs the undulator line of FLASH1 at DESY from noise, with the lattice and the beam at their published parameters, so that the gain length, the pulse energy and the peak power of the run can be compared with the published measurements. It requires Bmad only:
 
     lucifer lucifer.toml
     python -m lucifer.plot flash1.stats.h5
 
-FLASH at DESY lased at 13.7 nm in 2006, the first free-electron laser to reach saturation at that wavelength, and reported its undulator, its beam and its performance. This example is that line: six planar segments, a Gaussian bunch on the published beam, and SASE from the quiet start through 27 m of undulator. Every other example in this directory runs the Benchmark1-SASE line at 0.1 nm, so this one is also the third machine the numerical defaults are measured on ([SASE convergence](../../startup-noise.md)).
+FLASH at DESY lased at 13.7 nm in 2006, the first free-electron laser to reach saturation at that wavelength, and reported its undulator, its beam and its performance. The line of `flash1.bmad` has six planar undulator segments of 4.5045 m with a period of 2.73 cm and a quadrupole doublet in each intersection, which is 27 m of undulator. The beam has an energy of 668.5 MeV, normalized emittances of 1.5 µm and an rms relative energy spread of 6e-4, in a Gaussian bunch of 79.8 pC with a peak current of 2.5 kA. FLASH1 is the third of the four lines on which the numerical defaults of the program were measured ([the record](../../startup-noise.md#sn-filter-third)).
 
 The first source is Ackermann et al., *Operation of a free-electron laser from the extreme ultraviolet to the water window*, Nature Photonics **1**, 336 (2007), [doi:10.1038/nphoton.2007.76](https://doi.org/10.1038/nphoton.2007.76). The second is Schreiber and Faatz, *The free-electron laser FLASH*, High Power Laser Science and Engineering **3**, e20 (2015), [doi:10.1017/hpl.2015.16](https://doi.org/10.1017/hpl.2015.16).
 
-## What is published and what this file chose
+## The published parameters and the values of this example
 
 | quantity | published | source | this file | note |
 |---|---|---|---|---|
@@ -37,58 +37,65 @@ The first source is Ackermann et al., *Operation of a free-electron laser from t
 | energy spread | below 0.1 percent | Schreiber 2 | `sig_pz = 6e-4` | argued below |
 | Pierce parameter | 2.5 to 3 x 10^-3 | Ackermann, saturated output | 1.97 x 10^-3 | this beam, with the planar coupling |
 
-Three numbers are this file's and are marked in the lattice header. The segment is a whole number of periods because the FEL step wants one. The intersection has a length because a drift must, and the papers give none. The doublet has strengths because the beta function of 10 m has to come from somewhere. A planar undulator focuses vertically only, and its own focusing gives 6.71 m vertically and nothing horizontally, so the doublet makes the horizontal beta function and raises the vertical one.
+Three values are choices of this example, and the header of the lattice file marks them. The segment has a whole number of periods, since the integration step is a whole number of periods ([the step](../../window-and-step.md#sec-element)). The intersection has a length of 0.8 m, since the papers name what it contains and give no length. The strengths of the doublet are chosen so that the mean beta function is the published 10 m in both planes. A planar undulator focuses in the vertical plane only. The focusing of this undulator alone gives a vertical beta function of 6.71 m, so that the doublet provides the horizontal focusing and raises the vertical beta function.
 
-The published K and the published field disagree by 2.7 percent. K = 1.23 needs 0.4825 T at this period. The field is the one taken. The disagreement then appears again in the energy: 13.7 nm needs 668.5 MeV at K = 1.19807 and 686 MeV at K = 1.23, against the machine's 700 MeV with its lasing spike near 680.
+The published K and the published field differ by 2.7 percent, since K = 1.23 requires 0.4825 T at this period. The lattice takes the field. The difference appears again in the energy. The resonance at 13.7 nm requires 668.5 MeV at K = 1.19807 and 676 MeV at K = 1.23, and the published K_rms = 0.9 requires 686 MeV. The papers state a beam energy of 700 MeV, with the lasing spike near 680 MeV.
 
-The slice energy spread is derived rather than published. The papers give a bound on the beam and no slice value. Figure 2 of Ackermann puts a chirp of about 0.1 MeV per fs across the lasing spike. The FEL averages over one coherence time, measured there as 4.2 fs, so the chirp contributes 0.42 MeV to the spread the interaction sees, which is 6e-4 of the energy. That is the value here, and it is under the published bound of 0.1 percent. The value matters, since the field gain length of this input file grows by more than half between a spread of 1e-4 and one of 1e-3.
+The slice energy spread is derived, since the papers give a bound for the beam and no value for a slice. Figure 2 of Ackermann shows a chirp of about 0.1 MeV per fs across the lasing spike. The FEL interaction averages over one coherence time, measured there as 4.2 fs, so that the chirp contributes 0.42 MeV to the spread within a coherence time, which is 6e-4 of the energy. That value is below the published bound of 0.1 percent. The gain length of this input file is longer by more than half at a spread of 1e-3 than at a spread of 1e-4.
 
-## What the run measures
+## The choices of the input file
 
-Four seeds were run at the settings below, measured with the source filter off. The spread is the SASE fluctuation of the window. The same four seeds were run with the filter on, as the input file runs, and one analysis was applied to both sets. The exit pulse energy and the peak bunching agree between the two sets within the seed spread, and the fitted field gain length is shorter by a few percent with the filter on. Those comparisons come from one fit over both sets, which is not the fit the rows below were recorded with, so they compare with each other and not with the table. The wide-angle emission raises the startup level the fit begins from, so a curve carrying it climbs more slowly through the fit window and reads longer. The exit power, pulse energy, bunching and split of the input file as it runs are in the table below.
+The input file states the window, the bunch, the wavelength, the grid and the number of macroparticles in a slice, and it leaves the size of a beamlet and the source filter to the program. The header of the run marks each value that setup derived with `*` ([the printout](../../printout.md#ug-output)).
 
-| quantity | this input file | published | source |
-|---|---|---|---|
-| field gain length in the exponential regime | 2.05 +- 0.16 m | 2.5 +- 0.3 m | Ackermann Fig. 4a |
-| end of the exponential regime | 20.9 +- 1.1 m | inside the 27 m line | Ackermann Fig. 4a |
-| pulse energy there | 26.6 +- 5.7 µJ | 40 µJ characterized, 70 µJ demonstrated | Ackermann, results |
-| peak power in one slice at the exit | 2.8 to 5.0 GW | 10 GW | Ackermann, abstract |
+- `window.n_wavelength = 12` gives 3.4 slices in a cooperation length of 40 wavelengths ([the window](../../window-and-step.md#sec-window)). The program derives 10 wavelengths for this beam ([the record](../../validation.md#val-derived-spacing)). At a spacing of 6 wavelengths with twice the slices the pulse energy was within the spread over the random seeds, and the run time doubled.
+- `window.n_slice = 351` gives a window of 57.7 µm, which contains four standard deviations of the bunch on either side of its centre and 990 wavelengths beyond them at each end, one wavelength for each undulator period of the line. The headroom at the head contains the radiation of the bunch, which advances relative to the beam by 1098 wavelengths along the line with its intersections ([the record](../../validation.md#val-derived-window)). About a quarter of the slices therefore contain no electron.
+- `beam.bunch_charge` and `beam.sig_z` describe a Gaussian bunch, which is the default of `beam.z_distribution`, with the published length of 30 fs FWHM and the published peak current of 2.5 kA. The input file states no current, and the header prints the peak current that follows from the charge and the length.
+- `beam.shot_noise = true` and `field.seed_power = 0` start the radiation from the shot noise of the beam ([shot noise](../../particle-load.md#sec-noise)).
+- `field.grid_n_pts = 128` and `field.grid_half_width = 1.0e-3` give a cell of the rms beam size divided by 6.8 and a half width of 9.4 beam sizes, which the header prints as `beam size / grid cell` and `grid half width / beam size`. A cell of a seventh of the beam size is the criterion that was measured on [the Aramis line](examples.md#ex-the-aramis-line), whose beam is five times smaller ([the record](../../startup-noise.md#sn-recommendations)). A grid of half the points gave a lower pulse energy, and a grid of twice the points gave several times the fraction of the exit power outside the mode. At the same cell, half widths of 0.7 mm and 1.5 mm gave pulse energies that agree to a tenth of a percent.
+- `beam.n_particle = 4096` is 1024 beamlets in a slice, twice the 512 beamlets that setup takes where the key is not stated ([the default](../../particle-load.md#sec-quiet)). With the filter off, the fraction of the exit power outside the mode decreased as the load increased, from a quarter at 1024 macroparticles to under a tenth at 4096 and lower again at 16384. A tenth is the criterion of convergence, and the estimate of the fraction that was fitted on the Aramis line is low by more than an order of magnitude on this line ([the record](../../startup-noise.md#sn-recommendations)).
+- In the tails of the bunch a slice contains fewer electrons than the beamlets of `beam.n_particle`, and the load omits a beamlet to which the draw assigns no electron ([fewer beamlets in a slice](../../particle-load.md#pl-fewer)). In the run of the default random seed 177 of the 351 slices are loaded with fewer than `beam.n_particle` macroparticles, which the statistics file gives as `setup/n_slice_fewer_beamlets`, and 79 of them contain no particle. Those slices contain under a thousandth of the charge of the bunch, and the pulse energy does not depend on the rule by which they are loaded ([the record](../../shot-noise.md#shot-min-measured)).
+- `beam.beamlet_size` is not stated, and setup derives a beamlet of four for a run of the fundamental alone ([the size of a beamlet](../../shot-noise.md#shot-size)). At 4096 macroparticles with the filter off, a beamlet of 4 left a smaller fraction of the power outside the mode than a beamlet of 8, and a beamlet of 16 a larger one.
+- `run.source_filter` is `true`, the default, and the edge of the filter is the row `filter edge` of the card `run`. At 4096 macroparticles the filter removed most of the wide-angle power and changed the pulse energy by under a percent. At 1024 macroparticles it removed a larger fraction of the power, and the pulse energy agreed with that at 4096 at two thirds of the run time ([the filter on this line](../../startup-noise.md#sn-filter-third)).
+- `ds_step` of the undulator in the lattice is 0.0819 m, which is three periods and 55 steps in a segment, where the program derives a step of one period for a lattice that states none. At a step of one period the pulse energy was within the spread over the random seeds, and the run time was nearly three times as long ([the record](../../validation.md#val-derived-step)).
+- The `beginning` statement of the lattice states the Twiss parameters of the periodic solution of the cell, and the beam is generated matched to them ([the generated load](../../particle-load.md#pl-described)). The input file has no key for the Twiss parameters or for the energy, which is `parameter[e_tot]` of the lattice.
 
-The gain lengths agree where their bands meet and the pulse energies agree. The simulation reaches the exponential regime sooner than the machine did, which is what an ideal beam does. This input file has no energy chirp along the bunch, no wakefield from the 12 mm gap, and no error in the trajectory or the matching, and each of those lengthens a real gain curve. The chirp is the largest of them. Ackermann reports a 10 fs radiation pulse out of a 30 fs spike, because the chirp takes the rest of the spike off resonance. This input file lases over the whole spike, so its pulse is longer than the machine's.
+The statements of this section on a changed setting were recorded on 2026-09-06, and those on the filter on 2026-09-07. They were measured over four random seeds on a grid of 129 points, with beamlets of eight.
 
-The gain length is read from the 4 m window of fastest growth in the pulse energy. Read instead over the whole rise from startup to saturation it is 2.9 m, since the curve is not one exponential. Ackermann fit the exponential part of Fig. 4a, which is the same choice.
+## The published results and what the run measures
 
-## The numerical settings, and how each was chosen
+The plot shows the power, the pulse energy, the bunching and the energy change as functions of $s$. The page of this example in the manual gives what the run measured, in cards that the run writes. The published values with which they are compared are these:
 
-Every value is measured on this machine. The Aramis column is what the other examples use at 0.1 nm on a beam five times smaller.
+| quantity | published | source |
+|---|---|---|
+| field gain length in the exponential regime | 2.5 +- 0.3 m | Ackermann Fig. 4a |
+| end of the exponential regime | inside the 27 m line | Ackermann Fig. 4a |
+| pulse energy | 40 µJ characterized, 70 µJ demonstrated | Ackermann, results |
+| peak power | 10 GW | Ackermann, abstract |
 
-| setting | Aramis | here | measured |
-|---|---|---|---|
-| `grid_n_pts` | 255 | 129 | cells of sigma_x/6.8, the criterion of the convergence page. 65 points give a lower pulse energy, and 257 raise the share of the power outside the mode several times |
-| `grid_half_width` | 2e-4 m | 1.0e-3 m | 9.3 rms beam sizes. At the same cell size 0.7 mm and 1.5 mm give pulse energies that agree to a tenth of a percent, so the half width does not enter |
-| `ds_step` | 0.045 m | 0.0819 m | three periods, 55 steps per segment. One period gives a pulse energy inside the seed spread, at nearly three times the wall clock |
-| `window.n_wavelength` | 3 | 12 | 3.4 slices per cooperation length of 40 wavelengths. Six wavelengths per slice give a pulse energy inside the seed spread, at twice the wall clock |
-| `window.n_slice` | 96 | 351 | the bunch to four sigma either side, plus 990 wavelengths of slippage at each end |
-| `beam.n_particle` | 2048 | 4096 | measured with the filter off, the share of the exit power outside the mode falls with the load, from a quarter at 1024 to under the convergence page's tenth at 4096 and lower again at 16384. The filter row below is what the load now rests on |
-| `beamlet_size` | 8 | 8 | at 4096 particles, a beamlet of 4 leaves less outside the mode and one of 16 leaves more. Eight resolves three harmonics where four resolves one |
-| `run.source_filter` | T | T | the default, at the derived edge the table below records. It removes most of the wide-angle power here and moves the pulse energy by under a percent, since 4096 particles has already converged. At 1024 particles it removes a larger share and reaches the same answer at two thirds of the wall clock |
-| `beam.resample.slice_width` | 0.01 | not read | the input file describes its bunch and the loader evaluates it per slice, so nothing is resampled |
+- The field gain length is twice the row `gain length` of the card `mode and wide angle`, which is the shortest e-folding length of the power of the mode over five consecutive records. Ackermann fitted the exponential part of Fig. 4a.
+- The end of the exponential regime has no row. In the plot and in the printout the growth of the pulse energy departs from the exponential in the fourth segment, which ends at 20.4 m.
+- The pulse energy is the row `at the exit` of the card `pulse energy`, and the power summed over the window is the row `at the exit` of the card `power`.
+- The peak power is the row `largest slice at the exit` of the card `power`.
 
-The rows were measured at 129 points here and 255 on Aramis. The input files state 128 and 256, the powers of two the device field solver takes.
+Four random seeds were run on 2026-09-06 with the filter off and beamlets of eight. The field gain length, read from the 4 m of fastest growth of the pulse energy, was shorter than the published one by about a fifth, with the two ranges of uncertainty adjacent, and the exponential regime ended at about three quarters of the undulator length ([the changelog](../../changelog.md), under that day). The pulse energy at that point was 26.6 +- 5.7 µJ, and the largest power of a slice at the exit was 2.8 to 5.0 GW. Over the whole rise from the start to saturation the same curves gave a field gain length of 2.9 m, since the growth is not one exponential.
 
-Two of these do not carry over from Aramis. The convergence page estimates the wide-angle share in advance as 100/N_b times (1.57 µm/dx) squared, which gives 0.2 percent here, and the measurement with the filter off is far above it. The prefactor is the first machine's, as the page says, and it is 40 times low on this one, over cell sizes of 7.8 to 31 µm. The other is the cell size. The criterion sigma_x/7 holds, and it lands on 129 points at a 1 mm half width rather than 255 at 0.2 mm. An input file copied from `../sase` would therefore have run a grid 16 times too fine and reported a power that is mostly artifact.
+The gain length of the run is the shorter of the two, as is expected of a beam without imperfections. The input file has no energy chirp along the bunch, no wakefield of the 12 mm gap, and no error of the trajectory or of the matching, and each of those lengthens a measured gain curve. The chirp is the largest of them. Ackermann reports a radiation pulse of 10 fs from a spike of 30 fs, since the chirp takes the rest of the spike off resonance. The bunch of this input file radiates over the whole spike, so that its pulse is longer than the measured one.
 
-## The beam and the window
+## Run without the source filter
 
-The lattice carries the optics, so the bunch is generated matched to the periodic solution in the `beginning` statement, and there is no `gamma0` and no match transform. The current is derived from `bunch_charge` and `sig_z` and is never given. The window covers the bunch to four sigma either side with 990 wavelengths of slippage headroom at each end, because radiation made at the head of the bunch slips out of a shorter window before the exit. About a quarter of the slices therefore carry no charge, which is the price of holding the whole pulse.
+    lucifer lucifer.toml run.source_filter=false run.out_root=flash1-nofilter
 
-The slices away from the peak hold few electrons. Of the 351 slices, 146 hold fewer electrons than the 512 beamlets `beam.n_particle` asks for, 1.0e-5 of the bunch charge between them, and 88 of those hold less than one electron. The loader counts a whole number of electrons into each macroparticle and holds the bunch's charge ([the shot-noise load](../../shot-noise.md#shot-weight)), and a beamlet that draws no electron is not loaded. Such a slice has about one beamlet for each electron it drew and not 512, and 82 slices drew no electron and have no particles. The run therefore tracks 862392 macroparticles where 351 slices of 4096 are 1437696.
+With the filter on, the power outside the split angle is under a thousandth of the power inside it (the rows `outside / inside, mode peak` and `outside / inside, exit` of the card `mode and wide angle`), so that the total power of the field is the power of the mode. With the filter off the same input file reports about a hundred times that fraction ([the convergence of an unseeded run](../../source-filter.md#sec-convergence)). The power inside the split angle differs by less than a percent between the two runs, and the pulse energy is higher without the filter by about a twentieth, which is the power outside the angle. The printout closes with a line that begins with `!` for each thin slice, which is a slice whose power outside the split angle exceeds a tenth of the power inside it, or which contains fewer than 128 beamlets and the electrons for 128 ([the printout](../../printout.md#ug-output)). The run with the filter prints four such lines, and in the run without it about half of the slices are thin.
 
-On this input at the `ran_seed` default of 12345 the exit power summed over the window and the pulse energy are the table's. The run's own convergence report puts the power outside the split angle at well under a percent of the power inside it, so the total is the mode. With the filter off the same input file gave nearly the same power and pulse energy, with several percent of the total outside the mode. At this load the filter removes an artifact that was already small here, and the settings table above was measured without it.
+Four seeds were run with the filter on and with it off, and the two sets were analysed in the same way, which was recorded on 2026-09-07. The pulse energy at the exit and the peak bunching agreed within the spread over the seeds, and the fitted field gain length was shorter by a few percent with the filter on. The wide-angle emission is large at the start and grows more slowly than the mode, so that the fit gives a longer gain length than the mode has. That fit is neither the fit of the row `gain length` nor that of the preceding section, and the three are not compared with each other.
 
-Leaving `grid_n_pts` and `grid_half_width` out of the input file derives a grid whose cell is within a few percent of the stated one. That run gave the same pulse energy to a part in a thousand and the same ratio, so the stated grid is the derived one. The derivation rounds the point count up to a power of two, so the same input file without a grid derives the count the input file states.
+## Run with the derived grid
 
-The run takes about twenty seconds.
+    lucifer lucifer.toml field.grid_n_pts=0 field.grid_half_width=0 run.out_root=flash1-grid
+
+A value of 0 is the default of either key, with which setup derives the grid from the beam ([the input reference](../../input-reference.md#param-wavefront-grid)). The derived grid has the 128 points of the stated one, since the derivation rounds the number of points up to a power of two, and a half width of nine beam sizes, so that its cell is smaller than the stated one by a few percent. The pulse energy at the exit agrees with that of the stated grid to about a part in a thousand, and the power outside the split angle remains under a thousandth of the power inside it.
+
+The run takes about fifteen seconds.
 
 ## The lattice and the beam
 
@@ -471,8 +478,8 @@ seed_power = 0
 !
 ! e_tot follows from the resonance at 13.7 nm: lambda = l_period (1 + aw^2)/(2 gamma^2)
 ! gives gamma = 1308.21 and 668.494 MeV. The papers state 700 MeV for the machine, with
-! the lasing spike of their Fig. 2 near 680 MeV. The 4.5 percent gap is the same K
-! disagreement seen through the resonance, since K = 1.23 at 13.7 nm needs 686 MeV.
+! the lasing spike of their Fig. 2 near 680 MeV. The K disagreement appears again in the
+! energy: at 13.7 nm, K = 1.23 needs 676 MeV and the papers' K_rms = 0.9 needs 686 MeV.
 !
 ! The intersection is 0.8 m of this file's choosing: the papers name a doublet, the
 ! monitors and the wire scanners it holds, and no length. The strengths k1 = 1.3 and
