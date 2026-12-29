@@ -1,7 +1,7 @@
 lattice = "sc_line.bmad"
 
 [run]
-out_root = "gate_off"
+out_root = "switch_off"
 
 [window]
 window_length = 2.4e-8

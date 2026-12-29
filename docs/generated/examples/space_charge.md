@@ -15,7 +15,7 @@ The example runs in four commands, with Bmad only:
     lucifer lucifer.toml
     lucifer lucifer_off.toml
     lucifer lucifer_short_range.toml
-    lucifer lucifer_gate_off.toml
+    lucifer lucifer_switch_off.toml
     python -m lucifer.plot space_charge.stats.h5
 
 Space charge enters the pendulum equation as a per-particle `ez`, from per-slice radial-harmonic solves plus a whole-window long-range term (the manual's [space-charge section](../../collective-effects.md#sec-spacecharge)). The two terms answer different questions, so this example measures them separately.
@@ -36,7 +36,7 @@ The short-range harmonics measure exactly zero here, which is correct. They act 
 
 Two configurations are refused. `slice` with neither term configured, `nz = 0` and `longrange = false`, is refused, since the solve would run at its full cost and return an exact zero. `fft_3d` on an FEL element is refused, since that solver wants a three-dimensional grid this walk does not build.
 
-The master switch off while the elements still ask for `slice` is not refused, because that is how a lattice is run without space charge and without editing it. `lucifer_gate_off.toml` is that case: the same lattice, the same solver numbers, the switch false. The run prints a note saying so and tracks without space charge, measured as exactly the control run's zero.
+The master switch off while the elements still ask for `slice` is not refused, because that is how a lattice is run without space charge and without editing it. `lucifer_switch_off.toml` is that case: the same lattice, the same solver numbers, the switch false. The run prints a note saying so and tracks without space charge, measured as exactly the control run's zero.
 
 The run reports the split between the mode and the wide-angle emission of the point beamlets. That emission comes from macroparticles that occupy one grid point each, and no real beam radiates it ([SASE convergence](../../startup-noise.md)). At the exit the power outside the split angle is a fraction of a percent of the power inside it on the short-range input file, so its exit power is the mode, as is the control's. With the filter off both reported nearly half of their power as that emission. The long-range input files start dark, and what the filter leaves of their femtowatt fields is a few percent outside the mode, which is why the comparison there is made on the beam.
 
@@ -62,14 +62,14 @@ The lattice and the beam of these runs, from the statistics file of each, in the
 
 * -
   - `lucifer.toml`
-  - `lucifer_gate_off.toml`
   - `lucifer_off.toml`
   - `lucifer_short_range.toml`
+  - `lucifer_switch_off.toml`
   -
 * - [file](examples.md#q-lattice-file)
   - [`examples/space_charge/sc_line.bmad`](#file-space-charge-sc-line-bmad)
-  - [`examples/space_charge/sc_line.bmad`](#file-space-charge-sc-line-bmad)
   - [`examples/aramis.bmad`](#file-space-charge-aramis-bmad)
+  - [`examples/space_charge/sc_line.bmad`](#file-space-charge-sc-line-bmad)
   - [`examples/space_charge/sc_line.bmad`](#file-space-charge-sc-line-bmad)
   -
 * - [length](examples.md#q-lattice-length)
@@ -124,27 +124,27 @@ The lattice and the beam of these runs, from the statistics file of each, in the
 
 * -
   - `lucifer.toml`
-  - `lucifer_gate_off.toml`
   - `lucifer_off.toml`
   - `lucifer_short_range.toml`
+  - `lucifer_switch_off.toml`
   -
 * - [slices](examples.md#q-window-slices)
   - 80
   - 80
-  - 80
   - 1, steady state
+  - 80
   -
 * - [wavelengths / slice](examples.md#q-window-wavelengths-slice)
   - 3
   - 3
-  - 3
   - 1
+  - 3
   -
 * - [length](examples.md#q-window-length)
   - 24.0
   - 24.0
-  - 24.0
   - 0.100
+  - 24.0
   - nm
 :::
 ::::
@@ -156,9 +156,9 @@ The lattice and the beam of these runs, from the statistics file of each, in the
 
 * -
   - `lucifer.toml`
-  - `lucifer_gate_off.toml`
   - `lucifer_off.toml`
   - `lucifer_short_range.toml`
+  - `lucifer_switch_off.toml`
   -
 * - [reference energy](examples.md#q-beam-reference-energy)
   - 5.80
@@ -175,56 +175,56 @@ The lattice and the beam of these runs, from the statistics file of each, in the
 * - [current, peak](examples.md#q-beam-current-peak)
   - 3.00
   - 3.00
-  - 3.00
   -
+  - 3.00
   - kA
 * - [charge](examples.md#q-beam-charge)
   - 100
   - 100
-  - 100
   -
+  - 100
   - fC
 * - [bunch length](examples.md#q-beam-bunch-length)
   - 3.95
   - 3.95
-  - 3.95
   -
+  - 3.95
   - nm
 * - [emittance x, y](examples.md#q-beam-emittance-x-y)
   - 0.393, 0.393
   - 0.393, 0.393
-  - 0.393, 0.393
   - 0.392, 0.390
+  - 0.393, 0.393
   - µm
 * - [momentum spread](examples.md#q-beam-momentum-spread)
   - 0
   - 0
-  - 0
   - $8.6\times10^{-5}$
+  - 0
   -
 * - [size x, y](examples.md#q-beam-size-x-y)
   - 17.2, 24.2
   - 17.2, 24.2
-  - 17.2, 24.2
   - 17.3, 24.7
+  - 17.2, 24.2
   - µm
 * - [beta x, y](examples.md#q-beam-beta-x-y)
   - 8.58, 16.9
   - 8.58, 16.9
-  - 8.58, 16.9
   - 8.68, 17.8
+  - 8.58, 16.9
   - m
 * - [alpha x, y](examples.md#q-beam-alpha-x-y)
   - $-0.72$, $1.38$
   - $-0.72$, $1.38$
-  - $-0.72$, $1.38$
   - $-0.73$, $1.44$
+  - $-0.72$, $1.38$
   -
 * - [macroparticles / slice](examples.md#q-beam-macroparticles-slice)
   - 512
   - 512
-  - 512
   - 8192
+  - 512
   -
 * - [beamlet size](examples.md#q-beam-beamlet-size)
   - 4 \*
@@ -235,8 +235,8 @@ The lattice and the beam of these runs, from the statistics file of each, in the
 * - [current](examples.md#q-beam-current)
   -
   -
-  -
   - 3.00
+  -
   - kA
 :::
 ::::
@@ -248,9 +248,9 @@ The lattice and the beam of these runs, from the statistics file of each, in the
 
 * -
   - `lucifer.toml`
-  - `lucifer_gate_off.toml`
   - `lucifer_off.toml`
   - `lucifer_short_range.toml`
+  - `lucifer_switch_off.toml`
   -
 * - [wavelength](examples.md#q-field-wavelength)
   - 0.100
@@ -267,8 +267,8 @@ The lattice and the beam of these runs, from the statistics file of each, in the
 * - [grid points](examples.md#q-field-grid-points)
   - 128
   - 128
-  - 128
   - 256
+  - 128
   -
 * - [grid half width](examples.md#q-field-grid-half-width)
   - 200
@@ -279,8 +279,8 @@ The lattice and the beam of these runs, from the statistics file of each, in the
 * - [grid cell](examples.md#q-field-grid-cell)
   - 3.15
   - 3.15
-  - 3.15
   - 1.57
+  - 3.15
   - µm
 :::
 ::::
@@ -320,45 +320,45 @@ What each of these runs measured, from its own statistics file. A value has the 
 
 * -
   - `lucifer.toml`
-  - `lucifer_gate_off.toml`
   - `lucifer_off.toml`
   - `lucifer_short_range.toml`
+  - `lucifer_switch_off.toml`
   -
 * - [at the exit](examples.md#q-pulse-energy-at-the-exit)
   - $1.6593\times10^{-32}$
   - $6.5230\times10^{-33}$
-  - $6.5230\times10^{-33}$
   - $2.8399\times10^{-10}$
+  - $6.5230\times10^{-33}$
   - J
 * - [in the window, at the exit](examples.md#q-pulse-energy-in-the-window-at-the-exit)
   - $2.1429\times10^{-33}$
   - $1.6893\times10^{-33}$
-  - $1.6893\times10^{-33}$
   - $2.8399\times10^{-10}$
+  - $1.6893\times10^{-33}$
   - J
 * - [largest](examples.md#q-pulse-energy-largest)
   - $1.6593\times10^{-32}$
   - $6.5230\times10^{-33}$
-  - $6.5230\times10^{-33}$
   - $4.8123\times10^{-10}$
+  - $6.5230\times10^{-33}$
   - J
 * - [largest at s](examples.md#q-pulse-energy-largest-at-s)
   - 56.240
   - 56.240
-  - 56.240
   - 38.045
+  - 56.240
   - m
 * - [after the first element](examples.md#q-pulse-energy-after-the-first-element)
   - $6.3849\times10^{-37}$
   - $5.0809\times10^{-37}$
-  - $5.0809\times10^{-37}$
   - $1.3566\times10^{-15}$
+  - $5.0809\times10^{-37}$
   - J
 * - [e-folding length](examples.md#q-pulse-energy-e-folding-length)
   - 1.5785
   - 1.8252
-  - 1.8252
   - 2.1296
+  - 1.8252
   - m
 :::
 ::::
@@ -370,57 +370,57 @@ What each of these runs measured, from its own statistics file. A value has the 
 
 * -
   - `lucifer.toml`
-  - `lucifer_gate_off.toml`
   - `lucifer_off.toml`
   - `lucifer_short_range.toml`
+  - `lucifer_switch_off.toml`
   -
 * - [at the exit](examples.md#q-power-at-the-exit)
   - $2.1414\times10^{-15}$
   - $1.6881\times10^{-15}$
-  - $1.6881\times10^{-15}$
   - $8.5138\times10^{8}$
+  - $1.6881\times10^{-15}$
   - W
 * - [at the exit / slice](examples.md#q-power-at-the-exit-slice)
   - $2.6767\times10^{-17}$
   - $2.1102\times10^{-17}$
-  - $2.1102\times10^{-17}$
   - $8.5138\times10^{8}$
+  - $2.1102\times10^{-17}$
   - W
 * - [largest slice at the exit](examples.md#q-power-largest-slice-at-the-exit)
   - $1.0940\times10^{-16}$
   - $5.9339\times10^{-17}$
-  - $5.9339\times10^{-17}$
   - $8.5138\times10^{8}$
+  - $5.9339\times10^{-17}$
   - W
 * - [spread over slices at the exit](examples.md#q-power-spread-over-slices-at-the-exit)
   - 1.2365
   - 1.1445
-  - 1.1445
   -
+  - 1.1445
   -
 * - [largest](examples.md#q-power-largest)
   - $3.0552\times10^{-15}$
   - $2.2033\times10^{-15}$
-  - $2.2033\times10^{-15}$
   - $1.4427\times10^{9}$
+  - $2.2033\times10^{-15}$
   - W
 * - [largest at s](examples.md#q-power-largest-at-s)
   - 56.106
   - 56.240
-  - 56.240
   - 38.045
+  - 56.240
   - m
 * - [after the first element](examples.md#q-power-after-the-first-element)
   - $5.5950\times10^{-19}$
   - $4.3163\times10^{-19}$
-  - $4.3163\times10^{-19}$
   - 4067.1
+  - $4.3163\times10^{-19}$
   - W
 * - [after the first element / slice](examples.md#q-power-after-the-first-element-slice)
   - $6.9938\times10^{-21}$
   - $5.3954\times10^{-21}$
-  - $5.3954\times10^{-21}$
   - 4067.1
+  - $5.3954\times10^{-21}$
   - W
 :::
 ::::
@@ -432,45 +432,45 @@ What each of these runs measured, from its own statistics file. A value has the 
 
 * -
   - `lucifer.toml`
-  - `lucifer_gate_off.toml`
   - `lucifer_off.toml`
   - `lucifer_short_range.toml`
+  - `lucifer_switch_off.toml`
   -
 * - [at the start](examples.md#q-bunching-at-the-start)
   - $5.1226\times10^{-17}$
   - $5.1226\times10^{-17}$
-  - $5.1226\times10^{-17}$
   - $3.8601\times10^{-17}$
+  - $5.1226\times10^{-17}$
   -
 * - [at the exit](examples.md#q-bunching-at-the-exit)
   - $3.4718\times10^{-13}$
   - $2.4250\times10^{-13}$
-  - $2.4250\times10^{-13}$
   - 0.24500
+  - $2.4250\times10^{-13}$
   -
 * - [largest slice at the exit](examples.md#q-bunching-largest-slice-at-the-exit)
   - $1.5445\times10^{-12}$
   - $6.2266\times10^{-13}$
-  - $6.2266\times10^{-13}$
   - 0.24500
+  - $6.2266\times10^{-13}$
   -
 * - [largest](examples.md#q-bunching-largest)
   - $3.5406\times10^{-13}$
   - $2.4307\times10^{-13}$
-  - $2.4307\times10^{-13}$
   - 0.30435
+  - $2.4307\times10^{-13}$
   -
 * - [largest at s](examples.md#q-bunching-largest-at-s)
   - 56.680
   - 56.760
-  - 56.760
   - 39.031
+  - 56.760
   - m
 * - [slice power there](examples.md#q-bunching-slice-power-there)
   - $1.0940\times10^{-16}$
   - $5.9339\times10^{-17}$
-  - $5.9339\times10^{-17}$
   - $1.3867\times10^{9}$
+  - $5.9339\times10^{-17}$
   - W
 :::
 ::::
@@ -482,63 +482,63 @@ What each of these runs measured, from its own statistics file. A value has the 
 
 * -
   - `lucifer.toml`
-  - `lucifer_gate_off.toml`
   - `lucifer_off.toml`
   - `lucifer_short_range.toml`
+  - `lucifer_switch_off.toml`
   -
 * - [split angle](examples.md#q-mode-and-wide-angle-split-angle)
   - 3.0203
   - 3.0203
-  - 3.0203
   - 2.9849
+  - 3.0203
   - µrad
 * - [mode peak](examples.md#q-mode-and-wide-angle-mode-peak)
   - $2.9784\times10^{-15}$
   - $2.1616\times10^{-15}$
-  - $2.1616\times10^{-15}$
   - $1.4415\times10^{9}$
+  - $2.1616\times10^{-15}$
   - W
 * - [mode peak at s](examples.md#q-mode-and-wide-angle-mode-peak-at-s)
   - 56.240
   - 56.240
-  - 56.240
   - 37.240
+  - 56.240
   - m
 * - [bunching at the mode peak](examples.md#q-mode-and-wide-angle-bunching-at-the-mode-peak)
   - $3.4545\times10^{-13}$
   - $2.4296\times10^{-13}$
-  - $2.4296\times10^{-13}$
   - 0.29716
+  - $2.4296\times10^{-13}$
   -
 * - [gain length](examples.md#q-mode-and-wide-angle-gain-length)
   - 1.7363
   - 2.0868
-  - 2.0868
   - 2.1296
+  - 2.0868
   - m
 * - [exit power inside](examples.md#q-mode-and-wide-angle-exit-power-inside)
   - $2.1004\times10^{-15}$
   - $1.6569\times10^{-15}$
-  - $1.6569\times10^{-15}$
   - $8.4848\times10^{8}$
+  - $1.6569\times10^{-15}$
   - W
 * - [exit power outside](examples.md#q-mode-and-wide-angle-exit-power-outside)
   - $4.0986\times10^{-17}$
   - $3.1211\times10^{-17}$
-  - $3.1211\times10^{-17}$
   - $2.8995\times10^{6}$
+  - $3.1211\times10^{-17}$
   - W
 * - [outside / inside, largest](examples.md#q-mode-and-wide-angle-outside-inside-largest)
   - 0.018363
   - 0.019294
-  - 0.019294
   - $7.2226\times10^{-4}$
+  - 0.019294
   -
 * - [outside / inside, exit](examples.md#q-mode-and-wide-angle-outside-inside-exit)
   - 0.019513
   - 0.018836
-  - 0.018836
   - 0.0034173
+  - 0.018836
   -
 :::
 ::::
@@ -550,9 +550,9 @@ What each of these runs measured, from its own statistics file. A value has the 
 
 * -
   - `lucifer.toml`
-  - `lucifer_gate_off.toml`
   - `lucifer_off.toml`
   - `lucifer_short_range.toml`
+  - `lucifer_switch_off.toml`
   -
 * - [mean, start](examples.md#q-beam-energy-mean-start)
   - 5.8038
@@ -563,26 +563,26 @@ What each of these runs measured, from its own statistics file. A value has the 
 * - [mean, exit](examples.md#q-beam-energy-mean-exit)
   - 5.8038
   - 5.8038
-  - 5.8038
   - 5.8035
+  - 5.8038
   - GeV
 * - [mean, exit minus start](examples.md#q-beam-energy-mean-exit-minus-start)
   - 0.68505
   - 0
-  - 0
   - $-284.24$
+  - 0
   - keV
 * - [slice spread, start](examples.md#q-beam-energy-slice-spread-start)
   - 0
   - 0
-  - 0
   - 501.37
+  - 0
   - keV
 * - [slice spread, exit](examples.md#q-beam-energy-slice-spread-exit)
   - $1.4992\times10^{-6}$
   - 0
-  - 0
   - $2.5444\times10^{6}$
+  - 0
   - eV
 * - [span over slices, exit](examples.md#q-beam-energy-span-over-slices-exit)
   - 39.466
@@ -600,9 +600,9 @@ What each of these runs measured, from its own statistics file. A value has the 
 
 * -
   - `lucifer.toml`
-  - `lucifer_gate_off.toml`
   - `lucifer_off.toml`
   - `lucifer_short_range.toml`
+  - `lucifer_switch_off.toml`
   -
 * - [records](examples.md#q-run-records)
   - 1105
@@ -619,26 +619,26 @@ What each of these runs measured, from its own statistics file. A value has the 
 * - [filter mode angle](examples.md#q-run-filter-mode-angle)
   - 3.0203
   - 3.0203
-  - 3.0203
   - 2.9849
+  - 3.0203
   - µrad
 * - [filter rho angle](examples.md#q-run-filter-rho-angle)
   - 2.6268
   - 2.6268
-  - 2.6268
   - 2.6168
+  - 2.6268
   - µrad
 * - [filter angle ratio](examples.md#q-run-filter-angle-ratio)
   - 1.1498
   - 1.1498
-  - 1.1498
   - 1.1407
+  - 1.1498
   -
 * - [filter edge](examples.md#q-run-filter-edge)
   - 3.0203
   - 3.0203
-  - 3.0203
   - 2.9849
+  - 3.0203
   - µrad
 :::
 ::::
@@ -685,44 +685,6 @@ longrange = true
 
 [bmad]
 csr_and_space_charge_on = true
-```
-
-### `lucifer_gate_off.toml`
-
-{download}`lucifer_gate_off.toml <../../../examples/space_charge/lucifer_gate_off.toml>`
-
-```toml
-lattice = "sc_line.bmad"
-
-[run]
-out_root = "gate_off"
-
-[window]
-window_length = 2.4e-8
-n_wavelength = 3
-
-[beam]
-n_particle = 512
-bunch_charge = 1.003345e-13
-sig_z = 4e-9
-sig_pz = 0
-a_norm_emit = 4e-7
-b_norm_emit = 4e-7
-
-[field]
-lambda0 = 1e-10
-grid_n_pts = 128
-grid_half_width = 2e-4
-seed_power = 0
-
-[space_charge]
-rmax = 250e-6
-nz = 2
-nphi = 1
-longrange = true
-
-[bmad]
-csr_and_space_charge_on = false
 ```
 
 ### `lucifer_off.toml`
@@ -785,6 +747,44 @@ nphi = 1
 
 [bmad]
 csr_and_space_charge_on = true
+```
+
+### `lucifer_switch_off.toml`
+
+{download}`lucifer_switch_off.toml <../../../examples/space_charge/lucifer_switch_off.toml>`
+
+```toml
+lattice = "sc_line.bmad"
+
+[run]
+out_root = "switch_off"
+
+[window]
+window_length = 2.4e-8
+n_wavelength = 3
+
+[beam]
+n_particle = 512
+bunch_charge = 1.003345e-13
+sig_z = 4e-9
+sig_pz = 0
+a_norm_emit = 4e-7
+b_norm_emit = 4e-7
+
+[field]
+lambda0 = 1e-10
+grid_n_pts = 128
+grid_half_width = 2e-4
+seed_power = 0
+
+[space_charge]
+rmax = 250e-6
+nz = 2
+nphi = 1
+longrange = true
+
+[bmad]
+csr_and_space_charge_on = false
 ```
 
 (file-space-charge-sc-line-bmad)=
@@ -922,72 +922,6 @@ The printout of each input file, the header with its settings and its derived qu
  ╰─────────────────────────────────────────────────────────────────────────────╯
 ```
 
-### The printout of `lucifer_gate_off.toml`
-
-```text
-  ╷     ╷  ╷  ╭───  ╷  ╭───  ╭───  ╭──╮   Simulation of free-electron lasers
-  │     │  │  │     │  ├──   ├──   ├─┬╯
-  ╰───  ╰──╯  ╰───  ╵  ╵     ╰───  ╵ ╰─
-
- ╭── files ────────────────────────────────────────────────────────────────────╮
- │ input     lucifer_gate_off.toml                                             │
- │ lattice   sc_line.bmad                                                      │
- │ resolved  gate_off.resolved.toml                                            │
- ├── lattice ───────────────────────────┬── window ────────────────────────────┤
- │ length       57.0 m                  │ n_wavelength  3                      │
- │ elements     49                      │ n_slice       80                   * │
- │ FEL segments 12                      │ window_length 24.0 nm                │
- │ e_tot        5.804 GeV               │                                      │
- ├── beam ──────────────────────────────┼── field ─────────────────────────────┤
- │ n_particle   512                     │ lambda0           100.0 pm           │
- │ bunch_charge 100.334 fC              │ grid_n_pts        128                │
- │ sig_z        4.0 nm                  │ grid_half_width   200.0 µm           │
- │ sig_pz       0.0                     │ seed_power        0 W                │
- │ a_norm_emit  400.0 nm rad            │ harmonics         1                  │
- │ b_norm_emit  400.0 nm rad            ├── noise ─────────────────────────────┤
- │ load_mode    sample                  │ quiet_start       true               │
- │ beamlet_size 4                     * │ shot_noise        false              │
- │                                      │ shot_noise_method weight             │
- ├── run ───────────────────────────────┼── bmad ──────────────────────────────┤
- │ out_root      gate_off               │ radiation_damping_on    false        │
- │ source_filter true                   │ csr_and_space_charge_on false        │
- │ ran_seed      12345                  │ sr_wakes_on             true         │
- │ migrate       false                  │                                      │
- ├── wake ──────────────────────────────┼── space_charge ──────────────────────┤
- │                                      │ rmax      250.0 µm                   │
- │                                      │ nz        2                          │
- │                                      │ nphi      1                          │
- │                                      │ longrange true                       │
- ├── derived ───────────────────────────┼──────────────────────────────────────┤
- │ photon energy     12.40 keV          │ gamma0                      11357.82 │
- │ rho (1D)          5.13e-4            │ gain length (1D)            1.344 m  │
- │ peak current      2.998 kA           │ cooperation length          15.51 nm │
- │ beam size         21.37 µm           │ 4 pi emittance / lambda0    4.43     │
- │ window            24.00 nm           │ slippage / window           14.8     │
- │ slice spacing     300.0 pm           │ cooperation length / slice  51.7     │
- │ grid cell         3.150 µm           │ beam size / grid cell       6.78     │
- │ filter edge       3.020 µrad         │ grid half width / beam size 9.36     │
- │ electrons / slice 1.87e4             │ electrons / beamlet         146      │
- │ macroparticles    40960              │ gain length / step          29.9     │
- │ beamlets / slice  128                │ step slippage / plane       1.0      │
- ├── storage ───────────────────────────┴──────────────────────────────────────┤
- │ pulse file   331.6 MB   1184 slices leave the window                        │
- ├── work ─────────────────────────────────────────────────────────────────────┤
- │ threads 12      FEL steps 1068      particle-steps 4.37e7                   │
- ╰─────────────────────────────────────────────────────────────────────────────╯
-   * derived     ~ command line     (blank) input file or default
- ! slippage / window = 14.8, above 0.5
-
- ╭── result ────────────────────────────┬──────────────────────────────────────╮
- │ exit power        1.688 fW           │ exit pulse energy 6.523E-33 J        │
- │ exit bunching     0.0000             │ window energy     1.689E-33 J        │
- │ tracked to        57.000 m           │ element ends      48                 │
- │ split angle       3.02 µrad          │ mode peak at      56.240 m           │
- │ outside / inside  0.02 (peak)        │ outside / inside  0.02 (exit)        │
- │ escaped energy h1 4.834E-33 J        │ slices that left  1184               │
- ╰─────────────────────────────────────────────────────────────────────────────╯
-```
-
 ### The printout of `lucifer_off.toml`
 
 ```text
@@ -1106,5 +1040,71 @@ The printout of each input file, the header with its settings and its derived qu
  │ tracked to       57.000 m            │ element ends      48                 │
  │ split angle      2.985 µrad          │ mode peak at      37.240 m           │
  │ outside / inside 7.22e-4 (peak)      │ outside / inside  3.42e-3 (exit)     │
+ ╰─────────────────────────────────────────────────────────────────────────────╯
+```
+
+### The printout of `lucifer_switch_off.toml`
+
+```text
+  ╷     ╷  ╷  ╭───  ╷  ╭───  ╭───  ╭──╮   Simulation of free-electron lasers
+  │     │  │  │     │  ├──   ├──   ├─┬╯
+  ╰───  ╰──╯  ╰───  ╵  ╵     ╰───  ╵ ╰─
+
+ ╭── files ────────────────────────────────────────────────────────────────────╮
+ │ input     lucifer_switch_off.toml                                           │
+ │ lattice   sc_line.bmad                                                      │
+ │ resolved  switch_off.resolved.toml                                          │
+ ├── lattice ───────────────────────────┬── window ────────────────────────────┤
+ │ length       57.0 m                  │ n_wavelength  3                      │
+ │ elements     49                      │ n_slice       80                   * │
+ │ FEL segments 12                      │ window_length 24.0 nm                │
+ │ e_tot        5.804 GeV               │                                      │
+ ├── beam ──────────────────────────────┼── field ─────────────────────────────┤
+ │ n_particle   512                     │ lambda0           100.0 pm           │
+ │ bunch_charge 100.334 fC              │ grid_n_pts        128                │
+ │ sig_z        4.0 nm                  │ grid_half_width   200.0 µm           │
+ │ sig_pz       0.0                     │ seed_power        0 W                │
+ │ a_norm_emit  400.0 nm rad            │ harmonics         1                  │
+ │ b_norm_emit  400.0 nm rad            ├── noise ─────────────────────────────┤
+ │ load_mode    sample                  │ quiet_start       true               │
+ │ beamlet_size 4                     * │ shot_noise        false              │
+ │                                      │ shot_noise_method weight             │
+ ├── run ───────────────────────────────┼── bmad ──────────────────────────────┤
+ │ out_root      switch_off             │ radiation_damping_on    false        │
+ │ source_filter true                   │ csr_and_space_charge_on false        │
+ │ ran_seed      12345                  │ sr_wakes_on             true         │
+ │ migrate       false                  │                                      │
+ ├── wake ──────────────────────────────┼── space_charge ──────────────────────┤
+ │                                      │ rmax      250.0 µm                   │
+ │                                      │ nz        2                          │
+ │                                      │ nphi      1                          │
+ │                                      │ longrange true                       │
+ ├── derived ───────────────────────────┼──────────────────────────────────────┤
+ │ photon energy     12.40 keV          │ gamma0                      11357.82 │
+ │ rho (1D)          5.13e-4            │ gain length (1D)            1.344 m  │
+ │ peak current      2.998 kA           │ cooperation length          15.51 nm │
+ │ beam size         21.37 µm           │ 4 pi emittance / lambda0    4.43     │
+ │ window            24.00 nm           │ slippage / window           14.8     │
+ │ slice spacing     300.0 pm           │ cooperation length / slice  51.7     │
+ │ grid cell         3.150 µm           │ beam size / grid cell       6.78     │
+ │ filter edge       3.020 µrad         │ grid half width / beam size 9.36     │
+ │ electrons / slice 1.87e4             │ electrons / beamlet         146      │
+ │ macroparticles    40960              │ gain length / step          29.9     │
+ │ beamlets / slice  128                │ step slippage / plane       1.0      │
+ ├── storage ───────────────────────────┴──────────────────────────────────────┤
+ │ pulse file   331.6 MB   1184 slices leave the window                        │
+ ├── work ─────────────────────────────────────────────────────────────────────┤
+ │ threads 12      FEL steps 1068      particle-steps 4.37e7                   │
+ ╰─────────────────────────────────────────────────────────────────────────────╯
+   * derived     ~ command line     (blank) input file or default
+ ! slippage / window = 14.8, above 0.5
+
+ ╭── result ────────────────────────────┬──────────────────────────────────────╮
+ │ exit power        1.688 fW           │ exit pulse energy 6.523E-33 J        │
+ │ exit bunching     0.0000             │ window energy     1.689E-33 J        │
+ │ tracked to        57.000 m           │ element ends      48                 │
+ │ split angle       3.02 µrad          │ mode peak at      56.240 m           │
+ │ outside / inside  0.02 (peak)        │ outside / inside  0.02 (exit)        │
+ │ escaped energy h1 4.834E-33 J        │ slices that left  1184               │
  ╰─────────────────────────────────────────────────────────────────────────────╯
 ```
