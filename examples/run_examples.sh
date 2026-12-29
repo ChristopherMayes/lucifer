@@ -281,7 +281,7 @@ run_dir () {   # <dir> <index>
   # Each example also gets the figure of its line, <dir>-lattice.svg, the beta functions of
   # the beam of the primary input file's run over the lattice layout, and the figure of its
   # pulse energy, <dir>-growth.svg, with the measured values marked. The sections "The
-  # lattice and the beam" and "Measured on this run" of its page show them. Under
+  # lattice and the beam" and "Measurements" of its page show them. Under
   # --no-figures both are drawn into the scratch directory at a low resolution, so the two
   # routines run on every example in every examples job, as a figure.args figure does.
   if [[ $status -eq 0 ]]; then

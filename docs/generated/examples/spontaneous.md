@@ -174,7 +174,7 @@ The lattice and the beam of these runs, from the statistics file of each, in the
 
 :::::
 
-## Measured on this run
+## Measurements
 
 :::{figure} spontaneous-growth.svg
 :label: fig-growth-spontaneous

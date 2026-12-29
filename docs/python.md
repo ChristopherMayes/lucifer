@@ -273,7 +273,7 @@ growth("sase.stats.h5")
 
 ![the pulse energy of the SASE example on a logarithmic axis, rising from 0.1 pJ to 1.54 nJ along 57 m, with the energy of the window below it in a sawtooth, a mark of 9.42 pJ at the end of the first undulator and a broken line of e-folding length 15.2 m near 30 m](generated/python/growth.svg)
 
-On the example `sase` the pulse energy is 9.42 pJ at the end of the first undulator and 1.54 nJ at the exit, and its e-folding length over the records of the gain length is 15.2 m, where the gain length of the mode is 4.36 m. The window of that example is shorter than the slippage, so that most of the light leaves the window and is no longer amplified. The two lengths agree where the window holds the slippage and the power is in the mode, and they differ where the wide-angle emission is a large part of the pulse energy. The section `Measured on this run` of each example page shows this figure for its own run.
+On the example `sase` the pulse energy is 9.42 pJ at the end of the first undulator and 1.54 nJ at the exit, and its e-folding length over the records of the gain length is 15.2 m, where the gain length of the mode is 4.36 m. The window of that example is shorter than the slippage, so that most of the light leaves the window and is no longer amplified. The two lengths agree where the window holds the slippage and the power is in the mode, and they differ where the wide-angle emission is a large part of the pulse energy. The section `Measurements` of the page of each example that `examples/run_examples.sh` runs shows this figure for its own run.
 
 From the command line, by default to `<out_root>-growth.png`:
 

@@ -166,7 +166,7 @@ The lattice and the beam of this run, from the statistics file, in the groups of
 
 :::::
 
-## Measured on this run
+## Measurements
 
 :::{figure} sase_wake-growth.svg
 :label: fig-growth-sase-wake

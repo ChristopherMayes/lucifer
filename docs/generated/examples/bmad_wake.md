@@ -180,7 +180,7 @@ The lattice and the beam of these runs, from the statistics file of each, in the
 
 :::::
 
-## Measured on this run
+## Measurements
 
 :::{figure} bmad_wake-growth.svg
 :label: fig-growth-bmad-wake

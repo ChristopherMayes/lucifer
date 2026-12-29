@@ -158,12 +158,12 @@ Run outputs are not committed. `.gitignore` in this directory covers them by ext
 
 ## Where the numbers come from
 
-Every section headed "Measured on this run" on these pages is written by the runner, `examples/run_examples.sh`, from the stats file and the log of each run it makes, into `examples/measured.tsv`. The keystone regenerates that file and these pages and requires no diff, so a number on a page is the number the current binary gives. The section "The lattice and the beam" of each page is written from the same file, and its figure by `lucifer.plot.lattice` from the statistics file of the run.
+On the page of an example that the runner `examples/run_examples.sh` runs, the section "Measurements" is written from `examples/measured.tsv`, which the runner writes from the stats file and the log of each run it makes. An example that is run by hand has no rows in the file, and its README states its measurements itself. The keystone regenerates that file and these pages and requires no diff, so a number on a page is the number the current binary gives. The section "The lattice and the beam" of each page is written from the same file, and its figure by `lucifer.plot.lattice` from the statistics file of the run.
 
 (ex-quantities)=
 ## The quantities of an example page
 
-Each example page states its lattice and its beam, and what its run measured, in cards. A label of a card is defined here, under the name of its card. The first five cards are those of the section "The lattice and the beam", in the groups of the header that the program prints, and the others are those of the section "Measured on this run". Every quantity is read or computed from the statistics file of the run by `tests/scripts/example_record.py`.
+Each example page states its lattice and its beam, and what its run measured, in cards. A label of a card is defined here, under the name of its card. The first five cards are those of the section "The lattice and the beam", in the groups of the header that the program prints, and the others are those of the section "Measurements". Every quantity is read or computed from the statistics file of the run by `tests/scripts/example_record.py`.
 
 ### lattice
 
