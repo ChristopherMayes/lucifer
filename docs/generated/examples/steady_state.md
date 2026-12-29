@@ -161,7 +161,7 @@ The lattice and the beam of this run, from the statistics file, in the groups of
 
 :::::
 
-## Measured on this run
+## Measurements
 
 :::{figure} steady_state-growth.svg
 :label: fig-growth-steady-state

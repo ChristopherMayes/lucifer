@@ -24,7 +24,8 @@ Usage:
 
 Every relative link in a README is rewritten for the page's new depth, and any link form
 this script does not recognize is an error rather than a guess. A wrong rewrite would
-leave a dead link on the page with no message.
+leave a dead link on the page with no message. The closing paragraph of a README that
+links its own page is left out of the page.
 """
 
 import argparse
@@ -84,6 +85,19 @@ def rewrite_links(text, names, where):
         raise SystemExit(f"{where}: unrecognized link target {t!r}. Teach "
                          "report_examples.py this form rather than letting it guess.")
     return LINK.sub(sub, text)
+
+
+def strip_page_link(body, name):
+    """Return the body of a README without its closing link to its own generated page.
+
+    A README may end with one paragraph that links ../../docs/generated/examples/<name>.md,
+    for a reader on the forge. The page is the target of that link, so it leaves the
+    paragraph out."""
+    paragraphs = body.rstrip("\n").split("\n\n")
+    target = f"](../../docs/generated/examples/{name}.md)"
+    if target in paragraphs[-1] and "\n" not in paragraphs[-1].strip("\n"):
+        return "\n\n".join(paragraphs[:-1]) + "\n"
+    return body
 
 
 def split_title(text, where):
@@ -746,7 +760,7 @@ def definitions():
            "Each example page states its lattice and its beam, and what its run measured, in cards. A label of a "
            "card is defined here, under the name of its card. The first five cards are those of the section "
            "\"The lattice and the beam\", in the groups of the header that the program prints, and the others are "
-           "those of the section \"Measured on this run\". Every quantity is read or computed from the "
+           "those of the section \"Measurements\". Every quantity is read or computed from the "
            "statistics file of the run by `tests/scripts/example_record.py`.", ""]
     for group, entries in DEFINE.items():
         out += [f"### {group}", ""]
@@ -837,7 +851,7 @@ def result_section(page, d, inputs, figure):
     the cards of RESULT."""
     names = sorted(inputs, key=lambda n: (n != "lucifer.toml", n))
     cols = {n: result_groups(inputs[n], f"{d.name}/{n}") for n in names}
-    page += ["## Measured on this run", ""]
+    page += ["## Measurements", ""]
     q = inputs[names[0]]
     if figure and float(q.get("exit_pulse_energy", ("0",))[0]) > 0:
         def val(name, units):
@@ -919,9 +933,10 @@ def main():
     text = text[:head.end()] + "\n".join(aramis) + "\n" + text[head.end():]
     page += [text, "",
             "## Where the numbers come from", "",
-            "Every section headed \"Measured on this run\" on these pages is written by the runner, "
-            "`examples/run_examples.sh`, from the stats file and the log of each run it makes, into "
-            "`examples/measured.tsv`. The keystone regenerates that file and these pages and "
+            "On the page of an example that the runner `examples/run_examples.sh` runs, the section "
+            "\"Measurements\" is written from `examples/measured.tsv`, which the runner writes from the stats "
+            "file and the log of each run it makes. An example that is run by hand has no rows in the file, and its "
+            "README states its measurements itself. The keystone regenerates that file and these pages and "
             "requires no diff, so a number on a page is the number the current binary gives. The section "
             "\"The lattice and the beam\" of each page is written from the same file, and its figure by "
             "`lucifer.plot.lattice` from the statistics file of the run.", "",
@@ -952,6 +967,7 @@ def main():
                  f"`{ARCHIVE_ROOT}`, and the commands of this page run in `{ARCHIVE_ROOT}/{d.name}`, which in a clone "
                  f"of the repository is `examples/{d.name}`. `lucifer` is the program "
                  "([the installation guide](../../install.md)).", ""]
+        body = strip_page_link(body, d.name)
         page += [rewrite_links(body, names, readme).rstrip("\n"), ""]
         # Every lattice file the page shows, by the path the case names it with, from the
         # directory above examples/.

@@ -185,7 +185,7 @@ The lattice and the beam of these runs, from the statistics file of each, in the
 
 :::::
 
-## Measured on this run
+## Measurements
 
 :::{figure} mixed_line-growth.svg
 :label: fig-growth-mixed-line

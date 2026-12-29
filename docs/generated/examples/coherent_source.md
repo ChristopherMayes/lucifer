@@ -189,7 +189,7 @@ The lattice and the beam of these runs, from the statistics file of each, in the
 
 :::::
 
-## Measured on this run
+## Measurements
 
 :::{figure} coherent_source-growth.svg
 :label: fig-growth-coherent-source
