@@ -292,7 +292,7 @@ What this run measured, from its statistics file. A value has the five significa
 * - [exit power outside](examples.md#q-mode-and-wide-angle-exit-power-outside)
   - 3.1207
   - MW
-* - [outside / inside, largest](examples.md#q-mode-and-wide-angle-outside-inside-largest)
+* - [outside / inside, mode peak](examples.md#q-mode-and-wide-angle-outside-inside-mode-peak)
   - $7.1586\times10^{-4}$
   -
 * - [outside / inside, exit](examples.md#q-mode-and-wide-angle-outside-inside-exit)

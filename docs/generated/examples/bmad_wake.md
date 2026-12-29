@@ -363,7 +363,7 @@ What each of these runs measured, from its own statistics file. A value has the 
   - 1.2484
   - 1.2702
   - MW
-* - [outside / inside, largest](examples.md#q-mode-and-wide-angle-outside-inside-largest)
+* - [outside / inside, mode peak](examples.md#q-mode-and-wide-angle-outside-inside-mode-peak)
   - 0.013397
   - 0.013443
   -
