@@ -1,29 +1,31 @@
 # FEL examples
 
-The examples are self-contained runs of the FEL tracker, one command each, with no Genesis 1.3 Version 4 (Genesis4) and no dump files. The one exception is `saturation_demo/`, the three-way comparison, which needs the genesis4 binary. Every directory holds its own README. It says what the example demonstrates and what to look for in the plot. The quantities measured on each run are in a table on the example's page, written by the runner. `lcls_electrons/` is run by hand, since it takes over an hour, and its README states what its run measured.
+Each directory of `examples/` is one example, which runs in that directory with the program and Bmad alone. The one exception is `saturation_demo/`, which compares the program with Genesis 1.3 Version 4 (Genesis4) and needs the genesis4 binary.
 
-The validation suite, which compares against Genesis4, is in `tests/`. The physics itself, with equations, conventions and provenance, is the manual, [`docs/fel-physics.md`](../docs/fel-physics.md).
+The README of an example states its task, its commands, the choices of its input files and what the run shows. For an example that `run_examples.sh` runs, the page of the example in the manual adds the quantities measured on the run. `run_examples.sh` leaves out `saturation_demo/` and `lcls_electrons/`, and their READMEs state what their runs measured.
+
+The validation suite, which compares the program with Genesis4, is in `tests/`. The physics, with its equations, conventions and sources, is in the manual, which begins at [`docs/fel-physics.md`](../docs/fel-physics.md).
 
 ## Running an example
 
     lucifer lucifer.toml
     python -m lucifer.plot <out_root>.stats.h5            # needs pip install -e "python[plot]"
 
-An example runs in its own directory, with the two commands above. `lucifer` is the program, which a build writes as `build-release/bin/lucifer` ([the installation guide](../docs/install.md)), and every README names it as these lines do. In a clone of the repository the directory of an example is `examples/<example>`.
+The commands that a README gives have the form of the two above. `lucifer` is the program, which a build writes as `build-release/bin/lucifer` ([the installation guide](../docs/install.md)), and every README names it as these lines do. In a clone of the repository the directory of an example is `examples/<example>`.
 
-Every input file is named `lucifer.toml`, and variants carry a descriptive suffix: `lucifer_detuned.toml`, `lucifer_transcribed.toml`. That is a convention for reading a directory. The program looks for no default name: the file name is an argument, and any name works.
+The first input file of an example is named `lucifer.toml`, and a further one has a suffix that describes it, as in `lucifer_detuned.toml` and `lucifer_transcribed.toml`. The two input files of `saturation_demo/`, which its `run.sh` runs, are named for their methods. The names are a convention, and the program has no default name for an input file: the name is an argument, and any name is accepted.
 
-An input file carries no comment beyond the one line that says why a setting departs from its default. Each line is an input key documented in [the input reference](../docs/input-reference.md). What an input file is for is said in this file and in the directory's own README, and an input file is short enough to paste into a terminal.
+An input file has few comments or none. Each of its lines is a key that [the input reference](../docs/input-reference.md) describes, and the README of the example states what each choice is for.
 
-## Shared pieces
+`python -m lucifer.plot` draws the summary figure of a statistics file: ten panels as functions of $s$ with the lattice layout under them, and one more for a second polarization or for harmonic fields. Each panel is one call of `lucifer.plot.plot`, which [the Python page](../docs/python.md#python-plot) describes, and [reading an output file](../docs/reading-output.md) describes the file from which the panels are drawn.
 
-`aramis.bmad` is the Aramis line, which most examples call and which the next section states. The examples that need a different line carry their own lattice.
-
-`python -m lucifer.plot` draws the summary figure of any stats file, ten panels against s with the lattice layout under them, an eleventh when a second polarization is live and a twelfth when the run carries harmonic fields. Each panel is one call of `lucifer.plot.plot`, which [the Python page](../docs/python.md) describes, and what the panels mean is [reading an output file](../docs/reading-output.md).
+The files that a run writes are listed in [the files of a run](../docs/command-line.md#ug-files). They are not committed: `.gitignore` in this directory covers them by extension.
 
 ## The Aramis line
 
-`aramis.bmad` is the Bmad translation of `Aramis.lat`, the lattice of the Benchmark1-SASE case that is distributed with Genesis 1.3 Version 4 (Genesis4). The manual calls it the Aramis line, after that file. Its parameters are those of the Benchmark1-SASE case and are not taken from a publication of a facility.
+`aramis.bmad` is the Bmad translation of `Aramis.lat`, the lattice of the Benchmark1-SASE case that is distributed with Genesis4. The manual calls it the Aramis line, after that file. Its parameters are those of the Benchmark1-SASE case and are not taken from a publication of a facility.
+
+Most examples call `aramis.bmad`, and an example that needs a different line has its own lattice.
 
 | the line | |
 |---|---|
@@ -36,7 +38,7 @@ An input file carries no comment beyond the one line that says why a setting dep
 | matched Twiss functions at the entrance | beta 8.54 m and alpha -0.703 in x, beta 17.4 m and alpha 1.40 in y |
 | resonant wavelength | 0.1 nm |
 
-The examples send one beam through this line, and the page of an example states where its beam differs.
+One beam is common to the examples of this line, and the README of an example states where its beam differs.
 
 | the beam | |
 |---|---|
@@ -48,44 +50,44 @@ The examples send one beam through this line, and the page of an example states 
 | FEL parameter of the one-dimensional theory | 5.1e-4 |
 | gain length of the one-dimensional theory | 1.34 m |
 
-A time-dependent example states its window and its current profile, and a steady-state example tracks one slice of this current. The page of each example that `run_examples.sh` runs has a section on its lattice and its beam: the beta functions of the beam along the line, drawn over the lattice layout by `python -m lucifer.plot lattice`, and the lattice, the window, the beam and the field in the groups of the header that the program prints. Both are written from the statistics file of the run.
+A time-dependent example states its window and its current profile, and a steady-state example tracks one slice of this current. The page of each example that `run_examples.sh` runs has a section on its lattice and its beam. The section holds the beta functions of the beam along the line, drawn over the lattice layout by `python -m lucifer.plot lattice`, and the lattice, the window, the beam and the field in the groups of the header that the program prints. Both are written from the statistics file of the run.
 
 ## The examples
 
-Times are wall clock for a production build on twelve cores. A debug build is several times slower.
+The run time that a README states was measured with a production build on twelve cores. A debug build takes longer.
 
-| Example | What it is | Line and beam | Time |
-|---|---|---|---|
-| [`steady_state/`](steady_state/) | Seeded single-slice gain curve, and mid-run openPMD dumps | Aramis at 0.1 nm, 5.80 GeV, 3.0 kA, steady state | about five seconds |
-| [`frames/`](frames/) | A frame series along z over a slice range, with the field's reductions | two segments of Aramis, 3.0 kA uniform, 8 slices | under a second |
-| [`taper/`](taper/) | The same line with a two-stage undulator taper, past saturation | Aramis with its last four segments tapered, 3.0 kA, steady state | about five seconds |
-| [`sase/`](sase/) | Pure SASE: a time window of slices, dark start, physical shot noise, slippage | Aramis, 3.0 kA uniform, 96 slices | about half a minute |
-| [`flash1/`](flash1/) | FLASH1 at DESY at 13.7 nm from its published parameters, against its measured gain length and pulse energy | FLASH1 at 13.7 nm, 668 MeV, 2.5 kA at the peak of a Gaussian bunch | about twenty seconds |
-| [`lcls/`](lcls/) | LCLS at SLAC at 1.5 Angstrom from its published parameters, against its measured gain length and saturated power | LCLS at 0.151 nm, 13.6 GeV, 3.0 kA uniform | about a minute and a half |
-| [`sase_wake/`](sase_wake/) | The SASE run through a narrow chamber: resistive-wall, gap and roughness wakes | Aramis, the beam and the window of `sase` | about half a minute |
-| [`bmad_wake/`](bmad_wake/) | The same resistive-wall kernel through Bmad's own `z_long` machinery, against the transcribed model | Aramis, the beam and the window of `sase` | about half a minute each |
-| [`space_charge/`](space_charge/) | Long-range space charge on an attosecond bunch, and the short-range harmonics on a bunched beam | Aramis, a Gaussian bunch of 4 nm rms with 3.0 kA at its peak, and one steady-state run | a few seconds each |
-| [`migration/`](migration/) | Slice migration: 149k moves, the charge accounted, and what a run without it loses | Aramis, the beam and the window of `sase` | about fifteen seconds each |
-| [`spontaneous/`](spontaneous/) | Undulator radiation under Bmad's own damping and fluctuation switches | Aramis, 3.0 kA, steady state | about five seconds each |
-| [`unaveraged/`](unaveraged/) | One segment with no period averaging, beside its averaged twin | one segment of Aramis, 3.0 kA, steady state | about five seconds |
-| [`mixed_line/`](mixed_line/) | One unaveraged segment among eleven averaged ones, in one line | Aramis, 3.0 kA, steady state | a few seconds |
-| [`import/`](import/) | A `beam_init` bunch loaded in the keep mode and in the sample mode, tracked dark, and the openPMD round trip | Aramis, a Gaussian bunch of 1.2 nm rms with 3.0 kA at its peak | under a minute and under ten seconds |
-| [`crossed_undulator/`](crossed_undulator/) | Two polarizations: an x-planar set bunches, its quarter-turn twin radiates orthogonally | two planar undulators of 0.6 m with the period and the rms parameter of Aramis, 5.80 GeV, 3.0 kA, steady state | about a second |
-| [`harmonics/`](harmonics/) | Harmonic lasing: a dark third harmonic grows from the fundamental's bunching | one planar segment of 3.96 m with the period and the rms parameter of Aramis, 5.80 GeV, 3.0 kA, steady state | about a second |
-| [`chicane/`](chicane/) | A four-bend chicane between segments in absolute time: half a wavelength of geometry flips gain to absorption | two helical segments of 0.99 m with the undulator of Aramis and a chicane between them, 5.80 GeV, 3.0 kA, steady state | about a second each |
-| [`coherent_source/`](coherent_source/) | Tanaka's coherent-source retrieval against the per-particle deposit | Aramis, 3.0 kA, steady state | a couple of seconds each |
-| [`saturation_demo/`](saturation_demo/) | The full 57 m case to saturation, three trackers from identical dumps, one clock. Needs genesis4 | Aramis, 3.0 kA uniform, 96 slices | about twenty-five minutes |
-| [`lcls_electrons/`](lcls_electrons/) | The LCLS window of [`lcls/`](lcls/) with one particle for every electron, $1.9\times10^{8}$ of them. Needs 17 GB | LCLS, the beam and the window of `lcls` | over an hour on twelve cores |
+| Example | What it is | Line and beam |
+|---|---|---|
+| [`steady_state/`](steady_state/) | The seeded gain curve of one slice, with openPMD dumps at the third undulator segment | Aramis at 0.1 nm, 5.80 GeV, 3.0 kA, steady state |
+| [`frames/`](frames/) | A series of frames along z over a range of slices, with the reductions of the field | two segments of Aramis, 3.0 kA uniform, 8 slices |
+| [`taper/`](taper/) | The line of `steady_state` with a lower field in its last four undulator segments, past saturation | Aramis with its last four segments tapered, 3.0 kA, steady state |
+| [`sase/`](sase/) | SASE: a time-dependent run from shot noise with no seed, with slippage | Aramis, 3.0 kA uniform, 96 slices |
+| [`flash1/`](flash1/) | FLASH1 at DESY at 13.7 nm from its published parameters, compared with the measured gain length and pulse energy | FLASH1 at 13.7 nm, 668 MeV, 2.5 kA at the peak of a Gaussian bunch |
+| [`lcls/`](lcls/) | LCLS at SLAC at 1.5 Angstrom from its published parameters, compared with the measured gain length and saturated power | LCLS at 0.151 nm, 13.6 GeV, 3.0 kA uniform |
+| [`sase_wake/`](sase_wake/) | The run of `sase` with the wakes of a narrow chamber: resistive wall, undulator gap and surface roughness | Aramis, the beam and the window of `sase` |
+| [`bmad_wake/`](bmad_wake/) | The resistive-wall wake of `sase_wake` as a short-range wake of Bmad elements, compared with the transcribed wake | Aramis, the beam and the window of `sase` |
+| [`space_charge/`](space_charge/) | The long-range field of space charge on an attosecond bunch, and the short-range field on a bunched beam | Aramis, a Gaussian bunch of 4 nm rms with 3.0 kA at its peak, and one steady-state run |
+| [`migration/`](migration/) | Slice migration on and off: the particles moved, the charge dropped, and the radiation that migration adds to a load of beamlets | Aramis, the beam and the window of `sase` |
+| [`spontaneous/`](spontaneous/) | Spontaneous emission under the two radiation switches of Bmad, damping and fluctuations | Aramis, 3.0 kA, steady state |
+| [`unaveraged/`](unaveraged/) | One segment by the unaveraged method, with no average over an undulator period, and by the averaged method | one segment of Aramis, 3.0 kA, steady state |
+| [`mixed_line/`](mixed_line/) | One unaveraged segment among eleven averaged ones, in one line | Aramis, 3.0 kA, steady state |
+| [`import/`](import/) | A `beam_init` bunch loaded in the keep mode and written to an openPMD file, then read from it in the sample mode, each tracked without a seed | Aramis, a Gaussian bunch of 1.2 nm rms with 3.0 kA at its peak |
+| [`crossed_undulator/`](crossed_undulator/) | Two polarizations: a seed bunches the beam in a planar undulator, and a second one, rotated by a quarter turn, radiates in the orthogonal polarization | two planar undulators of 0.6 m with the period and the rms parameter of Aramis, 5.80 GeV, 3.0 kA, steady state |
+| [`harmonics/`](harmonics/) | A field set with the third harmonic, which grows from zero through the bunching that the seeded fundamental produces | one planar segment of 3.96 m with the period and the rms parameter of Aramis, 5.80 GeV, 3.0 kA, steady state |
+| [`chicane/`](chicane/) | A chicane of four bends between two segments in absolute time tracking: half a wavelength more delay turns amplification into absorption | two helical segments of 0.99 m with the undulator of Aramis and a chicane between them, 5.80 GeV, 3.0 kA, steady state |
+| [`coherent_source/`](coherent_source/) | The coherent source of Tanaka with few macroparticles, compared with the deposit of the source by the particles | Aramis, 3.0 kA, steady state |
+| [`saturation_demo/`](saturation_demo/) | The Benchmark1-SASE case over the whole 57 m to saturation, by Genesis4 and by both FEL methods, each with its run time. Needs genesis4 | Aramis, 3.0 kA uniform, 96 slices |
+| [`lcls_electrons/`](lcls_electrons/) | The window of `lcls` with one particle for every electron, $1.9\times10^{8}$ of them. Needs 17 GB of memory and is run by hand | LCLS, the beam and the window of `lcls` |
 
 ## What each feature is exemplified by
 
-The table has one row per feature declared in [the introduction](../docs/index.md).
+The table names an example for each feature that [the introduction](../docs/index.md) declares.
 
 | Feature | Shown by |
 |---|---|
-| The FEL element: parameters as lattice attributes | [`steady_state/`](steady_state/), and [`taper/`](taper/) for a heterogeneous line |
-| Two FEL methods, Bmad's own fel_method attribute, mixable per element in one line | [`mixed_line/`](mixed_line/), [`unaveraged/`](unaveraged/) |
-| Per-particle weights throughout | [`sase/`](sase/) for weighted shot noise, [`migration/`](migration/) for weighted migration |
+| The FEL element: its parameters are lattice attributes | [`steady_state/`](steady_state/), and [`taper/`](taper/) for a line of differing elements |
+| Two FEL methods, set for each element by the attribute `fel_method` of Bmad | [`mixed_line/`](mixed_line/), [`unaveraged/`](unaveraged/) |
+| Per-particle weights throughout | [`sase/`](sase/) for shot noise imposed through the weights, [`migration/`](migration/) for the migration of weighted particles |
 | Time dependence with an exact integer slippage shift | [`sase/`](sase/) |
 | Slice migration | [`migration/`](migration/) |
 | Collective effects: chamber wakes | [`sase_wake/`](sase_wake/) |
@@ -93,43 +95,34 @@ The table has one row per feature declared in [the introduction](../docs/index.m
 | Collective effects: space charge, short and long range | [`space_charge/`](space_charge/) |
 | Two polarizations, tilt honored | [`crossed_undulator/`](crossed_undulator/) |
 | Harmonic field sets | [`harmonics/`](harmonics/) |
-| Spontaneous emission on Bmad's switches | [`spontaneous/`](spontaneous/) |
+| Spontaneous emission under the radiation switches of Bmad | [`spontaneous/`](spontaneous/) |
 | Undulator tapering | [`taper/`](taper/) |
 | Phasing between segments | [`chicane/`](chicane/) |
 | Shared-memory parallelism, bit-identical at any thread count | Demonstrated inline, below |
-| A GPU backend for the averaged method | [`steady_state/`](steady_state/), [`sase/`](sase/), [`harmonics/`](harmonics/), [`crossed_undulator/`](crossed_undulator/) and [`migration/`](migration/) run on it with `run.device = "metal"` and `grid_n_pts = 256`, on an Apple Silicon build (the device field solver takes powers of two, and refusing 255 it names 256). Measured levels and wall times are in the validation and performance pages |
-| openPMD dumps in both directions | [`steady_state/`](steady_state/) writes mid-run, [`import/`](import/) round-trips a bunch through a file, [`frames/`](frames/) writes a series along z, [`saturation_demo/`](saturation_demo/) reads Genesis4's |
+| A GPU backend on Apple Silicon, for the averaged and the unaveraged method | [`steady_state/`](steady_state/), [`sase/`](sase/), [`harmonics/`](harmonics/), [`crossed_undulator/`](crossed_undulator/), [`migration/`](migration/) and [`unaveraged/`](unaveraged/) run on it with `run.device=metal` set on the command line, in a build that has the backend. The device takes a grid of a power of two. The levels are in [the record of the device](../docs/validation.md#val-device), and the run times in [the performance record](../docs/performance.md#perf-device) |
+| openPMD dumps in both directions | [`steady_state/`](steady_state/) writes the beam and the field at an element, [`import/`](import/) writes a bunch and reads it again, [`frames/`](frames/) writes a series along z, [`saturation_demo/`](saturation_demo/) reads the converted dumps of Genesis4 |
 | A self-describing statistics file | Every example writes one |
-| One load path | [`import/`](import/), and [`lcls_electrons/`](lcls_electrons/) for the electrons mode |
+| One load path | [`import/`](import/) for the keep mode and the sample mode, and [`lcls_electrons/`](lcls_electrons/) for the electrons mode |
 | A coherent source model | [`coherent_source/`](coherent_source/) |
 
-Thread independence is a few commands rather than a directory. The threads divide the slices, so it takes a time-dependent example. Add `run.write_diag = true` to `migration/lucifer.toml` and run it twice:
+The independence of the result from the number of threads has no directory of its own. The threads divide the slices, so the comparison requires a time-dependent example. In the directory `migration` the following commands run that example with one thread and with twelve and compare the text files that `run.write_diag=true` writes ([a key set on the command line](../docs/command-line.md#ug-override)).
 
-    cd migration
     for n in 1 12; do
-      OMP_NUM_THREADS=$n ../../build-release/bin/lucifer lucifer.toml > t$n.log
-      mv migration.diag.txt t$n.diag.txt
+      OMP_NUM_THREADS=$n lucifer lucifer.toml run.write_diag=true run.out_root=t$n > t$n.log
     done
     cmp t1.diag.txt t12.diag.txt
 
-On this configuration, 1 thread against 12, the two diag files are identical. Compare the text file rather than the stats file. HDF5 object headers carry timestamps, so a whole-file compare would false-alarm on them. The validation suite runs the same check on the td1 tier at every commit.
+The two files are identical. The statistics files are not compared whole, since the object headers of an HDF5 file hold the time of writing. The validation suite makes the same comparison on its tier `td1` with one thread and with eight ([parallelism over the slices](../docs/validation.md#val-parallelism-openmp-over-slices)).
 
 ## Planned examples
 
-Each of these is a feature with no example yet, and the reason it has none.
+Each row is a feature that has no example, with what the example waits for.
 
 | Planned | Waiting on |
 |---|---|
-| Pitched and misaligned undulators | The feature |
-| Simultaneous harmonics in the unaveraged mode | The feature |
-| Elliptical polarization beyond the tilt-honored limits | The feature |
+| A pitched undulator | The feature. A pitch of an FEL element is refused |
+| Simultaneous harmonics in the unaveraged method | The feature. The run is refused |
+| Elliptical polarization | The feature. An FEL element is planar or helical |
 | Undulator field errors | The feature |
-| One-to-one particle tracking | The feature |
-| `wake.model = 'bmad'` | The model, which is a named follow-on |
-| `space_charge.model = 'bmad_slice'` | The model, which is a named follow-on |
-
-## What a run writes
-
-`<out_root>.stats.h5` is the statistics file, and [reading an output file](../docs/reading-output.md) covers it and the plot panels. `<out_root>.diag.txt` is the Genesis4-comparison text file, written on `run.write_diag = true` and large. Several examples write one more file named for what it carries: `.migration.txt`, `.wake.txt`, `.ledger.txt`, `.import.txt`. A run from which light slips out of the window writes `<out_root>-pulse.wf.h5`, the whole pulse at the exit, an openPMD wavefront file, unless `run.keep_escaped_field = false`. With `run.write_escaped = true` it also writes `<out_root>-escaped.wf.h5`, each slice of that light as it left the window.
-
-Run outputs are not committed. `.gitignore` in this directory covers them by extension.
+| A second model of the chamber wake | The model. `wake.model` accepts `"genesis"` alone |
+| A second model of space charge | The model. `space_charge.model` accepts `"genesis"` alone |
