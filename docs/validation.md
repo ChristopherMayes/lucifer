@@ -1048,4 +1048,4 @@ Five magnitudes stood in the user guide and in no section of a record. They are 
 
 The practical end-to-end case is Genesis4's own Benchmark1-SASE configuration run to saturation over the full 57 m of its line, dark start, 96 slices, tracked three ways from identical dumps against one external clock. Its inputs, its run script and its measured result live with the demo itself, in [`../examples/saturation_demo/README.md`](../examples/saturation_demo/README.md). The averaged mode matches Genesis4 at 3.3e-4 through saturation, and the unaveraged mode rides +0.6 ln on the shot-noise radiation channel it physically resolves. On that configuration and computer (M3 Max, 12 performance cores, production builds on both sides) Genesis4 took 22 s and the averaged mode 34 s at equal cores. That is one case on one computer and *not* a general claim about either code.
 
-Properties of Genesis4 that this transcription had to establish by reading its source are recorded in [](genesis4.md), which is the one page that tracks Genesis4 as it changes.
+Properties of Genesis4 that this transcription had to establish by reading its source are recorded in [](#g4-facts).
