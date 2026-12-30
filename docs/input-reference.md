@@ -322,20 +322,20 @@ seed_waist_size = 30e-6
 (input-wake)=
 ## `[wake]`
 
-The names are Genesis4's `&wake` names. Bmad element wakes are a separate mechanism, described under [element wakes](#element-wakes) below.
+The table `[wake]` describes the wake of the vacuum chamber, with the names of the `&wake` namelist of Genesis4. The wake acts in every element of the line, and the wake of a Bmad element is a separate effect ([](#element-wakes)). Each of the three contributions is zero until its own key is set: `conductivity` or `material` for the resistive wall, `gap` for the geometric wake and `hrough` for the roughness. The wake is refused in a run with an unaveraged element. The three wake functions and the convolution with the current are explained in [](#sec-wakes).
 
 ```{include} generated/input-keys.md
 :start-after: <!-- begin keys-wake -->
 :end-before: <!-- end keys-wake -->
 ```
 
-(param-write-wake-kernels)=
-**`wake.write_kernels`** names a file, and setup writes the transcribed kernels into it after they are built. The export builds matching `z_long` tables, and `examples/bmad_wake` uses one.
+**`wake.material`** replaces the values of `wake.conductivity` and `wake.relaxation` by those of copper or of aluminum, also where the input file states them. **`wake.loss`** is a uniform rate that is added to the rate of the three wakes. It has the sign of a change of energy, so that a negative value is a loss and a positive value a gain.
 
 (param-chamber-wake-model)=
-**`wake.model`** names the implementation. `"genesis"` is the only value accepted: the transcribed solver, which convolves its kernels with the weighted slice currents and produces one energy loss per slice. Anything else is refused rather than treated as the transcribed solver by default. The field exists so that a second implementation can arrive as a value here rather than as a rework.
+**`wake.model`** names the implementation of the wake. The one value accepted is `"genesis"`, the solver that was transcribed from Genesis4.
 
-The three kernels, their numerical impedance and the causal convolution are in [](#sec-wakes).
+(param-write-wake-kernels)=
+**`wake.write_kernels`** names a file into which setup writes the three wake functions, in eV per meter and per electron, as functions of the distance behind the source. It has an effect only with `wake.on`. The value at zero distance has half weight, and the sign is negative for a loss. A `z_long` table of Bmad requires the full value and the opposite sign, and the example [`bmad_wake`](generated/examples/bmad_wake.md) contains a table that was prepared in this way.
 
 (input-space-charge)=
 ## `[space_charge]`
