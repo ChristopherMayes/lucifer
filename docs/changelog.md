@@ -10,6 +10,29 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-30 Fixed: The transverse grid that setup derives has 128 points for every beam. About one
+  beam in five had 256 points on a side, and a field solve over four times the points. No recorded
+  level changed.
+  - `derive_grid` divided the half width of nine beam sizes by the cell of a seventh of one and
+    rounded the quotient up. The quotient is 63 for every beam, and in double precision it exceeded
+    63 for about 20 percent of beam sizes. The number of points was then 129, and 256 after the
+    rounding to a power of two. It is now the smallest power of two for which the cell is at most a
+    seventh of the beam size, with a tolerance of 1e-9 on the quotient, and
+    `setup/grid_n_pts_unrounded` is 127.
+  - The result changes for an input file that states neither `field.grid_n_pts` nor
+    `field.grid_half_width` and whose run had a grid of 256 points, which its header states as
+    `grid_n_pts 256 *`. The example `lcls` with its emittance changed from 4e-7 to 3.95e-7 m rad is
+    such a case. On one seed its exit power is 7.944 TW on 256 points and 7.910 TW on 128, which is
+    0.43 percent lower. The power outside the split angle is 4.81 GW and 4.92 GW, and the tracking
+    takes 82 s and 28 s on an M3 Max with 12 threads. With `run.source_filter = false` the exit
+    power is 7.723 TW and 7.910 TW, of which 0.75 TW and 0.50 TW are outside the split angle.
+    `field.grid_n_pts = 256` restores the former grid of such a run.
+  - An input file that states the half width alone can also derive fewer points than before. The
+    half width of the header, stated in an input file, gave 256 points where its last digit was
+    rounded up. The cell is at most a seventh of the beam size as before.
+  - `tests/scripts/check_load.py` loads 40 beam sizes with neither key stated and with the half
+    width stated to six digits, and requires 128 points for each. Of the 40 loads, 10 and 13 failed
+    before the correction. The levels are in `docs/generated/validation-measured.md`.
 - 2026-12-30 Changed: `docs/input-reference.md` is brought into line as a reference, and its
   statements are read against the source and against runs that provoke the refusals. No recorded
   level changed.
