@@ -653,14 +653,16 @@ end subroutine setup_fel_elements
 ! Routine to derive the transverse grid from the beam where the input file states none
 ! (docs/startup-noise.md, sn-recommendations). The rms beam size comes from the emittances
 ! the input file states and the matched Twiss the lattice states. It is averaged over the FEL
-! elements by length, since that is the beta the mode sees. Cells are then a seventh of
-! it and the half width nine of it. The point count follows from whichever half width is
-! in force, rounded up to a power of two. The rounding only refines, since more points
-! over one half width are smaller cells. It also gives the same count on every backend,
-! so a derived input file runs on the device and on the CPU at one grid. A stated value is
-! never overridden, and the other is derived against it. So an input file that fixes the cell
-! size gets the containment it needs, and one that fixes the point count gets the
-! resolution.
+! elements by length, since that is the beta the mode sees. The half width is then nine
+! beam sizes. The point count is the smallest power of two whose cell, over whichever half
+! width is in force, is at most a seventh of one. The power of two gives the same count on
+! every backend, so a derived input file runs on the device and on the CPU at one grid. A
+! stated value is never overridden, and the other is derived against it.
+!
+! Note: The two rules divide to 126 cells for every beam, which is 127 points and a grid of
+! 128. The quotient in double precision falls on either side of the whole number, so it is
+! rounded up less a tolerance of 1e-9. Without the tolerance the recorded count before the
+! rounding to a power of two would depend on the last bit of the beam size.
 !
 ! Nothing is derived without an emittance to derive from. A run that loads its beam from
 ! a dump has none, and the refusals that already ask for the grid still ask.
@@ -690,7 +692,7 @@ endif
 
 if (run%winit%grid_n_pts <= 0) then
   dx_want = sig / fel_cells_per_sigma$
-  n_raw = 2 * ceiling(half / dx_want) + 1
+  n_raw = ceiling(2 * half / dx_want - 1e-9_rp) + 1
   n_pts = 1
   do while (n_pts < n_raw)
     n_pts = 2 * n_pts
