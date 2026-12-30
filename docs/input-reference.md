@@ -292,12 +292,13 @@ The table is read in the sample mode with `beam.position_file` or with `use_beam
 (group-fel-wavefront-init)=
 ## `[field]`
 
+The table `[field]` states the field at the entrance of the line, its transverse grid and the method by which it is propagated. The field is a Gaussian seed or, where `field.seed_power` is zero, no field, unless `field.file` names a field to be read.
+
 ```toml
 [field]
 lambda0 = 1e-10
 seed_power = 5e3
 seed_waist_size = 30e-6
-grid_half_width = 2e-4
 ```
 
 ```{include} generated/input-keys.md
@@ -305,17 +306,18 @@ grid_half_width = 2e-4
 :end-before: <!-- end keys-field -->
 ```
 
+(param-wavefront-lambda0)=
+**`field.lambda0`** is the wavelength of the fundamental. It is required, and it is not derived from the resonance of the lattice, because the first undulator may be detuned. It is required as well where the run starts from a beam dump, since a dump contains the division into [slices](glossary.md#gl-slice) and not the wavelength or the number of wavelengths in a slice ([](#sec-pardump), [`window.n_wavelength`](#param-window-n-wavelength)).
+
+**`field.file`** names an openPMD [wavefront](glossary.md#gl-wavefront) file, or a list with one file for each member of [`field.harmonics`](#param-wavefront-harmonics). It is set together with [`beam.file`](#param-beam-beam-file), and either key without the other is refused. The keys of the seed are then not read, and the file determines the grid and the polarizations of the run. A file is refused where it is not openPMD, where its two polarizations differ in shape, where its wavelength is that of no member of the field set, and where its field is not zero and its planes have another spacing than those of the run ([](#sec-openpmd)).
 
 (param-wavefront-grid)=
-**`field.grid_n_pts`** and **`field.grid_half_width`** are derived from the beam when the input file leaves them at zero, and both are then shown in the header's `field` part with the mark `*`. The rms beam size comes from the emittances the input file states and the matched Twiss the lattice states, averaged over the FEL elements by length. The half width is nine of those, which contains the mode, and the cells are a seventh of one, which resolves the beam and the mode. Both constants were measured on three machines a hundred times apart in wavelength ([](startup-noise.md#sn-recommendations)). The two together fix the point count at 127 before rounding, since the beam size cancels. That count is then rounded up to the next power of two, 128, so that one grid serves the CPU and the device field solver alike and a derived input file moves between the backends unchanged. Rounding up only ever refines, more points across one half width being smaller cells, and the stats file records the count it came from as `setup/grid_n_pts_unrounded`.
-
-One may be set and the other derived against it. A stated half width keeps the cell rule, so the point count follows from it. A stated point count keeps the containment rule, so the half width is nine beam sizes and the cells are whatever the count makes them. Nothing is derived without an emittance to derive from: a run that loads its beam from a dump states its own grid, or takes the field's from `field.file`. A field from `field.file` is read with its own `unitSI` and `gridUnitSI` applied, and its `y` component must be shaped as its `x` is. The source filter's angle is then converted on the file's grid rather than on any grid the input file states.
-
-(param-wavefront-lambda0)=
-**`field.lambda0`** is required. It is deliberately not defaulted from the lattice resonance, since the first undulator may be detuned. Starting from a beam dump it is required too. The file carries the slice partition and not the radiation wavelength it was sliced on, and `window.n_wavelength` is required for the same reason.
+**`field.grid_n_pts`** and **`field.grid_half_width`** are derived from the beam where the input file leaves them at zero. The half width is then nine rms beam sizes, the cell is a seventh of one, and the number of points that follows is rounded up to a power of two. Where one of the two keys is stated, the other follows from its part of the rule. The beam size follows from the emittances of `[beam]` and from the Twiss parameters of the lattice, averaged over the FEL elements. The [header](glossary.md#gl-header) marks a derived value with `*`, and the statistics file records the number of points before the rounding as `setup/grid_n_pts_unrounded`. The rule is explained in [](#sec-field).
 
 (param-wavefront-harmonics)=
-**`field.harmonics`** is a gap-free increasing list whose first entry must be `1`: the fundamental anchors the optical phase, the reference advance and the slippage schedule, and the harmonics ride on it. Anything else is refused. Nothing is ever summed across harmonics. See [](#sec-field-set).
+**`field.harmonics`** lists the harmonics whose fields the run contains, in increasing order and without a repetition. The first must be `1`, because the phase of the particles, the reference phase and the slippage are defined with respect to the fundamental. Any other list is refused. A list of more than one member is also refused with an unaveraged element, with two polarizations and with the coherent source. No quantity of the output is summed over the harmonics. The highest harmonic determines the smallest `beam.beamlet_size` that is accepted. The field set is explained in [](#sec-field-set).
+
+**`field.propagator`** and **`field.n_wavelength`** select the method by which the field is propagated and the spacing of its planes along the [window](glossary.md#gl-window). The [spectral propagator](glossary.md#gl-propagator) accepts a spacing of several slices, which is derived where the key is zero, and the slice propagator accepts that of the slices alone. A stated spacing is refused where it is not a whole multiple of the slice, where it leaves fewer than 8 planes in the window, and where it is coarser than the slice and exceeds a quarter of the cooperation length. The method is explained in [](spectral-field.md), with the configurations that the spectral propagator refuses in [](#spectral-limits).
 
 (input-wake)=
 ## `[wake]`
@@ -404,4 +406,4 @@ Elements carrying Bmad `sr_wake` definitions, either pseudomodes or a tabular `z
 
 ## Outputs
 
-Every output file, and how to read it, is [](reading-output.md). In brief: `<out_root>.stats.h5` is the production statistics file, and `<out_root>.diag.txt` is the text comparison instrument written only under `write_diag`. The end state is dumped as openPMD. The pulse file, and the escaped-field file under `run.write_escaped`, are openPMD [wavefront](glossary.md#gl-wavefront) files written beside it, and [](genesis4.md) covers the exchange with Genesis4.
+Every output file, and how to read it, is [](reading-output.md). In brief: `<out_root>.stats.h5` is the production statistics file, and `<out_root>.diag.txt` is the text comparison instrument written only under `write_diag`. The end state is dumped as openPMD. The pulse file, and the escaped-field file under `run.write_escaped`, are openPMD wavefront files written beside it, and [](genesis4.md) covers the exchange with Genesis4.
