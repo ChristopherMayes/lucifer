@@ -180,9 +180,12 @@ The key is refused in the following cases.
 (param-slicing)=
 ## `[window]`
 
+The table `[window]` states the longitudinal discretization of the run: the [spacing](glossary.md#gl-slice-spacing) of the [slices](glossary.md#gl-slice) and the length of the [window](glossary.md#gl-window). It is explained in [](#sec-window).
+
 ```toml
 [window]
 n_wavelength = 3
+window_length = 2.88e-8
 ```
 
 ```{include} generated/input-keys.md
@@ -190,11 +193,17 @@ n_wavelength = 3
 :end-before: <!-- end keys-window -->
 ```
 
-**`[window]`** is the longitudinal discretization of the run, and it belongs to neither the beam nor the field: the beam's slices and the field's longitudinal samples are one partition, stated once. A [wavefront](glossary.md#gl-wavefront) carries only the spacing that follows, since a wavefront travelling through mirrors and gratings has no slices.
+(param-window-n-wavelength)=
+**`window.n_wavelength`** is the spacing of the slices in wavelengths. At 0 it is derived for a time-dependent bunch as the largest whole number of wavelengths, at least one, that does not exceed a quarter of the cooperation length $\lambda/(4\pi\rho)$. The Pierce parameter $\rho$ is that of the first FEL element and of the beam that the input file describes. In the steady state, and for a beam that is read from a file without a description in the input file, it is one wavelength.
 
-`window.n_wavelength` is the spacing in wavelengths, Genesis4's `sample`. It is an integer because slippage rotates the field's slice ring by one index per slice, exactly and without interpolation, which holds only for a whole number. It is carried as an integer from the input file to every consumer. It is recovered by dividing a spacing in metres by a wavelength in two places alone, both in `fel_n_wavelength`. A negative value is refused. Zero derives it as the whole number of wavelengths in a quarter of the cooperation length $\lambda/(4\pi\rho)$, four slices per cooperation length, which is where FLASH1's pulse energy converged. The Pierce parameter is taken from the beam the input file describes and the first FEL element. In the steady state it stays one, because the one slice is periodic and its spacing is not a resolution. The first is a beam or field read from a dump, since no dump format records the integer. The second is the [resampler](glossary.md#gl-resampler), which receives the spacing as the product of the stated integer and the wavelength. A spacing that is not a whole number of wavelengths is refused in both.
+A beam dump does not contain its spacing, and the key must be given the value with which the dump was written. Another value is refused where the field file contains light, since its planes state their spacing, and is not detected where that field is zero.
 
-`window.window_length` when zero holds every particle of the bunch and, ahead of the window head, the slippage the walk's schedule applies over the line, the undulator steps', the interludes' with the end of the lattice, and the chicanes', in whole slices ([](#sec-window)). Radiation that slips forward then has somewhere to go before it leaves. The stats file records that sum in `setup/slippage_wavelengths` and by term in `setup/slippage_undulator`, `setup/slippage_interlude` and `setup/slippage_chicane`, and what the derived window holds of it in `setup/headroom_wavelengths` and `setup/n_slice_headroom`. The header's `derived` part states the ratio `slippage / window`. A drawn bunch spans its last particle to its first. A Gaussian has no last particle, so it spans the length beyond which a slice would hold less than one electron of the charge. That rule scales with the charge where a fixed number of sigmas does not. A bunch too weak to put one electron in its peak slice spans eight sigmas. A flat bunch takes its grid extent, and the steady state is one slice. A stated window says its own headroom and gets none added, and one that clips the bunch warns. `window.n_slice` states the same window as a count instead, and setting both is refused.
+(param-window-length)=
+**`window.window_length`** and **`window.n_slice`** state the length of the window, as a length or as a number of slices, and setting both is refused. A bunch is centered in a stated window. A warning is printed where the window is shorter than a described bunch, or where particles of a file or of a kept bunch lie outside it. With `beam.file` the window is that of the dump, and a stated number of slices that differs from it is refused. In the sample mode with `beam.position_file` neither key is read, and the number of slices is [`beam.resample.n_slice`](#input-beam-resample).
+
+Where neither key is set, the window of a described bunch in the sample mode or the electrons mode contains the bunch and, ahead of its head, the [slippage](glossary.md#gl-slippage) of the whole line in whole slices. The length of a Gaussian bunch is that beyond which a slice would contain less than one electron, or $8\sigma_z$ where no slice contains one. The window of a bunch of particles, which is a file or a kept bunch, is the extent of the particles, without the slippage. A bunch with no length has one slice, the steady state.
+
+The [statistics file](glossary.md#gl-statistics-file) records the slippage in wavelengths as `setup/slippage_wavelengths`, its terms as `setup/slippage_undulator`, `setup/slippage_interlude` and `setup/slippage_chicane`, and the part of it that a derived window holds as `setup/headroom_wavelengths` and `setup/n_slice_headroom`. The header states the ratio `slippage / window`.
 
 (group-fel-beam-init)=
 ## `[beam]`
@@ -384,4 +393,4 @@ Elements carrying Bmad `sr_wake` definitions, either pseudomodes or a tabular `z
 
 ## Outputs
 
-Every output file, and how to read it, is [](reading-output.md). In brief: `<out_root>.stats.h5` is the production statistics file, and `<out_root>.diag.txt` is the text comparison instrument written only under `write_diag`. The end state is dumped as openPMD. The pulse file, and the escaped-field file under `run.write_escaped`, are openPMD wavefront files written beside it, and [](genesis4.md) covers the exchange with Genesis4.
+Every output file, and how to read it, is [](reading-output.md). In brief: `<out_root>.stats.h5` is the production statistics file, and `<out_root>.diag.txt` is the text comparison instrument written only under `write_diag`. The end state is dumped as openPMD. The pulse file, and the escaped-field file under `run.write_escaped`, are openPMD [wavefront](glossary.md#gl-wavefront) files written beside it, and [](genesis4.md) covers the exchange with Genesis4.
