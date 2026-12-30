@@ -52,22 +52,20 @@ Genesis4 is driven by namelists over its own lattice format. Lucifer is driven b
 | `&setup rootname` | `run.out_root` | |
 | `&time sample` | `window.n_wavelength` | [Slice spacing](glossary.md#gl-slice-spacing) in wavelengths, an integer in both |
 | `&time slen` | the number of slices in the starting state | Lucifer takes the window from the beam it is given rather than a length |
-| `&beam current` | `beam.current` | A flat current in amperes in both, and with no window the steady state. A current profile is the z distribution of the bunch or a bunch file, where Genesis4 names a `&profile` |
-| `&beam npart` | `beam.n_particle` | Per slice in both. Lucifer requires a positive multiple of `beamlet_size` |
-| `&beam nbins` | `beamlet_size` | [Beamlet](glossary.md#gl-beamlet) size of the [quiet start](glossary.md#gl-quiet-start). No dump format carries it, so it is named on both sides |
-| `&importdistribution npart` | `beam.resample.n_particle_per_slice` | Per slice in both, and Lucifer's name says so |
-| `&importdistribution nbins` | `beam.resample.beamlet_size` | Beamlet size of the resample |
-| `&importdistribution nslice` | `beam.resample.n_slice` | Slice count. Zero derives it from the bunch length |
+| `&beam current` | `beam.current` | A flat current in amperes in both, and with no window the steady state. A current profile is the z distribution of the bunch or a bunch file, where Genesis4 names a profile, as one of `&profile_gauss` |
+| `&setup npart` | `beam.n_particle` | Per slice in both. Lucifer requires a positive multiple of `beam.beamlet_size` |
+| `&setup nbins` | `beam.beamlet_size` | [Beamlet](glossary.md#gl-beamlet) size of the [quiet start](glossary.md#gl-quiet-start). No dump format carries it, so it is named on both sides |
+| (no equivalent) | `beam.resample.n_slice` | Slice count of an imported bunch. Zero derives it from the bunch length |
 | `&track zstop` | `run.track_end` | Lucifer's bound is an element locator, not a distance. `run.track_start` has no Genesis4 equivalent |
 | `&track fft_fieldsolver` | (always) | Lucifer transcribes the FFT solver only |
 | `&importdistribution slicewidth` | `beam.resample.slice_width` | Same meaning, sampling window over bunch length |
 | `&importdistribution` (match, center) | no counterpart | A Bmad lattice matches the beam, so these are the lattice's job |
 | `&sponrad` | `bmad.radiation_damping_on`, `bmad.radiation_fluctuations_on` | Lucifer exposes Bmad's own switches directly, as Tao does, rather than an FEL-local flag. Both default off, matching Genesis4's `&sponrad` default |
 | `&write beam`, `&write field` | `beam.file`, `field.file` on the input side; openPMD dumps on the output side | See file exchange below |
-| `&track beamdumpstep`, `fielddumpstep` | `run.dump_at_comb` with `run.comb_ds_save` | Genesis4 strides in integration steps and separately for the beam and the field. Here one [comb](glossary.md#gl-comb) sets the cadence in metres and both files are written on it, so a frame and its statistics row share an index. A field that is wanted less often is read less often rather than written less often |
+| `&track beam_dump_step`, `field_dump_step` | `run.dump_at_comb` with `run.comb_ds_save` | Genesis4 strides in integration steps and separately for the beam and the field. Here one [comb](glossary.md#gl-comb) sets the cadence in metres and both files are written on it, so a frame and its statistics row share an index. A field that is wanted less often is read less often rather than written less often |
 | `&importbeam`, `&importfield` | `beam.file`, `field.file` | Lucifer reads openPMD only, so convert first |
-| `&lattice`'s `ax`, `ay` on an undulator | the element's `x_offset`, `y_offset` | The undulator's transverse offset, Bmad's own misalignment attributes |
-| `&lattice`'s `kx`, `ky` on an undulator | the element's `kx` | Bmad's planar roll-off wavenumber: Genesis4's pair is `-kx^2` and `kx^2 + k_u^2` in units of `k_u^2`, and the helicity defaults otherwise |
+| `undulator ax`, `undulator ay` | the element's `x_offset`, `y_offset` | The undulator's transverse offset, Bmad's own misalignment attributes |
+| `undulator kx`, `undulator ky` | the element's `kx` | Bmad's planar roll-off wavenumber: Genesis4's pair is `-kx^2` and `kx^2 + k_u^2` in units of `k_u^2`, and the helicity defaults otherwise |
 | `corrector` | the element's `hkick`, `vkick`, or a `kicker` element | A kick on the FEL element is carried as Bmad's tracking carries it. A `kicker` between elements is an [interlude](glossary.md#gl-interlude) |
 | (no equivalent) | `run.migrate` | [Slice migration](glossary.md#gl-migration). Off by default, since the comparison tiers run against a code that never migrates |
 | (no equivalent) | `fel_method = averaged` or `unaveraged` | Selects the method per element, and `run.transport_model` selects the averaged method's maps |
