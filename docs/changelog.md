@@ -10,6 +10,41 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-30 Changed: `docs/input-reference.md` is brought into line as a reference, and its
+  statements are read against the source and against runs that provoke the refusals. No recorded
+  level changed.
+  - The page has one section for each table of the input file, in the order of the schema, and then
+    the lattice attributes. `[window]` has a heading. The keys of `[run]` are divided by subject. An
+    entry states what the key does, what it means unset, how it acts with other keys and what
+    refuses it, and links the explanation. The page has 7,810 words where it had 9,378, and 13 of
+    the 120 keys are described by their row alone. Every label is kept.
+  - Statements that were false are corrected. Genesis4 moves particles between slices under
+    `one4one`. `window.n_wavelength` is not required with a beam dump: it is one where it is unset,
+    and a value other than that of the dump is refused only where the field file contains light. A
+    run from a dump takes its grid from the field file. In the sample mode with `beam.position_file`
+    the keys `window.window_length`, `window.n_slice` and `beam.current` are not read, and
+    `beam.resample.n_slice` is the number of slices. The length of the bunch determines a window
+    that is not stated under `beam.current` as well. `setup/filter_edge_from` holds `tolerance`,
+    `angle` or `cuts`. A derived step can exceed `run.step_slip_max`. `space_charge_method` does not
+    act in the seam. An element wake on an unaveraged segment is refused during the tracking and not
+    at setup.
+  - Facts that no page stated are added. `run.reference_run` permits a lattice without an FEL method
+    and does not turn off the interaction of a lattice that has one. `run.ran_seed = 0` takes the
+    seed from the clock. A lattice file that sets a switch of `bmad_com` takes precedence over
+    `[bmad]`. A positive `wake.loss` raises the energy. One of `run.source_filter_xcut` and
+    `run.source_filter_ycut` alone removes the whole source. `beam.write_openpmd_file` and
+    `beam.write_genesis_dist` write nothing for a described bunch in the sample mode.
+  - The explanation of the plans of FFTW is in `docs/diagnostics.md`, what `lucifer --fft-wisdom`
+    measures in `docs/command-line.md`, the pieces of an interlude in `docs/between-segments.md`,
+    and the transverse space-charge force of Bmad in `docs/collective-effects.md`.
+  - Six pages held statements that the source contradicts: the check of the times of a dump in
+    `docs/diagnostics.md`, the spacing of a dump in `docs/window-and-step.md`, the grid of such a
+    run in `docs/radiation-field.md`, the place of the bunch in a derived window in
+    `docs/particle-load.md`, the radius of the space-charge grid in `docs/collective-effects.md`,
+    and the attribute `felMethod` of a frame in `docs/reading-output.md`.
+  - Four links are repaired: two that showed the remains of a second link, in
+    `docs/input-reference.md` and `docs/references.md`, and two that read "Include", in
+    `docs/window-and-step.md` and in this page.
 - 2026-12-29 Changed: `docs/genesis4.md` is brought into line as a reference, and its statements are
   read against the source of Genesis4 4.6.16 and against Lucifer as it is. No recorded level
   changed.
