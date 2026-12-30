@@ -10,6 +10,35 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-29 Changed: `docs/genesis4.md` is brought into line as a reference, and its statements are
+  read against the source of Genesis4 4.6.16 and against Lucifer as it is. No recorded level
+  changed.
+  - The table of the settings is divided by namelist, with the lattice file after the namelists.
+    Every keyword of `&setup`, `&time`, `&field`, `&beam`, `&importdistribution`, `&importbeam`,
+    `&importfield`, `&efield`, `&sponrad`, `&wake`, `&track` and `&write` and of the seven elements
+    of the lattice file has its counterpart in Lucifer or is named as having none. A default that
+    differs is stated, as those of `shotnoise`, `source_filter`, `sigmoid` and `fft_fieldsolver`
+    are. The page has 3,879 words where it had 2,123.
+  - Nine names of the table were of no keyword or key: `npart` and `nbins` under `&beam` and under
+    `&importdistribution`, which are keywords of `&setup`, `nslice` under `&importdistribution`,
+    `beamdumpstep` and `fielddumpstep` for `beam_dump_step` and `field_dump_step`, `&profile`, and
+    `beamlet_size` for `beam.beamlet_size`. The attributes `ax`, `ay`, `kx` and `ky` of an undulator
+    were given to the namelist `&lattice` and are of the lattice file.
+  - Seven statements were false and are corrected. A particle file of Genesis4 states the beamlet
+    size, so that a converted file is imported with `nbins = 1` alone. The conversion command
+    requires its subcommand, and for particles the wavelength. A beam of unequal weights within a
+    slice cannot be converted to a file of Genesis4. The wakes use the grids of integration of
+    Genesis4 with the constants of Bmad. The length of the window has a key, `window.window_length`.
+    Genesis4 moves particles between slices under `one4one`. Seven of the eleven tiers agree to
+    within the difference of the constants, where the page said nine.
+  - The page attributed "semianalytic machinery" to Genesis4, which its source does not contain, and
+    said that no other page tracks Genesis4. Both statements are removed. The scan of `time =
+    false`, the profiles, the sequences, the namelists that change a run between two passes and the
+    plugins join the list of what Genesis4 alone has.
+  - The four measured numbers of the page are in `docs/validation.md`: the levels of a comparison on
+    an even grid with a release before 4.6.16 in the section on the parity of the grid, and the
+    effects of the rest energy and of the seeding before 4.6.15 in the new section "Earlier releases
+    of Genesis4".
 - 2026-12-29 Added: `tests/scripts/check_explanations.py`, a page check that fails where an
   explanation of the manual names the source of a measured number. It reads the sixteen pages tagged
   `explanation`, each of the six that also hold a record above its heading `Measurements`. The name
