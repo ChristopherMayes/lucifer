@@ -798,11 +798,12 @@ sec_shot_noise () {
 
 # In the load-path checks, keep mode must hand every bunch moment through unchanged, the split
 # weights must be invisible, a generated Gaussian bunch in sample mode must radiate the
-# physical spontaneous power inside the cone, and the two loads that would count the
-# noise twice must be refused.
+# physical spontaneous power inside the cone, the two loads that would count the
+# noise twice must be refused, and the grid that setup derives must have 128 points for
+# every beam.
 
 sec_load () {
-  echo "--- the load path (keep exactness, split invariance, in-cone startup, refusals) ----"
+  echo "--- the load path (keep exactness, split invariance, in-cone startup, refusals, grid) ----"
   "$PYTHON" "$SCRIPT_DIR/scripts/check_load.py" --exe "$EXE" --workdir "$1" \
     || { echo "FAIL: load path; outputs kept in: $1" >&2; return 1; }
 }

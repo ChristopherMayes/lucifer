@@ -2,7 +2,7 @@
 """
 Check the load path (manual sec-loading).
 
-Five things, each on the check built for it:
+Six things, each on the check built for it:
 
   keep exactness   load_mode = "keep" hands every particle of the bunch through as a
                    beamlet of copies. The per-slice currents and charge-weighted moments
@@ -42,6 +42,13 @@ Five things, each on the check built for it:
                    The current is refused together with a charge, and for a kept bunch
                    with a length. The electrons load admits no steady state and refuses
                    the one slice.
+  derived grid     setup derives the transverse grid from the beam where the input file
+                   leaves it out: a half width of nine rms beam sizes and the smallest
+                   power of two whose cell is at most a seventh of one. The number of
+                   points is 128 for every beam, and forty beam sizes are loaded, since a
+                   quotient of the two rules that is rounded without a tolerance gives 256
+                   for some of them. A half width restated to the digits of the printout
+                   keeps the 128 points, and one of ten beam sizes has 256.
 
 Usage:
 
@@ -62,6 +69,7 @@ import numpy as np
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import lucifer.beam as beamio
 import bunchfile  # noqa: E402
+import pool  # noqa: E402
 from checkrec import group, purpose, record  # noqa: E402
 
 LAMBDA0 = 1e-10
@@ -73,7 +81,8 @@ PHASE_MARGIN = 1e-9
 PURPOSE = (
     'The section checks the load of the beam ([](#sec-loading)): the keep mode against the bunch '
     'that it retains, the loads that the program refuses, the power of the start-up inside a cone '
-    'of angles, and a steady state that is stated by its current. Every run is of Lucifer alone, '
+    'of angles, a steady state that is stated by its current, and the transverse grid that '
+    'setup derives from the beam. Every run is of Lucifer alone, '
     'and Genesis4 enters no comparison. The runs have `field.lambda0` at 0.1 nm, and most of them '
     'load the beam on one undulator segment of Aramis and stop, `run.load_only = true`. The script '
     'is `tests/scripts/check_load.py`.')
@@ -114,6 +123,38 @@ STEADY_PURPOSE = (
     'runs state the slice in a form that the program must refuse, and stop after the load. A '
     'refusal passes when the program exits with an error and its output contains the text that '
     'the statement of the row gives.')
+
+GRID_PURPOSE = (
+    'Where the input file does not state the transverse grid, setup derives it from the rms beam '
+    'size $\\sigma$ ([](#sec-field)). The half width is $9\\sigma$, and the number of points is the '
+    'smallest power of two for which the cell is at most $\\sigma/7$, which is 128 for every beam. '
+    'The two rules divide to a whole number of cells, so that a rounding of the quotient without a '
+    'tolerance would depend on the last bit of $\\sigma$. The runs load the slice of the previous part '
+    'and stop. They have 40 normalized emittances from 0.41 to 0.449 µm, equal in the two planes, and '
+    'state no grid, or state the half width alone.')
+
+WHY_GRID_POINTS = (
+    "The value is the number of loads, of the 40, whose grid has a number of points other than 128 or "
+    "whose number of points before the rounding to a power of two, `setup/grid_n_pts_unrounded`, is "
+    "other than 127. It must be zero. The input files state neither `field.grid_n_pts` nor "
+    "`field.grid_half_width`.")
+
+WHY_GRID_RESTATED = (
+    "The value is the number of loads, of the 40, whose grid has a number of points other than 128, "
+    "and it must be zero. Each input file states `field.grid_half_width` as the half width that the "
+    "load above derived, rounded to six significant digits, which are those of the header of a run, "
+    "and leaves `field.grid_n_pts` to be derived. The rounded half width is above or below $9\\sigma$ "
+    "by up to a few parts in $10^6$.")
+
+WHY_GRID_WIDE = (
+    "The value is the number of points of the grid of one load, and the bound is the number that it "
+    "must equal. The input file states a half width of $10\\sigma$, for which 128 points would give a "
+    "cell of $\\sigma/6.35$, so that the next power of two is required.")
+
+WHY_GRID_CELL = (
+    "The value is the largest cell of the 81 loads of this part, relative to $\\sigma/7$ of its beam. "
+    "The cell is `setup/grid_cell` and the beam size `setup/beam_size` of the stats file. For 128 "
+    "points over the derived half width the ratio is $126/127$.")
 
 WHY_INCONE = (
     "The value is $|P/P_0 - 1|$, where $P$ is the power inside $3\\times 10^{-6}$ rad per 3 kA of "
@@ -186,6 +227,11 @@ STEADY_BEAM = """  beam.n_particle = 1024
   beam.b_norm_emit = 4e-7
   beam.sig_pz = 8.8e-5
 """
+
+# The same slice with no grid, for which setup derives one.
+
+DERIVED_GRID = STEADY.replace("  field.grid_n_pts = {ngrid}\n  field.grid_half_width = 2e-4\n", "")
+GRID_EMIT = [(410 + i) * 1e-9 for i in range(40)]
 
 
 def run(exe, wd, root, bextra, pextra="", lat="aramis_1seg.bmad", seed=777, ngrid=64,
@@ -599,6 +645,51 @@ def steady_state(exe, wd):
     return ok
 
 
+def derived_grid(exe, wd):
+    """The grid that setup derives, over forty beam sizes: with neither key stated, with the
+    half width stated to the digits of the printout, and with a half width of ten beam sizes."""
+
+    def load(root, emit, half=None):
+        """One load. Returns the setup scalars of its stats file, or None when the run failed."""
+        lines = STEADY_BEAM.replace("4e-7", f"{emit:.3e}") + f"  beam.current = {STEADY_CURRENT:.1f}\n"
+        if half is not None:
+            lines += f"  field.grid_half_width = {half:.17e}\n"
+        rc, out = run(exe, wd, root, lines, pextra="  run.load_only = T\n", sample=1, threads="1",
+                      template=DERIVED_GRID)
+        if rc != 0:
+            print(f"FAIL: {root} exited {rc}:\n{out[-1500:]}")
+            return None
+        return scalars(wd / f"{root}.stats.h5", "setup")
+
+    unset = pool.run_all([lambda i=i, e=e: load(f"ldgrid{i}", e) for i, e in enumerate(GRID_EMIT)],
+                         threads_per_job=1)
+    if any(s is None for s in unset):
+        return False
+    halves = [float(f"{s['grid_half_width']:.5e}") for s in unset]
+    stated = pool.run_all([lambda i=i, e=e, h=h: load(f"ldgridh{i}", e, h)
+                           for i, (e, h) in enumerate(zip(GRID_EMIT, halves))], threads_per_job=1)
+    wide = load("ldgridw", GRID_EMIT[0], 10 * unset[0]["beam_size"])
+    if wide is None or any(s is None for s in stated):
+        return False
+
+    ok = True
+    n_unset = sum(s["grid_n_pts"] != 128 or s["grid_n_pts_unrounded"] != 127 for s in unset)
+    n_stated = sum(s["grid_n_pts"] != 128 for s in stated)
+    cell = max(7 * s["grid_cell"] / s["beam_size"] for s in unset + stated + [wide])
+    for name, value, bound, kind, why in (
+            ("derived grid, neither key stated, loads without 128 points", n_unset, 0, "equal", WHY_GRID_POINTS),
+            ("derived grid, half width stated to six digits, loads without 128 points", n_stated, 0, "equal",
+             WHY_GRID_RESTATED),
+            ("derived grid, half width of ten beam sizes, points", int(wide["grid_n_pts"]), 256, "equal",
+             WHY_GRID_WIDE),
+            ("derived grid, the largest cell over a seventh of the beam size", cell, 1.0, "max", WHY_GRID_CELL)):
+        good = value == bound if kind == "equal" else value <= bound
+        print(f"  {name}: {value:.6g} (check {'==' if kind == 'equal' else '<='} {bound:g})  {'ok' if good else 'FAIL'}")
+        record(name, value, bound, kind, good, why)
+        ok = ok and good
+    return ok
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--exe", required=True)
@@ -616,6 +707,8 @@ def main():
         ok = incone(exe, wd) and ok
     with group("steady-state", "A steady state stated by its current", STEADY_PURPOSE):
         ok = steady_state(exe, wd) and ok
+    with group("derived-grid", "The transverse grid derived from the beam", GRID_PURPOSE):
+        ok = derived_grid(exe, wd) and ok
     print("  load-path checks: PASS" if ok else "  load-path checks: FAIL")
     return 0 if ok else 1
 
