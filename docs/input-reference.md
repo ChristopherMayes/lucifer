@@ -4,22 +4,27 @@ tags: [reference]
 
 # Input reference
 
-This page is the normative reference for every key of the input file: its default, its meaning, and what refuses it. A run is one TOML file. Its top level names the lattice, and its tables set the program's structures and two of Bmad's directly, which is Tao's `&tao_params` pattern in TOML. The key tables on this page are generated from the schema the program writes with `lucifer --schema`, so the names, the types, the defaults and the bounds are the program's own, and the prose between them says what the tables do not: what each key is for and what refuses it. The schema is `python/lucifer/schema.json`, carried by the Python package, and an editor that reads JSON Schema validates an input file against it as it is typed. The package's `lucifer.Input` is the same schema as typed Python, described in [](python.md).
+This page states what each key of the input file does, what the program does where the key is not set, and what refuses its value. The type, the default, the unit, the bounds and the short meaning of every key are in the tables of the page. The text below a table adds what a row cannot hold, and a key without text is described by its row.
 
-| Table | Carries |
+A run is described by one TOML file. Its top level names the lattice, and each of its tables sets one part of the run:
+
+| Table | Subject |
 |---|---|
-| [the top level](#input-top) | The one top-level key, the Bmad lattice file |
-| [`[run]`](#group-fel-params) | The run switches: the output root, the models, the [window](glossary.md#gl-window) of the [walk](glossary.md#gl-walk), the dumps, the seed and the check instruments |
-| [`[window]`](#param-slicing) | The longitudinal discretization: the time window and the [slice spacing](glossary.md#gl-slice-spacing) |
-| [`[beam]`](#group-fel-beam-init) | The bunch description, the load and its switches, the files, and `[beam.resample]`, the [resampler](glossary.md#gl-resampler) |
-| [`[field]`](#group-fel-wavefront-init) | The radiation starting condition and the field files |
-| [`[wake]`](#input-wake) | The chamber wake, with Genesis4's `&wake` names |
-| [`[space_charge]`](#input-space-charge) | The space-charge solver |
-| [`[bmad]`](#input-bmad) | The Bmad switches Lucifer honors, `bmad_com` and `space_charge_com` |
+| [the top level](#input-top) | The one key `lattice`, the Bmad lattice file |
+| [`[run]`](#group-fel-params) | The models of a step, the part of the line that is tracked, the output, the [backend](glossary.md#gl-device) and the check instruments |
+| [`[window]`](#param-slicing) | The longitudinal discretization: the time [window](glossary.md#gl-window) and the [slice spacing](glossary.md#gl-slice-spacing) |
+| [`[beam]`](#group-fel-beam-init) | The description of the bunch, its files, and the [load](glossary.md#gl-load) |
+| [`[beam.resample]`](#input-beam-resample) | The [resampler](glossary.md#gl-resampler) of a bunch file |
+| [`[field]`](#group-fel-wavefront-init) | The field at the start, its grid and its propagator |
+| [`[wake]`](#input-wake) | The wake of the vacuum chamber |
+| [`[space_charge]`](#input-space-charge) | The solver of the space charge |
+| [`[bmad]`](#input-bmad) | The switches of Bmad that Lucifer honors |
 
-Per-element settings are [lattice attributes](#lattice-attributes) rather than input keys. The guides to installing the program and to running it are listed in [](user-guide.md). What the outputs hold is [](reading-output.md). The measured levels are [](validation.md). The physics is the manual, [](fel-physics.md). Every resolved input is echoed into the [stats file](glossary.md#gl-statistics-file)'s `meta/input_echo` as a complete input file, defaults made explicit, and recorded key by key under `params/`.
+The [FEL segments](glossary.md#gl-fel-segment) and the space charge of an element are set in the lattice ([](#lattice-attributes)).
 
-A key the schema does not name is refused with the keys of its table, so a misspelling cannot pass as a default. A key in the wrong table is refused with the table it belongs in. A value of the wrong type or outside its bounds is refused with what was expected. A key that takes one of a set of names, such as `run.device` or `beam.load_mode`, refuses any other with the set, which the key tables list beside the key. Two sets match in any case, those of `beam.z_distribution` and `wake.material`, and the tables say so. A string longer than the component it fills, a list with more entries than its array and a list entry longer than an element are refused with both lengths, and never cut to fit. A misspelt `run.device` is therefore refused as a name before the run's configuration is checked against the [device](glossary.md#gl-device). An input file is read whole before anything runs. An argument after the input file on the command line, `beam.n_particle=4096`, sets one key through the same schema after the input file and is refused the same way, as [](#ug-override) describes.
+A key that the program does not know, a key in the wrong table, a value of the wrong type and a value outside the bounds of the table are refused when the file is read, and the message states the table in which the key belongs or the keys of the table named. A key may also be set on the command line, where the same rules apply ([](command-line.md#ug-override)). A value that the program derives is marked in the header of the printout and stated in `<out_root>.resolved.toml` ([](printout.md)).
+
+The tables are generated from the schema of the program, which `lucifer --schema <file>` writes as JSON Schema. The Python package contains that schema as `python/lucifer/schema.json`, and an editor that reads JSON Schema validates an input file with it as the file is typed. `lucifer.Input` is the same schema as typed Python ([](python.md)).
 
 (input-top)=
 ## The top level
@@ -32,6 +37,8 @@ lattice = "aramis.bmad"
 :start-after: <!-- begin keys-top -->
 :end-before: <!-- end keys-top -->
 ```
+
+An input file without the key is refused.
 
 (group-fel-params)=
 ## `[run]`
