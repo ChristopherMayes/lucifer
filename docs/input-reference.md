@@ -340,23 +340,17 @@ The table `[wake]` describes the wake of the vacuum chamber, with the names of t
 (input-space-charge)=
 ## `[space_charge]`
 
-Whether space charge acts is not in `[space_charge]`. It is the element's own `space_charge_method`, described with the other [lattice attributes](#lattice-attributes), and this group holds only the solver's numbers. A run with no element asking for it never reaches them.
+The table `[space_charge]` holds the numerical parameters of the space-charge solver. It does not turn space charge on. Space charge acts in the elements whose [`space_charge_method`](#lattice-attributes) is `slice`, and only where `bmad.csr_and_space_charge_on` is true. Where such an element is present, the run is refused unless `nz` is at least 1 for the short-range field or `longrange` is true for the long-range field, since the solver would otherwise return zero. The two fields are explained in [](#sec-spacecharge).
 
 ```{include} generated/input-keys.md
 :start-after: <!-- begin keys-space_charge -->
 :end-before: <!-- end keys-space_charge -->
 ```
 
+**`space_charge.ngrid`** must be at least 2. **`space_charge.rmax`** is the least radius of the radial grid. Where a particle is farther than `rmax` from the centroid of its slice, the radius is 1.5 times the largest such distance, so that at zero the extent of the slice alone determines the grid. A slice whose charge is at one transverse point has no extent, and the run is then refused at the step that solves it unless `rmax` is positive.
+
 (param-space-charge-model)=
-**`space_charge.model`** names the implementation. `"genesis"` is the only value accepted: the transcribed solver, which works per slice on a radial grid over azimuthal modes and longitudinal harmonics. Anything else is refused. Note: this family is Lucifer's own, and `space_charge_com` in the same group is Bmad's global structure, a separate thing.
-
-The default is expected to stay `"genesis"` when Bmad's own slice solver becomes the second value. The reason is the physics rather than the order they arrived in. The transcribed solver carries two terms that matter inside an undulator and that Bmad's slice model does not have. The first is the space charge of the microbunching itself, solved per longitudinal harmonic of the ponderomotive phase. The second is the longitudinal Lorentz factor, which at aw = 0.85 rms is worth a factor of 1.7 in the field's own scaling. What Bmad's model adds that this one lacks, a transverse defocusing kick, falls as the inverse cube of gamma and is an injector term rather than an undulator-line one. The transcribed path is also the measured one, at the level [](validation.md) records for the space-charge tier. A second value would take the default on a measurement.
-
-`space_charge.ngrid` needs at least two radial points, and `space_charge.nphi`, `space_charge.nz` and `space_charge.rmax` cannot be negative. Each is refused at setup. `rmax` is a floor under the radial scale. Zero lets each slice's own extent set it, which is enough for any slice with transverse size. A slice whose charge sits at one transverse point has none, and the solve is refused there, naming `rmax` as the scale to state.
-
-If neither term is configured, `nz = 0` with `longrange = false`, an element asking for `slice` is refused while Bmad's master switch is on. The solve would run at its full cost and return an exact zero, and the refusal asks which of the two terms was meant.
-
-See [](#sec-spacecharge).
+**`space_charge.model`** names the implementation of space charge. The one value accepted is `"genesis"`, the solver that was transcribed from Genesis4, which solves each slice on a radial grid over azimuthal modes and longitudinal harmonics. What it contains in comparison with the slice model of Bmad is stated in [](#sec-spacecharge).
 
 (input-bmad)=
 ## `[bmad]`
