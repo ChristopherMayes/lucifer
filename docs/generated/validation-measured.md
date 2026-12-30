@@ -394,7 +394,7 @@ Every record of the stats file that contains the angular moments of the field co
 (val-levels-load)=
 ### `load`
 
-The section checks the load of the beam ([](#sec-loading)): the keep mode against the bunch that it retains, the loads that the program refuses, the power of the start-up inside a cone of angles, and a steady state that is stated by its current. Every run is of Lucifer alone, and Genesis4 enters no comparison. The runs have `field.lambda0` at 0.1 nm, and most of them load the beam on one undulator segment of Aramis and stop, `run.load_only = true`. The script is `tests/scripts/check_load.py`.
+The section checks the load of the beam ([](#sec-loading)): the keep mode against the bunch that it retains, the loads that the program refuses, the power of the start-up inside a cone of angles, a steady state that is stated by its current, and the transverse grid that setup derives from the beam. Every run is of Lucifer alone, and Genesis4 enters no comparison. The runs have `field.lambda0` at 0.1 nm, and most of them load the beam on one undulator segment of Aramis and stop, `run.load_only = true`. The script is `tests/scripts/check_load.py`.
 
 (val-levels-load-keep)=
 #### The keep load
@@ -481,6 +481,23 @@ A steady state is stated by its current, `beam.current`. Four runs load a seeded
 5. The run states `beam.current` together with `beam.bunch_charge`, each of which sets the charge of the slice. The row passes when the program exits with an error and the message contains `BEAM.CURRENT AND BEAM.BUNCH_CHARGE BOTH SET THE CHARGE`.
 6. The run states `beam.current` under the keep load for a bunch with `beam.sig_z` of 0.3 nm. A kept bunch with a length has the current of its particles, and the key states a steady state alone under this load. The row passes when the program exits with an error and the message contains `BEAM.CURRENT IS SET WITH beam.load_mode = "keep"`.
 7. The run states `beam.current` under the electrons load, `beam.load_mode = "electrons"` ([](#sec-electrons)). One periodic slice of electrons is a train of bunches and not a bunch, so that this load has no steady state. The row passes when the program exits with an error and the message contains `NEEDS A TIME-DEPENDENT WINDOW`.
+
+(val-levels-load-derived-grid)=
+#### The transverse grid derived from the beam
+
+Where the input file does not state the transverse grid, setup derives it from the rms beam size $\sigma$ ([](#sec-field)). The half width is $9\sigma$, and the number of points is the smallest power of two for which the cell is at most $\sigma/7$, which is 128 for every beam. The two rules divide to a whole number of cells, so that a rounding of the quotient without a tolerance would depend on the last bit of $\sigma$. The runs load the slice of the previous part and stop. They have 40 normalized emittances from 0.41 to 0.449 µm, equal in the two planes, and state no grid, or state the half width alone.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| derived grid, neither key stated, loads without 128 points | 0 | same | = 0 | 1 |
+| derived grid, half width stated to six digits, loads without 128 points | 0 | same | = 0 | 2 |
+| derived grid, half width of ten beam sizes, points | 256 | same | = 256 | 3 |
+| derived grid, the largest cell over a seventh of the beam size | 0.99213 | same | ≤ 1 | 4 |
+
+1. The value is the number of loads, of the 40, whose grid has a number of points other than 128 or whose number of points before the rounding to a power of two, `setup/grid_n_pts_unrounded`, is other than 127. It must be zero. The input files state neither `field.grid_n_pts` nor `field.grid_half_width`.
+2. The value is the number of loads, of the 40, whose grid has a number of points other than 128, and it must be zero. Each input file states `field.grid_half_width` as the half width that the load above derived, rounded to six significant digits, which are those of the header of a run, and leaves `field.grid_n_pts` to be derived. The rounded half width is above or below $9\sigma$ by up to a few parts in $10^6$.
+3. The value is the number of points of the grid of one load, and the bound is the number that it must equal. The input file states a half width of $10\sigma$, for which 128 points would give a cell of $\sigma/6.35$, so that the next power of two is required.
+4. The value is the largest cell of the 81 loads of this part, relative to $\sigma/7$ of its beam. The cell is `setup/grid_cell` and the beam size `setup/beam_size` of the stats file. For 128 points over the derived half width the ratio is $126/127$.
 
 (val-levels-electron-load)=
 ### `electron-load`
