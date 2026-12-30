@@ -4,44 +4,55 @@ short_title: Genesis4
 tags: [reference]
 ---
 
-Lucifer's averaged physics was transcribed from Genesis4, and the Genesis4 [tiers](glossary.md#gl-tier) compare against it. This page is for a user who knows one code and wants the other. It says what physics the two share, what each has that the other does not, how a setting translates, and how a file moves between them.
+This page is a reference for a user who knows Lucifer or Genesis4 and uses the other. It lists the models that the two programs share, the features that one has and the other does not, the counterpart in Lucifer of each keyword of Genesis4, the conventions that differ, and the conversion of the files. The last section states properties of Genesis4 that affect a comparison.
 
-This page is checked against Genesis4 release v4.6.16, which is also the reference the comparison tiers run against. This page is the only one that tracks Genesis4, so it is the only one to revisit when Genesis4 changes. Everything else in this documentation describes Lucifer on its own terms.
+Every statement about Genesis4 is made of release 4.6.16, which is also the reference of the comparison [tiers](glossary.md#gl-tier) of [](validation.md). When that reference changes, this page is read again against the source of the new release, and so are the links to the source of Genesis4 on the other pages of the manual, which name the same release.
 
 (g4-shared)=
-## Shared physics
+## Shared models
 
-These are the same model in both codes, transcribed routine by routine, and the comparison tiers hold them to the [level](glossary.md#gl-level) [](validation.md) records.
+The models of the table were transcribed from Genesis4 routine by routine. The collapsed blocks named "Genesis4 source" on the pages of the right column name the original of each routine and state what differs from it. The levels to which the two programs agree are recorded in [](validation.md#val-validation-from-one-command).
 
-| Method | Shared |
-|---|---|
-| Field solver | The SVEA paraxial wave equation on a transverse grid, split-step with an FFT diffraction kernel and a $+2\cdot$source deposit |
-| Averaged FEL step | The wiggle-averaged (KMR) model: transverse push with natural focusing, RK4 advance of the ponderomotive phase and energy, per-particle source deposition |
-| Slippage | An exact integer rotation of the field record, one wavelength per undulator period, on a [slice](glossary.md#gl-slice) grid uniform in arrival time |
-| Shot noise | Fawley's loading algorithm, here in a weighted generalization, under `beam.shot_noise_method = "first_order"`. The default imposes the noise through the weights |
-| Wakes | The Bane and Stupakov numerical resistive-wall impedance, plus geometric and roughness kernels, with Genesis4's exact numerics |
-| Space charge | Short-range harmonic and long-range solvers at Genesis4's granularity |
-| Distribution import | The `importdistribution` resampling method, transcribed from [`SDDSBeam.cpp`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/IO/SDDSBeam.cpp) |
-| Spontaneous emission | The same undulator quantum-diffusion form, though Lucifer turns it on with Bmad's own switches (see below) |
+| Model | Common to the two programs | Section |
+|---|---|---|
+| Field solver | The paraxial wave equation in the slowly varying envelope approximation on a transverse grid, with an FFT diffraction kernel and the source added in each step | [](#sec-field) |
+| Averaged step | The equations of motion averaged over the undulator period, with a fourth-order Runge-Kutta advance of the phase and the energy, and the deposit of each particle on the grid | [](#sec-core) |
+| Transverse motion | The natural focusing of the undulator, and one step for each element between undulators. Lucifer uses these maps under `run.transport_model = "genesis"` and `run.interlude_model = "genesis"`, and the maps of Bmad by default | [](#sec-transverse) |
+| Slippage | The rotation of the field record by whole [slices](glossary.md#gl-slice), with the same schedule along the line | [](#sec-slippage) |
+| Harmonics | One field for each harmonic, driven by the phase $h\theta$ | [](#sec-field-set) |
+| Shot noise | Fawley's displacement of the phases, which Lucifer uses under `beam.shot_noise_method = "first_order"`. The default method introduces the noise through the weights | [](#sec-noise) |
+| [Source filter](glossary.md#gl-source-filter) | A sigmoid that multiplies the transform of the source | [](#sec-source-filter) |
+| Chamber wakes | The resistive-wall, geometric and roughness wakes, on the same grids of integration and with the constants of Bmad | [](#sec-wakes) |
+| Space charge | The short-range field of each longitudinal harmonic and the long-range field of the [window](glossary.md#gl-window) | [](#sec-spacecharge) |
+| Import of a distribution | The resampling of `&importdistribution`, generalized to particles of unequal weight | [](#sec-import) |
+| Incoherent radiation | The mean energy loss, and the fit of Genesis4 to the variance of the quantum diffusion | [](#sec-spontaneous) |
 
 (g4-differences)=
-## What each code has that the other does not
+## Features of one program alone
 
-Lucifer has, and Genesis4 does not:
+Lucifer has the following features, which Genesis4 does not have.
 
-- **Per-particle weights** throughout, including weighted shot noise and weighted diagnostics. No Genesis4 dump format carries a weight.
-- **The unaveraged mode**, integrating the real undulator field with no period averaging and no resonance approximation.
-- **Bmad element wakes** applied across the whole time [window](glossary.md#gl-window), and every non-FEL element tracked by Bmad itself: real quadrupoles, chicanes, patches, apertures and collimators.
-- **Slice migration**, moving particles between slices when their ponderomotive phase leaves the slice window. With `load_mode = "keep"`, which keeps every real particle at its own weight, migration is what Genesis4's one-to-one tracking and its sorting do ([](#sec-loading), [](#sec-migration)).
-- **A lattice**, in Bmad's sense. FEL parameters are element attributes, so one lattice serves tracking, optics and layout.
-- **A self-describing statistics file**, described by [](BMAD-STATS-SPEC.md).
+- Each [macroparticle](glossary.md#gl-macroparticle) has a weight of its own, which the noise, the deposit and the diagnostics include ([](#sec-loading)). A particle file of Genesis4 stores one current for each slice and no weights.
+- The unaveraged mode integrates the motion through the undulator field with no average over the period ([](#sec-unaveraged)).
+- The [spectral propagator](glossary.md#gl-propagator) applies the slippage as a continuous displacement and permits a field coarser than the slices ([](spectral-field.md)).
+- The lattice is a Bmad lattice. Bmad tracks the elements between the undulators, among them bends, patches, apertures and collimators ([](#sec-seam)), and the short-range wake of a Bmad element acts across the whole window ([](#sec-seamwake)).
+- A `tilt` of an undulator gives the field a second polarization ([](#sec-vector)).
+- [Slice migration](glossary.md#gl-migration) is available for any load ([](#sec-migration)). Genesis4 moves particles between slices under `one4one` alone.
+- The light that leaves the window is retained, and the whole pulse is written at the exit ([](#sec-stats)).
+- The [slice spacing](glossary.md#gl-slice-spacing), the step, the window, the grid and the load are derived from the beam and the undulator where the input file does not state them ([](#sec-window), [](#sec-element)).
+- The averaged and the unaveraged step run on an Apple GPU under [`run.device`](input-reference.md#param-global-device) `= "metal"`.
+- The [statistics file](glossary.md#gl-statistics-file) describes its own contents ([](BMAD-STATS-SPEC.md)).
 
-Genesis4 has, and Lucifer does not:
+Genesis4 has the following features, which Lucifer does not have.
 
-- **MPI**, where Lucifer is shared-memory OpenMP over slices.
-- **Undulator field errors**, the field-error model of its `&lattice` namelist. A taper is a per-element attribute of the Bmad lattice and needs no model.
-- **The ADI field solver**. Lucifer transcribes the FFT solver only, so a comparison run sets `fft_fieldsolver = true`.
-- **Its own semianalytic and scan machinery**, none of which is in scope here.
+- MPI. Lucifer runs in the threads of one process.
+- The ADI field solver, which is the default of Genesis4. A run of Genesis4 that is compared with Lucifer sets `fft_fieldsolver = true`.
+- Random errors of the undulator field, the keywords `fielderror` and `orbiterror` of the namelist `&lattice`. A taper requires no such model in either program, and in Lucifer it is an attribute of the elements ([](generated/examples/taper.md)).
+- A scan, which is a window of independent slices, under `time = false` in `&time`.
+- Beam and field parameters that vary along the window, through the namelists `&profile_const`, `&profile_gauss`, `&profile_polynom`, `&profile_step`, `&profile_file` and `&profile_file_multi`, and lattice parameters given by the sequences `&sequence_const`, `&sequence_polynom`, `&sequence_power`, `&sequence_list`, `&sequence_filelist` and `&sequence_random`.
+- Changes of the run between two passes through a line, among them the conversion to a harmonic: `&alter_setup`, `&alter_beam`, `&alter_field`, `&field_manipulator`, `&importtransformation` and `&sort`.
+- The transient part of the resistive-wall wake, the transverse gradient of the undulator field and periodic boundaries of the window.
+- Diagnostics that are loaded as plugins, `&add_plugin_beamdiag` and `&add_plugin_fielddiag`.
 
 (g4-settings)=
 ## Translation of the settings
@@ -62,7 +73,7 @@ A quantity marked "derived" is determined at setup where the input file does not
 | `lambda0` | `field.lambda0` | [Required](input-reference.md#param-wavefront-lambda0) in Lucifer. The default of Genesis4 is $10^{-10}$ m |
 | `delz` | the `ds_step` of each undulator | An undulator of length $L$ has $\mathrm{nint}(L/\texttt{ds\_step})$ steps in both programs, and at least one. Derived ([](#sec-element)). The default of Genesis4 is 0.015 m |
 | `seed` | `run.ran_seed` | One seed gives different realizations in the two programs |
-| `npart` | `beam.n_particle` | [Macroparticles](glossary.md#gl-macroparticle) per slice, a multiple of the [beamlet](glossary.md#gl-beamlet) size. Derived ([](shot-noise.md#shot-count)). The default of Genesis4 is 8192 |
+| `npart` | `beam.n_particle` | Macroparticles per slice, a multiple of the [beamlet](glossary.md#gl-beamlet) size. Derived ([](shot-noise.md#shot-count)). The default of Genesis4 is 8192 |
 | `nbins` | `beam.beamlet_size` | The size of a beamlet of the [quiet start](glossary.md#gl-quiet-start). Derived ([](shot-noise.md#shot-size)). The default of Genesis4 is 4 |
 | `one4one` | `beam.load_mode = "electrons"` | One particle for each electron ([](electrons-mode.md)) |
 | `shotnoise` | `beam.shot_noise` | On by default in Genesis4 and off in Lucifer. The method of Genesis4 is `beam.shot_noise_method = "first_order"`, which is not the default ([](#sec-noise)) |
@@ -220,24 +231,32 @@ The namelist `&lattice` changes parameters of the elements during a run and matc
 (g4-conventions)=
 ## Conventions that differ
 
-- **Energy.** Lucifer reports energy as $E = \gamma m_e c^2$ in eV, which is Bmad's convention. Genesis4's `energy` output is $\gamma$. The comparison scripts convert.
-- **`s` and `z`.** In Bmad, `s` is position along the lattice and `z` is the longitudinal phase-space coordinate. The [statistics file](glossary.md#gl-statistics-file) uses both words in exactly that sense. Genesis4 uses `s` for the position within the time window, which is closest to Lucifer's `z_slice`.
-- **Units in files.** openPMD's `unitSI` is a factor a reader must apply. The `bmad-stats` file's `@unit` is documentation, and its values are already SI and eV. The two conventions never appear in one file.
-- **Field amplitude.** Genesis4 stores an internal field unit. Lucifer stores V/m. Every physical-unit formula here was derived through the identity between the two, taken from [`writeFieldHDF5.cpp`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/IO/writeFieldHDF5.cpp#L70).
-- **Particle ordering.** Neither code sorts without `one4one`, so final dumps compare particle by particle rather than only statistically.
+- **Energy.** Lucifer states the total energy $E = \gamma m_e c^2$ in eV. The `energy` of the output of Genesis4 is $\gamma$ ([](#sec-units)).
+- **Field.** Lucifer stores the field in V/m, and Genesis4 stores it in an internal unit ([](#sec-units)).
+- **The coordinates `s` and `z`.** In Bmad `s` is the position along the lattice, and `z` is the longitudinal coordinate of the phase space. In Genesis4 `z` is the position along the lattice, and `s` is the position in the time window. The coordinate of the [statistics file](glossary.md#gl-statistics-file) that corresponds to the `s` of Genesis4 is `z_slice`.
+- **Units of a file.** The values of an openPMD file are multiplied by its attribute `unitSI`. The values of the statistics file are in the units that its attribute `@unit` names, and no factor is applied to them ([](BMAD-STATS-SPEC.md)).
+- **Order of the particles.** Genesis4 without `one4one` and Lucifer without `run.migrate` retain the order of the particles in a slice. The final particle files of two such runs from the same files can therefore be compared particle by particle.
 
 (g4-files)=
-## Moving files between the codes
+## Conversion of files
 
-`tests/scripts/convert_genesis.py` holds all of the format knowledge, in both directions:
+Lucifer reads and writes openPMD files alone. A particle file or a field file of Genesis4 is refused, and the message states the command of the conversion. The script `tests/scripts/convert_genesis.py` converts in both directions and recognizes the kind of a file from its contents. The following commands are run from the root of the repository.
 
+```bash
+python3 tests/scripts/convert_genesis.py to-openpmd run.par.h5 run.beam.h5
+python3 tests/scripts/convert_genesis.py to-openpmd run.fld.h5 run.wf.h5
+python3 tests/scripts/convert_genesis.py to-genesis run.beam.h5 run.par.h5 --wavelength 1e-10 --sample 3
+python3 tests/scripts/convert_genesis.py to-genesis run.wf.h5 run.fld.h5
 ```
-python3 convert_genesis.py <in> <out>
-```
 
-Fields convert both ways. Genesis4 particles convert inward through openPMD-beamphysics, which owns those conversions. The fourth direction, openPMD particles out to a Genesis4 `.par.h5`, is implemented here, since no upstream implementation exists. Genesis4's `&importbeam` reads that file, so this is how Genesis4 restarts from a state Lucifer produced.
+The particles require the two options in the direction to Genesis4, since an openPMD file of the beam does not state the wavelength: `--wavelength` is `lambda0` in meters, and `--sample` is `sample`, 1 by default. The script uses the Python packages openPMD-beamphysics and `lucifer`.
 
-A file that is not openPMD is refused, with the conversion command in the message.
+Genesis4 reads the converted particles with `&importbeam`. Its `lambda0` and `sample` must equal those of the file, and two further conditions apply.
+
+- The particles of a slice have equal weights, because the format of Genesis4 stores one current for each slice. Other weights are refused. The default noise of Lucifer gives unequal weights, and `beam.shot_noise_method = "first_order"` gives equal ones.
+- The run of Genesis4 sets `nbins = 1`. The converted file states a beamlet size of 1, and Genesis4 refuses a file whose beamlet size differs from its `nbins`.
+
+A bunch that is not divided into slices is passed to Genesis4 by `beam.write_genesis_dist`, which writes a file for `&importdistribution` ([](#sec-import)).
 
 (g4-facts)=
 ## Facts about Genesis4 this work pinned down
@@ -257,4 +276,4 @@ The transcription had to establish these properties of Genesis4 by reading its s
 - From v4.6.16 `FieldSolverFFT` propagates the transverse field on the wavenumbers the transform carries at either grid parity. Releases to v4.6.15 built the table as an offset index, which lands on whole multiples of the fundamental only when `ngrid` is odd, so on an even grid every mode was propagated half a wavenumber out and the constant mode at half a wavenumber rather than at zero, with the error growing with the mode. This project contributed that change too. Until it, every comparison against Genesis4 ran an odd grid, and since it they run the power-of-two grids the rest of the tree runs ([](validation.md#val-the-transverse-grid)). A comparison against v4.6.15 or earlier on an even grid measures that defect, 6.4e-5 of the power on a short planar segment at 64 points and 1.4e-3 on the harmonic tier at 256.
 - The quad transport is chromatic through per-particle `gammaz` with `foc^2 = k1*gamma0/gammaz`. Bmad's equivalent scaling is `k1*p0/p`. The two differ by ~4e-9 relative at this energy (1 - beta0), far below the path-length-term difference.
 
-Genesis4's truncated impedance constants set the floor of every transcription comparison. Nine of the eleven tiers agree at that floor and not at round-off. [](validation.md) says which tiers those are and what the remaining two cost.
+The constants `vacimp` and `eps0` are given to fewer digits than those of Bmad. The difference limits the agreement of the two programs, and [](#sec-numerics) states its size for each term. Of the eleven tiers, the seven that use the transcribed models throughout agree to within that difference. Three compare different models, and one compares Lucifer with itself. The note of each tier states the origin of its level ([](#val-levels-tiers)).
