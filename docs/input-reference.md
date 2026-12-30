@@ -355,14 +355,16 @@ The table `[space_charge]` holds the numerical parameters of the space-charge so
 (input-bmad)=
 ## `[bmad]`
 
-The `[bmad]` table sets the `bmad_com` and `space_charge_com` switches Lucifer honors, as Tao sets them, and their defaults are Bmad's. Two matter most here.
+The table `[bmad]` sets those switches of the `bmad_com` and `space_charge_com` structures of Bmad that Lucifer exposes, and the defaults are those of Bmad. The switches are set before the lattice is read. A lattice file that sets the same switch, as in `bmad_com[csr_and_space_charge_on] = T`, therefore takes precedence over the input file.
 
 ```{include} generated/input-keys.md
 :start-after: <!-- begin keys-bmad -->
 :end-before: <!-- end keys-bmad -->
 ```
 
-Both are off by default, matching Genesis4's `&sponrad`. Fluctuations with `run.migrate = true` are refused: the [quiet start](glossary.md#gl-quiet-start) cancels per beamlet, and migration scrambles the grouping. See [](#sec-eom).
+**`bmad.radiation_damping_on`** and **`bmad.radiation_fluctuations_on`** turn on the mean energy loss and the quantum diffusion of the spontaneous radiation, which correspond to `doLoss` and `doSpread` of the `&sponrad` namelist of Genesis4. Both act in the segments of either FEL method and in the elements between them ([](#sec-spontaneous)). `bmad.radiation_fluctuations_on` together with [`run.migrate`](#param-global-migrate) is refused: one random number is drawn for each [beamlet](glossary.md#gl-beamlet), so that the [quiet start](glossary.md#gl-quiet-start) is preserved, and migration separates the particles of a beamlet. Either switch is refused with a [device](glossary.md#gl-device).
+
+At the value `false`, **`bmad.sr_wakes_on`** turns off the short-range [wakes of the elements](#element-wakes) without a change of the lattice. A long-range wake is refused at either value of `bmad.lr_wakes_on`. The keys `space_charge_mesh_size`, `sc_min_in_bin`, `rel_tol_tracking` and `particle_sigma_cutoff` are parameters of the space-charge calculation of Bmad. A run whose elements would reach that calculation is refused, so that the four have no effect on a result. An FEL segment whose step equals `bmad.default_ds_step` is refused as a segment without a step ([](#sec-element)).
 
 (lattice-attributes)=
 ## Lattice attributes
