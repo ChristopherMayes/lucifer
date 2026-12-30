@@ -208,6 +208,8 @@ The [statistics file](glossary.md#gl-statistics-file) records the slippage in wa
 (group-fel-beam-init)=
 ## `[beam]`
 
+The table `[beam]` states the bunch and the [load](glossary.md#gl-load) that is generated from it. A bunch is described by the keys of its charge, length, emittances and energy spread, or is read from `beam.position_file`. It is divided into slices and loaded according to `load_mode`, `quiet_start` and `shot_noise` ([](#sec-loading)). A run that begins from a dump of slices, `beam.file`, does not use the keys of the description and of the load.
+
 ```toml
 [beam]
 n_particle = 2048
@@ -224,59 +226,68 @@ shot_noise = true
 :end-before: <!-- end keys-beam -->
 ```
 
-One path loads the beam: a bunch from `beam.`, generated or read from a file, binned into the slices and loaded by `load_mode`, with `quiet_start` and `shot_noise` acting on every load ([](#sec-loading)). `beam.file` starts from a dump instead.
-
-### Files and sources
-
+### The files of the beam
 
 (param-beam-beam-file)=
-**`beam.file`** reads openPMD only. A file that is not openPMD is refused, and the message carries the conversion command. `tests/scripts/convert_genesis.py` converts in both directions, and [](genesis4.md) describes the exchange. A dump named in `beam.position_file` is refused, since its slices would collapse onto one another when read as a bunch.
+**`beam.file`** names a dump of slices that Lucifer wrote or that `tests/scripts/convert_genesis.py` converted from Genesis4 ([](#g4-files)). It requires `field.file` and `field.lambda0`, and it is refused together with `beam.position_file`. A file that is not openPMD is refused, and the message states the command of the conversion. A frame that was written inside an undulator is refused as well. [`run.continuation`](#param-global-continuation) determines whether the dump initializes a run or continues one.
 
-### The bunch description
+(param-beam-position-file)=
+**`beam.position_file`** names a bunch of particles that is not divided into slices. The keys of the length, the emittances and the energy spread do not act on the particles. A nonzero `beam.bunch_charge` replaces the charge of the file and scales the weight of every particle. A dump of several slices is refused under this key, since its slices are each stated from their own beginning and would coincide if they were read as one bunch. A frame that was written inside an undulator is refused. The bunch is resampled in the sample mode ([](#sec-import)), retained in the keep mode and drawn from in the electrons mode.
 
-This is Bmad's standard `beam_init_struct`. With `position_file` blank the bunch is generated from the description. In the sample mode the [loader](glossary.md#gl-load) evaluates the description analytically per slice without making a bunch at all. The Twiss is always the lattice's.
+(param-beam-write-bunch)=
+**`beam.write_openpmd_file`** and **`beam.write_genesis_dist`** write the bunch of particles from which the slices are loaded, before it is divided. The first acts wherever there is such a bunch: with `beam.position_file` under every load, in the keep mode, and with `beam.resample.use_beam_init`. The second acts in the sample mode alone, with `beam.position_file` or `beam.resample.use_beam_init`. A described bunch in the sample mode or the electrons mode is evaluated without a bunch of particles, and neither key then writes a file. No message states that no file was written.
 
+### The description of the bunch
 
 (param-beam-init-contract)=
-The analytic loader honors the fields above and refuses every other `beam_init` field that is set. A standard structure that silently dropped fields would be worse than a custom one. So the honored set is the contract, and `check_beam_init_contract` enforces it. A bunch that Bmad makes, in keep mode or from a file, honors everything `init_beam_distribution` honors.
+The keys of the description are fields of the `beam_init_struct` of Bmad, and the table contains every field that can be set. A key for another field, such as `a_emit` or `sig_e`, is refused as an unknown key, and the message lists the keys of the table. The Twiss parameters are those of the beginning element of the lattice. In the sample mode and the electrons mode the loader evaluates the description for each slice, and an emittance that is not positive or a lattice without Twiss parameters is refused. In the keep mode `init_beam_distribution` of Bmad generates `beam.n_particle` particles from it ([](#pl-described)).
 
 (param-beam-sig-z)=
-**`beam.sig_z`** with `"RAN_GAUSS"` gives a Gaussian current profile evaluated at the slice centers, with the bunch centered in the window. A bunch of zero `sig_z` and no grid extent has no length. A charge is a current only over a length, so `beam.bunch_charge` is refused for that bunch under every load, in one slice and in a window of several, with a message that names [`beam.current`](#param-beam-current), which states its current. With `"GRID"` the profile is flat over the z extent of `grid(3)`. Bmad's `a_emit` and `b_emit` are refused: normalized emittances only, which is Bmad's preferred form. `sig_e` is deprecated Bmad-wide and does not exist here.
+**`beam.sig_z`** and **`beam.z_distribution`** determine the current. `"RAN_GAUSS"` is a Gaussian profile of rms length `sig_z`, evaluated at the centers of the slices. `"GRID"` is a flat profile of the length `z_max` $-$ `z_min`, and `z_max` must exceed `z_min`. In the sample mode and the electrons mode only that difference is used, since the bunch is placed by the window. A bunch with `sig_z = 0` that is not `"GRID"` has no length. A charge is a current only over a length, so that `beam.bunch_charge` is refused for that bunch under every load and in every window, and the message names [`beam.current`](#param-beam-current).
 
 (param-beam-current)=
-**`beam.current`** states a flat current in amperes, which is Genesis4's `&beam current`. The bunch's z structure is then not read. With a window it is a flat time-dependent run, and with none it is the steady state of one slice, so no separate steady-state switch exists. A steady state is stated in this way: the input file gives the current, and neither a bunch charge nor a bunch length. Unset, the current comes from `beam.bunch_charge` and the bunch's own z distribution, which must then give the bunch a length. Setting both keys is refused. Under `beam.load_mode = "keep"` the key states the steady state of a generated bunch with no length, whose one slice then holds the charge $I\Delta/c$. A kept bunch with a length, a kept bunch from a file and a kept bunch in a window of several slices have the current of their particles, and the key is refused for them.
+**`beam.current`** states a uniform current in place of `beam.bunch_charge`, and setting both is refused. For a bunch with no length and no window it states the steady state of one slice. In a longer window every slice has that current, and where the window is not stated `sig_z` or the extent of `"GRID"` determines its length. In the keep mode the key states only the steady state of a generated bunch, whose slice of length $\Delta$ then contains the charge $I\Delta/c$. It is refused for a bunch with a length and in a window of several slices. With `beam.position_file` it is refused in the keep mode and the electrons mode, and is not read in the sample mode.
 
 ### The load
 
-
 (param-beam-load-mode)=
-**`load_mode`** is what becomes of the particles in a slice. In the sample mode a generated bunch takes the analytic loader and a file takes the resampler ([](#sec-import)). `beam.n_particle` is the count per slice either way. In the keep mode each particle becomes a [beamlet](glossary.md#gl-beamlet) of copies at weight over `beamlet_size` sharing its coordinates, so every moment of the bunch is the load's, slice by slice. The window is then the bunch's extent unless `window.` states one. In the electrons mode every electron of the bunch is one particle with coordinates of its own ([](electrons-mode.md)). The shot noise is then a property of the load, and `beam.n_particle`, `quiet_start`, `beamlet_size`, `beamlet_min_electrons` and `shot_noise_method` have no meaning: a value other than the default in any of them is refused, and `shot_noise` is not read. With `beam.position_file` the electrons of each slice are drawn from the particles of the file within a sampling window about the slice, so that the number of electrons is that of the charge of the file and not the number of its particles. The keys `beam.electrons_window` and `beam.electrons_smoothing` set the length of that window and the width of the kernel of the draw, both are derived when they are not set, and both are refused where no file is drawn from ([](electrons-mode.md#el-file)). A file in which each particle is already one electron is retained as it is. The beam file at the exit is not written in this mode unless `run.write_final_beam` is set. The method is in [](#sec-loading).
+**`beam.load_mode`** determines how the bunch becomes the particles of the slices ([](#pl-modes)). In the sample mode `beam.n_particle` is the number of [macroparticles](glossary.md#gl-macroparticle) in a slice, for a described bunch and for a file. It must be a multiple of `beamlet_size`, except for a described bunch without the [quiet start](glossary.md#gl-quiet-start). In the keep mode every particle of the bunch is retained, under the quiet start as a [beamlet](glossary.md#gl-beamlet) of copies. `beam.n_particle` is then the number of particles of the bunch that Bmad generates, it must be stated for a described bunch, and it is not used for a file ([](#sec-keep)).
+
+In the electrons mode every electron is one particle, and the [shot noise](glossary.md#gl-shot-noise) is a property of the load ([](electrons-mode.md)). A value other than the default in `beam.n_particle`, `quiet_start`, `beamlet_size`, `beamlet_min_electrons` or `shot_noise_method` is refused, and `shot_noise` is not read. A steady state is refused, and so is `beam.resample.use_beam_init`. The beam file at the exit is not written unless `run.write_final_beam` is set.
+
+(param-beam-electrons-window)=
+**`beam.electrons_window`** and **`beam.electrons_smoothing`** belong to the draw of the electrons from the particles of a bunch file. They are refused under any other load, and also where each particle of the file is already one electron, since such a file is retained as it is. A window shorter than one slice is refused. At 0 the window is derived, is at least one slice, and is recorded in the resolved input file, and the draw has no kernel ([](electrons-mode.md#el-file)).
+
+(param-beam-beamlet-size)=
+**`beam.beamlet_size`** is the number of macroparticles in a beamlet. Where `quiet_start` is true and a harmonic above the fundamental is in `field.harmonics`, a size that is not above twice the highest harmonic is refused. Under `shot_noise` a size below 2 is refused for `"weight"`, and a size below 3 for `"first_order"`. With `quiet_start = false` no beamlets are loaded, and every macroparticle has its own coordinates and phase. The rule of the derived size and that of the derived `beam.n_particle` are in [](#sec-quiet).
 
 (param-beam-shot-noise)=
-**`shot_noise`** imposes the weighted Fawley loading on the groups the load has: the beamlets when the loader made them, else particles sharing their transverse coordinates, else the occupants of a deposit cell, and the message says which. The loader measures the [quiet floor](glossary.md#gl-quiet-floor) first and refuses noise on a load above it with the value in the message, so noise is never counted twice. The algebra, the rule and the four switch combinations are in [](#sec-noise). **`shot_noise_method`** says how the noise is imposed. `"weight"`, the default, gives every [macroparticle](glossary.md#gl-macroparticle) of the loader's beamlets a whole number of electrons and moves no phase. The counts are drawn so that the loaded charge is the bunch's exactly, and a slice's charge varies about its mean as the real beam's does. The noise power is the shot noise at every harmonic below `beamlet_size` and at any number of electrons ([](shot-noise.md#shot-weight)). It needs the quiet start. `"first_order"` is Fawley's and Genesis4's kick of the phases, which loads 0.95 of the shot noise at 50 electrons a beamlet and 0.16 at one ([](shot-noise.md#shot-kick)). One `ran_seed` is a different shot under the two. **`beamlet_min_electrons`** is the fewest real electrons a beamlet stands for in the sample mode under `shot_noise` with the quiet start and the first-order kick. The weight load does not read it. A slice with too little charge for `n_particle` macroparticles at that count is loaded with fewer beamlets and keeps its charge, and a slice of fewer electrons than the limit has one beamlet ([](shot-noise.md#shot-fewer)). A slice with no charge has no particles in the sample mode, with the noise or without it. The default is one electron. 0 gives every slice `n_particle` macroparticles, of zero weight where the slice has no charge, as Genesis4 does. The keep mode does not read the key, since it keeps every particle of the bunch. The load's report states the slices loaded with fewer beamlets, and warns of the slices of one electron or more that have a group under one electron ([](shot-noise.md#shot-clamp)).
+**`beam.shot_noise`** imposes the shot noise of the electrons on the load ([](#sec-noise)). It requires a window of two slices or more, and a steady state is refused. A load whose own noise exceeds the threshold of the [quiet floor](glossary.md#gl-quiet-floor) is refused, with the value in the message, so that noise is not counted twice. A generated load with `quiet_start = false` is therefore refused in general. **`shot_noise_method`** selects the method. `"weight"`, the default, assigns whole numbers of electrons to the macroparticles of the beamlets and is refused without the quiet start. `"first_order"` displaces the phases and applies to any load. One `ran_seed` gives different loads under the two.
+
+(param-beam-min-electrons)=
+**`beam.beamlet_min_electrons`** acts in the sample mode. Under `shot_noise` with the quiet start and `"first_order"`, a slice of fewer electrons than its beamlets require at this number is loaded with fewer beamlets and the same charge, and with at least one ([](shot-noise.md#shot-fewer)). The method `"weight"` does not use that rule: it omits a beamlet to which no electron was assigned. At any value above 0 a slice with no charge contains no particles, with or without the noise. At 0 such a slice contains `beam.n_particle` macroparticles of zero weight. The statistics file records the number of slices with fewer beamlets as `setup/n_slice_fewer_beamlets`.
 
 ### Check instruments
 
-These are not physics input. The validation suite sets them.
-
+These keys are not physics input. The [validation suite](glossary.md#gl-validation-suite) sets them.
 
 (param-beam-split-weights)=
-**`split_weights`** exists because no Genesis4 comparison can test the weighted paths: its dumps carry no weights, so every cross-code comparison sees the uniform case. Every collective observable must be identical to the unsplit run, which makes a bug like using one particle's weight for all visible. The measured level is the `weight_split` tier in [](validation.md).
+**`beam.split_weights`** divides every macroparticle of the load into two at its coordinates, with one third and two thirds of its weight. A collective quantity must then be unchanged ([](#val-levels-tiers)). **`resample_split_weights`** divides the particles of a bunch in the same way before it is sliced, and acts with `beam.position_file`, in the keep mode and with `beam.resample.use_beam_init`. **`gen_test_weights`** acts on a described bunch in the sample mode alone, and requires an even number of beamlets.
 
 (param-beam-swap-beam-xy)=
-**`swap_beam_xy`** feeds the rotation identity of the two-polarization checks: an all-y line fed the swapped beam must reproduce the all-x line.
+**`beam.swap_beam_xy`** exchanges the two transverse planes of the loaded beam, for the comparison of a line with the same line tilted by $\pi/2$ ([](#val-levels-two-polarization)).
 
 (input-beam-resample)=
 ## `[beam.resample]`
 
-The names are Genesis4's `&importdistribution` names where an equivalent exists. `window.n_wavelength`, `ran_seed` and the seed field are shared with the generator: one seed governs generation, resampling and noise.
+The table `[beam.resample]` holds the keys of the [resampler](glossary.md#gl-resampler), which loads the slices from a bunch of particles in the sample mode ([](#sec-import)). The keys have the names of the `&importdistribution` of Genesis4 where an equivalent exists. `window.n_wavelength`, `run.ran_seed` and the keys of the seed field are shared with the generator.
 
 ```{include} generated/input-keys.md
 :start-after: <!-- begin keys-beam-resample -->
 :end-before: <!-- end keys-beam-resample -->
 ```
 
-On the user's path the counts are `beam.n_particle` and `beamlet_size`. Genesis4's `match` and `center` have no counterpart: a Bmad lattice carries its Twiss and `beam_init` generates matched bunches already. The method is in [](#sec-import).
+The table is read in the sample mode with `beam.position_file` or with `use_beam_init`. The number of slices is `n_slice`, or at 0 the length of the bunch divided by the spacing, to the nearest whole number, and the two keys of the length of the window in [`[window]`](#param-slicing) are not read. With `beam.position_file` the numbers of macroparticles per slice and per beamlet are `beam.n_particle` and `beam.beamlet_size`. The keys `n_particle_per_slice` and `beamlet_size` of this table replace them only under `use_beam_init`, where `beam.n_particle` is the number of particles of the generated bunch, and the first must be a multiple of the second.
 
 (group-fel-wavefront-init)=
 ## `[field]`
