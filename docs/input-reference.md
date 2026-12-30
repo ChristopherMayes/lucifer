@@ -10,7 +10,7 @@ This page is the normative reference for every key of the input file: its defaul
 |---|---|
 | `lattice` | The one top-level key, the Bmad lattice file |
 | [`[run]`](#group-fel-params) | The run switches: the output root, the models, the [window](glossary.md#gl-window) of the [walk](glossary.md#gl-walk), the dumps, the seed and the check instruments |
-| [`[window]`](#param-slicing) | The longitudinal discretization: the time window and the [slice spacing](glossary.md#gl-slice-spacing)ary.md#gl-slice) spacing |
+| [`[window]`](#param-slicing) | The longitudinal discretization: the time window and the [slice spacing](glossary.md#gl-slice-spacing) |
 | [`[beam]`](#group-fel-beam-init) | The bunch description, the load and its switches, the files, and `[beam.resample]`, the [resampler](glossary.md#gl-resampler) |
 | [`[field]`](#group-fel-wavefront-init) | The radiation starting condition and the field files |
 | [`[wake]`](#input-wake) | The chamber wake, with Genesis4's `&wake` names |
@@ -308,6 +308,8 @@ One may be set and the other derived against it. A stated half width keeps the c
 **`field.lambda0`** is required. It is deliberately not defaulted from the lattice resonance, since the first undulator may be detuned. Starting from a beam dump it is required too. The file carries the slice partition and not the radiation wavelength it was sliced on, and `window.n_wavelength` is required for the same reason.
 
 (param-slicing)=
+### `[window]`
+
 ```{include} generated/input-keys.md
 :start-after: <!-- begin keys-window -->
 :end-before: <!-- end keys-window -->
