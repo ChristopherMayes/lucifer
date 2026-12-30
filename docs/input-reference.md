@@ -369,37 +369,35 @@ At the value `false`, **`bmad.sr_wakes_on`** turns off the short-range [wakes of
 (lattice-attributes)=
 ## Lattice attributes
 
-An [FEL segment](glossary.md#gl-fel-segment) is an undulator or wiggler carrying Bmad's `fel_method` attribute, and the method is what selects the physics:
+An [FEL segment](glossary.md#gl-fel-segment) has no key in the input file. It is an `undulator` or a `wiggler` element of the lattice, and its attribute `fel_method` selects the model:
 
 | `fel_method` | Meaning |
 |---|---|
-| `off` | The default. Not an FEL segment, and this program leaves it to the seam |
-| `averaged` | The wiggle-averaged model. The production workhorse |
-| `unaveraged` | Direct integration through the undulator field, with no period averaging |
+| `off` | The default. The element is not an FEL segment, and Bmad tracks it with the elements between the segments |
+| `averaged` | The equations of motion averaged over an undulator period ([](averaged-model.md)) |
+| `unaveraged` | The integration of each particle through the field of the undulator, without an average over a period ([](unaveraged-mode.md)) |
 
-It is Bmad's own attribute rather than anything this program registers, so `show ele` prints it, a written lattice keeps it, the parser refuses a misspelling, and every other Bmad program loads the lattice. It is class-settable as any attribute is, `undulator::*[FEL_METHOD] = unaveraged`, and the two settings mix freely in one line. A class statement selects elements by their key, so `undulator::*` does not reach a segment written as a `wiggler`. Bmad gives no message when a class statement matches no element. `tracking_method` is a separate axis and names how one particle crosses the element, as it does everywhere in Bmad. An FEL segment leaves it at `bmad_standard` and is the plain periodic wiggler its field attributes describe outside the FEL walk.
+The attribute belongs to Bmad. The parser refuses a value that is misspelled, `show ele` of Tao prints the attribute, and every Bmad program reads a lattice that contains it. It is set on one element or on a class of elements, and segments of the two methods may stand in one line ([](#ug-methods)). `tracking_method` is independent of it, and an FEL segment leaves it at `bmad_standard`.
 
-Space charge is per element too, through Bmad's own `space_charge_method` attribute rather than anything this program registers:
+(attr-fel-tracking)=
+The parameters of a segment follow from the attributes of its element: $a_w$ from `b_max` and `l_period`, the helicity from `field_calc` and the integration step from `ds_step` or `num_steps`. The further attributes that are read, and the attributes for which a segment is refused, are stated in [](#sec-element). The transverse maps of the averaged method are chosen for the whole run by [`run.transport_model`](#param-global-transport-model), and the substeps and the ramps of the unaveraged method by [`run.unaveraged_steps_per_period`](#param-global-unaveraged-steps-per-period) and [`run.unaveraged_ramp_periods`](#param-global-unaveraged-ramp-periods).
+
+The attribute `space_charge_method` of Bmad determines whether space charge acts in an element:
 
 | `space_charge_method` | Meaning |
 |---|---|
-| `off` | The default. No space charge in this element |
-| `slice` | The slice-binned longitudinal solve, with the FEL slices as the bins |
+| `off` | The default. No space charge acts in the element |
+| `slice` | The two space-charge fields of [](#sec-spacecharge), with the FEL slices as the bins |
 
-`fft_3d` and `cathode_fft_3d` are refused on an FEL element, since their solvers want a three-dimensional grid this walk does not build. On an element that is not an FEL element, any method other than `off`, and any `csr_method` other than `off`, is refused while the master switch is on and the interlude model is `bmad`. The seam tracks one slice at a time through Bmad's `track1_bunch`, whose collective paths need a centroid orbit this program does not carry. Bmad would return the bunch untracked with no error. The transcribed Genesis interlude applies the slice solve itself, so with `interlude_model = "genesis"` a `slice` interlude is tracked. Bmad's master switch applies as it does everywhere else: `bmad.csr_and_space_charge_on` must also be true, and when elements ask for `slice` while it is false the run says so and tracks without space charge. Bmad's `space_charge_com` `n_bin`, set in the lattice file is ignored, because the slices are the bins. Inside the Bmad seam the same attribute drives Bmad's own machinery, so one lattice reads the same way in every Bmad program.
+`bmad.csr_and_space_charge_on` must be true as well. Where it is false the run tracks without space charge, and a message of setup under `--verbose` states so. The methods `fft_3d` and `cathode_fft_3d` are refused on an FEL segment at either value of that switch. The `csr_method` of a segment is not read, and neither is the `n_bin` of `space_charge_com`, because the slices are the bins.
 
-The unaveraged mode's two numbers are run switches, [`run.unaveraged_steps_per_period`](#param-global-unaveraged-steps-per-period) and [`run.unaveraged_ramp_periods`](#param-global-unaveraged-ramp-periods), rather than per-element attributes.
-
-(attr-fel-tracking)=
-**`unaveraged`** is a full Newton-Lorentz quiver with no period averaging and no coupling factor anywhere in its inputs. The run writes an energy ledger beside its other outputs. **`averaged`** is the wiggle-averaged model, whose transverse maps are chosen by [`run.transport_model`](#param-global-transport-model). See [](#sec-unaveraged).
-
-The FEL parameters themselves come from the element: `aw` from `b_max` and `l_period`, the helicity from `field_calc`, and the step from `ds_step`. Each is asserted at setup. See [](#sec-element).
+On an element that is not an FEL segment, a `space_charge_method` or a `csr_method` other than `off` is refused while the switch is true and [`run.interlude_model`](#param-global-interlude-model) is `"bmad"`. Under `"genesis"` the method `slice` applies the same solver between the segments, and any other method has no effect. The reason for the refusal is stated in [](#sec-spacecharge).
 
 (element-wakes)=
 ### Element wakes
 
-Elements carrying Bmad `sr_wake` definitions, either pseudomodes or a tabular `z_long`, act across the whole time window through slice concatenation. The conventions, the step size, the kick at the middle of an undulator and the refusals are in [](#sec-seamwake). Wakes and space charge are both refused in the unaveraged mode, which does not wire them into its step.
+An element with an `sr_wake` of Bmad, either as pseudomodes or as a table `z_long`, acts on the whole time window at once. The conventions and the place of the kick are given in [](#sec-seamwake). The run is refused for a long-range wake and for a wake whose `z_max`, or whose table, is shorter than the window. An unaveraged segment accepts no element wake, and the run then stops at that segment, after setup. The [`[wake]`](#input-wake) of the chamber, a positive `space_charge.nz` and `space_charge.longrange` are refused at setup in a run with an unaveraged segment.
 
 ## Outputs
 
-Every output file, and how to read it, is [](reading-output.md). In brief: `<out_root>.stats.h5` is the production statistics file, and `<out_root>.diag.txt` is the text comparison instrument written only under `write_diag`. The end state is dumped as openPMD. The pulse file, and the escaped-field file under `run.write_escaped`, are openPMD wavefront files written beside it, and [](genesis4.md) covers the exchange with Genesis4.
+The files that a run writes are listed in [](#ug-files), with the key or the condition for which each is written. Their contents are described in [](reading-output.md), and the exchange of files with Genesis4 in [](genesis4.md).
