@@ -8,6 +8,7 @@ Lucifer's averaged physics was transcribed from Genesis4, and the Genesis4 [tier
 
 This page is checked against Genesis4 release v4.6.16, which is also the reference the comparison tiers run against. This page is the only one that tracks Genesis4, so it is the only one to revisit when Genesis4 changes. Everything else in this documentation describes Lucifer on its own terms.
 
+(g4-shared)=
 ## Shared physics
 
 These are the same model in both codes, transcribed routine by routine, and the comparison tiers hold them to the [level](glossary.md#gl-level) [](validation.md) records.
@@ -23,6 +24,7 @@ These are the same model in both codes, transcribed routine by routine, and the 
 | Distribution import | The `importdistribution` resampling method, transcribed from [`SDDSBeam.cpp`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/IO/SDDSBeam.cpp) |
 | Spontaneous emission | The same undulator quantum-diffusion form, though Lucifer turns it on with Bmad's own switches (see below) |
 
+(g4-differences)=
 ## What each code has that the other does not
 
 Lucifer has, and Genesis4 does not:
@@ -41,35 +43,181 @@ Genesis4 has, and Lucifer does not:
 - **The ADI field solver**. Lucifer transcribes the FFT solver only, so a comparison run sets `fft_fieldsolver = true`.
 - **Its own semianalytic and scan machinery**, none of which is in scope here.
 
-## Translating settings
+(g4-settings)=
+## Translation of the settings
 
-Genesis4 is driven by namelists over its own lattice format. Lucifer is driven by one TOML input file over a Bmad lattice, with the FEL parameters living on the elements. The parameter reference is [](input-reference.md).
+Genesis4 reads namelists and a lattice in a format of its own. Lucifer reads one TOML input file and a Bmad lattice, and the parameters of the undulators are attributes of the lattice. The tables of this section follow the namelists of Genesis4. The [input reference](input-reference.md) defines each key of Lucifer, and a key without a section of its own there is described in the table of its group. The line under a table names the keywords that have no counterpart.
+
+A quantity marked "derived" is determined at setup where the input file does not state it. Genesis4 has a fixed default for each of these quantities.
+
+(g4-setup)=
+### `&setup`
 
 | Genesis4 | Lucifer | Note |
 |---|---|---|
-| `&setup lambda0` | `field.lambda0` | Required when starting from a beam dump, since the dump carries the slice partition and not the wavelength it was sliced on |
-| `&setup delz` | the element's `ds_step` | Bmad's own step attribute. The step count `round(l/ds_step)` matches Genesis4's unroll |
-| `&setup rootname` | `run.out_root` | |
-| `&time sample` | `window.n_wavelength` | [Slice spacing](glossary.md#gl-slice-spacing) in wavelengths, an integer in both |
-| `&time slen` | the number of slices in the starting state | Lucifer takes the window from the beam it is given rather than a length |
-| `&beam current` | `beam.current` | A flat current in amperes in both, and with no window the steady state. A current profile is the z distribution of the bunch or a bunch file, where Genesis4 names a profile, as one of `&profile_gauss` |
-| `&setup npart` | `beam.n_particle` | Per slice in both. Lucifer requires a positive multiple of `beam.beamlet_size` |
-| `&setup nbins` | `beam.beamlet_size` | [Beamlet](glossary.md#gl-beamlet) size of the [quiet start](glossary.md#gl-quiet-start). No dump format carries it, so it is named on both sides |
-| (no equivalent) | `beam.resample.n_slice` | Slice count of an imported bunch. Zero derives it from the bunch length |
-| `&track zstop` | `run.track_end` | Lucifer's bound is an element locator, not a distance. `run.track_start` has no Genesis4 equivalent |
-| `&track fft_fieldsolver` | (always) | Lucifer transcribes the FFT solver only |
-| `&importdistribution slicewidth` | `beam.resample.slice_width` | Same meaning, sampling window over bunch length |
-| `&importdistribution` (match, center) | no counterpart | A Bmad lattice matches the beam, so these are the lattice's job |
-| `&sponrad` | `bmad.radiation_damping_on`, `bmad.radiation_fluctuations_on` | Lucifer exposes Bmad's own switches directly, as Tao does, rather than an FEL-local flag. Both default off, matching Genesis4's `&sponrad` default |
-| `&write beam`, `&write field` | `beam.file`, `field.file` on the input side; openPMD dumps on the output side | See file exchange below |
-| `&track beam_dump_step`, `field_dump_step` | `run.dump_at_comb` with `run.comb_ds_save` | Genesis4 strides in integration steps and separately for the beam and the field. Here one [comb](glossary.md#gl-comb) sets the cadence in metres and both files are written on it, so a frame and its statistics row share an index. A field that is wanted less often is read less often rather than written less often |
-| `&importbeam`, `&importfield` | `beam.file`, `field.file` | Lucifer reads openPMD only, so convert first |
-| `undulator ax`, `undulator ay` | the element's `x_offset`, `y_offset` | The undulator's transverse offset, Bmad's own misalignment attributes |
-| `undulator kx`, `undulator ky` | the element's `kx` | Bmad's planar roll-off wavenumber: Genesis4's pair is `-kx^2` and `kx^2 + k_u^2` in units of `k_u^2`, and the helicity defaults otherwise |
-| `corrector` | the element's `hkick`, `vkick`, or a `kicker` element | A kick on the FEL element is carried as Bmad's tracking carries it. A `kicker` between elements is an [interlude](glossary.md#gl-interlude) |
-| (no equivalent) | `run.migrate` | [Slice migration](glossary.md#gl-migration). Off by default, since the comparison tiers run against a code that never migrates |
-| (no equivalent) | `fel_method = averaged` or `unaveraged` | Selects the method per element, and `run.transport_model` selects the averaged method's maps |
+| `rootname`, `outputdir` | `run.out_root` | The name may contain a directory, which must exist |
+| `lattice` | `lattice` | |
+| `beamline` | the `use` statement of the lattice | |
+| `gamma0` | the `e_tot` of the lattice | The reference energy, which is the total energy in eV in Bmad |
+| `lambda0` | `field.lambda0` | [Required](input-reference.md#param-wavefront-lambda0) in Lucifer. The default of Genesis4 is $10^{-10}$ m |
+| `delz` | the `ds_step` of each undulator | An undulator of length $L$ has $\mathrm{nint}(L/\texttt{ds\_step})$ steps in both programs, and at least one. Derived ([](#sec-element)). The default of Genesis4 is 0.015 m |
+| `seed` | `run.ran_seed` | One seed gives different realizations in the two programs |
+| `npart` | `beam.n_particle` | [Macroparticles](glossary.md#gl-macroparticle) per slice, a multiple of the [beamlet](glossary.md#gl-beamlet) size. Derived ([](shot-noise.md#shot-count)). The default of Genesis4 is 8192 |
+| `nbins` | `beam.beamlet_size` | The size of a beamlet of the [quiet start](glossary.md#gl-quiet-start). Derived ([](shot-noise.md#shot-size)). The default of Genesis4 is 4 |
+| `one4one` | `beam.load_mode = "electrons"` | One particle for each electron ([](electrons-mode.md)) |
+| `shotnoise` | `beam.shot_noise` | On by default in Genesis4 and off in Lucifer. The method of Genesis4 is `beam.shot_noise_method = "first_order"`, which is not the default ([](#sec-noise)) |
 
+No counterpart: `beam_global_stat`, `field_global_stat`, `exclude_spatial_output`, `exclude_fft_output`, `exclude_intensity_output`, `exclude_energy_output`, `exclude_aux_output`, `exclude_current_output`, `exclude_twiss_output`, `exclude_field_dump`, `beam_write_slices_from`, `beam_write_slices_to`, `beam_write_slices_inc`, `beam_write_slices_filter`, `write_meta_file`, `semaphore_file_name`, `write_semaphore_file`, `write_semaphore_file_done` and `write_semaphore_file_started`. `run.dump_slice_first` and `run.dump_slice_last` select the slices of the files that `run.dump_at_comb` writes, and of no other file.
+
+(g4-time)=
+### `&time`
+
+| Genesis4 | Lucifer | Note |
+|---|---|---|
+| `slen` | [`window.window_length`](input-reference.md#param-slicing) or `window.n_slice` | Derived from the bunch and the slippage of the line. A bunch file in the sample mode is divided into `beam.resample.n_slice` slices |
+| `sample` | `window.n_wavelength` | The [slice spacing](glossary.md#gl-slice-spacing) in wavelengths, an integer in both. Derived. The default of Genesis4 is 1 |
+| `time` | the number of slices | A run of one slice is a steady state |
+
+No counterpart: `s0`.
+
+(g4-field)=
+### `&field`
+
+| Genesis4 | Lucifer | Note |
+|---|---|---|
+| `power` | `field.seed_power` | |
+| `waist_size` | `field.seed_waist_size` | The radius at which the intensity is $1/e^2$ of its value on the axis, in both |
+| `dgrid` | [`field.grid_half_width`](input-reference.md#param-wavefront-grid) | Derived. The default of Genesis4 is 1 mm |
+| `ngrid` | `field.grid_n_pts` | Derived, as a power of two. The default of Genesis4 is 151 |
+| `harm` | [`field.harmonics`](input-reference.md#param-wavefront-harmonics) | One list names every harmonic. The seed is a field of the fundamental alone |
+
+No counterpart: `lambda`, `phase`, `waist_pos`, `xcenter`, `ycenter`, `xangle`, `yangle`, `nx`, `ny` and `accumulate`. The seed that Lucifer generates is a Gaussian mode at `field.lambda0` on the axis, with its waist at the entrance. Any other field is read from `field.file`.
+
+(g4-beam)=
+### `&beam`
+
+| Genesis4 | Lucifer | Note |
+|---|---|---|
+| `gamma` | the `e_tot` of the lattice | The mean energy of a generated bunch is the reference energy |
+| `delgam` | `beam.sig_pz` | The rms relative momentum spread, which differs from $\texttt{delgam}/\gamma_0$ by a fraction of order $1/\gamma_0^2$ |
+| `current` | [`beam.current`](input-reference.md#param-beam-current) | A flat current in amperes, and without a window the steady state. The current of a bunch with a length follows from `beam.bunch_charge` and the distribution in $z$ |
+| `ex`, `ey` | `beam.a_norm_emit`, `beam.b_norm_emit` | Normalized emittances in both |
+| `betax`, `betay`, `alphax`, `alphay` | the Twiss parameters of the lattice | `beta_a`, `beta_b`, `alpha_a` and `alpha_b` of the beginning element or of the closed solution |
+
+No counterpart: `xcenter`, `ycenter`, `pxcenter`, `pycenter`, `bunch`, `bunchphase`, `emod` and `emodphase`. A bunch with a displacement or a modulation is read from a file.
+
+(g4-importdistribution)=
+### `&importdistribution`
+
+| Genesis4 | Lucifer | Note |
+|---|---|---|
+| `file` | `beam.position_file` | The file is in the openPMD-beamphysics format. Genesis4 reads the columns `t`, `p`, `x`, `xp`, `y` and `yp` |
+| `charge` | `beam.bunch_charge` | In both, a value of zero retains the charge of the file |
+| `slicewidth` | `beam.resample.slice_width` | The length of the sampling window relative to that of the bunch, 0.01 by default in both |
+| `settimewindow` | (always) | The slices follow from the length of the bunch, or from `beam.resample.n_slice` |
+
+No counterpart: `match`, `betax`, `alphax`, `betay`, `alphay`, `center`, `gamma0`, `x0`, `y0`, `px0`, `py0`, `eval_start`, `eval_end`, `align`, `align_start` and `align_end`. No transformation is applied to the particles of the file. Genesis4 takes the number of macroparticles per slice and the size of a beamlet from `npart` and `nbins` of [`&setup`](#g4-setup), and Lucifer takes them from `beam.n_particle` and `beam.beamlet_size`. Genesis4 introduces the shot noise in the import whatever the value of `shotnoise`, and Lucifer obeys `beam.shot_noise` ([](#sec-import)).
+
+(g4-import)=
+### `&importbeam` and `&importfield`
+
+| Genesis4 | Lucifer | Note |
+|---|---|---|
+| `&importbeam file` | `beam.file` | An openPMD file, converted as [](#g4-files) describes |
+| `&importfield file` | `field.file` | An openPMD file, or a list with one file for each harmonic |
+| `&importfield harmonic` | `field.harmonics` | A file is assigned to a harmonic by the photon energy that it states |
+
+No counterpart: `&importbeam time`, `&importfield time`, `&importfield attenuation` and `&importfield offset`. The input file states `field.lambda0` and `window.n_wavelength` for a run from a file, since an openPMD file of the beam states neither.
+
+(g4-efield)=
+### `&efield`
+
+| Genesis4 | Lucifer | Note |
+|---|---|---|
+| `rmax`, `nz`, `nphi`, `ngrid`, `longrange` | the keys of the same names in `[space_charge]` | The defaults are equal |
+
+In Lucifer space charge acts in the elements whose `space_charge_method` is `slice`, and only where `bmad.csr_and_space_charge_on` is true ([](input-reference.md#input-space-charge)).
+
+(g4-sponrad)=
+### `&sponrad`
+
+| Genesis4 | Lucifer | Note |
+|---|---|---|
+| `doLoss` | `bmad.radiation_damping_on` | Off by default in both. The switch of Bmad acts in every element ([](input-reference.md#input-bmad)) |
+| `doSpread` | `bmad.radiation_fluctuations_on` | Off by default in both |
+| `seed` | `run.ran_seed` | Lucifer has one seed for the run |
+
+(g4-wake)=
+### `&wake`
+
+| Genesis4 | Lucifer | Note |
+|---|---|---|
+| `loss`, `radius`, `roundpipe`, `material`, `conductivity`, `relaxation`, `gap`, `lgap`, `hrough`, `lrough` | the keys of the same names in `[wake]` | The defaults are equal. Genesis4 also accepts a profile for `loss` |
+| `output` | `wake.write_kernels` | |
+
+No counterpart: `transient` and `ztrans`. The wakes act in Genesis4 where the namelist is present, and in Lucifer where `wake.on` is true ([](input-reference.md#input-wake)).
+
+(g4-track)=
+### `&track`
+
+| Genesis4 | Lucifer | Note |
+|---|---|---|
+| `zstop` | [`run.track_end`](input-reference.md#param-global-track-start) | An element of the lattice and not a distance. `run.track_start` has no counterpart in Genesis4 |
+| `output_step` | [`run.comb_ds_save`](input-reference.md#param-global-comb-ds-save) | A distance in meters and not a number of steps. Every step is recorded by default in both |
+| `beam_dump_step`, `field_dump_step` | [`run.dump_at_comb`](input-reference.md#param-global-dump-at-comb) | The beam and the field are written together, at every row of the [statistics file](glossary.md#gl-statistics-file) |
+| `field_dump_at_undexit` | [`run.dump_field_at`](input-reference.md#param-global-dump-beam-at) | A list of elements |
+| `sort_step` | `run.migrate` | At the end of each element, and off by default ([](#sec-migration)) |
+| `fft_fieldsolver` | (always) | Off by default in Genesis4, which then uses the ADI solver |
+| `source_filter` | [`run.source_filter`](input-reference.md#param-global-source-filter) | Off by default in Genesis4 and on in Lucifer |
+| `xcut`, `ycut` | `run.source_filter_xcut`, `run.source_filter_ycut` | The edge of the filter. Lucifer derives it as an angle, which `run.source_filter_angle` states. The default of Genesis4 is 1 |
+| `sigmoid` | `run.source_filter_width` | The width of the filter, 1 by default in Genesis4 and 0.05 in Lucifer |
+
+No counterpart: `s0`, `slen`, `periodic`, `bunchharm`, `exclusive_harmonics`, `dbg_report_lattice` and `dbg_suppress_outfile`. The bunching that Lucifer records is that of the fundamental.
+
+(g4-write)=
+### `&write`
+
+| Genesis4 | Lucifer | Note |
+|---|---|---|
+| `beam` | `run.write_final_beam` | On by default. `run.write_initial` writes the state before the tracking, and `run.dump_beam_at` writes the beam at named elements |
+| `field` | (always) | The field at the exit is always written. `run.write_initial` and `run.dump_field_at` act on the field as well |
+
+No counterpart: `stride`.
+
+(g4-lattice)=
+### The lattice file
+
+| Genesis4 | Bmad | Note |
+|---|---|---|
+| `undulator aw` | `b_max` | $a_w$ is an rms value. It is $K = c\,B_{\max}/(k_u m_e c^2/e)$ for a helical undulator and $K/\sqrt2$ for a planar one ([](#sec-element)) |
+| `undulator lambdau` | `l_period` | |
+| `undulator nwig` | `n_period` | |
+| `undulator l` | `l` | Genesis4 replaces the stated value by the product of `nwig` and `lambdau`. In Bmad either `l` or `n_period` is stated |
+| `undulator helical` | `field_calc` | `helical_model` or `planar_model` |
+| `undulator kx`, `undulator ky` | `kx` | In units of $k_u^2$ the pair of Genesis4 is $-k_x^2$ and $k_x^2 + k_u^2$ for a planar undulator with the `kx` of Bmad, and 0.5 and 0.5 for a helical one, which are the defaults of Genesis4 ([`LatticeParser.cpp`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Lattice/LatticeParser.cpp#L329-L331)) |
+| `undulator ax`, `undulator ay` | `x_offset`, `y_offset` | |
+| `quadrupole k1` | `k1` | |
+| `quadrupole dx`, `quadrupole dy` | `x_offset`, `y_offset` | |
+| `drift l`, `quadrupole l` | `l` | |
+| `corrector cx`, `corrector cy` | `hkick`, `vkick` | On an undulator or on a `kicker` element. Genesis4 states the kick in units of $m_e c\,\gamma_0$, and Bmad in units of the reference momentum |
+| `corrector l` | `l` | |
+| `chicane delay` | the bends of the chicane | The delay follows from the orbit of the bends ([](#sec-phasing)) |
+| `chicane l`, `chicane lb`, `chicane ld` | the bends and drifts of the chicane | |
+| `phaseshifter phi` | `z_offset` | A displacement $\delta$ of the next undulator shifts the phase by $-2\pi\,\delta/(2\gamma^2\lambda)$ ([](#sec-phasing)) |
+| `phaseshifter l` | `l` | The length of the drift |
+| `marker dumpfield` | `run.dump_field_at` | A key of the input file, as the three that follow |
+| `marker dumpbeam` | `run.dump_beam_at` | |
+| `marker sort` | `run.migrate` | |
+| `marker stop` | `run.track_end` | |
+
+No counterpart: `undulator gradx`, `undulator grady`, `undulator aw_perp`, `undulator kx_perp`, `undulator ky_perp`, `undulator gradx_perp`, `undulator grady_perp` and `undulator phase_perp`. Genesis4 reads the last six and does not use them. An undulator of Lucifer requires in addition the attribute `fel_method`, which selects the averaged or the unaveraged mode for the element ([](input-reference.md#lattice-attributes)).
+
+(g4-other)=
+### The other namelists
+
+The namelist `&lattice` changes parameters of the elements during a run and matches the optics at a position. In Lucifer the lattice file states both, and Bmad computes the optics from it. The namelists that vary a parameter along the window or change the beam and the field between two passes have no counterpart ([](#g4-differences)), and `&stop` and `&simple_handshake` have none.
+
+(g4-conventions)=
 ## Conventions that differ
 
 - **Energy.** Lucifer reports energy as $E = \gamma m_e c^2$ in eV, which is Bmad's convention. Genesis4's `energy` output is $\gamma$. The comparison scripts convert.
@@ -78,6 +226,7 @@ Genesis4 is driven by namelists over its own lattice format. Lucifer is driven b
 - **Field amplitude.** Genesis4 stores an internal field unit. Lucifer stores V/m. Every physical-unit formula here was derived through the identity between the two, taken from [`writeFieldHDF5.cpp`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/IO/writeFieldHDF5.cpp#L70).
 - **Particle ordering.** Neither code sorts without `one4one`, so final dumps compare particle by particle rather than only statistically.
 
+(g4-files)=
 ## Moving files between the codes
 
 `tests/scripts/convert_genesis.py` holds all of the format knowledge, in both directions:
@@ -90,11 +239,12 @@ Fields convert both ways. Genesis4 particles convert inward through openPMD-beam
 
 A file that is not openPMD is refused, with the conversion command in the message.
 
+(g4-facts)=
 ## Facts about Genesis4 this work pinned down
 
 The transcription had to establish these properties of Genesis4 by reading its source, and they are recorded here because its documentation does not state them. Each is true of the release named at the top of this page.
 
-- Outside undulators Genesis4 does not subdivide into `delz` steps. Each interlude element is one integration step of the element's full length, since [`Lattice::unrollLattice`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Lattice/Lattice.cpp#L340) pushes one entry per non-undulator layout segment. The step count over the [Benchmark1-SASE line](glossary.md#gl-aramis) is 12*89 undulator steps + 36 interlude steps = 1104.
+- Outside undulators Genesis4 does not subdivide into `delz` steps. Each [interlude](glossary.md#gl-interlude) element is one integration step of the element's full length, since [`Lattice::unrollLattice`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Lattice/Lattice.cpp#L340) pushes one entry per non-undulator layout segment. The step count over the [Benchmark1-SASE line](glossary.md#gl-aramis) is 12*89 undulator steps + 36 interlude steps = 1104.
 - In steady state `slippage` and `phaseshift` are no-ops. [`Control::applySlippage`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/Control.cpp#L158-L159) returns immediately when the run is not time dependent, and the phaseshift array is all zero without phase shifter elements.
 - Time dependence follows from `&time` or from importing a multi-slice dump. [`readBeamHDF5.cpp:68-77`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/IO/readBeamHDF5.cpp#L68-L77) reconstructs the window from `slicespacing` and `slicecount`, with time on by default, and `nslice = round(slen/(sample*lambda0))` ([`GenTime.cpp:70-71`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Main/GenTime.cpp#L70-L71)).
 - The end-of-lattice autophasing is unguarded. The last step always gets `floor(Lz/(2*gamma0^2*lambda)) + 1` wavelengths of slippage, the `+1` included when there is no trailing drift ([`Lattice.cpp:191-193`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Lattice/Lattice.cpp#L191-L193)).
