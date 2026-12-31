@@ -106,6 +106,8 @@ When the window is not stated, it covers the described bunch. For a Gaussian bun
 
 With `beam.position_file` the bunch is resampled slice by slice ([](#sec-import)). The macroparticles of a slice are generated from the particles of the bunch within the sampling window of the slice, and the current of the slice is obtained from the same window.
 
+The file is read before the numerical parameters of the run are derived. The spacing of the slices, the integration step and the transverse grid that the input file or the lattice leaves unset are then derived from its particles, under each of the three modes ([](#sec-window)).
+
 (sec-keep)=
 ### The keep mode
 

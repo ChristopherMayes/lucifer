@@ -803,7 +803,7 @@ sec_shot_noise () {
 # beam, and a described flat bunch must have the charge that the input file states.
 
 sec_load () {
-  echo "--- the load path (keep exactness, split invariance, in-cone startup, refusals, grid, flat bunch) ----"
+  echo "--- the load path (keep exactness, split invariance, in-cone startup, refusals, grid, flat bunch, bunch file) ----"
   "$PYTHON" "$SCRIPT_DIR/scripts/check_load.py" --exe "$EXE" --workdir "$1" \
     || { echo "FAIL: load path; outputs kept in: $1" >&2; return 1; }
 }

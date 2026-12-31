@@ -1151,7 +1151,11 @@ window = run%nslice * run%fbeam%slice_spacing
 slip = 0
 if (run%nslice > 1 .and. allocated(run%ele_slip)) slip = (run%slip_und + sum(run%ele_slip)) * run%winit%lambda0
 eps = 0
-if (run%gamma0 > 0) eps = 0.5_rp * (run%beam_init%a_norm_emit + run%beam_init%b_norm_emit) / run%gamma0
+if (run%file_peak%found) then
+  eps = 0.5_rp * (run%file_peak%a_norm_emit + run%file_peak%b_norm_emit) / run%gamma0
+elseif (run%gamma0 > 0) then
+  eps = 0.5_rp * (run%beam_init%a_norm_emit + run%beam_init%b_norm_emit) / run%gamma0
+endif
 
 ! The photon energy of the wavelength and the Lorentz factor of the reference energy, which
 ! state lambda0 and e_tot in the other unit.
@@ -1217,7 +1221,7 @@ call fel_record_real ('setup', 'gain_length_1d', 'm', 'The power gain length of 
       'lambda_u / (4 pi sqrt(3) rho), in the first FEL element.', l_1d)
 call fel_record_real ('setup', 'cooperation_length', 'm', 'The cooperation length, lambda0 / (4 pi rho).', l_coop)
 call fel_record_real ('setup', 'peak_current', 'A', 'The current of the slice with the most charge.', cur_peak)
-call fel_record_real ('setup', 'beam_size', 'm', 'The rms beam size the grid was derived from.', run%sigma_beam)
+call fel_record_real ('setup', 'beam_size', 'm', 'The rms beam size from which setup derives its values, 0 where it has none.', run%sigma_beam)
 call fel_record_real ('setup', 'window', 'm', 'The length of the time window, n_slice times the slice spacing.', window)
 call fel_record_real ('setup', 'slippage', 'm', 'The slippage of the light over the line.', slip)
 call fel_record_real ('setup', 'slippage_undulator', '1', &
@@ -1259,8 +1263,9 @@ call fel_record_int ('setup', 'beamlets_per_slice', 'The beamlets in the slice w
 call fel_record_int ('setup', 'beamlet_size', 'The macroparticles of one beamlet.', run%bparam%beamlet_size)
 call fel_record_real ('setup', 'step', 'm', 'The integration step of the first FEL element.', ds_first)
 call fel_record_str ('setup', 'step_from', 'What set the integration step of the first FEL element: lattice ' // &
-      'where the lattice states it, and for a derived step gain, a twentieth of the gain length, or slice, ' // &
-      'the step whose slippage is run.step_slip_max slices.', trim(run%step_from))
+      'where the lattice states it, for a derived step gain, a twentieth of the gain length, or slice, ' // &
+      'the step whose slippage is run.step_slip_max slices, and bmad, a twentieth of a period, where the ' // &
+      'lattice states none and the beam gives no Pierce parameter.', trim(run%step_from))
 call fel_record_real ('setup', 'step_slip', '1', 'The slippage of one integration step in planes of the ' // &
       'field, the largest over the FEL elements. 0 in a run of one slice.', run%step_slip)
 

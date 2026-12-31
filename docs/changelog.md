@@ -10,6 +10,33 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-31 Changed: A run whose beam is read from a file derives its slice spacing, its
+  integration step and its transverse grid from the particles of the file, by the rules that a
+  described beam has. A run from `beam.position_file` had taken one wavelength a slice where the
+  input file stated no spacing, and the step of Bmad, a twentieth of a period, where the lattice
+  stated none. It had been refused where the input file stated neither a grid nor the emittances. On
+  the line of `examples/sase` with no `ds_step`, the file of a bunch of 30 nm rms length takes 804
+  steps in place of 63840. No recorded level changed.
+  - The bunch file is read before the derivations. The peak current is that of the densest stretch
+    of 1000 particles, or of a cooperation length where that is shorter, which is the stretch that
+    the electrons mode uses for its sampling window. The beam size follows from the emittances of
+    the stretch and the Twiss parameters of the lattice ([](#sec-window)). A stated
+    `beam.bunch_charge` scales the current. The keys of the emittances, the length and the energy
+    spread, which do not act on the particles of a file, no longer enter the derivations.
+  - The derived spacing of a file is also at most a quarter of the rms length of its bunch. At two
+    slices to the rms length the energy at the exit was 23 percent too large
+    ([](validation.md#val-file-beam)). The spacing of a described bunch has no such bound.
+  - A run from `beam.file` derives the step that its lattice leaves unset from the slices of the
+    dump. The spacing and the grid of such a run are stated, as before.
+  - The results of a run from `beam.position_file` change where the input file leaves the spacing or
+    the grid unset or the lattice leaves the step unset, and those of a run from `beam.file` where
+    the lattice leaves the step unset. The particles, the field and the records of a run that states
+    all of them are identical in every bit.
+  - `setup/step_from` is `bmad` where neither the lattice nor the gain gives a step. It had been
+    `lattice`. `setup/beam_size` is 0 for a run from a file that states the spacing, the step and
+    the grid. With `--verbose` every derived value names the beam from which it was derived.
+  - The time of reading the file is still counted in `timing/init_beam`.
+  - `tests/scripts/check_load.py` has six new rows, all of which failed before the change.
 - 2026-12-31 Added: `run.device_stats` selects where a run on the device takes the moments of a stats
   record. Under `"device"`, the default, they are reduced on the GPU and the state stays there. Under
   `"host"` the particles and the field are read back at every record, as in every device run before.

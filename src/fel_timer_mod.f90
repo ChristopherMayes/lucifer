@@ -608,6 +608,31 @@ end subroutine fel_span_toc
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
 !+
+! Subroutine fel_span_add (ispan, secs)
+!
+! Routine to add a time measured elsewhere to a span. A negative time takes out of the
+! span a part that another clock counts.
+!
+! Input:
+!   ispan  -- integer: One of the fel_ts_...$ span indices.
+!   secs   -- real(rp): The time to add [s].
+!-
+
+subroutine fel_span_add (ispan, secs)
+
+integer ispan
+real(rp) secs
+
+!
+
+t_span(ispan) = t_span(ispan) + nint(secs * t_rate, 8)
+
+end subroutine fel_span_add
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
 ! Function fel_span_seconds (ispan) result (secs)
 !
 ! Routine to give the accumulated seconds of one span.

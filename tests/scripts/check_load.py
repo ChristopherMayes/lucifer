@@ -2,7 +2,7 @@
 """
 Check the load path (manual sec-loading).
 
-Seven things, each on the check built for it:
+Eight things, each on the check built for it:
 
   keep exactness   load_mode = "keep" hands every particle of the bunch through as a
                    beamlet of copies. The per-slice currents and charge-weighted moments
@@ -55,6 +55,12 @@ Seven things, each on the check built for it:
                    electrons load. Each slice has the current of the part of it that the
                    bunch covers. A beam.sig_z beside a flat bunch changes neither the Pierce
                    parameter nor the derived spacing.
+  bunch file       a run whose beam is read from a file derives the slice spacing, the
+                   integration step and the grid that a description of the same bunch
+                   gives, under the three loads, with unequal weights and with a stated
+                   charge. A stated value of each is kept, a run from a dump derives its
+                   step from the dump, and a bunch shorter than a cooperation length has
+                   four slices or more to its rms length.
 
 Usage:
 
@@ -88,7 +94,8 @@ PURPOSE = (
     'The section checks the load of the beam ([](#sec-loading)): the keep mode against the bunch '
     'that it retains, the loads that the program refuses, the power of the start-up inside a cone '
     'of angles, a steady state that is stated by its current, the transverse grid that '
-    'setup derives from the beam, and the charge of a flat bunch. Every run is of Lucifer alone, '
+    'setup derives from the beam, the charge of a flat bunch, and the numerical parameters that are '
+    'derived for a beam that is read from a file. Every run is of Lucifer alone, '
     'and Genesis4 enters no comparison. The runs have `field.lambda0` at 0.1 nm, and most of them '
     'load the beam on one undulator segment of Aramis and stop, `run.load_only = true`. The script '
     'is `tests/scripts/check_load.py`.')
@@ -149,6 +156,61 @@ FLAT_PURPOSE = (
     'the spacing of the slices, for a bunch of 9.6 nm. The sample load has a current of 3 kA and no '
     'shot noise, and the electrons load has 30 A, which is 187 electrons in a full slice. A run that '
     'the program refuses is entered in the rows of its load with the value 99.')
+
+FILE_PURPOSE = (
+    'A run whose beam is read from a file derives the spacing of the slices, the integration step and '
+    'the transverse grid from the particles of the file, by the rules that a described beam has '
+    '([](#sec-window), [](#sec-element)). A first run writes a Gaussian bunch of 100000 particles with '
+    'a peak current of 300 A and an rms length of 60 nm, on the lattice of one undulator segment of '
+    'Aramis without its `ds_step`. The bunch is then loaded with no numerical parameter stated: from '
+    'its description, and from its file in the sample, the keep and the electrons mode, in a file in '
+    'which every second particle is divided into parts of a tenth and of nine tenths of its weight, '
+    'and with a stated charge of three times that of the file, for which the description has the same '
+    'charge. The five loads from a file state the grid, and are repeated with no grid stated. The '
+    'estimate of a file is of a finite number of particles: its peak current is that of the '
+    'densest stretch of 1000 particles, so that it lies above that of the description by a few '
+    'percent, and $\\rho$ varies as its cube root. A run that the program refuses is entered with the '
+    'value 99.')
+
+WHY_FILE_SPACING = (
+    "The value is the largest $|n/n_0 - 1|$ over the five loads from the file, where $n$ is the derived "
+    "`window.n_wavelength` and $n_0$ is that of the description of the same charge. The spacing is a "
+    "quarter of the cooperation length, which varies as $1/\\rho$, rounded down to a whole number. An "
+    "excess of the peak current of 15 percent, about five times the standard deviation of a count of "
+    "1000, gives 0.05, and the rounding at most 0.02.")
+
+WHY_FILE_STEP = (
+    "The value is the number of loads from the file, of the five, whose undulator has a number of steps "
+    "other than that of the description of the same charge, or whose `setup/step_from` is other than "
+    "that of the description. It must be zero. The step is a whole number of periods, and the largest "
+    "that a twentieth of the gain length admits is 9.6 periods for the charge of the file and 6.7 for "
+    "three times that charge, so that the error of the current does not change it.")
+
+WHY_FILE_GRID = (
+    "The value is the largest $|h/h_0 - 1|$ over the five loads from the file, where $h$ is the derived "
+    "`field.grid_half_width` and $h_0$ is that of the description. The beam size is that of the two "
+    "normalized emittances of the stretch in the Twiss parameters of the lattice, and the rms of 1000 "
+    "particles has a standard deviation of about 2 percent. The row also requires 128 points in every "
+    "load.")
+
+WHY_FILE_STATED = (
+    "Four loads from the file state one value each: `window.n_wavelength`, `field.grid_n_pts`, "
+    "`field.grid_half_width`, or the `ds_step` of the lattice. The value is the number of the loads in "
+    "which the stated value is replaced, or in which one of the others differs from that of the load "
+    "that states none. It must be zero.")
+
+WHY_FILE_DUMP = (
+    "The run begins from the particle dump that the load of the description writes, with the spacing "
+    "of that load stated. The value is the difference between its number of steps in the undulator and "
+    "that of the description, and it must be zero. The $\\rho$ of the dump is that of its slices, since "
+    "a dump is read after the lattice is set up.")
+
+WHY_FILE_SHORT = (
+    "The value is $4 n\\lambda_s/\\sigma_z$ for the derived $n$ of a bunch file with the rms length "
+    "$\\sigma_z = 3$ nm at a peak current of 3 kA, a fifth of its cooperation length. The spacing is at "
+    "most a quarter of the rms length, as it is estimated from the charge and the peak current of the "
+    "file. An estimate of the current below the peak would lengthen it, for which the bound "
+    "allows a tenth. A quarter of the cooperation length would give a value of 5.")
 
 WHY_FLAT_CHARGE = (
     "The value is the largest difference between the sum of the weights in the dump of the load and the "
@@ -289,6 +351,26 @@ FLAT_BEAM = """  beam.a_norm_emit = 4e-7
   beam.b_norm_emit = 4e-7
   beam.sig_pz = 8.8e-5
   beam.z_distribution = "GRID"
+"""
+
+# A bunch file and its description: the peak current and the rms length of the bunch, and those of
+# a bunch shorter than its cooperation length. Neither states a spacing, a step or a grid.
+
+FILE_BUNCH = (300.0, 6e-8)
+FILE_SHORT = (3000.0, 3e-9)
+FILE_LATTICE = "aramis_1seg_nostep.bmad"
+FILE_INPUT = """[run]
+  lattice = "{lat}"
+  run.out_root = "{root}"
+  run.ran_seed = {seed}
+  run.load_only = T
+{pextra}/
+[beam]
+{bextra}/
+[field]
+  field.lambda0 = {lam:.6e}
+  field.seed_power = 0
+/
 """
 
 
@@ -845,6 +927,118 @@ def flat_bunch(exe, wd):
     return ok
 
 
+def bunch_file(exe, wd):
+    """The spacing, the step and the grid derived for a bunch file against those derived for the
+    description of the same bunch."""
+    stated_step = (wd / "aramis_1seg.bmad").read_text()
+    if stated_step.count(", ds_step = 0.045") != 1:
+        print("FAIL: aramis_1seg.bmad does not state its ds_step as this check expects")
+        return False
+    (wd / FILE_LATTICE).write_text(stated_step.replace(", ds_step = 0.045", ""))
+
+    def described(current, sig_z, factor=1.0):
+        """The description of a Gaussian bunch, with its charge multiplied by a factor."""
+        charge = factor * current * np.sqrt(2 * np.pi) * sig_z / bunchfile.C_LIGHT
+        return ("  beam.a_norm_emit = 4e-7\n  beam.b_norm_emit = 4e-7\n  beam.sig_pz = 8.8e-5\n"
+                f"  beam.sig_z = {sig_z:.17e}\n  beam.bunch_charge = {charge:.17e}\n"), charge
+
+    def load(root, lines, pextra="", lat=FILE_LATTICE, keep_dump=False):
+        """One load. Returns the derived values of its stats file, or None when it was refused. The
+        dumps of the load are removed, unless a later load begins from them."""
+        rc, out = run(exe, wd, root, lines, pextra=pextra, lat=lat, threads="1", template=FILE_INPUT)
+        if not keep_dump:
+            for kind in ("beam", "wf"):
+                (wd / f"{root}-initial.{kind}.h5").unlink(missing_ok=True)
+        if rc != 0:
+            print(f"  {root} exited {rc}: " + " ".join(out.split("ERROR")[-1].split())[:200])
+            return None
+        s = scalars(wd / f"{root}.stats.h5", "setup")
+        with h5py.File(wd / f"{root}.stats.h5") as h:
+            n_wl = int(h["params/window/n_wavelength"][()])
+        return dict(n_wl=n_wl, n_step=int(s["n_fel_step"]), step_from=s["step_from"],
+                    half=s["grid_half_width"], n_pts=int(s["grid_n_pts"]))
+
+    # The bunch files, each written by a keep load of its description.
+    keep = '  load_mode = "keep"\n  beamlet_size = 8\n  shot_noise = F\n'
+    sample = "  beam.n_particle = 64\n  beamlet_size = 8\n  shot_noise = F\n"
+    text, charge = described(*FILE_BUNCH)
+    text_3, charge_3 = described(*FILE_BUNCH, factor=3)
+    text_s, _ = described(*FILE_SHORT)
+    write = pool.run_all([
+        lambda: load("ldfile_w", text + keep + '  beam.n_particle = 100000\n  write_openpmd_file = "file_bunch.h5"\n'),
+        lambda: load("ldfile_ws", text_s + keep + '  beam.n_particle = 100000\n  write_openpmd_file = "file_short.h5"\n')],
+        threads_per_job=1)
+    if any(w is None for w in write):
+        print("FAIL: a bunch file was not written")
+        return False
+    b = bunchfile.read_bunch(wd / "file_bunch.h5")
+    part = np.arange(len(b["x"])) % 2 == 0
+    split = {k: np.concatenate([v, v[part]]) for k, v in b.items() if k != "p0c"}
+    split["w"] = np.concatenate([np.where(part, 0.1 * b["w"], b["w"]), 0.9 * b["w"][part]])
+    bunchfile.write_bunch(wd / "file_bunch.h5", wd / "file_split.h5", split)
+
+    file = '  beam.position_file = "file_bunch.h5"\n'
+    jobs = dict(
+        d1=lambda: load("ldfile_d1", text + sample.replace("= 64", "= 4096"), keep_dump=True),
+        d3=lambda: load("ldfile_d3", text_3 + sample),
+        n_wl=lambda: load("ldfile_n", file + sample, pextra="  window.n_wavelength = 20\n"),
+        n_pts=lambda: load("ldfile_g", file + sample + "  field.grid_n_pts = 64\n"),
+        half=lambda: load("ldfile_h", file + sample + "  field.grid_half_width = 2.5e-4\n"),
+        n_step=lambda: load("ldfile_l", file + sample, lat="aramis_1seg.bmad"),
+        short=lambda: load("ldfile_x", sample + '  beam.position_file = "file_short.h5"\n'))
+    loads = dict(sample=file + sample, keep=file + keep, electrons=file + '  load_mode = "electrons"\n',
+                 split=sample + '  beam.position_file = "file_split.h5"\n',
+                 charge=file + sample + f"  beam.bunch_charge = {charge_3:.17e}\n")
+    grid = "  field.grid_n_pts = 128\n  field.grid_half_width = 2e-4\n"
+    for key, lines in loads.items():
+        jobs[key] = lambda key=key, lines=lines: load(f"ldfile_{key}", lines)
+        jobs[key, "grid"] = lambda key=key, lines=lines: load(f"ldfile_{key}_g", lines + grid)
+    got = dict(zip(jobs, pool.run_all(jobs.values(), threads_per_job=1)))
+    if got["d1"] is None or got["d3"] is None:
+        print("FAIL: a load of the description was refused")
+        return False
+    got["dump"] = load("ldfile_f", '  beam.file = "ldfile_d1-initial.beam.h5"\n'
+                                   '  field.file = "ldfile_d1-initial.wf.h5"\n',
+                       pextra=f"  window.n_wavelength = {got['d1']['n_wl']}\n")
+
+    pairs, grids = [[(got[key], got["d3" if k == "charge" else "d1"]) for k, key in keys]
+                    for keys in ([(k, (k, "grid")) for k in loads], [(k, k) for k in loads])]
+    print("  spacing: " + ", ".join(f"{k} {f and f['n_wl']} of {d['n_wl']}" for k, (f, d) in zip(loads, pairs)))
+    print("  steps:   " + ", ".join(f"{k} {f and f['n_step']} of {d['n_step']}" for k, (f, d) in zip(loads, pairs)))
+    spacing = max(99.0 if f is None else abs(f["n_wl"] / d["n_wl"] - 1) for f, d in pairs)
+    steps = sum(f is None or (f["n_step"], f["step_from"]) != (d["n_step"], d["step_from"]) for f, d in pairs)
+    width = max(99.0 if f is None or f["n_pts"] != 128 else abs(f["half"] / d["half"] - 1) for f, d in grids)
+
+    # One value stated and the rest derived. The step at 20 wavelengths a slice is the same nine periods.
+    stated = dict(n_wl=20, n_pts=64, half=2.5e-4, n_step=round(3.99 / 0.045))
+    kept, free = 0, got["sample"]
+    for key, value in stated.items():
+        g = got[key]
+        rest = [k for k in ("n_wl", "n_step", "half", "n_pts") if k != key and not (key == "half" and k == "n_pts")]
+        kept += (g is None or free is None or not np.isclose(g[key], value, rtol=1e-12)
+                 or any(g[k] != free[k] for k in rest))
+    of_dump = 99 if got["dump"] is None else abs(got["dump"]["n_step"] - got["d1"]["n_step"])
+    short = 99.0 if got["short"] is None else 4 * got["short"]["n_wl"] * LAMBDA0 / FILE_SHORT[1]
+
+    ok = True
+    for name, value, bound, kind, why in (
+            ("bunch file: the derived spacing against that of the description, rel", spacing, 0.07, "max",
+             WHY_FILE_SPACING),
+            ("bunch file: loads whose step is not that of the description", steps, 0, "equal", WHY_FILE_STEP),
+            ("bunch file: the derived half width against that of the description, rel", width, 0.05, "max",
+             WHY_FILE_GRID),
+            ("bunch file: loads in which a stated value is not kept", kept, 0, "equal", WHY_FILE_STATED),
+            ("bunch file, a dump: steps more or fewer than those of the description", of_dump, 0, "equal",
+             WHY_FILE_DUMP),
+            ("bunch file, a short bunch: the derived spacing over a quarter of the rms length", short, 1.1, "max",
+             WHY_FILE_SHORT)):
+        good = value == bound if kind == "equal" else value <= bound
+        print(f"  {name}: {value:.3e} (check {'==' if kind == 'equal' else '<='} {bound:g})  {'ok' if good else 'FAIL'}")
+        record(name, value, bound, kind, good, why)
+        ok = ok and good
+    return ok
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--exe", required=True)
@@ -866,6 +1060,8 @@ def main():
         ok = derived_grid(exe, wd) and ok
     with group("flat-bunch", "The charge of a flat bunch", FLAT_PURPOSE):
         ok = flat_bunch(exe, wd) and ok
+    with group("bunch-file", "The parameters derived for a bunch file", FILE_PURPOSE):
+        ok = bunch_file(exe, wd) and ok
     print("  load-path checks: PASS" if ok else "  load-path checks: FAIL")
     return 0 if ok else 1
 

@@ -342,13 +342,16 @@ call wavefront_fft2_set_first_thread (fel_fft_first_thread())
 call fel_setup_lattice (run, err)
 if (err) stop 1
 
+! fel_setup_lattice reads a bunch file, whose time belongs to init_beam.
+
 call fel_span_toc (fel_ts_setup$)
+call fel_span_add (fel_ts_setup$, -run%file_read_time)
 call system_clock (t_0, t_rate)
 call fel_init_beam (run, err)
 if (err) stop 1
 call system_clock (t_1)
 call fel_record_real ('timing', 'init_beam', 's', 'The time to read or build the beam and slice it, ' // &
-      'before the walk.', real(t_1 - t_0, rp) / t_rate)
+      'before the walk.', real(t_1 - t_0, rp) / t_rate + run%file_read_time)
 
 call system_clock (t_0)
 call fel_init_wavefront (run, err)

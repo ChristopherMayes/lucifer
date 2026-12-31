@@ -17,12 +17,6 @@ use beam_mod
 
 implicit none
 
-! The particles of a bunch file that the sampling window of the electrons mode holds where
-! beam.electrons_window is unset (load_electrons_from_bunch). At 1000 candidates the width
-! of the kernel at beam.electrons_smoothing = 1 is 0.27 of their rms.
-
-integer, parameter :: fel_electrons_candidates$ = 1000
-
 contains
 
 !------------------------------------------------------------------------------
@@ -243,6 +237,11 @@ if (beam_file /= '') then
   if (err) then
     err_flag = .true.;  return
   endif
+
+  ! The step of an element for which the lattice states none. The dump has its own slices
+  ! and the field file its own grid, so that neither of those is derived.
+
+  call fel_derive_step (run, fel_pierce_of_beam(run), size(fbeam%slice) > 1, 'the dump ' // trim(beam_file))
 elseif (load_mode == 'keep' .or. (electrons .and. beam_init%position_file /= '')) then
   call keep_initial_state ()
   if (err_flag) return
@@ -939,52 +938,28 @@ end subroutine load_electrons
 subroutine load_electrons_from_bunch (bp)
 
 type (bunch_struct), target :: bp
-type (coord_struct), pointer :: cp
 type (fel_slice_struct), pointer :: sl
-type (fel_und_struct), pointer :: und
+type (fel_bunch_peak_struct) peak
 type (random_state_struct), allocatable :: state(:)
 type (random_state_struct) state_saved
-real(rp), allocatable :: s(:), w(:), cw(:), u(:,:), s_in(:), n_e(:), q_win(:)
-real(rp) p0_mc, ks_l, spacing_k, smin, ttotal, offset, s_first, s_c, win, win_n, len_s, l_coop, rho
-real(rp) q_in, q_total, q_unit, q_left, q_slice, n_left, n_total, cur, sig, fc, wsum, xm, ym
+real(rp), allocatable :: s(:), w(:), cw(:), u(:,:), n_e(:), q_win(:)
+real(rp) p0_mc, ks_l, spacing_k, smin, ttotal, offset, s_first, s_c, win
+real(rp) q_in, q_total, q_unit, q_left, q_slice, n_left, n_total
 real(rp) m_c(5), m_lo(5), m_hi(5), m_s(5), slope(5), slope_in(5), chol(5,5), g(5), kick(5), r(5)
 real(rp) n_eff, grow, h, h_peak
 real(rp) shrink, uu, pick
 real(rp) p_mc, gam
-integer, allocatable :: indx(:), ix_live(:), i_lo(:), i_hi(:)
-integer m, nslice_k, ip, i, j, k, is_e, n_s, lo, hi, mid, seed_now, je, je_first, j_peak, n_out, n_peak, pass
+integer, allocatable :: i_lo(:), i_hi(:)
+integer m, nslice_k, ip, j, k, is_e, n_s, lo, hi, mid, seed_now, j_peak, n_out, n_peak
 logical derived, fit_lo, fit_hi
 character(*), parameter :: r_name = 'load_electrons_from_bunch'
 
-! The live particles in the order of their arrival time, tau = -z/beta, with the five
-! coordinates as a slice stores them.
+! The live particles in the order of their arrival time.
 
-m = count(bp%particle%state == alive$)
-allocate (s_in(m), indx(m), ix_live(m), s(m), w(m), cw(0:m), u(5,m))
 p0_mc = sqrt(gamma0**2 - 1)
 ks_l = twopi / lambda0
-i = 0
-do ip = 1, size(bp%particle)
-  cp => bp%particle(ip)
-  if (cp%state /= alive$) cycle
-  i = i + 1
-  ix_live(i) = ip
-  p_mc = (1 + cp%vec(6)) * cp%p0c / m_electron
-  s_in(i) = -cp%vec(5) * sqrt(p_mc**2 + 1) / p_mc
-enddo
-call indexer (s_in, indx)
-cw(0) = 0
-do i = 1, m
-  cp => bp%particle(ix_live(indx(i)))
-  p_mc = (1 + cp%vec(6)) * cp%p0c / m_electron
-  s(i) = s_in(indx(i))
-  w(i) = cp%charge
-  cw(i) = cw(i-1) + w(i)
-  u(1,i) = cp%vec(1);  u(2,i) = cp%vec(2) * cp%p0c / (m_electron * p0_mc)
-  u(3,i) = cp%vec(3);  u(4,i) = cp%vec(4) * cp%p0c / (m_electron * p0_mc)
-  u(5,i) = (p_mc - p0_mc) / p0_mc
-enddo
-deallocate (s_in, indx, ix_live)
+call fel_sort_bunch (bp, p0_mc, s, w, cw, u)
+m = size(s)
 
 ! The slices, as the keep mode places them: the extent of the bunch from its earliest
 ! particle, or the stated window with the bunch centered in it.
@@ -1019,72 +994,19 @@ if (.not. derived .and. win < spacing_k * (1 - 1e-9_rp)) then
                r_array = [win, spacing_k])
   err_flag = .true.;  return
 endif
-l_coop = 0;  rho = 0;  n_peak = 0;  win_n = 0
 if (derived) then
-  win_n = ttotal
-  do i = 1, m - fel_electrons_candidates$
-    win_n = min(win_n, s(i + fel_electrons_candidates$) - s(i))
-  enddo
-  win_n = max(win_n, spacing_k)
-
-  ! The stretch of that length with the most charge gives the current and the beam size
-  ! of the one-dimensional Pierce parameter, in the form of fel_pierce_of_beam. Where the
-  ! cooperation length is the shorter, the current of the stretch is a mean below the peak
-  ! of the bunch. The stretch is then shortened to the cooperation length and the two are
-  ! evaluated again, in three passes at most.
-
-  je_first = 0
-  do je = 1, branch%n_ele_track
-    if (run%is_fel(je)) then
-      je_first = je
-      exit
-    endif
-  enddo
-
-  len_s = win_n
-  do pass = 1, 3
-    lo = 1;  hi = 1;  cur = 0;  j_peak = 1
-    do i = 1, m
-      do while (s(lo) < s(i) - 0.5_rp * len_s)
-        lo = lo + 1
-      enddo
-      do while (hi < m)
-        if (s(hi+1) > s(i) + 0.5_rp * len_s) exit
-        hi = hi + 1
-      enddo
-      if (cw(hi) - cw(lo-1) > cur) then
-        cur = cw(hi) - cw(lo-1);  j_peak = i
-      endif
-    enddo
-    call window_bounds (s, s(j_peak), len_s, lo, hi)
-    wsum = cw(hi) - cw(lo-1)
-    cur = wsum * c_light / len_s
-    xm = sum(w(lo:hi) * u(1,lo:hi)) / wsum
-    ym = sum(w(lo:hi) * u(3,lo:hi)) / wsum
-    sig = sqrt(0.5_rp * (sum(w(lo:hi) * (u(1,lo:hi) - xm)**2) + sum(w(lo:hi) * (u(3,lo:hi) - ym)**2)) / wsum)
-
-    if (je_first == 0 .or. sig <= 0) exit
-    und => run%und_of(je_first)
-    fc = fel_und_coupling (und, 1)
-    if (und%ku <= 0 .or. fc == 0) exit
-    rho = ((cur / (4 * pi * m_electron / (mu_0_vac * c_light))) * fc**2 / &
-           (8 * gamma0**3 * sig**2 * und%ku**2)) ** (1.0_rp / 3.0_rp)
-    l_coop = lambda0 / (4 * pi * rho)
-    if (max(l_coop, spacing_k) >= len_s) exit
-    len_s = max(l_coop, spacing_k)
-  enddo
-
-  win = win_n
-  if (l_coop > 0) win = min(win_n, max(l_coop, spacing_k))
+  call fel_bunch_peak (run, s, w, cw, u, spacing_k, peak)
+  win = peak%length_n
+  if (peak%l_coop > 0) win = min(win, max(peak%l_coop, spacing_k))
   run%bparam%electrons_window = win
   call fel_schema_mark (run, 'beam.electrons_window', fel_origin_derived$)
-  call window_bounds (s, s(j_peak), win, lo, hi)
+  call fel_window_bounds (s, s(peak%ix_center), win, lo, hi)
   n_peak = hi - lo + 1
-  if (win < win_n) then
+  if (win < peak%length_n) then
     call out_io (s_warn$, r_name, 'The bunch file holds \i0\ particles in the cooperation length ' // &
                  '\es10.3\ m at rho = \es10.3\ ,', 'where the bunch is densest. The distribution of a slice ' // &
                  'is drawn from that many, and a sampling window', 'of \i0\ particles would be \es10.3\ m long.', &
-                 i_array = [n_peak, fel_electrons_candidates$], r_array = [l_coop, rho, win_n])
+                 i_array = [n_peak, fel_electrons_candidates$], r_array = [peak%l_coop, peak%rho, peak%length_n])
   elseif (m <= fel_electrons_candidates$) then
     call out_io (s_warn$, r_name, 'The bunch file holds \i0\ particles, fewer than the \i0\ of a sampling window.', &
                  'The window is the length of the bunch, \es10.3\ m, and the distribution of a slice is drawn', &
@@ -1098,14 +1020,14 @@ endif
 
 allocate (i_lo(nslice_k), i_hi(nslice_k), q_win(nslice_k), n_e(nslice_k))
 do is_e = 1, nslice_k
-  call window_bounds (s, s_first + (is_e - 0.5_rp) * spacing_k, win, i_lo(is_e), i_hi(is_e))
+  call fel_window_bounds (s, s_first + (is_e - 0.5_rp) * spacing_k, win, i_lo(is_e), i_hi(is_e))
   q_win(is_e) = cw(i_hi(is_e)) - cw(i_lo(is_e) - 1)
 enddo
 
 ! The charge of the load is that of the particles inside the slices. A stated window may
 ! leave particles out, which are counted in a warning as the keep mode counts them.
 
-call window_bounds (s, s_first + 0.5_rp * nslice_k * spacing_k, nslice_k * spacing_k * (1 + 1e-12_rp), lo, hi)
+call fel_window_bounds (s, s_first + 0.5_rp * nslice_k * spacing_k, nslice_k * spacing_k * (1 + 1e-12_rp), lo, hi)
 q_in = cw(hi) - cw(lo-1)
 n_out = m - (hi - lo + 1)
 if (run%slicing%n_slice <= 0 .and. window_length <= 0) then
@@ -1197,9 +1119,9 @@ do is_e = 1, nslice_k
 
   m_s = m_c
   if (win > spacing_k) then
-    call window_bounds (s, s_c - win, win, lo, hi)
+    call fel_window_bounds (s, s_c - win, win, lo, hi)
     call window_mean (s, w, u, lo, hi, s_c - win, m_lo, fit_lo)
-    call window_bounds (s, s_c + win, win, lo, hi)
+    call fel_window_bounds (s, s_c + win, win, lo, hi)
     call window_mean (s, w, u, lo, hi, s_c + win, m_hi, fit_hi)
     if (fit_lo .and. fit_hi .and. i_hi(is_e) - i_lo(is_e) >= 2) &
       m_s = m_c - (1 - (spacing_k / win)**2) * (m_hi - 2 * m_c + m_lo) / 24
@@ -1262,7 +1184,7 @@ if (.not. derived) then
   call out_io (s_info$, r_name, '  Sampling window \es10.3\ m, stated.', r_array = [win])
 elseif (win <= spacing_k) then
   call out_io (s_info$, r_name, '  Sampling window \es10.3\ m, derived: one slice.', r_array = [win])
-elseif (win < win_n) then
+elseif (win < peak%length_n) then
   call out_io (s_info$, r_name, '  Sampling window \es10.3\ m, derived: the cooperation length.', r_array = [win])
 elseif (m <= fel_electrons_candidates$) then
   call out_io (s_info$, r_name, '  Sampling window \es10.3\ m, derived: the length of the bunch.', r_array = [win])
@@ -1286,50 +1208,6 @@ run%electrons_kernel = h_peak
 call write_load_record (nslice_k)
 
 end subroutine load_electrons_from_bunch
-
-!------------------------------------------------------------------------------
-!------------------------------------------------------------------------------
-!------------------------------------------------------------------------------
-!+
-! Subroutine window_bounds (s, s_c, win, lo, hi)
-!
-! Routine to find the particles strictly inside the window of length win about s_c, for
-! load_electrons_from_bunch. s is in ascending order. The particles are lo to hi, and
-! hi = lo - 1 where there is none.
-!-
-
-subroutine window_bounds (s, s_c, win, lo, hi)
-
-real(rp) s(:), s_c, win
-integer lo, hi, a, b, mid
-
-! lo is the first particle after s_c - win/2, by bisection.
-
-a = 1;  b = size(s) + 1
-do while (a < b)
-  mid = (a + b) / 2
-  if (s(mid) > s_c - 0.5_rp * win) then
-    b = mid
-  else
-    a = mid + 1
-  endif
-enddo
-lo = a
-
-! hi is the last particle before s_c + win/2.
-
-a = lo - 1;  b = size(s)
-do while (a < b)
-  mid = (a + b + 1) / 2
-  if (s(mid) < s_c + 0.5_rp * win) then
-    a = mid
-  else
-    b = mid - 1
-  endif
-enddo
-hi = a
-
-end subroutine window_bounds
 
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
@@ -1587,7 +1465,7 @@ endif
 
 call ran_seed_put (ran_seed)
 
-call fel_bunch_from_beam_init (beam_b, err_i)
+call fel_bunch_from_beam_init (run, beam_b, err_i)
 if (err_i) then
   err_flag = .true.;  return
 endif
@@ -1661,74 +1539,6 @@ close (iu_i)
 call out_io (s_info$, r_name, 'Wrote ' // trim(out_root) // '.import.txt (moments and the current profile).')
 
 end subroutine import_initial_state
-
-!------------------------------------------------------------------------------
-!------------------------------------------------------------------------------
-!------------------------------------------------------------------------------
-!+
-! Subroutine fel_bunch_from_beam_init (beam_b, err_i)
-!
-! Routine to make the one bunch every slicing path starts from.
-! Bmad's init_beam_distribution reads beam.position_file when it is set (openPMD or
-! Bmad's own ASCII). Otherwise it generates from the beam_init description. The two
-! sources meet here, so the loaders never ask which one they have.
-!-
-
-subroutine fel_bunch_from_beam_init (beam_b, err_i)
-
-type (beam_struct), target :: beam_b
-logical err_i
-integer n_save
-character(*), parameter :: r_name = 'fel_bunch_from_beam_init'
-
-!
-
-err_i = .false.
-if (beam_init%position_file == '' .and. beam_init%n_particle < 1) then
-  call out_io (s_error$, r_name, 'BEAM.N_PARTICLE MUST BE POSITIVE.')
-  err_i = .true.;  return
-endif
-
-! Check where a bunch file was written before it is read, ahead of every slicing path.
-! A frame of one slice reaches this path. The patch-count refusal below catches a
-! windowed dump, and a steady-state frame has the single patch that refusal lets by.
-
-if (beam_init%position_file /= '') then
-  call fel_assert_not_interior_frame (beam_init%position_file, 'BEAM.POSITION_FILE', err_i)
-  if (err_i) return
-endif
-
-! Bmad's file read keeps only the first beam.n_particle particles when it is set.
-! Here the count means the macroparticles per slice. So the read sees zero and takes the
-! whole file.
-
-n_save = beam_init%n_particle
-if (beam_init%position_file /= '') beam_init%n_particle = 0
-beam_init%n_bunch = 1
-call init_beam_distribution (branch%ele(0), lat%param, beam_init, beam_b, err_i)
-beam_init%n_particle = n_save
-if (err_i) return
-
-! A file Bmad reads as several bunches is this tracker's own beam dump. It has one
-! particle patch per slice, each slice's time counted from its own start. Read as a
-! bunch, its slices would collapse onto one another. The dump path is beam.file.
-
-if (size(beam_b%bunch) > 1) then
-  call out_io (s_error$, r_name, 'THE FILE HOLDS \i0\ PARTICLE PATCHES, WHICH IS A BEAM DUMP IN SLICES', &
-                                 'AND NOT A BUNCH. LOAD IT WITH beam.file, NOT beam.position_file.', &
-                                 'FILE: ' // trim(beam_init%position_file), i_array = [size(beam_b%bunch)])
-  err_i = .true.;  return
-endif
-
-if (beam_init%position_file /= '') then
-  call out_io (s_info$, r_name, 'Read \i0\ particles from: ' // trim(beam_init%position_file), &
-               i_array = [size(beam_b%bunch(1)%particle)])
-else
-  call out_io (s_info$, r_name, 'Generated \i0\ particles from beam_init.', &
-               i_array = [size(beam_b%bunch(1)%particle)])
-endif
-
-end subroutine fel_bunch_from_beam_init
 
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
@@ -1817,7 +1627,7 @@ if (run%bparam%current > 0) then
   beam_init%bunch_charge = run%bparam%current * window_sample * lambda0 / c_light
 endif
 
-call fel_bunch_from_beam_init (beam_b, err_i)
+call fel_bunch_from_beam_init (run, beam_b, err_i)
 beam_init%bunch_charge = q_save
 if (err_i) then
   err_flag = .true.;  return
@@ -2461,7 +2271,9 @@ real(rp) dx_grid, e0, xg, yg
 !
 
 if (grid_n_pts < 3 .or. grid_half_width <= 0) then
-  call out_io (s_error$, r_name, 'CHECK GRID_N_PTS AND GRID_HALF_WIDTH.')
+  call out_io (s_error$, r_name, 'THE TRANSVERSE GRID IS NOT STATED, AND THE BEAM GIVES NONE: FIELD.GRID_N_PTS = \i0\ AND', &
+               'FIELD.GRID_HALF_WIDTH = \es10.3\ M.', 'POSSIBLE SOLUTION: STATE THE TWO KEYS.', &
+               i_array = [grid_n_pts], r_array = [grid_half_width])
   err_flag = .true.;  return
 endif
 if (seed_power > 0 .and. seed_waist_size <= 0) then
