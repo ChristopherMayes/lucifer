@@ -48,7 +48,8 @@ contains
 ! Output:
 !   run       -- fel_run_struct: Lattice parsed and FEL elements recognized (%lat, %gamma0,
 !                  %is_fel, %und_of, %fel_mode, %fel_spp, %fel_ramp, %two_pol), bunch file
-!                  read (%file_beam, %file_peak), field set allocated (%ffield, %n_harm,
+!                  read (%file_beam, %file_peak), wavelength set (%winit%lambda0,
+!                  %lambda0_from), field set allocated (%ffield, %n_harm,
 !                  %n_banked, %pul_id, %esc_id).
 !   err_flag  -- logical: Set True if there is an error. False otherwise.
 !-
@@ -188,8 +189,17 @@ if (err_flag) return
 is_fel => run%is_fel
 fel_mode => run%fel_mode
 
-call read_bunch_file ()      ! Before the values that are derived from the beam.
+! The wavelength comes first, since the spacing, the step and the slippage follow from it. The
+! bunch file is read before the values that are derived from the beam, and its energy sets the
+! wavelength where the input file states none.
+
+call derive_wavelength ()
 if (err_flag) return
+
+call read_bunch_file ()
+if (err_flag) return
+
+call print_wavelength ()
 
 call derive_grid ()          ! Needs the FEL elements, and runs before any field is built.
 if (err_flag) return
@@ -677,6 +687,125 @@ endif
 end subroutine setup_fel_elements
 
 !------------------------------------------------------------------------------
+! contains
+!+
+! Subroutine derive_wavelength ()
+!
+! Routine to set the wavelength of the fundamental where the input file states none (manual
+! sec-window). It is the resonance of the first FEL element at the energy of the lattice,
+! which is the energy of a described beam. For a bunch file read_bunch_file replaces it by the
+! resonance at the energy of the bunch.
+!
+! A run that starts from a dump has the wavelength of its field file. The beam file does not
+! record one, and a wavelength other than that of the dump rescales every phase.
+!
+! With no FEL element there is no resonance, and the run is refused. An undulator of no field
+! is refused before this, whatever the input states (fel_assert_wiggler_sane).
+!-
+
+subroutine derive_wavelength ()
+
+integer je_first
+
+!
+
+if (run%winit%lambda0 > 0) return
+
+if (run%bparam%beam_file /= '') then
+  if (run%field_file(1) == '') return        ! fel_init_beam refuses the one file without the other.
+  if (.not. file_is_openpmd(run%field_file(1))) then
+    call out_io (s_error$, r_name, 'FIELD.LAMBDA0 IS NOT SET, AND THE FIELD FILE THAT WOULD GIVE IT IS NOT', &
+                 'openPMD: ' // trim(run%field_file(1)), 'THIS TRACKER READS openPMD ONLY. CONVERT A GENESIS DUMP FIRST:', &
+                 '  lucifer/tests/scripts/convert_genesis.py to-openpmd <in.fld.h5> <out.wf.h5>')
+    err_flag = .true.;  return
+  endif
+  call wavefront_read_openpmd_wavelength (run%field_file(1), run%winit%lambda0, err_flag)
+  if (err_flag) return
+  run%lambda0_from = 'dump'
+else
+  je_first = first_fel_element ()
+  if (je_first == 0) then
+    call out_io (s_error$, r_name, 'FIELD.LAMBDA0 IS NOT SET, AND THE LATTICE HAS NO FEL ELEMENT WHOSE RESONANCE', &
+                 'WOULD GIVE IT. POSSIBLE SOLUTION: STATE field.lambda0 IN THE INPUT FILE.')
+    err_flag = .true.;  return
+  endif
+  run%winit%lambda0 = fel_resonant_wavelength (run%und_of(je_first), run%gamma0)
+  run%lambda0_from = 'lattice'
+  run%lambda0_gamma = run%gamma0
+endif
+
+call fel_schema_mark (run, 'field.lambda0', fel_origin_derived$)
+
+end subroutine derive_wavelength
+
+!------------------------------------------------------------------------------
+! contains
+!+
+! Subroutine print_wavelength ()
+!
+! Routine to print a derived wavelength with its origin: the element and the energy. Where the
+! FEL elements differ in resonance, as in a taper, the line gives the range of the line.
+!-
+
+subroutine print_wavelength ()
+
+real(rp) lam, lam_min, lam_max
+integer je, je_first
+
+!
+
+select case (run%lambda0_from)
+case ('stated')
+  return
+case ('dump')
+  call out_io (s_info$, r_name, 'Wavelength \es14.7\ m, derived: that of the field file ' // &
+               trim(run%field_file(1)) // '.', r_array = [run%winit%lambda0])
+  return
+end select
+
+je_first = first_fel_element ()
+call out_io (s_info$, r_name, 'Wavelength \es14.7\ m, derived: the resonance of ' // &
+             trim(branch%ele(je_first)%name) // ' at \es13.6\ eV,', 'the energy of ' // &
+             trim(beam_source()) // '. The energy of the lattice is \es13.6\ eV.', &
+             r_array = [run%winit%lambda0, run%lambda0_gamma * m_electron, run%gamma0 * m_electron])
+
+lam_min = run%winit%lambda0;  lam_max = run%winit%lambda0
+do je = 1, branch%n_ele_track
+  if (.not. is_fel(je)) cycle
+  lam = fel_resonant_wavelength (run%und_of(je), run%lambda0_gamma)
+  lam_min = min(lam_min, lam);  lam_max = max(lam_max, lam)
+enddo
+if (lam_max - lam_min > 1e-9_rp * lam_max) call out_io (s_info$, r_name, &
+             'The resonances of the FEL elements at that energy are from \es14.7\ to \es14.7\ m.', &
+             r_array = [lam_min, lam_max])
+
+end subroutine print_wavelength
+
+!------------------------------------------------------------------------------
+! contains
+!+
+! Function first_fel_element () result (je_first)
+!
+! Routine to return the index of the first FEL element of the lattice, or zero.
+!-
+
+function first_fel_element () result (je_first)
+
+integer je_first, je
+
+!
+
+je_first = 0
+do je = 1, branch%n_ele_track
+  if (.not. run%is_fel(je)) cycle
+  je_first = je
+  return
+enddo
+
+end function first_fel_element
+
+!------------------------------------------------------------------------------
+! contains
 !+
 ! Subroutine derive_grid ()
 !
@@ -825,7 +954,7 @@ function described_pierce () result (rho)
 
 type (fel_und_struct), pointer :: und
 real(rp) rho, sig, cur, fc, zlen
-integer je, je_first
+integer je_first
 
 !
 
@@ -833,13 +962,7 @@ rho = 0
 sig = described_beam_size ()
 if (sig <= 0) return
 
-je_first = 0
-do je = 1, branch%n_ele_track
-  if (is_fel(je)) then
-    je_first = je
-    exit
-  endif
-enddo
+je_first = first_fel_element ()
 if (je_first == 0) return
 und => run%und_of(je_first)
 if (und%ku <= 0) return
@@ -980,8 +1103,14 @@ end function beam_source
 ! Subroutine read_bunch_file ()
 !
 ! Routine to read the bunch of beam.position_file, and to find the stretch where it is
-! densest where a value is derived from it: the slice spacing, the grid, or the step of an
-! FEL element for which the lattice states none. The bunch is kept for the loader.
+! densest where a value is derived from it: the wavelength, the slice spacing, the grid, or
+! the step of an FEL element for which the lattice states none. The bunch is kept for the
+! loader.
+!
+! A derived wavelength is the resonance at the mean energy of that stretch. The resonance at
+! the energy of the lattice, which derive_wavelength has set, is the least length of the
+! stretch until then. The stretch is then found again at the wavelength of the run, so that
+! what follows from it is what follows in a run that states that wavelength.
 !
 ! The read draws random numbers for the jitter of the bunch center, which is zero. The
 ! loader once read the file after it had set the seed, and drew its own numbers after
@@ -1018,9 +1147,15 @@ do je = 1, branch%n_ele_track
   if (is_fel(je)) needed = (needed .or. fel_step_is_unset(branch%ele(je)))
 enddo
 bp => run%file_beam%bunch(1)
-if (needed .and. run%winit%lambda0 > 0 .and. count(bp%particle%state == alive$) > 1) then
+if ((needed .or. run%lambda0_from == 'lattice') .and. count(bp%particle%state == alive$) > 1) then
   call fel_sort_bunch (bp, sqrt(run%gamma0**2 - 1), s, w, cw, u)
   call fel_bunch_peak (run, s, w, cw, u, run%winit%lambda0, run%file_peak)
+  if (run%lambda0_from == 'lattice' .and. run%file_peak%gamma > 0) then
+    run%lambda0_gamma = run%file_peak%gamma
+    run%winit%lambda0 = fel_resonant_wavelength (run%und_of(first_fel_element()), run%lambda0_gamma)
+    run%lambda0_from = 'file'
+    call fel_bunch_peak (run, s, w, cw, u, run%winit%lambda0, run%file_peak)
+  endif
 endif
 call system_clock (t_1)
 run%file_read_time = real(t_1 - t_0, rp) / t_rate
@@ -1033,6 +1168,35 @@ if (run%file_peak%found) call out_io (s_info$, r_name, &
 end subroutine read_bunch_file
 
 end subroutine fel_setup_lattice
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Function fel_resonant_wavelength (und, gamma) result (wavelength)
+!
+! Routine to return the resonant wavelength of an undulator on its axis,
+!   lambda_u (1 + aw^2) / (2 gamma^2)
+! with the rms parameter aw, for a helical and a planar undulator alike.
+!
+! Input:
+!   und        -- fel_und_struct: The FEL element, with %ku and %aw.
+!   gamma      -- real(rp): Lorentz factor of the electrons.
+!
+! Output:
+!   wavelength -- real(rp): Wavelength [m].
+!-
+
+function fel_resonant_wavelength (und, gamma) result (wavelength)
+
+type (fel_und_struct) und
+real(rp) gamma, wavelength
+
+!
+
+wavelength = twopi / und%ku * (1 + und%aw**2) / (2 * gamma**2)
+
+end function fel_resonant_wavelength
 
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
@@ -1361,7 +1525,7 @@ end subroutine fel_sort_bunch
 ! Subroutine fel_bunch_peak (run, s, w, cw, u, length_min, peak)
 !
 ! Routine to find the stretch of a bunch file in which the bunch is densest, and its
-! current, size and emittances.
+! current, mean energy, size and emittances.
 !
 ! The length of the stretch is the shortest that holds fel_electrons_candidates$ particles,
 ! and at least length_min. It is found as the shortest distance from a particle to the one
@@ -1386,13 +1550,14 @@ type (fel_run_struct), target :: run
 type (fel_bunch_peak_struct) peak
 type (fel_und_struct), pointer :: und
 real(rp) s(:), w(:), cw(0:), u(:,:), length_min
-real(rp) len_s, cur, fc, wsum, xm, ym
+real(rp) len_s, cur, fc, wsum, xm, ym, p0_mc
 integer m, i, je, je_first, pass, lo, hi
 
 !
 
 peak = fel_bunch_peak_struct()
 m = size(s)
+p0_mc = sqrt(run%gamma0**2 - 1)
 
 peak%length_n = s(m) - s(1)
 do i = 1, m - fel_electrons_candidates$
@@ -1430,6 +1595,7 @@ do pass = 1, 3
   peak%n_particle = hi - lo + 1
   peak%current = wsum * c_light / len_s
   peak%sig_z = cw(m) * c_light / (sqrt(twopi) * peak%current)
+  peak%gamma = sum(w(lo:hi) * sqrt((p0_mc * (1 + u(5,lo:hi)))**2 + 1)) / wsum
   xm = sum(w(lo:hi) * u(1,lo:hi)) / wsum
   ym = sum(w(lo:hi) * u(3,lo:hi)) / wsum
   peak%sigma = sqrt(0.5_rp * (sum(w(lo:hi) * (u(1,lo:hi) - xm)**2) + &

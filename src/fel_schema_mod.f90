@@ -324,7 +324,8 @@ call add ('beam.resample', 'use_beam_init', key_logical$, '', 'use generated bun
 call add ('field', 'file', key_string_list$, '', 'field files', &
       'The openPMD wavefront file to start from, or one per harmonic member. Blank is a seed.')
 call add ('field', 'lambda0', key_real$, 'm', 'wavelength', &
-      'The resonant wavelength. Required for generation.', lo = 0.0_rp)
+      'The wavelength of the fundamental. 0 derives it: the resonance of the first FEL element at the energy ' // &
+      'of the beam, or for beam.file the wavelength of the field file.', lo = 0.0_rp)
 call add ('field', 'grid_n_pts', key_int$, '', 'grid points', &
       'Transverse grid points per side. 0 derives it from the beam.', lo = 0.0_rp)
 call add ('field', 'grid_half_width', key_real$, 'm', 'grid half width', &

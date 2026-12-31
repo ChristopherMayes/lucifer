@@ -118,7 +118,7 @@
       "additionalProperties": false,
       "properties": {
         "file": {"type": "array", "items": {"type": "string"}, "default": [], "description": "The openPMD wavefront file to start from, or one per harmonic member. Blank is a seed."},
-        "lambda0": {"type": "number", "default": 0.0, "minimum": 0.0, "description": "The resonant wavelength. Required for generation. [m]"},
+        "lambda0": {"type": "number", "default": 0.0, "minimum": 0.0, "description": "The wavelength of the fundamental. 0 derives it: the resonance of the first FEL element at the energy of the beam, or for beam.file the wavelength of the field file. [m]"},
         "grid_n_pts": {"type": "integer", "default": 0, "minimum": 0, "description": "Transverse grid points per side. 0 derives it from the beam."},
         "grid_half_width": {"type": "number", "default": 0.0, "minimum": 0.0, "description": "Transverse grid half width. 0 derives it from the beam. [m]"},
         "seed_power": {"type": "number", "default": 0.0, "minimum": 0.0, "description": "Gaussian seed power. 0 is a dark start. [W]"},

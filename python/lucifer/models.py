@@ -206,7 +206,7 @@ class Field:
     file: list[str] = _field(default_factory=lambda: [])
     """The openPMD wavefront file to start from, or one per harmonic member. Blank is a seed."""
     lambda0: float = 0.0
-    """The resonant wavelength. Required for generation. [m] Bounds: from 0.0."""
+    """The wavelength of the fundamental. 0 derives it: the resonance of the first FEL element at the energy of the beam, or for beam.file the wavelength of the field file. [m] Bounds: from 0.0."""
     grid_n_pts: int = 0
     """Transverse grid points per side. 0 derives it from the beam. Bounds: from 0."""
     grid_half_width: float = 0.0

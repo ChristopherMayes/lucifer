@@ -1622,6 +1622,10 @@ end subroutine device_bytes
 ! is out of proportion, each beginning with an exclamation mark so that a log can be
 ! searched for them. Each bound is half of what the setup derives for itself where the
 ! input file states nothing, or a count the loader already acts on.
+!
+! Two lines are about a derived wavelength. One is for a steady state, whose gain is largest
+! at a longer wavelength than the resonance. The other is for a bunch file whose energy and
+! that of the lattice give wavelengths more than the Pierce parameter apart, relative.
 !-
 
 subroutine write_warnings ()
@@ -1629,6 +1633,18 @@ subroutine write_warnings ()
 !
 
 any_warning = .false.
+if (run%nslice == 1 .and. (run%lambda0_from == 'lattice' .or. run%lambda0_from == 'file')) then
+  call warn ('lambda0 is derived, the resonance. A steady state has its largest gain at a longer ' // &
+             'wavelength, which field.lambda0 must state')
+endif
+if (run%lambda0_from == 'file' .and. run%lambda0_gamma > 0) then
+  if (abs((run%lambda0_gamma / run%gamma0)**2 - 1) > run%file_peak%rho) then
+    call warn ('lambda0 = ' // si_text(run%winit%lambda0, 'm', 5) // ' at the ' // &
+               si_text(run%lambda0_gamma * m_electron, 'eV', 5) // ' of the bunch file, and ' // &
+               si_text(run%winit%lambda0 * (run%lambda0_gamma / run%gamma0)**2, 'm', 5) // ' at the ' // &
+               si_text(run%gamma0 * m_electron, 'eV', 5) // ' of the lattice')
+  endif
+endif
 if (run%nslice > 1 .and. window > 0) then
   if (slip / window > 0.5_rp) call warn ('slippage / window = ' // number_text(slip / window) // &
         ', above 0.5')

@@ -159,7 +159,7 @@ with read_stats("n1024.stats.h5") as st:
     st.ele_name                   # (nz,) element name per record, gathered through ix_ele
 ```
 
-`lucifer.beam` reads a particle dump into per-slice arrays, from openPMD, the format the program writes, or from a Genesis4 `.par.h5`. An openPMD dump does not carry the wavelength, which belongs to the run and not to the beam, so the caller states it, here from the input file the run read:
+`lucifer.beam` reads a particle dump into per-slice arrays, from openPMD, the format the program writes, or from a Genesis4 `.par.h5`. An openPMD dump does not carry the wavelength, which belongs to the run and not to the beam, so the caller states it, here from the input file the run read. Where that file states no `field.lambda0`, the value the program derived is `st.params["field"]["lambda0"]` of the stats file:
 
 % example: beam
 ```python
