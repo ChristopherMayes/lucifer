@@ -227,7 +227,8 @@ def main():
     WIN = '  window.n_wavelength = 20\n'
     run(exe, wd, "seedbeam", 200000, False, pextra='  run.load_only = T\n', sig_z='4e-9',
         bextra='  beam.resample.use_beam_init = T\n  write_openpmd_file = "beam0.h5"\n'
-               '  beam.resample.n_particle_per_slice = 2048\n  beam.resample.beamlet_size = 4\n')
+               '  beam.resample.n_particle_per_slice = 2048\n  beam.resample.beamlet_size = 4\n'
+               '  shot_noise = F\n')
     with h5py.File(wd / "beam0.h5", "r+") as f:
         # openPMD-beamphysics as Bmad writes it: /data/%T/particles/electron/...
         for it in f["data"]:

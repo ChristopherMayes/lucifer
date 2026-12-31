@@ -53,7 +53,7 @@ The window, in window order. Slice 1 is the tail and the highest index the head,
 **quiet start, quiet load.** A load made of beamlets, `beam.quiet_start = true`, the default. A beamlet's phases are evenly spaced, so a quiet load has no bunching at any harmonic below the beamlet size and radiates nothing coherent until noise is imposed ([](#sec-quiet)).
 
 (gl-shot-noise)=
-**shot noise.** The bunching $N$ electrons at random phases have, $\langle|b|^2\rangle = 1/N$, which is what a SASE run starts from. `beam.shot_noise = true` imposes it on a quiet load, through the weights by default (`fel_weight_noise`) or by the kick of Fawley's algorithm (`fel_fawley_noise`), as `beam.shot_noise_method` says ([](#sec-noise), [](shot-noise.md)).
+**shot noise.** The bunching $N$ electrons at random phases have, $\langle|b|^2\rangle = 1/N$, which is what a SASE run starts from. `beam.shot_noise = true`, the default of a time-dependent run, imposes it on a quiet load, through the weights by default (`fel_weight_noise`) or by the kick of Fawley's algorithm (`fel_fawley_noise`), as `beam.shot_noise_method` says ([](#sec-noise), [](shot-noise.md)).
 
 (gl-kick-noise)=
 **kick, first meaning.** The phase shift the shot-noise load gives each macroparticle of a beamlet, a sum of sines of the phase with a random amplitude and a random phase for each harmonic ([](shot-noise.md#shot-kick)). `beam.shot_noise_method = "first_order"` kicks the phases. The default imposes the noise through the weights and kicks nothing ([](shot-noise.md#shot-weight)).

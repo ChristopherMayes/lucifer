@@ -44,6 +44,7 @@
  │ threads 12      FEL steps 1068      particle-steps 4.37e7                   │
  ╰─────────────────────────────────────────────────────────────────────────────╯
    * derived     ~ command line     (blank) input file or default
+ ! shot_noise = false and seed_power = 0, so that nothing starts the radiation
  ! slippage / window = 14.8, above 0.5
 
  ╭── result ────────────────────────────┬──────────────────────────────────────╮

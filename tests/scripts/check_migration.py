@@ -73,6 +73,7 @@ BASE = """! flat keys; routed into the input file's tables by lucifer.flat.to_to
   beam.sig_pz = {sig_pz}
   beam.a_norm_emit = {emit}
   beam.b_norm_emit = {emit}
+  shot_noise = F
   seed_power = 0
   grid_n_pts = 64
   grid_half_width = 2e-4

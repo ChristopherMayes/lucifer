@@ -23,7 +23,7 @@
  │ load_mode    sample                  │ harmonics         1                  │
  │ beamlet_size 4                     * ├── noise ─────────────────────────────┤
  │                                      │ quiet_start       true               │
- │                                      │ shot_noise        false              │
+ │                                      │ shot_noise        false            * │
  │                                      │ shot_noise_method weight             │
  ├── run ───────────────────────────────┼── bmad ──────────────────────────────┤
  │ out_root      steady_state           │ radiation_damping_on    false        │
@@ -79,7 +79,7 @@ With `--ascii`, and `run.load_only=true` on the command line, the same input fil
  | load_mode    sample                  | harmonics         1                  |
  | beamlet_size 4                     * +-- noise -----------------------------+
  |                                      | quiet_start       true               |
- |                                      | shot_noise        false              |
+ |                                      | shot_noise        false            * |
  |                                      | shot_noise_method weight             |
  +-- run -------------------------------+-- bmad ------------------------------+
  | out_root      steady_state_ascii   ~ | radiation_damping_on    false        |

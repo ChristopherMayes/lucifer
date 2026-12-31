@@ -275,7 +275,8 @@ call add ('beam', 'beamlet_size', key_int$, '', 'beamlet size', &
       'plus 2, and in the sample mode the smallest ' // &
       'divisor of n_particle at or above that. A size not above twice the highest harmonic is refused.', lo = 0.0_rp)
 call add ('beam', 'shot_noise', key_logical$, '', 'shot noise', &
-      'Impose the physical noise on the load''s groups. Time-dependent windows only.')
+      'Impose the shot noise of the electrons on the load. On where the key is not stated, except ' // &
+      'in a steady state, with quiet_start = false and from a dump, where no noise can be imposed.')
 call add ('beam', 'beamlet_min_electrons', key_real$, 'electrons', 'beamlet electrons', &
       'Fewest real electrons a beamlet stands for under shot_noise in the sample mode. A slice ' // &
       'with too little charge is loaded with fewer beamlets, and a slice with none with no ' // &

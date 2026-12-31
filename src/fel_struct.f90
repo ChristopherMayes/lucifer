@@ -396,7 +396,9 @@ type fel_beam_init_param_struct
   integer :: beamlet_size = 0
   logical :: beamlet_size_derived = .false.   ! Set by fel_setup_lattice. Not an input key.
   logical :: n_particle_derived = .false.     ! Likewise, for beam.n_particle.
-  logical :: shot_noise = .false.         ! Impose physical shot noise on the load.
+  ! On by default. fel_init_beam turns it off, where the input file does not state it, for a
+  ! load on which no noise can be imposed (settle_shot_noise).
+  logical :: shot_noise = .true.          ! Impose physical shot noise on the load.
   ! The fewest real electrons a beamlet stands for in the sample mode. A slice with too
   ! little charge for its beamlets gets fewer of them (fel_beamlet_count). 0 gives every
   ! slice the same count. The default is one electron: no more beamlets than electrons

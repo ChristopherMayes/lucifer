@@ -20,7 +20,7 @@
  │ load_mode    sample                  │ harmonics         1                  │
  │ beamlet_size 4                     * ├── noise ─────────────────────────────┤
  │                                      │ quiet_start       true               │
- │                                      │ shot_noise        false              │
+ │                                      │ shot_noise        false            * │
  │                                      │ shot_noise_method weight             │
  ├── run ───────────────────────────────┼── bmad ──────────────────────────────┤
  │ out_root      short_range            │ radiation_damping_on    false        │

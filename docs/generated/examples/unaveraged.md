@@ -550,7 +550,7 @@ The printout of each input file, the header with its settings and its derived qu
  │ load_mode    sample                  │ harmonics         1                  │
  │ beamlet_size 4                     * ├── noise ─────────────────────────────┤
  │                                      │ quiet_start       true               │
- │                                      │ shot_noise        false              │
+ │                                      │ shot_noise        false            * │
  │                                      │ shot_noise_method weight             │
  ├── run ───────────────────────────────┼── bmad ──────────────────────────────┤
  │ out_root      unaveraged             │ radiation_damping_on    false        │
@@ -607,7 +607,7 @@ The printout of each input file, the header with its settings and its derived qu
  │ load_mode    sample                  │ harmonics         1                  │
  │ beamlet_size 4                     * ├── noise ─────────────────────────────┤
  │                                      │ quiet_start       true               │
- │                                      │ shot_noise        false              │
+ │                                      │ shot_noise        false            * │
  │                                      │ shot_noise_method weight             │
  ├── run ───────────────────────────────┼── bmad ──────────────────────────────┤
  │ out_root      averaged               │ radiation_damping_on    false        │

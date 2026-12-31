@@ -20,7 +20,7 @@ The line is the Aramis line of [`../aramis.bmad`](examples.md#ex-the-aramis-line
 ## The choices of the input file
 
 - `beam.current = 3000` states the current in amperes. The input file states no window, no bunch charge and no bunch length, so the run is the steady state: one slice, periodic in time, at that current ([`beam.current`](../../input-reference.md#param-beam-current)).
-- `beam.n_particle = 8192` is the number of macroparticles of the slice. The load is the default, a [quiet start](../../particle-load.md#sec-quiet) without shot noise, so the radiation grows from the seed and not from noise of the load.
+- `beam.n_particle = 8192` is the number of macroparticles of the slice. The load is the default of a steady state, a [quiet start](../../particle-load.md#sec-quiet) without shot noise, so the radiation grows from the seed and not from noise of the load.
 - `beam.sig_pz`, `beam.a_norm_emit` and `beam.b_norm_emit` state the energy spread and the emittances. The load is matched to the Twiss parameters of the `beginning` statement of the lattice, which are the matched values of the FODO cell ([a bunch from its description](../../particle-load.md#pl-described)).
 - `field.seed_power = 5e3` and `field.seed_waist_size = 30e-6` state the seed, 5 kW with a $1/e^2$ intensity radius of 30 µm.
 - `field.grid_n_pts = 256` and `field.grid_half_width = 2e-4` state the transverse grid.
@@ -461,7 +461,7 @@ The printout of `lucifer.toml`, the header with its settings and its derived qua
  │ load_mode    sample                  │ harmonics         1                  │
  │ beamlet_size 4                     * ├── noise ─────────────────────────────┤
  │                                      │ quiet_start       true               │
- │                                      │ shot_noise        false              │
+ │                                      │ shot_noise        false            * │
  │                                      │ shot_noise_method weight             │
  ├── run ───────────────────────────────┼── bmad ──────────────────────────────┤
  │ out_root      steady_state           │ radiation_damping_on    false        │

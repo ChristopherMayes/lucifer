@@ -1312,7 +1312,7 @@ def wake(args, wd, exe):
     # upload carries them. The wake record must hold the CPU run's refreshes at the
     # CPU's positions with the CPU's rates.
     base = cm.BASE.replace("&end\n", "{extra}&end\n").replace(
-        "seed_power = 0\n", "seed_power = 1e4\n  seed_waist_size = 30e-6\n  shot_noise = T\n"
+        "shot_noise = F\n  seed_power = 0\n", "seed_power = 1e4\n  seed_waist_size = 30e-6\n  shot_noise = T\n"
         "  shot_noise_method = \"first_order\"\n  beam.beamlet_min_electrons = 0\n")
     heavy = dict(lat="aramis.bmad", sig_pz="5.282703940115e-03", emit="4e-7", npart=1024,
                  slen="4.8e-9", q="4.803322970853e-14", half="2.4e-9")
@@ -2833,7 +2833,7 @@ def record_moments(args, wd, exe):
     migrating = cm.BASE.replace("&end\n", DEV + "{extra}&end\n").format(
         lat="aramis.bmad", root="{root}", npart=1024, q="4.803322970853e-14", half="2.4e-9",
         sig_pz="5.282703940115e-03", emit="4e-7", slen="4.8e-9", mig="T", extra="{extra}").replace(
-        "seed_power = 0\n", "seed_power = 1e4\n  seed_waist_size = 30e-6\n  shot_noise = T\n"
+        "shot_noise = F\n  seed_power = 0\n", "seed_power = 1e4\n  seed_waist_size = 30e-6\n  shot_noise = T\n"
         "  shot_noise_method = \"first_order\"\n  beam.beamlet_min_electrons = 0\n")
     harmonics = HARM_BASE.format(lat="dev_planar_mid.bmad", root="{root}", extra=DEV + "{extra}")
     planes = tp.ss(tp.NML).format(lat="devp_c.bmad", root="{root}", extra=DEV + "{extra}")
@@ -3188,7 +3188,7 @@ def migration(args, wd, exe):
     # tail slice exactly such a field. A seed fills the window and shot noise fills each
     # fresh tail slice, as the time-dependent lockstep input file above does, and the 60 m_e c^2
     # energy spread migrates just as heavily.
-    heavy_base = base.replace("seed_power = 0\n",
+    heavy_base = base.replace("shot_noise = F\n  seed_power = 0\n",
                               "seed_power = 1e4\n  seed_waist_size = 30e-6\n  shot_noise = T\n"
                               "  shot_noise_method = \"first_order\"\n  beam.beamlet_min_electrons = 0\n")
     heavy = dict(lat="aramis.bmad", sig_pz="5.282703940115e-03", emit="4e-7", npart=1024,

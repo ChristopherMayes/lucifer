@@ -2,7 +2,7 @@
 """
 Check the load path (manual sec-loading).
 
-Nine things, each on the check built for it:
+Ten things, each on the check built for it:
 
   keep exactness   load_mode = "keep" hands every particle of the bunch through as a
                    beamlet of copies. The per-slice currents and charge-weighted moments
@@ -69,6 +69,13 @@ Nine things, each on the check built for it:
                    line of two resonances. A stated value is kept, the spacing, the step and
                    the grid are those of a run that states the resonance, the resolved
                    input file repeats the load, and a lattice with no FEL element is refused.
+  noise default    a time-dependent run whose input file states no beam.shot_noise is loaded
+                   with the shot noise, in the sample and the keep mode, from a bunch file
+                   and with a seed, bit for bit as one that states true. A steady state, a
+                   load without the quiet start and a dump are loaded as with false. A
+                   stated false is kept, and a dark run that states it is warned of. A
+                   beamlet too small for the noise is refused, with a message that the key
+                   is not stated.
 
 Usage:
 
@@ -103,8 +110,8 @@ PURPOSE = (
     'The section checks the load of the beam ([](#sec-loading)): the keep mode against the bunch '
     'that it retains, the loads that the program refuses, the power of the start-up inside a cone '
     'of angles, a steady state that is stated by its current, the transverse grid that '
-    'setup derives from the beam, the charge of a flat bunch, and the numerical parameters that are '
-    'derived for a beam that is read from a file. Every run is of Lucifer alone, '
+    'setup derives from the beam, the charge of a flat bunch, the numerical parameters that are '
+    'derived for a beam that is read from a file, and the default of the shot noise. Every run is of Lucifer alone, '
     'and Genesis4 enters no comparison. The runs have `field.lambda0` at 0.1 nm, and most of them '
     'load the beam on one undulator segment of Aramis and stop, `run.load_only = true`. The script '
     'is `tests/scripts/check_load.py`.')
@@ -269,6 +276,46 @@ WHY_WAVE_REFUSED = (
     "which to derive a wavelength. The row passes when the program exits with an error, the message "
     "names `FIELD.LAMBDA0` and the reason, `NO FEL ELEMENT`, and the same run with a stated "
     "`field.lambda0` succeeds.")
+
+NOISE_PURPOSE = (
+    "The input files of this part state no [`beam.shot_noise`](#param-beam-shot-noise), or state it for "
+    "comparison. The beam is a Gaussian bunch of 300 A with an rms length of 60 nm on one undulator, "
+    "with 64 macroparticles per slice in beamlets of 8, and every run stops after the load. Two loads "
+    "are the same when every record of their particle dumps is identical in every bit and their "
+    "resolved input files state the same value of the key.")
+
+WHY_NOISE_ON = (
+    "The value is the number of loads, of four, that state no `beam.shot_noise` and differ from the "
+    "load that states `true`, or whose resolved input file marks the value as derived. The loads are of "
+    "the described bunch in the sample mode, of the same bunch with a seed of 1 kW, of the bunch in the "
+    "keep mode, and of a bunch file.")
+
+WHY_NOISE_OFF = (
+    "The value is the number of loads, of three, that state no `beam.shot_noise` and differ from the "
+    "load that states `false`, or whose resolved input file does not mark the value as derived. No "
+    "noise can be imposed on these loads: a steady state of 300 A, the bunch with "
+    "`beam.quiet_start = false`, and the dump of an earlier load.")
+
+WHY_NOISE_KEPT = (
+    "The value is the number of loads, of four, that state `beam.shot_noise = false` and whose resolved "
+    "input file has another value or marks it as derived, or whose particles are those of the load that "
+    "states no value. The loads are those of the row on a time-dependent load.")
+
+WHY_NOISE_REPEAT = (
+    "The value is the number of runs, of three, on the resolved input file of a load that states no "
+    "`beam.shot_noise` and that differ from that load. The loads are the described bunch in the sample "
+    "mode, the steady state and the bunch without the quiet start.")
+
+WHY_NOISE_DARK = (
+    "The row passes when the header of the described bunch with `beam.shot_noise = false` and no seed "
+    "has the line that nothing starts the radiation, and the headers of three other loads do not: of the "
+    "same run with a seed, of the run that states no `beam.shot_noise`, and of the bunch without the "
+    "quiet start.")
+
+WHY_NOISE_BEAMLET = (
+    "The run states `beam.beamlet_size = 1`, and a beamlet of one macroparticle cannot have the shot "
+    "noise. The row passes when the program exits with an error whose message contains `beam.shot_noise "
+    "IS NOT STATED`, and the same run with `beam.shot_noise = false` succeeds.")
 
 WHY_FLAT_CHARGE = (
     "The value is the largest difference between the sum of the weights in the dump of the load and the "
@@ -763,6 +810,14 @@ def refusals(exe, wd):
     return ok
 
 
+def particle_bytes(wd, root):
+    """The bytes of every particle record of the dump of a load."""
+    out = {}
+    with h5py.File(wd / f"{root}-initial.beam.h5") as h:
+        h.visititems(lambda n, o: out.__setitem__(n, o[()].tobytes()) if isinstance(o, h5py.Dataset) else None)
+    return out
+
+
 def steady_state(exe, wd):
     """A steady state stated by its current, the refusal of a charge with no length, and
     the refusals of beam.current."""
@@ -1145,13 +1200,6 @@ def wavelength(exe, wd):
                     rest=(at["window"]["n_wavelength"], int(s["n_fel_step"]), s["grid_half_width"],
                           int(s["grid_n_pts"]))), out
 
-    def particles(root):
-        """The bytes of every particle record of the dump of a load."""
-        out = {}
-        with h5py.File(wd / f"{root}-initial.beam.h5") as h:
-            h.visititems(lambda n, o: out.__setitem__(n, o[()].tobytes()) if isinstance(o, h5py.Dataset) else None)
-        return out
-
     charge = FILE_BUNCH[0] * np.sqrt(2 * np.pi) * FILE_BUNCH[1] / bunchfile.C_LIGHT
     text = ("  beam.a_norm_emit = 4e-7\n  beam.b_norm_emit = 4e-7\n  beam.sig_pz = 8.8e-5\n"
             f"  beam.sig_z = {FILE_BUNCH[1]:.17e}\n  beam.bunch_charge = {charge:.17e}\n")
@@ -1222,7 +1270,7 @@ def wavelength(exe, wd):
         for how, tail in (("stated", "2"), ("resolved", "3")):
             g = got.get((k, how))
             differ += (g is None or g["lam"] != got[k]["lam"] or g["rest"] != got[k]["rest"]
-                       or particles(root + tail) != particles(root))
+                       or particle_bytes(wd, root + tail) != particle_bytes(wd, root))
     text_none = " ".join(out["none"][1].split())
     refused = (got["none"] is None and "FIELD.LAMBDA0" in text_none and "NO FEL ELEMENT" in text_none
                and got["none_stated"] is not None)
@@ -1246,6 +1294,94 @@ def wavelength(exe, wd):
     for f in wd.glob("ldwave_*-initial.*.h5"):
         f.unlink()
     return ok and refused
+
+
+def noise_default(exe, wd):
+    """The shot noise of a load whose input file does not state the key."""
+    (wd / FILE_LATTICE).write_text((wd / "aramis_1seg.bmad").read_text().replace(", ds_step = 0.045", ""))
+    charge = FILE_BUNCH[0] * np.sqrt(2 * np.pi) * FILE_BUNCH[1] / bunchfile.C_LIGHT
+    plane = "  beam.a_norm_emit = 4e-7\n  beam.b_norm_emit = 4e-7\n  beam.sig_pz = 8.8e-5\n"
+    bunch = plane + f"  beam.sig_z = {FILE_BUNCH[1]:.17e}\n  beam.bunch_charge = {charge:.17e}\n"
+    count = "  beam.n_particle = 64\n  beamlet_size = 8\n"
+    keep = '  load_mode = "keep"\n  beamlet_size = 8\n  beam.n_particle = 4000\n'
+
+    def load(root, lines, noise=None, seed_power=0, resolved=None):
+        """One load. Returns the value of the key in its resolved input file, its mark, whether the
+        header says that nothing starts the radiation and the particles, or None when the load was
+        refused, and the printout."""
+        if resolved is None:
+            lines += "" if noise is None else f"  shot_noise = {noise}\n"
+            template = FILE_INPUT if seed_power == 0 else FILE_INPUT.replace(
+                "seed_power = 0\n", f"seed_power = {seed_power}\n  field.seed_waist_size = 30e-6\n")
+            rc, out = run(exe, wd, root, lines, lat=FILE_LATTICE, threads="1", template=template)
+        else:
+            r = subprocess.run([exe, f"{resolved}.resolved.toml", f'run.out_root="{root}"'], cwd=wd,
+                               capture_output=True, text=True, env={"OMP_NUM_THREADS": "1", "PATH": "/usr/bin:/bin"})
+            rc, out = r.returncode, r.stdout + r.stderr
+        if rc != 0:
+            print(f"  {root} exited {rc}: " + " ".join(re.split("ERROR|FATAL", out)[-1].split())[:220])
+            return None, out
+        m = re.search(r"^shot_noise = (\S+)(.*)$", (wd / f"{root}.resolved.toml").read_text(), re.M)
+        return dict(value=m.group(1) == "true", derived="derived" in m.group(2),
+                    dark="nothing starts the radiation" in out, particles=particle_bytes(wd, root)), out
+
+    first, _ = load("ldnoise_w", bunch + keep + '  write_openpmd_file = "noise_bunch.h5"\n', "F")
+    if first is None:
+        print("FAIL: the bunch file was not written")
+        return False
+    dump = '  beam.file = "ldnoise_w-initial.beam.h5"\n  field.file = "ldnoise_w-initial.wf.h5"\n'
+    spacing = tomllib.loads((wd / "ldnoise_w.resolved.toml").read_text())["window"]["n_wavelength"]
+    dump += f"  window.n_wavelength = {spacing}\n"
+    noisy = dict(sample=(bunch + count, 0), seeded=(bunch + count, 1e3), keep=(bunch + keep, 0),
+                 file=(count + '  beam.position_file = "noise_bunch.h5"\n', 0))
+    quiet = dict(steady=(plane + count + f"  beam.current = {FILE_BUNCH[0]}\n", 1e3),
+                 loud=(bunch + count + "  quiet_start = F\n", 0), dump=(dump, 0))
+    jobs = {}
+    for key, (lines, power) in {**noisy, **quiet}.items():
+        for noise in (None, "F") + (("T",) if key in noisy else ()):
+            jobs[key, noise] = lambda key=key, noise=noise, lines=lines, power=power: load(
+                f"ldnoise_{key}_{noise or 'u'}", lines, noise, power)
+    small = bunch + "  beam.n_particle = 64\n  beamlet_size = 1\n"
+    jobs["small", None] = lambda: load("ldnoise_small_u", small)
+    jobs["small", "F"] = lambda: load("ldnoise_small_F", small, "F")
+    out = dict(zip(jobs, pool.run_all(jobs.values(), threads_per_job=1)))
+    got = {k: v[0] for k, v in out.items()}
+    again = ("sample", "steady", "loud")
+    repeat = dict(zip(again, pool.run_all(
+        [lambda k=k: load(f"ldnoise_{k}_r", "", resolved=f"ldnoise_{k}_u")[0] for k in again], threads_per_job=1)))
+
+    def same(a, b):
+        return a is not None and b is not None and a["value"] == b["value"] and a["particles"] == b["particles"]
+
+    on = sum(not same(got[k, None], got[k, "T"]) or got[k, None]["derived"] for k in noisy)
+    off = sum(not same(got[k, None], got[k, "F"]) or not got[k, None]["derived"] for k in quiet)
+    kept = sum(got[k, "F"] is None or got[k, "F"]["value"] or got[k, "F"]["derived"] or got[k, None] is None
+               or got[k, "F"]["particles"] == got[k, None]["particles"] for k in noisy)
+    differ = sum(not same(repeat[k], got[k, None]) for k in again)
+    dark = [got[k] is not None and got[k]["dark"] for k in (
+        ("sample", "F"), ("seeded", "F"), ("sample", None), ("loud", None))] == [True, False, False, False]
+    text = " ".join(out["small", None][1].split())
+    refused = (got["small", None] is None and "beam.shot_noise IS NOT STATED" in text
+               and got["small", "F"] is not None)
+
+    ok = True
+    for name, value, why in (
+            ("shot noise: time-dependent loads that differ from those with true", on, WHY_NOISE_ON),
+            ("shot noise: loads without noise that differ from those with false", off, WHY_NOISE_OFF),
+            ("shot noise: loads in which a stated false is not kept", kept, WHY_NOISE_KEPT),
+            ("shot noise: runs on the resolved input file that differ", differ, WHY_NOISE_REPEAT)):
+        print(f"  {name}: {value} (check == 0)  {'ok' if value == 0 else 'FAIL'}")
+        record(name, value, 0, "equal", value == 0, why)
+        ok = ok and value == 0
+    for name, good, why in (
+            ("shot noise: a line in the header where nothing starts the radiation", dark, WHY_NOISE_DARK),
+            ("refused, a beamlet of one macroparticle under the default noise", refused, WHY_NOISE_BEAMLET)):
+        print(f"  {name}: {'ok' if good else 'MISSED'}")
+        record(name, None, None, "bool", good, why)
+        ok = ok and good
+    for f in wd.glob("ldnoise_*-initial.*.h5"):
+        f.unlink()
+    return ok
 
 
 def main():
@@ -1273,6 +1409,8 @@ def main():
         ok = bunch_file(exe, wd) and ok
     with group("wavelength", "The wavelength derived where the input file states none", WAVELENGTH_PURPOSE):
         ok = wavelength(exe, wd) and ok
+    with group("noise-default", "The shot noise where the input file does not state it", NOISE_PURPOSE):
+        ok = noise_default(exe, wd) and ok
     print("  load-path checks: PASS" if ok else "  load-path checks: FAIL")
     return 0 if ok else 1
 

@@ -1626,6 +1626,9 @@ end subroutine device_bytes
 ! Two lines are about a derived wavelength. One is for a steady state, whose gain is largest
 ! at a longer wavelength than the resonance. The other is for a bunch file whose energy and
 ! that of the lattice give wavelengths more than the Pierce parameter apart, relative.
+!
+! One line is for a quiet load in a time-dependent run with neither shot noise nor a seed.
+! Its FEL has nothing to amplify, and beam.shot_noise = false has then been stated.
 !-
 
 subroutine write_warnings ()
@@ -1644,6 +1647,11 @@ if (run%lambda0_from == 'file' .and. run%lambda0_gamma > 0) then
                si_text(run%winit%lambda0 * (run%lambda0_gamma / run%gamma0)**2, 'm', 5) // ' at the ' // &
                si_text(run%gamma0 * m_electron, 'eV', 5) // ' of the lattice')
   endif
+endif
+if (run%nslice > 1 .and. .not. run%bparam%shot_noise .and. run%bparam%quiet_start .and. &
+    run%bparam%load_mode /= 'electrons' .and. run%bparam%beam_file == '' .and. &
+    run%winit%seed_power <= 0 .and. run%field_file(1) == '' .and. any(run%is_fel)) then
+  call warn ('shot_noise = false and seed_power = 0, so that nothing starts the radiation')
 endif
 if (run%nslice > 1 .and. window > 0) then
   if (slip / window > 0.5_rp) call warn ('slippage / window = ' // number_text(slip / window) // &

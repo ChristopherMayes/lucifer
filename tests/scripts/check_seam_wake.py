@@ -102,6 +102,7 @@ NML_GEN = """! flat keys; routed into the input file's tables by lucifer.flat.to
   beam.a_norm_emit = 4e-7
   beam.b_norm_emit = 4e-7
   beamlet_size = 8
+  shot_noise = F
   ran_seed = 777
   seed_power = 0
   grid_n_pts = 64

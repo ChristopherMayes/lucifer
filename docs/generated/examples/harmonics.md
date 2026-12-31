@@ -414,7 +414,7 @@ The printout of `lucifer.toml`, the header with its settings and its derived qua
  │ load_mode    sample                  │ harmonics         1, 3               │
  │ beamlet_size 8                     * ├── noise ─────────────────────────────┤
  │                                      │ quiet_start       true               │
- │                                      │ shot_noise        false              │
+ │                                      │ shot_noise        false            * │
  │                                      │ shot_noise_method weight             │
  ├── run ───────────────────────────────┼── bmad ──────────────────────────────┤
  │ out_root      harmonics              │ radiation_damping_on    false        │

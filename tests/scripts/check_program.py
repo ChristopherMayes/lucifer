@@ -1579,6 +1579,7 @@ def main():
 """
     gen_beam = """  beam.n_particle = 1024
   beam.beamlet_size = 8
+  beam.shot_noise = F
   beam.bunch_charge = 2.401661485427e-14
   beam.z_distribution = "GRID"
   beam.z_min = -1.2e-9
@@ -1780,6 +1781,7 @@ def main():
     (wd / "mw.bmad").write_text(mw_lat)
     mw_beam = """  beam.n_particle = 1024
   beam.beamlet_size = 8
+  beam.shot_noise = F
   beam.bunch_charge = 2.401661485427e-14
   beam.z_distribution = "RAN_GAUSS"
   beam.sig_z = 1.0e-9
@@ -2010,6 +2012,7 @@ def main():
 
     ew_beam = """  beam.n_particle = 1024
   beam.beamlet_size = 8
+  beam.shot_noise = F
   beam.bunch_charge = 2.401661485427e-14
   beam.z_distribution = "RAN_GAUSS"
   beam.sig_z = 1.0e-9
@@ -2182,6 +2185,7 @@ use, SEG
                                            .replace("SEG: line = (UNDA, P1, UNDB, P1, UNDA)", "SEG: line = (UNDS, P1, UNDB, P1, UNDA)"))
     uv_beam = """  beam.n_particle = 1024
   beam.beamlet_size = 8
+  beam.shot_noise = F
   beam.bunch_charge = 2.401661485427e-14
   beam.z_distribution = "RAN_GAUSS"
   beam.sig_z = 1.0e-9

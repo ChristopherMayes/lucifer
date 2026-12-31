@@ -91,20 +91,11 @@ beamlet_size = run%bparam%beamlet_size
 noise_method = fel_noise_weight$
 if (run%bparam%shot_noise_method == 'first_order') noise_method = fel_noise_first_order$
 
-! Fewer beamlets in a slice of little charge is a rule about the kicks, so it acts only
-! where a kick is imposed on beamlets this loader makes. The weight load counts electrons
-! into every slice's beamlets, and a slice of few electrons loads few of them with no rule.
-
-beamlet_min_electrons = 0
-if (run%bparam%shot_noise .and. run%bparam%quiet_start .and. noise_method /= fel_noise_weight$) &
-      beamlet_min_electrons = run%bparam%beamlet_min_electrons
-
 ! A slice with no charge is loaded with no particles in the sample mode, whatever the
 ! noise. beam.beamlet_min_electrons = 0 gives every slice the input file's count, and
 ! such a slice then has particles of zero weight.
 
 skip_empty = run%bparam%beamlet_min_electrons > 0
-shot_noise = run%bparam%shot_noise
 gen_test_weights = run%bparam%gen_test_weights
 resample_split_weights = run%bparam%resample_split_weights
 split_weights = run%bparam%split_weights
@@ -119,9 +110,14 @@ out_root = run%global%out_root
 electrons = (load_mode == 'electrons')
 if (electrons) then
   quiet_start = .false.
-  shot_noise = .false.
   beamlet_size = 1
 endif
+
+! Whether the shot noise is imposed depends on the number of slices, which each load path
+! finds for itself. Each calls settle_shot_noise with it.
+
+shot_noise = .false.
+beamlet_min_electrons = 0
 field_file = run%field_file
 lambda0 = run%winit%lambda0
 window_length = run%slicing%window_length
@@ -237,6 +233,9 @@ if (beam_file /= '') then
     err_flag = .true.;  return
   endif
 
+  call settle_shot_noise (size(fbeam%slice))
+  if (err_flag) return
+
   ! The step of an element for which the lattice states none. The dump has its own slices
   ! and the field file its own grid, so that neither of those is derived.
 
@@ -274,6 +273,84 @@ endif
 !------------------------------------------------------------------------------
 contains
 
+!------------------------------------------------------------------------------
+!+
+! Subroutine settle_shot_noise (n_slice)
+!
+! Routine to decide whether the shot noise is imposed on a load of n_slice slices, and to
+! set shot_noise and beamlet_min_electrons for the loaders.
+!
+! beam.shot_noise is on by default, since the electrons of a beam have shot noise with a
+! seed and without one. Where the input file does not state the key, it is turned off for a
+! load on which no noise can be imposed: the one periodic slice of a steady state, a load
+! with quiet_start = false, whose macroparticles have a noise of their own, and a dump of
+! slices, which is loaded as it was written. A value that the input file states is kept.
+! The electrons mode does not read the key.
+!
+! The refusals are of a beamlet too small to have the shot noise at the highest harmonic
+! carried. They are made here, since they apply only to a load that is given noise.
+!
+! Input:
+!   n_slice -- integer: Number of slices of the load.
+!-
+
+subroutine settle_shot_noise (n_slice)
+
+integer n_slice, h_max
+character(*), parameter :: r_name = 'settle_shot_noise'
+
+!
+
+if (electrons) return
+
+if (run%bparam%shot_noise .and. .not. fel_schema_is_set(run, 'beam.shot_noise') .and. &
+    (n_slice < 2 .or. .not. quiet_start .or. beam_file /= '')) then
+  run%bparam%shot_noise = .false.
+  call fel_schema_mark (run, 'beam.shot_noise', fel_origin_derived$)
+endif
+
+shot_noise = run%bparam%shot_noise
+if (.not. shot_noise) return
+
+! Fewer beamlets in a slice of little charge is a rule about the kicks, so it acts only
+! where a kick is imposed on beamlets this loader makes. The weight load counts electrons
+! into every slice's beamlets, and a slice of few electrons loads few of them with no rule.
+
+if (quiet_start .and. noise_method /= fel_noise_weight$) &
+      beamlet_min_electrons = run%bparam%beamlet_min_electrons
+
+! The load has to have shot noise at the highest harmonic carried. The quiet start leaves no
+! bunching below harmonic beamlet_size. fel_fawley_noise imposes the physical level on
+! harmonics 1 through (beamlet_size - 1)/2. A harmonic field above that starts from a load
+! with no noise at its own frequency. Its SASE has nothing to grow from, and the run would
+! report a number with no startup behind it. The refusal names the beamlet size that is
+! enough, 2h + 1. A seeded harmonic needs no such noise, so the check applies only where shot
+! noise is imposed. The weight load (fel_weight_noise) has the noise at every harmonic below
+! beamlet_size, so its limit is beamlet_size - 1.
+
+h_max = maxval(run%winit%harmonics)
+if (noise_method == fel_noise_weight$) then
+  if (h_max > beamlet_size - 1) then
+    call out_io (s_error$, r_name, 'HARMONIC \i0\ IS ABOVE THE HIGHEST THE LOAD CARRIES SHOT ' // &
+                 'NOISE AT, WHICH IS BEAMLET_SIZE - 1 = \i0\ UNDER shot_noise_method = "weight".' // &
+                 trim(fel_noise_default_text(run)), &
+                 'POSSIBLE SOLUTION: SET BEAM.BEAMLET_SIZE TO \i0\ OR MORE.', &
+                 i_array = [h_max, beamlet_size - 1, merge(2 * h_max + 1, 2, h_max > 1)])
+    err_flag = .true.;  return
+  endif
+elseif (h_max > (beamlet_size - 1) / 2) then
+  call out_io (s_error$, r_name, 'HARMONIC \i0\ IS ABOVE THE HIGHEST THE LOAD CARRIES SHOT ' // &
+               'NOISE AT, WHICH IS (BEAMLET_SIZE - 1)/2 = \i0\ AT BEAMLET_SIZE = \i0\ .' // &
+               trim(fel_noise_default_text(run)), &
+               'POSSIBLE SOLUTION: SET BEAM.BEAMLET_SIZE TO \i0\ OR MORE.', &
+               i_array = [h_max, (beamlet_size - 1) / 2, beamlet_size, 2 * h_max + 1])
+  err_flag = .true.;  return
+endif
+
+end subroutine settle_shot_noise
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
 !+
 ! Subroutine generate_initial_state ()
@@ -432,6 +509,9 @@ elseif (flat_z .and. run%bparam%current <= 0) then
 else
   nslice_gen = max(1, nint(zbunch_gen / spacing_gen)) + n_head_gen
 endif
+
+call settle_shot_noise (nslice_gen)
+if (err_flag) return
 
 if (shot_noise .and. nslice_gen < 2) then
   call out_io (s_error$, r_name, 'SHOTNOISE NEEDS A TIME-DEPENDENT WINDOW, THE SAME RULE AS GENESIS.')
@@ -1497,6 +1577,10 @@ if (.not. resample%use_beam_init) then
   resample%n_particle_per_slice = beam_init%n_particle
   resample%beamlet_size = beamlet_size
 endif
+
+call settle_shot_noise (fel_import_slice_count(bp, window_sample * lambda0, resample%n_slice))
+if (err_flag) return
+
 resample%beamlet_min_electrons = beamlet_min_electrons
 resample%skip_empty = skip_empty
 resample%noise_method = noise_method
@@ -1689,6 +1773,9 @@ else
 endif
 offset = (nslice_k * spacing_k - ttotal) / 2       ! The bunch centered in a stated window.
 if (run%slicing%n_slice <= 0 .and. window_length <= 0) offset = 0
+
+call settle_shot_noise (nslice_k)
+if (err_flag) return
 
 if (shot_noise .and. nslice_k < 2) then
   call out_io (s_error$, r_name, 'SHOT_NOISE NEEDS A TIME-DEPENDENT WINDOW, THE SAME RULE AS GENESIS.')
