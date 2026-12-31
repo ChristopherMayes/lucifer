@@ -141,7 +141,8 @@ type fel_global_struct
   ! The sigmoid's edge in Genesis4's own units, xcut and ycut: the shifted grid index
   ! over ngrid. So 1 is twice the Nyquist index, and the angle is xcut lambda/dx. For
   ! validation only: they place the edge where Genesis4 places it. An angle is
-  ! independent of the grid and these are not. Setting them with the angle is refused.
+  ! independent of the grid and these are not. Setting them with the angle is refused,
+  ! and so is one without the other.
   real(rp) :: source_filter_xcut = 0
   real(rp) :: source_filter_ycut = 0
   ! The sigmoid's width as a fraction of its edge, Genesis4's sigmoid. Small is a sharp

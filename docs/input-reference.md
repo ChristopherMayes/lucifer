@@ -81,7 +81,7 @@ out_root = "fel_td"
 
 **`run.source_filter_width`** is the width of the sigmoid as a fraction of its edge. Two values are refused: a width for which no edge satisfies the tolerance, and a width for which the sigmoid on the axis is below 0.99, which is a width above 0.217. The message states the largest width that is accepted. The second refusal does not apply where the input file states the cuts.
 
-**`run.source_filter_xcut`** and **`run.source_filter_ycut`** place the edge in the two planes in the unit of Genesis4, in which 1 is the angle $\lambda/\Delta x$ of a grid of cell $\Delta x$. They serve the comparison with Genesis4 ([](validation.md#val-source-filter)). The two must be stated together: one that is left at 0 beside a positive one removes the whole source, and no message states so. They are refused together with `run.source_filter_angle`.
+**`run.source_filter_xcut`** and **`run.source_filter_ycut`** place the edge in the two planes in the unit of Genesis4, in which 1 is the angle $\lambda/\Delta x$ of a grid of cell $\Delta x$. They serve the comparison with Genesis4 ([](validation.md#val-source-filter)). The two must be stated together. One without the other is refused where the filter is on, because an edge at zero removes the whole source. The two are also refused together with `run.source_filter_angle`.
 
 **`run.source_filter_mutate`** multiplies the propagated field by the sigmoid in place of the source. It serves the [validation suite](glossary.md#gl-validation-suite), which shows with it that the check of the filter can fail.
 

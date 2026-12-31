@@ -10,6 +10,13 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-30 Fixed: One of `run.source_filter_xcut` and `run.source_filter_ycut` without the other
+  is refused, and the message names the key that is missing. Such a run had finished without a
+  message and without an FEL source: its exit power was that of the seed. No recorded level changed.
+  - Setup gave the cut that was not stated the value 1e-12, which removes every angle of its plane.
+    The two keys are for validation, and an input file that states neither is unchanged.
+  - `tests/scripts/check_program.py` tests the refusal for each cut. The two new rows failed before
+    the correction.
 - 2026-12-30 Fixed: An input file with the table `[beam.resample]` above the table `[beam]` is read.
   The program had crashed, or had refused the file with a false message, such as a key with an empty
   name or `[beam] beamlet_size: expected an integer`. No recorded level changed.

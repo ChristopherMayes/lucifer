@@ -3235,6 +3235,18 @@ The order of the tables in an input file, of the keys in a table and of the over
 1. The order in the name of the row is that of the input file. The row passes when the run exits with status zero and its resolved input file is equal to that of the usual order in every byte, and when that file contains the three values.
 2. The keys `beam.n_particle`, `beam.sig_pz` and `beam.resample.n_slice` are set on the command line in each of their six orders. The row passes when the six runs exit with status zero and their resolved input files are equal in every byte and contain the three values.
 
+(val-levels-program-structure-setup-refusals)=
+#### The refusals of setup
+
+Setup refuses a combination of settings that the reader of the input file accepts key by key. Each run stops after its header (`run.load_only`). A run that must be refused passes when the exit status is not zero and the output contains the text that names the fault.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| run.source_filter_xcut without run.source_filter_ycut is refused |  | same | holds | 1 |
+| run.source_filter_ycut without run.source_filter_xcut is refused |  | same | holds | 1 |
+
+1. One of the two cuts of the source filter is set on the command line to 1, with the filter on, and the other is left at zero. The message must name the key that is missing. A cut of zero removes the whole source.
+
 (val-levels-program-structure-command-line)=
 #### The version and the command line
 
