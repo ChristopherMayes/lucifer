@@ -10,6 +10,19 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-30 Fixed: `lucifer --fft-wisdom` measures its plans where the cache directory has a wisdom
+  file of another build of the same FFTW version. The command had stopped with `THIS FFTW DOES NOT
+  ACCEPT THE WISDOM OF`, although the warning of the run advised it. No recorded level changed.
+  - The name of the wisdom file contained the version of FFTW and not its build. The name now
+    contains the signature of FFTW as well, as in
+    `fft-wisdom-fftw-3.3.11-93a54889-Darwin-arm64.txt`, so that each build has a file of its own.
+  - A file under the earlier name is still read where no file has the present name and FFTW accepts
+    it, so that a run repeats the plans of a file that its user kept. The program does not write to
+    such a file. The command takes its plans into the file of the present name when it measures
+    another grid.
+  - `tests/scripts/check_fft_plan.py` places a file of another signature under the earlier name and
+    requires the command to succeed, and requires a file under the earlier name to be read. Two of
+    the three new rows failed before the correction.
 - 2026-12-30 Fixed: A run of a program that is linked with the present conda-forge build of FFTW
   3.3.11 on Apple silicon takes a measured plan of the transverse transform. It had taken the
   estimated plan, with a warning, and was slower: the walk of `examples/sase` took 27.1 s where it

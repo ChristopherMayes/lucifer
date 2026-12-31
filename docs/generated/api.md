@@ -4507,21 +4507,28 @@ scripts see bare names.
 (api-fel-fft-wisdom-path)=
 ### `fel_fft_wisdom_path`
 
-*Function* `(key) result (path)`
+*Function* `(key, for_reading) result (path)`
 
 ```
 Routine to return the wisdom file run.fft_wisdom_file names. A value other than
 'cache' is the path itself, and blank is no file. 'cache' is the environment variable
 LUCIFER_FFT_WISDOM_FILE where it is set, blank included, which is how the validation
-suite runs with no file. Else it is fft-wisdom-<FFTW version>-<host>.txt in the
-directory lucifer of XDG_CACHE_HOME, or of .cache in the home directory. The host is
-the system and processor of the build, since the wisdom of one processor's FFTW does
-not serve another's.
+suite runs with no file. Else it is fft-wisdom-<FFTW version>-<signature>-<host>.txt in
+the directory lucifer of XDG_CACHE_HOME, or of .cache in the home directory. The
+signature is that of the FFTW in use (wavefront_fftw_build), since one build of a version
+can refuse the wisdom of another. The host is the system and processor of the build,
+since the wisdom of one processor's FFTW does not serve another's.
+
+Note: Earlier versions wrote a name without the signature. A file of that name is the
+one to read where no file has the present name and the FFTW in use accepts it, so that
+a run keeps the plans of a file its user has. It is never written.
 ```
 
 ```
 Input:
-  key   -- character(*): The value of run.fft_wisdom_file.
+  key          -- character(*): The value of run.fft_wisdom_file.
+  for_reading  -- logical, optional: Return the file to read? Default is False, which
+                    returns the file to write.
 
 Output:
   path  -- character(600): The file, blank for none.
@@ -12068,7 +12075,7 @@ Output:
 (api-wavefront-fft2-make-wisdom)=
 ### `wavefront_fft2_make_wisdom`
 
-*Subroutine* `(file_name, n_side, state, seconds, err_flag)`
+*Subroutine* `(file_name, n_side, state, seconds, err_flag, file_from)`
 
 ```
 Routine to measure the plans of wavefront_fft2 for square grids and write FFTW's
@@ -12079,7 +12086,7 @@ plan for is not measured, since a run plans it from that text, and a grid the fi
 already holds is not measured again. The file is written only if a grid was measured,
 with what it held before, so a second call for the same grids leaves its bytes alone.
 
-A file that is there and that this FFTW does not accept, another version's, is an
+A file that is there and that this FFTW does not accept, another build's, is an
 error, and it is not overwritten. Call this serially, outside any transform.
 ```
 
@@ -12087,6 +12094,8 @@ error, and it is not overwritten. Call this serially, outside any transform.
 Input:
   file_name   -- character(*): The file to add to, made if it is not there.
   n_side(:)   -- integer: The grids' points on a side.
+  file_from   -- character(*), optional: The file to start from where file_name is not
+                   there. It is read and not written. Default is file_name.
 
 Output:
   state(:)    -- integer: For each grid, wf_wisdom_in_source$, wf_wisdom_in_file$ or
@@ -12113,6 +12122,24 @@ Output:
   version    -- character(32): The version, blank if FFTW exported nothing.
   signature  -- character(8): The first of the four words of the signature, in
                   hexadecimal, blank if FFTW exported nothing.
+```
+
+(api-wavefront-fft2-accepts-file)=
+### `wavefront_fft2_accepts_file`
+
+*Function* `(file_name) result (accepts)`
+
+```
+Routine to return whether the FFTW in use accepts the wisdom of a file. The planner
+holds no wisdom afterwards. Call it serially, outside any transform.
+```
+
+```
+Input:
+  file_name  -- character(*): The file.
+
+Output:
+  accepts    -- logical: True if the file is there and FFTW accepts it.
 ```
 
 (api-wavefront-wisdom-text)=
