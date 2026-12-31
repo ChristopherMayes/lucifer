@@ -22,7 +22,7 @@ A run is described by one TOML file. Its top level names the lattice, and each o
 
 The [FEL segments](glossary.md#gl-fel-segment) and the space charge of an element are set in the lattice ([](#lattice-attributes)).
 
-A key that the program does not know, a key in the wrong table, a value of the wrong type and a value outside the bounds of the table are refused when the file is read, and the message states the table in which the key belongs or the keys of the table named. A key may also be set on the command line, where the same rules apply ([](command-line.md#ug-override)). A value that the program derives is marked in the header of the printout and stated in `<out_root>.resolved.toml` ([](printout.md)).
+A key that the program does not know, a key in the wrong table, a value of the wrong type and a value outside the bounds of the table are refused when the file is read, and the message states the table in which the key belongs or the keys of the table named. The order of the tables and of the keys in a table has no effect. A key may also be set on the command line, where the same rules apply ([](command-line.md#ug-override)). A value that the program derives is marked in the header of the printout and stated in `<out_root>.resolved.toml` ([](printout.md)).
 
 The tables are generated from the schema of the program, which `lucifer --schema <file>` writes as JSON Schema. The Python package contains that schema as `python/lucifer/schema.json`, and an editor that reads JSON Schema validates an input file with it as the file is typed. `lucifer.Input` is the same schema as typed Python ([](python.md)).
 
