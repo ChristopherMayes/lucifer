@@ -3221,6 +3221,20 @@ With one exception, which compares this script with the schema, each row runs `l
 6. The keys for which this script has a value outside the set of names are compared with the keys to which the schema of the input file, `python/lucifer/schema.json`, gives a set of names. The row passes when the two lists are equal, so that a key that gains a set of names in the key table of `src/fel_schema_mod.f90` fails here until it has a row below.
 7. The key is set on the command line to a value outside its set of names. The message must state the table, the key and the value, and must list the set as the schema gives it, followed by the words `IN ANY CASE` where the key accepts either case, so that the program is compared with the key table and not with a list kept in this script. The output must not contain `DOES NOT COVER`, the words with which the program says that one setting does not cover another, since a misspelled name is refused as a name before any such message quotes it.
 
+(val-levels-program-structure-input-order)=
+#### The order of the input
+
+The order of the tables in an input file, of the keys in a table and of the overrides on the command line has no meaning. One input is given in several orders with `run.load_only`, and the resolved input file that each run writes, `<out_root>.resolved.toml`, is compared with that of the order in which the table `[beam]` precedes its sub-table `[beam.resample]`.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| [beam.resample] above [beam] gives the resolved input of the usual order |  | same | holds | 1 |
+| resample.n_slice as the first key of [beam] gives the resolved input of the usual order |  | same | holds | 1 |
+| every order of three overrides gives one resolved input |  | same | holds | 2 |
+
+1. The order in the name of the row is that of the input file. The row passes when the run exits with status zero and its resolved input file is equal to that of the usual order in every byte, and when that file contains the three values.
+2. The keys `beam.n_particle`, `beam.sig_pz` and `beam.resample.n_slice` are set on the command line in each of their six orders. The row passes when the six runs exit with status zero and their resolved input files are equal in every byte and contain the three values.
+
 (val-levels-program-structure-command-line)=
 #### The version and the command line
 

@@ -55,8 +55,8 @@ subroutine fel_read_input (input_file, run, err_flag, overrides)
 type (fel_run_struct), target :: run
 type (fel_key_struct), allocatable :: keys(:)
 type (toml_table), allocatable :: root
-type (toml_table), pointer :: tab, sub
-type (toml_key), allocatable :: tkeys(:), ckeys(:)
+type (toml_table), pointer :: tab
+type (toml_key), allocatable :: tkeys(:)
 type (toml_error), allocatable :: terr
 character(*) input_file
 character(*), optional :: overrides(:)
@@ -208,10 +208,14 @@ ok = .true.
 end function override_text
 
 ! read_table reads every key of one table, and the sub-table [beam.resample].
+! Note: The routine calls itself for the sub-table and then goes on with the keys of
+! [beam]. The list of keys must be local, since each call has its own.
 
 recursive function read_table (tab, table) result (ok)
 
 type (toml_table), intent(inout) :: tab
+type (toml_table), pointer :: sub
+type (toml_key), allocatable :: ckeys(:)
 character(*) table
 logical ok
 integer k, jj

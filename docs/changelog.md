@@ -10,6 +10,18 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-30 Fixed: An input file with the table `[beam.resample]` above the table `[beam]` is read.
+  The program had crashed, or had refused the file with a false message, such as a key with an empty
+  name or `[beam] beamlet_size: expected an integer`. No recorded level changed.
+  - A key of `[beam.resample]` before another key of `[beam]` on the command line had the same
+    result, as in `beam.resample.n_slice=4 beam.n_particle=512`. The reverse order was read
+    correctly, and so were the files that the Python package writes.
+  - `read_table` of `src/fel_input_mod.f90` calls itself for the table `[beam.resample]`, and the
+    two calls shared one list of keys. The first call continued with the list of the second. Each
+    call now has its own.
+  - `tests/scripts/check_program.py` compares the resolved input file of three orders of a file and
+    of the six orders of three overrides. The three new rows failed before the correction. The
+    levels are in `docs/generated/validation-measured.md`.
 - 2026-12-30 Fixed: The transverse grid that setup derives has 128 points for every beam. About one
   beam in five had 256 points on a side, and a field solve over four times the points. No recorded
   level changed.

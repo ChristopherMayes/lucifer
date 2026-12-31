@@ -78,6 +78,10 @@ and the tracking window.
      fel_method as the lattice file sets it, Off on an element that carries none,
      lattice/is_fel is one where the column is not Off, and lattice/tracking_method
      is Bmad_Standard on every element, the segments included.
+ 15. The order of the input. An input file with [beam.resample] above [beam], or with a
+     dotted key of it inside [beam], and every order of three overrides must give the
+     resolved input file of the usual order. The reader once ran over the list of keys of
+     the sub-table after it returned to [beam].
 
 Run by the validation suite. Exits nonzero on failure. No Genesis run is involved.
 """
@@ -88,6 +92,7 @@ import argparse
 import contextlib
 import gc
 import io
+import itertools
 import os
 import pathlib
 import re
@@ -191,6 +196,25 @@ out_root = "old"
 wake_on = true
 """
 
+
+# One input whose tables and overrides are given in several orders. The three keys of
+# ORDER_KEYS include one of the sub-table [beam.resample], and none of them is a default.
+ORDER_HEAD = """lattice = "smoke.bmad"
+[run]
+out_root = "order"
+load_only = true
+[field]
+lambda0 = 1e-10
+grid_n_pts = 64
+grid_half_width = 2e-4
+"""
+ORDER_BEAM = """[beam]
+beamlet_size = 8
+current = 3000.0
+a_norm_emit = 4e-7
+b_norm_emit = 4e-7
+"""
+ORDER_KEYS = ["beam.n_particle=512", "beam.sig_pz=8.8e-5", "beam.resample.n_slice=4"]
 
 # The paragraphs and the statements that the page of levels prints for this section.
 # The paragraph of the section, and the paragraph of each part.
@@ -347,6 +371,21 @@ REF_SET = (
     "contain `DOES NOT COVER`, the words with which the program says that one setting does not "
     "cover another, since a misspelled name is refused as a name before any such message quotes "
     "it.")
+
+# The order of the input.
+G_ORDER = (
+    "The order of the tables in an input file, of the keys in a table and of the overrides on the "
+    "command line has no meaning. One input is given in several orders with `run.load_only`, and "
+    "the resolved input file that each run writes, `<out_root>.resolved.toml`, is compared with "
+    "that of the order in which the table `[beam]` precedes its sub-table `[beam.resample]`.")
+ORDER_FILE = (
+    "The order in the name of the row is that of the input file. The row passes when the run "
+    "exits with status zero and its resolved input file is equal to that of the usual order in "
+    "every byte, and when that file contains the three values.")
+ORDER_COMMAND = (
+    "The keys `beam.n_particle`, `beam.sig_pz` and `beam.resample.n_slice` are set on the command "
+    "line in each of their six orders. The row passes when the six runs exit with status zero and "
+    "their resolved input files are equal in every byte and contain the three values.")
 
 # The version and the command line.
 VERSION = (
@@ -1176,6 +1215,35 @@ def main():
                   and "DOES NOT COVER" not in r.stdout)
             check(f"a name outside the set is refused with the set, {key} = \"{bad[key]}\"", ok,
                   note=f"[exit {r.returncode}]", why=REF_SET)
+
+    # ------------------------------------------------------------------
+    with group("input-order", "The order of the input", G_ORDER):
+        print("== the order of the tables, the keys and the overrides ==")
+
+        def resolved(text, overrides=()):
+            """The resolved input file of a run of text, and '' where the run fails."""
+            (wd / "order.toml").write_text(text)
+            out = wd / "order.resolved.toml"
+            out.unlink(missing_ok=True)
+            r = run([str(exe), "order.toml", *overrides], wd)
+            return out.read_text() if r.returncode == 0 and out.exists() else ""
+
+        beam_keys = "n_particle = 512\nsig_pz = 8.8e-5\n"
+        sub = "[beam.resample]\nn_slice = 4\n"
+        values = ("n_particle = 512", "sig_pz = 8.8", "n_slice = 4")
+        usual = resolved(ORDER_HEAD + ORDER_BEAM + beam_keys + sub)
+        held = all(v in usual for v in values)
+        for what, text in (("[beam.resample] above [beam]", ORDER_HEAD + sub + ORDER_BEAM + beam_keys),
+                           ("resample.n_slice as the first key of [beam]",
+                            ORDER_HEAD + ORDER_BEAM.replace("[beam]\n", "[beam]\nresample.n_slice = 4\n") + beam_keys)):
+            got = resolved(text)
+            check(f"{what} gives the resolved input of the usual order", held and got == usual,
+                  note="" if got else "[the run failed]", why=ORDER_FILE)
+        texts = [resolved(ORDER_HEAD + ORDER_BEAM, order) for order in itertools.permutations(ORDER_KEYS)]
+        n_fail = texts.count("")
+        check("every order of three overrides gives one resolved input",
+              all(v in texts[0] for v in values) and len(set(texts)) == 1,
+              note=f"[{len(texts)} orders, {n_fail} failed]", why=ORDER_COMMAND)
 
     # ------------------------------------------------------------------
     with group("command-line", "The version and the command line", G_COMMAND):
