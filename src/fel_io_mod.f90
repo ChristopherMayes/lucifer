@@ -52,31 +52,40 @@ contains
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
 !+
-! Function fel_fft_wisdom_path (key) result (path)
+! Function fel_fft_wisdom_path (key, for_reading) result (path)
 !
 ! Routine to return the wisdom file run.fft_wisdom_file names. A value other than
 ! 'cache' is the path itself, and blank is no file. 'cache' is the environment variable
 ! LUCIFER_FFT_WISDOM_FILE where it is set, blank included, which is how the validation
-! suite runs with no file. Else it is fft-wisdom-<FFTW version>-<host>.txt in the
-! directory lucifer of XDG_CACHE_HOME, or of .cache in the home directory. The host is
-! the system and processor of the build, since the wisdom of one processor's FFTW does
-! not serve another's.
+! suite runs with no file. Else it is fft-wisdom-<FFTW version>-<signature>-<host>.txt in
+! the directory lucifer of XDG_CACHE_HOME, or of .cache in the home directory. The
+! signature is that of the FFTW in use (wavefront_fftw_build), since one build of a version
+! can refuse the wisdom of another. The host is the system and processor of the build,
+! since the wisdom of one processor's FFTW does not serve another's.
+!
+! Note: Earlier versions wrote a name without the signature. A file of that name is the
+! one to read where no file has the present name and the FFTW in use accepts it, so that
+! a run keeps the plans of a file its user has. It is never written.
 !
 ! Input:
-!   key   -- character(*): The value of run.fft_wisdom_file.
+!   key          -- character(*): The value of run.fft_wisdom_file.
+!   for_reading  -- logical, optional: Return the file to read? Default is False, which
+!                     returns the file to write.
 !
 ! Output:
 !   path  -- character(600): The file, blank for none.
 !-
 
-function fel_fft_wisdom_path (key) result (path)
+function fel_fft_wisdom_path (key, for_reading) result (path)
 
 character(*) key
-character(600) path
+logical, optional :: for_reading
+character(600) path, old_path
 character(400) dir
 character(32) version
 character(8) signature
 integer stat
+logical there
 
 !
 
@@ -94,7 +103,13 @@ if (stat /= 0 .or. dir == '') then
   dir = trim(dir) // '/.cache'
 endif
 call wavefront_fftw_build (version, signature)
-path = trim(dir) // '/lucifer/fft-wisdom-' // trim(version) // '-' // lucifer_host$ // '.txt'
+path = trim(dir) // '/lucifer/fft-wisdom-' // trim(version) // '-' // trim(signature) // '-' // lucifer_host$ // '.txt'
+
+if (.not. logic_option(.false., for_reading)) return
+inquire (file = trim(path), exist = there)
+if (there) return
+old_path = trim(dir) // '/lucifer/fft-wisdom-' // trim(version) // '-' // lucifer_host$ // '.txt'
+if (wavefront_fft2_accepts_file(old_path)) path = old_path
 
 end function fel_fft_wisdom_path
 

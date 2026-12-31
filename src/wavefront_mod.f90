@@ -1959,7 +1959,7 @@ end subroutine wavefront_fft2_set_wisdom_file
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
 !+
-! Subroutine wavefront_fft2_make_wisdom (file_name, n_side, state, seconds, err_flag)
+! Subroutine wavefront_fft2_make_wisdom (file_name, n_side, state, seconds, err_flag, file_from)
 !
 ! Routine to measure the plans of wavefront_fft2 for square grids and write FFTW's
 ! record of them, its wisdom, to a file that wavefront_fft2_set_wisdom_file reads.
@@ -1969,12 +1969,14 @@ end subroutine wavefront_fft2_set_wisdom_file
 ! already holds is not measured again. The file is written only if a grid was measured,
 ! with what it held before, so a second call for the same grids leaves its bytes alone.
 !
-! A file that is there and that this FFTW does not accept, another version's, is an
+! A file that is there and that this FFTW does not accept, another build's, is an
 ! error, and it is not overwritten. Call this serially, outside any transform.
 !
 ! Input:
 !   file_name   -- character(*): The file to add to, made if it is not there.
 !   n_side(:)   -- integer: The grids' points on a side.
+!   file_from   -- character(*), optional: The file to start from where file_name is not
+!                    there. It is read and not written. Default is file_name.
 !
 ! Output:
 !   state(:)    -- integer: For each grid, wf_wisdom_in_source$, wf_wisdom_in_file$ or
@@ -1984,11 +1986,13 @@ end subroutine wavefront_fft2_set_wisdom_file
 !                    could not be made.
 !-
 
-subroutine wavefront_fft2_make_wisdom (file_name, n_side, state, seconds, err_flag)
+subroutine wavefront_fft2_make_wisdom (file_name, n_side, state, seconds, err_flag, file_from)
 
 include 'fftw3.f03'
 
 character(*) file_name
+character(*), optional :: file_from
+character(:), allocatable :: file_in
 integer n_side(:), state(:)
 real(rp) seconds(:)
 logical err_flag
@@ -2018,11 +2022,16 @@ call fftw_forget_wisdom()
 
 ! The file's wisdom, then each grid it does not hold, measured on top of it.
 
-inquire (file = trim(file_name), exist = there)
+file_in = trim(file_name)
+inquire (file = file_in, exist = there)
+if (.not. there .and. present(file_from)) then
+  file_in = trim(file_from)
+  inquire (file = file_in, exist = there)
+endif
 if (there) then
-  n_ok = fftw_import_wisdom_from_filename(trim(file_name) // C_NULL_CHAR)
+  n_ok = fftw_import_wisdom_from_filename(file_in // C_NULL_CHAR)
   if (n_ok == 0) then
-    call out_io (s_error$, r_name, 'THIS FFTW DOES NOT ACCEPT THE WISDOM OF: ' // trim(file_name), &
+    call out_io (s_error$, r_name, 'THIS FFTW DOES NOT ACCEPT THE WISDOM OF: ' // file_in, &
                  'THE FILE IS LEFT AS IT IS. REMOVE IT, OR NAME ANOTHER.')
     call fftw_forget_wisdom()
     return
@@ -2167,6 +2176,38 @@ enddo
 call c_free (text_cptr)
 
 end subroutine wavefront_fftw_build
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Function wavefront_fft2_accepts_file (file_name) result (accepts)
+!
+! Routine to return whether the FFTW in use accepts the wisdom of a file. The planner
+! holds no wisdom afterwards. Call it serially, outside any transform.
+!
+! Input:
+!   file_name  -- character(*): The file.
+!
+! Output:
+!   accepts    -- logical: True if the file is there and FFTW accepts it.
+!-
+
+function wavefront_fft2_accepts_file (file_name) result (accepts)
+
+include 'fftw3.f03'
+
+character(*) file_name
+logical accepts
+
+!
+
+inquire (file = trim(file_name), exist = accepts)
+if (.not. accepts) return
+accepts = (fftw_import_wisdom_from_filename(trim(file_name) // C_NULL_CHAR) /= 0)
+call fftw_forget_wisdom()
+
+end function wavefront_fft2_accepts_file
 
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------

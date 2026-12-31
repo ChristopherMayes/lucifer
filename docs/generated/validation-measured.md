@@ -2880,6 +2880,9 @@ The section checks the plan of the transverse transform under each value of `run
 | wisdom file against estimate: window energy within 1e-10 |  | same | holds | 17 |
 | wisdom file: a second --fft-wisdom 127 measures nothing and leaves the bytes |  | same | holds | 18 |
 | wisdom file turned off: stats arrays that differ from estimate | 0 | same | = 0 | 19 |
+| wisdom file of another build: --fft-wisdom 127 writes a file of its own beside it |  | same | holds | 20 |
+| wisdom file under the earlier name: read, with the arrays of the present name |  | same | holds | 21 |
+| wisdom file under the earlier name: --fft-wisdom adds to it in a file of the present name |  | same | holds | 22 |
 
 1. The probe is run twice under `wisdom`, and the value is the count of the arrays that differ. The count is required to be zero, since each run makes its plan from the text that the source records, with no timing, and one plan gives one rounding.
 2. The stats file of the first run under `wisdom` names the plan in use in `setup/fft_plan`. On a Mac with Apple silicon the name is required to be `wisdom`. The source records a text for each of the two signatures that the conda-forge packages of FFTW 3.3.11 have on that platform, and a build that accepts neither fails here until `util/make_fft_wisdom.py` has added its text. On another platform the name `estimate` is accepted as well, since the source has no text for it.
@@ -2900,6 +2903,9 @@ The section checks the plan of the transverse transform under each value of `run
 17. The difference of the energy between the first run that plans from the wisdom file and the run under `estimate` on the same grid is required to be within 1e-10. The difference is printed and is not recorded as a value, since the file is measured in each run of the script and its plan can differ from one measurement to the next.
 18. `lucifer --fft-wisdom 127` is run a second time with the same cache directory. The printout is required to report the plan of 127 by 127 points as in the file already, and the bytes of the file are required to be those that the first command wrote.
 19. The value is the count of the arrays that differ between a run under `wisdom` on the grid of 127 points with `run.fft_wisdom_file` set to an empty string, made with the cache directory of the script in its environment, and the run under `estimate` on that grid. The count is required to be zero, since an empty value of the key names no file and the plan is then the estimated one.
+20. A wisdom file whose signature is not that of the FFTW in use is placed in a second cache directory of the script, under the name without a signature that earlier versions of the program wrote. `lucifer --fft-wisdom 127` is required to exit with status zero, to report the plan of 127 by 127 points as measured, to write one file whose name contains the signature, and to leave the bytes of the other file as they were.
+21. The wisdom file of the first cache directory is copied to a third under the name without a signature. A run under `wisdom` on the grid of 127 points is required to name `wisdom_file` as the plan in use and to give the arrays of the run that read the file under its present name.
+22. `lucifer --fft-wisdom 127 63` is run with the third cache directory. The printout is required to report the plan of 127 by 127 points as in the file already and that of 63 by 63 points as measured. The present name is required to have a file, and the file under the earlier name is required to have the bytes that it had.
 
 (val-levels-harmonics)=
 ### `harmonics`

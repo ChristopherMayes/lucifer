@@ -37,8 +37,12 @@ One time-dependent probe, eight slices on a 128-point grid, is run:
      agrees with the estimated plan's to RTOL, a second `--fft-wisdom 127` leaves the
      file's bytes alone, and a run with `run.fft_wisdom_file = ""` beside that file
      gives the arrays of `estimate`.
+  7. Beside a wisdom file of another build of FFTW, under the name without a signature
+     that earlier versions wrote. `--fft-wisdom 127` succeeds, writes a file of its own
+     name and leaves the bytes of the other. A file under the earlier name that this FFTW
+     accepts is read, and `--fft-wisdom 63` adds to it in the file of the present name.
 
-Every run here but those of 6 has neither a home nor a cache directory in its
+Every run here but those of 6 and 7 has neither a home nor a cache directory in its
 environment, so no wisdom file of the machine reaches it.
 
 The script also prints the field solve's seconds on the 256-point grid under each value
@@ -52,6 +56,7 @@ from __future__ import annotations
 import argparse
 import pathlib
 import platform
+import re
 import subprocess
 import sys
 
@@ -177,6 +182,22 @@ W_FILE_OFF = (
     "directory of the script in its environment, and the run under `estimate` on that grid. "
     "The count is required to be zero, since an empty value of the key names no file and the "
     "plan is then the estimated one.")
+W_OTHER_BUILD = (
+    "A wisdom file whose signature is not that of the FFTW in use is placed in a second cache "
+    "directory of the script, under the name without a signature that earlier versions of the "
+    "program wrote. `lucifer --fft-wisdom 127` is required to exit with status zero, to report "
+    "the plan of 127 by 127 points as measured, to write one file whose name contains the "
+    "signature, and to leave the bytes of the other file as they were.")
+W_OLD_NAME = (
+    "The wisdom file of the first cache directory is copied to a third under the name without a "
+    "signature. A run under `wisdom` on the grid of 127 points is required to name `wisdom_file` "
+    "as the plan in use and to give the arrays of the run that read the file under its present "
+    "name.")
+W_OLD_ADDED = (
+    "`lucifer --fft-wisdom 127 63` is run with the third cache directory. The printout is required "
+    "to report the plan of 127 by 127 points as in the file already and that of 63 by 63 points as "
+    "measured. The present name is required to have a file, and the file under the earlier name is "
+    "required to have the bytes that it had.")
 
 
 FLAT = """! flat keys; routed into the input file's tables by lucifer.flat.to_toml
@@ -373,6 +394,44 @@ def main():
     run(exe, wd, "fp_f0", "wisdom", grid=127, env=env_c, extra='  fft_wisdom_file = ""\n')
     check("wisdom file turned off: stats arrays that differ from estimate",
           differing(wd, "fp_f0", "fp_e127"), 0, "equal", why=W_FILE_OFF)
+
+    # 7. Beside a file under the name that earlier versions wrote, without the signature:
+    # first one of another build, then one that this FFTW accepts.
+    def command(cache_dir, *grids):
+        return subprocess.run([str(exe), "--fft-wisdom", *grids], cwd=wd, capture_output=True, text=True,
+                              env={"PATH": "/usr/bin:/bin", "XDG_CACHE_HOME": str(cache_dir)})
+
+    def signed(cache_dir):
+        return [f for f in (cache_dir / "lucifer").glob("fft-wisdom-*.txt") if f.name != earlier]
+
+    written = next((cache / "lucifer").glob("fft-wisdom-*.txt"))
+    signature = re.search(rb"#x([0-9a-f]{8})", bytes_1).group(1).decode()
+    earlier = written.name.replace(f"-{signature}-", "-")
+
+    other = wd / "cache_other" / "lucifer"
+    other.mkdir(parents=True, exist_ok=True)
+    foreign = bytes_1.replace(f"#x{signature}".encode(), b"#x00000000", 1)
+    (other / earlier).write_bytes(foreign)
+    r = command(other.parent, "127")
+    new = signed(other.parent)
+    ok = (r.returncode == 0 and "127 by 127: measured" in r.stdout and len(new) == 1
+          and signature in new[0].name and (other / earlier).read_bytes() == foreign)
+    check_true("wisdom file of another build: --fft-wisdom 127 writes a file of its own beside it", ok,
+               f"[exit {r.returncode}]", why=W_OTHER_BUILD)
+
+    old = wd / "cache_old" / "lucifer"
+    old.mkdir(parents=True, exist_ok=True)
+    (old / earlier).write_bytes(bytes_1)
+    run(exe, wd, "fp_f3", "wisdom", grid=127, env={"XDG_CACHE_HOME": str(old.parent)})
+    check_true("wisdom file under the earlier name: read, with the arrays of the present name",
+               plan_in_use(wd, "fp_f3") == "wisdom_file" and differing(wd, "fp_f1", "fp_f3") == 0,
+               plan_in_use(wd, "fp_f3"), why=W_OLD_NAME)
+    r = command(old.parent, "127", "63")
+    ok = (r.returncode == 0 and "127 by 127: in the file already" in r.stdout
+          and "63 by 63: measured" in r.stdout and len(signed(old.parent)) == 1
+          and (old / earlier).read_bytes() == bytes_1)
+    check_true("wisdom file under the earlier name: --fft-wisdom adds to it in a file of the present name", ok,
+               f"[exit {r.returncode}]", why=W_OLD_ADDED)
 
     # The field solve's seconds on the 256-point grid, for a reader of the log.
     for plan in ("estimate", "measure", "wisdom"):

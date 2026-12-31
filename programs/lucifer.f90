@@ -79,7 +79,7 @@ integer n_arg, iu_k, i_k, n_over, i_skip
 integer(8) t_0, t_1, t_rate
 integer, allocatable :: wis_n(:), wis_state(:)
 real(rp), allocatable :: wis_seconds(:)
-character(600) wis_file
+character(600) wis_file, wis_from
 logical err, dev_usable, want_ascii, want_unicode, want_verbose
 character(400) param_file, arg
 character(400) :: progress = ''
@@ -234,7 +234,8 @@ if (param_file == '--fft-wisdom') then
   i_k = index(wis_file, '/', back = .true.)
   if (i_k > 1) call execute_command_line ('mkdir -p "' // wis_file(1:i_k-1) // '"')
   allocate (wis_state(size(wis_n)), wis_seconds(size(wis_n)))
-  call wavefront_fft2_make_wisdom (trim(wis_file), wis_n, wis_state, wis_seconds, err)
+  wis_from = fel_fft_wisdom_path('cache', for_reading = .true.)
+  call wavefront_fft2_make_wisdom (trim(wis_file), wis_n, wis_state, wis_seconds, err, trim(wis_from))
   if (err) stop 1
   do i_k = 1, size(wis_n)
     write (arg, '(i0, a, i0)') wis_n(i_k), ' by ', wis_n(i_k)
@@ -251,7 +252,7 @@ if (param_file == '--fft-wisdom') then
   if (any(wis_state == wf_wisdom_measured$)) then
     call out_io (s_blank$, r_name, ' Wrote ' // trim(wis_file))
   else
-    call out_io (s_blank$, r_name, ' Nothing to measure. The file is ' // trim(wis_file))
+    call out_io (s_blank$, r_name, ' Nothing to measure. The file is ' // trim(wis_from))
   endif
   flush (output_unit)
   stop
@@ -335,7 +336,7 @@ if (err) stop 1
 
 call wavefront_fft2_set_plan (trim(run%global%fft_plan), err)
 if (err) stop 1
-call wavefront_fft2_set_wisdom_file (trim(fel_fft_wisdom_path(trim(run%global%fft_wisdom_file))), err)
+call wavefront_fft2_set_wisdom_file (trim(fel_fft_wisdom_path(trim(run%global%fft_wisdom_file), for_reading = .true.)), err)
 call wavefront_fft2_set_first_thread (fel_fft_first_thread())
 
 call fel_setup_lattice (run, err)
