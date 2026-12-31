@@ -296,7 +296,7 @@ real(rp) p0_mc, ks_l, eg_x, eg_y, u, v, x, xp, y, yp, gam, p_mc, beta, pz, theta
 real(rp) w_part, wsum, w2sum, n_lambda, n_eff
 real(rp), allocatable :: theta_work(:), beta_work(:), cur_gen(:)
 real(rp) nl_min, nl_max, neff_min, neff_max, floor_max, floor_nl
-real(rp) spacing_gen, zlen_gen, s_i, q_slice, zbunch_gen, slip_gen, s_und
+real(rp) spacing_gen, zlen_gen, s_i, q_slice, zbunch_gen, slip_gen, s_und, f_cover
 real(rp), allocatable :: eslip(:), lcorr(:)
 integer ncenter_gen, n_head_gen, s_int, s_chic
 logical serr
@@ -304,6 +304,7 @@ type (fel_noise_tally_struct) tally
 integer ib, im, ip, mbase, is_g, nslice_gen, rule, rule_seen, n_group_w, mb_s, n_s
 integer, allocatable :: group_w(:)
 logical flat_z
+real(rp), parameter :: cover_tol = 1e-9_rp    ! Rounding of a length counted in slices.
 character(*), parameter :: r_name = 'generate_initial_state'
 
 !
@@ -363,7 +364,7 @@ endif
 !
 ! A Gaussian has no last particle. Its extent is the length beyond which a slice would
 ! hold less than one electron. This rule scales with the charge, where a fixed number of
-! sigmas does not. A flat bunch takes its grid's extent.
+! sigmas does not. A flat bunch takes its grid's extent, in as many slices as contain it.
 !
 ! window_length or n_slice overrides all of it, with a warning when it clips the bunch.
 ! A bunch with no length, sig_z = 0 and no grid extent, has the flat current of
@@ -434,6 +435,8 @@ if (window_length > 0) then
                  r_array = [window_length, zlen_gen])
   endif
   nslice_gen = max(1, nint(window_length / spacing_gen))
+elseif (flat_z .and. run%bparam%current <= 0) then
+  nslice_gen = max(1, ceiling(zbunch_gen / spacing_gen - cover_tol)) + n_head_gen
 else
   nslice_gen = max(1, nint(zbunch_gen / spacing_gen)) + n_head_gen
 endif
@@ -470,7 +473,7 @@ allocate (fbeam%slice(nslice_gen), cur_gen(nslice_gen))
 ! The derived per-slice current. Where the input file states beam.current, that is used.
 ! It needs no z description and is Genesis's &beam current. Otherwise it comes from the
 ! bunch:
-!   Flat:         I = Q*c/extent inside the grid extent.
+!   Flat:         I = Q*c/extent, times the fraction of the slice inside the extent.
 !   Gaussian:     The profile at the slice centers, bunch centered in the window.
 
 ncenter_gen = nslice_gen - n_head_gen   ! A derived window: the bunch low, the headroom at the head.
@@ -479,10 +482,20 @@ ncenter_gen = nslice_gen - n_head_gen   ! A derived window: the bunch low, the h
 if (run%bparam%current > 0) then
   cur_gen = run%bparam%current
 elseif (flat_z) then
+
+  ! The slice at each end of the bunch has the charge of the part of it that the bunch
+  ! covers, so that the currents sum to the charge of the bunch for any length. That
+  ! charge is spread over the whole slice. A slice covered to within rounding has the full
+  ! current to the last bit.
+
   cur_gen = 0
   do is_g = 1, nslice_gen
     s_i = (is_g - 1) * spacing_gen - (ncenter_gen - 1) * spacing_gen / 2
-    if (abs(s_i) <= zbunch_gen / 2) cur_gen(is_g) = beam_init%bunch_charge * c_light / zbunch_gen
+    f_cover = (min(s_i + spacing_gen / 2,  zbunch_gen / 2) - &
+               max(s_i - spacing_gen / 2, -zbunch_gen / 2)) / spacing_gen
+    if (f_cover < cover_tol) cycle
+    if (f_cover > 1 - cover_tol) f_cover = 1
+    cur_gen(is_g) = f_cover * (beam_init%bunch_charge * c_light / zbunch_gen)
   enddo
 else
   do is_g = 1, nslice_gen

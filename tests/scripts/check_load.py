@@ -2,7 +2,7 @@
 """
 Check the load path (manual sec-loading).
 
-Six things, each on the check built for it:
+Seven things, each on the check built for it:
 
   keep exactness   load_mode = "keep" hands every particle of the bunch through as a
                    beamlet of copies. The per-slice currents and charge-weighted moments
@@ -49,6 +49,12 @@ Six things, each on the check built for it:
                    quotient of the two rules that is rounded without a tolerance gives 256
                    for some of them. A half width restated to the digits of the printout
                    keeps the 128 points, and one of ten beam sizes has 256.
+  flat bunch       a flat bunch from its description has the charge that the input file
+                   states, for lengths that are no whole number of slices as for those that
+                   are, in a stated and in a derived window and under the sample and the
+                   electrons load. Each slice has the current of the part of it that the
+                   bunch covers. A beam.sig_z beside a flat bunch changes neither the Pierce
+                   parameter nor the derived spacing.
 
 Usage:
 
@@ -81,8 +87,8 @@ PHASE_MARGIN = 1e-9
 PURPOSE = (
     'The section checks the load of the beam ([](#sec-loading)): the keep mode against the bunch '
     'that it retains, the loads that the program refuses, the power of the start-up inside a cone '
-    'of angles, a steady state that is stated by its current, and the transverse grid that '
-    'setup derives from the beam. Every run is of Lucifer alone, '
+    'of angles, a steady state that is stated by its current, the transverse grid that '
+    'setup derives from the beam, and the charge of a flat bunch. Every run is of Lucifer alone, '
     'and Genesis4 enters no comparison. The runs have `field.lambda0` at 0.1 nm, and most of them '
     'load the beam on one undulator segment of Aramis and stop, `run.load_only = true`. The script '
     'is `tests/scripts/check_load.py`.')
@@ -132,6 +138,45 @@ GRID_PURPOSE = (
     'tolerance would depend on the last bit of $\\sigma$. The runs load the slice of the previous part '
     'and stop. They have 40 normalized emittances from 0.41 to 0.449 µm, equal in the two planes, and '
     'state no grid, or state the half width alone.')
+
+FLAT_PURPOSE = (
+    'A flat bunch, `beam.z_distribution = "GRID"`, has the current $I = Qc/L$ for a charge $Q$ and a '
+    'length $L$, and a slice has $I$ times the fraction of it that the bunch covers '
+    '([](#pl-described)). The runs load such a bunch in slices of 3 wavelengths and stop. In a window '
+    'of 64 slices, in which the bunch is centered, it has a length of 0.5, 1.5, 2.5, 8, 9, 9.5, 10.3, '
+    '31, 47 or 64 slices. Where the input file states no window, the length is 8, 9.3, 9.5, 10.4 or '
+    '29.3 slices, and the bunch begins at the first slice. One more run states neither a window nor '
+    'the spacing of the slices, for a bunch of 9.6 nm. The sample load has a current of 3 kA and no '
+    'shot noise, and the electrons load has 30 A, which is 187 electrons in a full slice. A run that '
+    'the program refuses is entered in the rows of its load with the value 99.')
+
+WHY_FLAT_CHARGE = (
+    "The value is the largest difference between the sum of the weights in the dump of the load and the "
+    "charge of the input file, relative to the latter, over the lengths of the bunch. The fractions "
+    "of the slices sum to the length of the bunch, so that the bound is a floor of rounding.")
+
+WHY_FLAT_SLICES = (
+    "The value is the largest difference between the current of a slice in the dump and $I$ times the "
+    "fraction of the slice that the bunch covers, which the script computes from the length and the "
+    "window, relative to $I$. All slices of all loads of the two rows on the charge enter, so that a "
+    "charge that is correct in its sum and is assigned to the wrong slices is detected.")
+
+WHY_FLAT_WHOLE = (
+    "The value is the largest difference between the currents of two slices of one load, relative to "
+    "$I$, for a bunch whose ends coincide with ends of slices: of 8 and of 64 slices in the window of "
+    "64, and of 8 slices in a derived window. It must be zero. A slice that the bunch covers to within "
+    "$10^{-9}$ of its length has the full current to the last bit.")
+
+WHY_FLAT_ELECTRONS = (
+    "The value is the largest difference between the number of particles of the electrons load and "
+    "$Q/e$ rounded to a whole number, over the lengths and the two windows of this part. It must be "
+    "zero, since that load has one particle for each electron of the charge.")
+
+WHY_FLAT_SIG_Z = (
+    "The value is the largest of $|\\rho/\\rho_0 - 1|$ and of $|n/n_0 - 1|$, where $\\rho$ is `setup/rho_1d` "
+    "and $n$ the derived `window.n_wavelength` of a load with `beam.sig_z` of 0.3 nm or of 100 nm "
+    "beside a flat bunch of 9.6 nm, and $\\rho_0$ and $n_0$ are those of the same bunch without that key. "
+    "It must be zero, since the length of a flat bunch does not depend on that key.")
 
 WHY_GRID_POINTS = (
     "The value is the number of loads, of the 40, whose grid has a number of points other than 128 or "
@@ -232,6 +277,19 @@ STEADY_BEAM = """  beam.n_particle = 1024
 
 DERIVED_GRID = STEADY.replace("  field.grid_n_pts = {ngrid}\n  field.grid_half_width = 2e-4\n", "")
 GRID_EMIT = [(410 + i) * 1e-9 for i in range(40)]
+
+
+# A flat bunch: the lengths in slices for a window of FLAT_WINDOW slices and for a derived one.
+
+FLAT_WINDOW = 64
+FLAT_STATED = [0.5, 1.5, 2.5, 8, 9, 9.5, 10.3, 31, 47, 64]
+FLAT_DERIVED = [8, 9.3, 9.5, 10.4, 29.3]
+FLAT_ALIGNED = [(8, FLAT_WINDOW), (64, FLAT_WINDOW), (8, 0)]    # The bunch ends at ends of slices.
+FLAT_BEAM = """  beam.a_norm_emit = 4e-7
+  beam.b_norm_emit = 4e-7
+  beam.sig_pz = 8.8e-5
+  beam.z_distribution = "GRID"
+"""
 
 
 def run(exe, wd, root, bextra, pextra="", lat="aramis_1seg.bmad", seed=777, ngrid=64,
@@ -690,6 +748,103 @@ def derived_grid(exe, wd):
     return ok
 
 
+def flat_bunch(exe, wd):
+    """The charge and the slices of a flat bunch from its description, and a beam.sig_z beside it."""
+
+    def load(root, length, current, extra, sample=SAMPLE):
+        """One load of a bunch of length [m]. Returns the charge that the input file states, the
+        weights of each slice of the dump, the spacing and the setup scalars, or None when the run
+        was refused."""
+        charge = current * length / bunchfile.C_LIGHT
+        lines = FLAT_BEAM + (f"  beam.bunch_charge = {charge:.17e}\n  beam.z_min = {-length / 2:.17e}\n"
+                             f"  beam.z_max = {length / 2:.17e}\n") + extra
+        rc, out = run(exe, wd, root, lines, pextra="  run.load_only = T\n", sample=sample, threads="1")
+        if rc != 0:
+            print(f"  {root} exited {rc}: " + " ".join(out.split("ERROR")[-1].split())[:200])
+            return None
+        setup = scalars(wd / f"{root}.stats.h5", "setup")
+        with h5py.File(wd / f"{root}.stats.h5") as h:
+            n_wl = int(h["params/window/n_wavelength"][()])
+        sl = beamio.read_slices(wd / f"{root}-initial.beam.h5", LAMBDA0, n_wl * LAMBDA0)
+        return charge, [s["weight"] for s in sl], n_wl, setup
+
+    def covered(length, n_bunch, i):
+        """The fraction of slice i that a bunch of this length covers, centered in n_bunch slices.
+        The unit of length is a slice."""
+        lo = (n_bunch - length) / 2
+        return max(0.0, min(i + 1, lo + length) - max(i, lo))
+
+    sample = "  beam.n_particle = 64\n  beamlet_size = 8\n  shot_noise = F\n"
+    electrons = '  load_mode = "electrons"\n'
+    cases = [(length, FLAT_WINDOW) for length in FLAT_STATED] + [(length, 0) for length in FLAT_DERIVED]
+    jobs, keys = [], []
+    for load_name, lines, current in (("s", sample, 3000.0), ("e", electrons, 30.0)):
+        for length, window in cases:
+            root = f"ldflat_{load_name}{'w' if window else 'd'}{length:g}"
+            extra = lines + (f"  window.n_slice = {window}\n" if window else "")
+            jobs.append(lambda root=root, length=length, current=current, extra=extra:
+                        load(root, length * SPACING, current, extra))
+            keys.append((load_name, length, window))
+    for sig_z in (0.0, 3e-10, 1e-7):
+        jobs.append(lambda sig_z=sig_z: load(f"ldflat_z{sig_z:g}", 9.6e-9, 3000.0,
+                                             sample + f"  beam.sig_z = {sig_z}\n", sample=0))
+        keys.append(("z", sig_z, 0))
+    got = dict(zip(keys, pool.run_all(jobs, threads_per_job=1)))
+
+    def charge_error(key):
+        if got[key] is None:
+            return 99.0
+        charge, w, _, _ = got[key]
+        return abs(sum(x.sum() for x in w) / charge - 1)
+
+    def slice_error(key):
+        if got[key] is None:
+            return 99.0
+        charge, w, n_wl, _ = got[key]
+        length = 9.6e-9 / (n_wl * LAMBDA0) if key[0] == "z" else key[1]
+        n_bunch = key[2] or int(np.ceil(length - 1e-9))
+        return max(abs(x.sum() * length / charge - covered(length, n_bunch, i)) for i, x in enumerate(w))
+
+    def spread(key):
+        if got[key] is None:
+            return 99.0
+        q = [x.sum() for x in got[key][1] if x.size > 0]
+        return (max(q) - min(q)) / max(q)
+
+    def electron_error(key):
+        if got[key] is None:
+            return 99
+        return abs(sum(x.size for x in got[key][1]) - round(got[key][0] / E_CHARGE))
+
+    def sig_z_error(key):
+        if got[key] is None or got[("z", 0.0, 0)] is None:
+            return 99.0
+        (_, _, n_wl, setup), (_, _, n_0, setup_0) = got[key], got[("z", 0.0, 0)]
+        return max(abs(setup["rho_1d"] / setup_0["rho_1d"] - 1), abs(n_wl / n_0 - 1))
+
+    stated = [("s", length, FLAT_WINDOW) for length in FLAT_STATED]
+    derived = [("s", length, 0) for length in FLAT_DERIVED] + [("z", 0.0, 0)]
+    ok = True
+    for name, value, bound, kind, why in (
+            ("flat bunch, a stated window: the charge of the load against the stated charge, rel",
+             max(map(charge_error, stated)), 1e-12, "max", WHY_FLAT_CHARGE),
+            ("flat bunch, a derived window: the charge of the load against the stated charge, rel",
+             max(map(charge_error, derived)), 1e-12, "max", WHY_FLAT_CHARGE),
+            ("flat bunch: the current of each slice against the part that the bunch covers, rel",
+             max(map(slice_error, stated + derived)), 1e-9, "max", WHY_FLAT_SLICES),
+            ("flat bunch of whole slices: the spread of the currents of its slices, rel",
+             max(spread(("s", *c)) for c in FLAT_ALIGNED), 0, "equal", WHY_FLAT_WHOLE),
+            ("flat bunch, the electrons load: electrons more or fewer than the stated charge",
+             max(electron_error(("e", *c)) for c in cases), 0, "equal", WHY_FLAT_ELECTRONS),
+            ("flat bunch with beam.sig_z: the change of the Pierce parameter and the spacing, rel",
+             max(sig_z_error(("z", s, 0)) for s in (3e-10, 1e-7)), 0, "equal", WHY_FLAT_SIG_Z)):
+        good = value == bound if kind == "equal" else value <= bound
+        print(f"  {name}: {value:.3e} (check {'==' if kind == 'equal' else '<='} {bound:g})  {'ok' if good else 'FAIL'}")
+        record(name, value, bound, kind, good, why)
+        ok = ok and good
+    return ok
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--exe", required=True)
@@ -709,6 +864,8 @@ def main():
         ok = steady_state(exe, wd) and ok
     with group("derived-grid", "The transverse grid derived from the beam", GRID_PURPOSE):
         ok = derived_grid(exe, wd) and ok
+    with group("flat-bunch", "The charge of a flat bunch", FLAT_PURPOSE):
+        ok = flat_bunch(exe, wd) and ok
     print("  load-path checks: PASS" if ok else "  load-path checks: FAIL")
     return 0 if ok else 1
 

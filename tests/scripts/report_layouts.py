@@ -70,7 +70,6 @@ NAMELIST = """[run]
 {params}/
 [beam]
   beam.n_particle = 64
-  beam.bunch_charge = 1.000692285594e-15
   beam.sig_pz = 8.804506566858e-05
   beam.a_norm_emit = 4e-7
   beam.b_norm_emit = 4e-7
@@ -84,10 +83,12 @@ NAMELIST = """[run]
 /
 """
 
-GRID_Z = """  beam.sig_z = 0
+# A flat bunch of 600 A over the two middle slices of the window. The other four are empty.
+GRID_Z = """  beam.bunch_charge = 8.005538284752e-16
+  beam.sig_z = 0
   beam.z_distribution = "GRID"
-  beam.z_min = -2.5e-10
-  beam.z_max = 2.5e-10
+  beam.z_min = -2e-10
+  beam.z_max = 2e-10
 """
 
 # Each fixture is one run: its root, its lattice body, its input file additions, and the files
@@ -123,7 +124,7 @@ FIXTURES = (
     dict(root="keep",
          lattice=UNDULATOR.format(method="averaged", extra="") + "\nQL: line = (QU)\nuse, QL\n",
          params="",
-         beam="  load_mode = \"keep\"\n  beam.sig_z = 1.0e-10\n",
+         beam="  beam.bunch_charge = 1.000692285594e-15\n  load_mode = \"keep\"\n  beam.sig_z = 1.0e-10\n",
          settings="averaged QU, `load_mode = \"keep\"`, `sig_z = 1.0e-10` in a six-slice window",
          files=(
              ("keep-final.beam.h5", "final dump of several patches, two of them empty", "dump, checkpoint"),

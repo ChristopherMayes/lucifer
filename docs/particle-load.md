@@ -92,14 +92,14 @@ $$
   \begin{aligned}
     I(s_i) &= \frac{Q c}{\sqrt{2\pi}\,\sigma_z}\, e^{-s_i^2/2\sigma_z^2}
       && \text{(Gaussian)},\\[4pt]
-    I &= \frac{Q c}{x_{\max}-x_{\min}}
+    I(s_i) &= \frac{Q c}{x_{\max}-x_{\min}}\, f_i
       && \text{(GRID: Bmad's uniform, flat)},
   \end{aligned}
 $$ (eq-derivedcurrent)
 
-The current is evaluated at the centers of the slices. The bunch is centered in a window that the input file states, and it occupies the slices of low index of a derived window ([](#sec-window)). Where the input file gives `beam.current`, that uniform current is used in its place, and with no window it is the current of the steady state, which has one slice. The steady state is stated in this way. A bunch charge with $\sigma_z = 0$ and no extent of a flat profile is refused, since a charge is a current only over a length.
+The Gaussian current is evaluated at the centers $s_i$ of the slices. For the flat profile $f_i$ is the fraction of slice $i$ that the bunch covers. It is 1 in the interior of the bunch, and it is less than 1 in the slice at each end where the end of the bunch lies within the slice. The fractions sum to the length of the bunch in units of a slice, so that the charge of the load is $Q$ for a bunch of any length. The charge of a slice that is covered in part is distributed over the whole of the slice, and the ends of the bunch are therefore resolved to one slice. The bunch is centered in a window that the input file states, and it occupies the slices of low index of a derived window ([](#sec-window)). Where the input file gives `beam.current`, that uniform current is used in its place, and with no window it is the current of the steady state, which has one slice. The steady state is stated in this way. A bunch charge with $\sigma_z = 0$ and no extent of a flat profile is refused, since a charge is a current only over a length.
 
-When the window is not stated, it covers the described bunch. For a Gaussian bunch the window extends to the position at which a slice would contain less than one electron: its length is $2\sigma_z\sqrt{2\ln N_0}$, where $N_0$ is the number of electrons in the central slice. A bunch whose central slice contains less than one electron has no such length, and its window is $8\sigma_z$ long. For a uniform bunch the window is the extent of the grid. The key `window.window_length` replaces this length, for example to provide room for [slippage](glossary.md#gl-slippage), and a warning states how much of the bunch a shorter window excludes.
+When the window is not stated, it covers the described bunch. For a Gaussian bunch the window extends to the position at which a slice would contain less than one electron: its length is $2\sigma_z\sqrt{2\ln N_0}$, where $N_0$ is the number of electrons in the central slice. A bunch whose central slice contains less than one electron has no such length, and its window is $8\sigma_z$ long. For a uniform bunch the window has the smallest number of slices that contain the extent of the grid. The key `window.window_length` replaces this length, for example to provide room for [slippage](glossary.md#gl-slippage), and a warning states how much of the bunch a shorter window excludes.
 
 (pl-file)=
 #### A bunch from a file

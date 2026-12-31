@@ -513,6 +513,17 @@ The reference of a form in the tables below is the mean over its files of single
 
 The bunch loaded from its description agrees with the reference for the Gaussian bunch on both lines and for the flat current on the first line, within one standard error of the ratio. For the flat current on the second line the description does not load the bunch of the file. The flat current is 47.0 slices long on the first line and 29.3 slices on the second. The load from a description gives the full current to every slice whose center lies within the length of the bunch, which is 30 slices on the second line, so that its charge is 1.5412 pC where the bunch has 1.5050 pC. Its radiated energy is 1.030 ± 0.003 of that of the files of single electrons, in which the slice at each end holds a part of the full current.
 
+Since 2026-12-30 a slice of a described flat bunch has the full current times the fraction of the slice that the bunch covers ([](#pl-described)). The 16 runs of the flat current from its description on the second line were made again on that day, with the same seeds and the release build of that state of the program. The charge of the load is that of the bunch, and the radiated energy agrees with that of the files of single electrons within one standard error ([](#tab-el-forms-flat)). Five of these runs, made on that day with the program before the change, differ in the radiated energy from the runs of 2026-12-12 by $1.1\times10^{-5}$, so that the other changes of the program between the two days do not contribute. The files were not run again. The other tables of this record contain the runs of the earlier states alone.
+
+:::{table} The flat current loaded from its description on the second line, before and after the change of 2026-12-30. The energies and the power are means over the runs, and the last column has the standard error of the two means.
+:label: tab-el-forms-flat
+
+| line | state of the program | runs | charge of the load | radiated energy | greatest power at the exit | radiated energy over that of the files of single electrons |
+|---|---|---|---|---|---|---|
+| LCLS | 2026-12-12 | 16 | 1.5412 pC | 1101.184 nJ | 2649.5 MW | 1.0299 ± 0.0029 |
+| LCLS | 2026-12-30 | 16 | 1.5050 pC | 1068.883 nJ | 2648.7 MW | 0.9997 ± 0.0028 |
+:::
+
 One file of single electrons and one description of the Gaussian bunch were run by both states of the program on the first line. The radiated energies of the two states are equal to every digit, since the states differ only in the draw from a file of fewer particles.
 
 :::{table} The draw from files of 20,000 particles at the derived window and the default width of the kernel, in the two states of the program. $W$ and the candidates are ranges over the files. The greatest current of a slice of the load is a mean over the files in units of that of the reference.

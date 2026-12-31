@@ -48,7 +48,10 @@ defaults: the quantities of those sets. settings: the sets with a stated width o
 the sets of each number of particles. pedestal: the slices of the pedestal of the horn, and
 the energy absorbed, file by file over that at the derived window where a window is stated.
 builds: the sets of the builds that were made for the record. repeated: the runs of a
-reference that the file holds for two states of the program.
+reference that the file holds for two states of the program. flat: the flat bunch loaded
+from its description before and after the state of 2026-12-30, whose slices at the ends of
+the bunch have the current of the part that the bunch covers. The runs of that state enter
+no other table.
 
 The style and the colors are those of python/lucifer/plot.py, and the figure is written
 through lucifer.plot.save. The script is run by hand and the image is committed with its
@@ -85,6 +88,9 @@ BUILDS = {"2026-12-12-line": "the value of the line at the center",
           "2026-12-12-difference": "the line and its second difference, for the value at the center",
           "2026-12-12-mean": "the line and its second difference, for the mean over the slice",
           "2026-12-12": "the same, with the slope of the line along the slice"}
+# The state of the program in which the slices at the ends of a described flat bunch have the current of the
+# part that the bunch covers. Its runs of the described load are compared with the references by table_flat.
+COVERED = "2026-12-30"
 TEXT = ("machine", "form", "kind", "program")
 WHOLE = ("particles", "file", "seed", "candidates")
 
@@ -122,9 +128,11 @@ class Form:
         mine = sorted((r for r in rows if r["machine"] == machine and r["form"] == form), key=lambda r: r["program"])
         self.machine, self.form = machine, form
         # A run of a reference that the file holds for two states of the program enters once, from the earlier.
-        self.kinds, self.again = {}, []
+        self.kinds, self.again, self.covered = {}, [], []
         for r in mine:
-            if r["kind"] != "file":
+            if r["program"] == COVERED:
+                self.covered.append(r)
+            elif r["kind"] != "file":
                 runs = self.kinds.setdefault(r["kind"], {})
                 if r["seed"] in runs:
                     self.again.append((runs[r["seed"]], r))
@@ -353,9 +361,25 @@ def table_repeated(forms):
     return "\n".join(out)
 
 
+def table_flat(forms):
+    out = ["| line | state of the program | runs | charge of the load | radiated energy | greatest power at the exit | "
+           "radiated energy over that of the files of single electrons |", "|---|---|---|---|---|---|---|"]
+    for f in forms:
+        if not f.covered:
+            continue
+        b, _, b_err = f.of_reference("radiated", "electrons")
+        for rows in (list(f.kinds["described"].values()), f.covered):
+            e, _, e_err = mean_error([r["radiated"] for r in rows])
+            out.append(f"| {LINES[f.machine]} | {rows[0]['program']} | {len(rows)} | "
+                       f"{1e12 * np.mean([r['charge'] for r in rows]):.4f} pC | {1e9 * e:.3f} nJ | "
+                       f"{1e-6 * np.mean([r['exit_peak_power'] for r in rows]):.1f} MW | "
+                       f"{e / b:.4f} ± {abs(e / b) * np.hypot(e_err / e, b_err / b):.4f} |")
+    return "\n".join(out)
+
+
 TABLES = {"references": table_references, "draws": table_draws, "defaults": table_defaults, "settings": table_settings,
           "particles": table_particles, "pedestal": table_pedestal, "builds": table_builds,
-          "repeated": table_repeated}
+          "repeated": table_repeated, "flat": table_flat}
 
 
 def draw(forms, out):

@@ -394,7 +394,7 @@ Every record of the stats file that contains the angular moments of the field co
 (val-levels-load)=
 ### `load`
 
-The section checks the load of the beam ([](#sec-loading)): the keep mode against the bunch that it retains, the loads that the program refuses, the power of the start-up inside a cone of angles, a steady state that is stated by its current, and the transverse grid that setup derives from the beam. Every run is of Lucifer alone, and Genesis4 enters no comparison. The runs have `field.lambda0` at 0.1 nm, and most of them load the beam on one undulator segment of Aramis and stop, `run.load_only = true`. The script is `tests/scripts/check_load.py`.
+The section checks the load of the beam ([](#sec-loading)): the keep mode against the bunch that it retains, the loads that the program refuses, the power of the start-up inside a cone of angles, a steady state that is stated by its current, the transverse grid that setup derives from the beam, and the charge of a flat bunch. Every run is of Lucifer alone, and Genesis4 enters no comparison. The runs have `field.lambda0` at 0.1 nm, and most of them load the beam on one undulator segment of Aramis and stop, `run.load_only = true`. The script is `tests/scripts/check_load.py`.
 
 (val-levels-load-keep)=
 #### The keep load
@@ -498,6 +498,26 @@ Where the input file does not state the transverse grid, setup derives it from t
 2. The value is the number of loads, of the 40, whose grid has a number of points other than 128, and it must be zero. Each input file states `field.grid_half_width` as the half width that the load above derived, rounded to six significant digits, which are those of the header of a run, and leaves `field.grid_n_pts` to be derived. The rounded half width is above or below $9\sigma$ by up to a few parts in $10^6$.
 3. The value is the number of points of the grid of one load, and the bound is the number that it must equal. The input file states a half width of $10\sigma$, for which 128 points would give a cell of $\sigma/6.35$, so that the next power of two is required.
 4. The value is the largest cell of the 81 loads of this part, relative to $\sigma/7$ of its beam. The cell is `setup/grid_cell` and the beam size `setup/beam_size` of the stats file. For 128 points over the derived half width the ratio is $126/127$.
+
+(val-levels-load-flat-bunch)=
+#### The charge of a flat bunch
+
+A flat bunch, `beam.z_distribution = "GRID"`, has the current $I = Qc/L$ for a charge $Q$ and a length $L$, and a slice has $I$ times the fraction of it that the bunch covers ([](#pl-described)). The runs load such a bunch in slices of 3 wavelengths and stop. In a window of 64 slices, in which the bunch is centered, it has a length of 0.5, 1.5, 2.5, 8, 9, 9.5, 10.3, 31, 47 or 64 slices. Where the input file states no window, the length is 8, 9.3, 9.5, 10.4 or 29.3 slices, and the bunch begins at the first slice. One more run states neither a window nor the spacing of the slices, for a bunch of 9.6 nm. The sample load has a current of 3 kA and no shot noise, and the electrons load has 30 A, which is 187 electrons in a full slice. A run that the program refuses is entered in the rows of its load with the value 99.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| flat bunch, a stated window: the charge of the load against the stated charge, rel | 3.9968 × 10{sup}`−15` | 5.5511 × 10{sup}`−16` | ≤ 10{sup}`−12` | 1 |
+| flat bunch, a derived window: the charge of the load against the stated charge, rel | 4.4409 × 10{sup}`−16` | same | ≤ 10{sup}`−12` | 1 |
+| flat bunch: the current of each slice against the part that the bunch covers, rel | 4.4686 × 10{sup}`−15` | same | ≤ 10{sup}`−9` | 2 |
+| flat bunch of whole slices: the spread of the currents of its slices, rel | 0 | same | = 0 | 3 |
+| flat bunch, the electrons load: electrons more or fewer than the stated charge | 0 | same | = 0 | 4 |
+| flat bunch with beam.sig_z: the change of the Pierce parameter and the spacing, rel | 0 | same | = 0 | 5 |
+
+1. The value is the largest difference between the sum of the weights in the dump of the load and the charge of the input file, relative to the latter, over the lengths of the bunch. The fractions of the slices sum to the length of the bunch, so that the bound is a floor of rounding.
+2. The value is the largest difference between the current of a slice in the dump and $I$ times the fraction of the slice that the bunch covers, which the script computes from the length and the window, relative to $I$. All slices of all loads of the two rows on the charge enter, so that a charge that is correct in its sum and is assigned to the wrong slices is detected.
+3. The value is the largest difference between the currents of two slices of one load, relative to $I$, for a bunch whose ends coincide with ends of slices: of 8 and of 64 slices in the window of 64, and of 8 slices in a derived window. It must be zero. A slice that the bunch covers to within $10^{-9}$ of its length has the full current to the last bit.
+4. The value is the largest difference between the number of particles of the electrons load and $Q/e$ rounded to a whole number, over the lengths and the two windows of this part. It must be zero, since that load has one particle for each electron of the charge.
+5. The value is the largest of $|\rho/\rho_0 - 1|$ and of $|n/n_0 - 1|$, where $\rho$ is `setup/rho_1d` and $n$ the derived `window.n_wavelength` of a load with `beam.sig_z` of 0.3 nm or of 100 nm beside a flat bunch of 9.6 nm, and $\rho_0$ and $n_0$ are those of the same bunch without that key. It must be zero, since the length of a flat bunch does not depend on that key.
 
 (val-levels-electron-load)=
 ### `electron-load`
