@@ -4242,17 +4242,6 @@ Input:
   bp -- bunch_struct: The bunch of the file.
 ```
 
-(api-window-bounds)=
-### `window_bounds`
-
-*Subroutine* `(s, s_c, win, lo, hi)`
-
-```
-Routine to find the particles strictly inside the window of length win about s_c, for
-load_electrons_from_bunch. s is in ascending order. The particles are lo to hi, and
-hi = lo - 1 where there is none.
-```
-
 (api-window-mean)=
 ### `window_mean`
 
@@ -4330,18 +4319,6 @@ beam.resample.use_beam_init it is generated from beam_init instead. It is resamp
 slices by the transcribed Genesis importdistribution method. fel_import_mod documents
 the algorithm and its provenance. The RNG-free outputs the exactness checks read are
 written at full precision.
-```
-
-(api-fel-bunch-from-beam-init)=
-### `fel_bunch_from_beam_init`
-
-*Subroutine* `(beam_b, err_i)`
-
-```
-Routine to make the one bunch every slicing path starts from.
-Bmad's init_beam_distribution reads beam.position_file when it is set (openPMD or
-Bmad's own ASCII). Otherwise it generates from the beam_init description. The two
-sources meet here, so the loaders never ask which one they have.
 ```
 
 (api-keep-initial-state)=
@@ -6556,9 +6533,10 @@ Input:
 
 ```
 Setup of the FEL tracker from its lattice: the hooks and lattice attributes, the parse,
-element recognition with its refusals, the harmonics and field-set validation, the
-collective configuration, the slippage and autophasing schedule, geometry breaks and
-the diagnostics setup. fel_setup_lattice needs only the inputs. fel_setup_schedule
+element recognition with its refusals, the bunch file and the values derived from the
+beam, the harmonics and field-set validation, the collective configuration, the slippage
+and autophasing schedule, geometry breaks and the diagnostics setup.
+fel_setup_lattice needs only the inputs. fel_setup_schedule
 needs the built starting state. Errors return through err_flag, and nothing here
 stops. All terminal output goes through out_io.
 ```
@@ -6582,8 +6560,9 @@ Input:
 
 Output:
   run       -- fel_run_struct: Lattice parsed and FEL elements recognized (%lat, %gamma0,
-                 %is_fel, %und_of, %fel_mode, %fel_spp, %fel_ramp, %two_pol), field set
-                 allocated (%ffield, %n_harm, %n_banked, %pul_id, %esc_id).
+                 %is_fel, %und_of, %fel_mode, %fel_spp, %fel_ramp, %two_pol), bunch file
+                 read (%file_beam, %file_peak), field set allocated (%ffield, %n_harm,
+                 %n_banked, %pul_id, %esc_id).
   err_flag  -- logical: Set True if there is an error. False otherwise.
 ```
 
@@ -6613,9 +6592,8 @@ disagrees with the tracking locals.
 
 ```
 Routine to derive the transverse grid from the beam where the input file states none
-(docs/startup-noise.md, sn-recommendations). The rms beam size comes from the emittances
-the input file states and the matched Twiss the lattice states. It is averaged over the FEL
-elements by length, since that is the beta the mode sees. The half width is then nine
+(docs/startup-noise.md, sn-recommendations). The rms beam size is that of
+described_beam_size. The half width is then nine
 beam sizes. The point count is the smallest power of two whose cell, over whichever half
 width is in force, is at most a seventh of one. The power of two gives the same count on
 every backend, so a derived input file runs on the device and on the CPU at one grid. A
@@ -6626,8 +6604,8 @@ Note: The two rules divide to 126 cells for every beam, which is 127 points and 
 rounded up less a tolerance of 1e-9. Without the tolerance the recorded count before the
 rounding to a power of two would depend on the last bit of the beam size.
 
-Nothing is derived without an emittance to derive from. A run that loads its beam from
-a dump has none, and the refusals that already ask for the grid still ask.
+Nothing is derived without a beam size. A run that starts from a dump takes the grid of
+its field file. In any other run the refusal that asks for the grid still asks.
 ```
 
 (api-described-beam-size)=
@@ -6636,9 +6614,13 @@ a dump has none, and the refusals that already ask for the grid still ask.
 *Function* `() result (sig)`
 
 ```
-Routine to return the rms transverse size of the beam the input file describes. It uses the
-emittances the input file states and the matched Twiss the lattice states, averaged over the
-FEL elements by length, since that is the beta the mode sees. The size is the quadratic
+Routine to return the rms transverse size of the beam that the input file describes, or
+of the bunch file that it names. It uses the emittances, and the matched Twiss the lattice
+states, averaged over the FEL elements by length, since that is the beta the mode sees.
+The emittances are those the input file states. For a bunch file they are those of the
+stretch where the bunch is densest (fel_bunch_peak), and the keys of the description do
+not act. Where the lattice states no Twiss, the size of a bunch file is that of its
+particles in that stretch. The size is the quadratic
 mean of the two planes, one size for a round description. It is zero where there is
 nothing to derive from, as for a run that loads its beam from a dump.
 ```
@@ -6654,19 +6636,19 @@ Output:
 *Function* `() result (rho)`
 
 ```
-Routine to return the one-dimensional Pierce parameter of the beam the input file describes,
-at the first FEL element, in Genesis's form:
+Routine to return the one-dimensional Pierce parameter of the beam that the input file
+describes, or of the bunch file that it names, at the first FEL element, in Genesis's form:
   rho^3 = (I/I_A) fc^2 / (8 gamma^3 sigma^2 ku^2)
 fc is the undulator's own coupling, which already carries aw. The source filter's edge
-uses the same expression (fel_filter_angles). Here it is computed from the description
-rather than from the built beam, because the slice spacing must be known before the
-beam is sliced at it.
+uses the same expression (fel_filter_angles). Here it is not computed from the built beam,
+because the slice spacing must be known before the beam is sliced at it.
 
-The peak current is the input file's own: a stated flat current, else the charge over the
-length of a flat bunch, else the Gaussian peak Q c / (sqrt(2 pi) sig_z), else the stated
-charge in one slice at the stated spacing. A flat bunch is chosen by beam.z_distribution
-as the load chooses it, so that a beam.sig_z beside it has no effect. A described bunch
-does not run with the last form, since fel_init_beam refuses a charge with no length.
+The peak current of a bunch file is that of the stretch where the bunch is densest
+(fel_bunch_peak), at the charge of the file or at a stated beam.bunch_charge. For a
+description it is a stated flat current, else the charge over the length of a flat bunch,
+else the Gaussian peak Q c / (sqrt(2 pi) sig_z). A flat bunch is chosen by
+beam.z_distribution as the load chooses it, so that a beam.sig_z beside it has no effect.
+A charge with no length has no current, and fel_init_beam refuses it.
 ```
 
 ```
@@ -6685,34 +6667,223 @@ input file states neither (manual sec-window and sec-element).
 
 The spacing is the whole number of wavelengths in a quarter of the cooperation length
 lambda/(4 pi rho). That is four slices per cooperation length, the resolution at which
-FLASH1's pulse energy converged. It is derived only for a time-dependent description.
+FLASH1's pulse energy converged. It is derived only for a time-dependent run, which a
+run from a bunch file is.
+
+For a bunch file the spacing is also at most a quarter of the rms length of the bunch,
+that of the Gaussian bunch of its charge and peak current. A bunch shorter than a
+cooperation length has a current that varies within one, and at two slices to its rms
+length the exit energy was 23 percent too large (validation.md, val-file-beam).
+
 In the steady state the spacing is not a resolution: the one slice is periodic and
 holds the charge of its current over its length, so that none is derived for it.
+
+The step is that of fel_derive_step. A run that starts from a dump has its beam later,
+and fel_init_beam derives its step.
+```
+
+(api-beam-source)=
+### `beam_source`
+
+*Function* `() result (text)`
+
+```
+Routine to name the beam from which the setup derives a value, for its messages.
+```
+
+(api-read-bunch-file)=
+### `read_bunch_file`
+
+*Subroutine* `()`
+
+```
+Routine to read the bunch of beam.position_file, and to find the stretch where it is
+densest where a value is derived from it: the slice spacing, the grid, or the step of an
+FEL element for which the lattice states none. The bunch is kept for the loader.
+
+The read draws random numbers for the jitter of the bunch center, which is zero. The
+loader once read the file after it had set the seed, and drew its own numbers after
+those. So the seed is set here for the read, the state after it is kept for the loader,
+and the state before it is restored.
+```
+
+(api-fel-step-is-unset)=
+### `fel_step_is_unset`
+
+*Function* `(ele) result (is_unset)`
+
+```
+Routine to return whether the lattice states no integration step for an undulator.
+
+Bmad's bookkeeper gives any wiggler with a period a step of l_period/20 when the lattice
+states neither ds_step nor num_steps, and fills num_steps from it. That step is the only
+mark it leaves, so that a lattice that states l_period/20 is taken as one that states none.
+```
+
+```
+Input:
+  ele      -- ele_struct: An FEL element.
+
+Output:
+  is_unset -- logical: True if the step is l_period/20.
+```
+
+(api-fel-derive-step)=
+### `fel_derive_step`
+
+*Subroutine* `(run, rho, td, source)`
+
+```
+Routine to derive the integration step of every FEL element for which the lattice states
+none (manual sec-element).
 
 The step is at most a twentieth of the one-dimensional gain length
 lambda_u/(4 pi sqrt(3) rho), rounded down to whole periods and at least one. The element
 takes the fewest equal steps that are no longer than that. Its own step is therefore a
-whole number of periods only where the longest step divides the element.
+whole number of periods only where the longest step divides the element. It replaces the
+step of Bmad's bookkeeper (fel_step_is_unset), which resolves the wiggle the averaged
+model has already averaged over. Any other stated step is kept.
 
-Bmad's bookkeeper gives any wiggler with a period a step of l_period/20 when the input
-file states neither ds_step nor num_steps, and fills num_steps from it. That resolves the
-wiggle the averaged model has already averaged over. The derived step replaces it. The unset state is that exact quotient,
-since the bookkeeper leaves nothing else to read. So an element whose step is
-l_period/20 by the input file's own choice is derived over. Any other stated step is kept.
-
-In a time-dependent description the derived step is also at most the step whose slippage
+In a time-dependent run the derived step is also at most the step whose slippage
 is run.step_slip_max slices, in whole periods and at least one. A field slice is coupled
 to one beam slice for a step and then moved by the step's slippage. A step that slips it
 r slices lets it meet one beam slice in r, and a start from noise is r times too strong
 (check_step_slip of fel_setup). The gain alone knows nothing of a spacing that the input file
 states: one wavelength per slice on a line whose gain length is 1.3 m gave a step of four
-periods. run%step_from says which bound set the step of the first FEL element.
+periods. run%step_from says what set the step of the first FEL element.
+
+With no Pierce parameter the step of Bmad's bookkeeper remains, with a warning.
 
 Note: A derived step exceeds a bound in one case, where one period exceeds it. A single
 period is the least step, and check_step_slip then refuses the run if the beam has noise.
 
 Each count is taken with the tolerance fel_step_tol$, since a quotient that is a whole
 number in exact arithmetic can fall on either side of it.
+```
+
+```
+Input:
+  run    -- fel_run_struct: The run after its FEL elements are set up (%is_fel, %und_of), with
+              the slice spacing settled (%slicing%n_wavelength).
+  rho    -- real(rp): The Pierce parameter of the beam, zero where there is none.
+  td     -- logical: Is the run time-dependent?
+  source -- character(*): The beam that rho is of, for the messages.
+
+Output:
+  run    -- fel_run_struct: The steps set (%lat), and %step_from.
+```
+
+(api-fel-bunch-from-beam-init)=
+### `fel_bunch_from_beam_init`
+
+*Subroutine* `(run, beam_b, err_flag)`
+
+```
+Routine to give the one bunch every slicing path starts from: the bunch of
+beam.position_file, which fel_setup_lattice has read, or one that Bmad's
+init_beam_distribution generates from the beam_init description. The two sources meet
+here, so the loaders never ask which one they have.
+```
+
+```
+Input:
+  run      -- fel_run_struct: The run after fel_setup_lattice.
+
+Output:
+  run      -- fel_run_struct: %file_beam deallocated, since beam_b has its bunch.
+  beam_b   -- beam_struct: The bunch, %bunch(1).
+  err_flag -- logical: Set True if there is an error. False otherwise.
+```
+
+(api-fel-read-bunch)=
+### `fel_read_bunch`
+
+*Subroutine* `(run, beam_b, err_flag)`
+
+```
+Routine to read the bunch of beam.position_file, in openPMD or in Bmad's own ASCII, or to
+generate one from the beam_init description where the key is blank. Bmad's
+init_beam_distribution does both.
+```
+
+```
+Input:
+  run      -- fel_run_struct: The run after the lattice is parsed (%lat, %beam_init).
+
+Output:
+  beam_b   -- beam_struct: The bunch, %bunch(1).
+  err_flag -- logical: Set True if there is an error. False otherwise.
+```
+
+(api-fel-sort-bunch)=
+### `fel_sort_bunch`
+
+*Subroutine* `(bunch, p0_mc, s, w, cw, u)`
+
+```
+Routine to give the live particles of a bunch in the order of their arrival time, as a
+length tau = -z/beta, with the five other coordinates as a slice stores them.
+```
+
+```
+Input:
+  bunch   -- bunch_struct: The bunch.
+  p0_mc   -- real(rp): The reference momentum over m c.
+
+Output:
+  s(:)    -- real(rp), allocatable: Arrival times [m], ascending.
+  w(:)    -- real(rp), allocatable: Charges [C].
+  cw(0:)  -- real(rp), allocatable: Cumulative charge [C]. cw(0) is zero.
+  u(5,:)  -- real(rp), allocatable: x, px, y, py and pz, the momenta over p0_mc.
+```
+
+(api-fel-bunch-peak)=
+### `fel_bunch_peak`
+
+*Subroutine* `(run, s, w, cw, u, length_min, peak)`
+
+```
+Routine to find the stretch of a bunch file in which the bunch is densest, and its
+current, size and emittances.
+
+The length of the stretch is the shortest that holds fel_electrons_candidates$ particles,
+and at least length_min. It is found as the shortest distance from a particle to the one
+that number after it. The stretch is the one of that length with the most charge. Its
+current and size give the one-dimensional Pierce parameter in the form of
+fel_pierce_of_beam, and from it the cooperation length. Where that is the shorter, the
+current of the stretch is a mean below the peak of the bunch. The stretch is then
+shortened to the cooperation length and evaluated again, in three passes at most.
+```
+
+```
+Input:
+  run        -- fel_run_struct: The run after its FEL elements are set up.
+  s(:), w(:), cw(0:), u(5,:) -- real(rp): The particles in order (fel_sort_bunch).
+  length_min -- real(rp): The least length of the stretch [m].
+
+Output:
+  peak       -- fel_bunch_peak_struct: The stretch.
+```
+
+(api-fel-window-bounds)=
+### `fel_window_bounds`
+
+*Subroutine* `(s, s_c, win, lo, hi)`
+
+```
+Routine to find the particles strictly inside the window of length win about s_c. They
+are lo to hi, and hi = lo - 1 where there is none.
+```
+
+```
+Input:
+  s(:) -- real(rp): Arrival times [m], ascending.
+  s_c  -- real(rp): Center of the window [m].
+  win  -- real(rp): Its length [m].
+
+Output:
+  lo   -- integer: The first particle inside.
+  hi   -- integer: The last particle inside.
 ```
 
 (api-fel-pierce-of-beam)=
@@ -8203,6 +8374,16 @@ describes the bunch, and imp, the resampler. They are the source and output file
 the quiet-start settings and the check instruments the validation suite sets.
 ```
 
+(api-fel-bunch-peak-struct)=
+### `fel_bunch_peak_struct`
+
+*Struct*
+
+```
+The stretch of a bunch file in which the bunch is densest (fel_bunch_peak). A run whose
+beam is read from beam.position_file takes its Pierce parameter from it.
+```
+
 (api-fel-run-struct)=
 ### `fel_run_struct`
 
@@ -8722,6 +8903,22 @@ Routine to close a span. The elapsed clock is added to the total of the span.
 ```
 Input:
   ispan  -- integer: The span that fel_span_tic opened.
+```
+
+(api-fel-span-add)=
+### `fel_span_add`
+
+*Subroutine* `(ispan, secs)`
+
+```
+Routine to add a time measured elsewhere to a span. A negative time takes out of the
+span a part that another clock counts.
+```
+
+```
+Input:
+  ispan  -- integer: One of the fel_ts_...$ span indices.
+  secs   -- real(rp): The time to add [s].
 ```
 
 (api-fel-span-seconds)=

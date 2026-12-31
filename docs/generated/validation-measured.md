@@ -394,7 +394,7 @@ Every record of the stats file that contains the angular moments of the field co
 (val-levels-load)=
 ### `load`
 
-The section checks the load of the beam ([](#sec-loading)): the keep mode against the bunch that it retains, the loads that the program refuses, the power of the start-up inside a cone of angles, a steady state that is stated by its current, the transverse grid that setup derives from the beam, and the charge of a flat bunch. Every run is of Lucifer alone, and Genesis4 enters no comparison. The runs have `field.lambda0` at 0.1 nm, and most of them load the beam on one undulator segment of Aramis and stop, `run.load_only = true`. The script is `tests/scripts/check_load.py`.
+The section checks the load of the beam ([](#sec-loading)): the keep mode against the bunch that it retains, the loads that the program refuses, the power of the start-up inside a cone of angles, a steady state that is stated by its current, the transverse grid that setup derives from the beam, the charge of a flat bunch, and the numerical parameters that are derived for a beam that is read from a file. Every run is of Lucifer alone, and Genesis4 enters no comparison. The runs have `field.lambda0` at 0.1 nm, and most of them load the beam on one undulator segment of Aramis and stop, `run.load_only = true`. The script is `tests/scripts/check_load.py`.
 
 (val-levels-load-keep)=
 #### The keep load
@@ -518,6 +518,27 @@ A flat bunch, `beam.z_distribution = "GRID"`, has the current $I = Qc/L$ for a c
 3. The value is the largest difference between the currents of two slices of one load, relative to $I$, for a bunch whose ends coincide with ends of slices: of 8 and of 64 slices in the window of 64, and of 8 slices in a derived window. It must be zero. A slice that the bunch covers to within $10^{-9}$ of its length has the full current to the last bit.
 4. The value is the largest difference between the number of particles of the electrons load and $Q/e$ rounded to a whole number, over the lengths and the two windows of this part. It must be zero, since that load has one particle for each electron of the charge.
 5. The value is the largest of $|\rho/\rho_0 - 1|$ and of $|n/n_0 - 1|$, where $\rho$ is `setup/rho_1d` and $n$ the derived `window.n_wavelength` of a load with `beam.sig_z` of 0.3 nm or of 100 nm beside a flat bunch of 9.6 nm, and $\rho_0$ and $n_0$ are those of the same bunch without that key. It must be zero, since the length of a flat bunch does not depend on that key.
+
+(val-levels-load-bunch-file)=
+#### The parameters derived for a bunch file
+
+A run whose beam is read from a file derives the spacing of the slices, the integration step and the transverse grid from the particles of the file, by the rules that a described beam has ([](#sec-window), [](#sec-element)). A first run writes a Gaussian bunch of 100000 particles with a peak current of 300 A and an rms length of 60 nm, on the lattice of one undulator segment of Aramis without its `ds_step`. The bunch is then loaded with no numerical parameter stated: from its description, and from its file in the sample, the keep and the electrons mode, in a file in which every second particle is divided into parts of a tenth and of nine tenths of its weight, and with a stated charge of three times that of the file, for which the description has the same charge. The five loads from a file state the grid, and are repeated with no grid stated. The estimate of a file is of a finite number of particles: its peak current is that of the densest stretch of 1000 particles, so that it lies above that of the description by a few percent, and $\rho$ varies as its cube root. A run that the program refuses is entered with the value 99.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| bunch file: the derived spacing against that of the description, rel | 4.8193 × 10{sup}`−2` | same | ≤ 7 × 10{sup}`−2` | 1 |
+| bunch file: loads whose step is not that of the description | 0 | same | = 0 | 2 |
+| bunch file: the derived half width against that of the description, rel | 1.3985 × 10{sup}`−2` | same | ≤ 5 × 10{sup}`−2` | 3 |
+| bunch file: loads in which a stated value is not kept | 0 | same | = 0 | 4 |
+| bunch file, a dump: steps more or fewer than those of the description | 0 | same | = 0 | 5 |
+| bunch file, a short bunch: the derived spacing over a quarter of the rms length | 0.93333 | same | ≤ 1.1 | 6 |
+
+1. The value is the largest $|n/n_0 - 1|$ over the five loads from the file, where $n$ is the derived `window.n_wavelength` and $n_0$ is that of the description of the same charge. The spacing is a quarter of the cooperation length, which varies as $1/\rho$, rounded down to a whole number. An excess of the peak current of 15 percent, about five times the standard deviation of a count of 1000, gives 0.05, and the rounding at most 0.02.
+2. The value is the number of loads from the file, of the five, whose undulator has a number of steps other than that of the description of the same charge, or whose `setup/step_from` is other than that of the description. It must be zero. The step is a whole number of periods, and the largest that a twentieth of the gain length admits is 9.6 periods for the charge of the file and 6.7 for three times that charge, so that the error of the current does not change it.
+3. The value is the largest $|h/h_0 - 1|$ over the five loads from the file, where $h$ is the derived `field.grid_half_width` and $h_0$ is that of the description. The beam size is that of the two normalized emittances of the stretch in the Twiss parameters of the lattice, and the rms of 1000 particles has a standard deviation of about 2 percent. The row also requires 128 points in every load.
+4. Four loads from the file state one value each: `window.n_wavelength`, `field.grid_n_pts`, `field.grid_half_width`, or the `ds_step` of the lattice. The value is the number of the loads in which the stated value is replaced, or in which one of the others differs from that of the load that states none. It must be zero.
+5. The run begins from the particle dump that the load of the description writes, with the spacing of that load stated. The value is the difference between its number of steps in the undulator and that of the description, and it must be zero. The $\rho$ of the dump is that of its slices, since a dump is read after the lattice is set up.
+6. The value is $4 n\lambda_s/\sigma_z$ for the derived $n$ of a bunch file with the rms length $\sigma_z = 3$ nm at a peak current of 3 kA, a fifth of its cooperation length. The spacing is at most a quarter of the rms length, as it is estimated from the charge and the peak current of the file. An estimate of the current below the peak would lengthen it, for which the bound allows a tenth. A quarter of the cooperation length would give a value of 5.
 
 (val-levels-electron-load)=
 ### `electron-load`

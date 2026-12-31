@@ -2,9 +2,10 @@
 ! Module fel_setup_mod
 !
 ! Setup of the FEL tracker from its lattice: the hooks and lattice attributes, the parse,
-! element recognition with its refusals, the harmonics and field-set validation, the
-! collective configuration, the slippage and autophasing schedule, geometry breaks and
-! the diagnostics setup. fel_setup_lattice needs only the inputs. fel_setup_schedule
+! element recognition with its refusals, the bunch file and the values derived from the
+! beam, the harmonics and field-set validation, the collective configuration, the slippage
+! and autophasing schedule, geometry breaks and the diagnostics setup.
+! fel_setup_lattice needs only the inputs. fel_setup_schedule
 ! needs the built starting state. Errors return through err_flag, and nothing here
 ! stops. All terminal output goes through out_io.
 !-
@@ -13,8 +14,16 @@ module fel_setup_mod
 
 use fel_struct
 use fel_io_mod
+use beam_mod
 
 implicit none
+
+! The particles of a bunch file in the stretch from which its peak current is taken
+! (fel_bunch_peak), and in the sampling window of the electrons mode where
+! beam.electrons_window is unset (load_electrons_from_bunch of fel_init_mod). At 1000
+! candidates the width of the kernel at beam.electrons_smoothing = 1 is 0.27 of their rms.
+
+integer, parameter :: fel_electrons_candidates$ = 1000
 
 ! The lattice-attribute registration is process-global and idempotent. It is done once
 ! and reused by every later run in the same process.
@@ -38,8 +47,9 @@ contains
 !
 ! Output:
 !   run       -- fel_run_struct: Lattice parsed and FEL elements recognized (%lat, %gamma0,
-!                  %is_fel, %und_of, %fel_mode, %fel_spp, %fel_ramp, %two_pol), field set
-!                  allocated (%ffield, %n_harm, %n_banked, %pul_id, %esc_id).
+!                  %is_fel, %und_of, %fel_mode, %fel_spp, %fel_ramp, %two_pol), bunch file
+!                  read (%file_beam, %file_peak), field set allocated (%ffield, %n_harm,
+!                  %n_banked, %pul_id, %esc_id).
 !   err_flag  -- logical: Set True if there is an error. False otherwise.
 !-
 
@@ -177,6 +187,9 @@ call setup_fel_elements ()   ! Needs only the parsed lattice. Sets run%two_pol f
 if (err_flag) return
 is_fel => run%is_fel
 fel_mode => run%fel_mode
+
+call read_bunch_file ()      ! Before the values that are derived from the beam.
+if (err_flag) return
 
 call derive_grid ()          ! Needs the FEL elements, and runs before any field is built.
 if (err_flag) return
@@ -668,9 +681,8 @@ end subroutine setup_fel_elements
 ! Subroutine derive_grid ()
 !
 ! Routine to derive the transverse grid from the beam where the input file states none
-! (docs/startup-noise.md, sn-recommendations). The rms beam size comes from the emittances
-! the input file states and the matched Twiss the lattice states. It is averaged over the FEL
-! elements by length, since that is the beta the mode sees. The half width is then nine
+! (docs/startup-noise.md, sn-recommendations). The rms beam size is that of
+! described_beam_size. The half width is then nine
 ! beam sizes. The point count is the smallest power of two whose cell, over whichever half
 ! width is in force, is at most a seventh of one. The power of two gives the same count on
 ! every backend, so a derived input file runs on the device and on the CPU at one grid. A
@@ -681,8 +693,8 @@ end subroutine setup_fel_elements
 ! rounded up less a tolerance of 1e-9. Without the tolerance the recorded count before the
 ! rounding to a power of two would depend on the last bit of the beam size.
 !
-! Nothing is derived without an emittance to derive from. A run that loads its beam from
-! a dump has none, and the refusals that already ask for the grid still ask.
+! Nothing is derived without a beam size. A run that starts from a dump takes the grid of
+! its field file. In any other run the refusal that asks for the grid still asks.
 !-
 
 subroutine derive_grid ()
@@ -720,7 +732,8 @@ if (run%winit%grid_n_pts <= 0) then
         'before the count was rounded up to a power of two.', n_raw)
   call out_io (s_info$, r_name, 'Grid \i0\ points, derived: cells of \es10.3\ m, a beam size ' // &
                'over \f0.1\ , rounded up from \i0\ to a power of two.', &
-               i_array = [n_pts, n_raw], r_array = [2 * half / (n_pts - 1), fel_cells_per_sigma$])
+               'The beam size \es10.3\ m is that of ' // trim(beam_source()) // '.', &
+               i_array = [n_pts, n_raw], r_array = [2 * half / (n_pts - 1), fel_cells_per_sigma$, sig])
 endif
 
 end subroutine derive_grid
@@ -730,9 +743,13 @@ end subroutine derive_grid
 !+
 ! Function described_beam_size () result (sig)
 !
-! Routine to return the rms transverse size of the beam the input file describes. It uses the
-! emittances the input file states and the matched Twiss the lattice states, averaged over the
-! FEL elements by length, since that is the beta the mode sees. The size is the quadratic
+! Routine to return the rms transverse size of the beam that the input file describes, or
+! of the bunch file that it names. It uses the emittances, and the matched Twiss the lattice
+! states, averaged over the FEL elements by length, since that is the beta the mode sees.
+! The emittances are those the input file states. For a bunch file they are those of the
+! stretch where the bunch is densest (fel_bunch_peak), and the keys of the description do
+! not act. Where the lattice states no Twiss, the size of a bunch file is that of its
+! particles in that stretch. The size is the quadratic
 ! mean of the two planes, one size for a round description. It is zero where there is
 ! nothing to derive from, as for a run that loads its beam from a dump.
 !
@@ -748,9 +765,15 @@ integer je
 !
 
 sig = 0
-if (run%gamma0 <= 0) return
-eps_a = run%beam_init%a_norm_emit / run%gamma0
-eps_b = run%beam_init%b_norm_emit / run%gamma0
+if (run%gamma0 <= 0 .or. run%bparam%beam_file /= '') return
+if (run%beam_init%position_file /= '') then
+  sig = run%file_peak%sigma
+  eps_a = run%file_peak%a_norm_emit / run%gamma0
+  eps_b = run%file_peak%b_norm_emit / run%gamma0
+else
+  eps_a = run%beam_init%a_norm_emit / run%gamma0
+  eps_b = run%beam_init%b_norm_emit / run%gamma0
+endif
 if (eps_a <= 0 .or. eps_b <= 0) return
 
 ! A lattice whose Twiss was never propagated leaves these at zero. The beginning element
@@ -780,19 +803,19 @@ end function described_beam_size
 !+
 ! Function described_pierce () result (rho)
 !
-! Routine to return the one-dimensional Pierce parameter of the beam the input file describes,
-! at the first FEL element, in Genesis's form:
+! Routine to return the one-dimensional Pierce parameter of the beam that the input file
+! describes, or of the bunch file that it names, at the first FEL element, in Genesis's form:
 !   rho^3 = (I/I_A) fc^2 / (8 gamma^3 sigma^2 ku^2)
 ! fc is the undulator's own coupling, which already carries aw. The source filter's edge
-! uses the same expression (fel_filter_angles). Here it is computed from the description
-! rather than from the built beam, because the slice spacing must be known before the
-! beam is sliced at it.
+! uses the same expression (fel_filter_angles). Here it is not computed from the built beam,
+! because the slice spacing must be known before the beam is sliced at it.
 !
-! The peak current is the input file's own: a stated flat current, else the charge over the
-! length of a flat bunch, else the Gaussian peak Q c / (sqrt(2 pi) sig_z), else the stated
-! charge in one slice at the stated spacing. A flat bunch is chosen by beam.z_distribution
-! as the load chooses it, so that a beam.sig_z beside it has no effect. A described bunch
-! does not run with the last form, since fel_init_beam refuses a charge with no length.
+! The peak current of a bunch file is that of the stretch where the bunch is densest
+! (fel_bunch_peak), at the charge of the file or at a stated beam.bunch_charge. For a
+! description it is a stated flat current, else the charge over the length of a flat bunch,
+! else the Gaussian peak Q c / (sqrt(2 pi) sig_z). A flat bunch is chosen by
+! beam.z_distribution as the load chooses it, so that a beam.sig_z beside it has no effect.
+! A charge with no length has no current, and fel_init_beam refuses it.
 !
 ! Output:
 !   rho -- real(rp): The Pierce parameter, or zero where there is nothing to derive from.
@@ -801,7 +824,7 @@ end function described_beam_size
 function described_pierce () result (rho)
 
 type (fel_und_struct), pointer :: und
-real(rp) rho, sig, cur, fc, zlen, spacing
+real(rp) rho, sig, cur, fc, zlen
 integer je, je_first
 
 !
@@ -823,24 +846,21 @@ if (und%ku <= 0) return
 fc = fel_und_coupling (und, 1)
 if (fc == 0) return
 
-! The peak current of the description.
+! The peak current.
 
+cur = 0
 zlen = 0
 if (upcase(run%beam_init%distribution_type(3)) == 'GRID') &
                     zlen = run%beam_init%grid(3)%x_max - run%beam_init%grid(3)%x_min
 
-if (run%bparam%current > 0) then
+if (run%beam_init%position_file /= '') then
+  cur = run%file_peak%current
+else if (run%bparam%current > 0) then
   cur = run%bparam%current
-else if (run%beam_init%bunch_charge <= 0) then
-  return
 else if (zlen > 0) then
   cur = run%beam_init%bunch_charge * c_light / zlen
 else if (run%beam_init%sig_z > 0) then
   cur = run%beam_init%bunch_charge * c_light / (sqrt(twopi) * run%beam_init%sig_z)
-else
-  spacing = max(1, run%slicing%n_wavelength) * run%winit%lambda0
-  if (spacing <= 0) return
-  cur = run%beam_init%bunch_charge * c_light / spacing
 endif
 if (cur <= 0) return
 
@@ -859,70 +879,71 @@ end function described_pierce
 !
 ! The spacing is the whole number of wavelengths in a quarter of the cooperation length
 ! lambda/(4 pi rho). That is four slices per cooperation length, the resolution at which
-! FLASH1's pulse energy converged. It is derived only for a time-dependent description.
+! FLASH1's pulse energy converged. It is derived only for a time-dependent run, which a
+! run from a bunch file is.
+!
+! For a bunch file the spacing is also at most a quarter of the rms length of the bunch,
+! that of the Gaussian bunch of its charge and peak current. A bunch shorter than a
+! cooperation length has a current that varies within one, and at two slices to its rms
+! length the exit energy was 23 percent too large (validation.md, val-file-beam).
+!
 ! In the steady state the spacing is not a resolution: the one slice is periodic and
 ! holds the charge of its current over its length, so that none is derived for it.
 !
-! The step is at most a twentieth of the one-dimensional gain length
-! lambda_u/(4 pi sqrt(3) rho), rounded down to whole periods and at least one. The element
-! takes the fewest equal steps that are no longer than that. Its own step is therefore a
-! whole number of periods only where the longest step divides the element.
-!
-! Bmad's bookkeeper gives any wiggler with a period a step of l_period/20 when the input
-! file states neither ds_step nor num_steps, and fills num_steps from it. That resolves the
-! wiggle the averaged model has already averaged over. The derived step replaces it. The unset state is that exact quotient,
-! since the bookkeeper leaves nothing else to read. So an element whose step is
-! l_period/20 by the input file's own choice is derived over. Any other stated step is kept.
-!
-! In a time-dependent description the derived step is also at most the step whose slippage
-! is run.step_slip_max slices, in whole periods and at least one. A field slice is coupled
-! to one beam slice for a step and then moved by the step's slippage. A step that slips it
-! r slices lets it meet one beam slice in r, and a start from noise is r times too strong
-! (check_step_slip of fel_setup). The gain alone knows nothing of a spacing that the input file
-! states: one wavelength per slice on a line whose gain length is 1.3 m gave a step of four
-! periods. run%step_from says which bound set the step of the first FEL element.
-!
-! Note: A derived step exceeds a bound in one case, where one period exceeds it. A single
-! period is the least step, and check_step_slip then refuses the run if the beam has noise.
-!
-! Each count is taken with the tolerance fel_step_tol$, since a quotient that is a whole
-! number in exact arithmetic can fall on either side of it.
+! The step is that of fel_derive_step. A run that starts from a dump has its beam later,
+! and fel_init_beam derives its step.
 !-
 
 subroutine derive_slicing_and_step ()
 
-type (ele_struct), pointer :: ele
-real(rp) rho, l_coop, l_1d, step, step_longest, l_per, slip_per
-integer je, n_wl, n_step, n_done, n_per, n_per_slip, n_bounded
-logical td
+real(rp) rho, l_coop, l_res
+integer n_wl
+logical td, from_file
+character(40) what
 
 !
 
+from_file = (run%beam_init%position_file /= '')
 rho = described_pierce ()
-run%rho_1d = rho
 run%sigma_beam = described_beam_size ()
-td = (run%beam_init%sig_z > 0 .or. &
+
+! The header states the Pierce parameter of the description, and for a beam that is read
+! that of the beam as built, beside its peak current (programs/lucifer.f90).
+
+if (.not. from_file) run%rho_1d = rho
+td = (from_file .or. run%beam_init%sig_z > 0 .or. &
       run%beam_init%grid(3)%x_max > run%beam_init%grid(3)%x_min .or. &
       run%slicing%window_length > 0 .or. run%slicing%n_slice > 0)
 
-! The spacing is derived only for a time-dependent description this program sizes
-! itself. In the steady state the one slice is periodic, so the spacing is not a
-! resolution. A run that loads its beam has no description to derive from. Both keep a
-! spacing of one wavelength, and the spacing is never left unset.
+! The spacing is derived for a time-dependent run whose beam gives a Pierce parameter. In
+! the steady state the one slice is periodic, so the spacing is not a resolution. A run
+! that starts from a dump has the slices of the dump. Both keep a spacing of one
+! wavelength, and the spacing is never left unset.
 
 if (run%slicing%n_wavelength == 0) then
   call fel_schema_mark (run, 'window.n_wavelength', fel_origin_derived$)
   if (td .and. rho > 0) then
     l_coop = run%winit%lambda0 / (4 * pi * rho)
-    n_wl = max(1, int(0.25_rp * l_coop / run%winit%lambda0))
+    l_res = l_coop;  what = 'cooperation length'
+    if (from_file .and. run%file_peak%sig_z < l_coop) then
+      l_res = run%file_peak%sig_z;  what = 'rms length of the bunch'
+    endif
+    n_wl = max(1, int(0.25_rp * l_res / run%winit%lambda0))
     run%slicing%n_wavelength = n_wl
-    call out_io (s_info$, r_name, 'Slice spacing \i0\ wavelengths, derived: a quarter of the ' // &
-                 'cooperation length \es10.3\ m at rho = \es10.3\ .', &
-                 i_array = [n_wl], r_array = [l_coop, rho])
+    if (from_file) then
+      call out_io (s_info$, r_name, 'Slice spacing \i0\ wavelengths, derived: a quarter of the ' // &
+                   trim(what) // '. The cooperation', &
+                   'length is \es10.3\ m at rho = \es10.3\ , and the rms length \es10.3\ m, both of ' // &
+                   trim(beam_source()) // '.', &
+                   i_array = [n_wl], r_array = [l_coop, rho, run%file_peak%sig_z])
+    else
+      call out_io (s_info$, r_name, 'Slice spacing \i0\ wavelengths, derived: a quarter of the ' // &
+                   'cooperation length \es10.3\ m at rho = \es10.3\ ', 'of ' // trim(beam_source()) // '.', &
+                   i_array = [n_wl], r_array = [l_coop, rho])
+    endif
   else if (td) then
     run%slicing%n_wavelength = 1
-    call out_io (s_info$, r_name, 'Slice spacing 1 wavelength: nothing to derive it from, ' // &
-                 'the beam being loaded rather than described.')
+    call out_io (s_info$, r_name, 'Slice spacing 1 wavelength: no Pierce parameter to derive it from.')
   else
     run%slicing%n_wavelength = 1
     call out_io (s_info$, r_name, 'Slice spacing 1 wavelength: the steady state is one periodic ' // &
@@ -930,21 +951,194 @@ if (run%slicing%n_wavelength == 0) then
   endif
 endif
 
-if (rho <= 0) return
+if (run%bparam%beam_file == '') call fel_derive_step (run, rho, td, beam_source())
 
-! The step, per element, where the input file states none.
+end subroutine derive_slicing_and_step
 
-l_1d = 0;  step_longest = 0
-n_done = 0;  n_bounded = 0
+!------------------------------------------------------------------------------
+! contains
+!+
+! Function beam_source () result (text)
+!
+! Routine to name the beam from which the setup derives a value, for its messages.
+!-
+
+function beam_source () result (text)
+
+character(440) text
+
+!
+
+text = 'the described beam'
+if (run%beam_init%position_file /= '') text = 'the bunch file ' // trim(run%beam_init%position_file)
+
+end function beam_source
+
+!------------------------------------------------------------------------------
+! contains
+!+
+! Subroutine read_bunch_file ()
+!
+! Routine to read the bunch of beam.position_file, and to find the stretch where it is
+! densest where a value is derived from it: the slice spacing, the grid, or the step of an
+! FEL element for which the lattice states none. The bunch is kept for the loader.
+!
+! The read draws random numbers for the jitter of the bunch center, which is zero. The
+! loader once read the file after it had set the seed, and drew its own numbers after
+! those. So the seed is set here for the read, the state after it is kept for the loader,
+! and the state before it is restored.
+!-
+
+subroutine read_bunch_file ()
+
+type (random_state_struct) state_before
+type (bunch_struct), pointer :: bp
+real(rp), allocatable :: s(:), w(:), cw(:), u(:,:)
+integer(8) t_0, t_1, t_rate
+integer je
+logical needed
+
+!
+
+if (run%beam_init%position_file == '' .or. run%bparam%beam_file /= '') return
+
+call system_clock (t_0, t_rate)
+call ran_default_state (get_state = state_before)
+call ran_seed_put (run%global%ran_seed)
+allocate (run%file_beam)
+call fel_read_bunch (run, run%file_beam, err_flag)
+call ran_default_state (get_state = run%file_ran_state)
+call ran_default_state (set_state = state_before)
+if (err_flag) return
+
+! The stretch. The loaders refuse a file with no live particle or no charge.
+
+needed = (run%slicing%n_wavelength == 0 .or. run%winit%grid_n_pts <= 0 .or. run%winit%grid_half_width <= 0)
 do je = 1, branch%n_ele_track
-  if (.not. is_fel(je)) cycle
-  ele => branch%ele(je)
-  l_per = ele%value(l_period$)
-  if (l_per <= 0) cycle
-  if (ele%value(ds_step$) /= l_per / 20) cycle
+  if (is_fel(je)) needed = (needed .or. fel_step_is_unset(branch%ele(je)))
+enddo
+bp => run%file_beam%bunch(1)
+if (needed .and. run%winit%lambda0 > 0 .and. count(bp%particle%state == alive$) > 1) then
+  call fel_sort_bunch (bp, sqrt(run%gamma0**2 - 1), s, w, cw, u)
+  call fel_bunch_peak (run, s, w, cw, u, run%winit%lambda0, run%file_peak)
+endif
+call system_clock (t_1)
+run%file_read_time = real(t_1 - t_0, rp) / t_rate
 
+if (run%file_peak%found) call out_io (s_info$, r_name, &
+      'The bunch file is densest over \es10.3\ m, with \i0\ particles: \es10.3\ A, normalized', &
+      'emittances \es10.3\ and \es10.3\ m rad.', i_array = [run%file_peak%n_particle], &
+      r_array = [run%file_peak%length, run%file_peak%current, run%file_peak%a_norm_emit, run%file_peak%b_norm_emit])
+
+end subroutine read_bunch_file
+
+end subroutine fel_setup_lattice
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Function fel_step_is_unset (ele) result (is_unset)
+!
+! Routine to return whether the lattice states no integration step for an undulator.
+!
+! Bmad's bookkeeper gives any wiggler with a period a step of l_period/20 when the lattice
+! states neither ds_step nor num_steps, and fills num_steps from it. That step is the only
+! mark it leaves, so that a lattice that states l_period/20 is taken as one that states none.
+!
+! Input:
+!   ele      -- ele_struct: An FEL element.
+!
+! Output:
+!   is_unset -- logical: True if the step is l_period/20.
+!-
+
+function fel_step_is_unset (ele) result (is_unset)
+
+type (ele_struct) ele
+logical is_unset
+
+!
+
+is_unset = (ele%value(l_period$) > 0 .and. ele%value(ds_step$) == ele%value(l_period$) / 20)
+
+end function fel_step_is_unset
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine fel_derive_step (run, rho, td, source)
+!
+! Routine to derive the integration step of every FEL element for which the lattice states
+! none (manual sec-element).
+!
+! The step is at most a twentieth of the one-dimensional gain length
+! lambda_u/(4 pi sqrt(3) rho), rounded down to whole periods and at least one. The element
+! takes the fewest equal steps that are no longer than that. Its own step is therefore a
+! whole number of periods only where the longest step divides the element. It replaces the
+! step of Bmad's bookkeeper (fel_step_is_unset), which resolves the wiggle the averaged
+! model has already averaged over. Any other stated step is kept.
+!
+! In a time-dependent run the derived step is also at most the step whose slippage
+! is run.step_slip_max slices, in whole periods and at least one. A field slice is coupled
+! to one beam slice for a step and then moved by the step's slippage. A step that slips it
+! r slices lets it meet one beam slice in r, and a start from noise is r times too strong
+! (check_step_slip of fel_setup). The gain alone knows nothing of a spacing that the input file
+! states: one wavelength per slice on a line whose gain length is 1.3 m gave a step of four
+! periods. run%step_from says what set the step of the first FEL element.
+!
+! With no Pierce parameter the step of Bmad's bookkeeper remains, with a warning.
+!
+! Note: A derived step exceeds a bound in one case, where one period exceeds it. A single
+! period is the least step, and check_step_slip then refuses the run if the beam has noise.
+!
+! Each count is taken with the tolerance fel_step_tol$, since a quotient that is a whole
+! number in exact arithmetic can fall on either side of it.
+!
+! Input:
+!   run    -- fel_run_struct: The run after its FEL elements are set up (%is_fel, %und_of), with
+!               the slice spacing settled (%slicing%n_wavelength).
+!   rho    -- real(rp): The Pierce parameter of the beam, zero where there is none.
+!   td     -- logical: Is the run time-dependent?
+!   source -- character(*): The beam that rho is of, for the messages.
+!
+! Output:
+!   run    -- fel_run_struct: The steps set (%lat), and %step_from.
+!-
+
+subroutine fel_derive_step (run, rho, td, source)
+
+type (fel_run_struct), target :: run
+type (branch_struct), pointer :: branch
+type (ele_struct), pointer :: ele
+real(rp) rho, l_1d, step, step_longest, l_per, slip_per
+integer je, je_first, n_step, n_done, n_per, n_per_slip, n_bounded, n_unset
+logical td
+character(*) source
+character(8) from
+character(*), parameter :: r_name = 'fel_derive_step'
+
+!
+
+branch => run%lat%branch(0)
+l_1d = 0;  step_longest = 0
+n_done = 0;  n_bounded = 0;  n_unset = 0;  je_first = 0
+do je = 1, branch%n_ele_track
+  if (.not. run%is_fel(je)) cycle
+  if (je_first == 0) je_first = je
+  ele => branch%ele(je)
+  if (.not. fel_step_is_unset(ele)) cycle
+  if (rho <= 0) then
+    n_unset = n_unset + 1
+    if (je == je_first) run%step_from = 'bmad'
+    cycle
+  endif
+
+  l_per = ele%value(l_period$)
   l_1d = twopi / (run%und_of(je)%ku * 4 * pi * sqrt(3.0_rp) * rho)
   n_per = max(1, int(l_1d / 20 / l_per))
+  from = 'gain'
 
   ! The periods whose slippage is step_slip_max slices. slip_per is the slippage of one
   ! period in wavelengths, which is 1 at resonance.
@@ -955,10 +1149,10 @@ do je = 1, branch%n_ele_track
     if (n_per_slip < n_per) then
       n_per = n_per_slip
       n_bounded = n_bounded + 1
-      if (n_done == 0) run%step_from = 'slice'
+      from = 'slice'
     endif
   endif
-  if (n_done == 0 .and. run%step_from /= 'slice') run%step_from = 'gain'
+  if (je == je_first) run%step_from = from
 
   step = n_per * l_per
   n_step = max(1, ceiling(ele%value(l$) / step - fel_step_tol$))
@@ -968,21 +1162,365 @@ do je = 1, branch%n_ele_track
   n_done = n_done + 1
 enddo
 
-if (n_done > 0 .and. n_bounded == 0) then
+if (n_unset > 0) then
+  call out_io (s_warn$, r_name, 'The lattice states no ds_step for \i0\ FEL element(s), and ' // trim(source) // &
+               ' gives no Pierce', 'parameter to derive one from. The step is Bmad''s, a twentieth of a period.', &
+               i_array = [n_unset])
+elseif (n_done > 0 .and. n_bounded == 0) then
   call out_io (s_info$, r_name, 'Integration step \es10.3\ m on \i0\ element(s), derived: a ' // &
                'twentieth of the gain length \es10.3\ m, in whole periods, fitted to the element.', &
+               'The gain length is that of ' // trim(source) // '.', &
                i_array = [n_done], r_array = [step_longest, l_1d])
 elseif (n_done > 0) then
   call out_io (s_info$, r_name, 'Integration step \es10.3\ m on \i0\ element(s), derived. On \i0\ of ' // &
                'them the slippage of \f0.2\ slice(s) is the bound, in whole periods, and on the rest', &
                'a twentieth of the gain length \es10.3\ m. The step is fitted to the element.', &
+               'The gain length is that of ' // trim(source) // '.', &
                i_array = [n_done, n_bounded], r_array = [step_longest, run%global%step_slip_max, l_1d])
 endif
 
-end subroutine derive_slicing_and_step
+end subroutine fel_derive_step
 
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine fel_bunch_from_beam_init (run, beam_b, err_flag)
+!
+! Routine to give the one bunch every slicing path starts from: the bunch of
+! beam.position_file, which fel_setup_lattice has read, or one that Bmad's
+! init_beam_distribution generates from the beam_init description. The two sources meet
+! here, so the loaders never ask which one they have.
+!
+! Input:
+!   run      -- fel_run_struct: The run after fel_setup_lattice.
+!
+! Output:
+!   run      -- fel_run_struct: %file_beam deallocated, since beam_b has its bunch.
+!   beam_b   -- beam_struct: The bunch, %bunch(1).
+!   err_flag -- logical: Set True if there is an error. False otherwise.
+!-
 
-end subroutine fel_setup_lattice
+subroutine fel_bunch_from_beam_init (run, beam_b, err_flag)
+
+type (fel_run_struct), target :: run
+type (beam_struct), target :: beam_b
+logical err_flag
+
+!
+
+err_flag = .false.
+if (allocated(run%file_beam)) then
+  call move_alloc (run%file_beam%bunch, beam_b%bunch)
+  deallocate (run%file_beam)
+  call ran_default_state (set_state = run%file_ran_state)
+  return
+endif
+call fel_read_bunch (run, beam_b, err_flag)
+
+end subroutine fel_bunch_from_beam_init
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine fel_read_bunch (run, beam_b, err_flag)
+!
+! Routine to read the bunch of beam.position_file, in openPMD or in Bmad's own ASCII, or to
+! generate one from the beam_init description where the key is blank. Bmad's
+! init_beam_distribution does both.
+!
+! Input:
+!   run      -- fel_run_struct: The run after the lattice is parsed (%lat, %beam_init).
+!
+! Output:
+!   beam_b   -- beam_struct: The bunch, %bunch(1).
+!   err_flag -- logical: Set True if there is an error. False otherwise.
+!-
+
+subroutine fel_read_bunch (run, beam_b, err_flag)
+
+type (fel_run_struct), target :: run
+type (beam_struct), target :: beam_b
+type (beam_init_struct), pointer :: beam_init
+logical err_flag
+integer n_save
+character(*), parameter :: r_name = 'fel_read_bunch'
+
+!
+
+err_flag = .false.
+beam_init => run%beam_init
+if (beam_init%position_file == '' .and. beam_init%n_particle < 1) then
+  call out_io (s_error$, r_name, 'BEAM.N_PARTICLE MUST BE POSITIVE.')
+  err_flag = .true.;  return
+endif
+
+! Check where a bunch file was written before it is read, ahead of every slicing path.
+! A frame of one slice reaches this path. The patch-count refusal below catches a
+! windowed dump, and a steady-state frame has the single patch that refusal lets by.
+
+if (beam_init%position_file /= '') then
+  call fel_assert_not_interior_frame (beam_init%position_file, 'BEAM.POSITION_FILE', err_flag)
+  if (err_flag) return
+endif
+
+! Bmad's file read keeps only the first beam.n_particle particles when it is set.
+! Here the count means the macroparticles per slice. So the read sees zero and takes the
+! whole file.
+
+n_save = beam_init%n_particle
+if (beam_init%position_file /= '') beam_init%n_particle = 0
+beam_init%n_bunch = 1
+call init_beam_distribution (run%lat%branch(0)%ele(0), run%lat%param, beam_init, beam_b, err_flag)
+beam_init%n_particle = n_save
+if (err_flag) return
+
+! A file Bmad reads as several bunches is this tracker's own beam dump. It has one
+! particle patch per slice, each slice's time counted from its own start. Read as a
+! bunch, its slices would collapse onto one another. The dump path is beam.file.
+
+if (size(beam_b%bunch) > 1) then
+  call out_io (s_error$, r_name, 'THE FILE HOLDS \i0\ PARTICLE PATCHES, WHICH IS A BEAM DUMP IN SLICES', &
+                                 'AND NOT A BUNCH. LOAD IT WITH beam.file, NOT beam.position_file.', &
+                                 'FILE: ' // trim(beam_init%position_file), i_array = [size(beam_b%bunch)])
+  err_flag = .true.;  return
+endif
+
+if (beam_init%position_file /= '') then
+  call out_io (s_info$, r_name, 'Read \i0\ particles from: ' // trim(beam_init%position_file), &
+               i_array = [size(beam_b%bunch(1)%particle)])
+else
+  call out_io (s_info$, r_name, 'Generated \i0\ particles from beam_init.', &
+               i_array = [size(beam_b%bunch(1)%particle)])
+endif
+
+end subroutine fel_read_bunch
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine fel_sort_bunch (bunch, p0_mc, s, w, cw, u)
+!
+! Routine to give the live particles of a bunch in the order of their arrival time, as a
+! length tau = -z/beta, with the five other coordinates as a slice stores them.
+!
+! Input:
+!   bunch   -- bunch_struct: The bunch.
+!   p0_mc   -- real(rp): The reference momentum over m c.
+!
+! Output:
+!   s(:)    -- real(rp), allocatable: Arrival times [m], ascending.
+!   w(:)    -- real(rp), allocatable: Charges [C].
+!   cw(0:)  -- real(rp), allocatable: Cumulative charge [C]. cw(0) is zero.
+!   u(5,:)  -- real(rp), allocatable: x, px, y, py and pz, the momenta over p0_mc.
+!-
+
+subroutine fel_sort_bunch (bunch, p0_mc, s, w, cw, u)
+
+type (bunch_struct), target :: bunch
+type (coord_struct), pointer :: cp
+real(rp), allocatable :: s(:), w(:), cw(:), u(:,:), s_in(:)
+real(rp) p0_mc, p_mc
+integer, allocatable :: indx(:), ix_live(:)
+integer m, i, ip
+
+!
+
+m = count(bunch%particle%state == alive$)
+allocate (s_in(m), indx(m), ix_live(m), s(m), w(m), cw(0:m), u(5,m))
+i = 0
+do ip = 1, size(bunch%particle)
+  cp => bunch%particle(ip)
+  if (cp%state /= alive$) cycle
+  i = i + 1
+  ix_live(i) = ip
+  p_mc = (1 + cp%vec(6)) * cp%p0c / m_electron
+  s_in(i) = -cp%vec(5) * sqrt(p_mc**2 + 1) / p_mc
+enddo
+call indexer (s_in, indx)
+cw(0) = 0
+do i = 1, m
+  cp => bunch%particle(ix_live(indx(i)))
+  p_mc = (1 + cp%vec(6)) * cp%p0c / m_electron
+  s(i) = s_in(indx(i))
+  w(i) = cp%charge
+  cw(i) = cw(i-1) + w(i)
+  u(1,i) = cp%vec(1);  u(2,i) = cp%vec(2) * cp%p0c / (m_electron * p0_mc)
+  u(3,i) = cp%vec(3);  u(4,i) = cp%vec(4) * cp%p0c / (m_electron * p0_mc)
+  u(5,i) = (p_mc - p0_mc) / p0_mc
+enddo
+
+end subroutine fel_sort_bunch
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine fel_bunch_peak (run, s, w, cw, u, length_min, peak)
+!
+! Routine to find the stretch of a bunch file in which the bunch is densest, and its
+! current, size and emittances.
+!
+! The length of the stretch is the shortest that holds fel_electrons_candidates$ particles,
+! and at least length_min. It is found as the shortest distance from a particle to the one
+! that number after it. The stretch is the one of that length with the most charge. Its
+! current and size give the one-dimensional Pierce parameter in the form of
+! fel_pierce_of_beam, and from it the cooperation length. Where that is the shorter, the
+! current of the stretch is a mean below the peak of the bunch. The stretch is then
+! shortened to the cooperation length and evaluated again, in three passes at most.
+!
+! Input:
+!   run        -- fel_run_struct: The run after its FEL elements are set up.
+!   s(:), w(:), cw(0:), u(5,:) -- real(rp): The particles in order (fel_sort_bunch).
+!   length_min -- real(rp): The least length of the stretch [m].
+!
+! Output:
+!   peak       -- fel_bunch_peak_struct: The stretch.
+!-
+
+subroutine fel_bunch_peak (run, s, w, cw, u, length_min, peak)
+
+type (fel_run_struct), target :: run
+type (fel_bunch_peak_struct) peak
+type (fel_und_struct), pointer :: und
+real(rp) s(:), w(:), cw(0:), u(:,:), length_min
+real(rp) len_s, cur, fc, wsum, xm, ym
+integer m, i, je, je_first, pass, lo, hi
+
+!
+
+peak = fel_bunch_peak_struct()
+m = size(s)
+
+peak%length_n = s(m) - s(1)
+do i = 1, m - fel_electrons_candidates$
+  peak%length_n = min(peak%length_n, s(i + fel_electrons_candidates$) - s(i))
+enddo
+peak%length_n = max(peak%length_n, length_min)
+
+je_first = 0
+do je = 1, run%lat%branch(0)%n_ele_track
+  if (run%is_fel(je)) then
+    je_first = je
+    exit
+  endif
+enddo
+
+len_s = peak%length_n
+do pass = 1, 3
+  lo = 1;  hi = 1;  cur = 0;  peak%ix_center = 1
+  do i = 1, m
+    do while (s(lo) < s(i) - 0.5_rp * len_s)
+      lo = lo + 1
+    enddo
+    do while (hi < m)
+      if (s(hi+1) > s(i) + 0.5_rp * len_s) exit
+      hi = hi + 1
+    enddo
+    if (cw(hi) - cw(lo-1) > cur) then
+      cur = cw(hi) - cw(lo-1);  peak%ix_center = i
+    endif
+  enddo
+  call fel_window_bounds (s, s(peak%ix_center), len_s, lo, hi)
+  wsum = cw(hi) - cw(lo-1)
+  if (wsum <= 0) return
+  peak%length = len_s
+  peak%n_particle = hi - lo + 1
+  peak%current = wsum * c_light / len_s
+  peak%sig_z = cw(m) * c_light / (sqrt(twopi) * peak%current)
+  xm = sum(w(lo:hi) * u(1,lo:hi)) / wsum
+  ym = sum(w(lo:hi) * u(3,lo:hi)) / wsum
+  peak%sigma = sqrt(0.5_rp * (sum(w(lo:hi) * (u(1,lo:hi) - xm)**2) + &
+                              sum(w(lo:hi) * (u(3,lo:hi) - ym)**2)) / wsum)
+  peak%a_norm_emit = plane_emit (1)
+  peak%b_norm_emit = plane_emit (3)
+  peak%found = (peak%sigma > 0)
+
+  if (je_first == 0 .or. peak%sigma <= 0) exit
+  und => run%und_of(je_first)
+  fc = fel_und_coupling (und, 1)
+  if (und%ku <= 0 .or. fc == 0) exit
+  peak%rho = ((peak%current / (4 * pi * m_electron / (mu_0_vac * c_light))) * fc**2 / &
+              (8 * run%gamma0**3 * peak%sigma**2 * und%ku**2)) ** (1.0_rp / 3.0_rp)
+  peak%l_coop = run%winit%lambda0 / (4 * pi * peak%rho)
+  if (max(peak%l_coop, length_min) >= len_s) exit
+  len_s = max(peak%l_coop, length_min)
+enddo
+
+!------------------------------------------------------------------------------
+contains
+
+! The normalized emittance of the coordinate k and its momentum over the stretch.
+
+function plane_emit (k) result (emit)
+
+real(rp) emit, q_m, p_m, qq, pp, qp
+integer k
+
+q_m = sum(w(lo:hi) * u(k,lo:hi)) / wsum
+p_m = sum(w(lo:hi) * u(k+1,lo:hi)) / wsum
+qq = sum(w(lo:hi) * (u(k,lo:hi) - q_m)**2) / wsum
+pp = sum(w(lo:hi) * (u(k+1,lo:hi) - p_m)**2) / wsum
+qp = sum(w(lo:hi) * (u(k,lo:hi) - q_m) * (u(k+1,lo:hi) - p_m)) / wsum
+emit = sqrt(max(qq * pp - qp**2, 0.0_rp)) * sqrt(run%gamma0**2 - 1)
+
+end function plane_emit
+
+end subroutine fel_bunch_peak
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine fel_window_bounds (s, s_c, win, lo, hi)
+!
+! Routine to find the particles strictly inside the window of length win about s_c. They
+! are lo to hi, and hi = lo - 1 where there is none.
+!
+! Input:
+!   s(:) -- real(rp): Arrival times [m], ascending.
+!   s_c  -- real(rp): Center of the window [m].
+!   win  -- real(rp): Its length [m].
+!
+! Output:
+!   lo   -- integer: The first particle inside.
+!   hi   -- integer: The last particle inside.
+!-
+
+subroutine fel_window_bounds (s, s_c, win, lo, hi)
+
+real(rp) s(:), s_c, win
+integer lo, hi, a, b, mid
+
+! lo is the first particle after s_c - win/2, by bisection.
+
+a = 1;  b = size(s) + 1
+do while (a < b)
+  mid = (a + b) / 2
+  if (s(mid) > s_c - 0.5_rp * win) then
+    b = mid
+  else
+    a = mid + 1
+  endif
+enddo
+lo = a
+
+! hi is the last particle before s_c + win/2.
+
+a = lo - 1;  b = size(s)
+do while (a < b)
+  mid = (a + b + 1) / 2
+  if (s(mid) < s_c + 0.5_rp * win) then
+    a = mid
+  else
+    b = mid - 1
+  endif
+enddo
+hi = a
+
+end subroutine fel_window_bounds
 
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------

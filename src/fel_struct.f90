@@ -425,6 +425,28 @@ type fel_beam_init_param_struct
 end type
 
 !+
+! Struct fel_bunch_peak_struct
+!
+! The stretch of a bunch file in which the bunch is densest (fel_bunch_peak). A run whose
+! beam is read from beam.position_file takes its Pierce parameter from it.
+!-
+
+type fel_bunch_peak_struct
+  logical :: found = .false.            ! The stretch has charge and a transverse size.
+  integer :: ix_center = 0              ! The particle at the center, in the order of arrival.
+  integer :: n_particle = 0             ! Particles in the stretch.
+  real(rp) :: length = 0                ! Length of the stretch [m].
+  real(rp) :: length_n = 0              ! Shortest length that holds fel_electrons_candidates$ particles [m].
+  real(rp) :: current = 0               ! Mean current of the stretch [A].
+  real(rp) :: sig_z = 0                 ! Rms length of the Gaussian bunch of that current and the bunch's charge [m].
+  real(rp) :: sigma = 0                 ! Its rms size, the quadratic mean of the two planes [m].
+  real(rp) :: a_norm_emit = 0           ! Its normalized emittance in x [m rad].
+  real(rp) :: b_norm_emit = 0           ! The same in y [m rad].
+  real(rp) :: rho = 0                   ! Pierce parameter of that current and size, 0 with no FEL element.
+  real(rp) :: l_coop = 0                ! Its cooperation length [m], 0 where rho is.
+end type
+
+!+
 ! Struct fel_run_struct
 !
 ! The assembled state of one run: the parsed lattice, the beam, the field set, the
@@ -453,12 +475,22 @@ type fel_run_struct
   ! states every key's.
   integer, allocatable :: key_origin(:)
   character(400) :: input_file = ''        ! The input file as it was named.
-  ! What the setup estimated from the described beam, 0 where a dump is loaded and
-  ! nothing describes it: the one-dimensional Pierce parameter and the rms beam size.
+  ! What the setup estimated before the beam is built: the one-dimensional Pierce parameter
+  ! of the described beam, and the rms beam size of the described beam or of a bunch file.
+  ! The size is 0 for a dump, and for a file from which no value is derived. The Pierce
+  ! parameter is 0 for both, and the program then takes that of the beam as built.
   real(rp) :: rho_1d = 0, sigma_beam = 0
+  ! The bunch of beam.position_file. fel_setup_lattice reads it, since the spacing, the step
+  ! and the grid are derived from it, and the loader takes it with the state of the random
+  ! numbers that the read leaves (fel_bunch_from_beam_init).
+  type (beam_struct), allocatable :: file_beam
+  type (random_state_struct) :: file_ran_state
+  real(rp) :: file_read_time = 0           ! The time of the read [s].
+  type (fel_bunch_peak_struct) :: file_peak
   ! The slippage of one integration step in planes of the field, the largest over the FEL
   ! elements, 0 in a run of one slice (check_step_slip of fel_setup). And what set the
-  ! step of the first FEL element: 'lattice', or for a derived step 'gain' or 'slice'.
+  ! step of the first FEL element: 'lattice', for a derived step 'gain' or 'slice', and
+  ! 'bmad' where neither the lattice nor the gain gives one.
   real(rp) :: step_slip = 0
   character(8) :: step_from = 'lattice'
   real(rp) :: filter_edge = 0              ! The source filter's edge as an angle [rad], 0 with no filter.
