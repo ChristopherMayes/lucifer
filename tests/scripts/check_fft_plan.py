@@ -15,11 +15,16 @@ input file name `estimate` as the plan in use.
 One time-dependent probe, eight slices on a 128-point grid, is run:
 
   1. Under `wisdom` twice. Every array of the two stats files is the same.
-  2. Under `estimate`. Where the plan in use under `wisdom` is the recorded one, the two
-     runs differ in at least one array, which shows the recorded plan is the one that
-     ran, and the window energy of the two agrees to RTOL. Where it is the
-     estimated one, as on a platform the text was not measured on, every array of the
-     `wisdom` run is the `estimate` run's.
+  2. Under `estimate`. Where the plan in use under `wisdom` is the recorded one, the
+     window energy of the two runs agrees to RTOL, and a pair of runs on a 256-point grid
+     differs in at least one array, which shows the recorded plan is the one that ran. On
+     128 points the two plans of a build can differ in the order of the memory alone and
+     give the same bits, as those of the FFTW build with signature 93a54889 do. Where the
+     plan in use is the estimated one, as on a platform without a recorded text, every
+     array of the `wisdom` run is the `estimate` run's. On Apple silicon the plan in use
+     must be the recorded one, since the source has a text for each signature of the
+     conda-forge packages of FFTW 3.3.11. A build with another signature fails here until
+     util/make_fft_wisdom.py has added its text.
   3. Under `measure`, held to `estimate` in the window energy at RTOL. The difference
      is printed and not recorded, since the plan of this run can differ from the next.
   4. On a 127-point grid under `wisdom`, a size the recorded text does not hold. The
@@ -36,8 +41,8 @@ One time-dependent probe, eight slices on a 128-point grid, is run:
 Every run here but those of 6 has neither a home nor a cache directory in its
 environment, so no wisdom file of the machine reaches it.
 
-The script also prints the field solve's seconds on a 256-point grid under `estimate`
-and under `measure`. They are printed for a reader of the log and are not judged.
+The script also prints the field solve's seconds on the 256-point grid under each value
+of the key. They are printed for a reader of the log and are not judged.
 
 Run by the validation suite. Exits nonzero on failure.
 """
@@ -46,6 +51,7 @@ from __future__ import annotations
 
 import argparse
 import pathlib
+import platform
 import subprocess
 import sys
 
@@ -68,9 +74,9 @@ PURPOSE = (
     "run under the recorded plan or under the estimated plan is reproduced to the bit, and that a "
     "wisdom file ([](#ug-cache)) is written, read and turned off as the key "
     "`run.fft_wisdom_file` states. The probe is a time-dependent run of eight slices on a "
-    "128-point grid at eight threads, with shot noise from a fixed seed. Every run but those of "
-    "the wisdom file has neither a home directory nor a cache directory in its environment, so "
-    "that no wisdom file of the computer reaches it. Two runs are compared in one of two ways. The "
+    "128-point grid at eight threads, or of sixteen on a 256-point grid, with shot noise from a "
+    "fixed seed. Every run but those of the wisdom file has neither a home directory nor a cache "
+    "directory in its environment, so that no wisdom file of the computer reaches it. Two runs are compared in one of two ways. The "
     "count of the arrays that differ is the number of arrays of the stats file that differ in any "
     "byte between the two runs or that one file lacks, apart from the groups `params`, `meta` and "
     "`timing` and the array `setup/fft_plan`. The difference of the energy is the largest "
@@ -83,16 +89,20 @@ W_TWICE = (
     "source records, with no timing, and one plan gives one rounding.")
 W_USED = (
     "The stats file of the first run under `wisdom` names the plan in use in `setup/fft_plan`. "
-    "The name is required to be `wisdom`, where the FFTW of the build accepts the recorded text, "
-    "or `estimate`, where it does not. The name `wisdom_file` is excluded, since no wisdom file "
-    "reaches the run.")
+    "On a Mac with Apple silicon the name is required to be `wisdom`. The source records a text "
+    "for each of the two signatures that the conda-forge packages of FFTW 3.3.11 have on that "
+    "platform, and a build that accepts neither fails here until `util/make_fft_wisdom.py` has "
+    "added its text. On another platform "
+    "the name `estimate` is accepted as well, since the source has no text for it.")
 W_EST_NAME = "The stats file of the run under `estimate` is required to name `estimate` as the plan in use."
 W_DIFFER = (
-    "The value is the count of the arrays that differ between the run under `wisdom` and the run "
-    "under `estimate`. "
+    "The value is the count of the arrays that differ between a run under `wisdom` and a run "
+    "under `estimate`, both on a grid of 256 points. "
     "The check is made where the plan in use under `wisdom` is the recorded one, and the count is "
-    "required to be at least one. Two plans of one transform differ in the last bit of their "
-    "output, so a count of zero would show that the recorded plan was not the plan of the run.")
+    "required to be at least one. The two plans of 256 by 256 points have different factors, and "
+    "their outputs differ in the last bit, so a count of zero would show that the recorded plan "
+    "was not the plan of the run. On 128 points the two plans of one build of FFTW can have the "
+    "same arithmetic, and the count is not judged there.")
 W_ENERGY = (
     "The value is the difference of the energy between the run under `wisdom` and the run under "
     "`estimate`. "
@@ -280,16 +290,22 @@ def main():
           why=W_TWICE)
     used = plan_in_use(wd, "fp_w1")
     print(f"--- the plan in use under wisdom on a 128-point grid: {used}")
-    check_true("the plan in use is wisdom or estimate", used in ("wisdom", "estimate"), used,
-               why=W_USED)
+    recorded_here = platform.system() == "Darwin" and platform.machine() == "arm64"
+    if recorded_here and used != "wisdom":
+        print("    the FFTW of this build accepts no text of src/wavefront_wisdom_mod.f90: "
+              "util/make_fft_wisdom.py adds one")
+    check_true("the plan in use is the recorded one, where the source has one for the platform",
+               used == "wisdom" or (used == "estimate" and not recorded_here), used, why=W_USED)
 
     # 2. The estimated plan.
     run(exe, wd, "fp_e", "estimate")
     check_true("estimate: the stats file names estimate", plan_in_use(wd, "fp_e") == "estimate",
                why=W_EST_NAME)
+    for plan in ("estimate", "measure", "wisdom"):
+        run(exe, wd, f"fp_t_{plan}", plan, grid=256, window="16e-10")
     if used == "wisdom":
-        check("wisdom against estimate: stats arrays that differ", differing(wd, "fp_w1", "fp_e"), 1, "min",
-              why=W_DIFFER)
+        check("wisdom against estimate on a 256-point grid: stats arrays that differ",
+              differing(wd, "fp_t_wisdom", "fp_t_estimate"), 1, "min", why=W_DIFFER)
         check("wisdom against estimate: window energy", energy_difference(wd, "fp_w1", "fp_e"), RTOL,
               why=W_ENERGY)
     else:
@@ -358,9 +374,8 @@ def main():
     check("wisdom file turned off: stats arrays that differ from estimate",
           differing(wd, "fp_f0", "fp_e127"), 0, "equal", why=W_FILE_OFF)
 
-    # The field solve's seconds on a 256-point grid, for a reader of the log.
+    # The field solve's seconds on the 256-point grid, for a reader of the log.
     for plan in ("estimate", "measure", "wisdom"):
-        run(exe, wd, f"fp_t_{plan}", plan, grid=256, window="16e-10")
         print(f"    field solve on a 256-point grid, {plan}: {solve_seconds(wd, f'fp_t_{plan}'):.3f} s "
               f"(plan in use {plan_in_use(wd, f'fp_t_{plan}')}, not judged)")
 

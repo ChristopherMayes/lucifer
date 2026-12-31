@@ -6,12 +6,25 @@
 !
 ! wavefront_fft2 (wavefront_mod) transforms an n by n plane in place. The planner of
 ! FFTW finds a fast plan for that by timing, and what it finds differs from one planning
-! to the next. This text is its record of the plans one planning chose, for every
-! power-of-two n from 32 to 2048. wavefront_fft2_plan reads it and makes the same plans
-! in every run. A size it does not hold, or an FFTW that does not accept it, is planned
-! with FFTW_ESTIMATE.
+! to the next. A text of this module is its record of the plans one planning chose, for
+! every power-of-two n from 32 to 2048. wavefront_fft2_plan reads it and makes the same
+! plans in every run.
 !
-! Made with fftw-3.3.11, Darwin arm64, 2026-11-14.
+! A build of FFTW accepts the text of its own signature alone, and two builds of one
+! version can differ in it. The module holds one text for each build that was measured. A
+! size that the text does not hold, or a build with no text here, is planned from a
+! wisdom file or with FFTW_ESTIMATE.
+!-
+
+module wavefront_wisdom_mod
+
+implicit none
+
+! The lines of each text. A line of FFTW's is one or more elements here, and
+! wavefront_wisdom_text joins them.
+
+! Signature 4be12fff, fftw-3.3.11, Darwin arm64, 2026-11-14.
+! The conda package fftw is 3.3.11-nompi_haf1500d_100.
 ! One transform on one thread, in microseconds, as the script timed it:
 !
 !       n     estimated       wisdom
@@ -22,17 +35,8 @@
 !     512       5282.9       1285.2
 !    1024      38095.1       6420.4
 !    2048     132349.0      34952.9
-!-
 
-module wavefront_wisdom_mod
-
-implicit none
-
-! The lines of the wisdom text. A line of FFTW's is one or more elements here, and
-! wavefront_fft2_plan joins them.
-
-character(*), parameter :: wf_wisdom_made_with = 'fftw-3.3.11'
-character(120), parameter :: wf_wisdom_line(*) = [character(120) :: &
+character(120), parameter :: wf_wisdom_4be12fff(*) = [character(120) :: &
     '(fftw-3.3.11 fftw_wisdom #x4be12fff #x7b2df9b2 #xa5975329 #x385b0041', &
     '  (fftw_dft_r2hc_register 0 #x11048 #x11048 #x0 #xa5d67031 #xdfec2f80 #x33fc227a #x27fc6b1f)', &
     '  (fftw_dft_indirect_register 0 #x10048 #x10048 #x0 #x92cccee9 #xa187034e #xef995645 #x96d40f55)', &
@@ -233,5 +237,208 @@ character(120), parameter :: wf_wisdom_line(*) = [character(120) :: &
     '  (fftw_dft_nop_register 0 #x11048 #x11048 #x0 #x0ef9e79c #xe1a63e50 #xda3e92d9 #x02303b9d)', &
     '  (fftw_dft_rank_geq2_register 0 #x11048 #x11048 #x0 #xc4ffcadd #xf103cdf8 #x18a4ad76 #xf2636dd6)', &
     ')']
+
+! Signature 93a54889, fftw-3.3.11-neon, Darwin arm64, 2026-12-30.
+! The conda package fftw is 3.3.11-nompi_h24d2f3d_102.
+! One transform on one thread, in microseconds, as the script timed it:
+!
+!       n     estimated       wisdom
+!      32          1.2          1.2
+!      64          5.1          5.3
+!     128         62.4         35.5
+!     256        628.3        198.0
+!     512       3210.1        851.1
+!    1024      21491.8       3988.8
+!    2048      90266.1      24029.7
+
+character(120), parameter :: wf_wisdom_93a54889(*) = [character(120) :: &
+    '(fftw-3.3.11 fftw_wisdom #x93a54889 #x9a1f31f1 #x54a5de02 #x451284e0', &
+    '  (fftw_dft_nop_register 0 #x11048 #x11048 #x0 #x891ea997 #xd031f846 #x82f47259 #x7712fe1d)', &
+    '  (fftw_rdft_rank0_register 3 #x11048 #x11048 #x0 #x5de882fc #xe876c42b #x6f1d5985 #x2cf5ef06)', &
+    '  (fftw_dft_r2hc_register 0 #x10048 #x10048 #x0 #xc17806bd #x9e4708b6 #x02ee24f0 #x87532494)', &
+    '  (fftw_dft_buffered_register 1 #x11048 #x11048 #x0 #xe887b644 #x09f0d2a9 #x4bd5cdaf #xfefa24e5)', &
+    '  (fftw_dft_vrank_geq1_register 0 #x10048 #x10048 #x0 #x97b6fbb0 #xe092680b #x99973dda #x1bac3763)', &
+    '  (fftw_codelet_n1bv_32_neon 0 #x10448 #x10448 #x0 #x28777cd0 #x49b81c23 #x673ad859 #x8bc7f025)', &
+    '  (fftw_codelet_n1bv_64_neon 0 #x11048 #x11048 #x0 #x7163ba3d #x885b3b25 #x67a75ffb #xc5b0d454)', &
+    '  (fftw_codelet_n1bv_32_neon 0 #x11048 #x11048 #x0 #x32eab17e #x1682a89f #x4b1fd874 #x8d38bd67)', &
+    '  (fftw_dft_r2hc_register 0 #x11048 #x11048 #x0 #x083359ff #xc6bba523 #x56d8b28c #x6f9bc4fb)', &
+    '  (fftw_rdft_rank0_register 3 #x11048 #x11048 #x0 #x4745c067 #xe163a403 #x4aaab84f #x5354de65)', &
+    '  (fftw_dft_r2hc_register 0 #x10048 #x10048 #x0 #x39bc408c #x91a8cd08 #xa7101f3b #xe6024f2e)', &
+    '  (fftw_codelet_n1fv_128_neon 0 #x11048 #x11048 #x0 #x7395a3a5 #xdc10ecbc #x5e033642 #xfa4f0fd3)', &
+    '  (fftw_codelet_t2fv_4_neon 0 #x10048 #x10048 #x0 #x855a39a5 #x60474746 #x4c7af441 #x90629af3)', &
+    '  (fftw_dft_nop_register 0 #x11048 #x11048 #x0 #x6f5e0f6c #x2c374827 #xf6d84ac9 #x85592c71)', &
+    '  (fftw_codelet_t2bv_4_neon 0 #x11048 #x11048 #x0 #x0f83519e #xd26c11f0 #x1eb9444c #x2cecc8d1)', &
+    '  (fftw_dft_rank_geq2_register 0 #x11048 #x11048 #x0 #xcf6a34c0 #x8f0400db #xd08f871b #x7daa68e8)', &
+    '  (fftw_rdft_rank0_register 3 #x11048 #x11048 #x0 #xcc6b0242 #x3c5f8af6 #xcf57ee5f #x710ee5d1)', &
+    '  (fftw_dft_vrank_geq1_register 0 #x11048 #x11048 #x0 #x6a3a293e #x3f8a6a3c #x7a256ea6 #xcf6c1658)', &
+    '  (fftw_dft_r2hc_register 0 #x10048 #x10048 #x0 #xf3059176 #x416c7d3b #xc28b7555 #x6cf202d0)', &
+    '  (fftw_codelet_q1fv_4_neon 0 #x11048 #x11048 #x0 #xcdc7fd70 #xe7f16ea9 #xf5cdec09 #x6f4a1b88)', &
+    '  (fftw_dft_buffered_register 1 #x11048 #x11048 #x0 #xfea5fdfe #xc3c0839c #xfda581de #xb960c9ea)', &
+    '  (fftw_dft_nop_register 0 #x11048 #x11048 #x0 #x89adc3cc #xac327921 #xcaf24741 #xd3e2dfa4)', &
+    '  (fftw_codelet_t2bv_16_neon 0 #x10048 #x10048 #x0 #xc09bf92f #xb44e8181 #xfd6d0e39 #xd9f55805)', &
+    '  (fftw_dft_rank_geq2_register 0 #x11048 #x11048 #x0 #x686cb803 #xdec89edd #x683c9e45 #xeb944e89)', &
+    '  (fftw_codelet_t2fv_2_neon 0 #x11048 #x11048 #x0 #x6e800d78 #x430422a3 #x85efad29 #xc12c36a9)', &
+    '  (fftw_dft_vrank_geq1_register 0 #x11048 #x11048 #x0 #xd5593772 #x71fe009c #xbf080375 #xd3d42f46)', &
+    '  (fftw_codelet_n1bv_64_neon 0 #x10448 #x10448 #x0 #xfb2108e9 #xa970b655 #x1d36474d #xd5604203)', &
+    '  (fftw_dft_rank_geq2_register 0 #x11048 #x11048 #x0 #x0a683c68 #x0d941f12 #x584fe848 #x20155eb1)', &
+    '  (fftw_codelet_n1fv_128_neon 0 #x11048 #x11048 #x0 #x6d0a6a31 #x165b38f3 #x66d1031a #xab87baf6)', &
+    '  (fftw_codelet_n1fv_64_neon 0 #x10048 #x10048 #x0 #xd2ae67dc #x8c5f1ef8 #x8e6ef277 #x893db4f3)', &
+    '  (fftw_codelet_n1bv_32_neon 0 #x11048 #x11048 #x0 #x2d2026ad #x01c3bb47 #xa210ebaa #x9f86c65e)', &
+    '  (fftw_dft_r2hc_register 0 #x10048 #x10048 #x0 #xc8046663 #xe907e283 #x16482ef6 #x432926e3)', &
+    '  (fftw_codelet_n1fv_128_neon 0 #x10448 #x10448 #x0 #x093a871b #x22211ee7 #xd7a5169a #x1057bf0e)', &
+    '  (fftw_dft_r2hc_register 0 #x10048 #x10048 #x0 #x9057f909 #xcff80519 #x9280f4ad #x27663592)', &
+    '  (fftw_codelet_q1bv_4_neon 0 #x11048 #x11048 #x0 #x592e8a65 #x89ae0e30 #x1cfb09f9 #x5e4c6ddc)', &
+    '  (fftw_codelet_t2bv_16_neon 0 #x10048 #x10048 #x0 #xe56e70bf #x6f5443e3 #x49c61ba1 #xcb090258)', &
+    '  (fftw_rdft_rank0_register 2 #x10048 #x10048 #x0 #x0b1d8731 #x0f3ca2b9 #xf86a6f7d #x50d058a1)', &
+    '  (fftw_rdft_rank0_register 4 #x10048 #x10048 #x0 #x37bdeb0f #x06700963 #xa4011b4c #x085d0742)', &
+    '  (fftw_codelet_n1bv_64_neon 0 #x11048 #x11048 #x0 #x040789d5 #x2d6e0b1e #xfce554ba #xbd8fc4e9)', &
+    '  (fftw_codelet_t2bv_2_neon 0 #x11048 #x11048 #x0 #x98fa926d #x515b8651 #xa8cce4d8 #x0e995230)', &
+    '  (fftw_codelet_t2fv_16_neon 0 #x10048 #x10048 #x0 #xccf960d2 #xbfbbc0f9 #xe7f5f87d #x52b1848f)', &
+    '  (fftw_dft_rank_geq2_register 0 #x11048 #x11048 #x0 #x5b81a358 #x25405cf3 #x49c092b1 #x9cd838ae)', &
+    '  (fftw_dft_buffered_register 1 #x11048 #x11048 #x0 #x5b68fcfb #xc857e64c #xdb374077 #x5b83e0c3)', &
+    '  (fftw_dft_vrank_geq1_register 1 #x11048 #x11048 #x0 #x6b77f0a8 #xb75621de #x7c1dcf0a #xb4b307ad)', &
+    '  (fftw_dft_indirect_register 0 #x10048 #x10048 #x0 #xac95ab0f #xac6cca65 #x3c9178d1 #x36223252)', &
+    '  (fftw_dft_vrank_geq1_register 0 #x11048 #x11048 #x0 #x9a3fb87f #x0457692e #x12c7e95f #xdb6a57b3)', &
+    '  (fftw_dft_buffered_register 1 #x11048 #x11048 #x0 #x3b52fc68 #xad70e36d #x53f0f172 #x141410d2)', &
+    '  (fftw_codelet_n1fv_32_neon 0 #x11048 #x11048 #x0 #x755ca274 #x18f63ae5 #xd1001df0 #xd60df94f)', &
+    '  (fftw_codelet_q1fv_4_neon 0 #x11048 #x11048 #x0 #xcb264271 #x0f792c05 #xdc2ec99e #x51f83918)', &
+    '  (fftw_dft_vrank_geq1_register 0 #x10448 #x10448 #x0 #x3429822c #xb2f400b3 #x4fe159a8 #xbce4a882)', &
+    '  (fftw_rdft_rank0_register 2 #x11048 #x11048 #x0 #xd2a0d5c0 #x1b56f5a7 #xdc26b006 #xe8c74350)', &
+    '  (fftw_dft_vrank_geq1_register 0 #x10048 #x10048 #x0 #x292651ba #x04781eec #x6e6753d8 #x2b732370)', &
+    '  (fftw_dft_r2hc_register 0 #x11048 #x11048 #x0 #x5191ac7d #x405015df #xc9de73b5 #xf9517aeb)', &
+    '  (fftw_dft_buffered_register 1 #x11048 #x11048 #x0 #x0fef8f3b #x25278199 #x2abb6a15 #x51296f2a)', &
+    '  (fftw_dft_nop_register 0 #x11048 #x11048 #x0 #x103d9ee2 #xf015cac8 #x999268a2 #x3b0a57a8)', &
+    '  (fftw_codelet_n1bv_128_neon 0 #x10448 #x10448 #x0 #xbeeabb4a #xc13dca6b #xed2226f4 #x5f2c36bf)', &
+    '  (fftw_codelet_n1fv_64_neon 0 #x10448 #x10448 #x0 #x7779e5b8 #xaf296703 #x3b72b7bb #x63c2cc43)', &
+    '  (fftw_dft_nop_register 0 #x11048 #x11048 #x0 #x0525f24b #xb54c9a94 #x3a8c895f #xaa528440)', &
+    '  (fftw_dft_r2hc_register 0 #x11048 #x11048 #x0 #x3b13cc49 #x5cda63f9 #x9828dab6 #xc3c6a8ba)', &
+    '  (fftw_dft_rank_geq2_register 0 #x11048 #x11048 #x0 #x40a5ffba #xee150c5a #xd470691c #x36ac853d)', &
+    '  (fftw_dft_buffered_register 0 #x11048 #x11048 #x0 #x8f77db52 #x06f8aab2 #xb7d484ad #xeabc64fc)', &
+    '  (fftw_dft_vrank_geq1_register 0 #x11048 #x11048 #x0 #xfed68369 #xac895f69 #xff64180b #x3aebfffd)', &
+    '  (fftw_dft_indirect_register 0 #x10048 #x10048 #x0 #x9858eae6 #x487a6686 #xa4312b67 #xa2740369)', &
+    '  (fftw_dft_nop_register 0 #x11048 #x11048 #x0 #xb32925d9 #xad773ada #x8515b286 #x575425eb)', &
+    '  (fftw_dft_nop_register 0 #x11048 #x11048 #x0 #x3d3cb973 #xac36bc90 #x70a14d52 #x103e110b)', &
+    '  (fftw_dft_r2hc_register 0 #x11048 #x11048 #x0 #x9941b17b #x4099e886 #xac6d542d #xbed0d6b5)', &
+    '  (fftw_dft_r2hc_register 0 #x11048 #x11048 #x0 #xcd0618a2 #xeb3856a1 #x02944a48 #xa8ec64a3)', &
+    '  (fftw_dft_vrank_geq1_register 0 #x11048 #x11048 #x0 #xf4a70647 #x6537df5c #x4bd1ff6c #x0e294db2)', &
+    '  (fftw_dft_indirect_register 0 #x10048 #x10048 #x0 #x5c86f272 #xdbd561fb #x76229d6f #x52e8f529)', &
+    '  (fftw_dft_indirect_register 0 #x10048 #x10048 #x0 #x8c42e411 #x424c441e #x0a408288 #x9ec5874d)', &
+    '  (fftw_codelet_n1bv_128_neon 0 #x11048 #x11048 #x0 #x68e34ba2 #xde709c0b #x544a16c4 #xe246fd87)', &
+    '  (fftw_dft_nop_register 0 #x11048 #x11048 #x0 #x7248c94d #xbeb43808 #x02fe8255 #x2d816b59)', &
+    '  (fftw_codelet_n1fv_128_neon 0 #x11048 #x11048 #x0 #xc9fadb70 #xf4192373 #xcc689224 #xff2e1623)', &
+    '  (fftw_dft_rank_geq2_register 0 #x11048 #x11048 #x0 #x7279beaf #x4ba3df1c #x254192f9 #x92f64309)', &
+    '  (fftw_dft_r2hc_register 0 #x11048 #x11048 #x0 #xb2ee6d13 #xf30070fa #x16769b77 #x2b718648)', &
+    '  (fftw_codelet_t1fuv_4_neon 0 #x11048 #x11048 #x0 #xb6061b52 #x024ecc84 #x9f697aa5 #x8d79910b)', &
+    '  (fftw_dft_vrank_geq1_register 0 #x11048 #x11048 #x0 #x1aeea6d0 #x5d7944e4 #x3fcde305 #x87d31462)', &
+    '  (fftw_dft_vrank_geq1_register 0 #x11048 #x11048 #x0 #x045147fb #x7c8aa7a8 #x8b81693a #x93edc905)', &
+    '  (fftw_dft_buffered_register 0 #x11048 #x11048 #x0 #xa1211406 #xb6681a73 #x9b452d3d #x7023a91c)', &
+    '  (fftw_dft_rank_geq2_register 0 #x11048 #x11048 #x0 #x44f2e5c9 #x25faec93 #x8245007a #x00ee2a4b)', &
+    '  (fftw_dft_r2hc_register 0 #x11048 #x11048 #x0 #x243671f3 #xa883fd40 #x9ef55b94 #xbeefdb3a)', &
+    '  (fftw_dft_buffered_register 1 #x11048 #x11048 #x0 #xf4d26c37 #x4fc5981a #xb56c3a04 #x60e5d223)', &
+    '  (fftw_dft_nop_register 0 #x11048 #x11048 #x0 #x0ee59127 #xd46ecb0b #x5d9f1d09 #xdc795da9)', &
+    '  (fftw_dft_indirect_register 0 #x10048 #x10048 #x0 #x46e6dfad #xf9f4adc3 #x51ce4b04 #xf2446451)', &
+    '  (fftw_codelet_n1fv_64_neon 0 #x11048 #x11048 #x0 #xf9968197 #x47ed49fd #xfb484905 #x4c2ce273)', &
+    '  (fftw_dft_rank_geq2_register 0 #x11048 #x11048 #x0 #x85191dd1 #x9893caf7 #xaa851bb0 #xb377633c)', &
+    '  (fftw_codelet_t2fv_8_neon 0 #x10048 #x10048 #x0 #x4fe61093 #xbc0897f3 #xbfa57a83 #x115b73ee)', &
+    '  (fftw_codelet_t2bv_2_neon 0 #x11048 #x11048 #x0 #xc069a6e5 #xf5e455ef #xba333b07 #x4282ba2e)', &
+    '  (fftw_dft_indirect_register 0 #x10048 #x10048 #x0 #xdd18f935 #xf56ff666 #x7834d609 #x97292189)', &
+    '  (fftw_codelet_n1fv_64_neon 0 #x11048 #x11048 #x0 #xafd42b76 #x2c8a9795 #x45352dbf #xb536d2ea)', &
+    '  (fftw_rdft_rank0_register 2 #x10048 #x10048 #x0 #x7c56dbfb #x69fc0ff1 #x12035c66 #x464b0eb8)', &
+    '  (fftw_dft_vrank_geq1_register 0 #x10048 #x10048 #x0 #xf4844687 #x2c3a5bcb #xaa01de99 #x47f6d264)', &
+    '  (fftw_dft_vrank_geq1_register 1 #x10048 #x10048 #x0 #x3aebf17a #x883e9c4d #xdd99d10c #x71043fcd)', &
+    '  (fftw_codelet_n1fv_64_neon 0 #x11048 #x11048 #x0 #xbf208cb5 #xfed46caa #xc2f93eec #xab4f0d87)', &
+    '  (fftw_dft_rank_geq2_register 0 #x11048 #x11048 #x0 #x4fa4b3c4 #x02d9239c #xcad608cb #x1d2d8db6)', &
+    '  (fftw_dft_rank_geq2_register 0 #x11048 #x11048 #x0 #x85ab5505 #xe8eeb74a #x065148c6 #x294dee49)', &
+    '  (fftw_codelet_n1fv_32_neon 0 #x10448 #x10448 #x0 #x532b477d #x743bddee #x9a904437 #x925b0db0)', &
+    '  (fftw_codelet_n1bv_32_neon 0 #x10448 #x10448 #x0 #x69bf5833 #x6503c01a #x69bd8386 #x12221eed)', &
+    '  (fftw_dft_r2hc_register 0 #x10048 #x10048 #x0 #xc8a41c1d #x3c02bbcd #xd5227121 #x9b3da46f)', &
+    '  (fftw_dft_vrank_geq1_register 0 #x10448 #x10448 #x0 #x32ab0356 #x2cdb2830 #x810e5cef #xe6d1b7b4)', &
+    '  (fftw_codelet_q1bv_2_neon 0 #x11048 #x11048 #x0 #x90411bb4 #x4d6f1748 #x0a895e58 #xc6df222e)', &
+    '  (fftw_dft_vrank_geq1_register 1 #x11048 #x11048 #x0 #x4fa32fdd #x0a2284b2 #x35b2bd9a #x3844422d)', &
+    '  (fftw_codelet_t2fv_4_neon 0 #x11048 #x11048 #x0 #x71ddaa3b #xcc6c5f28 #xb225c4f5 #xe92a8a3d)', &
+    '  (fftw_dft_vrank_geq1_register 1 #x11048 #x11048 #x0 #x8b298557 #x26e17aa9 #xe8e54460 #xa41243d6)', &
+    '  (fftw_codelet_q1bv_4_neon 0 #x11048 #x11048 #x0 #x770f4127 #xf3d60991 #xe2b0f2c6 #x54591ae0)', &
+    '  (fftw_codelet_n1fv_128_neon 0 #x10448 #x10448 #x0 #x5e9326f3 #x0e86e22e #xfbba28b0 #x8de22d33)', &
+    '  (fftw_rdft_rank0_register 3 #x11048 #x11048 #x0 #xa1f70077 #x20e77ae4 #x73d3c4cc #x1092e1be)', &
+    '  (fftw_dft_r2hc_register 0 #x11048 #x11048 #x0 #x639c8799 #xa0fa1586 #x7bbff6fc #xa23c0364)', &
+    '  (fftw_dft_indirect_register 0 #x10048 #x10048 #x0 #xebd839cd #x425250e9 #xccc9e21a #xe57d7e71)', &
+    '  (fftw_dft_indirect_register 0 #x10048 #x10048 #x0 #xbdfbd6f7 #x3c0a0646 #xaa5236a9 #x59dc8fa9)', &
+    '  (fftw_dft_nop_register 0 #x11048 #x11048 #x0 #x7e728692 #x5ef2dac7 #x26220882 #x48199407)', &
+    '  (fftw_dft_r2hc_register 0 #x11048 #x11048 #x0 #xf6ee9cd9 #x33bd94e5 #xb1a09e97 #x5c292236)', &
+    '  (fftw_dft_vrank_geq1_register 0 #x11048 #x11048 #x0 #x296cb04c #x9f968697 #xe063e5b9 #x4d7a669a)', &
+    '  (fftw_dft_r2hc_register 0 #x10048 #x10048 #x0 #x4f8b0d2e #xea4154ea #xc7afd0fc #xb37b5c08)', &
+    '  (fftw_codelet_t2bv_4_neon 0 #x11048 #x11048 #x0 #xfe3b609e #x6370005a #x6feb6c0e #xbbee1630)', &
+    '  (fftw_rdft_rank0_register 2 #x10048 #x10048 #x0 #xc2b73802 #x96fe1949 #x205f46be #x026a1b6f)', &
+    '  (fftw_dft_rank_geq2_register 0 #x11048 #x11048 #x0 #xa7afbfd8 #x4749f6cf #x18e59bb5 #x326bf4f6)', &
+    '  (fftw_dft_vrank_geq1_register 0 #x10448 #x10448 #x0 #xb838b8c3 #x34ba1a28 #xe10a1414 #x4849bd9f)', &
+    '  (fftw_dft_vrank_geq1_register 1 #x11048 #x11048 #x0 #x7c0bce6a #x31561c04 #x2cfd0d9e #xcdbcf68d)', &
+    '  (fftw_dft_rank_geq2_register 0 #x11048 #x11048 #x0 #xcc2e9113 #x727fe4b2 #x465e34ce #x89f97911)', &
+    '  (fftw_codelet_t2fv_16_neon 0 #x10048 #x10048 #x0 #x56371775 #x7a47a0ed #xe0c12ab6 #xd666a2e7)', &
+    '  (fftw_dft_vrank_geq1_register 0 #x10048 #x10048 #x0 #x8c967ef5 #xf21e2e22 #xb8424a1c #x2275993d)', &
+    '  (fftw_rdft_rank0_register 2 #x10048 #x10048 #x0 #xc0d1d980 #x72d1c7d7 #xe8069dca #x8d923e11)', &
+    '  (fftw_codelet_n1bv_64_neon 0 #x11048 #x11048 #x0 #xa6cb20eb #x2f796f4a #xde52d709 #xb276dc0d)', &
+    '  (fftw_codelet_n1bv_64_neon 0 #x11048 #x11048 #x0 #xd0271c9e #x06237c6e #x990b2902 #x01e13cee)', &
+    '  (fftw_dft_r2hc_register 0 #x10048 #x10048 #x0 #x59940979 #x25fa3811 #x12d7d439 #x89ce8352)', &
+    '  (fftw_codelet_q1fv_2_neon 0 #x11048 #x11048 #x0 #x6e85ed50 #x2e62c94d #x952b93bd #x20961443)', &
+    '  (fftw_dft_buffered_register 1 #x11048 #x11048 #x0 #x05491cf8 #x2f4ac4c6 #xc2bc51c2 #x18fc11c9)', &
+    '  (fftw_codelet_n1bv_128_neon 0 #x10448 #x10448 #x0 #xc70f4456 #x7d0f9498 #xd9663ae0 #x50b883ac)', &
+    '  (fftw_dft_rank_geq2_register 0 #x11048 #x11048 #x0 #xa9ed7adf #x8a8b57b2 #xacf49c20 #xc63f5e7a)', &
+    '  (fftw_dft_rank_geq2_register 0 #x11048 #x11048 #x0 #xc962d61f #xadbeceae #x90919828 #xc433c828)', &
+    '  (fftw_dft_r2hc_register 0 #x11048 #x11048 #x0 #x28176eb1 #xc0e61697 #xcce4e055 #x94c56921)', &
+    '  (fftw_dft_indirect_register 0 #x10048 #x10048 #x0 #x25cef969 #x5119a916 #x8dc761a5 #xac6dd27d)', &
+    '  (fftw_codelet_n1fv_32_neon 0 #x10448 #x10448 #x0 #x2fc86805 #xa01f840a #xb094ba24 #x07f9b234)', &
+    '  (fftw_dft_buffered_register 1 #x11048 #x11048 #x0 #x1de2ffde #x0f77f6fc #x4fc905aa #x6148a66a)', &
+    '  (fftw_dft_vrank_geq1_register 0 #x11048 #x11048 #x0 #x122b6ec7 #x15f344df #x2ac9d67c #xf81c9854)', &
+    '  (fftw_dft_vrank_geq1_register 0 #x10048 #x10048 #x0 #x32d5d57c #x1796d1df #x4cea6deb #x48050619)', &
+    '  (fftw_dft_r2hc_register 0 #x11048 #x11048 #x0 #xb5d25831 #xe831161e #xb3be73ea #x1e1f6365)', &
+    '  (fftw_codelet_n1bv_128_neon 0 #x11048 #x11048 #x0 #xecbc50cf #x7df732f8 #x7c676a11 #xf60581c9)', &
+    '  (fftw_codelet_n1bv_128_neon 0 #x11048 #x11048 #x0 #xad1060e2 #xf606bada #xbb340ea0 #x730ca258)', &
+    '  (fftw_dft_nop_register 0 #x11048 #x11048 #x0 #x261cf416 #x5e71da66 #x66b8f159 #xf2588409)', &
+    '  (fftw_rdft_rank0_register 3 #x11048 #x11048 #x0 #x75e99b4b #x4e656a6b #x9ad2235a #x3ab5b8fc)', &
+    '  (fftw_dft_r2hc_register 0 #x10048 #x10048 #x0 #x6260207b #x2379cc88 #x519e868e #x91bcfa14)', &
+    '  (fftw_dft_r2hc_register 0 #x10048 #x10048 #x0 #xc914ea78 #xec2c644a #xf53de274 #x628b720a)', &
+    '  (fftw_codelet_t2bv_8_neon 0 #x10048 #x10048 #x0 #x78ad0531 #x44b69c90 #x35ad0ffa #xf546d0db)', &
+    '  (fftw_dft_vrank_geq1_register 0 #x11048 #x11048 #x0 #xb11345b6 #x374f7454 #x34140440 #x491b6e42)', &
+    '  (fftw_codelet_t2bv_16_neon 0 #x10048 #x10048 #x0 #xaadecad5 #x0a2bb12d #xc8d30f6b #x4d70bfa3)', &
+    '  (fftw_dft_buffered_register 0 #x11048 #x11048 #x0 #x0e739b49 #x2aceba47 #x2b9d1570 #x9dd92d58)', &
+    '  (fftw_dft_indirect_register 0 #x10048 #x10048 #x0 #x529bfaed #x00cd4d21 #x803701f6 #x9b380856)', &
+    '  (fftw_codelet_q1bv_2_neon 0 #x11048 #x11048 #x0 #xfefeb288 #xc5eef6ea #x4c0d8cc6 #xd5bb00b4)', &
+    '  (fftw_codelet_t2fv_16_neon 0 #x10048 #x10048 #x0 #x5ae25b40 #xd3028749 #xb56d61ca #x2e68a24b)', &
+    '  (fftw_codelet_n1fv_32_neon 0 #x11048 #x11048 #x0 #x94f1903d #x15786994 #xb0e6d7b0 #xc4a1bf28)', &
+    '  (fftw_rdft_rank0_register 2 #x10048 #x10048 #x0 #x50f5f725 #x5ee14708 #x6e43866e #x5ff2ceb2)', &
+    ')']
+
+contains
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine wavefront_wisdom_lines (signature, line)
+!
+! Routine to return the lines of the wisdom text that a build of FFTW accepts.
+!
+! Input:
+!   signature  -- character(*): The build's signature (wavefront_fftw_build).
+!
+! Output:
+!   line(:)    -- character(120), allocatable: The lines, of size zero where the module
+!                   holds no text of the build.
+!-
+
+subroutine wavefront_wisdom_lines (signature, line)
+
+character(*) signature
+character(120), allocatable :: line(:)
+
+!
+
+select case (signature)
+case ('4be12fff');  allocate (line, source = wf_wisdom_4be12fff)
+case ('93a54889');  allocate (line, source = wf_wisdom_93a54889)
+case default;  allocate (line(0))
+end select
+
+end subroutine wavefront_wisdom_lines
 
 end module

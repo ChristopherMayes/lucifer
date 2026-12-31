@@ -198,9 +198,9 @@ The pulse file, the escaped file that `run.write_escaped` adds, the final field,
 
 The [tiers](glossary.md#gl-tier) of the [validation suite](glossary.md#gl-validation-suite) and the input files of the performance benchmark run a transverse grid of 256 points. A derived number of points is rounded up to a power of two, so that one input file runs on the CPU and on the Metal field solver without change ([`field.grid_n_pts`](input-reference.md#param-wavefront-grid)). The transform of one plane is made by FFTW, and its time depends on the plan that FFTW makes for it as much as on its length.
 
-The plans that FFTW can make, and the reason for which a run makes its plan from a record, are described in [](#sec-numerics). Until 2026-11-14 the program made the plan that FFTW estimates without timing (`FFTW_ESTIMATE`). Since that day it makes the plan that the planner of FFTW found once at `FFTW_PATIENT`, which is recorded as the wisdom text of FFTW in `src/wavefront_wisdom_mod.f90` for the square grids whose number of points is a power of two from 32 to 2048. The table gives the time of one in-place transform on one thread, as `util/make_fft_wisdom.py` timed it when it wrote the record.
+The plans that FFTW can make, and the reason for which a run makes its plan from a record, are described in [](#sec-numerics). Until 2026-11-14 the program made the plan that FFTW estimates without timing (`FFTW_ESTIMATE`). Since that day it makes the plan that the planner of FFTW found once at `FFTW_PATIENT`, which is recorded as a wisdom text of FFTW in `src/wavefront_wisdom_mod.f90` for the square grids whose number of points is a power of two from 32 to 2048. The table gives the time of one in-place transform on one thread, as `util/make_fft_wisdom.py` timed it when it wrote the record.
 
-*Measured 2026-11-14: Apple M3 Max, one thread, fftw 3.3.11 from conda-forge, kept as measured.*
+*Measured 2026-11-14: Apple M3 Max, one thread, fftw 3.3.11 from conda-forge, build `nompi_haf1500d_100`, kept as measured.*
 
 | ngrid | estimated plan | recorded plan | ratio |
 |---|---|---|---|
@@ -214,7 +214,35 @@ The plans that FFTW can make, and the reason for which a run makes its plan from
 
 At 32 and 64 points the two plans take the same time within the spread of the timing, and a run on a grid of 64 points gives the same bits under either plan. From 128 points upward the estimated plan is slower by a factor of 2.7 to 5.9. With twelve threads that each transform their own planes, as in the field solve, the transform of 256 points takes 0.83 ms of thread time under the estimated plan and 0.38 ms under a measured plan, a ratio of 2.2. A plane of that grid occupies a megabyte, and the threads share the memory.
 
-The second table gives the walk on each grid. The input file is the smaller of the two input files of the phases mode, with 96 slices of 2048 [macroparticles](glossary.md#gl-macroparticle) over the whole line, on 12 threads of a production build, and `grid_n_pts` alone is varied (`tests/run_perf_benchmark.sh --phases --grid-scan`). Each grid is run three times and the shortest walk is given. The column `seconds a point` is the walk divided by the number of points of the grid. On the small grids the greater part of the walk is the work on the particles, which does not depend on the grid. The record does not contain the grids of 151, 255 and 257 points, so that their runs make the estimated plan and state so in a warning.
+The package fftw 3.3.11 of conda-forge was built again, as `nompi_h24d2f3d_102`, with the routines of FFTW for the NEON vector instructions of the processor. FFTW compares a signature of its own code with that of a wisdom text, and this build refuses the text of the earlier one. Until 2026-12-30 a run of a program linked with it therefore made the estimated plan. Since that day the source records a text for each of the two builds. The nine packages of fftw 3.3.11 that conda-forge had for Apple silicon on that day, with and without MPI, have the signature of one of the two.
+
+*Measured 2026-12-30: Apple M3 Max, one thread, fftw 3.3.11 from conda-forge, build `nompi_h24d2f3d_102`, kept as measured.*
+
+| ngrid | estimated plan | recorded plan | ratio |
+|---|---|---|---|
+| 32 | 1.2 µs | 1.2 µs | 1.0 |
+| 64 | 5.1 µs | 5.3 µs | 1.0 |
+| 128 | 62 µs | 36 µs | 1.8 |
+| 256 | 628 µs | 198 µs | 3.2 |
+| 512 | 3.21 ms | 0.85 ms | 3.8 |
+| 1024 | 21.5 ms | 3.99 ms | 5.4 |
+| 2048 | 90.3 ms | 24.0 ms | 3.8 |
+
+At 128 points and below, the two plans of this build give the same bits. They have the same arithmetic and differ in the order in which they read and write the memory.
+
+The next table gives the run of `examples/sase`, of 96 slices on a grid of 256 points, on twelve threads. Each row is the shortest walk of three, and the runs of the three rows were made in turn. The program of the first row is built in the environment of the recorded digits, with Bmad 20261122-0. The program of the other two is built in an environment made from `environment.yml`, with Bmad 20261217-0.
+
+*Measured 2026-12-30: Apple M3 Max, 12 performance cores, production build, gfortran 15.3 and clang 21.1 from conda-forge, fftw 3.3.11 from conda-forge, kept as measured.*
+
+| build of fftw | plan in use | walk | field solve |
+|---|---|---|---|
+| `nompi_haf1500d_100` | recorded | 18.88 s | 11.62 s |
+| `nompi_h24d2f3d_102` | recorded | 15.94 s | 8.93 s |
+| `nompi_h24d2f3d_102` | estimated | 27.09 s | 19.56 s |
+
+With the later build the run on the estimated plan is longer than the run on the recorded plan by a factor of 1.7, and its field solve by a factor of 2.2.
+
+A further table gives the walk on each grid. The input file is the smaller of the two input files of the phases mode, with 96 slices of 2048 [macroparticles](glossary.md#gl-macroparticle) over the whole line, on 12 threads of a production build, and `grid_n_pts` alone is varied (`tests/run_perf_benchmark.sh --phases --grid-scan`). Each grid is run three times and the shortest walk is given. The column `seconds a point` is the walk divided by the number of points of the grid. On the small grids the greater part of the walk is the work on the particles, which does not depend on the grid. The record does not contain the grids of 151, 255 and 257 points, so that their runs make the estimated plan and state so in a warning.
 
 *Measured 2026-11-15: Apple M3 Max, 12 performance cores, production build, gfortran 15.3 and clang 21.1 from conda-forge, fftw 3.3.11 under `run.fft_plan = "wisdom"`, kept as measured.*
 
@@ -228,9 +256,9 @@ The second table gives the walk on each grid. The input file is the smaller of t
 
 On 2026-11-15 the walk on the grid of 256 points takes 62 percent of the walk on the grid of 255 points, where the two were within 0.3 percent of each other under the estimated plan. The walks of the three grids on the estimated plan are 1 to 7 percent longer than on 2026-10-24. On 2026-11-15 the drain of the bank in the slippage phase added about 2 s to a run ([](#perf-the-bank)), and the passes of the solve took less time than on 2026-10-24. A grid whose number of points is prime is the slowest under either plan, since FFTW transforms a prime length by its general algorithm.
 
-The record serves the FFTW with which it was measured. On another platform, and for a grid whose number of points is not a power of two, `lucifer --fft-wisdom` measures the plan once and writes it to a file of the computer, and a run plans from that file as it plans from the record ([`run.fft_wisdom_file`](input-reference.md#param-global-fft-wisdom-file)). The plan of 127 points that the command measured on the computer of these tables took 1.6 s to find.
+A recorded text serves the build of FFTW with which it was measured. On another platform, with another build, and for a grid whose number of points is not a power of two, `lucifer --fft-wisdom` measures the plan once and writes it to a file of the computer, and a run plans from that file as it plans from the record ([`run.fft_wisdom_file`](input-reference.md#param-global-fft-wisdom-file)). The plan of 127 points that the command measured on the computer of these tables took 1.6 s to find.
 
-The transforms of the [spectral propagator](glossary.md#gl-propagator) along $\tau$ are one-dimensional, over the planes of the field and of the [pad](glossary.md#gl-pad), and they are made with the plan that FFTW estimates ([`spectral_fft1_plan`](generated/api.md#api-spectral-fft1-plan)). The third table gives the time of one in-place transform under each plan, timed through the binding of `util/make_fft_wisdom.py`, with the 0.1 µs of the call included.
+The transforms of the [spectral propagator](glossary.md#gl-propagator) along $\tau$ are one-dimensional, over the planes of the field and of the [pad](glossary.md#gl-pad), and they are made with the plan that FFTW estimates ([`spectral_fft1_plan`](generated/api.md#api-spectral-fft1-plan)). The last table of this section gives the time of one in-place transform under each plan, timed through the binding of `util/make_fft_wisdom.py`, with the 0.1 µs of the call included.
 
 *Measured 2026-11-15: Apple M3 Max, one thread, fftw 3.3.11 from conda-forge, kept as measured.*
 

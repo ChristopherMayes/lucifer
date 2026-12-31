@@ -74,6 +74,8 @@ function fel_fft_wisdom_path (key) result (path)
 character(*) key
 character(600) path
 character(400) dir
+character(32) version
+character(8) signature
 integer stat
 
 !
@@ -91,7 +93,8 @@ if (stat /= 0 .or. dir == '') then
   if (stat /= 0 .or. dir == '') return
   dir = trim(dir) // '/.cache'
 endif
-path = trim(dir) // '/lucifer/fft-wisdom-' // trim(wavefront_fftw_version()) // '-' // lucifer_host$ // '.txt'
+call wavefront_fftw_build (version, signature)
+path = trim(dir) // '/lucifer/fft-wisdom-' // trim(version) // '-' // lucifer_host$ // '.txt'
 
 end function fel_fft_wisdom_path
 

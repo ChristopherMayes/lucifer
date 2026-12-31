@@ -144,8 +144,8 @@ end type
 ! Threading a small 2D transform under a parallel loop over slices would oversubscribe.
 
 ! How the plans are made (wavefront_fft2_set_plan). wf_plan_wisdom$ makes the plan the
-! wisdom text of wavefront_wisdom_mod records, and where that text gives none, the
-! estimated one. wf_plan_estimate$ is FFTW_ESTIMATE, a pure function of the problem.
+! wisdom text of wavefront_wisdom_mod records for the FFTW in use, and where that module
+! gives none, the estimated one. wf_plan_estimate$ is FFTW_ESTIMATE, a pure function of the problem.
 ! wf_plan_measure$ is FFTW_MEASURE, which times candidates and so can choose differently
 ! in two runs. The first two give the same plan in every run and on every thread. That
 ! is what keeps a run's digits the same from run to run and from one thread count to
@@ -2108,47 +2108,65 @@ end subroutine wavefront_fft2_make_wisdom
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
 !+
-! Function wavefront_fftw_version () result (version)
+! Subroutine wavefront_fftw_build (version, signature)
 !
-! Routine to return the version FFTW states in the first word of its wisdom, as
-! fftw-3.3.11, which names the wisdom a file can hold.
+! Routine to return the version and the signature that FFTW states in the first line of
+! its wisdom, as fftw-3.3.11 and 4be12fff. The signature is of FFTW's own code. FFTW
+! accepts the wisdom of its own version and signature alone, and two builds of one version
+! can differ in the signature, so the two together name the wisdom a build accepts.
 !
 ! Output:
-!   version  -- character(32): The version, blank if FFTW exported nothing.
+!   version    -- character(32): The version, blank if FFTW exported nothing.
+!   signature  -- character(8): The first of the four words of the signature, in
+!                   hexadecimal, blank if FFTW exported nothing.
 !-
 
-function wavefront_fftw_version () result (version)
+subroutine wavefront_fftw_build (version, signature)
 
 include 'fftw3.f03'
 
 character(32) version
+character(8) signature
 type(C_PTR) text_cptr
 character(kind = C_CHAR), pointer :: text(:)
-integer i
+integer i, n
 
 interface
   subroutine c_free (ptr) bind(C, name = 'free')
     import :: C_PTR
     type(C_PTR), value :: ptr
   end subroutine
+  function c_strlen (ptr) bind(C, name = 'strlen') result (n)
+    import :: C_PTR, C_SIZE_T
+    type(C_PTR), value :: ptr
+    integer(C_SIZE_T) n
+  end function
 end interface
 
 !
 
-version = ''
+version = '';  signature = ''
 text_cptr = fftw_export_wisdom_to_string()
 if (.not. C_ASSOCIATED(text_cptr)) return
-call C_F_POINTER (text_cptr, text, [40])
+n = int(c_strlen(text_cptr))
+call C_F_POINTER (text_cptr, text, [n])
 
-! The text opens with a parenthesis, and the version runs to the first blank.
+! The text opens with a parenthesis, and the version runs to the first blank. The
+! signature is the first word after it that opens with #x.
 
-do i = 2, 33
-  if (text(i) == ' ' .or. text(i) == C_NULL_CHAR) exit
+do i = 2, min(n, 33)
+  if (text(i) == ' ') exit
   version(i-1:i-1) = text(i)
+enddo
+
+do i = 2, min(n, 80) - 9
+  if (text(i) /= '#' .or. text(i+1) /= 'x') cycle
+  signature = transfer(text(i+2:i+9), signature)
+  exit
 enddo
 call c_free (text_cptr)
 
-end function wavefront_fftw_version
+end subroutine wavefront_fftw_build
 
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
@@ -2156,23 +2174,31 @@ end function wavefront_fftw_version
 !+
 ! Function wavefront_wisdom_text () result (text)
 !
-! Routine to return the wisdom text of wavefront_wisdom_mod as one C string, its lines
-! joined and a null at the end, as fftw_import_wisdom_from_string takes it.
+! Routine to return the wisdom text that wavefront_wisdom_mod holds for the FFTW in use as
+! one C string, its lines joined and a null at the end, as fftw_import_wisdom_from_string
+! takes it.
 !
 ! Output:
-!   text  -- character(:), allocatable: The wisdom text.
+!   text  -- character(:), allocatable: The wisdom text, empty where the module holds none
+!              for this build of FFTW.
 !-
 
 function wavefront_wisdom_text () result (text)
 
 character(:, kind = C_CHAR), allocatable :: text
+character(120), allocatable :: line(:)
+character(32) version
+character(8) signature
 integer i
 
 !
 
+call wavefront_fftw_build (version, signature)
+call wavefront_wisdom_lines (signature, line)
+
 text = ''
-do i = 1, size(wf_wisdom_line)
-  text = text // trim(wf_wisdom_line(i)) // new_line('a')
+do i = 1, size(line)
+  text = text // trim(line(i)) // new_line('a')
 enddo
 text = text // C_NULL_CHAR
 
