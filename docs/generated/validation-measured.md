@@ -3244,8 +3244,12 @@ Setup refuses a combination of settings that the reader of the input file accept
 |---|---:|---:|---|---|
 | run.source_filter_xcut without run.source_filter_ycut is refused |  | same | holds | 1 |
 | run.source_filter_ycut without run.source_filter_xcut is refused |  | same | holds | 1 |
+| radiation fluctuations that the lattice turns on are refused with run.migrate |  | same | holds | 2 |
+| radiation fluctuations that the lattice turns off are accepted with run.migrate |  | same | holds | 3 |
 
 1. One of the two cuts of the source filter is set on the command line to 1, with the filter on, and the other is left at zero. The message must name the key that is missing. A cut of zero removes the whole source.
+2. `run.migrate` is set, the input file does not state `bmad.radiation_fluctuations_on`, and the lattice contains `bmad_com[radiation_fluctuations_on] = T`. The message must name both settings. A lattice takes precedence over the table `[bmad]`, so the switch has its final value only after the lattice has been read.
+3. `run.migrate` and `bmad.radiation_fluctuations_on` are both set in the input, and the lattice contains `bmad_com[radiation_fluctuations_on] = F`. The row passes when the run exits with status zero and its resolved input file states that the switch is false.
 
 (val-levels-program-structure-command-line)=
 #### The version and the command line
