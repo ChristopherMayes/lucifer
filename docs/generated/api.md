@@ -6609,10 +6609,11 @@ uses the same expression (fel_filter_angles). Here it is computed from the descr
 rather than from the built beam, because the slice spacing must be known before the
 beam is sliced at it.
 
-The peak current is the input file's own: a stated flat current, else the Gaussian peak
-Q c / (sqrt(2 pi) sig_z), else the flat extent, else the stated charge in one slice at
-the stated spacing. A described bunch does not run with that last form, since
-fel_init_beam refuses a charge with no length.
+The peak current is the input file's own: a stated flat current, else the charge over the
+length of a flat bunch, else the Gaussian peak Q c / (sqrt(2 pi) sig_z), else the stated
+charge in one slice at the stated spacing. A flat bunch is chosen by beam.z_distribution
+as the load chooses it, so that a beam.sig_z beside it has no effect. A described bunch
+does not run with the last form, since fel_init_beam refuses a charge with no length.
 ```
 
 ```

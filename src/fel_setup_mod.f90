@@ -788,10 +788,11 @@ end function described_beam_size
 ! rather than from the built beam, because the slice spacing must be known before the
 ! beam is sliced at it.
 !
-! The peak current is the input file's own: a stated flat current, else the Gaussian peak
-! Q c / (sqrt(2 pi) sig_z), else the flat extent, else the stated charge in one slice at
-! the stated spacing. A described bunch does not run with that last form, since
-! fel_init_beam refuses a charge with no length.
+! The peak current is the input file's own: a stated flat current, else the charge over the
+! length of a flat bunch, else the Gaussian peak Q c / (sqrt(2 pi) sig_z), else the stated
+! charge in one slice at the stated spacing. A flat bunch is chosen by beam.z_distribution
+! as the load chooses it, so that a beam.sig_z beside it has no effect. A described bunch
+! does not run with the last form, since fel_init_beam refuses a charge with no length.
 !
 ! Output:
 !   rho -- real(rp): The Pierce parameter, or zero where there is nothing to derive from.
@@ -824,21 +825,22 @@ if (fc == 0) return
 
 ! The peak current of the description.
 
+zlen = 0
+if (upcase(run%beam_init%distribution_type(3)) == 'GRID') &
+                    zlen = run%beam_init%grid(3)%x_max - run%beam_init%grid(3)%x_min
+
 if (run%bparam%current > 0) then
   cur = run%bparam%current
 else if (run%beam_init%bunch_charge <= 0) then
   return
+else if (zlen > 0) then
+  cur = run%beam_init%bunch_charge * c_light / zlen
 else if (run%beam_init%sig_z > 0) then
   cur = run%beam_init%bunch_charge * c_light / (sqrt(twopi) * run%beam_init%sig_z)
 else
-  zlen = run%beam_init%grid(3)%x_max - run%beam_init%grid(3)%x_min
-  if (zlen > 0) then
-    cur = run%beam_init%bunch_charge * c_light / zlen
-  else
-    spacing = max(1, run%slicing%n_wavelength) * run%winit%lambda0
-    if (spacing <= 0) return
-    cur = run%beam_init%bunch_charge * c_light / spacing
-  endif
+  spacing = max(1, run%slicing%n_wavelength) * run%winit%lambda0
+  if (spacing <= 0) return
+  cur = run%beam_init%bunch_charge * c_light / spacing
 endif
 if (cur <= 0) return
 

@@ -10,6 +10,39 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-30 Fixed: A flat bunch that the input file describes has the charge that the file states.
+  With `beam.z_distribution = "GRID"` the loaded charge had been wrong for most bunches whose ends
+  do not fall on ends of slices. In a window of 64 slices it was 33 percent too large for a bunch
+  of 1.5 slices, 5.3 percent for 9.5 slices and 2.1 percent for 47, and in a derived window it was
+  3.2 percent too small for 9.3 slices. No recorded level changed.
+  - `generate_initial_state` gave the current $Qc/L$ to each slice whose center lies within the
+    length $L$ of the bunch, and none to the others. A slice now has that current times the fraction
+    of it that the bunch covers. A slice that is covered to within $10^{-9}$ of its length has the
+    full current to the last bit. The sample load and the electrons load take the same currents, and
+    the keep load, which has the particles of the bunch, is not affected.
+  - A bunch of 47 slices was wrong because the bunch is centered in the window. The centers of the
+    slices at its two ends stood on the ends of the bunch, and both had the full current. Each now
+    has half of it. For 9 and for 33 slices rounding left out one of the two, so that the charge
+    was correct and stood half a slice from the center of the window.
+  - A bunch shorter than one slice had no charge in a window of an even number of slices, and the
+    run was refused with the message that the angle of the source filter cannot be derived.
+  - A derived window has the smallest number of slices that contain a flat bunch. It had the nearest
+    number, which left out a part of the bunch where the length was rounded down.
+  - The Pierce parameter of a flat bunch is that of its own current. `described_pierce` took the
+    peak current of a Gaussian bunch wherever `beam.sig_z` was set, although the load of a flat
+    bunch does not read that key. With `beam.sig_z = 3e-10` beside a flat bunch of 9.6 nm the
+    derived spacing was 11 wavelengths where it is 26 without the key.
+  - The results of a run change where a flat bunch does not end at the ends of slices, where its
+    window is derived and its length is not a whole number of slices, or where `beam.sig_z` is set
+    beside it and the spacing or the step is derived. On the LCLS
+    line a flat bunch of 29.3 slices had 30 slices of the full current, 2.4 percent more charge than
+    stated, and radiated 1.030 ± 0.003 of the energy of the files in which every particle is one
+    electron. The same 16 seeds now give 1.000 ± 0.003 ([](electrons-mode.md#el-forms)).
+  - `examples/lcls` and `examples/lcls_electrons` stated a length of 299.99992 slices. They now
+    state 300 slices, with the charge raised in proportion, so that their currents are unchanged.
+    The runs of `tests/scripts/report_layouts.py`, which write the files of the page of the HDF5
+    layouts, stated 2.5 slices and had loaded 2 of them. They now state the 2 slices.
+  - `tests/scripts/check_load.py` has six new rows, of which five failed before the correction.
 - 2026-12-30 Fixed: A run is no longer refused for an integration step that the program derived.
   With a beam that has noise and no `ds_step` in the lattice, undulators of 5, 9, 13 or 17 periods
   at 4 wavelengths a slice had been refused with a slippage of 1.06 to 1.25 planes a step against
