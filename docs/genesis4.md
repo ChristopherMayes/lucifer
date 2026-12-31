@@ -76,7 +76,7 @@ A quantity marked "derived" is determined at setup where the input file does not
 | `npart` | `beam.n_particle` | Macroparticles per slice, a multiple of the [beamlet](glossary.md#gl-beamlet) size. Derived ([](shot-noise.md#shot-count)). The default of Genesis4 is 8192 |
 | `nbins` | `beam.beamlet_size` | The size of a beamlet of the [quiet start](glossary.md#gl-quiet-start). Derived ([](shot-noise.md#shot-size)). The default of Genesis4 is 4 |
 | `one4one` | `beam.load_mode = "electrons"` | One particle for each electron ([](electrons-mode.md)) |
-| `shotnoise` | `beam.shot_noise` | On by default in Genesis4 and off in Lucifer. The method of Genesis4 is `beam.shot_noise_method = "first_order"`, which is not the default ([](#sec-noise)) |
+| `shotnoise` | `beam.shot_noise` | On by default in both programs. Lucifer sets it to false in a steady state and for a load without the quiet start. The method of Genesis4 is `beam.shot_noise_method = "first_order"`, which is not the default ([](#sec-noise)) |
 
 No counterpart: `beam_global_stat`, `field_global_stat`, `exclude_spatial_output`, `exclude_fft_output`, `exclude_intensity_output`, `exclude_energy_output`, `exclude_aux_output`, `exclude_current_output`, `exclude_twiss_output`, `exclude_field_dump`, `beam_write_slices_from`, `beam_write_slices_to`, `beam_write_slices_inc`, `beam_write_slices_filter`, `write_meta_file`, `semaphore_file_name`, `write_semaphore_file`, `write_semaphore_file_done` and `write_semaphore_file_started`. `run.dump_slice_first` and `run.dump_slice_last` select the slices of the files that `run.dump_at_comb` writes, and of no other file.
 

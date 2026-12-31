@@ -42,12 +42,13 @@ The `work` part states the number of threads, the integration steps, and the pro
 (ug-warnings)=
 ## The warnings
 
-A line that begins with `!` follows the header where a ratio is outside the range for which the defaults are derived or where a derived wavelength calls for attention, and follows the closing block where the run measured one. The command `grep '^ !'` finds these lines in a log. No such line stops the run.
+A line that begins with `!` follows the header where a ratio is outside the range for which the defaults are derived, where a derived wavelength calls for attention or where nothing starts the radiation, and follows the closing block where the run measured one. The command `grep '^ !'` finds these lines in a log. No such line stops the run.
 
 Before the tracking, the conditions are the following.
 
 - The wavelength is derived in a steady state, whose gain is largest at a longer wavelength ([the input reference](input-reference.md#param-wavefront-lambda0)).
 - The wavelength is derived from the energy of a bunch file, and the resonance at the energy of the lattice differs from it by more than the Pierce parameter, relative. The line gives the two wavelengths and the two energies.
+- The run has more than one slice, its load is a [quiet load](glossary.md#gl-quiet-start) that the program generates, `beam.shot_noise` is false and the field has no seed. Nothing then starts the radiation.
 - The slippage exceeds half the window, or the cooperation length is less than two slices. Both are tested in a run of more than one slice.
 - The beam size is less than 3.5 grid cells, or the half width of the grid is less than 4.5 beam sizes.
 - The gain length is less than five integration steps.

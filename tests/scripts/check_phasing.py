@@ -309,6 +309,7 @@ NML_TD = """! flat keys; routed into the input file's tables by lucifer.flat.to_
   beam.a_norm_emit = 4e-7
   beam.b_norm_emit = 4e-7
   beamlet_size = 8
+  shot_noise = F
   seed_power = 1e6
   seed_waist_size = 30e-6
   grid_n_pts = 64

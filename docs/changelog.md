@@ -10,6 +10,29 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-31 Changed: `beam.shot_noise` is on by default. A time-dependent run whose input file does
+  not state the key has the shot noise of its beam, with a seed field and without one. Such a run
+  had no noise. The result of an input file that does not state the key therefore changes, and
+  `beam.shot_noise = false` repeats the earlier result. No recorded level changed.
+  - A seed does not make up for the noise. For the bunch of `examples/sase` with a seed of 1 kW, the
+    pulse at the exit has 2.7 nJ with noise and 8.6 pJ without it. With a seed of 100 MW the two
+    energies differ by 4 percent ([](validation.md#val-noise-default)).
+  - The program sets the key to false, and marks the value as derived, for the loads on which no
+    noise can be imposed: a run of one slice, a load with `quiet_start = false` and a run from
+    `beam.file`. These run as before. The electrons mode does not read the key, and a stated value
+    is kept ([`beam.shot_noise`](#param-beam-shot-noise)). The resolved input file repeats the run
+    in every bit.
+  - A line of warning follows the header of a time-dependent run of a quiet load that has neither
+    noise nor a seed, since nothing then starts the radiation.
+  - Two refusals can now meet an input file that does not state the key: that of a `beamlet_size`
+    too small to have the noise at the highest harmonic carried, and that of a step whose slippage
+    exceeds `run.step_slip_max`. Each says that `beam.shot_noise` is not stated and is on by default.
+  - The declared default of the Python package is `True`. A model with `shot_noise=False` writes the
+    key.
+  - Three input files of `examples/space_charge` and those of the scripts of `tests/scripts` that had
+    relied on the earlier default state `beam.shot_noise = false`. Their results are unchanged.
+  - `tests/scripts/check_load.py` has six new rows. Five failed before the change. The sixth, on the
+    resolved input file, failed with a build that turns the noise off without recording it.
 - 2026-12-31 Changed: `field.lambda0` is no longer required. A run whose input file states none
   takes the resonance of the first FEL element of the lattice, l_period (1 + aw^2) / (2 gamma^2),
   at the energy of its beam. Such a run had been refused with the message `NEEDS LAMBDA0 > 0`. A

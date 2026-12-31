@@ -50,7 +50,7 @@ Two switches act on a load of the first two modes. The switch `quiet_start` arra
 | `quiet_start` | `shot_noise` | the load |
 |---|---|---|
 | true | true | Quiet beamlets with the shot noise of the beam imposed on them. This is the load of a SASE run. |
-| true | false | Quiet beamlets and no noise. This is the load of a run with a [seed field](glossary.md#gl-seed-field), or of a run with the coherent source. |
+| true | false | Quiet beamlets and no noise. This is the load of a steady state, and that of a time-dependent run from which the start-up noise is to be left out. |
 | false | true | The groups of the load as they are, with the shot noise of the beam imposed on them by the first-order kick, which the input file must select. This is the load of a bunch that was made quiet by other means. |
 | false | false | The bunch as it is, with the noise of its macroparticles. |
 
@@ -170,7 +170,7 @@ During a run the size is used once, in the number of independent transverse samp
 (sec-noise)=
 ## The imposed shot noise
 
-With `shot_noise = true` the shot noise of the beam is imposed on the load by the method that `beam.shot_noise_method` names. The weight method applies to the beamlets of this loader, and the first-order kick applies to any load.
+With `shot_noise = true` the shot noise of the beam is imposed on the load by the method that `beam.shot_noise_method` names. This is the default of a time-dependent run, whether or not it has a seed field, because the shot noise is a property of the electrons and is present in either case. In the presence of a seed field the noise is amplified together with the seed, and it may be neglected only where the power of the seed far exceeds the power that the noise contributes to the same mode ([](validation.md#val-noise-default)). The default is false where no noise can be imposed: in the steady state, whose single periodic slice represents a beam of infinite length, for a load without the quiet start, whose macroparticles have a noise of their own, and for a dump of slices, which is loaded as it was written. The weight method applies to the beamlets of this loader, and the first-order kick applies to any load.
 
 ### The weight method
 

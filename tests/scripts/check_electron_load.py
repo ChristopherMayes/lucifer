@@ -729,7 +729,7 @@ def file_bunch(n_e=F_NE, sig_z=F_SIGZ, n_slice=F_NSLICE):
 def make_bunch_file(exe, wd, name, m, n_e=F_NE, sig_z=F_SIGZ, n_slice=F_NSLICE, seed=31):
     """A Gaussian bunch of m particles from Bmad, written as <name>.h5 for this program
     and as <name>.dist.h5 for Genesis4."""
-    must_run(exe, wd, f"mk_{name}", file_bunch(n_e, sig_z, n_slice) + "  beam.resample.use_beam_init = T\n"
+    must_run(exe, wd, f"mk_{name}", file_bunch(n_e, sig_z, n_slice) + "  beam.resample.use_beam_init = T\n  beam.shot_noise = F\n"
              f"  beam.n_particle = {m}\n  beam.resample.n_particle_per_slice = 64\n"
              f'  beam.write_openpmd_file = "{name}.h5"\n  beam.write_genesis_dist = "{name}.dist.h5"\n'
              "  load_only = T\n", seed=seed)
@@ -1585,7 +1585,7 @@ def the_threads(exe, wd):
     bunch = f"  beam.sig_z = 3e-9\n  beam.bunch_charge = {n_e * E_CHARGE:.15e}\n  n_slice = 64\n" \
         "  migrate = T\n  write_final_beam = T\n"
     modes = (("electrons", '  beam.load_mode = "electrons"\n'),
-             ("keep", '  beam.load_mode = "keep"\n  beam.n_particle = 16000\n'))
+             ("keep", '  beam.load_mode = "keep"\n  beam.n_particle = 16000\n  beam.shot_noise = F\n'))
     runs = (("1", "1", None), ("8", "8", None), ("8s", "8", "static"))
     print("--- a Gaussian bunch at 1 thread and at 8, under both schedules")
     for mode, keys in modes:

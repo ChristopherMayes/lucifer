@@ -394,7 +394,7 @@ Every record of the stats file that contains the angular moments of the field co
 (val-levels-load)=
 ### `load`
 
-The section checks the load of the beam ([](#sec-loading)): the keep mode against the bunch that it retains, the loads that the program refuses, the power of the start-up inside a cone of angles, a steady state that is stated by its current, the transverse grid that setup derives from the beam, the charge of a flat bunch, and the numerical parameters that are derived for a beam that is read from a file. Every run is of Lucifer alone, and Genesis4 enters no comparison. The runs have `field.lambda0` at 0.1 nm, and most of them load the beam on one undulator segment of Aramis and stop, `run.load_only = true`. The script is `tests/scripts/check_load.py`.
+The section checks the load of the beam ([](#sec-loading)): the keep mode against the bunch that it retains, the loads that the program refuses, the power of the start-up inside a cone of angles, a steady state that is stated by its current, the transverse grid that setup derives from the beam, the charge of a flat bunch, the numerical parameters that are derived for a beam that is read from a file, and the default of the shot noise. Every run is of Lucifer alone, and Genesis4 enters no comparison. The runs have `field.lambda0` at 0.1 nm, and most of them load the beam on one undulator segment of Aramis and stop, `run.load_only = true`. The script is `tests/scripts/check_load.py`.
 
 (val-levels-load-keep)=
 #### The keep load
@@ -560,6 +560,27 @@ The input files of this part state no [`field.lambda0`](#param-wavefront-lambda0
 4. The value is the number of loads, of three, whose wavelength is not the stated one to the last bit or whose resolved input file marks it as derived. The stated wavelength is 0.1 percent below the resonance. The loads are those of the description, of the bunch file and of the dump.
 5. The value is the number of loads, of six, in which the slice spacing, the number of steps, the half width or the number of points of the grid differs from that of the load with the derived wavelength, or a particle of the dump differs in any bit. The loads are those of the description, of the bunch file and of the same file with one particle in 40, whose densest stretch is as long as the cooperation length and so depends on the wavelength. Three of the six state the derived wavelength and no other derived value. The other three are run on the resolved input files of the loads with the derived wavelength.
 6. The run is a reference run on a lattice with no FEL element, so that there is no resonance from which to derive a wavelength. The row passes when the program exits with an error, the message names `FIELD.LAMBDA0` and the reason, `NO FEL ELEMENT`, and the same run with a stated `field.lambda0` succeeds.
+
+(val-levels-load-noise-default)=
+#### The shot noise where the input file does not state it
+
+The input files of this part state no [`beam.shot_noise`](#param-beam-shot-noise), or state it for comparison. The beam is a Gaussian bunch of 300 A with an rms length of 60 nm on one undulator, with 64 macroparticles per slice in beamlets of 8, and every run stops after the load. Two loads are the same when every record of their particle dumps is identical in every bit and their resolved input files state the same value of the key.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| shot noise: time-dependent loads that differ from those with true | 0 | same | = 0 | 1 |
+| shot noise: loads without noise that differ from those with false | 0 | same | = 0 | 2 |
+| shot noise: loads in which a stated false is not kept | 0 | same | = 0 | 3 |
+| shot noise: runs on the resolved input file that differ | 0 | same | = 0 | 4 |
+| shot noise: a line in the header where nothing starts the radiation |  | same | holds | 5 |
+| refused, a beamlet of one macroparticle under the default noise |  | same | holds | 6 |
+
+1. The value is the number of loads, of four, that state no `beam.shot_noise` and differ from the load that states `true`, or whose resolved input file marks the value as derived. The loads are of the described bunch in the sample mode, of the same bunch with a seed of 1 kW, of the bunch in the keep mode, and of a bunch file.
+2. The value is the number of loads, of three, that state no `beam.shot_noise` and differ from the load that states `false`, or whose resolved input file does not mark the value as derived. No noise can be imposed on these loads: a steady state of 300 A, the bunch with `beam.quiet_start = false`, and the dump of an earlier load.
+3. The value is the number of loads, of four, that state `beam.shot_noise = false` and whose resolved input file has another value or marks it as derived, or whose particles are those of the load that states no value. The loads are those of the row on a time-dependent load.
+4. The value is the number of runs, of three, on the resolved input file of a load that states no `beam.shot_noise` and that differ from that load. The loads are the described bunch in the sample mode, the steady state and the bunch without the quiet start.
+5. The row passes when the header of the described bunch with `beam.shot_noise = false` and no seed has the line that nothing starts the radiation, and the headers of three other loads do not: of the same run with a seed, of the run that states no `beam.shot_noise`, and of the bunch without the quiet start.
+6. The run states `beam.beamlet_size = 1`, and a beamlet of one macroparticle cannot have the shot noise. The row passes when the program exits with an error whose message contains `beam.shot_noise IS NOT STATED`, and the same run with `beam.shot_noise = false` succeeds.
 
 (val-levels-electron-load)=
 ### `electron-load`

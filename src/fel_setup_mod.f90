@@ -327,37 +327,9 @@ if (run%beam_init%n_particle == 0 .and. run%bparam%load_mode == 'sample' .and. &
   call fel_schema_mark (run, 'beam.n_particle', fel_origin_derived$)
 endif
 
-! The load has to carry the harmonic it is asked to start. The quiet start leaves no
-! bunching below harmonic beamlet_size. fel_fawley_noise then imposes the physical level
-! on harmonics 1 through (beamlet_size - 1)/2. A harmonic field above that starts from a
-! load with no noise at its own frequency. Its SASE has nothing to grow from, and the run
-! would report a number with no startup behind it. The refusal names the beamlet size
-! that would carry it, 2h + 1. A seeded harmonic needs no such noise, so the check
-! applies only where shot noise is asked for. The weight load (fel_weight_noise) carries
-! the noise at every harmonic below beamlet_size, so its limit is beamlet_size - 1.
-
-if (electrons) then
-  ! Independent electrons have the shot noise at every harmonic.
-elseif (run%bparam%shot_noise .and. run%bparam%shot_noise_method == 'weight') then
-  if (maxval(harmonics) > run%bparam%beamlet_size - 1) then
-    call out_io (s_error$, r_name, 'HARMONIC \i0\ IS ABOVE THE HIGHEST THE LOAD CARRIES SHOT ' // &
-                 'NOISE AT, WHICH IS BEAMLET_SIZE - 1 = \i0\ UNDER shot_noise_method = "weight".', &
-                 'POSSIBLE SOLUTION: SET BEAM.BEAMLET_SIZE TO \i0\ OR MORE.', &
-                 i_array = [maxval(harmonics), run%bparam%beamlet_size - 1, merge(2 * h_max + 1, 2, h_max > 1)])
-    err_flag = .true.;  return
-  endif
-elseif (run%bparam%shot_noise .and. maxval(harmonics) > (run%bparam%beamlet_size - 1) / 2) then
-  call out_io (s_error$, r_name, 'HARMONIC \i0\ IS ABOVE THE HIGHEST THE LOAD CARRIES SHOT ' // &
-               'NOISE AT, WHICH IS (BEAMLET_SIZE - 1)/2 = \i0\ AT BEAMLET_SIZE = \i0\ .', &
-               'POSSIBLE SOLUTION: SET BEAM.BEAMLET_SIZE TO \i0\ OR MORE.', &
-               i_array = [maxval(harmonics), (run%bparam%beamlet_size - 1) / 2, &
-                          run%bparam%beamlet_size, 2 * maxval(harmonics) + 1])
-  err_flag = .true.;  return
-endif
-
-! The beamlet at or under twice the highest harmonic, after the refusals above, whose
-! sizes are this one's. A dump (beam.file) is loaded as it was written, so the size in
-! the input file says nothing about it.
+! The beamlet at or under twice the highest harmonic. A dump (beam.file) is loaded as it was
+! written, so the size in the input file says nothing about it. The beamlet that the shot
+! noise requires is checked where the noise is settled (settle_shot_noise of fel_init_mod).
 
 if (run%bparam%quiet_start .and. run%bparam%beam_file == '' .and. h_max > 1 .and. &
     run%bparam%beamlet_size < 2 * h_max + 1 .and. .not. electrons) then
@@ -1197,6 +1169,38 @@ real(rp) gamma, wavelength
 wavelength = twopi / und%ku * (1 + und%aw**2) / (2 * gamma**2)
 
 end function fel_resonant_wavelength
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Function fel_noise_default_text (run) result (text)
+!
+! Routine to return the sentence that a refusal adds where the shot noise that it is about
+! was not asked for. beam.shot_noise is on by default, so such a refusal can meet an input
+! file that does not state the key.
+!
+! Input:
+!   run  -- fel_run_struct: The run state after reading.
+!
+! Output:
+!   text -- character(80): The sentence with a leading blank. Blank if the key was stated or
+!             no noise is imposed.
+!-
+
+function fel_noise_default_text (run) result (text)
+
+type (fel_run_struct) run
+character(80) text
+
+!
+
+text = ''
+if (run%bparam%load_mode == 'electrons' .or. .not. run%bparam%shot_noise) return
+if (.not. fel_schema_is_set(run, 'beam.shot_noise')) &
+      text = ' beam.shot_noise IS NOT STATED, AND IT IS ON BY DEFAULT.'
+
+end function fel_noise_default_text
 
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
@@ -2781,7 +2785,7 @@ n_step_min = ceiling(slip_m * ele_c%value(l$) / (run%global%step_slip_max * plan
 call out_io (s_error$, r_name, 'THE INTEGRATION STEP OF ' // trim(ele_c%name) // &
              ' SLIPS THE FIELD BY \f0.2\ PLANES, ABOVE run.step_slip_max = \f0.2\ .', &
              'A PLANE OF THE FIELD THEN MEETS THE BEAM OF ONE PLANE IN THAT MANY, AND A START FROM', &
-             'NOISE IS TOO STRONG BY THE SAME FACTOR.', &
+             'NOISE IS TOO STRONG BY THE SAME FACTOR.' // trim(fel_noise_default_text(run)), &
              'POSSIBLE SOLUTION: ds_step AT OR BELOW \es11.4\ m ON THE ELEMENT, OR window.n_wavelength', &
              'AT OR ABOVE \i0\ . run.step_slip_max = 0 ACCEPTS THE STEP AS IT IS.', &
              r_array = [r_max, run%global%step_slip_max, ele_c%value(l$) / n_step_min], &

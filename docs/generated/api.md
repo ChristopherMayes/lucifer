@@ -4001,6 +4001,27 @@ short. It then refills theta, mirrors each seed into beamlet_size copies, impose
 shot noise and stores the slice.
 ```
 
+(api-fel-import-slice-count)=
+### `fel_import_slice_count`
+
+*Function* `(bunch, slice_spacing, n_slice_stated) result (n_slice)`
+
+```
+Routine to return the number of slices into which fel_import_bunch resamples a bunch.
+It is the stated number, or else the length of the bunch in slices, rounded, which is
+the rule of Genesis (manual sec-import).
+```
+
+```
+Input:
+  bunch          -- bunch_struct: The bunch to resample.
+  slice_spacing  -- real(rp): Slice spacing [m].
+  n_slice_stated -- integer: Stated number of slices, below 1 where none is stated.
+
+Output:
+  n_slice        -- integer: Number of slices, at least 1.
+```
+
 (api-analyse-window)=
 ### `analyse_window`
 
@@ -4099,6 +4120,31 @@ Input:
 Output:
   run       -- fel_run_struct: Beam built (%fbeam, %nslice).
   err_flag  -- logical: Set True if there is an error. False otherwise.
+```
+
+(api-settle-shot-noise)=
+### `settle_shot_noise`
+
+*Subroutine* `(n_slice)`
+
+```
+Routine to decide whether the shot noise is imposed on a load of n_slice slices, and to
+set shot_noise and beamlet_min_electrons for the loaders.
+
+beam.shot_noise is on by default, since the electrons of a beam have shot noise with a
+seed and without one. Where the input file does not state the key, it is turned off for a
+load on which no noise can be imposed: the one periodic slice of a steady state, a load
+with quiet_start = false, whose macroparticles have a noise of their own, and a dump of
+slices, which is loaded as it was written. A value that the input file states is kept.
+The electrons mode does not read the key.
+
+The refusals are of a beamlet too small to have the shot noise at the highest harmonic
+carried. They are made here, since they apply only to a load that is given noise.
+```
+
+```
+Input:
+  n_slice -- integer: Number of slices of the load.
 ```
 
 (api-generate-initial-state)=
@@ -4998,6 +5044,9 @@ input file states nothing, or a count the loader already acts on.
 Two lines are about a derived wavelength. One is for a steady state, whose gain is largest
 at a longer wavelength than the resonance. The other is for a bunch file whose energy and
 that of the lattice give wavelengths more than the Pierce parameter apart, relative.
+
+One line is for a quiet load in a time-dependent run with neither shot noise nor a seed.
+Its FEL has nothing to amplify, and beam.shot_noise = false has then been stated.
 ```
 
 (api-warn)=
@@ -6773,6 +6822,26 @@ Input:
 
 Output:
   wavelength -- real(rp): Wavelength [m].
+```
+
+(api-fel-noise-default-text)=
+### `fel_noise_default_text`
+
+*Function* `(run) result (text)`
+
+```
+Routine to return the sentence that a refusal adds where the shot noise that it is about
+was not asked for. beam.shot_noise is on by default, so such a refusal can meet an input
+file that does not state the key.
+```
+
+```
+Input:
+  run  -- fel_run_struct: The run state after reading.
+
+Output:
+  text -- character(80): The sentence with a leading blank. Blank if the key was stated or
+            no noise is imposed.
 ```
 
 (api-fel-step-is-unset)=

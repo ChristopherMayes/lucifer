@@ -673,7 +673,7 @@ The printout of each input file, the header with its settings and its derived qu
  │ load_mode    sample                  │ harmonics         1                  │
  │ beamlet_size 8                       ├── noise ─────────────────────────────┤
  │                                      │ quiet_start       true               │
- │                                      │ shot_noise        false              │
+ │                                      │ shot_noise        false            * │
  │                                      │ shot_noise_method weight             │
  ├── run ───────────────────────────────┼── bmad ──────────────────────────────┤
  │ out_root      coherent               │ radiation_damping_on    false        │
@@ -730,7 +730,7 @@ The printout of each input file, the header with its settings and its derived qu
  │ load_mode    sample                  │ harmonics         1                  │
  │ beamlet_size 8                       ├── noise ─────────────────────────────┤
  │                                      │ quiet_start       true               │
- │                                      │ shot_noise        false              │
+ │                                      │ shot_noise        false            * │
  │                                      │ shot_noise_method weight             │
  ├── run ───────────────────────────────┼── bmad ──────────────────────────────┤
  │ out_root      low_m                  │ radiation_damping_on    false        │
@@ -787,7 +787,7 @@ The printout of each input file, the header with its settings and its derived qu
  │ load_mode    sample                  │ harmonics         1                  │
  │ beamlet_size 8                       ├── noise ─────────────────────────────┤
  │                                      │ quiet_start       true               │
- │                                      │ shot_noise        false              │
+ │                                      │ shot_noise        false            * │
  │                                      │ shot_noise_method weight             │
  ├── run ───────────────────────────────┼── bmad ──────────────────────────────┤
  │ out_root      reference              │ radiation_damping_on    false        │

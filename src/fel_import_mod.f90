@@ -191,8 +191,7 @@ if (ttotal <= 0) then
   return
 endif
 
-nslice = prm%n_slice
-if (nslice < 1) nslice = max(1, nint(ttotal / slice_spacing))   ! Genesis's rule (sec-import).
+nslice = fel_import_slice_count(bunch, slice_spacing, prm%n_slice)
 
 ! The bunch moments, in Genesis's analyse form. They are unweighted, with strict window
 ! bounds, so the two extreme particles are excluded as Genesis's eval defaults do.
@@ -529,6 +528,51 @@ enddo
 end subroutine fill_slice
 
 end subroutine fel_import_bunch
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Function fel_import_slice_count (bunch, slice_spacing, n_slice_stated) result (n_slice)
+!
+! Routine to return the number of slices into which fel_import_bunch resamples a bunch.
+! It is the stated number, or else the length of the bunch in slices, rounded, which is
+! the rule of Genesis (manual sec-import).
+!
+! Input:
+!   bunch          -- bunch_struct: The bunch to resample.
+!   slice_spacing  -- real(rp): Slice spacing [m].
+!   n_slice_stated -- integer: Stated number of slices, below 1 where none is stated.
+!
+! Output:
+!   n_slice        -- integer: Number of slices, at least 1.
+!-
+
+function fel_import_slice_count (bunch, slice_spacing, n_slice_stated) result (n_slice)
+
+type (bunch_struct), target :: bunch
+type (coord_struct), pointer :: cp
+real(rp) slice_spacing, p_mc, s, s_min, s_max
+integer n_slice_stated, n_slice, ip
+
+!
+
+n_slice = n_slice_stated
+if (n_slice >= 1) return
+
+s_min = huge(1.0_rp);  s_max = -huge(1.0_rp)
+do ip = 1, size(bunch%particle)
+  cp => bunch%particle(ip)
+  if (cp%state /= alive$) cycle
+  p_mc = (1 + cp%vec(6)) * cp%p0c / m_electron
+  s = -cp%vec(5) * sqrt(p_mc**2 + 1) / p_mc        ! tau = -z/beta
+  s_min = min(s_min, s);  s_max = max(s_max, s)
+enddo
+
+n_slice = 1
+if (s_max > s_min) n_slice = max(1, nint((s_max - s_min) / slice_spacing))
+
+end function fel_import_slice_count
 
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------

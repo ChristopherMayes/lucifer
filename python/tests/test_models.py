@@ -48,6 +48,17 @@ def test_an_input_round_trips_through_toml():
     assert len(tomllib.loads(full)["run"]) == len(dataclasses.fields(models.Run))
 
 
+def test_a_stated_false_shot_noise_is_written():
+    # The program turns the noise on where the key is not stated, and toml() does not write a
+    # key at its declared default. The declared default is therefore true.
+    d = Input(lattice="aramis.bmad")
+    assert d.beam.shot_noise is True
+    assert "shot_noise" not in d.toml()
+    d.beam.shot_noise = False
+    assert "shot_noise = false" in d.toml()
+    assert Input.loads(d.toml()).beam.shot_noise is False
+
+
 def test_the_explicit_input_names_every_key_once():
     data = tomllib.loads(Input(lattice="a.bmad").toml(explicit=True))
     keys = schema.keys()

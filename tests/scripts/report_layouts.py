@@ -74,6 +74,7 @@ NAMELIST = """[run]
   beam.a_norm_emit = 4e-7
   beam.b_norm_emit = 4e-7
   beamlet_size = 8
+  shot_noise = F
 {beam}/
 [field]
   field.lambda0 = 1e-10

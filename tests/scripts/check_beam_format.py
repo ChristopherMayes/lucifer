@@ -396,6 +396,7 @@ BASE = """! flat keys; routed into the input file's tables by lucifer.flat.to_to
   grid_n_pts = 64
   grid_half_width = 2e-4
   beamlet_size = 8
+  shot_noise = F
   window_length = 4.8e-9
   n_wavelength = 3
   ran_seed = 777

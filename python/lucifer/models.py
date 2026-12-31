@@ -174,8 +174,8 @@ class Beam:
     """Load beamlets of beamlet_size phase copies, quiet below that harmonic."""
     beamlet_size: int = 0
     """Copies per beamlet. 0 derives it: twice the highest harmonic of field.harmonics plus 2, and in the sample mode the smallest divisor of n_particle at or above that. A size not above twice the highest harmonic is refused. Bounds: from 0."""
-    shot_noise: bool = False
-    """Impose the physical noise on the load's groups. Time-dependent windows only."""
+    shot_noise: bool = True
+    """Impose the shot noise of the electrons on the load. On where the key is not stated, except in a steady state, with quiet_start = false and from a dump, where no noise can be imposed."""
     beamlet_min_electrons: float = 1.0
     """Fewest real electrons a beamlet stands for under shot_noise in the sample mode. A slice with too little charge is loaded with fewer beamlets, and a slice with none with no particles. 0 gives every slice n_particle. [electrons] Bounds: from 0.0."""
     shot_noise_method: Literal['weight', 'first_order'] = 'weight'
