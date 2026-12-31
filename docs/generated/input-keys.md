@@ -130,7 +130,7 @@
 | key | type | default | unit | bounds or names | meaning |
 |---|---|---|---|---|---|
 | `file` | list of strings | `[]` |  |  | The openPMD wavefront file to start from, or one per harmonic member. Blank is a seed. |
-| `lambda0` | real | `0` | m | from 0 | The resonant wavelength. Required for generation. |
+| `lambda0` | real | `0` | m | from 0 | The wavelength of the fundamental. 0 derives it: the resonance of the first FEL element at the energy of the beam, or for beam.file the wavelength of the field file. |
 | `grid_n_pts` | integer | `0` |  | from 0 | Transverse grid points per side. 0 derives it from the beam. |
 | `grid_half_width` | real | `0` | m | from 0 | Transverse grid half width. 0 derives it from the beam. |
 | `seed_power` | real | `0` | W | from 0 | Gaussian seed power. 0 is a dark start. |

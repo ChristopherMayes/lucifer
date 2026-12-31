@@ -2,7 +2,7 @@
 """
 Check the load path (manual sec-loading).
 
-Eight things, each on the check built for it:
+Nine things, each on the check built for it:
 
   keep exactness   load_mode = "keep" hands every particle of the bunch through as a
                    beamlet of copies. The per-slice currents and charge-weighted moments
@@ -61,6 +61,14 @@ Eight things, each on the check built for it:
                    charge. A stated value of each is kept, a run from a dump derives its
                    step from the dump, and a bunch shorter than a cooperation length has
                    four slices or more to its rms length.
+  wavelength       a run whose input file states no field.lambda0 takes the resonance of the
+                   first FEL element at the energy of its beam: that of the lattice for a
+                   description, that of the bunch for a bunch file, and for a dump the
+                   wavelength of its field file. The formula is evaluated here from the
+                   lattice, for a helical, a planar and an unaveraged undulator and for a
+                   line of two resonances. A stated value is kept, the spacing, the step and
+                   the grid are those of a run that states the resonance, the resolved
+                   input file repeats the load, and a lattice with no FEL element is refused.
 
 Usage:
 
@@ -74,6 +82,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import tomllib
 
 import h5py
 import numpy as np
@@ -211,6 +220,55 @@ WHY_FILE_SHORT = (
     "most a quarter of the rms length, as it is estimated from the charge and the peak current of the "
     "file. An estimate of the current below the peak would lengthen it, for which the bound "
     "allows a tenth. A quarter of the cooperation length would give a value of 5.")
+
+WAVELENGTH_PURPOSE = (
+    "The input files of this part state no [`field.lambda0`](#param-wavefront-lambda0), and setup "
+    "derives it. The value is compared with the resonance "
+    "$\\lambda_u(1+a_w^2)/(2\\gamma^2)$ of the first FEL element, which the script evaluates from the "
+    "parameters of the lattice. The beam is a Gaussian bunch of 300 A with an rms length of 60 nm on "
+    "one undulator, except where a statement names another. Every run stops after the load.")
+
+WHY_WAVE_LATTICE = (
+    "The value is the largest $|\\lambda/\\lambda_0 - 1|$ over four loads of the described bunch, "
+    "where $\\lambda$ is the derived `field.lambda0` and $\\lambda_0$ the resonance at the energy of the "
+    "lattice. The lattices are a helical undulator, the same in the unaveraged mode, a planar undulator "
+    "of FLASH1, and two helical segments of which the second has a field lower by 0.2 percent, whose "
+    "wavelength is that of the first. The bound is a floor of rounding. A load that is refused is "
+    "counted as 99.")
+
+WHY_WAVE_FILE = (
+    "The value is $|\\lambda/\\lambda_0 - 1|$ for a bunch file whose electrons have an energy 0.5 percent "
+    "above that of the lattice, where $\\lambda_0$ is the resonance at the mean energy of the file. The "
+    "program takes the mean over the densest stretch, of at least 1000 of the 100000 particles. At a "
+    "spread of $8.8\\times 10^{-5}$ the two means differ by at most three parts in $10^6$ at one standard "
+    "deviation, and the wavelength by twice that. The resonance at the energy of the lattice differs "
+    "from $\\lambda_0$ by 1 percent. A load that is refused is counted as 99.")
+
+WHY_WAVE_DUMP = (
+    "The value is $|\\lambda/\\lambda_0 - 1|$ for a run that starts from the dump of a load with a stated "
+    "wavelength $\\lambda_0$, 0.1 percent below the resonance. The program takes $\\lambda$ from the "
+    "attribute `photonEnergy` of the field file, and the conversion there and back is exact to a few "
+    "parts in $10^{16}$. A run that is refused is counted as 99.")
+
+WHY_WAVE_STATED = (
+    "The value is the number of loads, of three, whose wavelength is not the stated one to the last "
+    "bit or whose resolved input file marks it as derived. The stated wavelength is 0.1 percent below "
+    "the resonance. The loads are those of the description, of the bunch file and of the dump.")
+
+WHY_WAVE_SAME = (
+    "The value is the number of loads, of six, in which the slice spacing, the number of steps, the "
+    "half width or the number of points of the grid differs from that of the load with the derived "
+    "wavelength, or a particle of the dump differs in any bit. The loads are those of the description, "
+    "of the bunch file and of the same file with one particle in 40, whose densest stretch is as long "
+    "as the cooperation length and so depends on the wavelength. Three of the six state the derived "
+    "wavelength and no other derived value. The other three are run on the resolved input files of the "
+    "loads with the derived wavelength.")
+
+WHY_WAVE_REFUSED = (
+    "The run is a reference run on a lattice with no FEL element, so that there is no resonance from "
+    "which to derive a wavelength. The row passes when the program exits with an error, the message "
+    "names `FIELD.LAMBDA0` and the reason, `NO FEL ELEMENT`, and the same run with a stated "
+    "`field.lambda0` succeeds.")
 
 WHY_FLAT_CHARGE = (
     "The value is the largest difference between the sum of the weights in the dump of the load and the "
@@ -372,6 +430,17 @@ FILE_INPUT = """[run]
   field.seed_power = 0
 /
 """
+
+# A derived wavelength: the parameters of the lattices, and the input with no wavelength.
+
+WAVE_INPUT = FILE_INPUT.replace("  field.lambda0 = {lam:.6e}\n", "")
+WAVE_ARAMIS = dict(gamma=11357.82, l_period=0.015, aw=0.84853)
+WAVE_FLASH1 = dict(gamma=6.684941e8 / beamio.M_ELECTRON, l_period=0.0273,
+                   aw=0.47 * bunchfile.C_LIGHT * 0.0273 / (2 * np.pi * beamio.M_ELECTRON) / np.sqrt(2))
+WAVE_TAPER = "aramis_2seg_taper.bmad"
+WAVE_NO_FEL = "aramis_1seg_no_fel.bmad"
+WAVE_ENERGY = 1.005
+WAVE_THIN = 40        # One particle of this many is left in a file of few particles.
 
 
 def run(exe, wd, root, bextra, pextra="", lat="aramis_1seg.bmad", seed=777, ngrid=64,
@@ -1039,6 +1108,146 @@ def bunch_file(exe, wd):
     return ok
 
 
+def wavelength(exe, wd):
+    """The wavelength derived where the input file states none, against the resonance of the lattice."""
+    one = (wd / "aramis_1seg.bmad").read_text().replace(", ds_step = 0.045", "")
+    line, method = "SEG1: line = (UND)", "&\n     fel_method = averaged"
+    if one.count(line) != 1 or one.count(method) != 1 or "ds_step" in one:
+        print("FAIL: aramis_1seg.bmad does not state its line, method and step as this check expects")
+        return False
+    (wd / FILE_LATTICE).write_text(one)
+    (wd / WAVE_TAPER).write_text(one.replace(
+        line, "UND2: UND, b_max = 0.998 * 0.84853 * (twopi / 0.015) * m_electron / c_light\n"
+              "D1: drift, l = 0.5\nSEG1: line = (UND, D1, UND2)"))
+    (wd / WAVE_NO_FEL).write_text(one.replace(method, "&\n     fel_method = off"))
+
+    def resonance(gamma, l_period, aw):
+        return l_period * (1 + aw**2) / (2 * gamma**2)
+
+    def load(root, lines, pextra="", lat=FILE_LATTICE, stated=None, resolved=None):
+        """One load, or one of the resolved input file of an earlier load. Returns the wavelength,
+        its mark and the derived values, or None when the load was refused, and the printout."""
+        if resolved is None:
+            wave = "" if stated is None else f"  field.lambda0 = {stated!r}\n"
+            rc, out = run(exe, wd, root, lines + wave, pextra=pextra, lat=lat, threads="1", template=WAVE_INPUT)
+        else:
+            r = subprocess.run([exe, f"{resolved}.resolved.toml", f'run.out_root="{root}"'], cwd=wd,
+                               capture_output=True, text=True, env={"OMP_NUM_THREADS": "1", "PATH": "/usr/bin:/bin"})
+            rc, out = r.returncode, r.stdout + r.stderr
+        if rc != 0:
+            print(f"  {root} exited {rc}: " + " ".join(re.split("ERROR|FATAL", out)[-1].split())[:220])
+            return None, out
+        s = scalars(wd / f"{root}.stats.h5", "setup")
+        text = (wd / f"{root}.resolved.toml").read_text()
+        at = tomllib.loads(text)
+        mark = re.search(r"^lambda0 = \S+(.*)$", text, re.M).group(1)
+        return dict(lam=at["field"]["lambda0"], derived="derived" in mark,
+                    rest=(at["window"]["n_wavelength"], int(s["n_fel_step"]), s["grid_half_width"],
+                          int(s["grid_n_pts"]))), out
+
+    def particles(root):
+        """The bytes of every particle record of the dump of a load."""
+        out = {}
+        with h5py.File(wd / f"{root}-initial.beam.h5") as h:
+            h.visititems(lambda n, o: out.__setitem__(n, o[()].tobytes()) if isinstance(o, h5py.Dataset) else None)
+        return out
+
+    charge = FILE_BUNCH[0] * np.sqrt(2 * np.pi) * FILE_BUNCH[1] / bunchfile.C_LIGHT
+    text = ("  beam.a_norm_emit = 4e-7\n  beam.b_norm_emit = 4e-7\n  beam.sig_pz = 8.8e-5\n"
+            f"  beam.sig_z = {FILE_BUNCH[1]:.17e}\n  beam.bunch_charge = {charge:.17e}\n")
+    sample = "  beam.n_particle = 64\n  beamlet_size = 8\n  shot_noise = F\n"
+    lam0 = resonance(**WAVE_ARAMIS)
+    off = 0.999 * lam0
+
+    # The bunch file is written with a stated wavelength, so that it exists whatever the others do.
+    first, _ = load("ldwave_w", text + '  load_mode = "keep"\n  beamlet_size = 8\n  shot_noise = F\n'
+                    '  beam.n_particle = 100000\n  write_openpmd_file = "wave_bunch.h5"\n', stated=lam0)
+    (wd / "ldwave_w-initial.beam.h5").unlink(missing_ok=True)
+    if first is None:
+        print("FAIL: the bunch file was not written")
+        return False
+    b = bunchfile.read_bunch(wd / "wave_bunch.h5")
+    p0 = b.pop("p0c")
+    for k in ("px", "py", "pz"):
+        b[k] = WAVE_ENERGY * b[k]
+    bunchfile.write_bunch(wd / "wave_bunch.h5", wd / "wave_high.h5", b)
+    thin = {k: v[::WAVE_THIN] * (WAVE_THIN if k == "w" else 1) for k, v in b.items()}
+    bunchfile.write_bunch(wd / "wave_bunch.h5", wd / "wave_thin.h5", thin)
+    p_mc = np.sqrt(b["px"]**2 + b["py"]**2 + b["pz"]**2) / bunchfile.EV_C / beamio.M_ELECTRON
+    gamma = np.average(np.sqrt(p_mc**2 + 1), weights=b["w"])
+    print(f"  the file at {gamma * beamio.M_ELECTRON / 1e9:.5f} GeV, on a lattice of momentum {p0 / 1e9:.5f} GeV/c")
+
+    file = '  beam.position_file = "wave_high.h5"\n' + sample
+    file_thin = '  beam.position_file = "wave_thin.h5"\n' + sample
+    ref = "  run.reference_run = T\n"
+    jobs = dict(
+        helical=lambda: load("ldwave_h", text + sample),
+        unaveraged=lambda: load("ldwave_u", text + sample, lat="aramis_1seg_unavg.bmad"),
+        planar=lambda: load("ldwave_p", text + sample, lat="und_flash1.bmad"),
+        taper=lambda: load("ldwave_t", text + sample, lat=WAVE_TAPER),
+        file=lambda: load("ldwave_f", file),
+        thin=lambda: load("ldwave_x", file_thin),
+        kept=lambda: load("ldwave_hs", text + sample, stated=off),
+        file_kept=lambda: load("ldwave_fs", file, stated=off),
+        none=lambda: load("ldwave_n", text + sample, pextra=ref, lat=WAVE_NO_FEL),
+        none_stated=lambda: load("ldwave_ns", text + sample, pextra=ref, lat=WAVE_NO_FEL, stated=lam0))
+    out = dict(zip(jobs, pool.run_all(jobs.values(), threads_per_job=1)))
+    got = {k: v[0] for k, v in out.items()}
+
+    dump = '  beam.file = "ldwave_hs-initial.beam.h5"\n  field.file = "ldwave_hs-initial.wf.h5"\n'
+    second = dict()
+    if got["kept"] is not None:
+        spacing = f"  window.n_wavelength = {got['kept']['rest'][0]}\n"
+        second["dump"] = lambda: load("ldwave_d", dump, pextra=spacing)
+        second["dump_kept"] = lambda: load("ldwave_ds", dump, pextra=spacing, stated=off)
+    pairs = (("helical", "ldwave_h", text + sample), ("file", "ldwave_f", file), ("thin", "ldwave_x", file_thin))
+    for k, root, lines in pairs:
+        if got[k] is None:
+            continue
+        second[k, "stated"] = lambda k=k, root=root, lines=lines: load(root + "2", lines, stated=got[k]["lam"])
+        second[k, "resolved"] = lambda root=root: load(root + "3", "", resolved=root)
+    got.update({k: v[0] for k, v in zip(second, pool.run_all(second.values(), threads_per_job=1))})
+
+    def error(key, lam):
+        g = got.get(key)
+        return 99.0 if g is None or not g["derived"] else abs(g["lam"] / lam - 1)
+
+    lattice = max(error(k, resonance(**par)) for k, par in dict(
+        helical=WAVE_ARAMIS, unaveraged=WAVE_ARAMIS, taper=WAVE_ARAMIS, planar=WAVE_FLASH1).items())
+    of_file = error("file", resonance(gamma, WAVE_ARAMIS["l_period"], WAVE_ARAMIS["aw"]))
+    not_kept = sum(got.get(k) is None or got[k]["lam"] != off or got[k]["derived"]
+                   for k in ("kept", "file_kept", "dump_kept"))
+    differ = 0
+    for k, root, _ in pairs:
+        for how, tail in (("stated", "2"), ("resolved", "3")):
+            g = got.get((k, how))
+            differ += (g is None or g["lam"] != got[k]["lam"] or g["rest"] != got[k]["rest"]
+                       or particles(root + tail) != particles(root))
+    text_none = " ".join(out["none"][1].split())
+    refused = (got["none"] is None and "FIELD.LAMBDA0" in text_none and "NO FEL ELEMENT" in text_none
+               and got["none_stated"] is not None)
+
+    ok = True
+    for name, value, bound, kind, why in (
+            ("wavelength, a description: the derived value against the resonance, rel", lattice, 1e-12, "max",
+             WHY_WAVE_LATTICE),
+            ("wavelength, a bunch file off the energy of the lattice: against the resonance, rel", of_file, 2e-5,
+             "max", WHY_WAVE_FILE),
+            ("wavelength, a dump: against that of the run that wrote it, rel", error("dump", off), 1e-14, "max",
+             WHY_WAVE_DUMP),
+            ("wavelength: loads in which a stated value is not kept", not_kept, 0, "equal", WHY_WAVE_STATED),
+            ("wavelength: loads that differ from that of the derived value", differ, 0, "equal", WHY_WAVE_SAME)):
+        good = value == bound if kind == "equal" else value <= bound
+        print(f"  {name}: {value:.3e} (check {'==' if kind == 'equal' else '<='} {bound:g})  {'ok' if good else 'FAIL'}")
+        record(name, value, bound, kind, good, why)
+        ok = ok and good
+    print(f"  refused, no wavelength and no FEL element: {'ok' if refused else 'MISSED'}")
+    record("refused, no wavelength and no FEL element", None, None, "bool", refused, WHY_WAVE_REFUSED)
+    for f in wd.glob("ldwave_*-initial.*.h5"):
+        f.unlink()
+    return ok and refused
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--exe", required=True)
@@ -1062,6 +1271,8 @@ def main():
         ok = flat_bunch(exe, wd) and ok
     with group("bunch-file", "The parameters derived for a bunch file", FILE_PURPOSE):
         ok = bunch_file(exe, wd) and ok
+    with group("wavelength", "The wavelength derived where the input file states none", WAVELENGTH_PURPOSE):
+        ok = wavelength(exe, wd) and ok
     print("  load-path checks: PASS" if ok else "  load-path checks: FAIL")
     return 0 if ok else 1
 

@@ -15,7 +15,7 @@ The window, in window order. Slice 1 is the tail and the highest index the head,
 :::
 
 (gl-wavelength)=
-**wavelength.** The radiation wavelength $\lambda_s$, `field.lambda0`. Every longitudinal length below is a whole number of it.
+**wavelength.** The radiation wavelength $\lambda_s$, `field.lambda0`. Where the input file states none, it is the resonance of the first FEL element at the energy of the beam ([](#sec-window)). Every longitudinal length below is a whole number of it.
 
 (gl-slice)=
 **slice.** One longitudinal sample of the run. The beam's particles are partitioned into slices, and the field holds one transverse grid per slice. Slices are spaced by $\Delta = $ `window.n_wavelength` $\cdot\lambda_s$, so a slice is `n_wavelength` wavelengths long ([](#sec-window)). Its particles stand over all of those wavelengths ([](#sec-quiet)). A steady-state run is one slice.

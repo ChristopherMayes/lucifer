@@ -608,6 +608,62 @@ end subroutine write_component_attributes
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
 !+
+! Subroutine wavefront_read_openpmd_wavelength (file_name, wavelength, err_flag)
+!
+! Routine to read the wavelength of an openPMD EXT_Wavefront file and nothing else of it.
+! It is that of photonEnergy, by the expression of wavefront_read_openpmd, so that the two
+! agree to the last bit.
+!
+! Input:
+!   file_name   -- character(*): File to read.
+!
+! Output:
+!   wavelength  -- real(rp): Wavelength [m].
+!   err_flag    -- logical: Set True on error, False otherwise.
+!-
+
+subroutine wavefront_read_openpmd_wavelength (file_name, wavelength, err_flag)
+
+character(*) file_name
+real(rp) wavelength, photon_energy
+integer(hid_t) f_id, m_id
+integer h5_err
+logical err_flag, err
+character(*), parameter :: r_name = 'wavefront_read_openpmd_wavelength'
+
+!
+
+err_flag = .true.
+wavelength = 0
+photon_energy = 0
+
+call hdf5_open_file (file_name, 'READ', f_id, err);  if (err) return
+
+if (hdf5_exists(f_id, trim(mesh_path), err, .false.)) then
+  m_id = hdf5_open_group (f_id, trim(mesh_path), err, .true.)
+  if (.not. err) then
+    call hdf5_read_attribute_real (m_id, 'photonEnergy', photon_energy, err, .false.)
+    if (err) photon_energy = 0
+    call h5gclose_f (m_id, h5_err)
+  endif
+endif
+call h5fclose_f (f_id, h5_err)
+
+if (photon_energy <= 0) then
+  call out_io (s_error$, r_name, 'NO POSITIVE photonEnergy ON A ' // trim(mesh_path) // ' MESH RECORD IN ' // &
+               trim(file_name), '(EXT_Wavefront names the record electricField).')
+  return
+endif
+
+wavelength = h_planck * c_light * e_charge / photon_energy
+err_flag = .false.
+
+end subroutine wavefront_read_openpmd_wavelength
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
 ! Subroutine wavefront_read_openpmd (wf, file_name, err_flag, photon_energy)
 !
 ! Routine to read an openPMD EXT_Wavefront file in the layout of the module header.

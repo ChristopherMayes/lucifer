@@ -278,7 +278,7 @@ end type
 !-
 
 type wavefront_init_struct
-  real(rp) :: lambda0 = 0            ! Resonant wavelength [m]. Required for generation.
+  real(rp) :: lambda0 = 0            ! Wavelength of the fundamental [m]. 0 derives it at setup (fel_setup_lattice).
   ! The transverse grid (Genesis ngrid and dgrid). Zero derives it from the beam at
   ! setup, with fel_cells_per_sigma$ and fel_widths_per_sigma$ below. One may be set and
   ! the other derived against it.
@@ -442,6 +442,7 @@ type fel_bunch_peak_struct
   real(rp) :: sigma = 0                 ! Its rms size, the quadratic mean of the two planes [m].
   real(rp) :: a_norm_emit = 0           ! Its normalized emittance in x [m rad].
   real(rp) :: b_norm_emit = 0           ! The same in y [m rad].
+  real(rp) :: gamma = 0                 ! Its mean Lorentz factor, weighted by charge.
   real(rp) :: rho = 0                   ! Pierce parameter of that current and size, 0 with no FEL element.
   real(rp) :: l_coop = 0                ! Its cooperation length [m], 0 where rho is.
 end type
@@ -493,6 +494,11 @@ type fel_run_struct
   ! 'bmad' where neither the lattice nor the gain gives one.
   real(rp) :: step_slip = 0
   character(8) :: step_from = 'lattice'
+  ! What gave winit%lambda0: 'stated' for the input, 'lattice' for the resonance of the first
+  ! FEL element at the energy of the lattice, 'file' for that at the energy of a bunch file,
+  ! and 'dump' for the field file. And the Lorentz factor of the second and the third.
+  character(8) :: lambda0_from = 'stated'
+  real(rp) :: lambda0_gamma = 0
   real(rp) :: filter_edge = 0              ! The source filter's edge as an angle [rad], 0 with no filter.
   ! The assembled state.
   type (lat_struct) :: lat

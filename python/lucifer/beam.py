@@ -95,14 +95,15 @@ def genesis_window(path):
 def read_slices(path, wavelength=None, spacing=None):
     """Per-slice arrays from a Lucifer particle dump, either format.
 
-    wavelength [m] is required for an openPMD dump and optional for a Genesis one, where
+    wavelength [m] is required for an openPMD dump, where 0, the lambda0 of an input file that
+    leaves it to the program, is refused. It is optional for a Genesis one, where
     a value that disagrees with the file is an error rather than a silent preference.
     """
     path = pathlib.Path(path)
     if is_openpmd(path):
-        if wavelength is None:
+        if not wavelength:
             raise ValueError(f"{path.name} is openPMD and does not carry the wavelength: "
-                             "pass wavelength= (the input file's lambda0)")
+                             "pass wavelength= (lambda0 in params/field of the stats file)")
         return _read_openpmd(path, wavelength, spacing)
     return _read_genesis(path, wavelength)
 

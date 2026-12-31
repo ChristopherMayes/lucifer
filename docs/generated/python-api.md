@@ -1317,7 +1317,8 @@ openPMD file beside it is read on those terms.
 ```
 Per-slice arrays from a Lucifer particle dump, either format.
 
-wavelength [m] is required for an openPMD dump and optional for a Genesis one, where
+wavelength [m] is required for an openPMD dump, where 0, the lambda0 of an input file that
+leaves it to the program, is refused. It is optional for a Genesis one, where
 a value that disagrees with the file is an error rather than a silent preference.
 ```
 

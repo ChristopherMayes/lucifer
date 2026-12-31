@@ -10,6 +10,28 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-31 Changed: `field.lambda0` is no longer required. A run whose input file states none
+  takes the resonance of the first FEL element of the lattice, l_period (1 + aw^2) / (2 gamma^2),
+  at the energy of its beam. Such a run had been refused with the message `NEEDS LAMBDA0 > 0`. A
+  stated value is never replaced, the examples keep theirs, and no recorded level changed.
+  - A described beam has the energy of the lattice. For a bunch from `beam.position_file` the
+    energy is the mean of the stretch from which the peak current is taken. A run from `beam.file`
+    takes the wavelength of its field file ([`field.lambda0`](#param-wavefront-lambda0)).
+  - The header marks the value with `*`, and `--verbose` names the element and the energy, with
+    the range of the resonances where the FEL elements differ. The resolved input file states the
+    value, and a run on that file repeats the run in every bit.
+  - A line of warning follows the header in a steady state, whose gain is largest at a longer
+    wavelength. On the line of `examples/sase` the power in the middle of the line was 4.8 times
+    lower at the resonance than 1.5 rho above it. From noise the energy at the exit did not depend
+    on the choice within twice its error, on that line and on that of `examples/flash1`
+    ([](validation.md#val-derived-wavelength)). A second line gives both wavelengths where the
+    energy of a bunch file and that of the lattice give values more than rho apart.
+  - A lattice with no FEL element has no resonance. A run on one, under `run.reference_run`, is
+    still refused where the key is not stated, and the message names the key and the reason.
+  - `read_slices` of the Python package refuses a wavelength of 0 for an openPMD dump, which is
+    the `field.lambda0` of an input file that states none. It had stopped with a division by zero.
+  - `tests/scripts/check_load.py` has six new rows, five of which failed before the change. The
+    sixth, on a stated wavelength, failed with a build that replaces it.
 - 2026-12-31 Changed: A run whose beam is read from a file derives its slice spacing, its
   integration step and its transverse grid from the particles of the file, by the rules that a
   described beam has. A run from `beam.position_file` had taken one wavelength a slice where the

@@ -540,6 +540,27 @@ A run whose beam is read from a file derives the spacing of the slices, the inte
 5. The run begins from the particle dump that the load of the description writes, with the spacing of that load stated. The value is the difference between its number of steps in the undulator and that of the description, and it must be zero. The $\rho$ of the dump is that of its slices, since a dump is read after the lattice is set up.
 6. The value is $4 n\lambda_s/\sigma_z$ for the derived $n$ of a bunch file with the rms length $\sigma_z = 3$ nm at a peak current of 3 kA, a fifth of its cooperation length. The spacing is at most a quarter of the rms length, as it is estimated from the charge and the peak current of the file. An estimate of the current below the peak would lengthen it, for which the bound allows a tenth. A quarter of the cooperation length would give a value of 5.
 
+(val-levels-load-wavelength)=
+#### The wavelength derived where the input file states none
+
+The input files of this part state no [`field.lambda0`](#param-wavefront-lambda0), and setup derives it. The value is compared with the resonance $\lambda_u(1+a_w^2)/(2\gamma^2)$ of the first FEL element, which the script evaluates from the parameters of the lattice. The beam is a Gaussian bunch of 300 A with an rms length of 60 nm on one undulator, except where a statement names another. Every run stops after the load.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| wavelength, a description: the derived value against the resonance, rel | 2.2204 × 10{sup}`−16` | same | ≤ 10{sup}`−12` | 1 |
+| wavelength, a bunch file off the energy of the lattice: against the resonance, rel | 1.8474 × 10{sup}`−6` | same | ≤ 2 × 10{sup}`−5` | 2 |
+| wavelength, a dump: against that of the run that wrote it, rel | 0 | same | ≤ 10{sup}`−14` | 3 |
+| wavelength: loads in which a stated value is not kept | 0 | same | = 0 | 4 |
+| wavelength: loads that differ from that of the derived value | 0 | same | = 0 | 5 |
+| refused, no wavelength and no FEL element |  | same | holds | 6 |
+
+1. The value is the largest $|\lambda/\lambda_0 - 1|$ over four loads of the described bunch, where $\lambda$ is the derived `field.lambda0` and $\lambda_0$ the resonance at the energy of the lattice. The lattices are a helical undulator, the same in the unaveraged mode, a planar undulator of FLASH1, and two helical segments of which the second has a field lower by 0.2 percent, whose wavelength is that of the first. The bound is a floor of rounding. A load that is refused is counted as 99.
+2. The value is $|\lambda/\lambda_0 - 1|$ for a bunch file whose electrons have an energy 0.5 percent above that of the lattice, where $\lambda_0$ is the resonance at the mean energy of the file. The program takes the mean over the densest stretch, of at least 1000 of the 100000 particles. At a spread of $8.8\times 10^{-5}$ the two means differ by at most three parts in $10^6$ at one standard deviation, and the wavelength by twice that. The resonance at the energy of the lattice differs from $\lambda_0$ by 1 percent. A load that is refused is counted as 99.
+3. The value is $|\lambda/\lambda_0 - 1|$ for a run that starts from the dump of a load with a stated wavelength $\lambda_0$, 0.1 percent below the resonance. The program takes $\lambda$ from the attribute `photonEnergy` of the field file, and the conversion there and back is exact to a few parts in $10^{16}$. A run that is refused is counted as 99.
+4. The value is the number of loads, of three, whose wavelength is not the stated one to the last bit or whose resolved input file marks it as derived. The stated wavelength is 0.1 percent below the resonance. The loads are those of the description, of the bunch file and of the dump.
+5. The value is the number of loads, of six, in which the slice spacing, the number of steps, the half width or the number of points of the grid differs from that of the load with the derived wavelength, or a particle of the dump differs in any bit. The loads are those of the description, of the bunch file and of the same file with one particle in 40, whose densest stretch is as long as the cooperation length and so depends on the wavelength. Three of the six state the derived wavelength and no other derived value. The other three are run on the resolved input files of the loads with the derived wavelength.
+6. The run is a reference run on a lattice with no FEL element, so that there is no resonance from which to derive a wavelength. The row passes when the program exits with an error, the message names `FIELD.LAMBDA0` and the reason, `NO FEL ELEMENT`, and the same run with a stated `field.lambda0` succeeds.
+
 (val-levels-electron-load)=
 ### `electron-load`
 

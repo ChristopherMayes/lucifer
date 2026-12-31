@@ -192,6 +192,12 @@ if (beam_file == '' .and. beam_init%position_file == '' .and. beam_init%bunch_ch
   err_flag = .true.;  return
 endif
 
+if (lambda0 <= 0) then
+  call out_io (s_error$, r_name, 'FIELD.LAMBDA0 IS NOT SET WHERE THE BEAM IS BUILT.', &
+               'fel_setup_lattice SETS IT, SO IT MUST RUN BEFORE fel_init_beam.')
+  err_flag = .true.;  return
+endif
+
 if (beam_file /= '') then
 
   ! Check where the file was written, or what it lacks, before its format. A frame from
@@ -215,17 +221,10 @@ if (beam_file /= '') then
     err_flag = .true.;  return
   endif
 
-  ! An openPMD beam file carries the slice partition and not the radiation it was sliced
-  ! on, so the input file states the window. A missing lambda0 is refused and not defaulted.
-  ! A wrong wavelength rescales every phase in the run.
-  if (lambda0 <= 0) then
-    call out_io (s_error$, r_name, 'READING A BEAM DUMP NEEDS LAMBDA0 > 0.', &
-                 'AN openPMD BEAM FILE CARRIES THE SLICE PARTITION AND NOT THE RADIATION', &
-                 'IT WAS SLICED ON, SO THE INPUT FILE MUST STATE lambda0 AND window.n_wavelength.', &
-                 'FILE: ' // trim(beam_file))
-    err_flag = .true.;  return
-  endif
-
+  ! An openPMD beam file holds the slices and not the wavelength or the spacing they were cut
+  ! at. fel_setup_lattice has taken the wavelength from the field file where the input states
+  ! none, and the input file states window.n_wavelength.
+  !
   ! window_length states a window, so the file must match it. Without one, the file's
   ! own patch count is the window. That is the usual restart.
   n_win = -1
@@ -307,12 +306,6 @@ real(rp), parameter :: cover_tol = 1e-9_rp    ! Rounding of a length counted in 
 character(*), parameter :: r_name = 'generate_initial_state'
 
 !
-
-if (lambda0 <= 0) then
-  call out_io (s_error$, r_name, 'GENERATION NEEDS LAMBDA0 > 0 (REQUIRED BY DECISION; NOT DEFAULTED', &
-                                 'FROM THE LATTICE RESONANCE -- THE FIRST UNDULATOR MAY BE OFF).')
-  err_flag = .true.;  return
-endif
 
 call check_beam_init_contract ()
 
@@ -1448,10 +1441,6 @@ character(*), parameter :: r_name = 'import_initial_state'
 
 !
 
-if (lambda0 <= 0) then
-  call out_io (s_error$, r_name, 'IMPORT NEEDS LAMBDA0 > 0.')
-  err_flag = .true.;  return
-endif
 if (window_sample < 1) then
   call out_io (s_error$, r_name, 'WINDOW.N_WAVELENGTH IS \i0\ WHERE THE BEAM IS BUILT.', &
                'fel_setup_lattice SETS IT, SO IT MUST RUN BEFORE fel_init_beam.', i_array = [window_sample])
@@ -1590,10 +1579,6 @@ character(*), parameter :: r_name = 'keep_initial_state'
 
 !
 
-if (lambda0 <= 0) then
-  call out_io (s_error$, r_name, 'LOADING NEEDS LAMBDA0 > 0.')
-  err_flag = .true.;  return
-endif
 if (window_sample < 1) then
   call out_io (s_error$, r_name, 'WINDOW.N_WAVELENGTH IS \i0\ WHERE THE BEAM IS BUILT.', &
                'fel_setup_lattice SETS IT, SO IT MUST RUN BEFORE fel_init_beam.', i_array = [window_sample])

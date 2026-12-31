@@ -4994,6 +4994,10 @@ Routine to write, under the header, a line for each quantity of the derived part
 is out of proportion, each beginning with an exclamation mark so that a log can be
 searched for them. Each bound is half of what the setup derives for itself where the
 input file states nothing, or a count the loader already acts on.
+
+Two lines are about a derived wavelength. One is for a steady state, whose gain is largest
+at a longer wavelength than the resonance. The other is for a bunch file whose energy and
+that of the lattice give wavelengths more than the Pierce parameter apart, relative.
 ```
 
 (api-warn)=
@@ -6561,7 +6565,8 @@ Input:
 Output:
   run       -- fel_run_struct: Lattice parsed and FEL elements recognized (%lat, %gamma0,
                  %is_fel, %und_of, %fel_mode, %fel_spp, %fel_ramp, %two_pol), bunch file
-                 read (%file_beam, %file_peak), field set allocated (%ffield, %n_harm,
+                 read (%file_beam, %file_peak), wavelength set (%winit%lambda0,
+                 %lambda0_from), field set allocated (%ffield, %n_harm,
                  %n_banked, %pul_id, %esc_id).
   err_flag  -- logical: Set True if there is an error. False otherwise.
 ```
@@ -6583,6 +6588,43 @@ fieldmap field_calc gets osc_amplitude without focusing. Both are refused.
 
 Note: The stored k1x and k1y wiggler attributes are *not* read. Their helical sign
 disagrees with the tracking locals.
+```
+
+(api-derive-wavelength)=
+### `derive_wavelength`
+
+*Subroutine* `()`
+
+```
+Routine to set the wavelength of the fundamental where the input file states none (manual
+sec-window). It is the resonance of the first FEL element at the energy of the lattice,
+which is the energy of a described beam. For a bunch file read_bunch_file replaces it by the
+resonance at the energy of the bunch.
+
+A run that starts from a dump has the wavelength of its field file. The beam file does not
+record one, and a wavelength other than that of the dump rescales every phase.
+
+With no FEL element there is no resonance, and the run is refused. An undulator of no field
+is refused before this, whatever the input states (fel_assert_wiggler_sane).
+```
+
+(api-print-wavelength)=
+### `print_wavelength`
+
+*Subroutine* `()`
+
+```
+Routine to print a derived wavelength with its origin: the element and the energy. Where the
+FEL elements differ in resonance, as in a taper, the line gives the range of the line.
+```
+
+(api-first-fel-element)=
+### `first_fel_element`
+
+*Function* `() result (je_first)`
+
+```
+Routine to return the index of the first FEL element of the lattice, or zero.
 ```
 
 (api-derive-grid)=
@@ -6698,13 +6740,39 @@ Routine to name the beam from which the setup derives a value, for its messages.
 
 ```
 Routine to read the bunch of beam.position_file, and to find the stretch where it is
-densest where a value is derived from it: the slice spacing, the grid, or the step of an
-FEL element for which the lattice states none. The bunch is kept for the loader.
+densest where a value is derived from it: the wavelength, the slice spacing, the grid, or
+the step of an FEL element for which the lattice states none. The bunch is kept for the
+loader.
+
+A derived wavelength is the resonance at the mean energy of that stretch. The resonance at
+the energy of the lattice, which derive_wavelength has set, is the least length of the
+stretch until then. The stretch is then found again at the wavelength of the run, so that
+what follows from it is what follows in a run that states that wavelength.
 
 The read draws random numbers for the jitter of the bunch center, which is zero. The
 loader once read the file after it had set the seed, and drew its own numbers after
 those. So the seed is set here for the read, the state after it is kept for the loader,
 and the state before it is restored.
+```
+
+(api-fel-resonant-wavelength)=
+### `fel_resonant_wavelength`
+
+*Function* `(und, gamma) result (wavelength)`
+
+```
+Routine to return the resonant wavelength of an undulator on its axis,
+  lambda_u (1 + aw^2) / (2 gamma^2)
+with the rms parameter aw, for a helical and a planar undulator alike.
+```
+
+```
+Input:
+  und        -- fel_und_struct: The FEL element, with %ku and %aw.
+  gamma      -- real(rp): Lorentz factor of the electrons.
+
+Output:
+  wavelength -- real(rp): Wavelength [m].
 ```
 
 (api-fel-step-is-unset)=
@@ -6844,7 +6912,7 @@ Output:
 
 ```
 Routine to find the stretch of a bunch file in which the bunch is densest, and its
-current, size and emittances.
+current, mean energy, size and emittances.
 
 The length of the stretch is the shortest that holds fel_electrons_candidates$ particles,
 and at least length_min. It is found as the shortest distance from a particle to the one
@@ -12798,6 +12866,26 @@ Input:
 
 Output:
   err_flag  -- logical: Set True on error, False otherwise.
+```
+
+(api-wavefront-read-openpmd-wavelength)=
+### `wavefront_read_openpmd_wavelength`
+
+*Subroutine* `(file_name, wavelength, err_flag)`
+
+```
+Routine to read the wavelength of an openPMD EXT_Wavefront file and nothing else of it.
+It is that of photonEnergy, by the expression of wavefront_read_openpmd, so that the two
+agree to the last bit.
+```
+
+```
+Input:
+  file_name   -- character(*): File to read.
+
+Output:
+  wavelength  -- real(rp): Wavelength [m].
+  err_flag    -- logical: Set True on error, False otherwise.
 ```
 
 (api-wavefront-read-openpmd)=

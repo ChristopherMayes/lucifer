@@ -70,7 +70,7 @@ A quantity marked "derived" is determined at setup where the input file does not
 | `lattice` | `lattice` | |
 | `beamline` | the `use` statement of the lattice | |
 | `gamma0` | the `e_tot` of the lattice | The reference energy, which is the total energy in eV in Bmad |
-| `lambda0` | `field.lambda0` | [Required](input-reference.md#param-wavefront-lambda0) in Lucifer. The default of Genesis4 is $10^{-10}$ m |
+| `lambda0` | `field.lambda0` | [Derived from the resonance](input-reference.md#param-wavefront-lambda0) in Lucifer where it is not stated. The default of Genesis4 is $10^{-10}$ m |
 | `delz` | the `ds_step` of each undulator | An undulator of length $L$ has $\mathrm{nint}(L/\texttt{ds\_step})$ steps in both programs, and at least one. Derived ([](#sec-element)). The default of Genesis4 is 0.015 m |
 | `seed` | `run.ran_seed` | One seed gives different realizations in the two programs |
 | `npart` | `beam.n_particle` | Macroparticles per slice, a multiple of the [beamlet](glossary.md#gl-beamlet) size. Derived ([](shot-noise.md#shot-count)). The default of Genesis4 is 8192 |
@@ -138,7 +138,7 @@ No counterpart: `match`, `betax`, `alphax`, `betay`, `alphay`, `center`, `gamma0
 | `&importfield file` | `field.file` | An openPMD file, or a list with one file for each harmonic |
 | `&importfield harmonic` | `field.harmonics` | A file is assigned to a harmonic by the photon energy that it states |
 
-No counterpart: `&importbeam time`, `&importfield time`, `&importfield attenuation` and `&importfield offset`. The input file states `field.lambda0` and `window.n_wavelength` for a run from a file, since an openPMD file of the beam states neither.
+No counterpart: `&importbeam time`, `&importfield time`, `&importfield attenuation` and `&importfield offset`. The input file states `window.n_wavelength` for a run from a file, since an openPMD file of the beam states neither the spacing nor the wavelength. The wavelength is that of the field file where `field.lambda0` is not stated.
 
 (g4-efield)=
 ### `&efield`
