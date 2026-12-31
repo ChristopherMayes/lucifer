@@ -375,6 +375,10 @@ REF_SET = (
     "contain `DOES NOT COVER`, the words with which the program says that one setting does not "
     "cover another, since a misspelled name is refused as a name before any such message quotes "
     "it.")
+REF_NGRID = (
+    "`space_charge.ngrid` is set on the command line to 1. A radial grid of one point has no "
+    "width between its points. The message must be that of the reader, which states the value and "
+    "the least value accepted.")
 
 # The order of the input.
 G_ORDER = (
@@ -1238,6 +1242,11 @@ def main():
                   and "DOES NOT COVER" not in r.stdout)
             check(f"a name outside the set is refused with the set, {key} = \"{bad[key]}\"", ok,
                   note=f"[exit {r.returncode}]", why=REF_SET)
+
+        r = run([str(exe), "long.toml", "space_charge.ngrid=1"], wd)
+        ok = r.returncode != 0 and "[space_charge] ngrid = 1 IS OUTSIDE ITS RANGE" in r.stdout
+        check("a radial grid of one point is refused by the reader, space_charge.ngrid=1", ok,
+              note=f"[exit {r.returncode}]", why=REF_NGRID)
 
     # ------------------------------------------------------------------
     with group("input-order", "The order of the input", G_ORDER):

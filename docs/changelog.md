@@ -10,6 +10,19 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-30 Fixed: `space_charge.ngrid = 1` is refused by the reader of the input file, and the
+  rows of four keys of `[run]` state what the keys do. No recorded level changed.
+  - The schema gave `space_charge.ngrid` the least value 1, which setup refuses, so that a program
+    that validates an input with `python/lucifer/schema.json` accepted a value that the run refuses.
+    The least value is 2. The refusal of setup remains for a program that fills the structures in
+    code. A new row of `tests/scripts/check_program.py` tests the refusal of the reader.
+  - The row of `run.reference_run` read "No FEL interaction: Bmad tracks everything". The key
+    accepts a lattice in which no element has an FEL method, and it changes nothing in a lattice
+    that has one. The row of `run.step_slip_max` counted slices where the refusal counts planes of
+    the field, which are not the same under `field.n_wavelength`. The rows of
+    `run.source_filter_xcut` and `run.source_filter_ycut` state that each requires the other.
+  - The table that `run.device_timing` prints calls its last line `the passes together`. The
+    line had called them six, and the device has ten kinds of pass.
 - 2026-12-30 Fixed: A run with `run.migrate` whose lattice contains
   `bmad_com[radiation_fluctuations_on] = T` is refused. It had run without a message, and the
   migration separated particles that the fluctuations had kicked together. No recorded level

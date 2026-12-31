@@ -1031,11 +1031,11 @@ The grid of the short-range solve requires a radial scale. `space_charge.rmax` i
 | Check | Debug | Production | Bound | Note |
 |---|---:|---:|---|---|
 | short-range with no radial scale: refused |  | same | holds | 1 |
-| nphi outside its domain: refused at setup |  | same | holds | 2 |
-| ngrid outside its domain: refused at setup |  | same | holds | 2 |
+| nphi outside its domain: refused |  | same | holds | 2 |
+| ngrid outside its domain: refused |  | same | holds | 2 |
 
 1. The run of the slice of one particle with `space_charge.rmax = 0` must end with a nonzero status and the message `NO RADIAL SCALE`.
-2. A run with `space_charge.nphi = -1`, or with `space_charge.ngrid = 1`, must end with a nonzero status, and its output must contain the name of the key. The input reader refuses the first from the bound of the key, and setup refuses the second.
+2. A run with `space_charge.nphi = -1`, or with `space_charge.ngrid = 1`, must end with a nonzero status, and its output must contain the name of the key. The input reader refuses both from the bounds of the keys.
 
 (val-levels-collective-collapsed)=
 #### The short-range solve on a slice at one transverse point
@@ -3212,6 +3212,7 @@ With one exception, which compares this script with the schema, each row runs `l
 | a name outside the set is refused with the set, space_charge.model = "mine" |  | same | holds | 7 |
 | a name outside the set is refused with the set, wake.material = "FE" |  | same | holds | 7 |
 | a name outside the set is refused with the set, wake.model = "mine" |  | same | holds | 7 |
+| a radial grid of one point is refused by the reader, space_charge.ngrid=1 |  | same | holds | 8 |
 
 1. The input file states `lambda0` in the table `[beam]`. The message must say that `lambda0` is not a key of `[beam]` and that it belongs in `[field]`.
 2. The input file states `wake_on` in the table `[run]`, and no table has a key of that name. The message must say that `wake_on` is not a key of `[run]` and must continue with the keys of that table, of which the check matches the first.
@@ -3220,6 +3221,7 @@ With one exception, which compares this script with the schema, each row runs `l
 5. The second entry of `run.dump_field_at` is set on the command line to a string of 61 characters, one more than the 60 characters of an element of the array. The message must name the entry and give both numbers.
 6. The keys for which this script has a value outside the set of names are compared with the keys to which the schema of the input file, `python/lucifer/schema.json`, gives a set of names. The row passes when the two lists are equal, so that a key that gains a set of names in the key table of `src/fel_schema_mod.f90` fails here until it has a row below.
 7. The key is set on the command line to a value outside its set of names. The message must state the table, the key and the value, and must list the set as the schema gives it, followed by the words `IN ANY CASE` where the key accepts either case, so that the program is compared with the key table and not with a list kept in this script. The output must not contain `DOES NOT COVER`, the words with which the program says that one setting does not cover another, since a misspelled name is refused as a name before any such message quotes it.
+8. `space_charge.ngrid` is set on the command line to 1. A radial grid of one point has no width between its points. The message must be that of the reader, which states the value and the least value accepted.
 
 (val-levels-program-structure-input-order)=
 #### The order of the input

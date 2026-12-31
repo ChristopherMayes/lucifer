@@ -115,7 +115,7 @@ out_root = "fel_td"
 (param-global-load-only)=
 **`run.load_only`** ends the run after the header. The run parses the lattice, derives the quantities that the input leaves unset, loads the beam and the field, and prints the header of a full run ([](printout.md)). It writes the initial state as `<out_root>-initial.beam.h5` and `<out_root>-initial.wf.h5`, which a later run can read, and a [statistics file](glossary.md#gl-statistics-file) that contains `params/` and `setup/` and no record. A condition that is examined only when an element is tracked is not found by such a run. **`run.write_initial`** writes the same two files in a run that tracks.
 
-**`run.reference_run`** permits a lattice in which no element has an FEL method, which is otherwise refused. Bmad then tracks every element, and the field propagates without interaction. The key does *not* remove the interaction from a lattice that has [FEL segments](glossary.md#gl-fel-segment), which is tracked as it is with the key off.
+**`run.reference_run`** permits a lattice in which no element has an FEL method, which is otherwise refused. Bmad then tracks every element, and the field propagates without interaction. A lattice that has [FEL segments](glossary.md#gl-fel-segment) is tracked in the same way with the key on and off, so that the key does *not* remove their interaction.
 
 **`run.ran_seed`** is the one seed of the generation of the bunch, of the [resampler](glossary.md#gl-resampler) and of the shot noise. With the value 0 the seed is taken from the clock, so that two runs of one input file differ.
 
@@ -354,7 +354,7 @@ The table `[space_charge]` holds the numerical parameters of the space-charge so
 :end-before: <!-- end keys-space_charge -->
 ```
 
-**`space_charge.ngrid`** must be at least 2. **`space_charge.rmax`** is the least radius of the radial grid. Where a particle is farther than `rmax` from the centroid of its slice, the radius is 1.5 times the largest such distance, so that at zero the extent of the slice alone determines the grid. A slice whose charge is at one transverse point has no extent, and the run is then refused at the step that solves it unless `rmax` is positive.
+**`space_charge.ngrid`** is at least 2, since a radial grid of one point has no width between its points. **`space_charge.rmax`** is the least radius of the radial grid. Where a particle is farther than `rmax` from the centroid of its slice, the radius is 1.5 times the largest such distance, so that at zero the extent of the slice alone determines the grid. A slice whose charge is at one transverse point has no extent, and the run is then refused at the step that solves it unless `rmax` is positive.
 
 (param-space-charge-model)=
 **`space_charge.model`** names the implementation of space charge. The one value accepted is `"genesis"`, the solver that was transcribed from Genesis4, which solves each slice on a radial grid over azimuthal modes and longitudinal harmonics. What it contains in comparison with the slice model of Bmad is stated in [](#sec-spacecharge).

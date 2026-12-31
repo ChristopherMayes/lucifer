@@ -25,8 +25,8 @@
 | `source_filter` | true/false | true |  |  | The angular filter on the source term, transcribed from Genesis4. Off to compare against a code without one. |
 | `source_filter_angle` | real | `0` | rad | from 0 | The filter's edge as an angle. 0 derives it from the beam and the gain. |
 | `source_filter_tolerance` | real | `0.75` |  | above 0, below 1 | The largest fraction of source intensity the filter may remove inside the protected angle. |
-| `source_filter_xcut` | real | `0` |  | from 0 | The edge in Genesis4's own unit, the shifted grid index over ngrid. Validation only. |
-| `source_filter_ycut` | real | `0` |  | from 0 | The edge in Genesis4's own unit, the shifted grid index over ngrid. Validation only. |
+| `source_filter_xcut` | real | `0` |  | from 0 | The edge in x in Genesis4's own unit, the shifted grid index over ngrid. Requires source_filter_ycut. Validation only. |
+| `source_filter_ycut` | real | `0` |  | from 0 | The edge in y in Genesis4's own unit, the shifted grid index over ngrid. Requires source_filter_xcut. Validation only. |
 | `source_filter_width` | real | `0.05` |  | above 0 | The sigmoid's width as a fraction of its edge. Small is a sharp edge. |
 | `source_filter_mutate` | true/false | false |  |  | Self-test of the filter check: apply the sigmoid to the propagated field instead of the source. |
 | `track_start` | string | `""` |  |  | Element locator opening the walk. Blank is the first element. |
@@ -34,7 +34,7 @@
 | `continuation` | true/false | false |  |  | beam.file and field.file are a checkpoint pair the run continues from, not an initialization. |
 | `comb_ds_save` | real | `0` | m |  | Minimum z advance between per-record stats rows. 0 is every record, negative is none. |
 | `interlude_ds_step` | real | `0` | m |  | The length an interlude element is cut into, for stats rows and frames along it. 0 tracks it whole. |
-| `step_slip_max` | real | `1.05` |  | from 0 | The most slices that the slippage of one integration step may cross, in a run of more than one slice whose beam carries noise. A step beyond it is refused. 0 accepts any step. |
+| `step_slip_max` | real | `1.05` |  | from 0 | The most planes of the field by which one integration step may slip it, in a run of more than one slice whose beam carries noise. A step beyond it is refused. 0 accepts any step. |
 | `dump_beam_at` | list of strings | `[]` |  |  | Element locators for mid-run beam dumps. |
 | `dump_field_at` | list of strings | `[]` |  |  | Element locators for mid-run field dumps. |
 | `dump_at_comb` | true/false | false |  |  | Write the beam and the field at every comb position as a frame series. |
@@ -50,7 +50,7 @@
 | `write_escaped` | true/false | false |  |  | Also write the escaped file, each plane of the bank as it left the window. Off by default, since the pulse holds the same light at the exit with each plane's transmission position and params. Needs keep_escaped_field. |
 | `migrate` | true/false | false |  |  | Move particles between slices when their phase leaves the slice window. |
 | `migrate_check` | true/false | false |  |  | The migration's bunching-invariance instrument. |
-| `reference_run` | true/false | false |  |  | No FEL interaction: Bmad tracks everything. |
+| `reference_run` | true/false | false |  |  | Accept a lattice in which no element has an FEL method. Bmad then tracks every element. |
 | `record_environment` | true/false | false |  |  | Record the login name and the working directory in meta/. Off, since a stats file travels. |
 | `fp32_check` | string | `"off"` |  | `""`, `"off"`, `"lockstep"`, `"freerun"` | The FP32 lockstep check: off, lockstep or freerun. For checks only. |
 | `fp32_mutate` | true/false | false |  |  | The FP32 check's self-test: coarsen the residual. |
@@ -169,7 +169,7 @@
 |---|---|---|---|---|---|
 | `model` | string | `"genesis"` |  | `"genesis"` | Which space-charge implementation runs: genesis, the transcribed solver. |
 | `rmax` | real | `0` | m | from 0 | Radial grid extent scale. It grows adaptively as Genesis4's does. |
-| `ngrid` | integer | `100` |  | from 1 | Radial grid points. |
+| `ngrid` | integer | `100` |  | from 2 | Radial grid points. |
 | `nz` | integer | `0` |  | from 0 | Longitudinal harmonics. 0 disables the short-range solve. |
 | `nphi` | integer | `0` |  | from 0 | Azimuthal modes, -nphi to nphi. |
 | `longrange` | true/false | false |  |  | The whole-window long-range term. |
