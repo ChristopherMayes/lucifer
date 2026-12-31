@@ -121,15 +121,6 @@ if (run%slicing%n_wavelength < 0) then
   err_flag = .true.;  return
 endif
 
-! bmad.radiation_damping_on and %radiation_fluctuations_on come straight from the
-! [bmad] table. They are Bmad's own switches, exposed directly as Tao exposes them.
-
-if (bmad_com%radiation_fluctuations_on .and. migrate) then
-  call out_io (s_error$, r_name, 'RADIATION_FLUCTUATIONS DRAWS ONE KICK PER BEAMLET (THE QUIET START', &
-                                 'CANCELS PER BEAMLET), AND SLICE MIGRATION SCRAMBLES BEAMLET GROUPING. PICK ONE.')
-  err_flag = .true.;  return
-endif
-
 ! Read the lattice and the starting state. The state is a pair of openPMD dumps, or a
 ! self-generated steady-state condition when both file names are blank. The dumps are how
 ! the validation suite starts both codes from one state: the reference code's dumps are
@@ -164,6 +155,19 @@ if (err) then
   err_flag = .true.;  return
 endif
 branch => lat%branch(0)
+
+! The switches of the [bmad] table are Bmad's own, and a lattice file can set them as well
+! (EG: bmad_com[radiation_fluctuations_on] = T). The lattice takes precedence, so a refusal
+! that depends on one of them must come after the parse.
+
+if (bmad_com%radiation_fluctuations_on .and. migrate) then
+  call out_io (s_error$, r_name, 'BMAD.RADIATION_FLUCTUATIONS_ON AND RUN.MIGRATE ARE BOTH TRUE. THE FLUCTUATIONS', &
+               'GIVE ONE KICK TO ALL THE PARTICLES OF A BEAMLET, WHICH PRESERVES THE QUIET START, AND', &
+               'MIGRATION SEPARATES THE PARTICLES OF A BEAMLET.', &
+               'POSSIBLE SOLUTION: TURN ONE OF THE TWO OFF. THE LATTICE FILE CAN SET THE FIRST, AS', &
+               'bmad_com[radiation_fluctuations_on], AND TAKES PRECEDENCE OVER THE INPUT FILE.')
+  err_flag = .true.;  return
+endif
 
 run%gamma0 = branch%ele(0)%value(e_tot$) / m_electron
 call out_io (s_info$, r_name, 'gamma0 = \f0.6\ (from the lattice e_tot).', r_array = [run%gamma0])

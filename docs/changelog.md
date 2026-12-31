@@ -10,6 +10,18 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-30 Fixed: A run with `run.migrate` whose lattice contains
+  `bmad_com[radiation_fluctuations_on] = T` is refused. It had run without a message, and the
+  migration separated particles that the fluctuations had kicked together. No recorded level
+  changed.
+  - The combination was refused where the input file sets the switch. The refusal came before the
+    lattice was read, and the lattice takes precedence over `[bmad]`. `fel_setup_lattice` now tests
+    the switch after the parse.
+  - A lattice that contains `bmad_com[radiation_fluctuations_on] = F` is now accepted with
+    `run.migrate` where the input file sets the switch to true. It had been refused, although the
+    run has no fluctuations.
+  - `tests/scripts/check_program.py` tests both lattices. The two new rows failed before the
+    correction.
 - 2026-12-30 Fixed: One of `run.source_filter_xcut` and `run.source_filter_ycut` without the other
   is refused, and the message names the key that is missing. Such a run had finished without a
   message and without an FEL source: its exit power was that of the seed. No recorded level changed.

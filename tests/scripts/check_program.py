@@ -83,7 +83,9 @@ and the tracking window.
      resolved input file of the usual order. The reader once ran over the list of keys of
      the sub-table after it returned to [beam].
  16. The refusals of setup. One of the two cuts of the source filter alone is refused and
-     the message names the other.
+     the message names the other. bmad.radiation_fluctuations_on is refused with
+     run.migrate where the lattice sets the switch, and a lattice that clears the switch
+     is accepted.
 
 Run by the validation suite. Exits nonzero on failure. No Genesis run is involved.
 """
@@ -398,6 +400,15 @@ SETUP_CUT = (
     "One of the two cuts of the source filter is set on the command line to 1, with the filter "
     "on, and the other is left at zero. The message must name the key that is missing. A cut of "
     "zero removes the whole source.")
+SETUP_FLUCT = (
+    "`run.migrate` is set, the input file does not state `bmad.radiation_fluctuations_on`, and "
+    "the lattice contains `bmad_com[radiation_fluctuations_on] = T`. The message must name both "
+    "settings. A lattice takes precedence over the table `[bmad]`, so the switch has its final "
+    "value only after the lattice has been read.")
+SETUP_FLUCT_OFF = (
+    "`run.migrate` and `bmad.radiation_fluctuations_on` are both set in the input, and the "
+    "lattice contains `bmad_com[radiation_fluctuations_on] = F`. The row passes when the run exits "
+    "with status zero and its resolved input file states that the switch is false.")
 
 # The version and the command line.
 VERSION = (
@@ -1266,6 +1277,22 @@ def main():
             ok = r.returncode != 0 and f"RUN.SOURCE_FILTER_{other.upper()} IS NOT SET" in r.stdout
             check(f"run.source_filter_{cut} without run.source_filter_{other} is refused", ok,
                   note=f"[exit {r.returncode}]", why=SETUP_CUT)
+        for state in "TF":
+            (wd / f"fluct_{state}.bmad").write_text(LAT1.replace(
+                "use, SEG\n", f"use, SEG\nbmad_com[radiation_fluctuations_on] = {state}\n"))
+        r = run([str(exe), "setup.toml", "lattice=fluct_T.bmad", "run.migrate=true"], wd)
+        ok = (r.returncode != 0 and "BMAD.RADIATION_FLUCTUATIONS_ON" in r.stdout
+              and "RUN.MIGRATE" in r.stdout)
+        check("radiation fluctuations that the lattice turns on are refused with run.migrate", ok,
+              note=f"[exit {r.returncode}]", why=SETUP_FLUCT)
+        out = wd / "setup.resolved.toml"
+        out.unlink(missing_ok=True)
+        r = run([str(exe), "setup.toml", "lattice=fluct_F.bmad", "run.migrate=true",
+                 "bmad.radiation_fluctuations_on=true"], wd)
+        ok = r.returncode == 0 and "radiation_fluctuations_on = false" in out.read_text()
+        check("radiation fluctuations that the lattice turns off are accepted with run.migrate", ok,
+              note=f"[exit {r.returncode}]", why=SETUP_FLUCT_OFF)
+
     # ------------------------------------------------------------------
     with group("command-line", "The version and the command line", G_COMMAND):
         print("== the version ==")
