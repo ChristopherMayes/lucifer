@@ -617,11 +617,12 @@ Two numbers were measured once, and no check records them. On a dark start the p
 
 *Every keystone makes the checks of this section again, on both builds ([](#val-levels-program-structure) and [](#val-levels-diagnostics-stats-moments)). The table of [](#val-levels-program-structure) records no number, since each of its checks is an assertion.*
 
-The checks of this section are of properties of the program that do not depend on the physics of a run: the library and the return of its errors ([](#dev-structure)), the reader of the input file and the command line ([](#ug-command-line)), the Python package ([](python.md)), the records of a stats file, and the continuation of a run from a checkpoint ([reading the output](reading-output.md)). The checks of `tests/scripts/check_program.py` are in fourteen parts:
+The checks of this section are of properties of the program that do not depend on the physics of a run: the library and the return of its errors ([](#dev-structure)), the reader of the input file and the command line ([](#ug-command-line)), the Python package ([](python.md)), the records of a stats file, and the continuation of a run from a checkpoint ([reading the output](reading-output.md)). The checks of `tests/scripts/check_program.py` are in fifteen parts:
 
 - the tracker called as a library, twice in one process and on a lattice that it must refuse ([](#val-levels-program-structure-library)),
 - the refusals of the reader of the input file ([](#val-levels-program-structure-input-refusals)),
 - one input with its tables, its keys and its overrides in several orders ([](#val-levels-program-structure-input-order)),
+- the refusals of setup for one cut of the source filter without the other ([](#val-levels-program-structure-setup-refusals)),
 - the version, the keys set on the command line and a command without an argument ([](#val-levels-program-structure-command-line)),
 - a run through the Python package ([](#val-levels-program-structure-package)),
 - the examples of the page on the package ([](#val-levels-program-structure-python-page)),

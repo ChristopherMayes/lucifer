@@ -82,6 +82,8 @@ and the tracking window.
      dotted key of it inside [beam], and every order of three overrides must give the
      resolved input file of the usual order. The reader once ran over the list of keys of
      the sub-table after it returned to [beam].
+ 16. The refusals of setup. One of the two cuts of the source filter alone is refused and
+     the message names the other.
 
 Run by the validation suite. Exits nonzero on failure. No Genesis run is involved.
 """
@@ -386,6 +388,16 @@ ORDER_COMMAND = (
     "The keys `beam.n_particle`, `beam.sig_pz` and `beam.resample.n_slice` are set on the command "
     "line in each of their six orders. The row passes when the six runs exit with status zero and "
     "their resolved input files are equal in every byte and contain the three values.")
+
+# The refusals of setup.
+G_SETUP = (
+    "Setup refuses a combination of settings that the reader of the input file accepts key by "
+    "key. Each run stops after its header (`run.load_only`). A run that must be refused passes "
+    "when the exit status is not zero and the output contains the text that names the fault.")
+SETUP_CUT = (
+    "One of the two cuts of the source filter is set on the command line to 1, with the filter "
+    "on, and the other is left at zero. The message must name the key that is missing. A cut of "
+    "zero removes the whole source.")
 
 # The version and the command line.
 VERSION = (
@@ -1245,6 +1257,15 @@ def main():
               all(v in texts[0] for v in values) and len(set(texts)) == 1,
               note=f"[{len(texts)} orders, {n_fail} failed]", why=ORDER_COMMAND)
 
+    # ------------------------------------------------------------------
+    with group("setup-refusals", "The refusals of setup", G_SETUP):
+        print("== the refusals of setup ==")
+        (wd / "setup.toml").write_text(ORDER_HEAD.replace('"order"', '"setup"') + ORDER_BEAM + beam_keys)
+        for cut, other in (("xcut", "ycut"), ("ycut", "xcut")):
+            r = run([str(exe), "setup.toml", f"run.source_filter_{cut}=1"], wd)
+            ok = r.returncode != 0 and f"RUN.SOURCE_FILTER_{other.upper()} IS NOT SET" in r.stdout
+            check(f"run.source_filter_{cut} without run.source_filter_{other} is refused", ok,
+                  note=f"[exit {r.returncode}]", why=SETUP_CUT)
     # ------------------------------------------------------------------
     with group("command-line", "The version and the command line", G_COMMAND):
         print("== the version ==")

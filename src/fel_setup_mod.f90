@@ -469,6 +469,19 @@ if (run%global%source_filter) then
                  'POSSIBLE SOLUTION: SET THE ANGLE ALONE, OR LEAVE IT UNSET TO DERIVE IT.')
     err_flag = .true.;  return
   endif
+
+  ! A cut of zero passes no angle in its plane, so one cut without the other removes the
+  ! whole source.
+
+  if ((run%global%source_filter_xcut == 0) .neqv. (run%global%source_filter_ycut == 0)) then
+    bad_key = 'XCUT'
+    if (run%global%source_filter_ycut == 0) bad_key = 'YCUT'
+    call out_io (s_error$, r_name, 'RUN.SOURCE_FILTER_' // trim(bad_key) // ' IS NOT SET, AND THE OTHER CUT OF ' // &
+                 'THE SOURCE FILTER IS.', 'A CUT OF ZERO REMOVES THE WHOLE SOURCE.', &
+                 'POSSIBLE SOLUTION: SET BOTH CUTS, OR LEAVE BOTH UNSET TO DERIVE THE EDGE.')
+    err_flag = .true.;  return
+  endif
+
   if (run%global%source_filter_angle < 0) then
     call out_io (s_error$, r_name, 'SOURCE_FILTER_ANGLE MUST BE POSITIVE: \es12.3\ ', &
                  r_array = [run%global%source_filter_angle])
@@ -1544,10 +1557,10 @@ if (any(is_fel)) then
 
     if (.not. run%global%source_filter) then
       continue
-    else if (run%global%source_filter_xcut /= 0 .or. run%global%source_filter_ycut /= 0) then
+    else if (run%global%source_filter_xcut /= 0) then     ! Both are set, or setup has refused.
       where (is_fel)
-        run%und_of%filter%xcut = max(run%global%source_filter_xcut, 1.0e-12_rp)
-        run%und_of%filter%ycut = max(run%global%source_filter_ycut, 1.0e-12_rp)
+        run%und_of%filter%xcut = run%global%source_filter_xcut
+        run%und_of%filter%ycut = run%global%source_filter_ycut
         run%und_of%filter%angle = 0
       end where
       call fel_record_str ('setup', 'filter_edge_from', 'What placed the source filter''s edge: the ' // &
