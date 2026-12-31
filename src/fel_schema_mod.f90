@@ -127,9 +127,11 @@ call add ('run', 'source_filter_tolerance', key_real$, '', 'filter tolerance', &
       'The largest fraction of source intensity the filter may remove inside the protected angle.', &
       lo = 0.0_rp, hi = 1.0_rp, lo_open = .true., hi_open = .true.)
 call add ('run', 'source_filter_xcut', key_real$, '', 'filter xcut', &
-      'The edge in Genesis4''s own unit, the shifted grid index over ngrid. Validation only.', lo = 0.0_rp)
+      'The edge in x in Genesis4''s own unit, the shifted grid index over ngrid. ' // &
+      'Requires source_filter_ycut. Validation only.', lo = 0.0_rp)
 call add ('run', 'source_filter_ycut', key_real$, '', 'filter ycut', &
-      'The edge in Genesis4''s own unit, the shifted grid index over ngrid. Validation only.', lo = 0.0_rp)
+      'The edge in y in Genesis4''s own unit, the shifted grid index over ngrid. ' // &
+      'Requires source_filter_xcut. Validation only.', lo = 0.0_rp)
 call add ('run', 'source_filter_width', key_real$, '', 'filter width', &
       'The sigmoid''s width as a fraction of its edge. Small is a sharp edge.', lo = 0.0_rp, lo_open = .true.)
 call add ('run', 'source_filter_mutate', key_logical$, '', 'filter mutate', &
@@ -145,7 +147,7 @@ call add ('run', 'comb_ds_save', key_real$, 'm', 'comb', &
 call add ('run', 'interlude_ds_step', key_real$, 'm', 'interlude step', &
       'The length an interlude element is cut into, for stats rows and frames along it. 0 tracks it whole.')
 call add ('run', 'step_slip_max', key_real$, '', 'step slip max', &
-      'The most slices that the slippage of one integration step may cross, in a run of more ' // &
+      'The most planes of the field by which one integration step may slip it, in a run of more ' // &
       'than one slice whose beam carries noise. A step beyond it is refused. 0 accepts any step.', lo = 0.0_rp)
 call add ('run', 'dump_beam_at', key_string_list$, '', 'beam dumps', &
       'Element locators for mid-run beam dumps.')
@@ -183,7 +185,7 @@ call add ('run', 'migrate', key_logical$, '', 'migrate', &
 call add ('run', 'migrate_check', key_logical$, '', 'migrate check', &
       'The migration''s bunching-invariance instrument.')
 call add ('run', 'reference_run', key_logical$, '', 'reference run', &
-      'No FEL interaction: Bmad tracks everything.')
+      'Accept a lattice in which no element has an FEL method. Bmad then tracks every element.')
 call add ('run', 'record_environment', key_logical$, '', 'record environment', &
       'Record the login name and the working directory in meta/. Off, since a stats file travels.')
 call add ('run', 'fp32_check', key_string$, '', 'fp32 check', &
@@ -377,7 +379,7 @@ call add ('space_charge', 'model', key_string$, '', 'space-charge model', &
       allowed = [character(16) :: 'genesis'])
 call add ('space_charge', 'rmax', key_real$, 'm', 'radial extent', &
       'Radial grid extent scale. It grows adaptively as Genesis4''s does.', lo = 0.0_rp)
-call add ('space_charge', 'ngrid', key_int$, '', 'radial points', 'Radial grid points.', lo = 1.0_rp)
+call add ('space_charge', 'ngrid', key_int$, '', 'radial points', 'Radial grid points.', lo = 2.0_rp)
 call add ('space_charge', 'nz', key_int$, '', 'harmonics', &
       'Longitudinal harmonics. 0 disables the short-range solve.', lo = 0.0_rp)
 call add ('space_charge', 'nphi', key_int$, '', 'azimuthal modes', 'Azimuthal modes, -nphi to nphi.', lo = 0.0_rp)

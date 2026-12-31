@@ -187,10 +187,10 @@ type fel_global_struct
   !   >  0: Pieces of about this length [m]. Stats rows and frames then land inside a
   !         drift as they already land inside a wiggler.
   real(rp) :: interlude_ds_step = 0
-  ! The most slices that the slippage of one integration step may cross in a run of more
-  ! than one slice whose beam carries noise. A field slice is coupled to one beam slice
-  ! for a step and is then moved by the step's slippage. At r slices a step it meets one
-  ! beam slice in r, and the start-up energy is r times too large. The default leaves room
+  ! The most planes of the field by which one integration step may slip it in a run of more
+  ! than one slice whose beam carries noise. A plane is coupled to the beam under it for a
+  ! step and is then moved by the step's slippage. At r planes a step it meets the beam of
+  ! one plane in r, and the start-up energy is r times too large. The default leaves room
   ! for an undulator detuned by five percent.
   !   <= 0: Any step is accepted.
   real(rp) :: step_slip_max = 1.05_rp
@@ -218,7 +218,7 @@ type fel_global_struct
   logical :: write_escaped = .false.         ! Also write the escaped file, each plane as it left.
   logical :: migrate = .false.               ! Slice migration (manual sec-migration).
   logical :: migrate_check = .false.         ! Migration's bunching-invariance instrument.
-  logical :: reference_run = .false.         ! No FEL interaction: Bmad tracks everything.
+  logical :: reference_run = .false.         ! Accept a lattice in which no element has an FEL method.
   ! Provenance detail in the meta/ group of stats.h5. On, meta/ also records the login
   ! name and the working directory. That is useful in a lab notebook and a leak outside
   ! one. Off by default because a stats file travels: with a paper, to a collaborator,

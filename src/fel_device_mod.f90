@@ -2171,7 +2171,7 @@ if (dev%timing) then
                  ' \f10.4\ s over \i0\ encoders.', &
                  r_array = [real(psec(ip), rp)], i_array = [int(pcount(ip))])
   enddo
-  call out_io (s_info$, r_name, '  the six together \f10.4\ s against the busy ' // &
+  call out_io (s_info$, r_name, '  the passes together \f10.4\ s against the busy ' // &
                '\f10.4\ s above.', &
                r_array = [real(sum(psec), rp), real(luc_dev_seconds(), rp)])
   if (early > 0) then

@@ -200,7 +200,7 @@ WHY_NOSCALE = (
 WHY_DOMAIN = (
     "A run with `space_charge.nphi = -1`, or with `space_charge.ngrid = 1`, must end with a "
     "nonzero status, and its output must contain the name of the key. The input reader refuses "
-    "the first from the bound of the key, and setup refuses the second.")
+    "both from the bounds of the keys.")
 WHY_NOFORCE = (
     "The values are the changes, in electron volts over one undulator, of the mean energy (`dE`) "
     "and of the rms energy spread (`dsigma`) of the reduced slice, each as the difference between "
@@ -715,13 +715,13 @@ def main():
                 ("collpc_ngrid", "  space_charge.rmax = 250e-6\n  space_charge.ngrid = 1\n",
                  "NGRID")):
             r = sc_run(tag, "collsc_src-initial.beam.h5", extra, expect_fail=True)
-            # A negative nphi is refused by the input reader, from the schema's bound, and a
-            # one-point radial grid at setup; the key's name is in both messages.
+            # Both are refused by the input reader, from the schema's bounds. Setup has the same
+            # refusals for a program that fills the structures in code.
             got = r.returncode != 0 and phrase in (r.stdout + r.stderr).upper()
             r_ok = r_ok and got
-            print(f"--- {phrase.lower()} outside its domain: refused at setup  "
+            print(f"--- {phrase.lower()} outside its domain: refused  "
                   f"{'ok' if got else 'FAIL'}")
-            record(f"{phrase.lower()} outside its domain: refused at setup", None, None, "bool",
+            record(f"{phrase.lower()} outside its domain: refused", None, None, "bool",
                    got, why=WHY_DOMAIN)
 
     # Each case against itself with the solve off, so what is compared is this term's own

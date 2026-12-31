@@ -38,9 +38,9 @@ class Run:
     source_filter_tolerance: float = 0.75
     """The largest fraction of source intensity the filter may remove inside the protected angle. Bounds: above 0.0 below 1.0."""
     source_filter_xcut: float = 0.0
-    """The edge in Genesis4's own unit, the shifted grid index over ngrid. Validation only. Bounds: from 0.0."""
+    """The edge in x in Genesis4's own unit, the shifted grid index over ngrid. Requires source_filter_ycut. Validation only. Bounds: from 0.0."""
     source_filter_ycut: float = 0.0
-    """The edge in Genesis4's own unit, the shifted grid index over ngrid. Validation only. Bounds: from 0.0."""
+    """The edge in y in Genesis4's own unit, the shifted grid index over ngrid. Requires source_filter_xcut. Validation only. Bounds: from 0.0."""
     source_filter_width: float = 0.05
     """The sigmoid's width as a fraction of its edge. Small is a sharp edge. Bounds: above 0.0."""
     source_filter_mutate: bool = False
@@ -56,7 +56,7 @@ class Run:
     interlude_ds_step: float = 0.0
     """The length an interlude element is cut into, for stats rows and frames along it. 0 tracks it whole. [m]"""
     step_slip_max: float = 1.05
-    """The most slices that the slippage of one integration step may cross, in a run of more than one slice whose beam carries noise. A step beyond it is refused. 0 accepts any step. Bounds: from 0.0."""
+    """The most planes of the field by which one integration step may slip it, in a run of more than one slice whose beam carries noise. A step beyond it is refused. 0 accepts any step. Bounds: from 0.0."""
     dump_beam_at: list[str] = _field(default_factory=lambda: [])
     """Element locators for mid-run beam dumps."""
     dump_field_at: list[str] = _field(default_factory=lambda: [])
@@ -88,7 +88,7 @@ class Run:
     migrate_check: bool = False
     """The migration's bunching-invariance instrument."""
     reference_run: bool = False
-    """No FEL interaction: Bmad tracks everything."""
+    """Accept a lattice in which no element has an FEL method. Bmad then tracks every element."""
     record_environment: bool = False
     """Record the login name and the working directory in meta/. Off, since a stats file travels."""
     fp32_check: Literal['', 'off', 'lockstep', 'freerun'] = 'off'
@@ -262,7 +262,7 @@ class SpaceCharge:
     rmax: float = 0.0
     """Radial grid extent scale. It grows adaptively as Genesis4's does. [m] Bounds: from 0.0."""
     ngrid: int = 100
-    """Radial grid points. Bounds: from 1."""
+    """Radial grid points. Bounds: from 2."""
     nz: int = 0
     """Longitudinal harmonics. 0 disables the short-range solve. Bounds: from 0."""
     nphi: int = 0
