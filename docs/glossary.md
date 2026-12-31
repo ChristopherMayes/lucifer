@@ -153,7 +153,7 @@ The window, in window order. Slice 1 is the tail and the highest index the head,
 **seam.** Where the FEL walk hands each slice to Bmad and takes it back, outside the FEL elements. A slice becomes a Bmad bunch by plain copies, `track1_bunch` tracks it, the field drifts by `wavefront_drift`, and the reference phase advances once per element ([](#sec-seam)).
 
 (gl-step)=
-**step.** The FEL integration step of a segment, the element's `ds_step`, a whole number of undulator periods. Each step pushes the particles, deposits the source and advances the field, and accumulates the slippage ([](#sec-step)).
+**step.** The FEL integration step of a segment, which is the element's `ds_step` or is derived from the gain, and which has a length of one to a few undulator periods. Each step pushes the particles, deposits the source and advances the field, and accumulates the slippage ([](#sec-step)).
 
 (gl-substep)=
 **substep.** The unaveraged method's own step, `run.unaveraged_steps_per_period` of them to an undulator period, 20 by default. A record step of the averaged kind holds many substeps ([](#sec-unaveraged)).

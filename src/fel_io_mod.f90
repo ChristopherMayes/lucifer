@@ -1641,7 +1641,7 @@ endif
 if (l_1d > 0 .and. ds_first > 0) then
   if (l_1d / ds_first < 5) call warn ('gain length / step = ' // number_text(l_1d / ds_first) // ', under 5')
 endif
-if (run%global%step_slip_max > 0 .and. run%step_slip > run%global%step_slip_max) then
+if (fel_step_slip_over(run)) then
   call warn ('step slippage / plane = ' // number_text(run%step_slip) // ', above ' // &
              number_text(run%global%step_slip_max))
 endif

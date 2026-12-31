@@ -313,6 +313,12 @@ integer, parameter :: fel_origin_default$ = 0, fel_origin_file$ = 1
 integer, parameter :: fel_origin_command$ = 2, fel_origin_derived$ = 3
 real(rp), parameter :: fel_widths_per_sigma$ = 9
 
+! The tolerance on the quotients that give the periods of a derived step, the steps of an
+! element and the two counts of the refusal of check_step_slip. Each is a whole number by
+! rule in some input, and its last bit would otherwise decide the count.
+
+real(rp), parameter :: fel_step_tol$ = 1e-9_rp
+
 !+
 ! Struct fel_chamber_wake_init_struct
 !
@@ -660,6 +666,37 @@ endif
 if (take) z_last = z
 
 end function fel_comb_take
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Function fel_step_slip_over (run) result (is_over)
+!
+! Routine to return whether the slippage of a step, run%step_slip, exceeds
+! run.step_slip_max. A derived step can pass the bound by the tolerance of its two counts,
+! the periods of the step and the steps of the element, and the comparison admits three
+! times the tolerance.
+!
+! Input:
+!   run     -- fel_run_struct: The run, after check_step_slip has set %step_slip.
+!
+! Output:
+!   is_over -- logical: True if the bound is on and the slippage exceeds it.
+!-
+
+function fel_step_slip_over (run) result (is_over)
+
+type (fel_run_struct) run
+logical is_over
+
+!
+
+is_over = .false.
+if (run%global%step_slip_max <= 0) return
+is_over = (run%step_slip > run%global%step_slip_max * (1 + 3 * fel_step_tol$))
+
+end function fel_step_slip_over
 
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------
