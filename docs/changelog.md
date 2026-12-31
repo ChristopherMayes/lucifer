@@ -10,6 +10,22 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-30 Fixed: A run of a program that is linked with the present conda-forge build of FFTW
+  3.3.11 on Apple silicon takes a measured plan of the transverse transform. It had taken the
+  estimated plan, with a warning, and was slower: the walk of `examples/sase` took 27.1 s where it
+  takes 15.9 s. No recorded level changed.
+  - conda-forge built the package again, as `nompi_h24d2f3d_102`, and FFTW accepts the wisdom of its
+    own build alone. `src/wavefront_wisdom_mod.f90` held one text, of the build
+    `nompi_haf1500d_100`. It now holds a text for each of the two, under the first word of the
+    signature of FFTW, and `wavefront_fft2` takes the text of the FFTW in use. The text of the
+    earlier build is unchanged, and its runs are identical in every bit.
+  - `util/make_fft_wisdom.py` adds the text of the FFTW it is given, or replaces the text of the
+    same signature, and leaves the others as they are.
+  - `tests/scripts/check_fft_plan.py` had accepted the estimated plan on every computer. On Apple
+    silicon it now requires the recorded one, so that the next build of FFTW is noticed. The row
+    that requires the recorded plan and the estimated plan to differ in some bit is measured on a
+    grid of 256 points in place of 128, where the two plans of the present build give the same bits.
+  - The times of the transform and of the run are in `docs/performance.md`.
 - 2026-12-30 Fixed: `space_charge.ngrid = 1` is refused by the reader of the input file, and the
   rows of four keys of `[run]` state what the keys do. No recorded level changed.
   - The schema gave `space_charge.ngrid` the least value 1, which setup refuses, so that a program

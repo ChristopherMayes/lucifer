@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure the FFTW plans of the transverse transform and write them as a Fortran source.
+"""Measure the FFTW plans of the transverse transform and record them in a Fortran source.
 
     util/make_fft_wisdom.py [--lib <libfftw3>] [--sessions 3] [--out src/wavefront_wisdom_mod.f90]
 
@@ -16,17 +16,25 @@ session agree with each other where they share a part. Several sessions are run 
 one whose transforms are fastest is kept. The kept text is then read back into an empty
 planner, and each size is planned from it alone and timed beside the estimated plan.
 
-The wisdom belongs to the FFTW version and build it was measured with. Another version
-does not accept it, and wavefront_fft2 then plans with FFTW_ESTIMATE. Run this script on
-a machine doing nothing else, with the library the build links, and commit the module.
-Every recorded digit of the validation suite moves with it, in the last places.
+A wisdom text belongs to the build of FFTW it was measured with. FFTW compares a
+signature of its own code with the one in the text, so that two builds of one version
+can refuse each other's text, and wavefront_fft2 then plans with FFTW_ESTIMATE. The
+module holds one text for each build that has been measured, under the first word of its
+signature. This script adds the text of the library it is given, or replaces the text
+that the same signature has, and leaves the other texts as they are.
+
+Run this script on a computer doing nothing else, with the library a build links, and
+commit the module. A replaced text moves every recorded digit of a run under that build,
+in the last places. An added one moves none.
 """
 import argparse
 import ctypes
 import ctypes.util
 import datetime
+import glob
 import os
 import platform
+import re
 import sys
 import time
 
@@ -111,8 +119,37 @@ def exported(lib):
     return text
 
 
-def fortran_source(text, version, made_on, timings):
-    """Return the module wavefront_wisdom_mod holding the wisdom text."""
+def signature_of(text):
+    """Return the first word of the signature in the first line of a wisdom text."""
+    m = re.match(r"\(fftw-\S+ fftw_wisdom #x([0-9a-f]{8})", text)
+    if not m:
+        sys.exit("the wisdom text opens with no signature")
+    return m.group(1)
+
+
+def package_of(path):
+    """Return the version and build of the conda package fftw that holds a library, or ''."""
+    meta = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(path))), "conda-meta")
+    for name in sorted(glob.glob(os.path.join(meta, "fftw-[0-9]*.json"))):
+        return os.path.basename(name)[len("fftw-"):-len(".json")]
+    return ""
+
+
+def heading(text, version, made_on, package, timings):
+    """Return the comment block that stands over the lines of one text."""
+    table = "\n".join(f"!   {n:5d}   {timings[n][0] * 1e6:10.1f}   {timings[n][1] * 1e6:10.1f}"
+                      for n in SIZES)
+    source = f"\n! The conda package fftw is {package}." if package else ""
+    return f"""! Signature {signature_of(text)}, {version}, {made_on}.{source}
+! One transform on one thread, in microseconds, as the script timed it:
+!
+!       n     estimated       wisdom
+{table}
+"""
+
+
+def declaration(text):
+    """Return the Fortran constant that holds the lines of one text."""
     pieces = []
     for line in text.splitlines():
         line = line.rstrip()
@@ -124,8 +161,30 @@ def fortran_source(text, version, made_on, timings):
     if any("'" in p for p in pieces):
         sys.exit("the wisdom text holds a quote, which the Fortran strings do not carry")
     rows = ", &\n".join(f"    '{p}'" for p in pieces)
-    table = "\n".join(f"!   {n:5d}   {timings[n][0] * 1e6:10.1f}   {timings[n][1] * 1e6:10.1f}"
-                      for n in SIZES)
+    return f"""character({LINE}), parameter :: wf_wisdom_{signature_of(text)}(*) = [character({LINE}) :: &
+{rows}]
+"""
+
+
+BLOCK = re.compile(r"(! Signature ([0-9a-f]{8}), .*?\n)\n(character\(\d+\), parameter :: wf_wisdom_\2.*?\]\n)", re.S)
+
+
+def recorded(path):
+    """Return the heading and the declaration of each text of a module, by signature."""
+    if not os.path.exists(path):
+        return {}
+    with open(path) as f:
+        source = f.read()
+    blocks = {sig: (head, decl) for head, sig, decl in BLOCK.findall(source)}
+    if not blocks:
+        sys.exit(f"{path} is there and holds no text that this script can read")
+    return blocks
+
+
+def fortran_source(blocks):
+    """Return the module wavefront_wisdom_mod holding the texts, in the order of blocks."""
+    texts = "\n".join(f"{head}\n{decl}" for head, decl in blocks.values())
+    cases = "\n".join(f"case ('{sig}');  allocate (line, source = wf_wisdom_{sig})" for sig in blocks)
     return f"""!+
 ! Module wavefront_wisdom_mod
 !
@@ -134,28 +193,55 @@ def fortran_source(text, version, made_on, timings):
 !
 ! wavefront_fft2 (wavefront_mod) transforms an n by n plane in place. The planner of
 ! FFTW finds a fast plan for that by timing, and what it finds differs from one planning
-! to the next. This text is its record of the plans one planning chose, for every
-! power-of-two n from {SIZES[0]} to {SIZES[-1]}. wavefront_fft2_plan reads it and makes the same plans
-! in every run. A size it does not hold, or an FFTW that does not accept it, is planned
-! with FFTW_ESTIMATE.
+! to the next. A text of this module is its record of the plans one planning chose, for
+! every power-of-two n from {SIZES[0]} to {SIZES[-1]}. wavefront_fft2_plan reads it and makes the same
+! plans in every run.
 !
-! Made with {version}, {made_on}.
-! One transform on one thread, in microseconds, as the script timed it:
-!
-!       n     estimated       wisdom
-{table}
+! A build of FFTW accepts the text of its own signature alone, and two builds of one
+! version can differ in it. The module holds one text for each build that was measured. A
+! size that the text does not hold, or a build with no text here, is planned from a
+! wisdom file or with FFTW_ESTIMATE.
 !-
 
 module wavefront_wisdom_mod
 
 implicit none
 
-! The lines of the wisdom text. A line of FFTW's is one or more elements here, and
-! wavefront_fft2_plan joins them.
+! The lines of each text. A line of FFTW's is one or more elements here, and
+! wavefront_wisdom_text joins them.
 
-character(*), parameter :: wf_wisdom_made_with = '{version}'
-character({LINE}), parameter :: wf_wisdom_line(*) = [character({LINE}) :: &
-{rows}]
+{texts}
+contains
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine wavefront_wisdom_lines (signature, line)
+!
+! Routine to return the lines of the wisdom text that a build of FFTW accepts.
+!
+! Input:
+!   signature  -- character(*): The build's signature (wavefront_fftw_build).
+!
+! Output:
+!   line(:)    -- character({LINE}), allocatable: The lines, of size zero where the module
+!                   holds no text of the build.
+!-
+
+subroutine wavefront_wisdom_lines (signature, line)
+
+character(*) signature
+character({LINE}), allocatable :: line(:)
+
+!
+
+select case (signature)
+{cases}
+case default;  allocate (line(0))
+end select
+
+end subroutine wavefront_wisdom_lines
 
 end module
 """
@@ -196,9 +282,15 @@ def main():
         print(f"{n:6d} {estimated[n] * 1e6:12.1f} {from_wisdom[n] * 1e6:12.1f}")
 
     made_on = f"{platform.system()} {platform.machine()}, {datetime.date.today().isoformat()}"
+    signature = signature_of(kept[1])
+    blocks = recorded(args.out)
+    done = "replaced" if signature in blocks else "added"
+    blocks[signature] = (heading(kept[1], version, made_on, package_of(args.lib), timings),
+                         declaration(kept[1]))
     with open(args.out, "w") as f:
-        f.write(fortran_source(kept[1], version, made_on, timings))
-    print(f"wrote {args.out}: {len(kept[1])} characters of wisdom, {version}")
+        f.write(fortran_source(blocks))
+    print(f"wrote {args.out}: {done} the text of {version}, signature {signature}, "
+          f"{len(kept[1])} characters, one of {len(blocks)}")
 
 
 if __name__ == "__main__":
