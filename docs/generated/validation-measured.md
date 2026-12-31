@@ -3794,7 +3794,7 @@ The run `peak` is the segment of `pre` followed by a drift of 0.44 m, a quadrupo
 (val-levels-diagnostics-step-slip)=
 #### The step and the spacing of the slices
 
-The input of `pre` is run with `load_only` and without the line that sets `step_slip_max` to zero, so that `run.step_slip_max` has its default of 1.05, at 4 threads. The window has slices of one wavelength, and the step of the segment, three periods, moves the field by three slices in a step, for which the power of a start from noise is three times too large ([](#sec-element)). The step is one period in the lattice `step_one.bmad`, and `step_unset.bmad` states none. A run with `load_only` stops after its setup, which the stats file records.
+The input of `pre` is run with `load_only` and without the line that sets `step_slip_max` to zero, so that `run.step_slip_max` has its default of 1.05, at 4 threads. In the first five checks the window has slices of one wavelength, and the step of the segment, three periods, moves the field by three slices in a step, for which the power of a start from noise is three times too large ([](#sec-element)). The step is one period in the lattice `step_one.bmad`, and `step_unset.bmad` states none. The other checks change the length of the segment and the spacing of the slices. A run with `load_only` stops after its setup, which the stats file records.
 
 | Check | Debug | Production | Bound | Note |
 |---|---:|---:|---|---|
@@ -3803,12 +3803,22 @@ The input of `pre` is run with `load_only` and without the line that sets `step_
 | step: a step that the lattice does not state is derived within the bound, its slippage in planes | 1.0000 | same | ≤ 1.05 | 3 |
 | step: the stats file says the slice set that step (0 = yes) | 0 | same | ≤ 0.5 | 4 |
 | step: a quiet load at three slices a step is accepted, with the warning (0 = yes) | 0 | same | ≤ 0.5 | 5 |
+| derived step: runs refused, of twelve lengths at 4 wavelengths a slice | 0 | same | ≤ 0.5 | 6 |
+| derived step: largest slippage of a step in those runs, in planes | 1.0000 | same | ≤ 1.05 | 7 |
+| derived step: runs whose steps are not the fewest within the bounds | 0 | same | ≤ 0.5 | 8 |
+| derived step: such runs at run.step_slip_max = 1, met by whole periods | 0 | same | ≤ 0.5 | 9 |
+| step: runs and messages in which a value that the refusal advises is not the limit | 0 | same | ≤ 0.5 | 10 |
 
 1. The value is 0 when the run at the step of three periods with shot noise ends with a nonzero status, its message `SLIPS THE FIELD BY ... PLANES` gives a number within 0.006 of 2.99, and the message contains `ds_step AT OR BELOW`, and 1 otherwise. The number 2.99 is the slippage of that step in planes of the field.
 2. The value is `setup/step_slip`, the slippage of one integration step in planes of the field, of the run at a step of one period, and it is 99 where the run is refused. The bound of 1.05 is the default of `run.step_slip_max`.
 3. The value is `setup/step_slip` of the run on the lattice that states no step, and it is 99 where the run is refused. A step that the lattice does not state is derived at setup within the bound of `run.step_slip_max`, whose default is 1.05.
 4. The value is 0 when `setup/step_from` of the run on the lattice that states no step is `slice`, and 1 otherwise. The dataset names what set the step of the first FEL element, and the value `slice` states that the bound on the slippage set it.
 5. The value is 0 when the run at the step of three periods with `shot_noise = F` ends with a status of zero and prints the warning `! step slippage / plane = 2.99, above 1.05`, and 1 otherwise. The bound refuses a stated step for a beam with noise alone, and a quiet load is accepted with a warning.
+6. The segment is given a length of 4, 5, 6, 7, 8, 9, 10, 13, 17, 21, 25 or 266 periods and no step, at 4 wavelengths a slice and the default bound of 1.05 planes. The value is the number of these runs that are refused. A step that the program derives is within the bound from which it is derived, so that the count is required to be zero.
+7. The value is the largest `setup/step_slip` of the same runs, the slippage of one integration step in planes of the field, and it is 99 where one is refused.
+8. The value is the number of runs in which the steps of the segment are not the fewest that satisfy the two bounds: the runs of the two checks above, and seven runs at 8 wavelengths a slice, in which the gain sets the step. The largest accepted step is the largest whole number of periods whose slippage is within 1.05 planes and whose length is within a twentieth of `setup/gain_length_1d`, and the fewest steps are the periods of the segment divided by that number and rounded up. A run that is refused is counted.
+9. The bound is 1, and the wavelength is that at which one period slips the field by one wavelength, less a part in 1e12. The largest step is then as many periods as a slice has wavelengths, and rounding moves the quotient that gives it below the whole number. The value is the number of runs that are refused or whose steps are not the fewest, of segments of 8, 12, 30 and 41 periods at 2, 3 and 4 wavelengths a slice.
+10. The message of the refusal gives a largest `ds_step` and a smallest `window.n_wavelength`. Each is tried by a run, which has to be accepted, and so is the step of one step fewer and the spacing of one wavelength fewer, which have to be refused. The value is the number of the sixteen runs that do otherwise and of the messages whose two counts are not those of the arithmetic. They follow four refusals: steps of 3 and 4 periods at the bound of 1.05, and steps of 4 and 8 periods at the bound of 1 and the wavelength of the check above, where a count that follows the last bit of its quotient is one too large.
 
 (val-levels-diagnostics-load-only)=
 #### A run that stops after its setup, and a harmonic without shot noise

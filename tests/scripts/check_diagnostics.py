@@ -45,6 +45,9 @@ rather than by a reference file.
   7b. The step against the slice (run.step_slip_max). A stated step that slips the field
      by three planes is refused for a beam with noise and accepted with a warning for a
      quiet load, and a step that the lattice does not state is derived within the bound.
+     The derived step is then read on segments of other lengths, at a bound of 1.05 and at a
+     bound of 1 that a whole number of periods meets, and the two counts in the message of
+     the refusal are each tried by a run.
   8. The frame series (run.dump_at_comb). One frame per stats record, a frame at an
      element end identical to that element's own dump, labels unique in every frame and
      following migration, the frame's element name and position against the record of
@@ -772,11 +775,12 @@ MODE_FIRST = (
 
 STEP_PART = (
     "The input of `pre` is run with `load_only` and without the line that sets `step_slip_max` to "
-    "zero, so that `run.step_slip_max` has its default of 1.05, at 4 threads. The window has "
-    "slices of one wavelength, and the step of the segment, three periods, moves the field by "
-    "three slices in a step, for which the power of a start from noise is three times too large "
+    "zero, so that `run.step_slip_max` has its default of 1.05, at 4 threads. In the first five "
+    "checks the window has slices of one wavelength, and the step of the segment, three periods, "
+    "moves the field by three slices in a step, for which the power of a start from noise is three times too large "
     "([](#sec-element)). The step is one period in the lattice `step_one.bmad`, and "
-    "`step_unset.bmad` states none. A run with `load_only` stops after its setup, which the stats "
+    "`step_unset.bmad` states none. The other checks change the length of the segment and the "
+    "spacing of the slices. A run with `load_only` stops after its setup, which the stats "
     "file records.")
 STEP_REFUSED = (
     "The value is 0 when the run at the step of three periods with shot noise ends with a nonzero "
@@ -800,6 +804,35 @@ STEP_QUIET = (
     "status of zero and prints the warning `! step slippage / plane = 2.99, above 1.05`, and 1 "
     "otherwise. The bound refuses a stated step for a beam with noise alone, and a quiet load is "
     "accepted with a warning.")
+DERIVED_REFUSED = (
+    "The segment is given a length of 4, 5, 6, 7, 8, 9, 10, 13, 17, 21, 25 or 266 periods and no "
+    "step, at 4 wavelengths a slice and the default bound of 1.05 planes. The value is the number "
+    "of these runs that are refused. A step that the program derives is within the bound from "
+    "which it is derived, so that the count is required to be zero.")
+DERIVED_SLIP = (
+    "The value is the largest `setup/step_slip` of the same runs, the slippage of one integration "
+    "step in planes of the field, and it is 99 where one is refused.")
+DERIVED_FEWEST = (
+    "The value is the number of runs in which the steps of the segment are not the fewest that "
+    "satisfy the two bounds: the runs of the two checks above, and seven runs at 8 wavelengths a "
+    "slice, in which the gain sets the step. The largest accepted step is the largest whole number "
+    "of periods whose slippage is within 1.05 planes and whose length is within a twentieth of "
+    "`setup/gain_length_1d`, and the fewest steps are the periods of the segment divided by that "
+    "number and rounded up. A run that is refused is counted.")
+DERIVED_WHOLE = (
+    "The bound is 1, and the wavelength is that at which one period slips the field by one "
+    "wavelength, less a part in 1e12. The largest step is then as many periods as a slice has "
+    "wavelengths, and rounding moves the quotient that gives it below the whole number. The value "
+    "is the number of runs that are refused or whose steps are not the fewest, of segments of 8, "
+    "12, 30 and 41 periods at 2, 3 and 4 wavelengths a slice.")
+STEP_COUNTS = (
+    "The message of the refusal gives a largest `ds_step` and a smallest `window.n_wavelength`. "
+    "Each is tried by a run, which has to be accepted, and so is the step of one step fewer and "
+    "the spacing of one wavelength fewer, which have to be refused. The value is the number of the "
+    "sixteen runs that do otherwise and of the messages whose two counts are not those of the "
+    "arithmetic. They follow four refusals: steps of 3 and 4 periods at the bound of 1.05, and "
+    "steps of 4 and 8 periods at the bound of 1 and the wavelength of the check above, where a "
+    "count that follows the last bit of its quotient is one too large.")
 
 LOAD_ONLY_PART = (
     "The run `pre2` is `pre` with `load_only`, and the input `pre_h` is that of `pre` with "
@@ -2522,6 +2555,84 @@ def main():
         warned = rc == 0 and re.search(r"! step slippage / plane = 2\.99, above 1\.05", out) is not None
         check("step: a quiet load at three slices a step is accepted, with the warning (0 = yes)",
               0.0 if warned else 1.0, 0.5, why=STEP_QUIET)
+
+        # The derived step on segments of other lengths, and the two counts of the refusal. A
+        # segment that is no whole number of the largest accepted step takes one step more.
+
+        def length_run(root, periods, n_wl, bound="1.05", lam=1e-10, ds=None):
+            text = PRE_NML.format(root=root, extra="  load_only = T\n")
+            for old, new in (("step_slip_max = 0", f"step_slip_max = {bound}"), ("aramis_1seg", root),
+                             ("lambda0 = 1e-10", f"lambda0 = {lam!r}"),
+                             ("  n_wavelength = 1\n", f"  n_wavelength = {n_wl}\n"),
+                             ("window_length = 8e-10", "window_length = 24e-10")):
+                text = text.replace(old, new)
+            (wd / f"{root}.bmad").write_text(
+                seg.replace("l = 3.99", f"l = {periods} * 0.015")
+                .replace(", ds_step = 0.045", f", ds_step = {ds}" if ds else ""))
+            (wd / f"{root}.toml").write_text(to_groups(text))
+            r = subprocess.run([str(exe), f"{root}.toml"], cwd=wd, capture_output=True, text=True,
+                               env={"OMP_NUM_THREADS": "4", "PATH": "/usr/bin:/bin"})
+            out = r.stdout + r.stderr
+            m = re.search(r"SLIPS THE FIELD BY.*ds_step AT OR BELOW\s+(\S+) m.*AT OR ABOVE\s+(\d+)", out, re.S)
+            if r.returncode != 0 and m is None:
+                print(f"FAIL: {root} exited {r.returncode}:\n{out[-2000:]}")
+                sys.exit(1)
+            return (setup_values(wd / f"{root}.stats.h5") if r.returncode == 0 else None), m
+
+        def fewest(periods, limit):
+            return -(-periods // limit)
+
+        def steps_of(su, periods):
+            return round(periods * 0.015 / su["step"])
+
+        lengths = (4, 5, 6, 7, 8, 9, 10, 13, 17, 21, 25, 266)
+        got = {n: length_run(f"len{n}", n, 4)[0] for n in lengths}
+        refused = [n for n in lengths if got[n] is None]
+        check("derived step: runs refused, of twelve lengths at 4 wavelengths a slice", len(refused), 0.5,
+              note=f"[periods {refused}]" if refused else "", why=DERIVED_REFUSED)
+        check("derived step: largest slippage of a step in those runs, in planes",
+              max(su["step_slip"] if su else 99.0 for su in got.values()), 1.05, why=DERIVED_SLIP)
+
+        def limit_of(su, n_wl):
+            by_slip = int(1.05 * n_wl / slip1 + 1e-9)
+            return max(1, min(by_slip, int(su["gain_length_1d"] / 20 / 0.015)))
+
+        runs = [(n, 4, su) for n, su in got.items()]
+        runs += [(n, 8, length_run(f"gain{n}", n, 8)[0]) for n in (4, 5, 9, 13, 17, 22, 266)]
+        off = [(n, w) for n, w, su in runs if su is None or steps_of(su, n) != fewest(n, limit_of(su, w))]
+        by_gain = sum(1 for n, w, su in runs if w == 8 and su and su["step_from"] == "gain")
+        check("derived step: runs whose steps are not the fewest within the bounds", len(off) + (7 - by_gain), 0.5,
+              note=f"[periods, wavelengths a slice {off}, {by_gain} by the gain]", why=DERIVED_FEWEST)
+
+        lam_1 = 1e-10 * slip1 * (1 - 1e-12)
+        off = []
+        for n_wl in (2, 3, 4):
+            for n in (8, 12, 30, 41):
+                su, _ = length_run(f"whole{n}_{n_wl}", n, n_wl, "1.0", lam_1)
+                if su is None or steps_of(su, n) != fewest(n, n_wl):
+                    off.append((n, n_wl))
+        check("derived step: such runs at run.step_slip_max = 1, met by whole periods", len(off), 0.5, note=f"[periods, wavelengths a slice {off}]",
+              why=DERIVED_WHOLE)
+
+        wrong = []
+        for i, (n, n_wl, bound, lam, k, counts) in enumerate((
+                (266, 1, "1.05", 1e-10, 3, (254, 3)), (42, 2, "1.05", 1e-10, 4, (21, 4)),
+                (40, 2, "1.0", lam_1, 4, (20, 4)), (40, 4, "1.0", lam_1, 8, (10, 8)))):
+            _, m = length_run(f"msg{i}", n, n_wl, bound, lam, f"{k} * 0.015")
+            if m is None:
+                wrong.append((i, "accepted"))
+                continue
+            n_step = round(n * 0.015 / float(m.group(1)))
+            n_min = int(m.group(2))
+            if (n_step, n_min) != counts:
+                wrong.append((i, n_step, n_min))
+            tries = (("step", True, n_wl, m.group(1)), ("one step fewer", False, n_wl, repr(n * 0.015 / (n_step - 1))),
+                     ("spacing", True, n_min, f"{k} * 0.015"),
+                     ("one wavelength fewer", False, n_min - 1, f"{k} * 0.015"))
+            for j, (what, accepted, w, ds) in enumerate(tries):
+                if (length_run(f"msg{i}_{j}", n, w, bound, lam, ds)[0] is not None) != accepted:
+                    wrong.append((i, what))
+        check("step: runs and messages in which a value that the refusal advises is not the limit", len(wrong), 0.5, note=f"[{wrong}]", why=STEP_COUNTS)
 
     with group("load-only", "A run that stops after its setup, and a harmonic without shot noise",
                LOAD_ONLY_PART):

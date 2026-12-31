@@ -10,6 +10,26 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-30 Fixed: A run is no longer refused for an integration step that the program derived.
+  With a beam that has noise and no `ds_step` in the lattice, undulators of 5, 9, 13 or 17 periods
+  at 4 wavelengths a slice had been refused with a slippage of 1.06 to 1.25 planes a step against
+  `run.step_slip_max = 1.05`. No recorded level changed.
+  - `derive_slicing_and_step` finds the largest whole number of periods within a twentieth of the
+    gain length and within the bound on the slippage. It then took the number of steps nearest to
+    the length of the element divided by that step, so that a quotient that was rounded down gave a
+    longer step. The element now takes the fewest steps that are no longer than the step found.
+  - The results of a run change where the step was derived and the quotient was rounded down. The
+    line of `examples/sase` with no `ds_step`, at half its charge and 5 wavelengths a slice, takes
+    54 steps a segment in place of 53. The energy of the field at the exit is larger by 3.0
+    percent (`docs/validation.md`, val-derived-step). No example derives its step.
+  - Where a whole number of periods meets the bound exactly, as for `run.step_slip_max = 1` at
+    resonance, the last bit of a quotient could halve the derived step, and could make the
+    `ds_step` and the `window.n_wavelength` that the refusal advises one step and one wavelength
+    too strict. The counts now have a tolerance of 1e-9, and `check_step_slip` and the warning of
+    the header accept the step that they give.
+  - The line on the derived step that `--verbose` prints gives the longest step of the elements as
+    they are integrated. It had given the step before it was fitted to an element.
+  - `tests/scripts/check_diagnostics.py` has five new rows, which failed before the correction.
 - 2026-12-30 Fixed: `lucifer --fft-wisdom` measures its plans where the cache directory has a wisdom
   file of another build of the same FFTW version. The command had stopped with `THIS FFTW DOES NOT
   ACCEPT THE WISDOM OF`, although the warning of the run advised it. No recorded level changed.

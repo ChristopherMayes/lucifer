@@ -6635,11 +6635,14 @@ FLASH1's pulse energy converged. It is derived only for a time-dependent descrip
 In the steady state the spacing is not a resolution: the one slice is periodic and
 holds the charge of its current over its length, so that none is derived for it.
 
-The step is a twentieth of the one-dimensional gain length lambda_u/(4 pi sqrt(3) rho),
-rounded down to whole periods and at least one. Bmad's bookkeeper gives any wiggler
-with a period a step of l_period/20 when the input file states neither ds_step nor num_steps,
-and fills num_steps from it. That resolves the wiggle the averaged model has already
-averaged over. The derived step replaces it. The unset state is that exact quotient,
+The step is at most a twentieth of the one-dimensional gain length
+lambda_u/(4 pi sqrt(3) rho), rounded down to whole periods and at least one. The element
+takes the fewest equal steps that are no longer than that. Its own step is therefore a
+whole number of periods only where the longest step divides the element.
+
+Bmad's bookkeeper gives any wiggler with a period a step of l_period/20 when the input
+file states neither ds_step nor num_steps, and fills num_steps from it. That resolves the
+wiggle the averaged model has already averaged over. The derived step replaces it. The unset state is that exact quotient,
 since the bookkeeper leaves nothing else to read. So an element whose step is
 l_period/20 by the input file's own choice is derived over. Any other stated step is kept.
 
@@ -6650,6 +6653,12 @@ r slices lets it meet one beam slice in r, and a start from noise is r times too
 (check_step_slip of fel_setup). The gain alone knows nothing of a spacing that the input file
 states: one wavelength per slice on a line whose gain length is 1.3 m gave a step of four
 periods. run%step_from says which bound set the step of the first FEL element.
+
+Note: A derived step exceeds a bound in one case, where one period exceeds it. A single
+period is the least step, and check_step_slip then refuses the run if the beam has noise.
+
+Each count is taken with the tolerance fel_step_tol$, since a quotient that is a whole
+number in exact arithmetic can fall on either side of it.
 ```
 
 (api-fel-pierce-of-beam)=
@@ -6800,7 +6809,9 @@ r of 2 and 3: 2.01 and 2.99 times the pulse energy at the end of the first undul
 (docs/validation.md, val-step-slip). A quiet load with no shot noise has no noise to
 count too often and is accepted, with a line of the header's warnings.
 
-run%step_slip is set to the largest r of the FEL elements, 0 in a run of one slice.
+run%step_slip is set to the largest r of the FEL elements, 0 in a run of one slice. The
+comparison is fel_step_slip_over, which accepts every step that derive_slicing_and_step
+derives at the bound.
 ```
 
 (api-resolve-window-ele)=
@@ -8180,6 +8191,26 @@ Input:
 Output:
   z_last       -- real(rp): Updated when the row is taken.
   take         -- logical: True when a stats row is due.
+```
+
+(api-fel-step-slip-over)=
+### `fel_step_slip_over`
+
+*Function* `(run) result (is_over)`
+
+```
+Routine to return whether the slippage of a step, run%step_slip, exceeds
+run.step_slip_max. A derived step can pass the bound by the tolerance of its two counts,
+the periods of the step and the steps of the element, and the comparison admits three
+times the tolerance.
+```
+
+```
+Input:
+  run     -- fel_run_struct: The run, after check_step_slip has set %step_slip.
+
+Output:
+  is_over -- logical: True if the bound is on and the slippage exceeds it.
 ```
 
 (api-fel-interlude-pieces)=

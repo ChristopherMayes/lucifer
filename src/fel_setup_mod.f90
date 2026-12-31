@@ -861,11 +861,14 @@ end function described_pierce
 ! In the steady state the spacing is not a resolution: the one slice is periodic and
 ! holds the charge of its current over its length, so that none is derived for it.
 !
-! The step is a twentieth of the one-dimensional gain length lambda_u/(4 pi sqrt(3) rho),
-! rounded down to whole periods and at least one. Bmad's bookkeeper gives any wiggler
-! with a period a step of l_period/20 when the input file states neither ds_step nor num_steps,
-! and fills num_steps from it. That resolves the wiggle the averaged model has already
-! averaged over. The derived step replaces it. The unset state is that exact quotient,
+! The step is at most a twentieth of the one-dimensional gain length
+! lambda_u/(4 pi sqrt(3) rho), rounded down to whole periods and at least one. The element
+! takes the fewest equal steps that are no longer than that. Its own step is therefore a
+! whole number of periods only where the longest step divides the element.
+!
+! Bmad's bookkeeper gives any wiggler with a period a step of l_period/20 when the input
+! file states neither ds_step nor num_steps, and fills num_steps from it. That resolves the
+! wiggle the averaged model has already averaged over. The derived step replaces it. The unset state is that exact quotient,
 ! since the bookkeeper leaves nothing else to read. So an element whose step is
 ! l_period/20 by the input file's own choice is derived over. Any other stated step is kept.
 !
@@ -876,12 +879,18 @@ end function described_pierce
 ! (check_step_slip of fel_setup). The gain alone knows nothing of a spacing that the input file
 ! states: one wavelength per slice on a line whose gain length is 1.3 m gave a step of four
 ! periods. run%step_from says which bound set the step of the first FEL element.
+!
+! Note: A derived step exceeds a bound in one case, where one period exceeds it. A single
+! period is the least step, and check_step_slip then refuses the run if the beam has noise.
+!
+! Each count is taken with the tolerance fel_step_tol$, since a quotient that is a whole
+! number in exact arithmetic can fall on either side of it.
 !-
 
 subroutine derive_slicing_and_step ()
 
 type (ele_struct), pointer :: ele
-real(rp) rho, l_coop, l_1d, step, l_per, slip_per
+real(rp) rho, l_coop, l_1d, step, step_longest, l_per, slip_per
 integer je, n_wl, n_step, n_done, n_per, n_per_slip, n_bounded
 logical td
 
@@ -923,7 +932,7 @@ if (rho <= 0) return
 
 ! The step, per element, where the input file states none.
 
-l_1d = 0
+l_1d = 0;  step_longest = 0
 n_done = 0;  n_bounded = 0
 do je = 1, branch%n_ele_track
   if (.not. is_fel(je)) cycle
@@ -940,7 +949,7 @@ do je = 1, branch%n_ele_track
 
   if (td .and. run%global%step_slip_max > 0 .and. run%gamma0 > 0) then
     slip_per = l_per * (1 + run%und_of(je)%aw**2) / (2 * run%gamma0**2 * run%winit%lambda0)
-    n_per_slip = max(1, int(run%global%step_slip_max * run%slicing%n_wavelength / slip_per))
+    n_per_slip = max(1, floor(run%global%step_slip_max * run%slicing%n_wavelength / slip_per + fel_step_tol$))
     if (n_per_slip < n_per) then
       n_per = n_per_slip
       n_bounded = n_bounded + 1
@@ -950,21 +959,22 @@ do je = 1, branch%n_ele_track
   if (n_done == 0 .and. run%step_from /= 'slice') run%step_from = 'gain'
 
   step = n_per * l_per
-  n_step = max(1, nint(ele%value(l$) / step))
+  n_step = max(1, ceiling(ele%value(l$) / step - fel_step_tol$))
   ele%value(num_steps$) = n_step
   ele%value(ds_step$) = ele%value(l$) / n_step
+  step_longest = max(step_longest, ele%value(ds_step$))
   n_done = n_done + 1
 enddo
 
 if (n_done > 0 .and. n_bounded == 0) then
   call out_io (s_info$, r_name, 'Integration step \es10.3\ m on \i0\ element(s), derived: a ' // &
-               'twentieth of the gain length \es10.3\ m, in whole periods.', &
-               i_array = [n_done], r_array = [step, l_1d])
+               'twentieth of the gain length \es10.3\ m, in whole periods, fitted to the element.', &
+               i_array = [n_done], r_array = [step_longest, l_1d])
 elseif (n_done > 0) then
   call out_io (s_info$, r_name, 'Integration step \es10.3\ m on \i0\ element(s), derived. On \i0\ of ' // &
                'them the slippage of \f0.2\ slice(s) is the bound, in whole periods, and on the rest', &
-               'a twentieth of the gain length \es10.3\ m.', &
-               i_array = [n_done, n_bounded], r_array = [step, run%global%step_slip_max, l_1d])
+               'a twentieth of the gain length \es10.3\ m. The step is fitted to the element.', &
+               i_array = [n_done, n_bounded], r_array = [step_longest, run%global%step_slip_max, l_1d])
 endif
 
 end subroutine derive_slicing_and_step
@@ -2020,7 +2030,9 @@ contains
 ! (docs/validation.md, val-step-slip). A quiet load with no shot noise has no noise to
 ! count too often and is accepted, with a line of the header's warnings.
 !
-! run%step_slip is set to the largest r of the FEL elements, 0 in a run of one slice.
+! run%step_slip is set to the largest r of the FEL elements, 0 in a run of one slice. The
+! comparison is fel_step_slip_over, which accepts every step that derive_slicing_and_step
+! derives at the bound.
 !-
 
 subroutine check_step_slip ()
@@ -2048,8 +2060,8 @@ do ie_c = 1, branch%n_ele_track
 enddo
 run%step_slip = r_max
 
-if (ie_max == 0 .or. run%global%step_slip_max <= 0) return
-if (r_max <= run%global%step_slip_max) return
+if (ie_max == 0) return
+if (.not. fel_step_slip_over(run)) return
 
 noisy = run%bparam%shot_noise .or. .not. run%bparam%quiet_start .or. run%bparam%beam_file /= '' .or. &
         run%bparam%load_mode == 'electrons'
@@ -2059,7 +2071,7 @@ if (.not. noisy) return
 
 ele_c => branch%ele(ie_max)
 slip_m = (1 + run%und_of(ie_max)%aw**2) / (2 * gamma0_ref**2 * wf%wavelength)
-n_step_min = ceiling(slip_m * ele_c%value(l$) / (run%global%step_slip_max * plane))
+n_step_min = ceiling(slip_m * ele_c%value(l$) / (run%global%step_slip_max * plane) - fel_step_tol$)
 call out_io (s_error$, r_name, 'THE INTEGRATION STEP OF ' // trim(ele_c%name) // &
              ' SLIPS THE FIELD BY \f0.2\ PLANES, ABOVE run.step_slip_max = \f0.2\ .', &
              'A PLANE OF THE FIELD THEN MEETS THE BEAM OF ONE PLANE IN THAT MANY, AND A START FROM', &
@@ -2067,7 +2079,8 @@ call out_io (s_error$, r_name, 'THE INTEGRATION STEP OF ' // trim(ele_c%name) //
              'POSSIBLE SOLUTION: ds_step AT OR BELOW \es11.4\ m ON THE ELEMENT, OR window.n_wavelength', &
              'AT OR ABOVE \i0\ . run.step_slip_max = 0 ACCEPTS THE STEP AS IT IS.', &
              r_array = [r_max, run%global%step_slip_max, ele_c%value(l$) / n_step_min], &
-             i_array = [ceiling(r_max * nint(fbeam%slice_spacing / fbeam%wavelength) / run%global%step_slip_max)])
+             i_array = [ceiling(r_max * nint(fbeam%slice_spacing / fbeam%wavelength) / &
+                                run%global%step_slip_max - fel_step_tol$)])
 err_flag = .true.
 
 end subroutine check_step_slip
