@@ -10,6 +10,20 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-31 Changed: The slice spacing that is derived for a bunch the input file describes is at
+  most a quarter of the rms length of the bunch, as for a bunch file. It was a quarter of the
+  cooperation length for a bunch of any length, which does not resolve the current of a shorter one.
+  The result of an input file changes where it states no `window.n_wavelength` and describes a bunch
+  shorter than a cooperation length. A stated spacing is kept, and no recorded level changed.
+  - Without shot noise and with a seed of 1 MW, a Gaussian bunch of 3 nm rms on the line of
+    `examples/sase` had 2.07 times the exit energy of the finest spacing that was run, and has 1.28
+    times. The bound reduces this excess and does not remove it. A run from shot noise shows no trend
+    with the spacing ([](validation.md#val-short-bunch)).
+  - For a flat bunch the length is that of the Gaussian bunch of the same charge and peak current,
+    0.40 of the full length. Where `beam.current` is stated the spacing does not change.
+  - The run time increases with the number of slices: from 3.6 s to 15 s for the bunch of 3 nm, and
+    from 3.4 s to 261 s for a bunch of three wavelengths, which now has one wavelength a slice.
+
 - 2026-12-31 Changed: The sampling window of a run from a bunch file is derived from the density of
   the bunch where the input file does not state `beam.resample.slice_width`. The window was 1
   percent of the length of the file, which is the default of Genesis4. The result of an input file

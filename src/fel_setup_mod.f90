@@ -934,7 +934,7 @@ end function described_beam_size
 function described_pierce () result (rho)
 
 type (fel_und_struct), pointer :: und
-real(rp) rho, sig, cur, fc, zlen
+real(rp) rho, sig, cur, fc
 integer je_first
 
 !
@@ -950,7 +950,29 @@ if (und%ku <= 0) return
 fc = fel_und_coupling (und, 1)
 if (fc == 0) return
 
-! The peak current.
+cur = described_current ()
+if (cur <= 0) return
+
+rho = ((cur / (4 * pi * m_electron / (mu_0_vac * c_light))) * fc**2 / &
+       (8 * run%gamma0**3 * sig**2 * und%ku**2)) ** (1.0_rp / 3.0_rp)
+
+end function described_pierce
+
+!------------------------------------------------------------------------------
+! contains
+!+
+! Function described_current () result (cur)
+!
+! Routine to return the peak current of the beam [A]: that of the densest stretch of a
+! bunch file, the stated beam.current, or the peak of the described bunch. Zero where the
+! input file gives none.
+!-
+
+function described_current () result (cur)
+
+real(rp) cur, zlen
+
+!
 
 cur = 0
 zlen = 0
@@ -966,12 +988,38 @@ else if (zlen > 0) then
 else if (run%beam_init%sig_z > 0) then
   cur = run%beam_init%bunch_charge * c_light / (sqrt(twopi) * run%beam_init%sig_z)
 endif
-if (cur <= 0) return
 
-rho = ((cur / (4 * pi * m_electron / (mu_0_vac * c_light))) * fc**2 / &
-       (8 * run%gamma0**3 * sig**2 * und%ku**2)) ** (1.0_rp / 3.0_rp)
+end function described_current
 
-end function described_pierce
+!------------------------------------------------------------------------------
+! contains
+!+
+! Function described_length () result (sig_z)
+!
+! Routine to return the rms length [m] of the Gaussian bunch that has the charge and the
+! peak current of the beam, Q c / (sqrt(2 pi) I). That is beam.sig_z for a described
+! Gaussian bunch, and the length over sqrt(2 pi) for a flat one. fel_bunch_peak evaluates
+! the same expression for a bunch file.
+!
+! Zero where beam.current is stated. Every slice of the window then has that current, so
+! that no variation of it is to be resolved.
+!-
+
+function described_length () result (sig_z)
+
+real(rp) sig_z, cur
+
+!
+
+sig_z = 0
+if (run%beam_init%position_file /= '') then
+  sig_z = run%file_peak%sig_z
+else if (run%bparam%current <= 0) then
+  cur = described_current ()
+  if (cur > 0) sig_z = run%beam_init%bunch_charge * c_light / (sqrt(twopi) * cur)
+endif
+
+end function described_length
 
 !------------------------------------------------------------------------------
 ! contains
@@ -986,10 +1034,12 @@ end function described_pierce
 ! FLASH1's pulse energy converged. It is derived only for a time-dependent run, which a
 ! run from a bunch file is.
 !
-! For a bunch file the spacing is also at most a quarter of the rms length of the bunch,
-! that of the Gaussian bunch of its charge and peak current. A bunch shorter than a
-! cooperation length has a current that varies within one, and at two slices to its rms
-! length the exit energy was 23 percent too large (validation.md, val-file-beam).
+! The spacing is also at most a quarter of the rms length of the bunch (described_length).
+! The current of a bunch shorter than a cooperation length varies within one. At a quarter
+! of the cooperation length alone, a seeded bunch of a fifth of that length had twice the
+! exit energy of a fine spacing (validation.md, val-short-bunch). The quotient takes the tolerance
+! fel_step_tol$, since one that is a whole number to rounding would otherwise lose a
+! wavelength to its last bit.
 !
 ! In the steady state the spacing is not a resolution: the one slice is periodic and
 ! holds the charge of its current over its length, so that none is derived for it.
@@ -1000,7 +1050,7 @@ end function described_pierce
 
 subroutine derive_slicing_and_step ()
 
-real(rp) rho, l_coop, l_res
+real(rp) rho, l_coop, l_res, l_bunch
 integer n_wl
 logical td, from_file
 character(40) what
@@ -1029,17 +1079,18 @@ if (run%slicing%n_wavelength == 0) then
   if (td .and. rho > 0) then
     l_coop = run%winit%lambda0 / (4 * pi * rho)
     l_res = l_coop;  what = 'cooperation length'
-    if (from_file .and. run%file_peak%sig_z < l_coop) then
-      l_res = run%file_peak%sig_z;  what = 'rms length of the bunch'
+    l_bunch = described_length ()
+    if (l_bunch > 0 .and. l_bunch < l_coop) then
+      l_res = l_bunch;  what = 'rms length of the bunch'
     endif
-    n_wl = max(1, int(0.25_rp * l_res / run%winit%lambda0))
+    n_wl = max(1, int(0.25_rp * l_res / run%winit%lambda0 + fel_step_tol$))
     run%slicing%n_wavelength = n_wl
-    if (from_file) then
+    if (l_bunch > 0) then
       call out_io (s_info$, r_name, 'Slice spacing \i0\ wavelengths, derived: a quarter of the ' // &
                    trim(what) // '. The cooperation', &
                    'length is \es10.3\ m at rho = \es10.3\ , and the rms length \es10.3\ m, both of ' // &
                    trim(beam_source()) // '.', &
-                   i_array = [n_wl], r_array = [l_coop, rho, run%file_peak%sig_z])
+                   i_array = [n_wl], r_array = [l_coop, rho, l_bunch])
     else
       call out_io (s_info$, r_name, 'Slice spacing \i0\ wavelengths, derived: a quarter of the ' // &
                    'cooperation length \es10.3\ m at rho = \es10.3\ ', 'of ' // trim(beam_source()) // '.', &

@@ -227,7 +227,7 @@ call add ('run', 'stats_loop_threads', key_int$, '', 'stats loop threads', &
 call add ('window', 'window_length', key_real$, 'm', 'window length', &
       'The time window. 0 derives it from the bunch and the slippage the line applies, or is one slice.', lo = 0.0_rp)
 call add ('window', 'n_wavelength', key_int$, '', 'wavelengths per slice', &
-      'Wavelengths per slice, Genesis4''s sample. 0 derives it from the gain.', lo = 0.0_rp)
+      'Wavelengths per slice, Genesis4''s sample. 0 derives it from the gain and the length of the bunch.', lo = 0.0_rp)
 call add ('window', 'n_slice', key_int$, '', 'slice count', &
       'The window as a slice count. 0 takes it from window_length. Both set is refused.', lo = 0.0_rp)
 

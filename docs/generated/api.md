@@ -6747,6 +6747,32 @@ Output:
   rho -- real(rp): The Pierce parameter, or zero where there is nothing to derive from.
 ```
 
+(api-described-current)=
+### `described_current`
+
+*Function* `() result (cur)`
+
+```
+Routine to return the peak current of the beam [A]: that of the densest stretch of a
+bunch file, the stated beam.current, or the peak of the described bunch. Zero where the
+input file gives none.
+```
+
+(api-described-length)=
+### `described_length`
+
+*Function* `() result (sig_z)`
+
+```
+Routine to return the rms length [m] of the Gaussian bunch that has the charge and the
+peak current of the beam, Q c / (sqrt(2 pi) I). That is beam.sig_z for a described
+Gaussian bunch, and the length over sqrt(2 pi) for a flat one. fel_bunch_peak evaluates
+the same expression for a bunch file.
+
+Zero where beam.current is stated. Every slice of the window then has that current, so
+that no variation of it is to be resolved.
+```
+
 (api-derive-slicing-and-step)=
 ### `derive_slicing_and_step`
 
@@ -6761,10 +6787,12 @@ lambda/(4 pi rho). That is four slices per cooperation length, the resolution at
 FLASH1's pulse energy converged. It is derived only for a time-dependent run, which a
 run from a bunch file is.
 
-For a bunch file the spacing is also at most a quarter of the rms length of the bunch,
-that of the Gaussian bunch of its charge and peak current. A bunch shorter than a
-cooperation length has a current that varies within one, and at two slices to its rms
-length the exit energy was 23 percent too large (validation.md, val-file-beam).
+The spacing is also at most a quarter of the rms length of the bunch (described_length).
+The current of a bunch shorter than a cooperation length varies within one. At a quarter
+of the cooperation length alone, a seeded bunch of a fifth of that length had twice the
+exit energy of a fine spacing (validation.md, val-short-bunch). The quotient takes the tolerance
+fel_step_tol$, since one that is a whole number to rounding would otherwise lose a
+wavelength to its last bit.
 
 In the steady state the spacing is not a resolution: the one slice is periodic and
 holds the charge of its current over its length, so that none is derived for it.
