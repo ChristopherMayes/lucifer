@@ -64,7 +64,7 @@ logical split_weights, swap_beam_xy, err, electrons
 type (fel_weight_draw_struct) weight_draw
 integer beamlet_size, ran_seed, is, noise_method
 real(rp) beamlet_min_electrons
-real(rp) gamma0, lambda0, window_length, seed_power, seed_waist_size, grid_half_width
+real(rp) gamma0, lambda0, window_length, seed_power, grid_half_width
 integer n_win
 integer window_sample, grid_n_pts, npart_gen
 real(rp) delgam_gen, tw_beta_x, tw_alpha_x, tw_beta_y, tw_alpha_y
@@ -147,7 +147,6 @@ endif
 grid_n_pts = run%winit%grid_n_pts
 grid_half_width = run%winit%grid_half_width
 seed_power = run%winit%seed_power
-seed_waist_size = run%winit%seed_waist_size
 
 ! There is one reference energy and the lattice holds it: gamma0 = e_tot/m_e c^2 from
 ! the lattice header. It is never an input key.
@@ -418,10 +417,6 @@ if (beam_init%sig_pz < 0 .or. seed_power < 0 .or. grid_n_pts < 3 .or. grid_half_
     window_sample < 1) then
   call out_io (s_error$, r_name, 'CHECK BEAM.SIG_PZ, SEED_POWER, GRID_N_PTS, GRID_HALF_WIDTH,', &
                                  'WINDOW.N_WAVELENGTH.')
-  err_flag = .true.;  return
-endif
-if (seed_power > 0 .and. seed_waist_size <= 0) then
-  call out_io (s_error$, r_name, 'SEED_WAIST_SIZE MUST BE POSITIVE WHEN SEED_POWER > 0.')
   err_flag = .true.;  return
 endif
 
@@ -2353,7 +2348,8 @@ end subroutine settle_field_sampling
 !
 ! Routine to generate the seed field: a Gaussian seed at its waist in every slice.
 !   E = E0*exp(-r^2/w0^2), intensity 1/e^2 radius w0, integrating to seed_power.
-! seed_power = 0 is a dark start. The grid follows Genesis's dgrid: ngrid points
+! seed_power = 0 is a dark start. The waist is stated, or fel_setup_lattice has derived it
+! (derive_seed_waist). The grid follows Genesis's dgrid: ngrid points
 ! spanning +-dgrid, dx = 2*dgrid/(ngrid-1), center on axis. The built-in generator and
 ! the distribution import share this. Both make their own beam and bring no field.
 !-
@@ -2369,10 +2365,6 @@ if (grid_n_pts < 3 .or. grid_half_width <= 0) then
   call out_io (s_error$, r_name, 'THE TRANSVERSE GRID IS NOT STATED, AND THE BEAM GIVES NONE: FIELD.GRID_N_PTS = \i0\ AND', &
                'FIELD.GRID_HALF_WIDTH = \es10.3\ M.', 'POSSIBLE SOLUTION: STATE THE TWO KEYS.', &
                i_array = [grid_n_pts], r_array = [grid_half_width])
-  err_flag = .true.;  return
-endif
-if (seed_power > 0 .and. seed_waist_size <= 0) then
-  call out_io (s_error$, r_name, 'SEED_WAIST_SIZE MUST BE POSITIVE WHEN SEED_POWER > 0.')
   err_flag = .true.;  return
 endif
 

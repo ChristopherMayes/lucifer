@@ -2,7 +2,7 @@
 """
 Check the load path (manual sec-loading).
 
-Ten things, each on the check built for it:
+Thirteen things, each on the check built for it:
 
   keep exactness   load_mode = "keep" hands every particle of the bunch through as a
                    beamlet of copies. The per-slice currents and charge-weighted moments
@@ -88,6 +88,11 @@ Ten things, each on the check built for it:
                    quarter of the cooperation length. A Gaussian and a flat bunch have the
                    spacing that the file of the same bunch gives, a stated spacing is kept,
                    and a bunch of less than four wavelengths has one wavelength a slice.
+  seed waist       a run that states field.seed_power and no field.seed_waist_size has the
+                   waist (sigma/pi sqrt(lambda lambda_u/rho))^(1/2), evaluated here for two
+                   lines, and that of the description for a bunch file. A stated waist is
+                   kept, the derived grid holds the power of the seed, and a line with no
+                   FEL element is refused with the reason.
 
 Usage:
 
@@ -109,10 +114,12 @@ import numpy as np
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import lucifer.beam as beamio
 import bunchfile  # noqa: E402
+from lucifer.field import read_field  # noqa: E402
 import pool  # noqa: E402
 from checkrec import group, purpose, record  # noqa: E402
 
 LAMBDA0 = 1e-10
+Z0 = 4e-7 * np.pi * bunchfile.C_LIGHT
 SAMPLE = 3
 SPACING = SAMPLE * LAMBDA0
 E_CHARGE = 1.602176634e-19
@@ -124,7 +131,7 @@ PURPOSE = (
     'of angles, a steady state that is stated by its current, the transverse grid that '
     'setup derives from the beam, the charge of a flat bunch, the numerical parameters that are '
     'derived for a beam that is read from a file, the default of the shot noise, the sampling window of a '
-    'bunch file, and the slice spacing of a short bunch. Every run is of Lucifer alone, and Genesis4 enters no comparison. The runs have `field.lambda0` at 0.1 nm, and most of them '
+    'bunch file, the slice spacing of a short bunch, and the waist of a seed. Every run is of Lucifer alone, and Genesis4 enters no comparison. The runs have `field.lambda0` at 0.1 nm, and most of them '
     'load the beam on one undulator segment of Aramis and stop, `run.load_only = true`. The script '
     'is `tests/scripts/check_load.py`.')
 
@@ -405,6 +412,42 @@ WHY_SHORT_STATED = (
     "The value is the number of loads, of two, whose stated spacing is not kept. The Gaussian bunch of "
     "3 nm rms states 20 wavelengths and the flat bunch of 9.6 nm states 38, both above the bound.")
 
+SEED_PURPOSE = (
+    "The input files of this part state [`field.seed_power`](#group-fel-wavefront-init), 5 kW, and no "
+    "`field.seed_waist_size`. The waist is derived as $w_0^2 = (\\sigma/\\pi)\\sqrt{\\lambda\\lambda_u/\\rho}$ "
+    "from the rms size $\\sigma$ of the beam and the Pierce parameter $\\rho$ ([](#sec-seed)). The beam is a "
+    "steady state of 3 kA on one segment of Aramis, except where a statement names another, and every run "
+    "stops after the load. A load that is refused is entered with the value 99.")
+
+WHY_SEED_RULE = (
+    "The value is the largest $|w/w_0 - 1|$ over two loads, where $w$ is the derived "
+    "`field.seed_waist_size` and $w_0$ the rule evaluated in the script from the $\\sigma$ and the $\\rho$ "
+    "of the run and the period of the lattice. The second load is a steady state of 2.5 kA at 13.7 nm on "
+    "the undulator of FLASH1. The bound is a floor of rounding.")
+
+WHY_SEED_FILE = (
+    "The value is $|w/w_0 - 1|$ for the waist $w$ of a bunch file with 100,000 particles and that of its "
+    "description, $w_0$, a Gaussian bunch of 300 A and 60 nm rms. The size and the peak current of a file "
+    "are those of its densest stretch of 1000 particles or more. The waist varies as $\\sigma^{2/3}$ and as "
+    "$I^{-1/12}$, so that an error of 5 percent in the size changes it by 3 percent and one of 15 percent "
+    "in the current by 1 percent.")
+
+WHY_SEED_STATED = (
+    "The value is the number of loads, of three, whose `field.seed_waist_size` is not the stated 30 µm or "
+    "is marked as derived in the resolved input file. The loads are the two steady states and the bunch "
+    "file.")
+
+WHY_SEED_POWER = (
+    "The value is the largest $|P/P_0 - 1|$ over the same two steady states, where $P$ is the power of the "
+    "field that the run writes after the load, on the derived grid, and $P_0$ the stated power. The seed "
+    "is normalized to its power on an infinite plane, so that a grid that cuts it or does not resolve it "
+    "changes $P$.")
+
+WHY_SEED_REFUSED = (
+    "The run is a reference run on a lattice with no FEL element, so that there is no gain from which to "
+    "derive a waist. The row passes when the program exits with an error whose message contains "
+    "`FIELD.SEED_WAIST_SIZE` and `THE PIERCE PARAMETER`, and the same run with a stated waist succeeds.")
+
 WHY_FLAT_CHARGE = (
     "The value is the largest difference between the sum of the weights in the dump of the load and the "
     "charge of the input file, relative to the latter, over the lengths of the bunch. The fractions "
@@ -583,6 +626,15 @@ SAMPLING_CHIRP = 10.0
 SHORT_CURRENT = 3000.0
 SHORT_GAUSS = (3e-10, 3e-9, 7.5e-9, 3e-8)
 SHORT_FLAT = (9.6e-9, 1e-7)
+
+# A derived seed waist: the input with a seed and no waist, and for each line its lattice, its
+# wavelength and period (m), its current (A), its relative energy spread and its normalized emittance (m).
+
+SEED_POWER = 5e3
+SEED_STATED = 30e-6
+SEED_INPUT = FILE_INPUT.replace("  field.lambda0 = {lam:.6e}\n  field.seed_power = 0\n", "")
+SEED_LINES = {"aramis": (FILE_LATTICE, 1e-10, 0.015, 3000.0, 8.8e-5, 4e-7),
+              "flash1": ("und_flash1.bmad", 1.37e-8, 0.0273, 2500.0, 6e-4, 1.5e-6)}
 
 # A derived wavelength: the parameters of the lattices, and the input with no wavelength.
 
@@ -1687,6 +1739,101 @@ def short_bunch(exe, wd):
     return ok
 
 
+def seed_waist(exe, wd):
+    """The waist of a seed whose input file states none, against the rule."""
+    one = (wd / "aramis_1seg.bmad").read_text().replace(", ds_step = 0.045", "")
+    (wd / FILE_LATTICE).write_text(one)
+    (wd / WAVE_NO_FEL).write_text(one.replace("&\n     fel_method = averaged", "&\n     fel_method = off"))
+
+    def load(root, beam, lat=FILE_LATTICE, lam=LAMBDA0, stated=None, pextra="", keep=False):
+        """One load. Returns the waist, its mark, the size of the beam, rho and the power of the
+        field, or None when the load was refused, and the printout. The field's keys follow the beam's."""
+        waist = "" if stated is None else f"  field.seed_waist_size = {stated!r}\n"
+        lines = beam + f"  field.lambda0 = {lam!r}\n  field.seed_power = {SEED_POWER!r}\n" + waist
+        rc, out = run(exe, wd, root, lines, pextra=pextra, lat=lat, threads="1", template=SEED_INPUT)
+        if rc != 0:
+            print(f"  {root} exited {rc}: " + " ".join(re.split("ERROR|FATAL", out)[-1].split())[:220])
+            return None, out
+        m = re.search(r"^seed_waist_size = (\S+)(.*)$", (wd / f"{root}.resolved.toml").read_text(), re.M)
+        s = scalars(wd / f"{root}.stats.h5", "setup")
+        power = None
+        if keep:
+            f = read_field(wd / f"{root}-initial.wf.h5")
+            power = float(np.sum(np.abs(f["u"]) ** 2)) * f["dx"] * f["dy"] / (2 * Z0)
+        for h5 in wd.glob(f"{root}-initial.*.h5"):
+            h5.unlink()
+        return dict(waist=float(m.group(1)), derived="derived" in m.group(2), sigma=s["beam_size"],
+                    rho=s["rho_1d"], power=power), out
+
+    def beam(current, sig_pz, emit):
+        return (f"  beam.a_norm_emit = {emit!r}\n  beam.b_norm_emit = {emit!r}\n  beam.sig_pz = {sig_pz!r}\n"
+                + (f"  beam.current = {current!r}\n" if current else "")
+                + "  beam.n_particle = 64\n  beamlet_size = 8\n")
+
+    charge = FILE_BUNCH[0] * np.sqrt(2 * np.pi) * FILE_BUNCH[1] / bunchfile.C_LIGHT
+    bunch = f"  beam.sig_z = {FILE_BUNCH[1]:.17e}\n  beam.bunch_charge = {charge:.17e}\n"
+    plane = "  beam.a_norm_emit = 4e-7\n  beam.b_norm_emit = 4e-7\n  beam.sig_pz = 8.8e-5\n"
+    sample = "  beam.n_particle = 64\n  beamlet_size = 8\n  shot_noise = F\n"
+    of_file = sample + '  beam.position_file = "seed_bunch.h5"\n'
+    initial = "  run.write_initial = T\n"
+    no_gain = dict(beam=beam(3000.0, 8.8e-5, 4e-7), lat=WAVE_NO_FEL, pextra="  run.reference_run = T\n")
+
+    # The bunch file is written with a stated waist, so that it exists whatever the others do.
+    first, _ = load("ldseed_w", plane + bunch + '  load_mode = "keep"\n  beamlet_size = 8\n  shot_noise = F\n'
+                    '  beam.n_particle = 100000\n  write_openpmd_file = "seed_bunch.h5"\n', stated=SEED_STATED)
+    if first is None:
+        print("FAIL: the bunch file was not written")
+        return False
+    jobs = {"described": lambda: load("ldseed_described", plane + bunch + sample),
+            "file": lambda: load("ldseed_file", of_file),
+            "file_s": lambda: load("ldseed_file_s", of_file, stated=SEED_STATED),
+            "none": lambda: load("ldseed_none", **no_gain),
+            "none_s": lambda: load("ldseed_none_s", **no_gain, stated=SEED_STATED)}
+    for name, (lat, lam, _, *of_beam) in SEED_LINES.items():
+        jobs[name] = lambda n=name, lat=lat, lam=lam, b=of_beam: load(f"ldseed_{n}", beam(*b), lat, lam,
+                                                                      pextra=initial, keep=True)
+        jobs[name + "_s"] = lambda n=name, lat=lat, lam=lam, b=of_beam: load(f"ldseed_{n}_s", beam(*b), lat, lam,
+                                                                             stated=SEED_STATED)
+    done = dict(zip(jobs, pool.run_all(jobs.values(), threads_per_job=1)))
+    got = {k: v[0] for k, v in done.items()}
+
+    def apart(name):
+        """The derived waist of a line over that of the rule, less 1."""
+        g, (_, lam, period, *_) = got[name], SEED_LINES[name]
+        if g is None or not g["derived"]:
+            return 99.0
+        return abs(g["waist"] / np.sqrt(g["sigma"] / np.pi * np.sqrt(lam * period / g["rho"])) - 1)
+
+    rule = max(apart(n) for n in SEED_LINES)
+    file = 99.0 if got["file"] is None or got["described"] is None else abs(got["file"]["waist"] /
+                                                                             got["described"]["waist"] - 1)
+    kept = sum(g is None or g["derived"] or g["waist"] != SEED_STATED
+               for g in (got["file_s"], *(got[n + "_s"] for n in SEED_LINES)))
+    power = max(99.0 if got[n] is None else abs(got[n]["power"] / SEED_POWER - 1) for n in SEED_LINES)
+    text = " ".join(done["none"][1].split())
+    refused = got["none"] is None and "FIELD.SEED_WAIST_SIZE" in text and "THE PIERCE PARAMETER" in text
+    for name, g in got.items():
+        if g is not None:
+            print(f"  {name}: waist {g['waist']:.4e} m, {'derived' if g['derived'] else 'stated'}, beam size {g['sigma']:.4e} m")
+
+    ok = True
+    for label, value, bound, kind, why in (
+            ("seed waist: the derived waist against the rule, rel", rule, 1e-12, "max", WHY_SEED_RULE),
+            ("seed waist: the derived waist of a bunch file against that of its description, rel", file, 0.05, "max",
+             WHY_SEED_FILE),
+            ("seed waist: loads in which a stated waist is not kept", kept, 0, "equal", WHY_SEED_STATED),
+            ("seed waist: the power of the seed on the derived grid, rel", power, 1e-6, "max", WHY_SEED_POWER)):
+        good = value == bound if kind == "equal" else value <= bound
+        print(f"  {label}: {value:.3g} (check {'==' if kind == 'equal' else '<='} {bound:g})  {'ok' if good else 'FAIL'}")
+        record(label, value, bound, kind, good, why)
+        ok = ok and good
+    good = refused and got["none_s"] is not None
+    label = "seed waist: a line with no gain is refused with the reason"
+    print(f"  {label}: {'ok' if good else 'FAIL'}")
+    record(label, None, None, "bool", good, WHY_SEED_REFUSED)
+    return ok and good
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--exe", required=True)
@@ -1718,6 +1865,8 @@ def main():
         ok = sampling_window(exe, wd) and ok
     with group("short-bunch", "The slice spacing of a described bunch", SHORT_PURPOSE):
         ok = short_bunch(exe, wd) and ok
+    with group("seed-waist", "The waist of a seed where the input file states none", SEED_PURPOSE):
+        ok = seed_waist(exe, wd) and ok
     print("  load-path checks: PASS" if ok else "  load-path checks: FAIL")
     return 0 if ok else 1
 

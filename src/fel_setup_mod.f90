@@ -216,6 +216,9 @@ if (err_flag) return
 call derive_slicing_and_step ()   ! Needs the FEL elements, and runs before the beam is sliced.
 if (err_flag) return
 
+call derive_seed_waist ()    ! Needs the FEL elements and the wavelength.
+if (err_flag) return
+
 ! The field set (manual sec-field-set). Validate the harmonics request. Then
 ! allocate the set and point the fundamental aliases at entry 1 before any field
 ! construction, since every construction path builds the fundamental through wf.
@@ -1109,6 +1112,57 @@ endif
 if (run%bparam%beam_file == '') call fel_derive_step (run, rho, td, beam_source())
 
 end subroutine derive_slicing_and_step
+
+!------------------------------------------------------------------------------
+! contains
+!+
+! Subroutine derive_seed_waist ()
+!
+! Routine to derive the waist of a seed from the beam and the gain where the input file
+! states field.seed_power and no field.seed_waist_size (manual sec-seed).
+!
+! The seed is a Gaussian mode on the axis with a flat phase. Of the seeds of one power, the
+! one that couples most of it to the gain has nearly the size of the guided mode. Where the
+! beam is wide and cold, an expansion of its density to r^2 gives that seed:
+!   w0^2 = sigma * sqrt(lambda / (pi ku rho))
+! The waist is 2^(1/4) times that one. Steady states on five lines, over a factor of 120 in
+! the gain length over the Rayleigh length of the beam, have their largest power there
+! (validation.md, val-seed-waist). With lambda_u = twopi / ku,
+!   w0^2 = (sigma / pi) * sqrt(lambda lambda_u / rho)
+! The rms size sigma is that of described_beam_size, and rho that of described_pierce.
+!
+! Nothing is derived for a run with a field file, since no seed is generated. With no beam
+! size or no Pierce parameter there is no guided mode, and the run is refused.
+!-
+
+subroutine derive_seed_waist ()
+
+real(rp) sig, rho, w0
+integer je_first
+
+!
+
+if (run%winit%seed_power <= 0 .or. run%winit%seed_waist_size > 0 .or. run%field_file(1) /= '') return
+
+sig = described_beam_size ()
+rho = described_pierce ()
+je_first = first_fel_element ()
+if (sig <= 0 .or. rho <= 0) then
+  call out_io (s_error$, r_name, 'FIELD.SEED_POWER IS STATED WITHOUT FIELD.SEED_WAIST_SIZE, AND THE WAIST CANNOT BE', &
+               'DERIVED: THE RMS BEAM SIZE IS \es10.3\ M AND THE PIERCE PARAMETER \es10.3\ , ZERO WHERE', &
+               'THE INPUT GIVES NONE. POSSIBLE SOLUTION: STATE FIELD.SEED_WAIST_SIZE.', r_array = [sig, rho])
+  err_flag = .true.;  return
+endif
+
+w0 = sqrt(sig * sqrt(2 * run%winit%lambda0 / (pi * run%und_of(je_first)%ku * rho)))
+run%winit%seed_waist_size = w0
+call fel_schema_mark (run, 'field.seed_waist_size', fel_origin_derived$)
+call fel_record_real ('setup', 'seed_waist_size', 'm', 'The waist of the seed that setup derived.', w0)
+call out_io (s_info$, r_name, 'Seed waist \es10.3\ m, derived: the waist that couples most power to the guided mode,', &
+             '\f0.2\ rms beam sizes of \es10.3\ m at rho = \es10.3\ , both of ' // trim(beam_source()) // '.', &
+             r_array = [w0, w0 / sig, sig, rho])
+
+end subroutine derive_seed_waist
 
 !------------------------------------------------------------------------------
 ! contains

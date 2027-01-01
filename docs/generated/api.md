@@ -4506,7 +4506,8 @@ there is no rho or one slice.
 ```
 Routine to generate the seed field: a Gaussian seed at its waist in every slice.
   E = E0*exp(-r^2/w0^2), intensity 1/e^2 radius w0, integrating to seed_power.
-seed_power = 0 is a dark start. The grid follows Genesis's dgrid: ngrid points
+seed_power = 0 is a dark start. The waist is stated, or fel_setup_lattice has derived it
+(derive_seed_waist). The grid follows Genesis's dgrid: ngrid points
 spanning +-dgrid, dx = 2*dgrid/(ngrid-1), center on axis. The built-in generator and
 the distribution import share this. Both make their own beam and bring no field.
 ```
@@ -6799,6 +6800,29 @@ holds the charge of its current over its length, so that none is derived for it.
 
 The step is that of fel_derive_step. A run that starts from a dump has its beam later,
 and fel_init_beam derives its step.
+```
+
+(api-derive-seed-waist)=
+### `derive_seed_waist`
+
+*Subroutine* `()`
+
+```
+Routine to derive the waist of a seed from the beam and the gain where the input file
+states field.seed_power and no field.seed_waist_size (manual sec-seed).
+
+The seed is a Gaussian mode on the axis with a flat phase. Of the seeds of one power, the
+one that couples most of it to the gain has nearly the size of the guided mode. Where the
+beam is wide and cold, an expansion of its density to r^2 gives that seed:
+  w0^2 = sigma * sqrt(lambda / (pi ku rho))
+The waist is 2^(1/4) times that one. Steady states on five lines, over a factor of 120 in
+the gain length over the Rayleigh length of the beam, have their largest power there
+(validation.md, val-seed-waist). With lambda_u = twopi / ku,
+  w0^2 = (sigma / pi) * sqrt(lambda lambda_u / rho)
+The rms size sigma is that of described_beam_size, and rho that of described_pierce.
+
+Nothing is derived for a run with a field file, since no seed is generated. With no beam
+size or no Pierce parameter there is no guided mode, and the run is refused.
 ```
 
 (api-beam-source)=
