@@ -121,7 +121,7 @@ class Window:
     window_length: float = 0.0
     """The time window. 0 derives it from the bunch and the slippage the line applies, or is one slice. [m] Bounds: from 0.0."""
     n_wavelength: int = 0
-    """Wavelengths per slice, Genesis4's sample. 0 derives it from the gain. Bounds: from 0."""
+    """Wavelengths per slice, Genesis4's sample. 0 derives it from the gain and the length of the bunch. Bounds: from 0."""
     n_slice: int = 0
     """The window as a slice count. 0 takes it from window_length. Both set is refused. Bounds: from 0."""
 

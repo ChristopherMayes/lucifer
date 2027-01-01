@@ -213,7 +213,7 @@ window_length = 2.88e-8
 ```
 
 (param-window-n-wavelength)=
-**`window.n_wavelength`** is the spacing of the slices in wavelengths. At 0 it is derived for a time-dependent bunch as the largest whole number of wavelengths, at least one, that does not exceed a quarter of the cooperation length $\lambda/(4\pi\rho)$. The Pierce parameter $\rho$ is that of the first FEL element and of the beam, which the input file describes or `beam.position_file` contains. For a bunch from a file the spacing is also at most a quarter of its rms length ([](#sec-window)). In the steady state it is one wavelength. With `beam.file` the key must state the spacing of the dump.
+**`window.n_wavelength`** is the spacing of the slices in wavelengths. At 0 it is derived for a time-dependent bunch as the largest whole number of wavelengths, at least one, that exceeds neither a quarter of the cooperation length $\lambda/(4\pi\rho)$ nor a quarter of the rms length of the bunch ([](#sec-window)). The Pierce parameter $\rho$ is that of the first FEL element and of the beam, which the input file describes or `beam.position_file` contains. For a bunch that is not Gaussian the rms length is that of the Gaussian bunch of its charge and peak current. In the steady state it is one wavelength. With `beam.file` the key must state the spacing of the dump.
 
 A beam dump does not contain its spacing, and the key must be given the value with which the dump was written. Another value is refused where the field file contains light, since its planes state their spacing, and is not detected where that field is zero.
 

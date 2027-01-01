@@ -76,10 +76,6 @@ Ten things, each on the check built for it:
                    stated false is kept, and a dark run that states it is warned of. A
                    beamlet too small for the noise is refused, with a message that the key
                    is not stated.
-
-Usage:
-
-  check_load.py --exe <lucifer> --workdir <dir>
   sampling window  a bunch file in the sample mode whose input file states no
                    beam.resample.slice_width is sampled over the shortest length that
                    holds 3.5 percent of its charge. The slices of a bunch with a long
@@ -87,6 +83,15 @@ Usage:
                    Gaussian bunch its emittance, its current and its charge. A stated
                    width is kept, the resolved input file repeats the load, and a window
                    of fewer than 1000 particles is reported.
+  short bunch      the derived spacing is at most a quarter of the rms length of the bunch
+                   that the input file describes, as for a bunch file, and at most a
+                   quarter of the cooperation length. A Gaussian and a flat bunch have the
+                   spacing that the file of the same bunch gives, a stated spacing is kept,
+                   and a bunch of less than four wavelengths has one wavelength a slice.
+
+Usage:
+
+  check_load.py --exe <lucifer> --workdir <dir>
 """
 
 from lucifer.flat import to_toml
@@ -118,8 +123,8 @@ PURPOSE = (
     'that it retains, the loads that the program refuses, the power of the start-up inside a cone '
     'of angles, a steady state that is stated by its current, the transverse grid that '
     'setup derives from the beam, the charge of a flat bunch, the numerical parameters that are '
-    'derived for a beam that is read from a file, the default of the shot noise, and the sampling window of a '
-    'bunch file. Every run is of Lucifer alone, and Genesis4 enters no comparison. The runs have `field.lambda0` at 0.1 nm, and most of them '
+    'derived for a beam that is read from a file, the default of the shot noise, the sampling window of a '
+    'bunch file, and the slice spacing of a short bunch. Every run is of Lucifer alone, and Genesis4 enters no comparison. The runs have `field.lambda0` at 0.1 nm, and most of them '
     'load the beam on one undulator segment of Aramis and stop, `run.load_only = true`. The script '
     'is `tests/scripts/check_load.py`.')
 
@@ -367,6 +372,39 @@ WHY_SAMPLING_SPARSE = (
     "The row passes when the load of one particle in 20 of the first file prints the warning that the "
     "sampling window holds fewer than 1000 particles, and the load of the whole file does not.")
 
+SHORT_PURPOSE = (
+    "The input files of this part describe bunches on one segment of Aramis and state no "
+    "[`window.n_wavelength`](#param-window-n-wavelength). The spacing is derived as the whole number of "
+    "wavelengths in a quarter of the cooperation length $\\ell_c$ or in a quarter of the length "
+    "$\\sigma_I = Qc/(\\sqrt{2\\pi}\\,I)$ of the bunch, whichever is the smaller ([](#sec-window)). Every run "
+    "stops after the load. The peak current is 3 kA, at which a quarter of the cooperation length is 38 "
+    "wavelengths.")
+
+WHY_SHORT_FILE = (
+    "The value is the largest difference, in wavelengths, between the spacing of a described bunch and "
+    "that of a bunch file with 100,000 particles of the same bunch. The bunches are a Gaussian of 3 nm rms "
+    "and a flat bunch of 9.6 nm. The peak current of a file is that of its densest stretch and "
+    "may exceed that of the description by the scatter of a count. Without "
+    "the bound the spacings of the descriptions are 38 wavelengths.")
+
+WHY_SHORT_LONG = (
+    "The value is the relative difference between the spacing of a described Gaussian bunch of 30 nm rms, "
+    "twice the cooperation length, and that of the file of this bunch. The cooperation length determines "
+    "both, and it varies as the cube root of the current.")
+
+WHY_SHORT_RULE = (
+    "The value is the number of loads, of ten, whose spacing is not the rule evaluated in the script "
+    "from the $\\rho$ of the run and the description. Gaussian bunches have 0.3, 3, 7.5 and 30 nm rms, and "
+    "that of 0.3 nm has the least spacing of one wavelength. Flat bunches have 9.6 and 100 nm. The bunch "
+    "of 3 nm is loaded in the keep and the electrons mode as well. In the last two loads "
+    "[`beam.current`](#param-beam-current) is stated, once beside a `beam.sig_z` of 3 nm and once with a "
+    "window of 64 slices. Every slice then has the stated current, and the cooperation length "
+    "alone determines the spacing.")
+
+WHY_SHORT_STATED = (
+    "The value is the number of loads, of two, whose stated spacing is not kept. The Gaussian bunch of "
+    "3 nm rms states 20 wavelengths and the flat bunch of 9.6 nm states 38, both above the bound.")
+
 WHY_FLAT_CHARGE = (
     "The value is the largest difference between the sum of the weights in the dump of the load and the "
     "charge of the input file, relative to the latter, over the lengths of the bunch. The fractions "
@@ -538,6 +576,13 @@ SAMPLING_INPUT = FILE_INPUT.replace("  beam.resample.slice_width = 0.01\n", "")
 SAMPLING_BUNCH = (3000.0, 3e-8)
 SAMPLING_SIG_PZ = 8.8e-5
 SAMPLING_CHIRP = 10.0
+
+# A described bunch and its derived spacing: the peak current (A), the rms lengths of the Gaussian
+# bunches and the lengths of the flat ones (m).
+
+SHORT_CURRENT = 3000.0
+SHORT_GAUSS = (3e-10, 3e-9, 7.5e-9, 3e-8)
+SHORT_FLAT = (9.6e-9, 1e-7)
 
 # A derived wavelength: the parameters of the lattices, and the input with no wavelength.
 
@@ -1151,7 +1196,8 @@ def bunch_file(exe, wd):
     text_s, _ = described(*FILE_SHORT)
     write = pool.run_all([
         lambda: load("ldfile_w", text + keep + '  beam.n_particle = 100000\n  write_openpmd_file = "file_bunch.h5"\n'),
-        lambda: load("ldfile_ws", text_s + keep + '  beam.n_particle = 100000\n  write_openpmd_file = "file_short.h5"\n')],
+        lambda: load("ldfile_ws", text_s + keep + '  beam.n_particle = 100000\n  write_openpmd_file = "file_short.h5"\n',
+                     pextra="  window.n_wavelength = 38\n")],
         threads_per_job=1)
     if any(w is None for w in write):
         print("FAIL: a bunch file was not written")
@@ -1292,7 +1338,7 @@ def wavelength(exe, wd):
     jobs = dict(
         helical=lambda: load("ldwave_h", text + sample),
         unaveraged=lambda: load("ldwave_u", text + sample, lat="aramis_1seg_unavg.bmad"),
-        planar=lambda: load("ldwave_p", text + sample, lat="und_flash1.bmad"),
+        planar=lambda: load("ldwave_p", text + sample, lat="und_flash1.bmad", pextra="  window.n_wavelength = 13\n"),
         taper=lambda: load("ldwave_t", text + sample, lat=WAVE_TAPER),
         file=lambda: load("ldwave_f", file),
         thin=lambda: load("ldwave_x", file_thin),
@@ -1552,6 +1598,95 @@ def sampling_window(exe, wd):
     return ok and sparse
 
 
+def short_bunch(exe, wd):
+    """The spacing derived for a described bunch against the rule, and against that of its file."""
+
+    def bunch(form, length):
+        """The description of a bunch, and its length Q c / (sqrt(2 pi) I) in wavelengths."""
+        sigma = length / np.sqrt(2 * np.pi) if form == "flat" else length
+        shape = (f'  beam.z_distribution = "GRID"\n  beam.z_min = {-length / 2:.17e}\n  beam.z_max = {length / 2:.17e}\n'
+                 if form == "flat" else f"  beam.sig_z = {length:.17e}\n")
+        charge = SHORT_CURRENT * np.sqrt(2 * np.pi) * sigma / bunchfile.C_LIGHT
+        return plane + shape + f"  beam.bunch_charge = {charge:.17e}\n", sigma / LAMBDA0
+
+    def load(root, lines, pextra=""):
+        """The derived spacing of one load, and that of its cooperation length, or None when refused."""
+        rc, out = run(exe, wd, root, lines, pextra=pextra, lat=FILE_LATTICE, threads="1", template=FILE_INPUT)
+        for f in wd.glob(f"{root}-initial.*.h5"):
+            f.unlink()
+        if rc != 0:
+            print(f"  {root} exited {rc}: " + " ".join(out.split("ERROR")[-1].split())[:200])
+            return None
+        with h5py.File(wd / f"{root}.stats.h5") as h:
+            return int(h["params/window/n_wavelength"][()]), 1 / (4 * np.pi * float(h["setup/rho_1d"][()]))
+
+    (wd / FILE_LATTICE).write_text((wd / "aramis_1seg.bmad").read_text().replace(", ds_step = 0.045", ""))
+    plane = "  beam.a_norm_emit = 4e-7\n  beam.b_norm_emit = 4e-7\n  beam.sig_pz = 8.8e-5\n"
+    sample = "  beam.n_particle = 64\n  beamlet_size = 8\n  shot_noise = F\n"
+    keep = '  load_mode = "keep"\n  beamlet_size = 8\n  shot_noise = F\n'
+    current = plane + sample + f"  beam.current = {SHORT_CURRENT}\n"
+    bunches = [("gauss", v) for v in SHORT_GAUSS] + [("flat", v) for v in SHORT_FLAT]
+    short, flat, long = bunches[1], bunches[4], bunches[3]
+    name = lambda b: f"{b[0]}{b[1] * 1e9:g}"  # noqa: E731
+
+    # The described bunches, and the files that the keep load writes of the two Gaussian ones. The
+    # file of the flat bunch has the particles of the short one at times that are uniform over its length.
+
+    jobs = {b: (lambda b=b: load(f"ldshort_{name(b)}", bunch(*b)[0] + sample)) for b in bunches}
+    jobs["keep"] = lambda: load("ldshort_keep", bunch(*short)[0] + keep + "  beam.n_particle = 4096\n")
+    jobs["electrons"] = lambda: load("ldshort_electrons", bunch(*short)[0] + '  load_mode = "electrons"\n')
+    jobs["sig_z"] = lambda: load("ldshort_sig_z", current + f"  beam.sig_z = {short[1]}\n")
+    jobs["window"] = lambda: load("ldshort_window", current, pextra="  window.n_slice = 64\n")
+    for b, n in ((short, 20), (flat, 38)):
+        jobs["stated", b] = lambda b=b, n=n: load(f"ldshort_{name(b)}_s", bunch(*b)[0] + sample,
+                                                  pextra=f"  window.n_wavelength = {n}\n")
+    for b in (short, long):
+        jobs["write", b] = lambda b=b: load(f"ldshort_{name(b)}_w", bunch(*b)[0] + keep +
+                                            f'  beam.n_particle = 100000\n  write_openpmd_file = "short_{name(b)}.h5"\n')
+    got = dict(zip(jobs, pool.run_all(jobs.values(), threads_per_job=1)))
+    if got["write", short] is None or got["write", long] is None:
+        print("FAIL: a bunch file was not written")
+        return False
+    of_flat = bunchfile.read_bunch(wd / f"short_{name(short)}.h5")
+    count = len(of_flat["t"])
+    of_flat["t"] = ((np.random.default_rng(1).permutation(count) + 0.5) / count - 0.5) * flat[1] / bunchfile.C_LIGHT
+    of_flat["w"] = np.full(count, SHORT_CURRENT * flat[1] / bunchfile.C_LIGHT / count)
+    bunchfile.write_bunch(wd / f"short_{name(short)}.h5", wd / f"short_{name(flat)}.h5",
+                          {k: v for k, v in of_flat.items() if k != "p0c"})
+    files = dict(zip((short, flat, long), pool.run_all(
+        [lambda b=b: load(f"ldshort_{name(b)}_f", sample + f'  beam.position_file = "short_{name(b)}.h5"\n')
+         for b in (short, flat, long)], threads_per_job=1)))
+
+    def rule(key, sigma):
+        """The spacing of the rule, with no bound from the length where sigma is None."""
+        l_coop = got[key][1]
+        return max(1, int(0.25 * min(l_coop, l_coop if sigma is None else sigma) + 1e-9))
+
+    wrong = 0
+    for key, b in [(b, b) for b in bunches] + [("keep", short), ("electrons", short), ("sig_z", None), ("window", None)]:
+        wrong += got[key] is None or got[key][0] != rule(key, b and bunch(*b)[1])
+    apart = max(99 if got[b] is None or files[b] is None else abs(files[b][0] - got[b][0]) for b in (short, flat))
+    of_long = 99.0 if got[long] is None or files[long] is None else abs(files[long][0] / got[long][0] - 1)
+    kept = sum(got["stated", b] is None or got["stated", b][0] != n for b, n in ((short, 20), (flat, 38)))
+    print("  spacing: " + ", ".join(f"{k if isinstance(k, str) else name(k)} {g and g[0]}" for k, g in got.items()
+                                    if k[0] not in ("stated", "write"))
+          + "; of the files: " + ", ".join(f"{name(b)} {g and g[0]}" for b, g in files.items()))
+
+    ok = True
+    for label, value, bound, kind, why in (
+            ("short bunch: the derived spacing against that of its bunch file, wavelengths", apart, 1, "max",
+             WHY_SHORT_FILE),
+            ("bunch of two cooperation lengths: the derived spacing against that of its bunch file, rel", of_long, 0.07,
+             "max", WHY_SHORT_LONG),
+            ("described bunches: loads whose derived spacing is not that of the rule", wrong, 0, "equal", WHY_SHORT_RULE),
+            ("short bunch: loads in which a stated spacing is not kept", kept, 0, "equal", WHY_SHORT_STATED)):
+        good = value == bound if kind == "equal" else value <= bound
+        print(f"  {label}: {value:.3g} (check {'==' if kind == 'equal' else '<='} {bound:g})  {'ok' if good else 'FAIL'}")
+        record(label, value, bound, kind, good, why)
+        ok = ok and good
+    return ok
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--exe", required=True)
@@ -1581,6 +1716,8 @@ def main():
         ok = noise_default(exe, wd) and ok
     with group("sampling-window", "The sampling window of a bunch file", SAMPLING_PURPOSE):
         ok = sampling_window(exe, wd) and ok
+    with group("short-bunch", "The slice spacing of a described bunch", SHORT_PURPOSE):
+        ok = short_bunch(exe, wd) and ok
     print("  load-path checks: PASS" if ok else "  load-path checks: FAIL")
     return 0 if ok else 1
 

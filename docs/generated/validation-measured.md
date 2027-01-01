@@ -394,7 +394,7 @@ Every record of the stats file that contains the angular moments of the field co
 (val-levels-load)=
 ### `load`
 
-The section checks the load of the beam ([](#sec-loading)): the keep mode against the bunch that it retains, the loads that the program refuses, the power of the start-up inside a cone of angles, a steady state that is stated by its current, the transverse grid that setup derives from the beam, the charge of a flat bunch, the numerical parameters that are derived for a beam that is read from a file, the default of the shot noise, and the sampling window of a bunch file. Every run is of Lucifer alone, and Genesis4 enters no comparison. The runs have `field.lambda0` at 0.1 nm, and most of them load the beam on one undulator segment of Aramis and stop, `run.load_only = true`. The script is `tests/scripts/check_load.py`.
+The section checks the load of the beam ([](#sec-loading)): the keep mode against the bunch that it retains, the loads that the program refuses, the power of the start-up inside a cone of angles, a steady state that is stated by its current, the transverse grid that setup derives from the beam, the charge of a flat bunch, the numerical parameters that are derived for a beam that is read from a file, the default of the shot noise, the sampling window of a bunch file, and the slice spacing of a short bunch. Every run is of Lucifer alone, and Genesis4 enters no comparison. The runs have `field.lambda0` at 0.1 nm, and most of them load the beam on one undulator segment of Aramis and stop, `run.load_only = true`. The script is `tests/scripts/check_load.py`.
 
 (val-levels-load-keep)=
 #### The keep load
@@ -604,6 +604,23 @@ The input files of this part name a bunch file in the sample mode and state no [
 5. The value is the number of loads, of three, in which a stated width is not kept. Two state 0.01 and 0.02, and each counts where its resolved input file has another value or marks it as derived. The third states the width that the program derives for the first file, and counts where a particle differs in any bit from that of the load with the derived width.
 6. The value is the number of runs, of two, on the resolved input file of a load with a derived width whose particles differ in any bit from those of that load. The loads are those of the two files.
 7. The row passes when the load of one particle in 20 of the first file prints the warning that the sampling window holds fewer than 1000 particles, and the load of the whole file does not.
+
+(val-levels-load-short-bunch)=
+#### The slice spacing of a described bunch
+
+The input files of this part describe bunches on one segment of Aramis and state no [`window.n_wavelength`](#param-window-n-wavelength). The spacing is derived as the whole number of wavelengths in a quarter of the cooperation length $\ell_c$ or in a quarter of the length $\sigma_I = Qc/(\sqrt{2\pi}\,I)$ of the bunch, whichever is the smaller ([](#sec-window)). Every run stops after the load. The peak current is 3 kA, at which a quarter of the cooperation length is 38 wavelengths.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| short bunch: the derived spacing against that of its bunch file, wavelengths | 0 | same | ≤ 1 | 1 |
+| bunch of two cooperation lengths: the derived spacing against that of its bunch file, rel | 2.6316 × 10{sup}`−2` | same | ≤ 7 × 10{sup}`−2` | 2 |
+| described bunches: loads whose derived spacing is not that of the rule | 0 | same | = 0 | 3 |
+| short bunch: loads in which a stated spacing is not kept | 0 | same | = 0 | 4 |
+
+1. The value is the largest difference, in wavelengths, between the spacing of a described bunch and that of a bunch file with 100,000 particles of the same bunch. The bunches are a Gaussian of 3 nm rms and a flat bunch of 9.6 nm. The peak current of a file is that of its densest stretch and may exceed that of the description by the scatter of a count. Without the bound the spacings of the descriptions are 38 wavelengths.
+2. The value is the relative difference between the spacing of a described Gaussian bunch of 30 nm rms, twice the cooperation length, and that of the file of this bunch. The cooperation length determines both, and it varies as the cube root of the current.
+3. The value is the number of loads, of ten, whose spacing is not the rule evaluated in the script from the $\rho$ of the run and the description. Gaussian bunches have 0.3, 3, 7.5 and 30 nm rms, and that of 0.3 nm has the least spacing of one wavelength. Flat bunches have 9.6 and 100 nm. The bunch of 3 nm is loaded in the keep and the electrons mode as well. In the last two loads [`beam.current`](#param-beam-current) is stated, once beside a `beam.sig_z` of 3 nm and once with a window of 64 slices. Every slice then has the stated current, and the cooperation length alone determines the spacing.
+4. The value is the number of loads, of two, whose stated spacing is not kept. The Gaussian bunch of 3 nm rms states 20 wavelengths and the flat bunch of 9.6 nm states 38, both above the bound.
 
 (val-levels-electron-load)=
 ### `electron-load`

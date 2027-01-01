@@ -72,7 +72,7 @@
 | key | type | default | unit | bounds or names | meaning |
 |---|---|---|---|---|---|
 | `window_length` | real | `0` | m | from 0 | The time window. 0 derives it from the bunch and the slippage the line applies, or is one slice. |
-| `n_wavelength` | integer | `0` |  | from 0 | Wavelengths per slice, Genesis4's sample. 0 derives it from the gain. |
+| `n_wavelength` | integer | `0` |  | from 0 | Wavelengths per slice, Genesis4's sample. 0 derives it from the gain and the length of the bunch. |
 | `n_slice` | integer | `0` |  | from 0 | The window as a slice count. 0 takes it from window_length. Both set is refused. |
 <!-- end keys-window -->
 
