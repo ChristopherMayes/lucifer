@@ -1514,8 +1514,9 @@ subroutine import_initial_state ()
 
 type (beam_struct), target :: beam_b
 type (bunch_struct), pointer :: bp
-real(rp) moments(11)
-integer is_g, iu_i
+real(rp), allocatable :: s_sort(:), w_sort(:), cw_sort(:), u_sort(:,:)
+real(rp) moments(11), length, win
+integer is_g, iu_i, n_win
 logical err_i
 character(*), parameter :: r_name = 'import_initial_state'
 
@@ -1584,6 +1585,28 @@ if (err_flag) return
 resample%beamlet_min_electrons = beamlet_min_electrons
 resample%skip_empty = skip_empty
 resample%noise_method = noise_method
+
+! The sampling window. Unset, it follows from the density of the bunch, and the key is given
+! the fraction of the bunch length that the loader multiplies out, so that a run on the
+! resolved input file has the same window. fel_import_bunch refuses a bunch with no live
+! particle, no charge or no length.
+
+if (count(bp%particle%state == alive$) > 1) then
+  call fel_sort_bunch (bp, sqrt(gamma0**2 - 1), s_sort, w_sort, cw_sort, u_sort)
+  length = s_sort(size(s_sort)) - s_sort(1)
+  if (resample%slice_width == 0 .and. length > 0 .and. cw_sort(size(s_sort)) > 0) then
+    call fel_sampling_window (s_sort, cw_sort, window_sample * lambda0, win, n_win)
+    resample%slice_width = win / length
+    run%resample%slice_width = resample%slice_width
+    call fel_schema_mark (run, 'beam.resample.slice_width', fel_origin_derived$)
+    if (n_win < fel_electrons_candidates$) call out_io (s_warn$, r_name, &
+          'The sampling window of the bunch is \es10.3\ m and holds at most \i0\ of its particles,', &
+          'fewer than \i0\. The current, the emittances and the energy spread of a slice are those of', &
+          'so many particles.', i_array = [n_win, fel_electrons_candidates$], r_array = [win])
+  endif
+  run%sampling_window = resample%slice_width * length
+  deallocate (s_sort, w_sort, cw_sort, u_sort)
+endif
 
 call fel_import_bunch (bp, gamma0, lambda0, window_sample * lambda0, resample, quiet_start, shot_noise, &
                        grid_half_width, grid_n_pts, fbeam, err_i, moments)

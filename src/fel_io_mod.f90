@@ -1180,6 +1180,7 @@ if (run%nslice > 1) then
   call fel_column_add (c_left, 'window', si_text(window, 'm', 4))
   call fel_column_add (c_right, 'slippage / window', number_text(slip / window))
   call fel_column_add (c_left, 'slice spacing', si_text(run%fbeam%slice_spacing, 'm', 4))
+  if (run%sampling_window > 0) call fel_column_add (c_left, 'sampling window', si_text(run%sampling_window, 'm', 4))
   if (l_coop > 0) call fel_column_add (c_right, 'cooperation length / slice', &
         number_text(l_coop / run%fbeam%slice_spacing))
 endif
@@ -1253,6 +1254,8 @@ call fel_record_real ('setup', 'filter_edge', 'rad', 'The source filter''s edge 
       merge(run%filter_edge, 0.0_rp, run%global%source_filter))
 call fel_record_real ('setup', 'electrons_per_slice', '1', 'The electrons in the slice with the most charge.', e_slice)
 call fel_record_int8 ('setup', 'n_macroparticle', 'The macroparticles of the whole bunch.', n_particle)
+call fel_record_real ('setup', 'sampling_window', 'm', 'The length about the center of a slice from which the ' // &
+      'resampler takes the particles of the bunch. 0 in a load that is not resampled.', run%sampling_window)
 call fel_record_int ('setup', 'electrons_window_particles', 'The particles of the bunch file in the sampling ' // &
       'window of the slice with the most charge, in the electrons mode from a bunch file of macroparticles. ' // &
       '0 in any other load.', run%electrons_n_cand)

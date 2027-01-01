@@ -22,7 +22,7 @@ The keys of the table `[beam]` are those of the `beam_init` structure of Bmad ([
 
 - `beam.position_file = "import_bunch.h5"` names the file of the first run as the bunch, in place of `bunch_charge`, `sig_z`, `sig_pz`, `a_norm_emit` and `b_norm_emit`.
 - `beam.load_mode = "sample"` with `beam.n_particle = 2048` loads each slice with 2048 macroparticles, which the [resampler](../../docs/particle-load.md#sec-import) generates from the particles of the file within a sampling window centered on the slice. The method is that of `importdistribution` of Genesis4.
-- `beam.resample.slice_width = 0.01`, the default, is the length of the sampling window as a fraction of the length of the bunch.
+- `beam.resample.slice_width = 0.01` is the length of the sampling window as a fraction of the length of the bunch, with the value that Genesis4 has by default. Where the key is not stated, the program derives the window from the density of the bunch ([the sampling window](../../docs/particle-load.md#pl-window)).
 - `run.out_root = "from_file"` names the files of the run, and no bunch file is written.
 
 ## What the runs show

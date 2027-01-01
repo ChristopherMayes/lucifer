@@ -116,7 +116,7 @@
 <!-- begin keys-beam-resample -->
 | key | type | default | unit | bounds or names | meaning |
 |---|---|---|---|---|---|
-| `slice_width` | real | `0.01` |  | above 0 | Sampling window over bunch length, Genesis4's slicewidth. |
+| `slice_width` | real | `0` |  | from 0 | Sampling window over bunch length, Genesis4's slicewidth. 0 derives the window: the shortest length that holds 3.5 percent of the charge, at most 1 percent of the bunch length and at least one slice. |
 | `n_particle_per_slice` | integer | `8192` |  | from 1 | Macroparticles per slice on the validation route. |
 | `beamlet_size` | integer | `4` |  | from 1 | Beamlet size on the validation route. |
 | `n_slice` | integer | `0` |  | from 0 | Slice count. 0 derives it from the bunch length and the spacing. |

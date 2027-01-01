@@ -7023,6 +7023,34 @@ Output:
   hi   -- integer: The last particle inside.
 ```
 
+(api-fel-sampling-window)=
+### `fel_sampling_window`
+
+*Subroutine* `(s, cw, spacing, win, n_particle)`
+
+```
+Routine to return the sampling window of the resampler where the input file states none: the
+shortest length that holds fel_sampling_charge$ of the charge, which is that length where
+the bunch is densest, at most fel_sampling_length$ of the length of the bunch, and at least
+one slice.
+
+Genesis4 takes the second length alone. A long tail of little charge lengthens it without
+lengthening the dense part, and the chirp of the dense part over such a window is loaded as
+energy spread. The first length does not depend on a tail. A window shorter than a slice
+leaves the particles between the windows of two slices out of the load.
+```
+
+```
+Input:
+  s(:)       -- real(rp): Arrival times [m], ascending.
+  cw(0:)     -- real(rp): Cumulative charge [C]. cw(0) is zero.
+  spacing    -- real(rp): Slice spacing [m].
+
+Output:
+  win        -- real(rp): The length of the window [m].
+  n_particle -- integer: The particles in a window of that length where it holds the most.
+```
+
 (api-fel-pierce-of-beam)=
 ### `fel_pierce_of_beam`
 

@@ -310,7 +310,9 @@ call add ('beam', 'resample_split_weights', key_logical$, '', 'resample split', 
 ! [beam.resample]: fel_resample_param_struct.
 
 call add ('beam.resample', 'slice_width', key_real$, '', 'slice width', &
-      'Sampling window over bunch length, Genesis4''s slicewidth.', lo = 0.0_rp, lo_open = .true.)
+      'Sampling window over bunch length, Genesis4''s slicewidth. 0 derives the window: the ' // &
+      'shortest length that holds 3.5 percent of the charge, at most 1 percent of the bunch ' // &
+      'length and at least one slice.', lo = 0.0_rp)
 call add ('beam.resample', 'n_particle_per_slice', key_int$, '', 'particles', &
       'Macroparticles per slice on the validation route.', lo = 1.0_rp)
 call add ('beam.resample', 'beamlet_size', key_int$, '', 'beamlet size', &

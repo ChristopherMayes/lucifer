@@ -536,6 +536,7 @@ def genesis(su, genesis4, n_jobs, curves_file=None):
     name, m = "g20k", mc["files"][0]
     # The resampler's validation route writes the bunch that Bmad generates in both formats.
     su.run(f"mk_{name}", FILE_SEED, su.described(mc["sig_z"]) + "  beam.resample.use_beam_init = T\n"
+           "  beam.resample.slice_width = 0.01\n"
            f"  beam.n_particle = {m}\n  beam.resample.n_particle_per_slice = 64\n"
            f'  beam.write_openpmd_file = "{name}.h5"\n  beam.write_genesis_dist = "{name}.dist.h5"\n  load_only = T\n')
     off = "  source_filter = F\n"

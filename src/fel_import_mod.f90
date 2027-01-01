@@ -48,7 +48,8 @@ implicit none
 !-
 
 type fel_resample_param_struct
-  real(rp) :: slice_width = 0.01_rp      ! Sampling window / bunch length.
+  real(rp) :: slice_width = 0            ! Sampling window / bunch length. 0: derived from the
+                                         !   density of the bunch (fel_sampling_window).
   integer :: n_particle_per_slice = 8192 ! Macroparticles per slice after resampling.
   integer :: beamlet_size = 4            ! Beamlet size of the quiet load.
   real(rp) :: beamlet_min_electrons = 0  ! Fewest electrons a beamlet stands for. 0: one count

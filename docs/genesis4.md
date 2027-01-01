@@ -124,7 +124,7 @@ No counterpart: `xcenter`, `ycenter`, `pxcenter`, `pycenter`, `bunch`, `bunchpha
 |---|---|---|
 | `file` | `beam.position_file` | The file is in the openPMD-beamphysics format. Genesis4 reads the columns `t`, `p`, `x`, `xp`, `y` and `yp` |
 | `charge` | `beam.bunch_charge` | In both, a value of zero retains the charge of the file |
-| `slicewidth` | `beam.resample.slice_width` | The length of the sampling window relative to that of the bunch, 0.01 by default in both |
+| `slicewidth` | `beam.resample.slice_width` | The length of the sampling window relative to that of the bunch. Derived from the density of the bunch ([](#pl-window)). The default of Genesis4 is 0.01 |
 | `settimewindow` | (always) | The slices follow from the length of the bunch, or from `beam.resample.n_slice` |
 
 No counterpart: `match`, `betax`, `alphax`, `betay`, `alphay`, `center`, `gamma0`, `x0`, `y0`, `px0`, `py0`, `eval_start`, `eval_end`, `align`, `align_start` and `align_end`. No transformation is applied to the particles of the file. Genesis4 takes the number of macroparticles per slice and the size of a beamlet from `npart` and `nbins` of [`&setup`](#g4-setup), and Lucifer takes them from `beam.n_particle` and `beam.beamlet_size`. Genesis4 introduces the shot noise in the import whatever the value of `shotnoise`, and Lucifer obeys `beam.shot_noise` ([](#sec-import)).

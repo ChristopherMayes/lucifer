@@ -129,8 +129,8 @@ class Window:
 @dataclass
 class Resample:
     """The [beam.resample] table of the input file."""
-    slice_width: float = 0.01
-    """Sampling window over bunch length, Genesis4's slicewidth. Bounds: above 0.0."""
+    slice_width: float = 0.0
+    """Sampling window over bunch length, Genesis4's slicewidth. 0 derives the window: the shortest length that holds 3.5 percent of the charge, at most 1 percent of the bunch length and at least one slice. Bounds: from 0.0."""
     n_particle_per_slice: int = 8192
     """Macroparticles per slice on the validation route. Bounds: from 1."""
     beamlet_size: int = 4

@@ -539,6 +539,9 @@ type fel_run_struct
   ! those particles. Both are 0 where no such draw was made.
   integer :: electrons_n_cand = 0
   real(rp) :: electrons_kernel = 0
+  ! The sampling window of the resampler [m], 0 in a load that is not resampled. It is the length
+  ! that beam.resample.slice_width states as a fraction of the bunch.
+  real(rp) :: sampling_window = 0
   logical, allocatable :: is_fel(:)
   ! Space charge per element: ele%space_charge_method = slice and Bmad's master switch
   ! bmad.csr_and_space_charge_on, resolved once at setup for the walk to read.

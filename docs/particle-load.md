@@ -234,6 +234,25 @@ $$ (eq-importcurrent)
 
 the sum being over the weights of the candidates.
 
+(pl-window)=
+### The sampling window
+
+The key `beam.resample.slice_width` states the length of the window as a fraction of the length of the bunch, as in Genesis4, and a stated value is kept. Where the input file does not state it, the length is derived from the density of the bunch,
+
+$$
+  d s_{\mathrm{len}} = \max\bigl( \Delta s,\; \min( W_q,\; 0.01\,\tau_{\mathrm{total}} ) \bigr),
+$$ (eq-pl-window)
+
+where $W_q$ is the shortest length that contains 3.5 percent of the charge, which is that length where the bunch is densest. The key is then assigned the fraction that corresponds to this length.
+
+The length of the window is a compromise. The moments of a slice are those of its candidates, so that their statistical error decreases with the number of candidates and hence with the length. The energy of the candidates is used without regard to their positions in the window, so that a chirp of the energy is loaded as energy spread. For a chirp $d\delta/ds$ that is constant over a window of length $W$, the variance of the relative energy deviation $\delta$ of a slice becomes $\sigma_\delta^2 + (W\,d\delta/ds)^2/12$. A maximum of the current that is shorter than the window is lowered, as Eq. [](#eq-el-peak) gives.
+
+A fraction of the length $\tau_{\mathrm{total}}$ alone, which is the rule of Genesis4, makes the window depend on the first and the last particle of the file. A long tail that contains little charge lengthens the window in the dense part of the bunch, and the chirp of the dense part over that window may then exceed its energy spread. The length $W_q$ does not depend on the extent of a tail. For a Gaussian bunch of rms length $\sigma$ the two lengths are nearly equal: $W_q$ is $0.088\,\sigma$, and a file of 100,000 particles has a length of approximately $9\,\sigma$. The lower limit of one slice ensures that every particle of the bunch lies in a window. The part of the charge was chosen by measurement: the window gave the emittance, the energy spread and the radiated energy of a Gaussian bunch that a hundredth of its length gives, and it restored the energy spread and the radiated energy of a bunch with a chirp and a tail ([](#val-sampling-window)).
+
+The same length is used for every slice. A window that contains fewer than 1000 particles of the bunch at its densest is reported by a warning, since the current of a slice then has a statistical error of more than about 3 percent.
+
+### The particles of a slice
+
 The set of candidates is reduced to $n_{\mathrm{part}}/b$ base samples by random deletion, or is enlarged by an interpolation in phase space. The interpolation normalizes the five coordinates $(\gamma,x,y,\hat p_x, \hat p_y)$ to zero mean and unit rms value, selects a parent at random, and finds the nearest of the original particles under a metric in which the weight of each coordinate is a new random number. The child is placed at the midpoint of the two, displaced in each coordinate by the difference multiplied by a number uniform in $[-1,1]$. The phase $\theta$ is then assigned uniformly over one spacing of the beamlet and repeated in $b$ copies, and the noise of [](#sec-noise) is imposed with $n_e = \mathrm{nint}(I\lambda_0\,\texttt{n\_wavelength}/(e c))$.
 
 The quantities $p_x$ and $p_y$ of the file are slopes, and the conversion from slope to momentum, $\hat p = x'\gamma$, is made when a particle is copied into the set of candidates. No matching or centering transformation is applied, since a Bmad lattice contains its optics and `init_beam_distribution` generates matched bunches. A bunch of zero charge is refused.
@@ -243,7 +262,7 @@ The keys `beam.resample.n_particle_per_slice` and `beam.resample.beamlet_size` b
 A bunch is written as a distribution file of Genesis4 under `beam.write_genesis_dist`, with the columns `t`, `p`, `x`, `xp`, `y` and `yp` and the total charge, and as an openPMD file under `beam.write_openpmd_file`. The time of a particle in the distribution file is $t = -\tau/c$, where $\tau$ is the arrival coordinate of the particle. Genesis4 forms the position $s = -ct$ from the file, so that the two programs assign the same particles to the same sampling windows. The input file has no key for the reference energy of the bunch, which is the energy `e_tot` of the lattice.
 
 :::{dropdown} Genesis4 source
-`fel_import_bunch` is transcribed from [`SDDSBeam::init`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/IO/SDDSBeam.cpp#L58) (window, current, ordering), [`removeParticles`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/IO/SDDSBeam.cpp#L606), [`addParticles`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/IO/SDDSBeam.cpp#L471) and [`distance`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/IO/SDDSBeam.cpp#L590). Slice centers are from [`Time::getPosition`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Main/GenTime.cpp#L98). The slice current is the weighted generalization of Genesis4's count$\cdot dQ$, and $\hat p = \gamma x'$ is kept as Genesis4 has it. Genesis4's `match` and `center` transforms have no counterpart here. Its `align*` inputs are parsed but unused in Genesis4, and are not transcribed. Genesis4 reads a `shotnoise` flag for the import and does not consult it, and imposes the noise on every slice of nonzero current. Here the noise follows `beam.shot_noise`, as on every other load. The `one4one` import of Genesis4 is not transcribed in the resampler, since a particle with a weight of its own makes it unnecessary. The keep mode and the generated bunch have no Genesis4 original.
+`fel_import_bunch` is transcribed from [`SDDSBeam::init`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/IO/SDDSBeam.cpp#L58) (window, current, ordering), [`removeParticles`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/IO/SDDSBeam.cpp#L606), [`addParticles`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/IO/SDDSBeam.cpp#L471) and [`distance`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/IO/SDDSBeam.cpp#L590). Slice centers are from [`Time::getPosition`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Main/GenTime.cpp#L98). The slice current is the weighted generalization of Genesis4's count$\cdot dQ$, and $\hat p = \gamma x'$ is kept as Genesis4 has it. Genesis4's `match` and `center` transforms have no counterpart here. Its `align*` inputs are parsed but unused in Genesis4, and are not transcribed. Genesis4 reads a `shotnoise` flag for the import and does not consult it, and imposes the noise on every slice of nonzero current. Here the noise follows `beam.shot_noise`, as on every other load. The derived sampling window (`fel_sampling_window`) has no Genesis4 original. The `one4one` import of Genesis4 is not transcribed in the resampler, since a particle with a weight of its own makes it unnecessary. The keep mode and the generated bunch have no Genesis4 original.
 :::
 
 The measured levels and how they are checked are in [](validation.md#val-distribution-import-a-bunchstruct).
@@ -258,6 +277,7 @@ This page contains no result of a run. The measurements that concern the load ar
 | the number of beamlets in a slice and the size of a beamlet | [](shot-noise.md#shot-count-measured), [](shot-noise.md#shot-size-measured) |
 | the rule of fewer beamlets in a slice of little charge | [](shot-noise.md#shot-min-measured) |
 | the imposed noise compared with the closed forms, and the spectrum of a loaded bunch | [](shot-noise.md#shot-measured), [](shot-noise.md#shot-spectrum) |
+| the derived sampling window of the resampler | [](validation.md#val-sampling-window) |
 | the electrons mode: its memory, its run time and its comparison with the weight load | [](electrons-mode.md#el-measured) |
 | the electrons drawn from a file: the kernel, the sampling window and the comparison with Genesis4 | [](electrons-mode.md#el-file-measured) |
 | the checks of the keep mode, of the resampler and of the imposed noise | [](validation.md#val-the-load-path), [](validation.md#val-distribution-import-a-bunchstruct), [](validation.md#val-shot-noise-under-weights) |
