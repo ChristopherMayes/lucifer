@@ -97,7 +97,7 @@ No counterpart: `s0`.
 | Genesis4 | Lucifer | Note |
 |---|---|---|
 | `power` | `field.seed_power` | |
-| `waist_size` | `field.seed_waist_size` | The radius at which the intensity is $1/e^2$ of its value on the axis, in both |
+| `waist_size` | `field.seed_waist_size` | The radius at which the intensity is $1/e^2$ of its value on the axis, in both. Derived ([](#sec-seed)). Genesis4 derives none, and its default is 100 µm |
 | `dgrid` | [`field.grid_half_width`](input-reference.md#param-wavefront-grid) | Derived. The default of Genesis4 is 1 mm |
 | `ngrid` | `field.grid_n_pts` | Derived, as a power of two. The default of Genesis4 is 151 |
 | `harm` | [`field.harmonics`](input-reference.md#param-wavefront-harmonics) | One list names every harmonic. The seed is a field of the fundamental alone |

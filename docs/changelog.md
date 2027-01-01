@@ -10,6 +10,23 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2027-01-01 Changed: `field.seed_waist_size` is no longer required with `field.seed_power`. Where
+  the input file does not state it, the waist of the seed is derived from the beam and the gain.
+  Such a run was refused with the message `SEED_WAIST_SIZE MUST BE POSITIVE WHEN SEED_POWER > 0`. A
+  stated waist is kept, and no recorded level changed.
+  - The waist is that for which the seed excites the guided mode with nearly the largest power,
+    w0^2 = (sigma/pi) sqrt(lambda lambda_u / rho), for the rms size sigma of the beam and its Pierce
+    parameter rho ([](radiation-field.md#sec-seed)). Its form follows from the theory of a wide cold
+    beam, and one factor was chosen by measurement.
+  - On five lines, over a factor of 120 in the diffraction parameter, the derived waist has 0.995 of
+    the largest power or more. The rms size of the beam as the waist has 0.72 on one of them
+    ([](validation.md#val-seed-waist)).
+  - The header marks the derived value, and the stats file records it as `setup/seed_waist_size`. A
+    bunch file has the waist of its own particles. A line with no FEL element has no gain, and a seed
+    with no stated waist is refused there, with the reason.
+  - `tests/scripts/check_load.py` has five new rows. Four failed before the change. The fifth, on a
+    stated waist, failed with a build altered so that the derivation replaces it.
+
 - 2026-12-31 Changed: The slice spacing that is derived for a bunch the input file describes is at
   most a quarter of the rms length of the bunch, as for a bunch file. It was a quarter of the
   cooperation length for a bunch of any length, which does not resolve the current of a shorter one.

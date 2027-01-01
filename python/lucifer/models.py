@@ -214,7 +214,7 @@ class Field:
     seed_power: float = 0.0
     """Gaussian seed power. 0 is a dark start. [W] Bounds: from 0.0."""
     seed_waist_size: float = 0.0
-    """The seed's intensity 1/e^2 radius. [m] Bounds: from 0.0."""
+    """The seed's intensity 1/e^2 radius. 0 derives it from the beam size and the gain. [m] Bounds: from 0.0."""
     seed_polarization: Literal['x', 'y'] = 'x'
     """The seed's polarization, x or y."""
     harmonics: list[int] = _field(default_factory=lambda: [1])

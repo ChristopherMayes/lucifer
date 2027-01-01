@@ -285,7 +285,7 @@ type wavefront_init_struct
   integer :: grid_n_pts = 0          ! Transverse grid points per side.
   real(rp) :: grid_half_width = 0    ! Transverse half width [m].
   real(rp) :: seed_power = 0         ! Gaussian seed power [W]. 0 = dark start.
-  real(rp) :: seed_waist_size = 0    ! Seed intensity 1/e^2 radius [m].
+  real(rp) :: seed_waist_size = 0    ! Seed intensity 1/e^2 radius [m]. 0 derives it from the beam and the gain.
   character(1) :: seed_polarization = 'x'   ! Seed polarization. Names: fel_schema_mod's key table.
   ! The field set: harmonics(1) must be 1 (the fundamental). Further entries are
   ! harmonic numbers in increasing order, 0 = unused.

@@ -336,7 +336,7 @@ call add ('field', 'grid_half_width', key_real$, 'm', 'grid half width', &
 call add ('field', 'seed_power', key_real$, 'W', 'seed power', &
       'Gaussian seed power. 0 is a dark start.', lo = 0.0_rp)
 call add ('field', 'seed_waist_size', key_real$, 'm', 'seed waist', &
-      'The seed''s intensity 1/e^2 radius.', lo = 0.0_rp)
+      'The seed''s intensity 1/e^2 radius. 0 derives it from the beam size and the gain.', lo = 0.0_rp)
 call add ('field', 'seed_polarization', key_string$, '', 'seed polarization', &
       'The seed''s polarization, x or y.', allowed = [character(16) :: 'x', 'y'])
 call add ('field', 'harmonics', key_int_list$, '', 'harmonics', &

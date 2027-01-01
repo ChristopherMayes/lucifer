@@ -134,7 +134,7 @@
 | `grid_n_pts` | integer | `0` |  | from 0 | Transverse grid points per side. 0 derives it from the beam. |
 | `grid_half_width` | real | `0` | m | from 0 | Transverse grid half width. 0 derives it from the beam. |
 | `seed_power` | real | `0` | W | from 0 | Gaussian seed power. 0 is a dark start. |
-| `seed_waist_size` | real | `0` | m | from 0 | The seed's intensity 1/e^2 radius. |
+| `seed_waist_size` | real | `0` | m | from 0 | The seed's intensity 1/e^2 radius. 0 derives it from the beam size and the gain. |
 | `seed_polarization` | string | `"x"` |  | `"x"`, `"y"` | The seed's polarization, x or y. |
 | `harmonics` | list of integers | `[1]` |  |  | The field set: 1 first, then further harmonic numbers in increasing order. |
 | `propagator` | string | `"slices"` |  | `"slices"`, `"spectral"` | The field propagator: slices, one transverse transform per slice at the reference wavenumber and the slippage by whole slices; or spectral, the whole window transformed in (x, y, tau), each mode diffracted at its own wavenumber and the slippage a continuous phase ramp, the light it carries past the head banked as the escaped field. |

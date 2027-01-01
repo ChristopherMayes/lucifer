@@ -394,7 +394,7 @@ Every record of the stats file that contains the angular moments of the field co
 (val-levels-load)=
 ### `load`
 
-The section checks the load of the beam ([](#sec-loading)): the keep mode against the bunch that it retains, the loads that the program refuses, the power of the start-up inside a cone of angles, a steady state that is stated by its current, the transverse grid that setup derives from the beam, the charge of a flat bunch, the numerical parameters that are derived for a beam that is read from a file, the default of the shot noise, the sampling window of a bunch file, and the slice spacing of a short bunch. Every run is of Lucifer alone, and Genesis4 enters no comparison. The runs have `field.lambda0` at 0.1 nm, and most of them load the beam on one undulator segment of Aramis and stop, `run.load_only = true`. The script is `tests/scripts/check_load.py`.
+The section checks the load of the beam ([](#sec-loading)): the keep mode against the bunch that it retains, the loads that the program refuses, the power of the start-up inside a cone of angles, a steady state that is stated by its current, the transverse grid that setup derives from the beam, the charge of a flat bunch, the numerical parameters that are derived for a beam that is read from a file, the default of the shot noise, the sampling window of a bunch file, the slice spacing of a short bunch, and the waist of a seed. Every run is of Lucifer alone, and Genesis4 enters no comparison. The runs have `field.lambda0` at 0.1 nm, and most of them load the beam on one undulator segment of Aramis and stop, `run.load_only = true`. The script is `tests/scripts/check_load.py`.
 
 (val-levels-load-keep)=
 #### The keep load
@@ -621,6 +621,25 @@ The input files of this part describe bunches on one segment of Aramis and state
 2. The value is the relative difference between the spacing of a described Gaussian bunch of 30 nm rms, twice the cooperation length, and that of the file of this bunch. The cooperation length determines both, and it varies as the cube root of the current.
 3. The value is the number of loads, of ten, whose spacing is not the rule evaluated in the script from the $\rho$ of the run and the description. Gaussian bunches have 0.3, 3, 7.5 and 30 nm rms, and that of 0.3 nm has the least spacing of one wavelength. Flat bunches have 9.6 and 100 nm. The bunch of 3 nm is loaded in the keep and the electrons mode as well. In the last two loads [`beam.current`](#param-beam-current) is stated, once beside a `beam.sig_z` of 3 nm and once with a window of 64 slices. Every slice then has the stated current, and the cooperation length alone determines the spacing.
 4. The value is the number of loads, of two, whose stated spacing is not kept. The Gaussian bunch of 3 nm rms states 20 wavelengths and the flat bunch of 9.6 nm states 38, both above the bound.
+
+(val-levels-load-seed-waist)=
+#### The waist of a seed where the input file states none
+
+The input files of this part state [`field.seed_power`](#group-fel-wavefront-init), 5 kW, and no `field.seed_waist_size`. The waist is derived as $w_0^2 = (\sigma/\pi)\sqrt{\lambda\lambda_u/\rho}$ from the rms size $\sigma$ of the beam and the Pierce parameter $\rho$ ([](#sec-seed)). The beam is a steady state of 3 kA on one segment of Aramis, except where a statement names another, and every run stops after the load. A load that is refused is entered with the value 99.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| seed waist: the derived waist against the rule, rel | 0 | same | ≤ 10{sup}`−12` | 1 |
+| seed waist: the derived waist of a bunch file against that of its description, rel | 1.7063 × 10{sup}`−2` | same | ≤ 5 × 10{sup}`−2` | 2 |
+| seed waist: loads in which a stated waist is not kept | 0 | same | = 0 | 3 |
+| seed waist: the power of the seed on the derived grid, rel | 1.3203 × 10{sup}`−10` | same | ≤ 10{sup}`−6` | 4 |
+| seed waist: a line with no gain is refused with the reason |  | same | holds | 5 |
+
+1. The value is the largest $|w/w_0 - 1|$ over two loads, where $w$ is the derived `field.seed_waist_size` and $w_0$ the rule evaluated in the script from the $\sigma$ and the $\rho$ of the run and the period of the lattice. The second load is a steady state of 2.5 kA at 13.7 nm on the undulator of FLASH1. The bound is a floor of rounding.
+2. The value is $|w/w_0 - 1|$ for the waist $w$ of a bunch file with 100,000 particles and that of its description, $w_0$, a Gaussian bunch of 300 A and 60 nm rms. The size and the peak current of a file are those of its densest stretch of 1000 particles or more. The waist varies as $\sigma^{2/3}$ and as $I^{-1/12}$, so that an error of 5 percent in the size changes it by 3 percent and one of 15 percent in the current by 1 percent.
+3. The value is the number of loads, of three, whose `field.seed_waist_size` is not the stated 30 µm or is marked as derived in the resolved input file. The loads are the two steady states and the bunch file.
+4. The value is the largest $|P/P_0 - 1|$ over the same two steady states, where $P$ is the power of the field that the run writes after the load, on the derived grid, and $P_0$ the stated power. The seed is normalized to its power on an infinite plane, so that a grid that cuts it or does not resolve it changes $P$.
+5. The run is a reference run on a lattice with no FEL element, so that there is no gain from which to derive a waist. The row passes when the program exits with an error whose message contains `FIELD.SEED_WAIST_SIZE` and `THE PIERCE PARAMETER`, and the same run with a stated waist succeeds.
 
 (val-levels-electron-load)=
 ### `electron-load`

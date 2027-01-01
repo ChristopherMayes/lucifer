@@ -4,7 +4,7 @@ short_title: Radiation field
 tags: [explanation]
 ---
 
-This page explains how the radiation field is represented and advanced. The field is a set of transverse planes on a grid, and a run follows one such field for each harmonic of its [field set](glossary.md#gl-field-set), with one polarization or two. [](#fig-rf-grid) shows the grid of a plane. Each plane is advanced over a step by diffraction and receives the source of the beam, and the slippage moves the field forward along the slices of the [window](glossary.md#gl-window). The page ends with the format in which a field is written.
+This page explains how the radiation field is represented and advanced. The field is a set of transverse planes on a grid, and a run follows one such field for each harmonic of its [field set](glossary.md#gl-field-set), with one polarization or two. [](#fig-rf-grid) shows the grid of a plane. Each plane is advanced over a step by diffraction and receives the source of the beam. A seed is a Gaussian mode at the entrance, and the slippage moves the field forward along the slices of the [window](glossary.md#gl-window). The page ends with the format in which a field is written.
 
 :::{figure} figures/field-grid.svg
 :label: fig-rf-grid
@@ -47,6 +47,49 @@ The least number of points is 127 for every beam, because $\sigma$ cancels betwe
 `fel_field_step` is transcribed from [`FieldSolverFFT::advance`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/FieldSolverFFT.cpp#L9) and [`FFT`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/FieldSolverFFT.cpp#L64). The kernel of `fel_field_kernel_init` is that of [`FieldSolverFFT::init`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/FieldSolverFFT.cpp#L117) without the filter. `fel_field_kernel_init` forms the wavenumbers directly in the order of the transform. Before release 4.6.16 Genesis4 formed them from an index that is displaced by half a unit on a grid of an even number of points ([](validation.md#val-the-transverse-grid)). The diagnostics of `fel_field_diag` follow [`DiagField::getValues`](https://github.com/svenreiche/Genesis-1.3-Version4/blob/v4.6.16/src/Core/Diagnostic.cpp#L718), in physical units. The scale of the source in the internal units, $f_c\,\mathit{vacimp}\,I\,k_s\,\delta z/(4\,\mathit{eev}\,n\,\mathit{dgrid}^2)$, becomes that of Eq. [](#eq-source) by the identity of [](#sec-units). The spectral propagator of [](spectral-field.md) has no Genesis4 original.
 :::
 The levels at which the statements of this section are checked are recorded in [](validation.md#val-validation-from-one-command) and [](validation.md#val-the-transverse-grid).
+
+(sec-seed)=
+## The seed field
+
+Where the input file states a [`field.seed_power`](input-reference.md#param-wavefront-seed) $P$, the field at the entrance is a Gaussian mode on the axis with its waist at the entrance, the same in every plane:
+
+$$
+  E(r) = E_0\, e^{-r^2/w_0^2}, \qquad E_0^2 = \frac{4 Z_0 P}{\pi w_0^2} .
+$$ (eq-seed)
+
+Its wavelength is `field.lambda0` and its phase is constant over the plane. The waist $w_0$ is `field.seed_waist_size`. Where the input file does not state it, the program derives the waist for which the greatest part of the power of the seed is amplified.
+
+In the exponential regime the field has the transverse distribution of the guided mode, whose form is determined by the balance of the gain with diffraction. For a beam without energy spread or emittance, whose density is proportional to $e^{-r^2/2\sigma^2}$, and for radiation at the resonance, the mode $E_m(r)\,e^{\mu z}$ satisfies
+
+$$
+  \mu E_m - \frac{i}{2k_s}\nabla_\perp^2 E_m = \frac{i\,\Gamma^3}{\mu^2}\, e^{-r^2/2\sigma^2} E_m, \qquad \Gamma = 2 k_u \rho ,
+$$ (eq-guided-mode)
+
+which reduces to the cubic equation $\mu^3 = i\,\Gamma^3$ of the one-dimensional theory for a wide beam. Where the mode is narrow compared with the beam, the density can be replaced by its expansion $1 - r^2/2\sigma^2$, and $\mu$ has approximately its one-dimensional value, for which $|\mu| = \Gamma$. The solution is then $E_m = e^{-a r^2}$ with
+
+$$
+  a^2 = \frac{k_s \Gamma^3}{4\sigma^2\mu^2}, \qquad |a| = \frac{\sqrt{k_s\Gamma}}{2\sigma} .
+$$ (eq-mode-width)
+
+The coefficient $a$ is complex, since the phase front of the mode is curved. The amplitude with which a seed excites the mode is proportional to the integral of $E\,E_m$ over the plane, so that the excited fraction of the power is proportional to $w_0^{-2}/|a + w_0^{-2}|^2$. This fraction is largest for $w_0^2 = 1/|a|$, which with $k_s = 2\pi/\lambda_s$ and $k_u = 2\pi/\lambda_u$ is
+
+$$
+  w_0^2 = \frac{\sigma}{\pi}\sqrt{\frac{\lambda_s\lambda_u}{2\rho}} .
+$$ (eq-waist-limit)
+
+A beam for which this waist is not small compared with $\sigma$ has a mode that extends to radii at which the expansion is not valid. The density of a Gaussian beam is larger there than its expansion, and the mode is wider than that of Eq. [](#eq-mode-width). The program therefore uses twice the value of $w_0^4$ that Eq. [](#eq-waist-limit) gives:
+
+$$
+  w_0^2 = \frac{\sigma}{\pi}\sqrt{\frac{\lambda_s\lambda_u}{\rho}} .
+$$ (eq-waist-rule)
+
+The factor of two was chosen by measurement, on lines whose beams range from wider than the mode to narrower than it ([](validation.md#val-seed-waist)). The waist of Eq. [](#eq-waist-rule) excites the mode with nearly the largest power on each of them, and the rms size of the beam itself does not. The result depends weakly on the waist. In the limit of Eq. [](#eq-waist-limit) the phase of $a$ is $-\pi/6$, and a waist that is too large or too small by a factor of two excites the mode with 0.62 of the largest power. The derived waist therefore need not be exact, and an error in $\rho$ enters it only as the fourth root.
+
+The rms size $\sigma$ is the one from which the grid is derived ([](#sec-field)), and $\rho$ is the one from which the [slice spacing](glossary.md#gl-slice-spacing) is derived ([](#sec-window)), for a beam that the input file describes as for a bunch that is read from `beam.position_file`. A run from a dump reads its field from `field.file` and has no generated seed. A line with no FEL element has no gain, and a run with a seed on such a line must state the waist. A Gaussian seed of waist $w_0$ on a grid of half width $x_g$ has the fraction $\mathrm{erf}^2(\sqrt2\,x_g/w_0)$ of its stated power, which differs from 1 by about $10^{-5}$ for $w_0 = 4\sigma$ on a derived grid and is 0.91 for $w_0 = x_g$. The program does not correct for this loss, so that a wider seed requires a wider grid, which must be stated.
+
+:::{dropdown} Implementation
+`derive_seed_waist` of `src/fel_setup_mod.f90` evaluates Eq. [](#eq-waist-rule), and `generate_seed_field` of `src/fel_init_mod.f90` evaluates Eq. [](#eq-seed). Genesis4 has no counterpart of the first: its `waist_size` is 100 µm where the input file does not state it.
+:::
 
 (sec-slippage)=
 ## Time dependence and slippage
