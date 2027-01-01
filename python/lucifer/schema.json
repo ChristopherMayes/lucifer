@@ -104,7 +104,7 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "slice_width": {"type": "number", "default": 1.0e-2, "exclusiveMinimum": 0.0, "description": "Sampling window over bunch length, Genesis4's slicewidth."},
+            "slice_width": {"type": "number", "default": 0.0, "minimum": 0.0, "description": "Sampling window over bunch length, Genesis4's slicewidth. 0 derives the window: the shortest length that holds 3.5 percent of the charge, at most 1 percent of the bunch length and at least one slice."},
             "n_particle_per_slice": {"type": "integer", "default": 8192, "minimum": 1, "description": "Macroparticles per slice on the validation route."},
             "beamlet_size": {"type": "integer", "default": 4, "minimum": 1, "description": "Beamlet size on the validation route."},
             "n_slice": {"type": "integer", "default": 0, "minimum": 0, "description": "Slice count. 0 derives it from the bunch length and the spacing."},

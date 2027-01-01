@@ -32,9 +32,10 @@
  │ peak current      3.112 kA           │ cooperation length         15.10 nm  │
  │ window            10.20 nm           │ slippage / window          34.8      │
  │ slice spacing     300.0 pm           │ cooperation length / slice 50.3      │
- │ grid cell         1.569 µm           │ electrons / beamlet        75.9      │
- │ filter edge       3.001 µrad         │ gain length / step         29.1      │
- │ electrons / slice 1.94e4             │ step slippage / plane      1.0       │
+ │ sampling window   100.9 pm           │ electrons / beamlet        75.9      │
+ │ grid cell         1.569 µm           │ gain length / step         29.1      │
+ │ filter edge       3.001 µrad         │ step slippage / plane      1.0       │
+ │ electrons / slice 1.94e4             │                                      │
  │ macroparticles    51000              │                                      │
  │ beamlets / slice  256                │                                      │
  ├── storage ───────────────────────────┴──────────────────────────────────────┤

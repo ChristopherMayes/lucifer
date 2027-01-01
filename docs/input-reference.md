@@ -308,6 +308,9 @@ The table `[beam.resample]` holds the keys of the [resampler](glossary.md#gl-res
 
 The table is read in the sample mode with `beam.position_file` or with `use_beam_init`. The number of slices is `n_slice`, or at 0 the length of the bunch divided by the spacing, to the nearest whole number, and the two keys of the length of the window in [`[window]`](#param-slicing) are not read. With `beam.position_file` the numbers of macroparticles per slice and per beamlet are `beam.n_particle` and `beam.beamlet_size`. The keys `n_particle_per_slice` and `beamlet_size` of this table replace them only under `use_beam_init`, where `beam.n_particle` is the number of particles of the generated bunch, and the first must be a multiple of the second.
 
+(param-beam-resample-slice-width)=
+**`beam.resample.slice_width`** is the length of the sampling window as a fraction of the length of the bunch. The particles of the bunch within that length about the center of a slice are those from which the slice is generated. At 0, which is the value where the input file states none, the program derives the length as the shortest that contains 3.5 percent of the charge of the bunch, at most 1 percent of the length of the bunch and at least one slice ([](#pl-window)), and assigns the corresponding fraction to the key. Genesis4 has 0.01 by default. A negative value is refused, and a stated positive value is not replaced. The header prints the length in meters as `sampling window`, and the stats file holds it as `setup/sampling_window`. A warning states the number of particles where a derived window contains fewer than 1000 of them at its densest.
+
 (group-fel-wavefront-init)=
 ## `[field]`
 

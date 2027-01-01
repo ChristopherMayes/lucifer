@@ -10,6 +10,31 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2026-12-31 Changed: The sampling window of a run from a bunch file is derived from the density of
+  the bunch where the input file does not state `beam.resample.slice_width`. The window was 1
+  percent of the length of the file, which is the default of Genesis4. The result of an input file
+  that does not state the key therefore changes, and `beam.resample.slice_width = 0.01` repeats the
+  earlier result. No recorded level changed.
+  - The window is the shortest length that contains 3.5 percent of the charge, at most 1 percent of
+    the length of the bunch and at least one slice ([](particle-load.md#pl-window)). One length is
+    used for every slice. The rule also holds for a bunch that Bmad describes with
+    `beam.use_beam_init`.
+  - A tail of little charge lengthened the former window, and a chirp of the energy over that window
+    was loaded as energy spread. For a bunch of 1 µm rms length with a tail and a chirp on the line
+    of `examples/lcls`, the slices had 2.4 times the energy spread of the bunch and now have 1.05
+    times. With a length of 0.2 µm the pulse at the exit has 24 µJ, as with a file of one million
+    particles and a window of one slice, and had 2.2 µJ. The energy of a Gaussian bunch is the same
+    within its statistical error ([](validation.md#val-sampling-window)).
+  - The derived window contains fewer particles than the former one where a tail or a stray particle
+    lengthens a file that has no chirp. The statistical error of the currents is then larger, by a
+    factor of 2 for a file of 10,000 particles on the line of `examples/sase`.
+  - The header prints the window in meters as `sampling window`, and the stats file holds it as
+    `setup/sampling_window`. A warning follows where the derived window contains fewer than 1000
+    particles at its densest. The derived fraction is assigned to the key, so that the resolved
+    input file repeats the run in every bit.
+  - The declared default of the key is 0, which requests the derivation. The value 0 was refused
+    before, and a negative value is refused as before.
+
 - 2026-12-31 Changed: `beam.shot_noise` is on by default. A time-dependent run whose input file does
   not state the key has the shot noise of its beam, with a seed field and without one. Such a run
   had no noise. The result of an input file that does not state the key therefore changes, and

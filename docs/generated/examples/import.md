@@ -32,7 +32,7 @@ The keys of the table `[beam]` are those of the `beam_init` structure of Bmad ([
 
 - `beam.position_file = "import_bunch.h5"` names the file of the first run as the bunch, in place of `bunch_charge`, `sig_z`, `sig_pz`, `a_norm_emit` and `b_norm_emit`.
 - `beam.load_mode = "sample"` with `beam.n_particle = 2048` loads each slice with 2048 macroparticles, which the [resampler](../../particle-load.md#sec-import) generates from the particles of the file within a sampling window centered on the slice. The method is that of `importdistribution` of Genesis4.
-- `beam.resample.slice_width = 0.01`, the default, is the length of the sampling window as a fraction of the length of the bunch.
+- `beam.resample.slice_width = 0.01` is the length of the sampling window as a fraction of the length of the bunch, with the value that Genesis4 has by default. Where the key is not stated, the program derives the window from the density of the bunch ([the sampling window](../../particle-load.md#pl-window)).
 - `run.out_root = "from_file"` names the files of the run, and no bunch file is written.
 
 ## What the runs show
@@ -689,9 +689,10 @@ The printout of each input file, the header with its settings and its derived qu
  │ peak current      3.112 kA           │ cooperation length         15.10 nm  │
  │ window            10.20 nm           │ slippage / window          34.8      │
  │ slice spacing     300.0 pm           │ cooperation length / slice 50.3      │
- │ grid cell         1.569 µm           │ electrons / beamlet        75.9      │
- │ filter edge       3.001 µrad         │ gain length / step         29.1      │
- │ electrons / slice 1.94e4             │ step slippage / plane      1.0       │
+ │ sampling window   100.9 pm           │ electrons / beamlet        75.9      │
+ │ grid cell         1.569 µm           │ gain length / step         29.1      │
+ │ filter edge       3.001 µrad         │ step slippage / plane      1.0       │
+ │ electrons / slice 1.94e4             │                                      │
  │ macroparticles    51000              │                                      │
  │ beamlets / slice  256                │                                      │
  ├── storage ───────────────────────────┴──────────────────────────────────────┤

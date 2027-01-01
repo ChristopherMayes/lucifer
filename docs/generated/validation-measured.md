@@ -394,7 +394,7 @@ Every record of the stats file that contains the angular moments of the field co
 (val-levels-load)=
 ### `load`
 
-The section checks the load of the beam ([](#sec-loading)): the keep mode against the bunch that it retains, the loads that the program refuses, the power of the start-up inside a cone of angles, a steady state that is stated by its current, the transverse grid that setup derives from the beam, the charge of a flat bunch, the numerical parameters that are derived for a beam that is read from a file, and the default of the shot noise. Every run is of Lucifer alone, and Genesis4 enters no comparison. The runs have `field.lambda0` at 0.1 nm, and most of them load the beam on one undulator segment of Aramis and stop, `run.load_only = true`. The script is `tests/scripts/check_load.py`.
+The section checks the load of the beam ([](#sec-loading)): the keep mode against the bunch that it retains, the loads that the program refuses, the power of the start-up inside a cone of angles, a steady state that is stated by its current, the transverse grid that setup derives from the beam, the charge of a flat bunch, the numerical parameters that are derived for a beam that is read from a file, the default of the shot noise, and the sampling window of a bunch file. Every run is of Lucifer alone, and Genesis4 enters no comparison. The runs have `field.lambda0` at 0.1 nm, and most of them load the beam on one undulator segment of Aramis and stop, `run.load_only = true`. The script is `tests/scripts/check_load.py`.
 
 (val-levels-load-keep)=
 #### The keep load
@@ -581,6 +581,29 @@ The input files of this part state no [`beam.shot_noise`](#param-beam-shot-noise
 4. The value is the number of runs, of three, on the resolved input file of a load that states no `beam.shot_noise` and that differ from that load. The loads are the described bunch in the sample mode, the steady state and the bunch without the quiet start.
 5. The row passes when the header of the described bunch with `beam.shot_noise = false` and no seed has the line that nothing starts the radiation, and the headers of three other loads do not: of the same run with a seed, of the run that states no `beam.shot_noise`, and of the bunch without the quiet start.
 6. The run states `beam.beamlet_size = 1`, and a beamlet of one macroparticle cannot have the shot noise. The row passes when the program exits with an error whose message contains `beam.shot_noise IS NOT STATED`, and the same run with `beam.shot_noise = false` succeeds.
+
+(val-levels-load-sampling-window)=
+#### The sampling window of a bunch file
+
+The input files of this part name a bunch file in the sample mode and state no [`beam.resample.slice_width`](#param-beam-resample-slice-width), or state it for comparison. The first file is a Gaussian bunch of 3 kA and 30 nm rms of 100,000 particles. In the second the arrival times of one particle in five are multiplied by ten, which makes a tail, and the energy rises by ten energy spreads in one rms length. Every run loads 2048 macroparticles per slice on one undulator, without noise, and stops. The slices that enter are those within 1.5 rms lengths of the center.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| sampling window: the slice energy spread of a bunch with a tail and a chirp, rel | 3.3454 × 10{sup}`−3` | same | ≤ 0.1 | 1 |
+| sampling window: the slice emittance of a Gaussian bunch, rel | 7.4968 × 10{sup}`−3` | same | ≤ 2 × 10{sup}`−2` | 2 |
+| sampling window: the spread of the slice currents of a Gaussian bunch | 1.6833 × 10{sup}`−2` | same | ≤ 3 × 10{sup}`−2` | 3 |
+| sampling window: the charge of the load against that of the file, rel | 1.0000 × 10{sup}`−5` | same | ≤ 10{sup}`−3` | 4 |
+| sampling window: loads in which a stated width is not kept | 0 | same | = 0 | 5 |
+| sampling window: runs on the resolved input file that differ | 0 | same | = 0 | 6 |
+| sampling window: a warning where it holds fewer than 1000 particles |  | same | holds | 7 |
+
+1. The value is the relative difference between the energy spread of a slice of the second file, as the mean over the slices, and that of the bunch over the length of a slice, $\sigma_\delta\sqrt{1 + (10\,\Delta s/\sigma_z)^2/12}$, whose second term is the chirp within the slice. A window of 1 percent of the length of the file, which the tail determines, gives more than twice the energy spread.
+2. The value is the relative difference between the normalized emittance of a slice of the first file, as the mean over the slices and the two planes, and that of the description. The emittance of the few particles in a window that is too short is below that of the bunch.
+3. The value is the rms, over the slices of the first file, of the relative difference between the current of a slice and the Gaussian current of the description at its center.
+4. The value is the relative difference between the charge of the load of the first file and that of the file. The windows of two neighboring slices leave no particle out where a window is at least one slice long.
+5. The value is the number of loads, of three, in which a stated width is not kept. Two state 0.01 and 0.02, and each counts where its resolved input file has another value or marks it as derived. The third states the width that the program derives for the first file, and counts where a particle differs in any bit from that of the load with the derived width.
+6. The value is the number of runs, of two, on the resolved input file of a load with a derived width whose particles differ in any bit from those of that load. The loads are those of the two files.
+7. The row passes when the load of one particle in 20 of the first file prints the warning that the sampling window holds fewer than 1000 particles, and the load of the whole file does not.
 
 (val-levels-electron-load)=
 ### `electron-load`
@@ -1716,8 +1739,8 @@ The time-dependent window of [](#val-levels-device-window), 8 slices of 1024 mac
 
 | Check | Debug | Production | Bound | Note |
 |---|---:|---:|---|---|
-| two runs bit for bit, the filter on: 191 arrays compared | 0 | same | ≤ 0 | 1 |
-| two runs bit for bit, the filter off: 187 arrays compared | 0 | same | ≤ 0 | 1 |
+| two runs bit for bit, the filter on: 192 arrays compared | 0 | same | ≤ 0 | 1 |
+| two runs bit for bit, the filter off: 188 arrays compared | 0 | same | ≤ 0 | 1 |
 
 1. The value is the number of arrays of the statistics file that differ, as bytes, between the two runs of one input file. Every dataset is compared except the resolved parameters, the copy of the input, the time of the run and the timers, and the name of the row gives the number of arrays compared. The value must be zero, and the two files must contain the same arrays.
 
@@ -2131,7 +2154,7 @@ The chamber wake ([](#sec-wakes)) is applied on the device in the averaged mode:
 | wake production TD window power vs CPU | 2.1991 × 10{sup}`−6` | same | ≤ 1.6 × 10{sup}`−3` | 4 |
 | energy the wake removes, device vs CPU, fraction of itself | 2.8041 × 10{sup}`−5` | same | ≤ 9 × 10{sup}`−5` | 5 |
 | the enlarged decrement moves the energy removed | 6.2520 × 10{sup}`−2` | same | ≥ 3.125 × 10{sup}`−2` | 6 |
-| two wake runs bit for bit: 187 arrays compared | 0 | same | ≤ 0 | 7 |
+| two wake runs bit for bit: 188 arrays compared | 0 | same | ≤ 0 | 7 |
 | wake spectral production TD window power vs CPU | 3.2915 × 10{sup}`−7` | same | ≤ 1.6 × 10{sup}`−3` | 8 |
 | migrating wake record: refreshes at the CPU's positions | 49 | same | ≥ 2 | 9 |
 | migrating wake record: refreshed loss rates vs CPU | 3.6770 × 10{sup}`−4` | same | ≤ 1.2 × 10{sup}`−3` | 10 |

@@ -25,6 +25,15 @@ implicit none
 
 integer, parameter :: fel_electrons_candidates$ = 1000
 
+! The derived sampling window of the resampler (fel_sampling_window): the part of the charge
+! that it holds where the bunch is densest, and its largest part of the length of the bunch,
+! which is the slicewidth of Genesis4. For a Gaussian bunch of 100,000 particles the two are
+! nearly the same length. The values were chosen by measurement (docs/validation.md,
+! val-sampling-window).
+
+real(rp), parameter :: fel_sampling_charge$ = 0.035_rp
+real(rp), parameter :: fel_sampling_length$ = 0.01_rp
+
 ! The lattice-attribute registration is process-global and idempotent. It is done once
 ! and reused by every later run in the same process.
 
@@ -1691,6 +1700,64 @@ enddo
 hi = a
 
 end subroutine fel_window_bounds
+
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!------------------------------------------------------------------------------
+!+
+! Subroutine fel_sampling_window (s, cw, spacing, win, n_particle)
+!
+! Routine to return the sampling window of the resampler where the input file states none: the
+! shortest length that holds fel_sampling_charge$ of the charge, which is that length where
+! the bunch is densest, at most fel_sampling_length$ of the length of the bunch, and at least
+! one slice.
+!
+! Genesis4 takes the second length alone. A long tail of little charge lengthens it without
+! lengthening the dense part, and the chirp of the dense part over such a window is loaded as
+! energy spread. The first length does not depend on a tail. A window shorter than a slice
+! leaves the particles between the windows of two slices out of the load.
+!
+! Input:
+!   s(:)       -- real(rp): Arrival times [m], ascending.
+!   cw(0:)     -- real(rp): Cumulative charge [C]. cw(0) is zero.
+!   spacing    -- real(rp): Slice spacing [m].
+!
+! Output:
+!   win        -- real(rp): The length of the window [m].
+!   n_particle -- integer: The particles in a window of that length where it holds the most.
+!-
+
+subroutine fel_sampling_window (s, cw, spacing, win, n_particle)
+
+real(rp) s(:), cw(0:), spacing, win, q_min
+integer n_particle, m, lo, hi
+
+! The shortest stretch from a particle to a later one that holds the charge.
+
+m = size(s)
+win = fel_sampling_length$ * (s(m) - s(1))
+q_min = fel_sampling_charge$ * cw(m)
+lo = 1
+do hi = 1, m
+  do while (cw(hi) - cw(lo) >= q_min)
+    lo = lo + 1
+  enddo
+  if (cw(hi) - cw(lo-1) >= q_min) win = min(win, s(hi) - s(lo))
+enddo
+win = max(win, spacing)
+
+!
+
+n_particle = 0
+lo = 1
+do hi = 1, m
+  do while (s(hi) - s(lo) >= win)
+    lo = lo + 1
+  enddo
+  n_particle = max(n_particle, hi - lo + 1)
+enddo
+
+end subroutine fel_sampling_window
 
 !------------------------------------------------------------------------------
 !------------------------------------------------------------------------------

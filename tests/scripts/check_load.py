@@ -80,6 +80,13 @@ Ten things, each on the check built for it:
 Usage:
 
   check_load.py --exe <lucifer> --workdir <dir>
+  sampling window  a bunch file in the sample mode whose input file states no
+                   beam.resample.slice_width is sampled over the shortest length that
+                   holds 3.5 percent of its charge. The slices of a bunch with a long
+                   tail and a chirp have the energy spread of the bunch, and those of a
+                   Gaussian bunch its emittance, its current and its charge. A stated
+                   width is kept, the resolved input file repeats the load, and a window
+                   of fewer than 1000 particles is reported.
 """
 
 from lucifer.flat import to_toml
@@ -111,8 +118,8 @@ PURPOSE = (
     'that it retains, the loads that the program refuses, the power of the start-up inside a cone '
     'of angles, a steady state that is stated by its current, the transverse grid that '
     'setup derives from the beam, the charge of a flat bunch, the numerical parameters that are '
-    'derived for a beam that is read from a file, and the default of the shot noise. Every run is of Lucifer alone, '
-    'and Genesis4 enters no comparison. The runs have `field.lambda0` at 0.1 nm, and most of them '
+    'derived for a beam that is read from a file, the default of the shot noise, and the sampling window of a '
+    'bunch file. Every run is of Lucifer alone, and Genesis4 enters no comparison. The runs have `field.lambda0` at 0.1 nm, and most of them '
     'load the beam on one undulator segment of Aramis and stop, `run.load_only = true`. The script '
     'is `tests/scripts/check_load.py`.')
 
@@ -317,6 +324,49 @@ WHY_NOISE_BEAMLET = (
     "noise. The row passes when the program exits with an error whose message contains `beam.shot_noise "
     "IS NOT STATED`, and the same run with `beam.shot_noise = false` succeeds.")
 
+SAMPLING_PURPOSE = (
+    "The input files of this part name a bunch file in the sample mode and state no "
+    "[`beam.resample.slice_width`](#param-beam-resample-slice-width), or state it for comparison. The first file is a "
+    "Gaussian bunch of 3 kA and 30 nm rms of 100,000 particles. In the second the arrival times of one "
+    "particle in five are multiplied by ten, which makes a tail, and the energy rises by ten energy "
+    "spreads in one rms length. Every run loads 2048 macroparticles per slice on one undulator, without "
+    "noise, and stops. The slices that enter are those within 1.5 rms lengths of the center.")
+
+WHY_SAMPLING_CHIRP = (
+    "The value is the relative difference between the energy spread of a slice of the second file, as "
+    "the mean over the slices, and that of the bunch over the length of a slice, "
+    "$\\sigma_\\delta\\sqrt{1 + (10\\,\\Delta s/\\sigma_z)^2/12}$, whose second term is the chirp within the slice. A "
+    "window of 1 percent of the length of the file, which the tail determines, gives more than twice "
+    "the energy spread.")
+
+WHY_SAMPLING_EMITTANCE = (
+    "The value is the relative difference between the normalized emittance of a slice of the first file, "
+    "as the mean over the slices and the two planes, and that of the description. The emittance of the "
+    "few particles in a window that is too short is below that of the bunch.")
+
+WHY_SAMPLING_CURRENT = (
+    "The value is the rms, over the slices of the first file, of the relative difference between the "
+    "current of a slice and the Gaussian current of the description at its center.")
+
+WHY_SAMPLING_CHARGE = (
+    "The value is the relative difference between the charge of the load of the first file and that of "
+    "the file. The windows of two neighboring slices leave no particle out where a window is at least "
+    "one slice long.")
+
+WHY_SAMPLING_KEPT = (
+    "The value is the number of loads, of three, in which a stated width is not kept. Two state 0.01 and "
+    "0.02, and each counts where its resolved input file has another value or marks it as derived. The third states the "
+    "width that the program derives for the first file, and counts where a particle differs in any bit "
+    "from that of the load with the derived width.")
+
+WHY_SAMPLING_REPEAT = (
+    "The value is the number of runs, of two, on the resolved input file of a load with a derived width "
+    "whose particles differ in any bit from those of that load. The loads are those of the two files.")
+
+WHY_SAMPLING_SPARSE = (
+    "The row passes when the load of one particle in 20 of the first file prints the warning that the "
+    "sampling window holds fewer than 1000 particles, and the load of the whole file does not.")
+
 WHY_FLAT_CHARGE = (
     "The value is the largest difference between the sum of the weights in the dump of the load and the "
     "charge of the input file, relative to the latter, over the lengths of the bunch. The fractions "
@@ -471,12 +521,23 @@ FILE_INPUT = """[run]
   run.load_only = T
 {pextra}/
 [beam]
+  beam.resample.slice_width = 0.01
 {bextra}/
 [field]
   field.lambda0 = {lam:.6e}
   field.seed_power = 0
 /
 """
+
+# A derived sampling window: the input that states none, and the bunch, a Gaussian of SAMPLING_BUNCH
+# (A, m) whose slices have the relative energy spread SAMPLING_SIG_PZ. In the second file the arrival
+# times of one particle in five are ten times those of the first, and the energy rises by
+# SAMPLING_CHIRP energy spreads in one rms length.
+
+SAMPLING_INPUT = FILE_INPUT.replace("  beam.resample.slice_width = 0.01\n", "")
+SAMPLING_BUNCH = (3000.0, 3e-8)
+SAMPLING_SIG_PZ = 8.8e-5
+SAMPLING_CHIRP = 10.0
 
 # A derived wavelength: the parameters of the lattices, and the input with no wavelength.
 
@@ -1384,6 +1445,113 @@ def noise_default(exe, wd):
     return ok
 
 
+def sampling_window(exe, wd):
+    """The sampling window of a bunch file whose input file does not state it."""
+    (wd / FILE_LATTICE).write_text((wd / "aramis_1seg.bmad").read_text().replace(", ds_step = 0.045", ""))
+    current, sig_z = SAMPLING_BUNCH
+    charge = current * np.sqrt(2 * np.pi) * sig_z / bunchfile.C_LIGHT
+
+    def load(root, lines, resolved=None):
+        """One load. Returns its derived values and its particles, or None when it was refused."""
+        if resolved is None:
+            rc, out = run(exe, wd, root, lines + "  shot_noise = F\n", lat=FILE_LATTICE, threads="1",
+                          template=SAMPLING_INPUT)
+        else:
+            r = subprocess.run([exe, f"{resolved}.resolved.toml", f'run.out_root="{root}"'], cwd=wd,
+                               capture_output=True, text=True, env={"OMP_NUM_THREADS": "1", "PATH": "/usr/bin:/bin"})
+            rc, out = r.returncode, r.stdout + r.stderr
+        if rc != 0:
+            print(f"  {root} exited {rc}: " + " ".join(re.split("ERROR|FATAL", out)[-1].split())[:220])
+            return None
+        m = re.search(r"^slice_width = (\S+)(.*)$", (wd / f"{root}.resolved.toml").read_text(), re.M)
+        with h5py.File(wd / f"{root}.stats.h5") as h:
+            spacing = int(h["params/window/n_wavelength"][()]) * LAMBDA0
+        return dict(width=float(m.group(1)), text=m.group(1), derived="derived" in m.group(2), spacing=spacing,
+                    sparse="sampling window of the bunch" in " ".join(out.split()), particles=particle_bytes(wd, root))
+
+    first = load("ldwin_w", "  beam.a_norm_emit = 4e-7\n  beam.b_norm_emit = 4e-7\n"
+                 f"  beam.sig_pz = {SAMPLING_SIG_PZ}\n  beam.sig_z = {sig_z:.17e}\n  beam.bunch_charge = {charge:.17e}\n"
+                 '  load_mode = "keep"\n  beamlet_size = 8\n  beam.n_particle = 100000\n'
+                 '  write_openpmd_file = "win_gauss.h5"\n')
+    if first is None:
+        print("FAIL: the bunch file was not written")
+        return False
+    b = {k: v for k, v in bunchfile.read_bunch(wd / "win_gauss.h5").items() if k != "p0c"}
+    thin = {k: v[::20] * (20 if k == "w" else 1) for k, v in b.items()}
+    bunchfile.write_bunch(wd / "win_gauss.h5", wd / "win_thin.h5", thin)
+    tail = {k: np.copy(v) for k, v in b.items()}
+    tail["t"][::5] *= 10
+    tail["pz"] *= 1 + SAMPLING_CHIRP * SAMPLING_SIG_PZ * bunchfile.C_LIGHT * tail["t"] / sig_z
+    bunchfile.write_bunch(wd / "win_gauss.h5", wd / "win_tail.h5", tail)
+
+    def lines(name, width=None):
+        return (f'  beam.position_file = "{name}.h5"\n  beam.n_particle = 2048\n  beamlet_size = 4\n'
+                + ("" if width is None else f"  beam.resample.slice_width = {width}\n"))
+
+    got = dict(zip(("gauss", "tail", "thin", "one", "two"), pool.run_all([
+        lambda: load("ldwin_gauss", lines("win_gauss")), lambda: load("ldwin_tail", lines("win_tail")),
+        lambda: load("ldwin_thin", lines("win_thin")), lambda: load("ldwin_one", lines("win_gauss", 0.01)),
+        lambda: load("ldwin_two", lines("win_gauss", 0.02))], threads_per_job=1)))
+    if got["gauss"] is None or got["tail"] is None:
+        print("FAIL: a bunch file was not loaded")
+        return False
+    same, *again = pool.run_all([
+        lambda: load("ldwin_same", lines("win_gauss", got["gauss"]["text"])),
+        lambda: load("ldwin_gauss_r", "", resolved="ldwin_gauss"),
+        lambda: load("ldwin_tail_r", "", resolved="ldwin_tail")], threads_per_job=1)
+
+    def core(key, time):
+        """The slices of a load within 1.5 rms lengths of the center, with their positions."""
+        spacing = got[key]["spacing"]
+        sl = beamio.read_slices(wd / f"ldwin_{key}-initial.beam.h5", LAMBDA0, spacing)
+        at = bunchfile.C_LIGHT * time.min() + np.arange(len(sl)) * spacing
+        return sl, [(x, p) for x, p in zip(at, sl) if abs(x) < 1.5 * sig_z]
+
+    def emittance(p, x, px):
+        c = np.cov(p[x], p[px], aweights=p["weight"], bias=True)
+        return np.sqrt(np.linalg.det(c))
+
+    _, slices = core("tail", tail["t"])
+    slope = SAMPLING_CHIRP * got["tail"]["spacing"] / sig_z
+    chirp = np.mean([p["gamma"].std() / p["gamma"].mean() for _, p in slices])
+    chirp = abs(chirp / (SAMPLING_SIG_PZ * np.sqrt(1 + slope**2 / 12)) - 1)
+    whole, slices = core("gauss", b["t"])
+    emit = abs(np.mean([0.5 * (emittance(p, "x", "px") + emittance(p, "y", "py")) for _, p in slices]) / 4e-7 - 1)
+    spread = np.sqrt(np.mean([(bunchfile.C_LIGHT * p["weight"].sum() / got["gauss"]["spacing"]
+                               / (current * np.exp(-0.5 * (x / sig_z)**2)) - 1)**2 for x, p in slices]))
+    lost = abs(sum(p["weight"].sum() for p in whole) / b["w"].sum() - 1)
+    print(f"  the window: {got['gauss']['width']:.3e} of the first file, {got['tail']['width']:.3e} of the second, "
+          f"slices of {got['gauss']['spacing']:.3e} m")
+
+    kept = sum(got[k] is None or got[k]["width"] != w or got[k]["derived"] for k, w in (("one", 0.01), ("two", 0.02)))
+    kept += same is None or same["derived"] or same["particles"] != got["gauss"]["particles"]
+    differ = sum(r is None or r["particles"] != got[k]["particles"] for r, k in zip(again, ("gauss", "tail")))
+    sparse = got["thin"] is not None and got["thin"]["sparse"] and not got["gauss"]["sparse"]
+
+    ok = True
+    for name, value, bound, kind, why in (
+            ("sampling window: the slice energy spread of a bunch with a tail and a chirp, rel", chirp, 0.1, "max",
+             WHY_SAMPLING_CHIRP),
+            ("sampling window: the slice emittance of a Gaussian bunch, rel", emit, 0.02, "max", WHY_SAMPLING_EMITTANCE),
+            ("sampling window: the spread of the slice currents of a Gaussian bunch", spread, 0.03, "max",
+             WHY_SAMPLING_CURRENT),
+            ("sampling window: the charge of the load against that of the file, rel", lost, 1e-3, "max",
+             WHY_SAMPLING_CHARGE),
+            ("sampling window: loads in which a stated width is not kept", kept, 0, "equal", WHY_SAMPLING_KEPT),
+            ("sampling window: runs on the resolved input file that differ", differ, 0, "equal", WHY_SAMPLING_REPEAT)):
+        good = value == bound if kind == "equal" else value <= bound
+        shown = value if kind == "equal" else f"{value:.3e}"
+        print(f"  {name}: {shown} (check {'==' if kind == 'equal' else '<='} {bound:g})  {'ok' if good else 'FAIL'}")
+        record(name, value, bound, kind, good, why)
+        ok = ok and good
+    print(f"  sampling window: a warning for a sparse file: {'ok' if sparse else 'MISSED'}")
+    record("sampling window: a warning where it holds fewer than 1000 particles", None, None, "bool", sparse,
+           WHY_SAMPLING_SPARSE)
+    for f in wd.glob("ldwin_*-initial.*.h5"):
+        f.unlink()
+    return ok and sparse
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--exe", required=True)
@@ -1411,6 +1579,8 @@ def main():
         ok = wavelength(exe, wd) and ok
     with group("noise-default", "The shot noise where the input file does not state it", NOISE_PURPOSE):
         ok = noise_default(exe, wd) and ok
+    with group("sampling-window", "The sampling window of a bunch file", SAMPLING_PURPOSE):
+        ok = sampling_window(exe, wd) and ok
     print("  load-path checks: PASS" if ok else "  load-path checks: FAIL")
     return 0 if ok else 1
 
