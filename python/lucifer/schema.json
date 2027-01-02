@@ -133,18 +133,18 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "on": {"type": "boolean", "default": false, "description": "The chamber wake."},
+        "on": {"type": "boolean", "default": true, "description": "The chamber wake. On where the key is not stated and loss, conductivity, material, gap or hrough gives a contribution, and off where none does."},
         "model": {"type": "string", "default": "genesis", "enum": ["genesis"], "description": "Which chamber-wake implementation runs: genesis, the transcribed solver."},
         "loss": {"type": "number", "default": 0.0, "description": "External loss. [eV/m]"},
-        "radius": {"type": "number", "default": 2.5e-3, "exclusiveMinimum": 0.0, "description": "Chamber radius, or the half gap of a flat chamber. [m]"},
+        "radius": {"type": "number", "default": 0.0, "minimum": 0.0, "description": "Chamber radius, or the half gap of a flat chamber. 0 is not stated, which is refused for a resistive, a geometric or a roughness wake. [m]"},
         "conductivity": {"type": "number", "default": 0.0, "minimum": 0.0, "description": "DC conductivity. 0 is no resistive wake. [1/(Ohm m)]"},
         "relaxation": {"type": "number", "default": 0.0, "minimum": 0.0, "description": "AC relaxation distance c tau. [m]"},
         "roundpipe": {"type": "boolean", "default": true, "description": "A round chamber. False is flat, parallel plates."},
         "material": {"type": "string", "default": "", "enum": ["", "CU", "cu", "Cu", "AL", "al", "Al"], "x-any-case": true, "description": "CU or AL, a shortcut for the conductivity and relaxation."},
         "gap": {"type": "number", "default": 0.0, "minimum": 0.0, "description": "Undulator gap. 0 is no geometric wake. [m]"},
-        "lgap": {"type": "number", "default": 1.0e0, "exclusiveMinimum": 0.0, "description": "Period of the gaps. [m]"},
+        "lgap": {"type": "number", "default": 0.0, "minimum": 0.0, "description": "Period of the gaps. 0 is not stated, which is refused with a gap. [m]"},
         "hrough": {"type": "number", "default": 0.0, "minimum": 0.0, "description": "Roughness amplitude. 0 is no roughness wake. [m]"},
-        "lrough": {"type": "number", "default": 1.0e0, "exclusiveMinimum": 0.0, "description": "Roughness period. [m]"},
+        "lrough": {"type": "number", "default": 0.0, "minimum": 0.0, "description": "Roughness period. 0 is not stated, which is refused with a roughness. [m]"},
         "write_kernels": {"type": "string", "default": "", "description": "Check instrument: write the transcribed kernels to this file."}
       }
     },

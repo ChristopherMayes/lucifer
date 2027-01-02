@@ -52,15 +52,15 @@ type fel_wake_struct
   logical :: on = .false.
   ! Input keys, [wake], with Genesis &wake names:
   real(rp) :: loss = 0             ! External loss [eV/m], uniform (Genesis allows profiles).
-  real(rp) :: radius = 2.5e-3_rp   ! Chamber radius, or half gap if flat [m].
+  real(rp) :: radius = 0           ! Chamber radius, or half gap if flat [m].
   real(rp) :: conductivity = 0     ! DC conductivity [1/(Ohm m)]. 0: no resistive wake.
   real(rp) :: relaxation = 0       ! AC relaxation distance c*tau [m].
   logical :: roundpipe = .true.    ! Round chamber. False: flat (parallel plates).
   character(8) :: material = ''    ! 'CU' or 'AL' shortcut for conductivity+relaxation.
   real(rp) :: gap = 0              ! Undulator gap [m]. 0: no geometric wake.
-  real(rp) :: lgap = 1             ! Period of the gaps [m].
+  real(rp) :: lgap = 0             ! Period of the gaps [m].
   real(rp) :: hrough = 0           ! Roughness amplitude [m]. 0: no roughness wake.
-  real(rp) :: lrough = 1           ! Roughness period [m].
+  real(rp) :: lrough = 0           ! Roughness period [m].
   ! State:
   integer :: ns = 0                ! Kernel length: window slices * sample.
   real(rp) :: ds = 0               ! Kernel resolution: the radiation wavelength [m].

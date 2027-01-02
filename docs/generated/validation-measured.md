@@ -1224,6 +1224,47 @@ With a radial scale stated, `space_charge.rmax = 250e-6`, the solve must act cor
 2. The value is the change of the rms energy spread of the slice of two particles, in electron volts and as the difference between the run with the solve on and the run with it off. Two particles at one transverse point and at different phases repel each other, so that a spread of at least $10^{-3}$ eV must appear.
 3. The value is the change of the mean energy of the slice of two particles, taken as the spread of the same slice is taken, and the bound is 0.05 of that spread. The force between the two particles is equal and opposite, so that the mean is displaced only through the change of their phases within the step. A force that was common to the two would displace the mean and open no spread.
 
+(val-levels-collective-description)=
+#### The description of the chamber wake
+
+The table `[wake]` states the contributions to the wake, which are `loss`, the resistive wall by `conductivity` or `material`, `gap` and `hrough`, and the lengths `radius`, `lgap` and `lrough` that describe the chamber ([](#input-wake)). Setup turns the wake on where a contribution acts and refuses a description that lacks a length. The input is that of the cold beam without its table `[wake]`, with the keys of each row, and every run stops after the load (`run.load_only`). The checks read the resolved input file, the record of the wake and the messages.
+
+| Check | Debug | Production | Bound | Note |
+|---|---:|---:|---|---|
+| a stated wake.material turns the chamber wake on |  | same | holds | 1 |
+| a stated wake.conductivity turns the chamber wake on |  | same | holds | 1 |
+| a stated wake.gap turns the chamber wake on |  | same | holds | 1 |
+| a stated wake.hrough turns the chamber wake on |  | same | holds | 1 |
+| a stated wake.loss turns the chamber wake on |  | same | holds | 1 |
+| wake.loss alone requires no length of the chamber |  | same | holds | 2 |
+| a stated wake.on = false is kept with a contribution |  | same | holds | 3 |
+| a contribution stated as zero runs without a wake |  | same | holds | 4 |
+| an input without [wake] has no wake and prints none |  | same | holds | 5 |
+| a stated wake.radius is kept |  | same | holds | 6 |
+| the resolved input file gives the same chamber wake |  | same | holds | 7 |
+| wake.on without a contribution is refused |  | same | holds | 8 |
+| wake.radius without a contribution is refused |  | same | holds | 8 |
+| wake.relaxation without a contribution is refused |  | same | holds | 8 |
+| wake.roundpipe without a contribution is refused |  | same | holds | 8 |
+| wake.lgap without a contribution is refused |  | same | holds | 8 |
+| wake.lrough without a contribution is refused |  | same | holds | 8 |
+| wake.write_kernels without a contribution is refused |  | same | holds | 8 |
+| a resistive wall without wake.radius is refused |  | same | holds | 9 |
+| a gap without wake.radius is refused |  | same | holds | 9 |
+| a roughness without wake.radius is refused |  | same | holds | 9 |
+| wake.gap without wake.lgap is refused |  | same | holds | 9 |
+| wake.hrough without wake.lrough is refused |  | same | holds | 9 |
+
+1. The input states the contribution with the lengths that it requires, and does not state `wake.on`. The resolved input file must state that the switch is on, and the rates of energy loss must be nonzero and equal in every digit to those of the same input with `wake.on = true`.
+2. The input states `wake.loss = -1000` alone. Each slice must have that rate in every digit, and no length of the chamber is required.
+3. The input states a contribution without its radius and `wake.on = false`. The run must end with status zero and without a record of the wake, and its resolved input file must state that the switch is off.
+4. The input states `wake.on = true` and a gap of zero, as the first point of a scan of the gap does. The run must end with status zero and without a wake.
+5. The input has no table `[wake]`. The resolved input file must state that the switch is off, and the header of the printout must have no part `wake`, which that of a run with a wake has.
+6. The input states a radius of 2.5 mm, or of 0.5 mm, with a copper wall. The resolved input file must state that radius, and the two rates of energy loss must differ.
+7. The resolved input file of a run with the three wakes and no `wake.on` is run. The two runs must have the same values of every key of `[wake]` in their resolved input files and the same rates of energy loss in every digit.
+8. The input states the one key named and no contribution. The run must end with a nonzero status and with a message that names the key and says that no contribution is stated.
+9. The input states the contribution without the length named. The run must end with a nonzero status and with a message that names the key of the length.
+
 (val-levels-source-filter)=
 ### `source-filter`
 

@@ -331,21 +331,23 @@ real(rp), parameter :: fel_step_tol$ = 1e-9_rp
 !-
 
 type fel_chamber_wake_init_struct
-  logical :: on = .false.
+  ! On by default. fel_setup_lattice turns it off where no contribution is stated, or where
+  ! every one is zero (settle_chamber_wake).
+  logical :: on = .true.
   ! Which chamber-wake implementation runs. 'genesis' is the transcribed solver at slice
   ! granularity. It convolves the kernels with the weighted slice currents. A second
   ! implementation would be a new value of this setting.
   character(16) :: model = 'genesis'
   real(rp) :: loss = 0             ! External loss [eV/m].
-  real(rp) :: radius = 2.5e-3_rp   ! Chamber radius, or half gap if flat [m].
+  real(rp) :: radius = 0           ! Chamber radius, or half gap if flat [m]. 0: not stated.
   real(rp) :: conductivity = 0     ! DC conductivity [1/(Ohm m)]. 0: no resistive wake.
   real(rp) :: relaxation = 0       ! AC relaxation distance c*tau [m].
   logical :: roundpipe = .true.    ! Round chamber. False: flat (parallel plates).
   character(8) :: material = ''    ! Conductivity+relaxation shortcut. Names: fel_schema_mod's key table.
   real(rp) :: gap = 0              ! Undulator gap [m]. 0: no geometric wake.
-  real(rp) :: lgap = 1             ! Period of the gaps [m].
+  real(rp) :: lgap = 0             ! Period of the gaps [m]. 0: not stated.
   real(rp) :: hrough = 0           ! Roughness amplitude [m]. 0: no roughness wake.
-  real(rp) :: lrough = 1           ! Roughness period [m].
+  real(rp) :: lrough = 0           ! Roughness period [m]. 0: not stated.
   ! Check instrument: export the transcribed kernels for building z_long tables.
   character(400) :: write_kernels = ''
 end type

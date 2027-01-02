@@ -35,7 +35,7 @@ def test_an_input_round_trips_through_toml():
     d.run.out_root = "s7"
     d.beam.resample.n_slice = 3
     d.field.harmonics = [1, 3]
-    d.wake.on = True
+    d.wake.material = "CU"
     text = d.toml()
     # Only the keys set away from the defaults are written, the lattice always.
     assert text.splitlines()[0] == 'lattice = "aramis.bmad"'
@@ -57,6 +57,22 @@ def test_a_stated_false_shot_noise_is_written():
     d.beam.shot_noise = False
     assert "shot_noise = false" in d.toml()
     assert Input.loads(d.toml()).beam.shot_noise is False
+
+
+def test_a_stated_wake_reaches_the_input_file():
+    # The program turns the wake on where a contribution is stated, so the switch is written
+    # only where it is false. A length of the chamber has the declared default 0, which means
+    # not stated, and any stated length is written.
+    d = Input(lattice="aramis.bmad")
+    assert d.wake.on is True
+    assert "[wake]" not in d.toml()
+    d.wake.material = "CU"
+    d.wake.radius = 2.5e-3
+    table = tomllib.loads(d.toml())["wake"]
+    assert table == {"material": "CU", "radius": 2.5e-3}
+    d.wake.on = False
+    assert tomllib.loads(d.toml())["wake"]["on"] is False
+    assert Input.loads(d.toml()).wake.on is False
 
 
 def test_the_explicit_input_names_every_key_once():

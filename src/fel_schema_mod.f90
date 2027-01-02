@@ -356,13 +356,16 @@ call add ('field', 'n_wavelength', key_int$, 'wavelengths', 'field sampling', &
 
 ! [wake]: fel_chamber_wake_init_struct.
 
-call add ('wake', 'on', key_logical$, '', 'wake on', 'The chamber wake.')
+call add ('wake', 'on', key_logical$, '', 'wake on', &
+      'The chamber wake. On where the key is not stated and loss, conductivity, material, gap or ' // &
+      'hrough gives a contribution, and off where none does.')
 call add ('wake', 'model', key_string$, '', 'wake model', &
       'Which chamber-wake implementation runs: genesis, the transcribed solver.', &
       allowed = [character(16) :: 'genesis'])
 call add ('wake', 'loss', key_real$, 'eV/m', 'external loss', 'External loss.')
 call add ('wake', 'radius', key_real$, 'm', 'chamber radius', &
-      'Chamber radius, or the half gap of a flat chamber.', lo = 0.0_rp, lo_open = .true.)
+      'Chamber radius, or the half gap of a flat chamber. 0 is not stated, which is refused ' // &
+      'for a resistive, a geometric or a roughness wake.', lo = 0.0_rp)
 call add ('wake', 'conductivity', key_real$, '1/(Ohm m)', 'conductivity', &
       'DC conductivity. 0 is no resistive wake.', lo = 0.0_rp)
 call add ('wake', 'relaxation', key_real$, 'm', 'relaxation', &
@@ -373,9 +376,11 @@ call add ('wake', 'material', key_string$, '', 'material', &
       'CU or AL, a shortcut for the conductivity and relaxation.', allowed = [character(16) :: '', 'CU', 'AL'], &
       any_case = .true.)
 call add ('wake', 'gap', key_real$, 'm', 'gap', 'Undulator gap. 0 is no geometric wake.', lo = 0.0_rp)
-call add ('wake', 'lgap', key_real$, 'm', 'gap period', 'Period of the gaps.', lo = 0.0_rp, lo_open = .true.)
+call add ('wake', 'lgap', key_real$, 'm', 'gap period', &
+      'Period of the gaps. 0 is not stated, which is refused with a gap.', lo = 0.0_rp)
 call add ('wake', 'hrough', key_real$, 'm', 'roughness', 'Roughness amplitude. 0 is no roughness wake.', lo = 0.0_rp)
-call add ('wake', 'lrough', key_real$, 'm', 'roughness period', 'Roughness period.', lo = 0.0_rp, lo_open = .true.)
+call add ('wake', 'lrough', key_real$, 'm', 'roughness period', &
+      'Roughness period. 0 is not stated, which is refused with a roughness.', lo = 0.0_rp)
 call add ('wake', 'write_kernels', key_path$, '', 'kernel file', &
       'Check instrument: write the transcribed kernels to this file.')
 

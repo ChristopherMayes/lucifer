@@ -228,14 +228,14 @@ class Field:
 @dataclass
 class Wake:
     """The [wake] table of the input file."""
-    on: bool = False
-    """The chamber wake."""
+    on: bool = True
+    """The chamber wake. On where the key is not stated and loss, conductivity, material, gap or hrough gives a contribution, and off where none does."""
     model: Literal['genesis'] = 'genesis'
     """Which chamber-wake implementation runs: genesis, the transcribed solver."""
     loss: float = 0.0
     """External loss. [eV/m]"""
-    radius: float = 0.0025
-    """Chamber radius, or the half gap of a flat chamber. [m] Bounds: above 0.0."""
+    radius: float = 0.0
+    """Chamber radius, or the half gap of a flat chamber. 0 is not stated, which is refused for a resistive, a geometric or a roughness wake. [m] Bounds: from 0.0."""
     conductivity: float = 0.0
     """DC conductivity. 0 is no resistive wake. [1/(Ohm m)] Bounds: from 0.0."""
     relaxation: float = 0.0
@@ -246,12 +246,12 @@ class Wake:
     """CU or AL, a shortcut for the conductivity and relaxation."""
     gap: float = 0.0
     """Undulator gap. 0 is no geometric wake. [m] Bounds: from 0.0."""
-    lgap: float = 1.0
-    """Period of the gaps. [m] Bounds: above 0.0."""
+    lgap: float = 0.0
+    """Period of the gaps. 0 is not stated, which is refused with a gap. [m] Bounds: from 0.0."""
     hrough: float = 0.0
     """Roughness amplitude. 0 is no roughness wake. [m] Bounds: from 0.0."""
-    lrough: float = 1.0
-    """Roughness period. [m] Bounds: above 0.0."""
+    lrough: float = 0.0
+    """Roughness period. 0 is not stated, which is refused with a roughness. [m] Bounds: from 0.0."""
     write_kernels: str = ''
     """Check instrument: write the transcribed kernels to this file."""
 

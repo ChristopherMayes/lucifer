@@ -398,14 +398,15 @@ The checks do not determine the radiation that migration adds to a load of beaml
 
 *Every keystone measures the levels of this section again, on both builds ([](#val-levels-collective) and [](#val-levels-tiers)).*
 
-The wake of the chamber and the space charge are described in [](#sec-wakes) and [](#sec-spacecharge). Both are transcribed from Genesis4, and they are compared with Genesis4 by the tiers `tdwk` and `tdsc` ([](#val-levels-tiers)). The checks of `tests/scripts/check_collective.py` involve no run of Genesis4. They compare runs of Lucifer with one another or with a closed form, and they are in seven parts:
+The wake of the chamber and the space charge are described in [](#sec-wakes) and [](#sec-spacecharge). Both are transcribed from Genesis4, and they are compared with Genesis4 by the tiers `tdwk` and `tdsc` ([](#val-levels-tiers)). The checks of `tests/scripts/check_collective.py` involve no run of Genesis4. They compare runs of Lucifer with one another or with a closed form, and they are in eight parts:
 
 - the energy of a cold beam, which changes by the work of the wake alone ([](#val-levels-collective-energy)),
 - the evaluation of the convolution again after the [slice migration](glossary.md#gl-migration) has changed the current, by a move between slices ([](#val-levels-collective-stale-wake)) and by a loss of charge from the window alone ([](#val-levels-collective-drop-only)),
 - the independence of the fields from the division of a particle into coincident copies ([](#val-levels-collective-charge)),
 - the long-range field of a slice of one particle, which is the field of a point charge ([](#val-levels-collective-long-range)),
 - the refusal of a short-range solve that has no radial scale and of a grid outside its domain ([](#val-levels-collective-refusals)),
-- the short-range solve on a slice whose charge is at one transverse point ([](#val-levels-collective-collapsed)).
+- the short-range solve on a slice whose charge is at one transverse point ([](#val-levels-collective-collapsed)),
+- the description of the chamber, which turns the wake on where it states a contribution and is refused where it lacks a length ([](#val-levels-collective-description)).
 
 Together the parts establish that the rate of energy loss is applied as the run records it, that it follows the current of the window, and that the two solvers act on the charge of a slice and not on the number of its macroparticles. They include the states of a slice that the migration produces: no charge, one particle, and charge at one transverse point.
 

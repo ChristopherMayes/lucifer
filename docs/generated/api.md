@@ -6619,11 +6619,11 @@ Input:
                  file name.
 
 Output:
-  run       -- fel_run_struct: Lattice parsed and FEL elements recognized (%lat, %gamma0,
-                 %is_fel, %und_of, %fel_mode, %fel_spp, %fel_ramp, %two_pol), bunch file
-                 read (%file_beam, %file_peak), wavelength set (%winit%lambda0,
-                 %lambda0_from), field set allocated (%ffield, %n_harm,
-                 %n_banked, %pul_id, %esc_id).
+  run       -- fel_run_struct: Chamber wake settled (%chamber_wake%on), lattice parsed and
+                 FEL elements recognized (%lat, %gamma0, %is_fel, %und_of, %fel_mode,
+                 %fel_spp, %fel_ramp, %two_pol), bunch file read (%file_beam, %file_peak),
+                 wavelength set (%winit%lambda0, %lambda0_from), field set allocated
+                 (%ffield, %n_harm, %n_banked, %pul_id, %esc_id).
   err_flag  -- logical: Set True if there is an error. False otherwise.
 ```
 
@@ -6860,6 +6860,26 @@ The read draws random numbers for the jitter of the bunch center, which is zero.
 loader once read the file after it had set the seed, and drew its own numbers after
 those. So the seed is set here for the read, the state after it is kept for the loader,
 and the state before it is restored.
+```
+
+(api-settle-chamber-wake)=
+### `settle_chamber_wake`
+
+*Subroutine* `()`
+
+```
+Routine to decide whether the chamber wake acts, and to refuse one whose chamber the input
+file does not describe (manual sec-wakes).
+
+wake.on is on by default. It is turned off where no contribution acts, which are the
+uniform loss, the resistive wall, the gap and the roughness. A contribution that is stated
+as zero does not act, and a run with every one at zero is the run without a wake. A stated
+wake.on = false is kept with any other key.
+
+A wake.on = true, or a key that describes the chamber, with no contribution stated is a
+wake that the input file asks for and does not give. It is refused. So is a wall, a gap or a
+roughness with no radius, and a gap or a roughness with no period. Nothing else in the
+input gives these lengths.
 ```
 
 (api-fel-resonant-wavelength)=
