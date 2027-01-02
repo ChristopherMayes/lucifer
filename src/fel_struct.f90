@@ -435,7 +435,7 @@ end type
 
 type fel_bunch_peak_struct
   logical :: found = .false.            ! The stretch has charge and a transverse size.
-  integer :: ix_center = 0              ! The particle at the center, in the order of arrival.
+  integer :: ix_center = 0              ! The particle at the center, in the order of fel_sort_bunch.
   integer :: n_particle = 0             ! Particles in the stretch.
   real(rp) :: length = 0                ! Length of the stretch [m].
   real(rp) :: length_n = 0              ! Shortest length that holds fel_electrons_candidates$ particles [m].

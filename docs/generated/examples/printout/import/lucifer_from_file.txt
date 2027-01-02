@@ -28,29 +28,29 @@
  │ migrate       false                  │                                      │
  ├── derived ───────────────────────────┼──────────────────────────────────────┤
  │ photon energy     12.40 keV          │ gamma0                     11357.82  │
- │ rho (1D)          5.27e-4            │ gain length (1D)           1.308 m   │
- │ peak current      3.112 kA           │ cooperation length         15.10 nm  │
+ │ rho (1D)          5.08e-4            │ gain length (1D)           1.356 m   │
+ │ peak current      2.949 kA           │ cooperation length         15.65 nm  │
  │ window            10.20 nm           │ slippage / window          34.8      │
- │ slice spacing     300.0 pm           │ cooperation length / slice 50.3      │
- │ sampling window   100.9 pm           │ electrons / beamlet        75.9      │
- │ grid cell         1.569 µm           │ gain length / step         29.1      │
- │ filter edge       3.001 µrad         │ step slippage / plane      1.0       │
- │ electrons / slice 1.94e4             │                                      │
- │ macroparticles    51000              │                                      │
+ │ slice spacing     300.0 pm           │ cooperation length / slice 52.2      │
+ │ sampling window   100.9 pm           │ electrons / beamlet        71.9      │
+ │ grid cell         1.569 µm           │ gain length / step         30.1      │
+ │ filter edge       2.949 µrad         │ step slippage / plane      1.0       │
+ │ electrons / slice 1.84e4             │                                      │
+ │ macroparticles    50832              │                                      │
  │ beamlets / slice  256                │                                      │
  ├── storage ───────────────────────────┴──────────────────────────────────────┤
  │ pulse file   1.3 GB   1184 slices leave the window                          │
  ├── work ─────────────────────────────────────────────────────────────────────┤
- │ threads 12      FEL steps 1068      particle-steps 5.45e7                   │
+ │ threads 12      FEL steps 1068      particle-steps 5.43e7                   │
  ╰─────────────────────────────────────────────────────────────────────────────╯
    * derived     ~ command line     (blank) input file or default
  ! slippage / window = 34.8, above 0.5
 
  ╭── result ────────────────────────────┬──────────────────────────────────────╮
- │ exit power        71.408 kW          │ exit pulse energy 16.035 pJ          │
- │ exit bunching     0.0517             │ window energy     71.457 fJ          │
+ │ exit power        72.641 kW          │ exit pulse energy 13.398 pJ          │
+ │ exit bunching     0.0417             │ window energy     72.691 fJ          │
  │ tracked to        57.000 m           │ element ends      48                 │
- │ split angle       3.001 µrad         │ mode peak at      41.990 m           │
+ │ split angle       2.949 µrad         │ mode peak at      3.990 m            │
  │ outside / inside  0.02 (peak)        │ outside / inside  0.04 (exit)        │
- │ escaped energy h1 15.964 pJ          │ slices that left  1184               │
+ │ escaped energy h1 13.326 pJ          │ slices that left  1184               │
  ╰─────────────────────────────────────────────────────────────────────────────╯

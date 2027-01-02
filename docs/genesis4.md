@@ -122,7 +122,7 @@ No counterpart: `xcenter`, `ycenter`, `pxcenter`, `pycenter`, `bunch`, `bunchpha
 
 | Genesis4 | Lucifer | Note |
 |---|---|---|
-| `file` | `beam.position_file` | The file is in the openPMD-beamphysics format. Genesis4 reads the columns `t`, `p`, `x`, `xp`, `y` and `yp` |
+| `file` | `beam.position_file` | The file is in the openPMD-beamphysics format. Genesis4 reads the columns `t`, `p`, `x`, `xp`, `y` and `yp`. In both files `t` is the arrival time, and the particle that arrives first is loaded at the head of the window |
 | `charge` | `beam.bunch_charge` | In both, a value of zero retains the charge of the file |
 | `slicewidth` | `beam.resample.slice_width` | The length of the sampling window relative to that of the bunch. Derived from the density of the bunch ([](#pl-window)). The default of Genesis4 is 0.01 |
 | `settimewindow` | (always) | The slices follow from the length of the bunch, or from `beam.resample.n_slice` |

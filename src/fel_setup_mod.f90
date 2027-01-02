@@ -1585,15 +1585,16 @@ end subroutine fel_read_bunch
 !+
 ! Subroutine fel_sort_bunch (bunch, p0_mc, s, w, cw, u)
 !
-! Routine to give the live particles of a bunch in the order of their arrival time, as a
-! length tau = -z/beta, with the five other coordinates as a slice stores them.
+! Routine to give the live particles of a bunch in the order of their position in the window,
+! s = z/beta = -c (t - t_ref), with the five other coordinates as a slice stores them. The
+! position increases toward the head, so the first particle is the latest to arrive.
 !
 ! Input:
 !   bunch   -- bunch_struct: The bunch.
 !   p0_mc   -- real(rp): The reference momentum over m c.
 !
 ! Output:
-!   s(:)    -- real(rp), allocatable: Arrival times [m], ascending.
+!   s(:)    -- real(rp), allocatable: Positions [m], ascending from the tail.
 !   w(:)    -- real(rp), allocatable: Charges [C].
 !   cw(0:)  -- real(rp), allocatable: Cumulative charge [C]. cw(0) is zero.
 !   u(5,:)  -- real(rp), allocatable: x, px, y, py and pz, the momenta over p0_mc.
@@ -1619,7 +1620,7 @@ do ip = 1, size(bunch%particle)
   i = i + 1
   ix_live(i) = ip
   p_mc = (1 + cp%vec(6)) * cp%p0c / m_electron
-  s_in(i) = -cp%vec(5) * sqrt(p_mc**2 + 1) / p_mc
+  s_in(i) = cp%vec(5) * sqrt(p_mc**2 + 1) / p_mc
 enddo
 call indexer (s_in, indx)
 cw(0) = 0
@@ -1764,7 +1765,7 @@ end subroutine fel_bunch_peak
 ! are lo to hi, and hi = lo - 1 where there is none.
 !
 ! Input:
-!   s(:) -- real(rp): Arrival times [m], ascending.
+!   s(:) -- real(rp): Positions in the window [m], ascending.
 !   s_c  -- real(rp): Center of the window [m].
 !   win  -- real(rp): Its length [m].
 !
@@ -1823,7 +1824,7 @@ end subroutine fel_window_bounds
 ! leaves the particles between the windows of two slices out of the load.
 !
 ! Input:
-!   s(:)       -- real(rp): Arrival times [m], ascending.
+!   s(:)       -- real(rp): Positions in the window [m], ascending.
 !   cw(0:)     -- real(rp): Cumulative charge [C]. cw(0) is zero.
 !   spacing    -- real(rp): Slice spacing [m].
 !

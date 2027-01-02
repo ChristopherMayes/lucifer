@@ -1282,8 +1282,8 @@ The `keep` run writes it: final dump of several patches, two of them empty. Its 
               @value            float64 little-endian (1,)  [0]
           time                  dataset                     (512,) float64 little-endian, contiguous
             @localName          string fixed(10) ascii ()   "t - t_ref"
-            @maxValue           float64 little-endian (1,)  [1.10601e-21]
-            @minValue           float64 little-endian (1,)  [-6.63801e-19]
+            @maxValue           float64 little-endian (1,)  [-2.03815e-22]
+            @minValue           float64 little-endian (1,)  [-6.66011e-19]
             @unitDimension      float64 little-endian (7,)  [0, 0, 1, 0, 0, 0, 0]
             @unitSI             float64 little-endian (1,)  [1]
             @unitSymbol         string fixed(4) ascii ()    "sec"

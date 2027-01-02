@@ -10,6 +10,42 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2027-01-01 Fixed: A bunch that is loaded from its particles has the particle that arrives first at
+  the head of the window. It was loaded reversed in time, with that particle in slice 1, the tail.
+  The results of a run from `beam.position_file` were wrong where the bunch is not symmetric in
+  time, in its current or in any property that varies along it, such as a chirp of the energy. The
+  error is largest under a wake, which acts on the particles behind its source. For a symmetric bunch the
+  reversed load is another draw of the same distribution, with a wake as well, and the results agree
+  within their statistical error.
+  - The loaders took the position in the window as +c (t - t_ref). The tracker, the dumps and the
+    stats file have it increase toward the head, and it is now -c (t - t_ref) in
+    `fel_import_bunch`, `keep_initial_state`, `fel_sort_bunch` and `fel_import_slice_count`. The
+    sample mode, the keep mode and the electrons mode were reversed alike.
+  - A bunch that `beam_init` describes is symmetric in time and has no chirp. Its load in the sample
+    mode and the electrons mode is evaluated from the description and does not change. A described
+    bunch in the keep mode, or under `beam.resample.use_beam_init`, is generated as particles and
+    changes as a symmetric file does. A run from `beam.file` keeps the slices of its dump, so that a
+    dump which an earlier version wrote after such a load is still reversed.
+  - `beam.write_genesis_dist` wrote the negative of the arrival time. Genesis4 then imported the
+    reversed bunch as well, so that the comparison of the two programs held. The file now has the
+    arrival time, which is what `&importdistribution` reads.
+  - For a bunch of 40 nm whose current rises toward the tail, the first 5 nm to arrive lost 28.5 keV
+    to the resistive wall over one undulator and now lose 0.13 keV
+    ([](validation.md#val-time-axis)). The same section names the dated measurement of the manual
+    that depends on the direction. It was not repeated.
+  - `tests/scripts/check_load.py` has seven new rows on such a bunch, which openPMD-beamphysics
+    writes. Six of them fail with the previous version, and the seventh is on a run from a dump.
+    `tests/scripts/check_import.py` has two. One compares the arrival times of the distribution file
+    with those of the openPMD file, and the other compares the currents with those of Genesis4 for
+    a bunch that openPMD-beamphysics writes for both programs. The two agree to 2e-14 of the peak,
+    where the previous version differed by 0.95.
+  - A file whose times were reversed by hand, so that the former version loaded the physical bunch,
+    is now loaded reversed. The file is to state the arrival times.
+  - The recorded levels of the sections `shot-noise`, `load`, `electron-load`, `seam-wake`, `import`
+    and `coherent-source` that load a bunch from particles moved, and so did the numbers of the
+    example `import`, since each is now another draw. Every level is within its bound, and no bound
+    changed. The tiers and the other examples have the same digits.
+
 - 2027-01-01 Changed: `field.seed_waist_size` is no longer required with `field.seed_power`. Where
   the input file does not state it, the waist of the seed is derived from the beam and the gain.
   Such a run was refused with the message `SEED_WAIST_SIZE MUST BE POSITIVE WHEN SEED_POWER > 0`. A

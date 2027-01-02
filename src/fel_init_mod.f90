@@ -930,8 +930,8 @@ end subroutine load_electrons
 ! coordinates x, px, y, py and pz are
 !   u = m + b t + c (r + h L g) / sqrt(1 + h^2).
 ! r is the candidate's residual about a weighted linear fit of each coordinate of the
-! candidates against the arrival time, b is the slope of that fit and t is the arrival
-! time of the electron from the center of its slice, which its phase gives. m is the mean
+! candidates against the position along the window, b is the slope of that fit and t is the
+! position of the electron from the center of its slice, which its phase gives. m is the mean
 ! of the slice, from the value a of that fit at the slice's center. The value of a line
 ! fitted over a window of length W is the mean of the coordinate over the window. Where
 ! the mean of the coordinate along the bunch is f, with the second derivative f'', the
@@ -955,7 +955,7 @@ end subroutine load_electrons
 ! (n - 2) / n in the mean. The term b t gives a slice of length d the covariance
 ! b b^T d^2 / 12, which is that of the variation of the mean along the slice with, in the
 ! mean, the part q / n of the covariance of the residuals from the statistical error of b,
-! where q = d^2 / (12 var), var being the variance of the arrival times of the candidates,
+! where q = d^2 / (12 var), var being the variance of the positions of the candidates,
 ! and q = d^2 / W^2 for a window filled evenly. c^2 = (n - q) / (n - 2) removes both, so
 ! that the covariance of the electrons of a slice, c^2 S + b b^T d^2 / 12 for any h, is in
 ! the mean that of the bunch over the slice. The linear fit keeps a correlation with the
@@ -1022,14 +1022,14 @@ integer m, nslice_k, ip, j, k, is_e, n_s, lo, hi, mid, seed_now, j_peak, n_out, 
 logical derived, fit_lo, fit_hi
 character(*), parameter :: r_name = 'load_electrons_from_bunch'
 
-! The live particles in the order of their arrival time.
+! The live particles in the order of their position in the window, from the tail.
 
 p0_mc = sqrt(gamma0**2 - 1)
 ks_l = twopi / lambda0
 call fel_sort_bunch (bp, p0_mc, s, w, cw, u)
 m = size(s)
 
-! The slices, as the keep mode places them: the extent of the bunch from its earliest
+! The slices, as the keep mode places them: the extent of the bunch from its latest
 ! particle, or the stated window with the bunch centered in it.
 
 smin = s(1)
@@ -1224,7 +1224,7 @@ do is_e = 1, nslice_k
       kick(k) = sum(chol(k,1:k) * g(1:k))
     enddo
 
-    ! The phase, uniform over the slice, places the electron at the arrival time
+    ! The phase, uniform over the slice, places the electron at the position
     ! (uu - 1/2) spacing_k from the center, and the line gives the mean there.
 
     call ran_uniform (uu, state(is_e))
@@ -1284,9 +1284,9 @@ end subroutine load_electrons_from_bunch
 ! Subroutine window_mean (s, w, u, lo, hi, s_c, m_c, fitted)
 !
 ! Routine to give the value m_c at s_c of the weighted straight line that fits each of the
-! five coordinates u of the particles lo to hi against the arrival time s, for
+! five coordinates u of the particles lo to hi against the position s, for
 ! load_electrons_from_bunch. fitted is false, and m_c is zero, for fewer than three
-! particles or for particles at one arrival time.
+! particles or for particles at one position.
 !-
 
 subroutine window_mean (s, w, u, lo, hi, s_c, m_c, fitted)
@@ -1329,7 +1329,7 @@ end subroutine window_mean
 !
 ! Routine to give the moments of the candidates lo to hi of a slice whose center is s_c
 ! and whose length is len_slice, for load_electrons_from_bunch. Each of the five
-! coordinates u is fitted by a weighted straight line in the arrival time s. m_c is the
+! coordinates u is fitted by a weighted straight line in the position s. m_c is the
 ! fit at s_c and slope its slope, which is zero for fewer than three candidates. chol is
 ! the lower Cholesky factor of the weighted covariance of the residuals about the fit,
 ! with a row of zeros for a coordinate that has no spread of its own. n_eff is
@@ -1338,7 +1338,7 @@ end subroutine window_mean
 ! slope_in is the slope that the electrons of the slice take along the slice. The
 ! statistical error of the slope gives the slice, in the mean, the part q / n_eff of the
 ! covariance of the residuals, with q = len_slice^2 / (12 var_s) for the weighted variance
-! var_s of the arrival times of the candidates. slope_in is slope where q <= n_eff / 2,
+! var_s of the positions of the candidates. slope_in is slope where q <= n_eff / 2,
 ! and zero where the candidates do not determine the slope over the slice.
 !
 ! The fit takes n_fit parameters of each coordinate from the candidates, the mean and, where
@@ -1638,7 +1638,8 @@ end subroutine import_initial_state
 ! Subroutine keep_initial_state ()
 !
 ! Routine for load_mode = "keep". Every live particle of the bunch stays, binned by its
-! arrival time into the slices. A slice's charge is what fell into it. For a generated
+! arrival time into the slices, the latest in slice 1 and the earliest in the slice of the
+! highest index, the head. A slice's charge is what fell into it. For a generated
 ! bunch with no length, beam.current states the charge of its one slice, the current
 ! times the slice spacing over c_light.
 !
@@ -1659,7 +1660,7 @@ end subroutine import_initial_state
 ! slice, and a beamlet in two slices is quiet in neither. No copy is now stored outside
 ! its slice, and migration separates a beamlet by drift alone, as in the sample mode.
 !
-! The window follows the bunch: ceiling(extent / spacing) slices from the earliest
+! The window follows the bunch: ceiling(extent / spacing) slices from the latest
 ! particle. Where the input file states window.n_slice or window.window_length, that is the
 ! window, with the bunch centered and the particles outside counted in a warning.
 !-
@@ -1731,7 +1732,8 @@ if (write_openpmd_file /= '') then
   call out_io (s_info$, r_name, 'Wrote openPMD-beamphysics file: ' // trim(write_openpmd_file))
 endif
 
-! Arrival time as a length, tau = -z/beta, from the earliest particle (the import's chart).
+! The position in the window, s = z/beta = -c (t - t_ref), which increases toward the head,
+! from the latest particle (the import's chart).
 
 nalive = count(bp%particle%state == alive$)
 if (nalive < 1) then
@@ -1772,7 +1774,7 @@ do ip = 1, size(bp%particle)
   if (cp%state /= alive$) cycle
   p_mc = (1 + cp%vec(6)) * cp%p0c / m_electron
   gam = sqrt(p_mc**2 + 1)
-  s_k(ip) = -cp%vec(5) * gam / p_mc
+  s_k(ip) = cp%vec(5) * gam / p_mc
 enddo
 smin = minval(s_k, mask = bp%particle%state == alive$)
 ttotal = maxval(s_k, mask = bp%particle%state == alive$) - smin

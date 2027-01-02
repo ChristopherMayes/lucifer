@@ -3908,10 +3908,15 @@ validation are in the manual (sec-import). The only weighted
 generalization: the slice current is c*sum(w)/dslen where Genesis counts particles.
 The two are identical for uniform weights.
 
-Longitudinal mapping: a bunch particle's window position is this port's
-tau = -z/beta = c*(t - t_ref). It is min-shifted to zero, as Genesis min-shifts its
-file's s = -c*t. So both codes bin the same particle set the same way when the
-distribution file is written with t = -tau/c (sec-import).
+Longitudinal mapping: a bunch particle's window position is s = z/beta = -c*(t - t_ref),
+which is Genesis's s = -c*t. It increases toward the head. It is min-shifted to zero, as
+in Genesis, so the latest particle is at the start of slice 1, the tail of the window.
+So both codes bin the same particle set the same way from a distribution file that holds
+the arrival time (sec-import).
+
+Note: The position was once +c*(t - t_ref), which put the earliest particle in slice 1 and
+loaded every bunch reversed in time. The distribution file held the negative of the
+arrival time, so Genesis loaded the same reversed bunch and the comparison did not show it.
 
 Genesis's match and center transforms are *not* ported. They exist because Genesis
 lattices carry no optics, so an imported bunch must be rematched by hand. A Bmad
@@ -4039,7 +4044,7 @@ on purpose (module header).
 
 ```
 Input:
-  s(:)          -- real(rp): Window positions tau [m], min-shifted to zero.
+  s(:)          -- real(rp): Window positions z/beta [m], min-shifted to zero.
   gam(:)        -- real(rp): Lorentz factors.
   x(:), y(:)    -- real(rp): Transverse positions [m].
   xp(:), yp(:)  -- real(rp): Transverse slopes.
@@ -4064,8 +4069,8 @@ Output:
 ```
 Routine to write a bunch_struct as a Genesis 1.3 v4 distribution file. This is the
 &importdistribution input, and not a dump. The file has flat datasets t [s],
-p [gamma*beta], x, y [m], xp, yp [slopes], and the total charge. t = -tau/c with
-tau = -z/beta, so Genesis's s = -c*t reproduces this port's window position exactly.
+p [gamma*beta], x, y [m], xp, yp [slopes], and the total charge. t is the arrival time
+t - t_ref = -z/(beta*c), so Genesis's s = -c*t is this port's window position z/beta.
 Both codes then bin the same particle set the same way (manual sec-import).
 Dead particles are skipped.
 ```
@@ -4213,8 +4218,8 @@ An electron takes a candidate with probability in proportion to its charge. Its 
 coordinates x, px, y, py and pz are
   u = m + b t + c (r + h L g) / sqrt(1 + h^2).
 r is the candidate's residual about a weighted linear fit of each coordinate of the
-candidates against the arrival time, b is the slope of that fit and t is the arrival
-time of the electron from the center of its slice, which its phase gives. m is the mean
+candidates against the position along the window, b is the slope of that fit and t is the
+position of the electron from the center of its slice, which its phase gives. m is the mean
 of the slice, from the value a of that fit at the slice's center. The value of a line
 fitted over a window of length W is the mean of the coordinate over the window. Where
 the mean of the coordinate along the bunch is f, with the second derivative f'', the
@@ -4238,7 +4243,7 @@ the slope from the n candidates, which leaves the covariance of the residuals lo
 (n - 2) / n in the mean. The term b t gives a slice of length d the covariance
 b b^T d^2 / 12, which is that of the variation of the mean along the slice with, in the
 mean, the part q / n of the covariance of the residuals from the statistical error of b,
-where q = d^2 / (12 var), var being the variance of the arrival times of the candidates,
+where q = d^2 / (12 var), var being the variance of the positions of the candidates,
 and q = d^2 / W^2 for a window filled evenly. c^2 = (n - q) / (n - 2) removes both, so
 that the covariance of the electrons of a slice, c^2 S + b b^T d^2 / 12 for any h, is in
 the mean that of the bunch over the slice. The linear fit keeps a correlation with the
@@ -4295,9 +4300,9 @@ Input:
 
 ```
 Routine to give the value m_c at s_c of the weighted straight line that fits each of the
-five coordinates u of the particles lo to hi against the arrival time s, for
+five coordinates u of the particles lo to hi against the position s, for
 load_electrons_from_bunch. fitted is false, and m_c is zero, for fewer than three
-particles or for particles at one arrival time.
+particles or for particles at one position.
 ```
 
 (api-window-moments)=
@@ -4308,7 +4313,7 @@ particles or for particles at one arrival time.
 ```
 Routine to give the moments of the candidates lo to hi of a slice whose center is s_c
 and whose length is len_slice, for load_electrons_from_bunch. Each of the five
-coordinates u is fitted by a weighted straight line in the arrival time s. m_c is the
+coordinates u is fitted by a weighted straight line in the position s. m_c is the
 fit at s_c and slope its slope, which is zero for fewer than three candidates. chol is
 the lower Cholesky factor of the weighted covariance of the residuals about the fit,
 with a row of zeros for a coordinate that has no spread of its own. n_eff is
@@ -4317,7 +4322,7 @@ with a row of zeros for a coordinate that has no spread of its own. n_eff is
 slope_in is the slope that the electrons of the slice take along the slice. The
 statistical error of the slope gives the slice, in the mean, the part q / n_eff of the
 covariance of the residuals, with q = len_slice^2 / (12 var_s) for the weighted variance
-var_s of the arrival times of the candidates. slope_in is slope where q <= n_eff / 2,
+var_s of the positions of the candidates. slope_in is slope where q <= n_eff / 2,
 and zero where the candidates do not determine the slope over the slice.
 
 The fit takes n_fit parameters of each coordinate from the candidates, the mean and, where
@@ -4374,7 +4379,8 @@ written at full precision.
 
 ```
 Routine for load_mode = "keep". Every live particle of the bunch stays, binned by its
-arrival time into the slices. A slice's charge is what fell into it. For a generated
+arrival time into the slices, the latest in slice 1 and the earliest in the slice of the
+highest index, the head. A slice's charge is what fell into it. For a generated
 bunch with no length, beam.current states the charge of its one slice, the current
 times the slice spacing over c_light.
 
@@ -4395,7 +4401,7 @@ run.migrate on, the first call of fel_migrate_slices moved such a copy to the ne
 slice, and a beamlet in two slices is quiet in neither. No copy is now stored outside
 its slice, and migration separates a beamlet by drift alone, as in the sample mode.
 
-The window follows the bunch: ceiling(extent / spacing) slices from the earliest
+The window follows the bunch: ceiling(extent / spacing) slices from the latest
 particle. Where the input file states window.n_slice or window.window_length, that is the
 window, with the bunch centered and the particles outside counted in a warning.
 ```
@@ -7010,8 +7016,9 @@ Output:
 *Subroutine* `(bunch, p0_mc, s, w, cw, u)`
 
 ```
-Routine to give the live particles of a bunch in the order of their arrival time, as a
-length tau = -z/beta, with the five other coordinates as a slice stores them.
+Routine to give the live particles of a bunch in the order of their position in the window,
+s = z/beta = -c (t - t_ref), with the five other coordinates as a slice stores them. The
+position increases toward the head, so the first particle is the latest to arrive.
 ```
 
 ```
@@ -7020,7 +7027,7 @@ Input:
   p0_mc   -- real(rp): The reference momentum over m c.
 
 Output:
-  s(:)    -- real(rp), allocatable: Arrival times [m], ascending.
+  s(:)    -- real(rp), allocatable: Positions [m], ascending from the tail.
   w(:)    -- real(rp), allocatable: Charges [C].
   cw(0:)  -- real(rp), allocatable: Cumulative charge [C]. cw(0) is zero.
   u(5,:)  -- real(rp), allocatable: x, px, y, py and pz, the momenta over p0_mc.
@@ -7066,7 +7073,7 @@ are lo to hi, and hi = lo - 1 where there is none.
 
 ```
 Input:
-  s(:) -- real(rp): Arrival times [m], ascending.
+  s(:) -- real(rp): Positions in the window [m], ascending.
   s_c  -- real(rp): Center of the window [m].
   win  -- real(rp): Its length [m].
 
@@ -7094,7 +7101,7 @@ leaves the particles between the windows of two slices out of the load.
 
 ```
 Input:
-  s(:)       -- real(rp): Arrival times [m], ascending.
+  s(:)       -- real(rp): Positions in the window [m], ascending.
   cw(0:)     -- real(rp): Cumulative charge [C]. cw(0) is zero.
   spacing    -- real(rp): Slice spacing [m].
 

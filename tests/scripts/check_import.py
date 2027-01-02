@@ -6,13 +6,18 @@ transcribed from Genesis's SDDSBeam.cpp and checked along the RNG boundary.
 The driver generates a bunch from Bmad's beam_init_struct. The bunch is a Gaussian test
 bunch of nm scale, sized to what the FEL time window can afford rather than to a
 physical accelerator bunch. The driver writes the bunch as a Genesis DISTRIBUTION file
-with t = -tau/c, so both codes bin the identical particle set identically. Lucifer
+with its arrival times, so both codes bin the identical particle set identically. Lucifer
 imports the file through the transcribed resampler, and Genesis imports the same file
 through &importdistribution. Then:
 
 exact, with no RNG, at a tolerance of roundoff except where stated:
   current   The per-slice current profile, Lucifer's against Genesis's beam dump.
             Window membership and the weighted sum contain no random numbers.
+  time      The times of the distribution file are those of the openPMD file that Bmad writes
+            for the same bunch.
+  direction A bunch with a current that rises from head to tail, which openPMD-beamphysics
+            writes in both formats, has the same current profile in Lucifer, from the
+            openPMD file, and in Genesis, from the distribution file.
   moments   The generated bunch carries the specified emittance, within 10 percent.
             The matched generation comes from init_beam_distribution and the lattice
             Twiss, and the import has no match transform.
@@ -53,6 +58,7 @@ import sys
 import h5py
 import numpy as np
 
+import bunchfile
 import lucifer.beam as beamio
 from checkrec import purpose, record
 from lucifer.flat import to_toml as to_groups
@@ -74,6 +80,11 @@ SIG_PZ = 1 / GAMMA0            # gen_delgam = 1 in fractional momentum
 # init_beam_distribution generates matched bunches from them. The import has no match
 # transform, since a Bmad lattice is the optics specification.
 LATTICE_TWISS = dict(betax=8.53711, alphax=-0.703306, betay=17.3899, alphay=1.40348)
+# The bunch whose current rises linearly from zero at the head to 3 kA at the tail: its length
+# [m], its charge [C] and its number of particles.
+RAMP_LENGTH = 6e-9
+RAMP_CHARGE = 3.0e-14
+RAMP_PARTICLES = 50000
 
 PURPOSE = (
     "The section checks the resampler of a bunch into the slices of the window, `fel_import_mod`, "
@@ -81,7 +92,8 @@ PURPOSE = (
     "50,000 particles with an rms length of 1.2 nm and a charge of 30.1 fC, which "
     "`init_beam_distribution` generates, and the window is 24 slices of 3 wavelengths at 0.1 nm with a "
     "sampling window of 0.01 of the length of the bunch. Lucifer writes the bunch as a distribution "
-    "file of Genesis4, so that both programs import the same particles. The rows that no random number "
+    "file of Genesis4, so that both programs import the same particles. One row takes a second bunch "
+    "from openPMD-beamphysics, which writes it in the format of each program. The rows that no random number "
     "enters are held to rounding, and the rows that pass through the random numbers of the resampler "
     "and of the load are statistical. The script is `tests/scripts/check_import.py`.")
 
@@ -103,6 +115,18 @@ ROUND_TRIP = (
     "bunch after `hdf5_write_beam` has written it as an openPMD file, `beam.write_openpmd_file`, and "
     "`beam.position_file` has read it. The two are the routes by which a bunch reaches the resampler, "
     "and the bound is the precision of the file.")
+TIMES = (
+    "The value is the largest difference between the arrival times of the particles in the "
+    "distribution file, `beam.write_genesis_dist`, and in the openPMD file that `hdf5_write_beam` writes "
+    "for the same bunch, each relative to its mean, over the length of the bunch. Genesis4 reads the "
+    "arrival time from the file, and a file of the opposite sign gives a value of one or more.")
+DIRECTION = (
+    "The value is the largest difference between the currents of the slices, relative to the peak "
+    "current, for a bunch whose current rises linearly from zero at the head to 3 kA at the tail over 6 nm. "
+    "openPMD-beamphysics writes the bunch as an openPMD file, which Lucifer imports, and as a "
+    "distribution file, which Genesis4 imports, so that the order of the slices is compared with no "
+    "file of Lucifer between the two. No random number enters, and the bound is a floor of rounding. An "
+    "import in the reversed direction gives a value near one.")
 TWISS = (
     "The value is the magnitude of the mean relative error of the quantity that the row names, "
     "$\\beta$, $\\alpha$ or the normalized emittance, in the dump of the imported beam, over both "
@@ -153,7 +177,7 @@ sample = {sample}
 &importdistribution
 file = {dist}
 slicewidth = 0.01
-&end
+{extra}&end
 
 &write
 beam = {root}-imp
@@ -218,6 +242,23 @@ BEAM_INIT_SOURCE = """  beam.resample.use_beam_init = T
 def write_nml(path, root, seed, extra="", source=BEAM_INIT_SOURCE):
     path.write_text(to_groups(NML.format(root=root, seed=seed, lambda0=LAMBDA0,
                               sample=SAMPLE, nslice=NSLICE, source=source, extra=extra)))
+
+
+def write_ramp(openpmd, dist):
+    """A bunch whose current rises from head to tail, in both formats, by openPMD-beamphysics."""
+    from beamphysics import ParticleGroup
+    from beamphysics.interfaces.genesis import write_genesis4_distribution
+
+    rng = np.random.default_rng(1)
+    p0 = beamio.M_ELECTRON * math.sqrt(GAMMA0**2 - 1)
+    n = RAMP_PARTICLES
+    x, y, px, py, d = (s * rng.standard_normal(n) for s in (2e-5, 2e-5, 1e-6, 1e-6, SIG_PZ))
+    p = ParticleGroup(data=dict(x=x, y=y, z=np.zeros(n), px=px * p0, py=py * p0, pz=p0 * (1 + d),
+                                t=RAMP_LENGTH * np.sqrt(rng.random(n)) / beamio.C_LIGHT,
+                                weight=np.full(n, RAMP_CHARGE / n), status=np.ones(n, int),
+                                species="electron"))
+    p.write(str(openpmd))
+    write_genesis4_distribution(p, str(dist))
 
 
 def read_import_file(wd, root):
@@ -301,7 +342,7 @@ def main():
     # current: Lucifer's import against Genesis's import of the same file, to roundoff.
     (w/"imp_gen_write.in").write_text(GENESIS_WRITE_INPUT.format(
         root="impgw", dist="impdist.h5", lambda0=LAMBDA0, gamma0=GAMMA0,
-        slen=SLEN, sample=SAMPLE))
+        slen=SLEN, sample=SAMPLE, extra=""))
     run([args.genesis, "imp_gen_write.in"], w/"imp_gen_write.log", env=env1)
     cur_gen = load_dump_currents(w/"impgw-imp.par.h5")
     cur_ours = load_dump_currents(w/"impref-initial.beam.h5")
@@ -327,6 +368,38 @@ def main():
         if rel > 1e-10:
             print("FAIL: current profiles differ beyond roundoff")
             ok = False
+
+    # time: the distribution file and Bmad's own openPMD file hold the same arrival times.
+    with h5py.File(w/"impdist.h5") as h5:
+        t_dist = h5["t"][()]
+    t_bmad = bunchfile.read_bunch(w/"impopmd.h5")["t"]
+    dt = np.abs((t_dist - t_dist.mean()) - (t_bmad - t_bmad.mean())).max() / np.ptp(t_bmad)
+    print(f"distribution file: arrival times against the openPMD file, max |diff|/length = {dt:.3e}")
+    record("distribution file: arrival times against the openPMD file", dt, 1e-10, "max",
+           not (dt > 1e-10), why=TIMES)
+    if dt > 1e-10:
+        print("FAIL: the distribution file does not hold the arrival times of the bunch")
+        ok = False
+
+    # direction: a bunch without symmetry in time, from a writer that is part of neither code.
+    write_ramp(w/"impramp.h5", w/"impramp-dist.h5")
+    write_nml(w/"imp_ramp.toml", "impramp", 1000, extra="  load_only = T\n",
+              source='  beam.position_file = "impramp.h5"\n')
+    run([args.exe, "imp_ramp.toml"], w/"imp_ramp.log", env=env1)
+    (w/"imp_ramp.in").write_text(GENESIS_WRITE_INPUT.format(
+        root="imprg", dist="impramp-dist.h5", lambda0=LAMBDA0, gamma0=GAMMA0,
+        slen=SLEN, sample=SAMPLE, extra=f"charge = {RAMP_CHARGE!r}\n"))
+    run([args.genesis, "imp_ramp.in"], w/"imp_ramp_gen.log", env=env1)
+    cur_g = load_dump_currents(w/"imprg-imp.par.h5")
+    cur_o = load_dump_currents(w/"impramp-initial.beam.h5")
+    rel = np.abs(cur_o - cur_g).max() / cur_g.max() if len(cur_o) == len(cur_g) else 99.0
+    print(f"direction: slices with current {np.count_nonzero(cur_g)}, the first {cur_g[0]:.1f} A, "
+          f"max |diff|/peak = {rel:.3e}")
+    record("direction: currents of a bunch that is not symmetric in time", rel, 1e-10, "max",
+           not (rel > 1e-10), why=DIRECTION)
+    if rel > 1e-10:
+        print("FAIL: the two codes load the bunch in different directions")
+        ok = False
 
     # split: coincident copies leave the RNG-free outputs unchanged to roundoff.
     write_nml(w/"imp_split.toml", "impsplit", 1000,
@@ -512,15 +585,16 @@ def main():
     live = ana_i > 0.05 * ana_i.max()
     dev_i = math.sqrt((((cur_ref - ana_i) / ana_i.max())**2)[live].mean())
     print(f"cross-path: imported current vs the same Gaussian: rms {dev_i:.2e} of peak "
-          f"over {live.sum()} live slices (check 7e-2, statistical; measured 4.9e-2)")
+          f"over {live.sum()} live slices (check 7e-2, statistical)")
     record("cross-path: imported current vs the same Gaussian", dev_i, 7e-2, "max",
            not (dev_i > 7e-2),
            why="The value is the rms difference, relative to the peak, between the currents of the "
                "slices of the imported bunch and the same Gaussian about the fitted center of the "
                "bunch, over the slices whose current exceeds 5% of the peak. The comparison is "
                "statistical, since the import counts the 50,000 particles in a sampling window and its "
-               "window of slices cuts the tail of the bunch. The bound is 1.4 times the level first "
-               "measured, and an omitted $\\sqrt{2\\pi}$ gives 1.5 of the peak.")
+               "window of slices cuts the tail of the bunch. Over 24 values of `run.ran_seed` the "
+               "level was 0.052 in the mean with a standard deviation of 0.02, and the row is one bunch of a "
+               "fixed value. An omitted $\\sqrt{2\\pi}$ gives 1.5 of the peak.")
     if dev_i > 7e-2:
         print("FAIL: import and quiet-load disagree about the described bunch")
         ok = False
