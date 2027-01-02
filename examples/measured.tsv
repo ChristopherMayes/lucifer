@@ -834,74 +834,74 @@ harmonics	lucifer.toml	wide_angle_ratio_exit	6.7825e-03
 import	lucifer.toml	beamlet_size	8	
 import	lucifer.toml	beamlet_size_derived	no	
 import	lucifer.toml	bunch_charge	3.0100e-14	C
-import	lucifer.toml	bunch_length_rms	1.2028e-09	m
-import	lucifer.toml	bunching_max	8.9870e-02	
-import	lucifer.toml	bunching_max_s	1.0979e+01	m
-import	lucifer.toml	bunching_peak	1.0379e-02	
-import	lucifer.toml	current	3.0320e+03	A
+import	lucifer.toml	bunch_length_rms	1.2034e-09	m
+import	lucifer.toml	bunching_max	8.5238e-02	
+import	lucifer.toml	bunching_max_s	2.3430e+01	m
+import	lucifer.toml	bunching_peak	8.6765e-03	
+import	lucifer.toml	current	3.0458e+03	A
 import	lucifer.toml	current_uniform	no	
-import	lucifer.toml	energy_change	3.5805e+02	eV
-import	lucifer.toml	exit_bunching	5.6369e-02	
-import	lucifer.toml	exit_bunching_max	3.9101e-01	
+import	lucifer.toml	energy_change	-4.1866e+02	eV
+import	lucifer.toml	exit_bunching	6.9347e-02	
+import	lucifer.toml	exit_bunching_max	7.4234e-01	
 import	lucifer.toml	exit_energy	5.8038e+09	eV
-import	lucifer.toml	exit_energy_span	1.5165e+06	eV
-import	lucifer.toml	exit_power	7.3972e+04	W
-import	lucifer.toml	exit_power_inside	7.0720e+04	W
-import	lucifer.toml	exit_power_outside	3.2521e+03	W
-import	lucifer.toml	exit_power_per_slice	2.1757e+03	W
-import	lucifer.toml	exit_power_slice_max	1.0271e+04	W
-import	lucifer.toml	exit_power_slice_spread	1.5251e+00	
-import	lucifer.toml	exit_pulse_energy	1.4762e-11	J
-import	lucifer.toml	exit_sigma_energy	4.5666e+05	eV
-import	lucifer.toml	exit_window_energy	7.4024e-14	J
+import	lucifer.toml	exit_energy_span	1.2759e+06	eV
+import	lucifer.toml	exit_power	8.7712e+04	W
+import	lucifer.toml	exit_power_inside	8.4247e+04	W
+import	lucifer.toml	exit_power_outside	3.4656e+03	W
+import	lucifer.toml	exit_power_per_slice	2.5798e+03	W
+import	lucifer.toml	exit_power_slice_max	1.2802e+04	W
+import	lucifer.toml	exit_power_slice_spread	1.5835e+00	
+import	lucifer.toml	exit_pulse_energy	1.6308e-11	J
+import	lucifer.toml	exit_sigma_energy	4.7582e+05	eV
+import	lucifer.toml	exit_window_energy	8.7773e-14	J
 import	lucifer.toml	fel_steps	1068	
 import	lucifer.toml	filter_edge	2.9795e-06	rad
 import	lucifer.toml	filter_mode_angle	2.9795e-06	rad
-import	lucifer.toml	filter_ratio	1.1373e+00	
-import	lucifer.toml	filter_rho_angle	2.6198e-06	rad
-import	lucifer.toml	gain_length	4.6391e+00	m
+import	lucifer.toml	filter_ratio	1.1364e+00	
+import	lucifer.toml	filter_rho_angle	2.6218e-06	rad
+import	lucifer.toml	gain_length	5.1382e+00	m
 import	lucifer.toml	gain_length_1d	1.3435e+00	m
 import	lucifer.toml	gamma0	1.1358e+04	
 import	lucifer.toml	grid_cell	1.5686e-06	m
 import	lucifer.toml	grid_derived	no	
 import	lucifer.toml	grid_half_width	2.0000e-04	m
 import	lucifer.toml	grid_n_pts	256	
-import	lucifer.toml	initial_alpha_x	-7.0327e-01	
-import	lucifer.toml	initial_alpha_y	1.4035e+00	
-import	lucifer.toml	initial_beta_x	8.5362e+00	m
-import	lucifer.toml	initial_beta_y	1.7390e+01	m
-import	lucifer.toml	initial_bunching	7.5523e-02	
+import	lucifer.toml	initial_alpha_x	-7.0325e-01	
+import	lucifer.toml	initial_alpha_y	1.4034e+00	
+import	lucifer.toml	initial_beta_x	8.5375e+00	m
+import	lucifer.toml	initial_beta_y	1.7389e+01	m
+import	lucifer.toml	initial_bunching	6.9772e-02	
 import	lucifer.toml	initial_energy	5.8038e+09	eV
-import	lucifer.toml	initial_sigma_energy	4.5587e+05	eV
-import	lucifer.toml	initial_sigma_pz	8.8015e-05	
-import	lucifer.toml	initial_sigma_x	1.7333e-05	m
-import	lucifer.toml	initial_sigma_y	2.4741e-05	m
+import	lucifer.toml	initial_sigma_energy	4.7470e+05	eV
+import	lucifer.toml	initial_sigma_pz	8.8012e-05	
+import	lucifer.toml	initial_sigma_x	1.7334e-05	m
+import	lucifer.toml	initial_sigma_y	2.4740e-05	m
 import	lucifer.toml	line_length	5.7000e+01	m
-import	lucifer.toml	mode_peak_inside	2.7486e+05	W
-import	lucifer.toml	mode_peak_s	3.9900e+00	m
-import	lucifer.toml	n_particle	40320	
+import	lucifer.toml	mode_peak_inside	3.3465e+05	W
+import	lucifer.toml	mode_peak_s	1.8240e+01	m
+import	lucifer.toml	n_particle	40504	
 import	lucifer.toml	n_particle_derived	no	
 import	lucifer.toml	n_quadrupole	12	
 import	lucifer.toml	n_record	1105	
 import	lucifer.toml	n_slice	34	
 import	lucifer.toml	n_undulator	12	
 import	lucifer.toml	n_undulator_helical	12	
-import	lucifer.toml	norm_emit_x	3.9975e-07	m
+import	lucifer.toml	norm_emit_x	3.9971e-07	m
 import	lucifer.toml	norm_emit_y	3.9977e-07	m
-import	lucifer.toml	peak_power	3.1258e+05	W
-import	lucifer.toml	peak_power_s	3.1235e+01	m
-import	lucifer.toml	peak_pulse_energy	1.4762e-11	J
+import	lucifer.toml	peak_power	4.1158e+05	W
+import	lucifer.toml	peak_power_s	1.7164e+01	m
+import	lucifer.toml	peak_pulse_energy	1.6308e-11	J
 import	lucifer.toml	peak_pulse_energy_s	5.6240e+01	m
 import	lucifer.toml	photon_energy	1.2398e+04	eV
-import	lucifer.toml	power_after_first_element	2.8347e+05	W
-import	lucifer.toml	power_after_first_element_per_slice	8.3373e+03	W
-import	lucifer.toml	pulse_efold_length	1.8517e+01	m
-import	lucifer.toml	pulse_energy_after_first_element	1.3866e-12	J
+import	lucifer.toml	power_after_first_element	2.0202e+05	W
+import	lucifer.toml	power_after_first_element_per_slice	5.9417e+03	W
+import	lucifer.toml	pulse_efold_length	3.7298e+01	m
+import	lucifer.toml	pulse_energy_after_first_element	1.2609e-12	J
 import	lucifer.toml	quadrupole_k1_max	2.0000e+00	1/m^2
 import	lucifer.toml	quadrupole_k1_min	-2.0000e+00	1/m^2
 import	lucifer.toml	reference_energy	5.8038e+09	eV
 import	lucifer.toml	rho_1d	5.1294e-04	
-import	lucifer.toml	slice_power_max_at_bunching_max	1.4135e+04	W
+import	lucifer.toml	slice_power_max_at_bunching_max	1.8015e+04	W
 import	lucifer.toml	slice_spacing	3.0000e-10	m
 import	lucifer.toml	split_angle	2.9795e-06	rad
 import	lucifer.toml	tracked_length	5.7000e+01	m
@@ -909,56 +909,56 @@ import	lucifer.toml	undulator_aw	8.4853e-01
 import	lucifer.toml	undulator_length	3.9900e+00	m
 import	lucifer.toml	undulator_period	1.5000e-02	m
 import	lucifer.toml	wavelength	1.0000e-10	m
-import	lucifer.toml	wide_angle_ratio	3.1300e-02	
-import	lucifer.toml	wide_angle_ratio_exit	4.5985e-02	
+import	lucifer.toml	wide_angle_ratio	1.6859e-02	
+import	lucifer.toml	wide_angle_ratio_exit	4.1136e-02	
 import	lucifer_from_file.toml	beamlet_size	8	
 import	lucifer_from_file.toml	beamlet_size_derived	no	
-import	lucifer_from_file.toml	bunch_charge	3.0335e-14	C
-import	lucifer_from_file.toml	bunch_length_rms	1.2044e-09	m
-import	lucifer_from_file.toml	bunching_max	7.4945e-02	
-import	lucifer_from_file.toml	bunching_max_s	4.2750e+01	m
-import	lucifer_from_file.toml	bunching_peak	9.4901e-03	
-import	lucifer_from_file.toml	current	3.1115e+03	A
+import	lucifer_from_file.toml	bunch_charge	3.0035e-14	C
+import	lucifer_from_file.toml	bunch_length_rms	1.2032e-09	m
+import	lucifer_from_file.toml	bunching_max	5.6479e-02	
+import	lucifer_from_file.toml	bunching_max_s	5.3236e+01	m
+import	lucifer_from_file.toml	bunching_peak	1.0078e-02	
+import	lucifer_from_file.toml	current	2.9488e+03	A
 import	lucifer_from_file.toml	current_uniform	no	
-import	lucifer_from_file.toml	energy_change	-1.2907e+02	eV
-import	lucifer_from_file.toml	exit_bunching	5.1719e-02	
-import	lucifer_from_file.toml	exit_bunching_max	2.5120e-01	
-import	lucifer_from_file.toml	exit_energy	5.8038e+09	eV
-import	lucifer_from_file.toml	exit_energy_span	1.0505e+06	eV
-import	lucifer_from_file.toml	exit_power	7.1408e+04	W
-import	lucifer_from_file.toml	exit_power_inside	6.8370e+04	W
-import	lucifer_from_file.toml	exit_power_outside	3.0378e+03	W
-import	lucifer_from_file.toml	exit_power_per_slice	2.1002e+03	W
-import	lucifer_from_file.toml	exit_power_slice_max	1.2396e+04	W
-import	lucifer_from_file.toml	exit_power_slice_spread	1.6608e+00	
-import	lucifer_from_file.toml	exit_pulse_energy	1.6035e-11	J
-import	lucifer_from_file.toml	exit_sigma_energy	4.2637e+05	eV
-import	lucifer_from_file.toml	exit_window_energy	7.1457e-14	J
+import	lucifer_from_file.toml	energy_change	7.9423e+01	eV
+import	lucifer_from_file.toml	exit_bunching	4.1716e-02	
+import	lucifer_from_file.toml	exit_bunching_max	3.5159e-01	
+import	lucifer_from_file.toml	exit_energy	5.8039e+09	eV
+import	lucifer_from_file.toml	exit_energy_span	1.4170e+06	eV
+import	lucifer_from_file.toml	exit_power	7.2641e+04	W
+import	lucifer_from_file.toml	exit_power_inside	6.9568e+04	W
+import	lucifer_from_file.toml	exit_power_outside	3.0730e+03	W
+import	lucifer_from_file.toml	exit_power_per_slice	2.1365e+03	W
+import	lucifer_from_file.toml	exit_power_slice_max	1.3476e+04	W
+import	lucifer_from_file.toml	exit_power_slice_spread	1.7208e+00	
+import	lucifer_from_file.toml	exit_pulse_energy	1.3398e-11	J
+import	lucifer_from_file.toml	exit_sigma_energy	4.0512e+05	eV
+import	lucifer_from_file.toml	exit_window_energy	7.2691e-14	J
 import	lucifer_from_file.toml	fel_steps	1068	
-import	lucifer_from_file.toml	filter_edge	3.0014e-06	rad
-import	lucifer_from_file.toml	filter_mode_angle	3.0014e-06	rad
-import	lucifer_from_file.toml	filter_ratio	1.1379e+00	
-import	lucifer_from_file.toml	filter_rho_angle	2.6376e-06	rad
-import	lucifer_from_file.toml	gain_length	4.4703e+00	m
-import	lucifer_from_file.toml	gain_length_1d	1.3079e+00	m
+import	lucifer_from_file.toml	filter_edge	2.9492e-06	rad
+import	lucifer_from_file.toml	filter_mode_angle	2.9492e-06	rad
+import	lucifer_from_file.toml	filter_ratio	1.1348e+00	
+import	lucifer_from_file.toml	filter_rho_angle	2.5989e-06	rad
+import	lucifer_from_file.toml	gain_length	4.1145e+00	m
+import	lucifer_from_file.toml	gain_length_1d	1.3555e+00	m
 import	lucifer_from_file.toml	gamma0	1.1358e+04	
 import	lucifer_from_file.toml	grid_cell	1.5686e-06	m
 import	lucifer_from_file.toml	grid_derived	no	
 import	lucifer_from_file.toml	grid_half_width	2.0000e-04	m
 import	lucifer_from_file.toml	grid_n_pts	256	
-import	lucifer_from_file.toml	initial_alpha_x	-6.8203e-01	
-import	lucifer_from_file.toml	initial_alpha_y	1.4076e+00	
-import	lucifer_from_file.toml	initial_beta_x	8.4209e+00	m
-import	lucifer_from_file.toml	initial_beta_y	1.7229e+01	m
-import	lucifer_from_file.toml	initial_bunching	5.3091e-02	
-import	lucifer_from_file.toml	initial_energy	5.8038e+09	eV
-import	lucifer_from_file.toml	initial_sigma_energy	4.2617e+05	eV
-import	lucifer_from_file.toml	initial_sigma_pz	8.7936e-05	
-import	lucifer_from_file.toml	initial_sigma_x	1.7322e-05	m
-import	lucifer_from_file.toml	initial_sigma_y	2.4414e-05	m
+import	lucifer_from_file.toml	initial_alpha_x	-7.2007e-01	
+import	lucifer_from_file.toml	initial_alpha_y	1.4036e+00	
+import	lucifer_from_file.toml	initial_beta_x	8.7201e+00	m
+import	lucifer_from_file.toml	initial_beta_y	1.7473e+01	m
+import	lucifer_from_file.toml	initial_bunching	4.1136e-02	
+import	lucifer_from_file.toml	initial_energy	5.8039e+09	eV
+import	lucifer_from_file.toml	initial_sigma_energy	4.0454e+05	eV
+import	lucifer_from_file.toml	initial_sigma_pz	8.8332e-05	
+import	lucifer_from_file.toml	initial_sigma_x	1.7638e-05	m
+import	lucifer_from_file.toml	initial_sigma_y	2.4842e-05	m
 import	lucifer_from_file.toml	line_length	5.7000e+01	m
-import	lucifer_from_file.toml	mode_peak_inside	3.0199e+05	W
-import	lucifer_from_file.toml	mode_peak_s	4.1990e+01	m
+import	lucifer_from_file.toml	mode_peak_inside	3.1953e+05	W
+import	lucifer_from_file.toml	mode_peak_s	3.9900e+00	m
 import	lucifer_from_file.toml	n_particle	2048	
 import	lucifer_from_file.toml	n_particle_derived	no	
 import	lucifer_from_file.toml	n_quadrupole	12	
@@ -966,31 +966,31 @@ import	lucifer_from_file.toml	n_record	1105
 import	lucifer_from_file.toml	n_slice	34	
 import	lucifer_from_file.toml	n_undulator	12	
 import	lucifer_from_file.toml	n_undulator_helical	12	
-import	lucifer_from_file.toml	norm_emit_x	4.0470e-07	m
-import	lucifer_from_file.toml	norm_emit_y	3.9293e-07	m
-import	lucifer_from_file.toml	peak_power	3.6893e+05	W
-import	lucifer_from_file.toml	peak_power_s	4.5485e+01	m
-import	lucifer_from_file.toml	peak_pulse_energy	1.6035e-11	J
+import	lucifer_from_file.toml	norm_emit_x	4.0521e-07	m
+import	lucifer_from_file.toml	norm_emit_y	4.0113e-07	m
+import	lucifer_from_file.toml	peak_power	3.7255e+05	W
+import	lucifer_from_file.toml	peak_power_s	1.0311e+00	m
+import	lucifer_from_file.toml	peak_pulse_energy	1.3398e-11	J
 import	lucifer_from_file.toml	peak_pulse_energy_s	5.6240e+01	m
 import	lucifer_from_file.toml	photon_energy	1.2398e+04	eV
-import	lucifer_from_file.toml	power_after_first_element	2.1127e+05	W
-import	lucifer_from_file.toml	power_after_first_element_per_slice	6.2139e+03	W
-import	lucifer_from_file.toml	pulse_efold_length	3.0949e+01	m
-import	lucifer_from_file.toml	pulse_energy_after_first_element	1.2933e-12	J
+import	lucifer_from_file.toml	power_after_first_element	3.2722e+05	W
+import	lucifer_from_file.toml	power_after_first_element_per_slice	9.6241e+03	W
+import	lucifer_from_file.toml	pulse_efold_length	4.6417e+01	m
+import	lucifer_from_file.toml	pulse_energy_after_first_element	2.0015e-12	J
 import	lucifer_from_file.toml	quadrupole_k1_max	2.0000e+00	1/m^2
 import	lucifer_from_file.toml	quadrupole_k1_min	-2.0000e+00	1/m^2
 import	lucifer_from_file.toml	reference_energy	5.8038e+09	eV
-import	lucifer_from_file.toml	rho_1d	5.2693e-04	
-import	lucifer_from_file.toml	slice_power_max_at_bunching_max	1.8533e+04	W
+import	lucifer_from_file.toml	rho_1d	5.0842e-04	
+import	lucifer_from_file.toml	slice_power_max_at_bunching_max	1.6227e+04	W
 import	lucifer_from_file.toml	slice_spacing	3.0000e-10	m
-import	lucifer_from_file.toml	split_angle	3.0014e-06	rad
+import	lucifer_from_file.toml	split_angle	2.9492e-06	rad
 import	lucifer_from_file.toml	tracked_length	5.7000e+01	m
 import	lucifer_from_file.toml	undulator_aw	8.4853e-01	
 import	lucifer_from_file.toml	undulator_length	3.9900e+00	m
 import	lucifer_from_file.toml	undulator_period	1.5000e-02	m
 import	lucifer_from_file.toml	wavelength	1.0000e-10	m
-import	lucifer_from_file.toml	wide_angle_ratio	1.7886e-02	
-import	lucifer_from_file.toml	wide_angle_ratio_exit	4.4432e-02	
+import	lucifer_from_file.toml	wide_angle_ratio	2.4081e-02	
+import	lucifer_from_file.toml	wide_angle_ratio_exit	4.4172e-02	
 lcls	lucifer.toml	beamlet_size	4	
 lcls	lucifer.toml	beamlet_size_derived	yes	
 lcls	lucifer.toml	bunch_charge	3.0824e-11	C

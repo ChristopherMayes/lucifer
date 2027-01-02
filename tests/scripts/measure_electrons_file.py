@@ -548,7 +548,7 @@ def genesis(su, genesis4, n_jobs, curves_file=None):
     length = float(s.max() - s.min())
     with h5py.File(su.wd / "g_file.stats.h5") as h:
         su.gamma0 = float(h["setup/gamma0"][()])
-    # Genesis4 places the earliest particle of a file at the position zero. The start of
+    # Genesis4 places the latest particle of a file at the position zero. The start of
     # its window is set so that the bunch is centered in the window, as this program
     # centers it, with the first slice at the center of this program's first slice. The
     # described bunch is centered in a window that starts at zero.

@@ -94,13 +94,14 @@ def write_bunch(template, path, b):
         g.attrs["chargeLive"] = np.array([float(b["w"].sum())])
 
 
-def arrival(b):
-    """The loader's longitudinal coordinate s = c (t - t_ref) [m], the import's tau chart."""
-    return C_LIGHT * b["t"]
+def position(b):
+    """The loader's longitudinal coordinate s = -c (t - t_ref) [m], which increases toward the
+    head of the bunch, the particle that arrives first."""
+    return -C_LIGHT * b["t"]
 
 
 def slice_index(s, spacing):
-    """The keep loader's binning: ceiling(extent / spacing) slices from the earliest particle."""
+    """The keep loader's binning: ceiling(extent / spacing) slices from the latest particle."""
     smin = s.min()
     ttotal = s.max() - smin
     nslice = max(1, int(np.ceil(ttotal / spacing - 1e-9)))
@@ -120,7 +121,7 @@ def copies(b, n_copy, wavelength, spacing, jitter=0.0, shift=None, rng=None):
     breaks the cancellation.
     """
     rng = rng or np.random.default_rng(1)
-    s = arrival(b)
+    s = position(b)
     isl, nslice, smin = slice_index(s, spacing)
     n = len(s)
     out = {k: np.repeat(b[k], n_copy) for k in ("x", "y", "px", "py", "pz", "w")}
@@ -135,7 +136,7 @@ def copies(b, n_copy, wavelength, spacing, jitter=0.0, shift=None, rng=None):
     over = sc >= hi
     sc[over] -= wavelength * np.ceil((sc[over] - hi[over]) / wavelength + 1e-12)
     sc = np.minimum(sc, np.nextafter(hi, -np.inf))
-    out["t"] = sc / C_LIGHT
+    out["t"] = -sc / C_LIGHT
     if jitter:
         out["x"] = out["x"] + rng.uniform(-jitter, jitter, out["x"].size)
         out["y"] = out["y"] + rng.uniform(-jitter, jitter, out["y"].size)

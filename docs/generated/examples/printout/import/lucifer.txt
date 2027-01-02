@@ -29,15 +29,15 @@
  ├── derived ───────────────────────────┼──────────────────────────────────────┤
  │ photon energy     12.40 keV          │ gamma0                      11357.82 │
  │ rho (1D)          5.13e-4            │ gain length (1D)            1.344 m  │
- │ peak current      3.032 kA           │ cooperation length          15.51 nm │
+ │ peak current      3.046 kA           │ cooperation length          15.51 nm │
  │ beam size         21.37 µm           │ 4 pi emittance / lambda0    4.43     │
  │ window            10.20 nm           │ slippage / window           34.8     │
  │ slice spacing     300.0 pm           │ cooperation length / slice  51.7     │
  │ grid cell         1.569 µm           │ beam size / grid cell       13.6     │
  │ filter edge       2.979 µrad         │ grid half width / beam size 9.36     │
- │ electrons / slice 1.89e4             │ electrons / beamlet         3.76     │
+ │ electrons / slice 1.90e4             │ electrons / beamlet         3.76     │
  │ macroparticles    400000             │ gain length / step          29.9     │
- │ beamlets / slice  5040               │ step slippage / plane       1.0      │
+ │ beamlets / slice  5063               │ step slippage / plane       1.0      │
  ├── storage ───────────────────────────┴──────────────────────────────────────┤
  │ pulse file   1.3 GB   1184 slices leave the window                          │
  ├── work ─────────────────────────────────────────────────────────────────────┤
@@ -47,10 +47,10 @@
  ! slippage / window = 34.8, above 0.5
 
  ╭── result ────────────────────────────┬──────────────────────────────────────╮
- │ exit power        73.972 kW          │ exit pulse energy 14.762 pJ          │
- │ exit bunching     0.0564             │ window energy     74.024 fJ          │
+ │ exit power        87.712 kW          │ exit pulse energy 16.308 pJ          │
+ │ exit bunching     0.0693             │ window energy     87.773 fJ          │
  │ tracked to        57.000 m           │ element ends      48                 │
- │ split angle       2.979 µrad         │ mode peak at      3.990 m            │
- │ outside / inside  0.03 (peak)        │ outside / inside  0.05 (exit)        │
- │ escaped energy h1 14.688 pJ          │ slices that left  1184               │
+ │ split angle       2.979 µrad         │ mode peak at      18.240 m           │
+ │ outside / inside  0.02 (peak)        │ outside / inside  0.04 (exit)        │
+ │ escaped energy h1 16.22 pJ           │ slices that left  1184               │
  ╰─────────────────────────────────────────────────────────────────────────────╯

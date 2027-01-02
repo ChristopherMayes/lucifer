@@ -737,8 +737,8 @@ def make_bunch_file(exe, wd, name, m, n_e=F_NE, sig_z=F_SIGZ, n_slice=F_NSLICE, 
 
 
 def read_bunch_file(path):
-    """The particles of a bunch file as the loader reads them: the arrival position
-    s = c t [m], the weights [C] and the columns x, px, y, py, pz of a slice dump, where px
+    """The particles of a bunch file as the loader reads them: the position s = -c t [m],
+    which increases toward the head, the weights [C] and the columns x, px, y, py, pz of a slice dump, where px
     and py are in units of m c."""
     with h5py.File(path) as h:
         g = h["data/00001/particles/electron"]
@@ -753,16 +753,16 @@ def read_bunch_file(path):
         p0c = rec("totalMomentumOffset")
         u = np.column_stack([rec("position/x"), rec("momentum/x") / M_ELECTRON, rec("position/y"),
                              rec("momentum/y") / M_ELECTRON, rec("totalMomentum") / p0c])
-        return C_LIGHT * (rec("time") + rec("timeOffset")), rec("weight"), u
+        return -C_LIGHT * (rec("time") + rec("timeOffset")), rec("weight"), u
 
 
 def add_chirp(src, dst, per_metre):
     """Copy a bunch file with the fractional momentum of each particle raised by
-    per_metre times its arrival position about the mean."""
+    per_metre times its position toward the head about the mean."""
     dst.write_bytes(src.read_bytes())
     with h5py.File(dst, "r+") as h:
         g = h["data/00001/particles/electron"]
-        s = C_LIGHT * g["time"][...]
+        s = -C_LIGHT * g["time"][...]
         p0c = float(np.atleast_1d(g["totalMomentumOffset"].attrs["value"])[0])
         p_old = p0c + g["totalMomentum"][...]
         p_new = p_old + p0c * per_metre * (s - s.mean())
@@ -773,7 +773,7 @@ def add_chirp(src, dst, per_metre):
 
 def reweight(src, dst):
     """Copy a bunch file with the weight of each particle multiplied by 0.5 within one rms
-    of x and by 1.5 beyond it, and by 0.6 before the mean arrival position and by 1.4 after
+    of x and by 1.5 beyond it, and by 0.6 before the mean arrival time and by 1.4 after
     it. The charge of the file is kept."""
     dst.write_bytes(src.read_bytes())
     with h5py.File(dst, "r+") as h:
@@ -802,7 +802,7 @@ def window_reference(s, w, u, centers, window, slopes=False):
     slice's center and the covariance that the electrons of the slice are given. With n the
     effective number of candidates, S the covariance of the residuals about the fit, b its
     slope, d the length of a slice and q = d^2 / (12 var) for the variance var of the
-    arrival times of the candidates, that covariance is S (n - q) / (n - 2) + b b^T d^2 / 12,
+    positions of the candidates, that covariance is S (n - q) / (n - 2) + b b^T d^2 / 12,
     the second term being the variation of the line along the slice. Where q > n / 2 the
     loader does not carry the slope into the slice, and the covariance is S n / (n - 2).
     With slopes, the slope along the slice is returned as well."""
@@ -1098,9 +1098,9 @@ def a_chirped_file(exe, wd):
 
 
 def genesis_one4one(exe, genesis, wd, seeds=F_SEEDS):
-    """Genesis4 places slice i at (i - 1) spacings from the earliest particle and takes
+    """Genesis4 places slice i at (i - 1) spacings from the latest particle and takes
     the particles within half of slicewidth times the bunch's length. This load is given
-    the same window, and with no stated window its slices start at the earliest particle,
+    the same window, and with no stated window its slices start at the latest particle,
     so that its slice centers stand half a spacing after Genesis4's."""
     ok = True
     print("--- Genesis4's one4one import of the same bunch file")
@@ -1132,7 +1132,7 @@ def genesis_one4one(exe, genesis, wd, seeds=F_SEEDS):
                    "a whole number of electrons, which the script computes. The two numbers may differ by "
                    "one electron at most.")
 
-    # This load on slices that start at the earliest particle, at the same window.
+    # This load on slices that start at the latest particle, at the same window.
     ours = []
     for i in range(seeds):
         must_run(exe, wd, f"ef_gl{i}", '  beam.load_mode = "electrons"\n  beam.position_file = "el_macro.h5"\n'
@@ -1189,7 +1189,7 @@ def the_startup_from_a_file(exe, wd):
 
 
 def a_weighted_file(exe, wd, seeds=F_SEEDS):
-    """The weights depend on x and on the arrival position, so that a draw by the number
+    """The weights depend on x and on the arrival time, so that a draw by the number
     of the particles would differ from the draw by their charge in the counts of the
     slices and in the variance of x."""
     ok = True
@@ -1387,7 +1387,7 @@ def a_curved_mean(exe, wd):
                    "Eq. [](#eq-el-mean), which the script computes from the file, in standard errors of the "
                    "mean of the electrons. The bound is five standard errors.")
 
-    # The slope of the energy along a slice. The phase of an electron is its arrival time
+    # The slope of the energy along a slice. The phase of an electron is its position
     # within the slice.
     dev = 0.0
     for i in core:
@@ -1399,10 +1399,10 @@ def a_curved_mean(exe, wd):
     ok &= held(f"{tag}: slope of the energy along a slice against that of the line of its window, "
                "in standard errors of the slope of the electrons", dev, 5,
                why="The value is the largest, over the same slices, of the deviation of the slope of the "
-                   "energy of the electrons of a slice against their arrival coordinate within the slice, "
+                   "energy of the electrons of a slice against their position within the slice, "
                    "which the phase gives, from the slope of the line fitted to the candidates of the "
                    "window, in standard errors of the slope of the electrons. An electron takes the value "
-                   "of the line at its own arrival coordinate (Eq. [](#eq-el-draw)). The bound is five "
+                   "of the line at its own position (Eq. [](#eq-el-draw)). The bound is five "
                    "standard errors.")
     steep = max(core, key=lambda i: abs(along[i, 4]))
     print(f"  {tag}: the steepest line of a slice has {abs(along[steep, 4]) * period / (2 * np.pi * amplitude):.3f} "

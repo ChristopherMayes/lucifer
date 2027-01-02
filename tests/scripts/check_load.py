@@ -2,7 +2,7 @@
 """
 Check the load path (manual sec-loading).
 
-Thirteen things, each on the check built for it:
+Fourteen things, each on the check built for it:
 
   keep exactness   load_mode = "keep" hands every particle of the bunch through as a
                    beamlet of copies. The per-slice currents and charge-weighted moments
@@ -93,6 +93,14 @@ Thirteen things, each on the check built for it:
                    lines, and that of the description for a bunch file. A stated waist is
                    kept, the derived grid holds the power of the seed, and a line with no
                    FEL element is refused with the reason.
+  time axis        the particle of a bunch file that arrives first is loaded at the head of
+                   the window, the slice of the highest index. The bunch has a current that
+                   rises from head to tail and an energy offset on its earliest eighth, and
+                   openPMD-beamphysics writes it. The dump of the load is compared with the
+                   file in the keep mode, in the sample mode and in the electrons mode with
+                   the particles drawn and kept, and so is the dump of a load that begins
+                   from a dump. Under the chamber wake the earliest slices lose the least
+                   energy.
 
 Usage:
 
@@ -131,7 +139,8 @@ PURPOSE = (
     'of angles, a steady state that is stated by its current, the transverse grid that '
     'setup derives from the beam, the charge of a flat bunch, the numerical parameters that are '
     'derived for a beam that is read from a file, the default of the shot noise, the sampling window of a '
-    'bunch file, the slice spacing of a short bunch, and the waist of a seed. Every run is of Lucifer alone, and Genesis4 enters no comparison. The runs have `field.lambda0` at 0.1 nm, and most of them '
+    'bunch file, the slice spacing of a short bunch, the waist of a seed, and the direction in which a bunch '
+    'file is loaded. Every run is of Lucifer alone, and Genesis4 enters no comparison. The runs have `field.lambda0` at 0.1 nm, and most of them '
     'load the beam on one undulator segment of Aramis and stop, `run.load_only = true`. The script '
     'is `tests/scripts/check_load.py`.')
 
@@ -448,6 +457,46 @@ WHY_SEED_REFUSED = (
     "derive a waist. The row passes when the program exits with an error whose message contains "
     "`FIELD.SEED_WAIST_SIZE` and `THE PIERCE PARAMETER`, and the same run with a stated waist succeeds.")
 
+AXIS_PURPOSE = (
+    "The axis of the window increases toward the head, so that the particle that arrives first belongs in "
+    "the slice of the highest index ([](#sec-loading)). The bunch of this part has no symmetry in time. It is "
+    "40 nm long, its current rises linearly from zero at the head to 3 kA at the tail, and the particles of the first "
+    "5 nm to arrive have 5 MeV more than the others. openPMD-beamphysics writes the file, and Lucifer "
+    "has no part in it. The dump of the loaded beam, `run.write_initial`, is then compared with the "
+    "file through the arrival times that openPMD-beamphysics reads from both. A load that is refused "
+    "is entered with the value 99.")
+
+WHY_AXIS_MARK = (
+    "The value is the displacement, over the length of the bunch, of the mean arrival time of the "
+    "particles of the energy offset relative to the mean of the bunch, between the file and the dump of "
+    "the load. A load in the reversed direction gives 1.17. ")
+
+WHY_AXIS_MODE = {
+    "keep": "The mode is keep, which retains the particles of the file, and a particle moves by less than "
+            "one slice, 0.01 of the length.",
+    "sample": "The mode is sample. The window from which a slice is filled extends one half of a slice beyond it, and "
+              "the number of the particles with the offset is a random sample.",
+    "drawn": "The mode is electrons, and the file holds fewer particles than electrons, which are drawn "
+             "from it.",
+    "kept": "The mode is electrons, and every particle of the file is one electron, which is kept."}
+
+WHY_AXIS_DUMP = (
+    "The load begins from the dump of the load in the keep mode, `beam.file`, and its own dump is compared with "
+    "that of the keep mode in the same way. Both are in the axis of the window, and the bound is the "
+    "precision of the file.")
+
+WHY_AXIS_SHARE = (
+    "The value is the largest difference, over the quarters of the length of the bunch and over the four "
+    "loads of the file, between the fraction of the charge that the file has in the quarter and that of the "
+    "dump. The file has 1/16, 3/16, 5/16 and 7/16 from the head to the tail, and a load in the reversed "
+    "direction gives 0.37.")
+
+WHY_AXIS_WAKE = (
+    "The value is the energy that the slices with the energy offset lose to the chamber wake, over the "
+    "largest loss of a slice, for the load in the keep mode on one undulator segment. These particles "
+    "arrive first, and the wake acts behind its source, so that they lose nearly nothing. In a load in "
+    "the reversed direction they follow the whole bunch, and the ratio is near one.")
+
 WHY_FLAT_CHARGE = (
     "The value is the largest difference between the sum of the weights in the dump of the load and the "
     "charge of the input file, relative to the latter, over the lengths of the bunch. The fractions "
@@ -610,6 +659,18 @@ FILE_INPUT = """[run]
 /
 """
 
+# The direction of a bunch file: the length (m), the current at the tail (A), the energy offset of
+# the earliest eighth (eV), the number of particles and the slice spacing in wavelengths.
+
+AXIS_LENGTH = 4e-8
+AXIS_CURRENT = 3000.0
+AXIS_OFFSET = 5e6
+AXIS_PARTICLES = 40000
+AXIS_SPACING = 4
+AXIS_LINES = f"  window.n_wavelength = {AXIS_SPACING}\n  grid_n_pts = 32\n  grid_half_width = 2e-4\n"
+AXIS_BOUND = dict(keep=0.01, sample=0.01, drawn=0.01, kept=0.01)
+AXIS_WAKE = "  wake.on = T\n  wake.radius = 1e-3\n  wake.conductivity = 5.8e7\n  wake.relaxation = 8.1e-6\n"
+
 # A derived sampling window: the input that states none, and the bunch, a Gaussian of SAMPLING_BUNCH
 # (A, m) whose slices have the relative energy spread SAMPLING_SIG_PZ. In the second file the arrival
 # times of one particle in five are ten times those of the first, and the energy rises by
@@ -660,6 +721,101 @@ def run(exe, wd, root, bextra, pextra="", lat="aramis_1seg.bmad", seed=777, ngri
     return r.returncode, r.stdout + r.stderr
 
 
+def time_axis(exe, wd):
+    """The direction in which a bunch file is loaded, against the arrival times of the file."""
+    from beamphysics import ParticleGroup
+
+    c, mc2 = bunchfile.C_LIGHT, beamio.M_ELECTRON
+    p0 = mc2 * np.sqrt(WAVE_ARAMIS["gamma"] ** 2 - 1)
+    charge = AXIS_CURRENT * AXIS_LENGTH / (2 * c)
+
+    def bunch(name, n, q):
+        """The file of n particles of the charge q [C]. The time is zero at the head."""
+        rng = np.random.default_rng(1)
+        ct = AXIS_LENGTH * np.sqrt(rng.random(n))
+        x, y, px, py = (s * rng.standard_normal(n) for s in (2e-5, 2e-5, 1e-6 * p0, 1e-6 * p0))
+        p = ParticleGroup(data=dict(x=x, y=y, z=np.zeros(n), px=px, py=py, pz=p0 + AXIS_OFFSET * (ct < AXIS_LENGTH / 8),
+                                    t=ct / c, weight=np.full(n, q / n), status=np.ones(n, int), species="electron"))
+        p.write(str(wd / name))
+        return p
+
+    def load(root, lines, template=FILE_INPUT):
+        """One load. Returns its dump as openPMD-beamphysics reads it, or None when it was refused."""
+        rc, out = run(exe, wd, root, lines + AXIS_LINES, pextra="  run.write_initial = T\n", threads="1",
+                      template=template)
+        if rc != 0:
+            print(f"  {root} exited {rc}: " + " ".join(re.split("ERROR|FATAL", out)[-1].split())[:220])
+            return None
+        return ParticleGroup(str(wd / f"{root}-initial.beam.h5"))
+
+    def place(p):
+        """The particles' arrival times about the mean of the bunch, over its length."""
+        return c * (p.t - np.average(p.t, weights=p.weight)) / AXIS_LENGTH
+
+    def mark(p):
+        """The mean of these times over the particles of the energy offset."""
+        m = p.pz > p0 + AXIS_OFFSET / 2
+        return np.average(place(p)[m], weights=p.weight[m]) if m.any() else 99.0
+
+    def shares(p):
+        """The fraction of the charge in each quarter of the length, the earliest first."""
+        x = place(p)
+        quarter = np.minimum(4 * (x - x.min()) / (x.max() - x.min()), 3).astype(int)
+        return np.bincount(quarter, weights=p.weight, minlength=4) / p.weight.sum()
+
+    many = bunch("axis_bunch.h5", AXIS_PARTICLES, charge)
+    single = bunch("axis_electrons.h5", AXIS_PARTICLES, AXIS_PARTICLES * E_CHARGE)
+    keep = '  beam.position_file = "axis_bunch.h5"\n  load_mode = "keep"\n  beamlet_size = 8\n  shot_noise = F\n'
+    jobs = {"keep": lambda: load("ldaxis_keep", keep),
+            "sample": lambda: load("ldaxis_sample", '  beam.position_file = "axis_bunch.h5"\n  load_mode = "sample"\n'
+                                                    "  beam.n_particle = 2048\n  beamlet_size = 8\n  shot_noise = F\n"),
+            "drawn": lambda: load("ldaxis_drawn", '  beam.position_file = "axis_bunch.h5"\n  load_mode = "electrons"\n'
+                                                  f"  beam.bunch_charge = {charge / 10:.17e}\n"),
+            "kept": lambda: load("ldaxis_kept", '  beam.position_file = "axis_electrons.h5"\n  load_mode = "electrons"\n'),
+            "wake": lambda: load("ldaxis_wake", keep + AXIS_WAKE, FILE_INPUT.replace("  run.load_only = T\n", ""))}
+    got = dict(zip(jobs, pool.run_all(jobs.values(), threads_per_job=1)))
+    dump = None if got["keep"] is None else load(
+        "ldaxis_dump", '  beam.file = "ldaxis_keep-initial.beam.h5"\n  field.file = "ldaxis_keep-initial.wf.h5"\n'
+                       "  beamlet_size = 8\n")
+
+    def moved(p, of):
+        return 99.0 if p is None or of is None else abs(mark(p) - mark(of))
+
+    share = 0.0
+    for name, source in (("keep", many), ("sample", many), ("drawn", many), ("kept", single)):
+        here = None if got[name] is None else shares(got[name])
+        share = max(share, 99.0 if here is None else np.abs(here - shares(source)).max())
+        if here is not None:
+            print(f"  {name}: charge per quarter from the head {' '.join(f'{v:.4f}' for v in here)}, file "
+                  f"{' '.join(f'{v:.4f}' for v in shares(source))}")
+    wake = 99.0
+    if got["wake"] is not None:
+        with h5py.File(wd / "ldaxis_wake.stats.h5") as h:
+            energy = h["beam/slice/energy"][()]
+        lost = energy[0] - energy[-1]
+        first = np.nanmean(lost[energy[0] > np.hypot(p0, mc2) + AXIS_OFFSET / 2])
+        print(f"  wake: the slices of the marked particles lose {first:.4g} eV, and the largest loss is "
+              f"{np.nanmax(lost):.4g} eV")
+        wake = abs(first / np.nanmax(lost))
+
+    ok = True
+    names = {"keep": "the keep mode", "sample": "the sample mode", "drawn": "electrons drawn from the file",
+             "kept": "the electrons of the file"}
+    rows = [(f"time axis: the place of the marked particles, {text}, over the length",
+             moved(got[k], single if k == "kept" else many), AXIS_BOUND[k], WHY_AXIS_MARK + WHY_AXIS_MODE[k])
+            for k, text in names.items()]
+    rows += [("time axis: the place of the marked particles, a load from a dump, over the length",
+              moved(dump, got["keep"]), 1e-4, WHY_AXIS_DUMP),
+             ("time axis: the charge in the quarters of the bunch, load less file", share, 0.01, WHY_AXIS_SHARE),
+             ("time axis: the loss of the marked particles to the wake, over the largest loss", wake, 0.05, WHY_AXIS_WAKE)]
+    for label, value, bound, why in rows:
+        good = value <= bound
+        print(f"  {label}: {value:.3g} (check <= {bound:g})  {'ok' if good else 'FAIL'}")
+        record(label, value, bound, "max", good, why)
+        ok = ok and good
+    return ok
+
+
 def load_record(wd, root):
     """The loader's per-slice current, count and five charge-weighted moments."""
     rows = []
@@ -672,7 +828,7 @@ def load_record(wd, root):
 
 def bunch_record(b, n_copy):
     """The same record recomputed from the bunch: the loader's binning and its chart."""
-    s = bunchfile.arrival(b)
+    s = bunchfile.position(b)
     isl, nslice, _ = bunchfile.slice_index(s, SPACING)
     p0_mc = b["p0c"] / bunchfile.M_ELECTRON            # The lattice's reference, the loader's too.
     px = b["px"] / bunchfile.EV_C / (bunchfile.M_ELECTRON * p0_mc)
@@ -1602,7 +1758,7 @@ def sampling_window(exe, wd):
         """The slices of a load within 1.5 rms lengths of the center, with their positions."""
         spacing = got[key]["spacing"]
         sl = beamio.read_slices(wd / f"ldwin_{key}-initial.beam.h5", LAMBDA0, spacing)
-        at = bunchfile.C_LIGHT * time.min() + np.arange(len(sl)) * spacing
+        at = -bunchfile.C_LIGHT * time.max() + np.arange(len(sl)) * spacing
         return sl, [(x, p) for x, p in zip(at, sl) if abs(x) < 1.5 * sig_z]
 
     def emittance(p, x, px):
@@ -1867,6 +2023,8 @@ def main():
         ok = short_bunch(exe, wd) and ok
     with group("seed-waist", "The waist of a seed where the input file states none", SEED_PURPOSE):
         ok = seed_waist(exe, wd) and ok
+    with group("time-axis", "The direction of a bunch file in the window", AXIS_PURPOSE):
+        ok = time_axis(exe, wd) and ok
     print("  load-path checks: PASS" if ok else "  load-path checks: FAIL")
     return 0 if ok else 1
 

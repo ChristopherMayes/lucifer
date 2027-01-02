@@ -37,7 +37,7 @@ The keys of the table `[beam]` are those of the `beam_init` structure of Bmad ([
 
 ## What the runs show
 
-The plot command writes the summary figure `import.png` of the first run. The part `derived` of each header states the load in its rows `macroparticles`, `beamlets / slice` and `electrons / beamlet`. In the keep mode a slice contains from a few beamlets in the tails to tens of thousands of macroparticles at the peak, and every charge-weighted moment of the bunch is a moment of the load, slice by slice. In the sample mode fifteen slices in the tails have fewer than the 256 beamlets of `beam.n_particle = 2048`, the fewest of them 10, and one slice has no electron ([fewer beamlets in a slice of little charge](../../particle-load.md#pl-fewer)). The statistics file records the number of such slices as `setup/n_slice_fewer_beamlets`. Each run also writes the current of every slice at full precision to `<out_root>.import.txt`.
+The plot command writes the summary figure `import.png` of the first run. The part `derived` of each header states the load in its rows `macroparticles`, `beamlets / slice` and `electrons / beamlet`. In the keep mode a slice contains from a few beamlets in the tails to tens of thousands of macroparticles at the peak, and every charge-weighted moment of the bunch is a moment of the load, slice by slice. In the sample mode twelve slices in the tails have fewer than the 256 beamlets of `beam.n_particle = 2048`, the fewest of them 10, and three slices have no electron ([fewer beamlets in a slice of little charge](../../particle-load.md#pl-fewer)). The statistics file records the number of such slices as `setup/n_slice_fewer_beamlets`. Each run also writes the current of every slice at full precision to `<out_root>.import.txt`.
 
 The bunch is much shorter than the slippage of the line, and the header warns of the ratio `slippage / window`. The radiation leaves the bunch before it is amplified to saturation, so the power of the window remains at the level of its start-up ([short and long bunches](../../startup-noise.md#sn-bunch-length)). On the page of the example the cards `power` and `pulse energy` of each input file give the power and the energy at the exit, and the row `macroparticles / slice` of the card `beam` gives the load of the slice of the most charge. The two exit powers differ, since the two loads are two realizations of the shot noise of one bunch: the resampler draws random numbers for every macroparticle that it generates, and the keep mode draws none before the noise is imposed.
 
@@ -130,12 +130,12 @@ The lattice and the beam of these runs, from the statistics file of each, in the
   - 11358
   -
 * - [current, peak](examples.md#q-beam-current-peak)
-  - 3.03
-  - 3.11
+  - 3.05
+  - 2.95
   - kA
 * - [charge](examples.md#q-beam-charge)
   - 30.1
-  - 30.3
+  - 30.0
   - fC
 * - [bunch length](examples.md#q-beam-bunch-length)
   - 1.20
@@ -143,7 +143,7 @@ The lattice and the beam of these runs, from the statistics file of each, in the
   - nm
 * - [emittance x, y](examples.md#q-beam-emittance-x-y)
   - 0.400, 0.400
-  - 0.405, 0.393
+  - 0.405, 0.401
   - µm
 * - [momentum spread](examples.md#q-beam-momentum-spread)
   - $8.8\times10^{-5}$
@@ -151,18 +151,18 @@ The lattice and the beam of these runs, from the statistics file of each, in the
   -
 * - [size x, y](examples.md#q-beam-size-x-y)
   - 17.3, 24.7
-  - 17.3, 24.4
+  - 17.6, 24.8
   - µm
 * - [beta x, y](examples.md#q-beam-beta-x-y)
   - 8.54, 17.4
-  - 8.42, 17.2
+  - 8.72, 17.5
   - m
 * - [alpha x, y](examples.md#q-beam-alpha-x-y)
   - $-0.70$, $1.40$
-  - $-0.68$, $1.41$
+  - $-0.72$, $1.40$
   -
 * - [macroparticles / slice](examples.md#q-beam-macroparticles-slice)
-  - 40320
+  - 40504
   - 2048
   -
 * - [beamlet size](examples.md#q-beam-beamlet-size)
@@ -205,11 +205,11 @@ The lattice and the beam of these runs, from the statistics file of each, in the
   -
 * - [FEL parameter](examples.md#q-derived-fel-parameter)
   - $5.1\times10^{-4}$
-  - $5.3\times10^{-4}$
+  - $5.1\times10^{-4}$
   -
 * - [gain length](examples.md#q-derived-gain-length)
   - 1.34
-  - 1.31
+  - 1.36
   - m
 :::
 ::::
@@ -220,9 +220,9 @@ The lattice and the beam of these runs, from the statistics file of each, in the
 
 :::{figure} import-growth.svg
 :label: fig-growth-import
-:alt: The pulse energy on a logarithmic axis as a function of s over the 57.0 m tracked, above the layout of the lattice, with 1.39 pJ at the end of the first element and 14.8 pJ at the exit marked.
+:alt: The pulse energy on a logarithmic axis as a function of s over the 57.0 m tracked, above the layout of the lattice, with 1.26 pJ at the end of the first element and 16.3 pJ at the exit marked.
 
-The pulse energy of `lucifer.toml` as a function of $s$ on a logarithmic axis, above the layout of the lattice, with the energy of the window where the two differ. The marks are values of the card `pulse energy`: 1.39 pJ at the end of the first element, 14.8 pJ at the exit. The broken line is its exponential fit over the five records of the gain length, with an e-folding length of 18.5 m. The dotted line stands at the largest mean bunching of the slices, at 11.0 m. `python -m lucifer.plot growth import.stats.h5` draws the figure.
+The pulse energy of `lucifer.toml` as a function of $s$ on a logarithmic axis, above the layout of the lattice, with the energy of the window where the two differ. The marks are values of the card `pulse energy`: 1.26 pJ at the end of the first element, 16.3 pJ at the exit. The broken line is its exponential fit over the five records of the gain length, with an e-folding length of 37.3 m. The dotted line stands at the largest mean bunching of the slices, at 23.4 m. `python -m lucifer.plot growth import.stats.h5` draws the figure.
 :::
 
 What each of these runs measured, from its own statistics file. A value has the five significant digits of the record, `examples/measured.tsv`, which the keystone regenerates, and the unit of a row carries its SI prefix. A label links to its definition in [the list of the quantities](examples.md#ex-quantities), which the site also shows when the pointer rests on the label. A group in which the input files do not differ is shown once.
@@ -239,28 +239,28 @@ What each of these runs measured, from its own statistics file. A value has the 
   - `lucifer_from_file.toml`
   -
 * - [at the exit](examples.md#q-pulse-energy-at-the-exit)
-  - 14.762
-  - 16.035
+  - 16.308
+  - 13.398
   - pJ
 * - [in the window, at the exit](examples.md#q-pulse-energy-in-the-window-at-the-exit)
-  - 74.024
-  - 71.457
+  - 87.773
+  - 72.691
   - fJ
 * - [largest](examples.md#q-pulse-energy-largest)
-  - 14.762
-  - 16.035
+  - 16.308
+  - 13.398
   - pJ
 * - [largest at s](examples.md#q-pulse-energy-largest-at-s)
   - 56.240
   - 56.240
   - m
 * - [after the first element](examples.md#q-pulse-energy-after-the-first-element)
-  - 1.3866
-  - 1.2933
+  - 1.2609
+  - 2.0015
   - pJ
 * - [e-folding length](examples.md#q-pulse-energy-e-folding-length)
-  - 18.517
-  - 30.949
+  - 37.298
+  - 46.417
   - m
 :::
 ::::
@@ -275,36 +275,36 @@ What each of these runs measured, from its own statistics file. A value has the 
   - `lucifer_from_file.toml`
   -
 * - [at the exit](examples.md#q-power-at-the-exit)
-  - 73.972
-  - 71.408
+  - 87.712
+  - 72.641
   - kW
 * - [at the exit / slice](examples.md#q-power-at-the-exit-slice)
-  - 2.1757
-  - 2.1002
+  - 2.5798
+  - 2.1365
   - kW
 * - [largest slice at the exit](examples.md#q-power-largest-slice-at-the-exit)
-  - 10.271
-  - 12.396
+  - 12.802
+  - 13.476
   - kW
 * - [spread over slices at the exit](examples.md#q-power-spread-over-slices-at-the-exit)
-  - 1.5251
-  - 1.6608
+  - 1.5835
+  - 1.7208
   -
 * - [largest](examples.md#q-power-largest)
-  - 312.58
-  - 368.93
+  - 411.58
+  - 372.55
   - kW
 * - [largest at s](examples.md#q-power-largest-at-s)
-  - 31.235
-  - 45.485
+  - 17.164
+  - 1.0311
   - m
 * - [after the first element](examples.md#q-power-after-the-first-element)
-  - 283.47
-  - 211.27
+  - 202.02
+  - 327.22
   - kW
 * - [after the first element / slice](examples.md#q-power-after-the-first-element-slice)
-  - 8.3373
-  - 6.2139
+  - 5.9417
+  - 9.6241
   - kW
 :::
 ::::
@@ -319,28 +319,28 @@ What each of these runs measured, from its own statistics file. A value has the 
   - `lucifer_from_file.toml`
   -
 * - [at the start](examples.md#q-bunching-at-the-start)
-  - 0.075523
-  - 0.053091
+  - 0.069772
+  - 0.041136
   -
 * - [at the exit](examples.md#q-bunching-at-the-exit)
-  - 0.056369
-  - 0.051719
+  - 0.069347
+  - 0.041716
   -
 * - [largest slice at the exit](examples.md#q-bunching-largest-slice-at-the-exit)
-  - 0.39101
-  - 0.25120
+  - 0.74234
+  - 0.35159
   -
 * - [largest](examples.md#q-bunching-largest)
-  - 0.089870
-  - 0.074945
+  - 0.085238
+  - 0.056479
   -
 * - [largest at s](examples.md#q-bunching-largest-at-s)
-  - 10.979
-  - 42.750
+  - 23.430
+  - 53.236
   - m
 * - [slice power there](examples.md#q-bunching-slice-power-there)
-  - 14.135
-  - 18.533
+  - 18.015
+  - 16.227
   - kW
 :::
 ::::
@@ -356,39 +356,39 @@ What each of these runs measured, from its own statistics file. A value has the 
   -
 * - [split angle](examples.md#q-mode-and-wide-angle-split-angle)
   - 2.9795
-  - 3.0014
+  - 2.9492
   - µrad
 * - [mode peak](examples.md#q-mode-and-wide-angle-mode-peak)
-  - 274.86
-  - 301.99
+  - 334.65
+  - 319.53
   - kW
 * - [mode peak at s](examples.md#q-mode-and-wide-angle-mode-peak-at-s)
+  - 18.240
   - 3.9900
-  - 41.990
   - m
 * - [bunching at the mode peak](examples.md#q-mode-and-wide-angle-bunching-at-the-mode-peak)
-  - 0.010379
-  - 0.0094901
+  - 0.0086765
+  - 0.010078
   -
 * - [gain length](examples.md#q-mode-and-wide-angle-gain-length)
-  - 4.6391
-  - 4.4703
+  - 5.1382
+  - 4.1145
   - m
 * - [exit power inside](examples.md#q-mode-and-wide-angle-exit-power-inside)
-  - 70.720
-  - 68.370
+  - 84.247
+  - 69.568
   - kW
 * - [exit power outside](examples.md#q-mode-and-wide-angle-exit-power-outside)
-  - 3.2521
-  - 3.0378
+  - 3.4656
+  - 3.0730
   - kW
 * - [outside / inside, mode peak](examples.md#q-mode-and-wide-angle-outside-inside-mode-peak)
-  - 0.031300
-  - 0.017886
+  - 0.016859
+  - 0.024081
   -
 * - [outside / inside, exit](examples.md#q-mode-and-wide-angle-outside-inside-exit)
-  - 0.045985
-  - 0.044432
+  - 0.041136
+  - 0.044172
   -
 :::
 ::::
@@ -404,27 +404,27 @@ What each of these runs measured, from its own statistics file. A value has the 
   -
 * - [mean, start](examples.md#q-beam-energy-mean-start)
   - 5.8038
-  - 5.8038
+  - 5.8039
   - GeV
 * - [mean, exit](examples.md#q-beam-energy-mean-exit)
   - 5.8038
-  - 5.8038
+  - 5.8039
   - GeV
 * - [mean, exit minus start](examples.md#q-beam-energy-mean-exit-minus-start)
-  - 358.05
-  - $-129.07$
+  - $-418.66$
+  - 79.423
   - eV
 * - [slice spread, start](examples.md#q-beam-energy-slice-spread-start)
-  - 455.87
-  - 426.17
+  - 474.70
+  - 404.54
   - keV
 * - [slice spread, exit](examples.md#q-beam-energy-slice-spread-exit)
-  - 456.66
-  - 426.37
+  - 475.82
+  - 405.12
   - keV
 * - [span over slices, exit](examples.md#q-beam-energy-span-over-slices-exit)
-  - 1.5165
-  - 1.0505
+  - 1.2759
+  - 1.4170
   - MeV
 :::
 ::::
@@ -448,19 +448,19 @@ What each of these runs measured, from its own statistics file. A value has the 
   -
 * - [filter mode angle](examples.md#q-run-filter-mode-angle)
   - 2.9795
-  - 3.0014
+  - 2.9492
   - µrad
 * - [filter rho angle](examples.md#q-run-filter-rho-angle)
-  - 2.6198
-  - 2.6376
+  - 2.6218
+  - 2.5989
   - µrad
 * - [filter angle ratio](examples.md#q-run-filter-angle-ratio)
-  - 1.1373
-  - 1.1379
+  - 1.1364
+  - 1.1348
   -
 * - [filter edge](examples.md#q-run-filter-edge)
   - 2.9795
-  - 3.0014
+  - 2.9492
   - µrad
 :::
 ::::
@@ -625,15 +625,15 @@ The printout of each input file, the header with its settings and its derived qu
  ├── derived ───────────────────────────┼──────────────────────────────────────┤
  │ photon energy     12.40 keV          │ gamma0                      11357.82 │
  │ rho (1D)          5.13e-4            │ gain length (1D)            1.344 m  │
- │ peak current      3.032 kA           │ cooperation length          15.51 nm │
+ │ peak current      3.046 kA           │ cooperation length          15.51 nm │
  │ beam size         21.37 µm           │ 4 pi emittance / lambda0    4.43     │
  │ window            10.20 nm           │ slippage / window           34.8     │
  │ slice spacing     300.0 pm           │ cooperation length / slice  51.7     │
  │ grid cell         1.569 µm           │ beam size / grid cell       13.6     │
  │ filter edge       2.979 µrad         │ grid half width / beam size 9.36     │
- │ electrons / slice 1.89e4             │ electrons / beamlet         3.76     │
+ │ electrons / slice 1.90e4             │ electrons / beamlet         3.76     │
  │ macroparticles    400000             │ gain length / step          29.9     │
- │ beamlets / slice  5040               │ step slippage / plane       1.0      │
+ │ beamlets / slice  5063               │ step slippage / plane       1.0      │
  ├── storage ───────────────────────────┴──────────────────────────────────────┤
  │ pulse file   1.3 GB   1184 slices leave the window                          │
  ├── work ─────────────────────────────────────────────────────────────────────┤
@@ -643,12 +643,12 @@ The printout of each input file, the header with its settings and its derived qu
  ! slippage / window = 34.8, above 0.5
 
  ╭── result ────────────────────────────┬──────────────────────────────────────╮
- │ exit power        73.972 kW          │ exit pulse energy 14.762 pJ          │
- │ exit bunching     0.0564             │ window energy     74.024 fJ          │
+ │ exit power        87.712 kW          │ exit pulse energy 16.308 pJ          │
+ │ exit bunching     0.0693             │ window energy     87.773 fJ          │
  │ tracked to        57.000 m           │ element ends      48                 │
- │ split angle       2.979 µrad         │ mode peak at      3.990 m            │
- │ outside / inside  0.03 (peak)        │ outside / inside  0.05 (exit)        │
- │ escaped energy h1 14.688 pJ          │ slices that left  1184               │
+ │ split angle       2.979 µrad         │ mode peak at      18.240 m           │
+ │ outside / inside  0.02 (peak)        │ outside / inside  0.04 (exit)        │
+ │ escaped energy h1 16.22 pJ           │ slices that left  1184               │
  ╰─────────────────────────────────────────────────────────────────────────────╯
 ```
 
@@ -685,30 +685,30 @@ The printout of each input file, the header with its settings and its derived qu
  │ migrate       false                  │                                      │
  ├── derived ───────────────────────────┼──────────────────────────────────────┤
  │ photon energy     12.40 keV          │ gamma0                     11357.82  │
- │ rho (1D)          5.27e-4            │ gain length (1D)           1.308 m   │
- │ peak current      3.112 kA           │ cooperation length         15.10 nm  │
+ │ rho (1D)          5.08e-4            │ gain length (1D)           1.356 m   │
+ │ peak current      2.949 kA           │ cooperation length         15.65 nm  │
  │ window            10.20 nm           │ slippage / window          34.8      │
- │ slice spacing     300.0 pm           │ cooperation length / slice 50.3      │
- │ sampling window   100.9 pm           │ electrons / beamlet        75.9      │
- │ grid cell         1.569 µm           │ gain length / step         29.1      │
- │ filter edge       3.001 µrad         │ step slippage / plane      1.0       │
- │ electrons / slice 1.94e4             │                                      │
- │ macroparticles    51000              │                                      │
+ │ slice spacing     300.0 pm           │ cooperation length / slice 52.2      │
+ │ sampling window   100.9 pm           │ electrons / beamlet        71.9      │
+ │ grid cell         1.569 µm           │ gain length / step         30.1      │
+ │ filter edge       2.949 µrad         │ step slippage / plane      1.0       │
+ │ electrons / slice 1.84e4             │                                      │
+ │ macroparticles    50832              │                                      │
  │ beamlets / slice  256                │                                      │
  ├── storage ───────────────────────────┴──────────────────────────────────────┤
  │ pulse file   1.3 GB   1184 slices leave the window                          │
  ├── work ─────────────────────────────────────────────────────────────────────┤
- │ threads 12      FEL steps 1068      particle-steps 5.45e7                   │
+ │ threads 12      FEL steps 1068      particle-steps 5.43e7                   │
  ╰─────────────────────────────────────────────────────────────────────────────╯
    * derived     ~ command line     (blank) input file or default
  ! slippage / window = 34.8, above 0.5
 
  ╭── result ────────────────────────────┬──────────────────────────────────────╮
- │ exit power        71.408 kW          │ exit pulse energy 16.035 pJ          │
- │ exit bunching     0.0517             │ window energy     71.457 fJ          │
+ │ exit power        72.641 kW          │ exit pulse energy 13.398 pJ          │
+ │ exit bunching     0.0417             │ window energy     72.691 fJ          │
  │ tracked to        57.000 m           │ element ends      48                 │
- │ split angle       3.001 µrad         │ mode peak at      41.990 m           │
+ │ split angle       2.949 µrad         │ mode peak at      3.990 m            │
  │ outside / inside  0.02 (peak)        │ outside / inside  0.04 (exit)        │
- │ escaped energy h1 15.964 pJ          │ slices that left  1184               │
+ │ escaped energy h1 13.326 pJ          │ slices that left  1184               │
  ╰─────────────────────────────────────────────────────────────────────────────╯
 ```

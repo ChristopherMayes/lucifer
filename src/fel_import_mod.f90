@@ -9,10 +9,15 @@
 ! generalization: the slice current is c*sum(w)/dslen where Genesis counts particles.
 ! The two are identical for uniform weights.
 !
-! Longitudinal mapping: a bunch particle's window position is this port's
-! tau = -z/beta = c*(t - t_ref). It is min-shifted to zero, as Genesis min-shifts its
-! file's s = -c*t. So both codes bin the same particle set the same way when the
-! distribution file is written with t = -tau/c (sec-import).
+! Longitudinal mapping: a bunch particle's window position is s = z/beta = -c*(t - t_ref),
+! which is Genesis's s = -c*t. It increases toward the head. It is min-shifted to zero, as
+! in Genesis, so the latest particle is at the start of slice 1, the tail of the window.
+! So both codes bin the same particle set the same way from a distribution file that holds
+! the arrival time (sec-import).
+!
+! Note: The position was once +c*(t - t_ref), which put the earliest particle in slice 1 and
+! loaded every bunch reversed in time. The distribution file held the negative of the
+! arrival time, so Genesis loaded the same reversed bunch and the comparison did not show it.
 !
 ! Genesis's match and center transforms are *not* ported. They exist because Genesis
 ! lattices carry no optics, so an imported bunch must be rematched by hand. A Bmad
@@ -146,8 +151,9 @@ if (prm%slice_width <= 0) then
   return
 endif
 
-! The bunch in Genesis's variables. tau = -z/beta = c*(t - t_ref), the same chart theta
-! derives from everywhere else in this port. The slopes are xp = Px/P = vec(2)/(1+pz).
+! The bunch in Genesis's variables. s = z/beta = -c*(t - t_ref) is -tau, and theta = ks*s
+! is the chart theta has everywhere else in this port. The slopes are
+! xp = Px/P = vec(2)/(1+pz).
 ! That is an exact round trip of Genesis's reconstruction px = xp*gamma (approximately
 ! gamma*beta_x) through this port's stored px = Px/p0.
 
@@ -167,7 +173,7 @@ do ip = 1, n
   i = i + 1
   p_mc = (1 + cp%vec(6)) * cp%p0c / m_electron
   gam(i) = sqrt(p_mc**2 + 1)
-  s(i) = -cp%vec(5) * gam(i) / p_mc               ! tau = -z/beta
+  s(i) = cp%vec(5) * gam(i) / p_mc                ! z/beta, toward the head
   x(i) = cp%vec(1);  y(i) = cp%vec(3)
   xp(i) = cp%vec(2) / (1 + cp%vec(6))
   yp(i) = cp%vec(4) / (1 + cp%vec(6))
@@ -566,7 +572,7 @@ do ip = 1, size(bunch%particle)
   cp => bunch%particle(ip)
   if (cp%state /= alive$) cycle
   p_mc = (1 + cp%vec(6)) * cp%p0c / m_electron
-  s = -cp%vec(5) * sqrt(p_mc**2 + 1) / p_mc        ! tau = -z/beta
+  s = cp%vec(5) * sqrt(p_mc**2 + 1) / p_mc         ! z/beta, toward the head
   s_min = min(s_min, s);  s_max = max(s_max, s)
 enddo
 
@@ -589,7 +595,7 @@ end function fel_import_slice_count
 ! on purpose (module header).
 !
 ! Input:
-!   s(:)          -- real(rp): Window positions tau [m], min-shifted to zero.
+!   s(:)          -- real(rp): Window positions z/beta [m], min-shifted to zero.
 !   gam(:)        -- real(rp): Lorentz factors.
 !   x(:), y(:)    -- real(rp): Transverse positions [m].
 !   xp(:), yp(:)  -- real(rp): Transverse slopes.
@@ -661,8 +667,8 @@ end subroutine analyse_window
 !
 ! Routine to write a bunch_struct as a Genesis 1.3 v4 distribution file. This is the
 ! &importdistribution input, and not a dump. The file has flat datasets t [s],
-! p [gamma*beta], x, y [m], xp, yp [slopes], and the total charge. t = -tau/c with
-! tau = -z/beta, so Genesis's s = -c*t reproduces this port's window position exactly.
+! p [gamma*beta], x, y [m], xp, yp [slopes], and the total charge. t is the arrival time
+! t - t_ref = -z/(beta*c), so Genesis's s = -c*t is this port's window position z/beta.
 ! Both codes then bin the same particle set the same way (manual sec-import).
 ! Dead particles are skipped.
 !
@@ -706,7 +712,7 @@ do ip = 1, size(bunch%particle)
   i = i + 1
   p_mc = (1 + cp%vec(6)) * cp%p0c / m_electron
   g = sqrt(p_mc**2 + 1)
-  t(i) = cp%vec(5) * g / (p_mc * c_light)          ! -tau/c, tau = -z/beta
+  t(i) = -cp%vec(5) * g / (p_mc * c_light)         ! t - t_ref
   p(i) = p_mc
   x(i) = cp%vec(1);  y(i) = cp%vec(3)
   xp(i) = cp%vec(2) / (1 + cp%vec(6))
