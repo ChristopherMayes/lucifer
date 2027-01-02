@@ -163,10 +163,10 @@ In Lucifer space charge acts in the elements whose `space_charge_method` is `sli
 
 | Genesis4 | Lucifer | Note |
 |---|---|---|
-| `loss`, `radius`, `roundpipe`, `material`, `conductivity`, `relaxation`, `gap`, `lgap`, `hrough`, `lrough` | the keys of the same names in `[wake]` | The defaults are equal. Genesis4 also accepts a profile for `loss` |
+| `loss`, `radius`, `roundpipe`, `material`, `conductivity`, `relaxation`, `gap`, `lgap`, `hrough`, `lrough` | the keys of the same names in `[wake]` | Genesis4 has the default 2.5 mm for `radius` and 1 m for `lgap` and `lrough`. Lucifer has no default for the three and refuses a contribution that requires one which is not stated. The other defaults are equal. Genesis4 also accepts a profile for `loss` |
 | `output` | `wake.write_kernels` | |
 
-No counterpart: `transient` and `ztrans`. The wakes act in Genesis4 where the namelist is present, and in Lucifer where `wake.on` is true ([](input-reference.md#input-wake)).
+No counterpart: `transient` and `ztrans`. The wakes act in Genesis4 where the namelist is present. They act in Lucifer where the table `[wake]` states a contribution, unless [`wake.on`](input-reference.md#param-wake-on) is stated as `false`.
 
 (g4-track)=
 ### `&track`

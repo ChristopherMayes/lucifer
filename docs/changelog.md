@@ -10,6 +10,30 @@ Development history of Lucifer, newest first. Until 2026-10-21 Lucifer was devel
 the `lucifer-dev` branch of a fork of `bmad-sim/bmad-ecosystem`, which stays as the record
 of that history. The entries before that date describe that branch.
 
+- 2027-01-02 Changed: A stated contribution turns the chamber wake on, and an incomplete description
+  of the chamber is refused. A table `[wake]` with a material, a gap or a roughness and no `wake.on`
+  ran without a wake and without a message. A table that left out the radius or a period ran with the
+  defaults of Genesis4, 2.5 mm and 1 m, which describe no chamber. On the line of
+  `examples/sase_wake` the mean change of energy is -74.2 keV/m with every key stated, -11.5 keV/m
+  without `radius`, and -0.98 keV/m without `radius`, `lgap` and `lrough`.
+  - The declared default of `wake.on` is true. `settle_chamber_wake` of `fel_setup_mod` turns it off
+    where no contribution acts. The contributions are `loss`, `conductivity`, `material`, `gap` and
+    `hrough`. A stated `false` is kept.
+  - The declared defaults of `radius`, `lgap` and `lrough` are 0, which means not stated. A resistive
+    wall, a gap or a roughness without `radius` is refused, and so are `gap` without `lgap` and
+    `hrough` without `lrough`. The message names the key.
+  - A `wake.on = true`, or a key that describes the chamber, is refused where no contribution is
+    stated.
+  - Some input files run otherwise. One with a contribution and no `wake.on` now has the wake. One
+    that relied on a default length, or that states `wake.on = true` alone, is refused. One whose
+    every contribution is stated as zero runs without a wake. Its results are equal in every bit, and
+    it no longer writes `<out_root>.wake.txt`, whose rates were zero. A resolved input file of an
+    earlier version states every key and runs as before.
+  - In the Python package `Wake.on` is `True` by default, and an `Input` with a material now has the
+    wake. `d.wake.on = False` turns it off and is written. `Input.toml()` does not write a key at its
+    default, so a radius of 2.5 mm did not reach the input file, and it now does.
+  - `tests/scripts/check_collective.py` has 23 new rows in a part of their own, each of which fails
+    with the previous version or with a build altered for it. No recorded digit moved.
 - 2027-01-01 Fixed: A bunch that is loaded from its particles has the particle that arrives first at
   the head of the window. It was loaded reversed in time, with that particle in slice 1, the tail.
   The results of a run from `beam.position_file` were wrong where the bunch is not symmetric in

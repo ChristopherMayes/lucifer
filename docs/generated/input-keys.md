@@ -147,18 +147,18 @@
 <!-- begin keys-wake -->
 | key | type | default | unit | bounds or names | meaning |
 |---|---|---|---|---|---|
-| `on` | true/false | false |  |  | The chamber wake. |
+| `on` | true/false | true |  |  | The chamber wake. On where the key is not stated and loss, conductivity, material, gap or hrough gives a contribution, and off where none does. |
 | `model` | string | `"genesis"` |  | `"genesis"` | Which chamber-wake implementation runs: genesis, the transcribed solver. |
 | `loss` | real | `0` | eV/m |  | External loss. |
-| `radius` | real | `0.0025` | m | above 0 | Chamber radius, or the half gap of a flat chamber. |
+| `radius` | real | `0` | m | from 0 | Chamber radius, or the half gap of a flat chamber. 0 is not stated, which is refused for a resistive, a geometric or a roughness wake. |
 | `conductivity` | real | `0` | 1/(Ohm m) | from 0 | DC conductivity. 0 is no resistive wake. |
 | `relaxation` | real | `0` | m | from 0 | AC relaxation distance c tau. |
 | `roundpipe` | true/false | true |  |  | A round chamber. False is flat, parallel plates. |
 | `material` | string | `""` |  | `""`, `"CU"`, `"AL"` in any case | CU or AL, a shortcut for the conductivity and relaxation. |
 | `gap` | real | `0` | m | from 0 | Undulator gap. 0 is no geometric wake. |
-| `lgap` | real | `1` | m | above 0 | Period of the gaps. |
+| `lgap` | real | `0` | m | from 0 | Period of the gaps. 0 is not stated, which is refused with a gap. |
 | `hrough` | real | `0` | m | from 0 | Roughness amplitude. 0 is no roughness wake. |
-| `lrough` | real | `1` | m | above 0 | Roughness period. |
+| `lrough` | real | `0` | m | from 0 | Roughness period. 0 is not stated, which is refused with a roughness. |
 | `write_kernels` | string | `""` |  |  | Check instrument: write the transcribed kernels to this file. |
 <!-- end keys-wake -->
 

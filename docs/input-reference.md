@@ -352,12 +352,18 @@ For a run from [`beam.file`](#param-beam-beam-file) the derived wavelength is th
 (input-wake)=
 ## `[wake]`
 
-The table `[wake]` describes the wake of the vacuum chamber, with the names of the `&wake` namelist of Genesis4. The wake acts in every element of the line, and the wake of a Bmad element is a separate effect ([](#element-wakes)). Each of the three contributions is zero until its own key is set: `conductivity` or `material` for the resistive wall, `gap` for the geometric wake and `hrough` for the roughness. The wake is refused in a run with an unaveraged element. The three wake functions and the convolution with the current are explained in [](#sec-wakes).
+The table `[wake]` describes the wake of the vacuum chamber, with the names of the `&wake` namelist of Genesis4. The wake acts in every element of the line, and the wake of a Bmad element is a separate effect ([](#element-wakes)). Each contribution is zero until its own key is set: `conductivity` or `material` for the resistive wall, `gap` for the geometric wake, `hrough` for the roughness and `loss` for a uniform rate. The wake is refused in a run with an unaveraged element. The three wake functions and the convolution with the current are explained in [](#sec-wakes).
 
 ```{include} generated/input-keys.md
 :start-after: <!-- begin keys-wake -->
 :end-before: <!-- end keys-wake -->
 ```
+
+(param-wake-on)=
+**`wake.on`** is the switch of the wake. Where the input file does not state it, the wake is on if a contribution acts, and the value is marked as derived. It is off if none does, and also if every contribution that the input file states is zero, so that a scan of a contribution through zero gives the run without the wake at that point. A stated `false` turns the wake off and leaves the other keys without effect. A stated `true`, or a stated key that describes the chamber, is refused where the input file states no contribution.
+
+(param-wake-radius)=
+**`wake.radius`**, **`wake.lgap`** and **`wake.lrough`** are the lengths that describe the chamber. They have no default, and the value 0 means that the length is not stated. The resistive wall, the geometric wake and the roughness are refused without `radius`, a `gap` without `lgap` and an `hrough` without `lrough`. The wake functions are given as functions of these lengths in [](#sec-wakes). A run with `loss` alone requires none of them.
 
 **`wake.material`** replaces the values of `wake.conductivity` and `wake.relaxation` by those of copper or of aluminum, also where the input file states them. **`wake.loss`** is a uniform rate that is added to the rate of the three wakes. It has the sign of a change of energy, so that a negative value is a loss and a positive value a gain.
 
@@ -365,7 +371,7 @@ The table `[wake]` describes the wake of the vacuum chamber, with the names of t
 **`wake.model`** names the implementation of the wake. The one value accepted is `"genesis"`, the solver that was transcribed from Genesis4.
 
 (param-write-wake-kernels)=
-**`wake.write_kernels`** names a file into which setup writes the three wake functions, in eV per meter and per electron, as functions of the distance behind the source. It has an effect only with `wake.on`. The value at zero distance has half weight, and the sign is negative for a loss. A `z_long` table of Bmad requires the full value and the opposite sign, and the example [`bmad_wake`](generated/examples/bmad_wake.md) contains a table that was prepared in this way.
+**`wake.write_kernels`** names a file into which setup writes the three wake functions, in eV per meter and per electron, as functions of the distance behind the source. It has an effect only in a run with the wake. The value at zero distance has half weight, and the sign is negative for a loss. A `z_long` table of Bmad requires the full value and the opposite sign, and the example [`bmad_wake`](generated/examples/bmad_wake.md) contains a table that was prepared in this way.
 
 (input-space-charge)=
 ## `[space_charge]`

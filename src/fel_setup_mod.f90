@@ -55,11 +55,11 @@ contains
 !                  file name.
 !
 ! Output:
-!   run       -- fel_run_struct: Lattice parsed and FEL elements recognized (%lat, %gamma0,
-!                  %is_fel, %und_of, %fel_mode, %fel_spp, %fel_ramp, %two_pol), bunch file
-!                  read (%file_beam, %file_peak), wavelength set (%winit%lambda0,
-!                  %lambda0_from), field set allocated (%ffield, %n_harm,
-!                  %n_banked, %pul_id, %esc_id).
+!   run       -- fel_run_struct: Chamber wake settled (%chamber_wake%on), lattice parsed and
+!                  FEL elements recognized (%lat, %gamma0, %is_fel, %und_of, %fel_mode,
+!                  %fel_spp, %fel_ramp, %two_pol), bunch file read (%file_beam, %file_peak),
+!                  wavelength set (%winit%lambda0, %lambda0_from), field set allocated
+!                  (%ffield, %n_harm, %n_banked, %pul_id, %esc_id).
 !   err_flag  -- logical: Set True if there is an error. False otherwise.
 !-
 
@@ -140,6 +140,11 @@ if (run%slicing%n_wavelength < 0) then
                'OR A POSITIVE INTEGER, GOT: ' // int_str(run%slicing%n_wavelength))
   err_flag = .true.;  return
 endif
+
+! The chamber wake needs nothing of the lattice, so it is settled before anything reads it.
+
+call settle_chamber_wake ()
+if (err_flag) return
 
 ! Read the lattice and the starting state. The state is a pair of openPMD dumps, or a
 ! self-generated steady-state condition when both file names are blank. The dumps are how
@@ -1252,6 +1257,103 @@ if (run%file_peak%found) call out_io (s_info$, r_name, &
       r_array = [run%file_peak%length, run%file_peak%current, run%file_peak%a_norm_emit, run%file_peak%b_norm_emit])
 
 end subroutine read_bunch_file
+
+!------------------------------------------------------------------------------
+! contains
+!+
+! Subroutine settle_chamber_wake ()
+!
+! Routine to decide whether the chamber wake acts, and to refuse one whose chamber the input
+! file does not describe (manual sec-wakes).
+!
+! wake.on is on by default. It is turned off where no contribution acts, which are the
+! uniform loss, the resistive wall, the gap and the roughness. A contribution that is stated
+! as zero does not act, and a run with every one at zero is the run without a wake. A stated
+! wake.on = false is kept with any other key.
+!
+! A wake.on = true, or a key that describes the chamber, with no contribution stated is a
+! wake that the input file asks for and does not give. It is refused. So is a wall, a gap or a
+! roughness with no radius, and a gap or a roughness with no period. Nothing else in the
+! input gives these lengths.
+!-
+
+subroutine settle_chamber_wake ()
+
+type (fel_chamber_wake_init_struct), pointer :: cw
+character(16), parameter :: contributions(5) = [character(16) :: 'loss', 'conductivity', &
+                                                                  'material', 'gap', 'hrough']
+character(16), parameter :: others(7) = [character(16) :: 'on', 'radius', 'relaxation', &
+                                                   'roundpipe', 'lgap', 'lrough', 'write_kernels']
+character(16) asked, what
+logical wall, none_stated
+integer i
+
+!
+
+cw => run%chamber_wake
+if (.not. cw%on) return
+
+wall = (cw%conductivity > 0 .or. cw%material /= '')
+
+if (.not. (cw%loss /= 0 .or. wall .or. cw%gap > 0 .or. cw%hrough > 0)) then
+  none_stated = .true.
+  do i = 1, size(contributions)
+    if (fel_schema_is_set (run, 'wake.' // trim(contributions(i)))) none_stated = .false.
+  enddo
+
+  asked = ''
+  do i = size(others), 1, -1
+    if (fel_schema_is_set (run, 'wake.' // trim(others(i)))) asked = others(i)
+  enddo
+
+  if (asked /= '' .and. none_stated) then
+    call out_io (s_error$, r_name, 'WAKE.' // trim(upcase(asked)) // ' IS STATED WITHOUT A CONTRIBUTION TO THE ' // &
+                 'CHAMBER WAKE.', &
+                 'POSSIBLE SOLUTION: STATE WAKE.MATERIAL OR WAKE.CONDUCTIVITY FOR THE RESISTIVE WALL, WAKE.GAP', &
+                 'FOR THE GEOMETRIC WAKE, WAKE.HROUGH FOR THE ROUGHNESS OR WAKE.LOSS FOR A UNIFORM RATE, OR', &
+                 'REMOVE THE TABLE [wake].')
+    err_flag = .true.;  return
+  endif
+
+  cw%on = .false.
+  if (.not. none_stated) call fel_schema_mark (run, 'wake.on', fel_origin_derived$)
+  return
+endif
+
+! The lengths that describe the chamber. Each missing one has its own message.
+
+if (cw%radius == 0) then
+  what = ''
+  if (cw%hrough > 0) what = 'A ROUGHNESS'
+  if (cw%gap > 0)    what = 'A GAP'
+  if (wall)          what = 'A RESISTIVE WALL'
+  if (what /= '') then
+    call out_io (s_error$, r_name, 'THE CHAMBER WAKE HAS ' // trim(what) // ' AND NO WAKE.RADIUS.', &
+                 'POSSIBLE SOLUTION: STATE WAKE.RADIUS, THE RADIUS OF A ROUND CHAMBER OR THE HALF GAP OF A FLAT ONE.')
+    err_flag = .true.
+  endif
+endif
+
+if (cw%gap > 0 .and. cw%lgap == 0) then
+  call out_io (s_error$, r_name, 'WAKE.GAP IS STATED WITHOUT WAKE.LGAP.', &
+               'POSSIBLE SOLUTION: STATE WAKE.LGAP, THE DISTANCE FROM ONE GAP OF THE CHAMBER TO THE NEXT.')
+  err_flag = .true.
+endif
+
+if (cw%hrough > 0 .and. cw%lrough == 0) then
+  call out_io (s_error$, r_name, 'WAKE.HROUGH IS STATED WITHOUT WAKE.LROUGH.', &
+               'POSSIBLE SOLUTION: STATE WAKE.LROUGH, THE PERIOD OF THE ROUGHNESS ALONG THE CHAMBER.')
+  err_flag = .true.
+endif
+
+if (err_flag) return
+
+if (.not. fel_schema_is_set (run, 'wake.on')) then
+  call fel_schema_mark (run, 'wake.on', fel_origin_derived$)
+  call out_io (s_info$, r_name, 'Chamber wake on, derived: the input states a contribution to it.')
+endif
+
+end subroutine settle_chamber_wake
 
 end subroutine fel_setup_lattice
 

@@ -37,6 +37,12 @@ The tiers against Genesis are in compare_fel.py. validation.md
    scale, a lone particle and a slice with no charge take nothing from the solve, and a
    colocated pair opens a spread with its mean held.
 
+7. The description of the chamber wake. A stated contribution turns the wake on, and gives
+   the rates of the same input with wake.on = T. A stated wake.on = F is kept, and with no
+   contribution or with every one at zero there is no wake. A key that asks for a wake with
+   no contribution stated is refused, and so is a wall, a gap or a roughness without its
+   radius or its period.
+
 Usage: check_collective.py --exe <lucifer> --workdir <dir>
 The workdir must hold aramis_1seg.bmad and aramis.bmad. Exit 0 only if all pass.
 """
@@ -50,6 +56,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import tomllib
 
 import h5py
 import numpy as np
@@ -219,6 +226,45 @@ WHY_PAIR_MEAN = (
     "the two particles is equal and opposite, so that the mean is displaced only through the "
     "change of their phases within the step. A force that was common to the two would displace "
     "the mean and open no spread.")
+
+DESCRIPTION_PURPOSE = (
+    "The table `[wake]` states the contributions to the wake, which are `loss`, the resistive wall "
+    "by `conductivity` or `material`, `gap` and `hrough`, and the lengths `radius`, `lgap` and "
+    "`lrough` that describe the chamber ([](#input-wake)). Setup turns the wake "
+    "on where a contribution acts and refuses a description that lacks a length. The input is that "
+    "of the cold beam without its table `[wake]`, with the keys of each row, and every run stops "
+    "after the load (`run.load_only`). The checks read the resolved input file, the record of the "
+    "wake and the messages.")
+WHY_SWITCH = (
+    "The input states the contribution with the lengths that it requires, and does not state "
+    "`wake.on`. The resolved input file must state that the switch is on, and the rates of energy "
+    "loss must be nonzero and equal in every digit to those of the same input with `wake.on = true`.")
+WHY_LOSS_ALONE = (
+    "The input states `wake.loss = -1000` alone. Each slice must have that rate in every digit, and "
+    "no length of the chamber is required.")
+WHY_KEPT_FALSE = (
+    "The input states a contribution without its radius and `wake.on = false`. The run must end with "
+    "status zero and without a record of the wake, and its resolved input file must state that the "
+    "switch is off.")
+WHY_ZERO = (
+    "The input states `wake.on = true` and a gap of zero, as the first point of a scan of the gap "
+    "does. The run must end with status zero and without a wake.")
+WHY_NO_TABLE = (
+    "The input has no table `[wake]`. The resolved input file must state that the switch is off, and "
+    "the header of the printout must have no part `wake`, which that of a run with a wake has.")
+WHY_RADIUS_KEPT = (
+    "The input states a radius of 2.5 mm, or of 0.5 mm, with a copper wall. The resolved input file "
+    "must state that radius, and the two rates of energy loss must differ.")
+WHY_RESOLVED = (
+    "The resolved input file of a run with the three wakes and no `wake.on` is run. The two runs must "
+    "have the same values of every key of `[wake]` in their resolved input files and the same rates "
+    "of energy loss in every digit.")
+WHY_ASKED = (
+    "The input states the one key named and no contribution. The run must end with a nonzero status "
+    "and with a message that names the key and says that no contribution is stated.")
+WHY_LENGTH = (
+    "The input states the contribution without the length named. The run must end with a nonzero "
+    "status and with a message that names the key of the length.")
 
 
 def run(exe, wd, name, text):
@@ -768,6 +814,92 @@ def main():
                "min", s_two > 1e-3, why=WHY_PAIR_SPREAD)
         record("a collapsed slice on a grid with a scale: colocated pair dE against its dsigma",
                d_two, 5e-2 * s_two, "max", d_two < 5e-2 * s_two, why=WHY_PAIR_MEAN)
+
+    # 7. The description of the chamber wake. Each run stops after the load, and the table
+    # [wake] of BASE is taken out so that a run has the keys of its own row alone.
+    bare = re.sub(r"  wake_\w+ = .*\n", "", BASE)
+
+    def described(root, keys, expect_fail=False):
+        """One load with the keys of [wake] in keys: its output, its resolved [wake], its rates."""
+        text = bare.format(lat="aramis_1seg.bmad", root=root, sig_pz="8.804506566858e-8",
+                           extra="  load_only = T\n" + "".join(f"  wake.{k}\n" for k in keys))
+        (wd / f"{root}.toml").write_text(to_groups(text))
+        return loaded(root, f"{root}.toml", expect_fail)
+
+    def loaded(root, name, expect_fail=False):
+        rates, out = wd / f"{root}.wake.txt", wd / f"{root}.resolved.toml"
+        rates.unlink(missing_ok=True)
+        out.unlink(missing_ok=True)
+        r = subprocess.run([str(exe), name], cwd=wd, capture_output=True, text=True,
+                           env={"OMP_NUM_THREADS": "4", "PATH": "/usr/bin:/bin"})
+        if expect_fail:
+            return r
+        wake = tomllib.loads(out.read_text())["wake"] if r.returncode == 0 else {}
+        return r, wake, rates.read_text() if rates.exists() else ""
+
+    def rates_of(text):
+        return np.array([float(line.split()[1]) for line in text.splitlines()
+                         if line.strip() and not line.startswith("#")])
+
+    def held(name, good, why, note=""):
+        nonlocal ok
+        ok = ok and good
+        print(f"--- {name}: {note} {'ok' if good else 'FAIL'}")
+        record(name, None, None, "bool", good, why=why)
+
+    wall, gap, rough = ['material = "CU"'], ["gap = 0.5e-3"], ["hrough = 100e-9"]
+    radius, lgap, lrough = ["radius = 0.5e-3"], ["lgap = 0.015"], ["lrough = 100e-6"]
+    with group("description", "The description of the chamber wake", DESCRIPTION_PURPOSE):
+        for tag, keys in (("material", wall + radius),
+                          ("conductivity", ["conductivity = 5.813e7"] + radius),
+                          ("gap", gap + lgap + radius), ("hrough", rough + lrough + radius),
+                          ("loss", ["loss = -1000.0"])):
+            _, wake, rates = described(f"collw_{tag}", keys)
+            _, _, stated = described(f"collw_{tag}_on", ["on = T"] + keys)
+            good = bool(wake.get("on")) and rates != "" and rates == stated and np.any(rates_of(rates))
+            held(f"a stated wake.{tag} turns the chamber wake on", good, WHY_SWITCH)
+        v = rates_of(rates)
+        held("wake.loss alone requires no length of the chamber", len(v) > 0 and np.all(v == -1000),
+             WHY_LOSS_ALONE)
+
+        r, wake, rates = described("collw_off", ["on = F"] + wall)
+        held("a stated wake.on = false is kept with a contribution",
+             r.returncode == 0 and wake["on"] is False and rates == "", WHY_KEPT_FALSE)
+        r, wake, rates = described("collw_zero", ["on = T", "gap = 0"])
+        held("a contribution stated as zero runs without a wake",
+             r.returncode == 0 and wake["on"] is False and rates == "", WHY_ZERO)
+        shown, whole, rates_whole = described("collw_all", wall + gap + rough + radius + lgap + lrough)
+        r, wake, rates = described("collw_none", [])
+        held("an input without [wake] has no wake and prints none",
+             r.returncode == 0 and wake["on"] is False and rates == ""
+             and "-- wake --" not in r.stdout and "-- wake --" in shown.stdout, WHY_NO_TABLE)
+        _, wide, rates_wide = described("collw_wide", wall + ["radius = 2.5e-3"])
+        _, narrow, rates_narrow = described("collw_narrow", wall + radius)
+        held("a stated wake.radius is kept", wide.get("radius") == 2.5e-3
+             and narrow.get("radius") == 0.5e-3 and rates_wide != rates_narrow, WHY_RADIUS_KEPT)
+
+        shutil.copy(wd / "collw_all.resolved.toml", wd / "collw_again.toml")
+        _, again, rates_again = loaded("collw_all", "collw_again.toml")
+        held("the resolved input file gives the same chamber wake",
+             rates_whole != "" and whole == again and rates_whole == rates_again, WHY_RESOLVED)
+
+        for key, keys in (("on", ["on = T"]), ("radius", radius), ("relaxation", ["relaxation = 8.1e-6"]),
+                          ("roundpipe", ["roundpipe = F"]), ("lgap", lgap), ("lrough", lrough),
+                          ("write_kernels", ['write_kernels = "kern.txt"'])):
+            r = described(f"collw_ask_{key}", keys, expect_fail=True)
+            held(f"wake.{key} without a contribution is refused",
+                 r.returncode != 0 and f"WAKE.{key.upper()} IS STATED WITHOUT A CONTRIBUTION" in r.stdout,
+                 WHY_ASKED, note=f"(exit {r.returncode})")
+        for what, keys, text in (
+                ("a resistive wall without wake.radius", wall, "A RESISTIVE WALL AND NO WAKE.RADIUS"),
+                ("a gap without wake.radius", gap + lgap, "A GAP AND NO WAKE.RADIUS"),
+                ("a roughness without wake.radius", rough + lrough, "A ROUGHNESS AND NO WAKE.RADIUS"),
+                ("wake.gap without wake.lgap", gap + radius, "WAKE.GAP IS STATED WITHOUT WAKE.LGAP"),
+                ("wake.hrough without wake.lrough", rough + radius,
+                 "WAKE.HROUGH IS STATED WITHOUT WAKE.LROUGH")):
+            r = described("collw_length", keys, expect_fail=True)
+            held(f"{what} is refused", r.returncode != 0 and text in r.stdout, WHY_LENGTH,
+                 note=f"(exit {r.returncode})")
 
     print("collective checks:", "PASS" if ok else "FAIL")
     return 0 if ok else 1
